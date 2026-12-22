@@ -215,6 +215,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await expect(page).toHaveURL(/\/crono\/cronograma\/[0-9a-f-]{36}$/);
   const meetingId = page.url().split("/").at(-1)!;
   await page.goto(`${prefix}/cronograma`);
+  await page.getByRole("button", { name: "Buscar reunión" }).click();
   await page.getByRole("textbox", { name: "Buscar reunión" }).fill(meeting);
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page).toHaveURL(/\/crono\/cronograma\?/);

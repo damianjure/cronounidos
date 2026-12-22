@@ -10,7 +10,7 @@ export function RequestCard({
   date,
   title,
   detail,
-  aside,
+  className,
   label,
   children,
 }: {
@@ -19,20 +19,23 @@ export function RequestCard({
   date: string;
   title: React.ReactNode;
   detail?: React.ReactNode;
-  /** A chip at the right of the heading. */
-  aside?: React.ReactNode;
+  /** Scopes a screen's own layout of the card. */
+  className?: string;
   label: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="panel request-card" aria-label={label}>
+    <section
+      id={id}
+      className={["panel request-card", className].filter(Boolean).join(" ")}
+      aria-label={label}
+    >
       <header className="request-card-head">
         <DateTile date={date} kind="weekday" />
         <div>
           <h3>{title}</h3>
           {detail && <p className="muted">{detail}</p>}
         </div>
-        {aside}
       </header>
       {children}
     </section>

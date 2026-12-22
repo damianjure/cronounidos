@@ -7,6 +7,7 @@ import {
 import { answerLiveReplacement } from "@/lib/confirmation-actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { RequestCard } from "@/components/request-card";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { ChipPill } from "@/components/status-pill";
 import { answerChip } from "@/lib/status-chip";
 import { SubmitButton } from "@/components/submit-button";
@@ -21,8 +22,7 @@ import type { ConfirmMeeting, LiveProposal } from "@/lib/respuestas";
 
 const DECLINE_NOTE =
   "Si no podés, tu puesto queda libre y Coordinación busca a otra persona.";
-const UNSURE_NOTE =
-  "Te vamos a recordar 7 y 2 días antes de la reunión. Podés confirmar o avisar que no podés cuando quieras.";
+const UNSURE_NOTE = "Te recordamos 7 y 2 días antes.";
 
 /**
  * «Cámara y video · Cámara 1»: the team and the post of the assignment. Who only
@@ -33,6 +33,17 @@ const postLabel = (row: ConfirmationRow) =>
   hasPost(row)
     ? [row.teamName, row.roleName].filter(Boolean).join(" · ")
     : row.activity;
+/** The header line reads the post before the team: «Guitarra · Música». */
+const headerPost = (row: ConfirmationRow) =>
+  hasPost(row)
+    ? [row.roleName, row.teamName].filter((part) => part !== null)
+    : [row.activity];
+
+/** The viewer's own state, said to them. */
+const ownChip = (status: ConfirmationRow["status"]) =>
+  status === "unsure"
+    ? { ...answerChip(status), label: "Dijiste «Aún no lo sé»" }
+    : answerChip(status);
 
 function RowHistory({ row }: { row: ConfirmationRow }) {
   return (
@@ -87,60 +98,78 @@ export function MeetingCard({
   const rowForms = meeting.own.filter(
     (row) => !(splitRows(meeting.own) && row.activity === MEETING_POST),
   );
+  // One assignment reads in the header; several keep one heading each.
+  const only = several ? null : meeting.own[0];
+  const day = shortDayLabel(meeting.date).slice(-5);
+  const helper = [
+    status === "unsure" && !past && UNSURE_NOTE,
+    note && !past && DECLINE_NOTE,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const rowDetail = (row: ConfirmationRow) => (
+    <>
+      {row.activity !== MEETING_POST && hasPost(row) && (
+        <p className="muted">{row.activity}</p>
+      )}
+      {row.note && (
+        <p className="tarjeta-note">
+          «{row.note}»
+          <small className="muted">
+            {row.noteBy
+              ? `${row.noteBy}${row.noteBy === "Cuenta eliminada" ? "" : ", Responsable"}${noteDate(row.noteAt)}`
+              : "Nota del Responsable"}
+          </small>
+        </p>
+      )}
+      {row.status === "unavailable" && row.declineReason && (
+        <p className="muted">Motivo: {row.declineReason}</p>
+      )}
+    </>
+  );
   return (
     <RequestCard
       id={`respuesta-${meeting.meetingId}`}
+      className="bandeja-turn"
       label={`Asignaciones en ${meeting.title}`}
       date={meeting.date}
       title={meeting.title}
-      detail={dateLabel(meeting.date)}
-      aside={
-        several || status === "pending" ? null : (
-          <ChipPill chip={answerChip(status)} />
-        )
+      detail={
+        only ? [day, ...headerPost(only)].join(" · ") : dateLabel(meeting.date)
       }
     >
-      <ul className="member-list">
-        {meeting.own.map((row) => (
-          <li key={row.id}>
-            <div className="request-row-head">
-              <h4>{postLabel(row)}</h4>
-              {(several || status === "pending") && (
+      {only ? (
+        <>
+          <p className="turn-state">
+            <ChipPill chip={ownChip(only.status)} />
+          </p>
+          {rowDetail(only)}
+        </>
+      ) : (
+        <ul className="member-list">
+          {meeting.own.map((row) => (
+            <li key={row.id}>
+              <div className="request-row-head">
+                <h4>{postLabel(row)}</h4>
                 <ChipPill chip={answerChip(row.status)} />
-              )}
-            </div>
-            {row.activity !== MEETING_POST && hasPost(row) && (
-              <p className="muted">{row.activity}</p>
-            )}
-            {row.note && (
-              <p className="tarjeta-note">
-                «{row.note}»{" "}
-                <small>
-                  {row.noteBy
-                    ? `${row.noteBy}${row.noteBy === "Cuenta eliminada" ? "" : ", encargado"}${noteDate(row.noteAt)}`
-                    : "Nota del encargado"}
-                </small>
-              </p>
-            )}
-            {row.status === "unavailable" && row.declineReason && (
-              <p className="muted">Motivo: {row.declineReason}</p>
-            )}
-            {several &&
-              !past &&
-              !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
-                <ResponseForm
-                  meetingId={meeting.meetingId}
-                  personId={ownPersonId}
-                  rows={[row]}
-                  volver="respuestas"
-                  noticeId={noticeId}
-                  compact
-                  primary={lead && !cardActions && row === rowForms[0]}
-                />
-              )}
-          </li>
-        ))}
-      </ul>
+              </div>
+              {rowDetail(row)}
+              {!past &&
+                !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
+                  <ResponseForm
+                    meetingId={meeting.meetingId}
+                    personId={ownPersonId}
+                    rows={[row]}
+                    volver="respuestas"
+                    noticeId={noticeId}
+                    compact
+                    primary={lead && !cardActions && row === rowForms[0]}
+                  />
+                )}
+            </li>
+          ))}
+        </ul>
+      )}
       {cardActions && (
         <PersonActions
           meetingId={meeting.meetingId}
@@ -154,10 +183,7 @@ export function MeetingCard({
         />
       )}
       {past && <p className="muted respuestas-note">Reunión pasada</p>}
-      {status === "unsure" && !past && (
-        <p className="muted respuestas-note">{UNSURE_NOTE}</p>
-      )}
-      {note && !past && <p className="muted respuestas-note">{DECLINE_NOTE}</p>}
+      {helper && <p className="muted respuestas-note">{helper}</p>}
       {hasHistory && (
         <details className="request-history">
           <summary>Historial de respuestas</summary>
@@ -173,7 +199,7 @@ export function MeetingCard({
   );
 }
 
-// «, 20 nov»: when the note was written, in the church's own time zone.
+// « · 20 nov»: when the note was written, in the church's own time zone.
 function noteDate(at?: string | null) {
   if (!at) return "";
   const when = new Date(at);
@@ -185,7 +211,7 @@ function noteDate(at?: string | null) {
       timeZone: "America/Argentina/Buenos_Aires",
     })
     .replace(".", "");
-  return `, ${day}`;
+  return ` · ${day}`;
 }
 
 /** The account has no person yet, so there are no posts to show. */

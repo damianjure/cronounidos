@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (22/12/2026):** 349 abiertos: 2 en «Ahora», 45 por decidir, 185 de código, 51 para probar en celular o cuenta real, 64 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (22/12/2026):** 350 abiertos: 2 en «Ahora», 45 por decidir, 186 de código, 51 para probar en celular o cuenta real, 64 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -84,13 +84,13 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Compartir el setlist no dice qué equipos ni cuántas personas reciben el aviso. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Baja · Avisos: la lectura no filtra por iglesia; quien esté en dos vería los suyos de ambas. (Revisión de permisos del lote) (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «¿Qué dejás?» muestra dos renglones casi iguales («Operador FOH · Sonido» y «… · Prueba de sonido»): agregar la hora o el nombre de la actividad al puesto general. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
-- [ ] Responder: la tarjeta de una invitación ocupa más de una pantalla (tres botones, «Deshacer» sobre «Aún no lo sé» y dos párrafos), y el título se parte en cinco renglones por la pastilla de estado. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Textos distintos para lo mismo: «Aún no lo sé» en Inicio y «Aún no sé» en la reunión; «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
-### Reunión y editor (27)
+### Reunión y editor (28)
 
+- [ ] Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] Editor: el autoguardado deshabilita los campos mientras guarda (`meeting-editor.tsx`, `fieldset disabled={busy}`); quien retoma la escritura justo ahí pierde el foco. Sin probar en navegador. (auditoría general, 22/12/2026)
 - [ ] Después de publicar se ofrece «Ver publicado» y «Compartir», no las respuestas (`published-next.tsx`): sumar «Ver quién confirmó» hacia Personas. (auditoría general, 22/12/2026)
 - [ ] Asignar desde Calendario › Personas lleva a otra pantalla, sin vuelta al mes. (La reunión y Puestos, 04/12/2026)
@@ -193,8 +193,9 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Saltos de dirección al guardar — canciones/actions.ts:22-57 y upload.ts. Nota 29/11: sin urgencia; las rutas viejas ya redirigen a Recursos. (h:930) (Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material, 27/11/2026)
 - [ ] Baja · Setlist: el buscador de «Agregar canción» es blanco y sin ejemplo y los demás campos son grises; «Escribí el título…» y las etiquetas en letra más chica; «Salir del repertorio» no dice qué hace. (verificación con celular 09/12/2026)
 
-### Inicio y avisos (10)
+### Inicio y avisos (11)
 
+- [ ] Bandeja › tarjeta de invitación: no muestra la hora de la reunión porque la tarjeta no recibe ese dato; sumarlo a la lectura. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] «Aún no lo sé» queda como pendiente en Inicio (es lo buscado, 13/12/2026); falta el contador en Entre equipos (estado de contenido por equipo y autor de la nota ya hechos, #306). (h:792) (Verificación contra el código, 20/11/2026)
 - [ ] Canciones y Confirmaciones: «Sacar de archivadas» ya está en la lista de notas (carpeta Archivadas, vuelve a la misma carpeta); el historial de Puestos ahora dice por quién fue reemplazado, con enlace a la ficha (migración 20261221130000, aplicada). Falta la tarjeta «Te reemplazó X» en Respuestas para la persona reemplazada: hoy esa lectura devuelve Forbidden cuando no queda nada vigente, hay que decidir cómo cambiarlo (h:791) (Verificación contra el código, 20/11/2026)
 - [ ] Revisar: Inicio de Coordinación pone la reunión de hoy antes que la propia asignación pendiente (regla del 25/11: lo mío primero). (repaso en celular, 14/12/2026)
@@ -210,7 +211,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)
 - [ ] `DESIGN.md` se contradice (espaciado 24/32/48 en una sección y 12/8/20 en otra; título de sección 18 y 20) y describe Avisos, Pedidos, Notas y Respuestas como pantallas: dejar un estándar corto y vigente y pasar el resto al historial. `CLAUDE.md` todavía dice «aire 16/8/32». (auditoría general, 22/12/2026)
-- [ ] Reuniones › Lista a 360 px: tres filas de controles (Calendario/Lista, Próximas/Mías/Historial, buscar y filtros) antes de la primera reunión, que empieza pasada la mitad de la pantalla; y cinco estilos distintos de pestañas en la app. (auditoría general, 22/12/2026)
+- [ ] Cinco estilos distintos de pestañas en la app: unificarlos en uno. La lista de Reuniones ya se compactó el 22/12/2026. (auditoría general, 22/12/2026)
 - [ ] Baja · Bandeja › Responder pregunta «¿Podés el 3 de enero de 2027?» e Inicio «¿Podés el dom 03/01?»: usar la fecha corta en los dos (`availability-row.tsx`). (Regla de textos, 22/12/2026)
 - [ ] Plan UI/UX 17/12 · Setlist: arrastrar para reordenar con el asa (hoy el orden se cambia con «Subir» y «Bajar» en la hoja de la canción; el asa de la maqueta pide dnd-kit y una acción que guarde el orden completo). (Plan UI/UX, 17/12/2026)
 - [ ] Plan UI/UX 17/12 · Editor de actividad, sin decidir: «Indicación para en vivo» y su ayuda (el boceto no la mostraba; se conserva) podrían ir también «a pedido»; y el selector de tono del Setlist corta «Tono Do#m» en 96 px (en el editor se ensanchó a 128 px).

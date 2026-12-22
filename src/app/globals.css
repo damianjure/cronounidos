@@ -533,8 +533,6 @@ p {
 :root {
   /* 4 + 58 (icon + two label lines) + 4 + 1px border. */
   --bottom-nav-h: 67px;
-  /* Action bar: two rows of buttons at 200 % text (2 x 48 + gap + padding). */
-  --editor-actionbar-h: 130px;
 }
 .bottom-nav {
   position: fixed;
@@ -2702,134 +2700,116 @@ h3 {
   font-weight: var(--weight-strong);
   white-space: nowrap;
 }
-.editor-actionbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
-  z-index: 19;
+/* Phone header: «‹ Reuniones», «···» and «Publicar» in one row (22/12/2026);
+   it wraps at large text instead of cutting a label. */
+.editor-mobile-actions {
+  position: relative;
   display: flex;
-  /* Zoomed text: the buttons drop to their own row rather than being cut. */
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--panel);
-  border-top: 1px solid var(--line);
 }
-/* Runs behind the navigation (z-index 20) so no content shows between them,
-   whatever height the navigation really has. */
-.editor-actionbar::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
-  background: var(--panel);
+.editor-mobile-actions .back-link {
+  margin-right: auto;
 }
-.shell[data-preview="mobile"] .editor-actionbar {
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 430px;
-  width: 100%;
-}
-.editor-actionbar > button {
-  flex: 1;
-  min-height: 48px;
+.editor-mobile-actions > button {
+  min-height: 44px;
   touch-action: manipulation;
 }
-.editor-publish-reason {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  margin: 0;
-  padding: var(--space-1) var(--space-4);
-  background: var(--panel);
-  border-top: 1px solid var(--line);
-  color: var(--text);
-  font-size: var(--text-sm);
-  line-height: var(--leading-ui);
-}
-.editor-actionbar .editor-secondary {
+.editor-mobile-actions .editor-secondary {
   position: static;
 }
-.editor-actionbar .editor-secondary > summary {
-  list-style: none;
+.editor-mobile-actions .editor-secondary > summary {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  min-height: 48px;
+  width: 44px;
   padding: 0;
+  background: var(--panel);
   border-color: var(--control);
+  touch-action: manipulation;
 }
-.editor-actionbar .editor-secondary > summary::-webkit-details-marker {
-  display: none;
-}
-.editor-actionbar .secondary-content {
+.editor-mobile-actions .secondary-content {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: calc(100% + 8px);
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 19;
+  width: min(320px, 100%);
   box-shadow: 0 8px 24px var(--shadow-medium);
   gap: var(--space-1);
   padding: var(--space-2);
   border-radius: var(--radius-dialog);
 }
-.editor-actionbar .secondary-content > .button {
+.editor-mobile-actions .secondary-content > .button {
   justify-content: flex-start;
   min-height: 44px;
   padding-inline: var(--space-3);
 }
-.editor-actionbar .secondary-content form {
+.editor-mobile-actions .secondary-content form {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-3);
   border-top: 1px solid var(--line);
 }
-.shell:has(.editor-actionbar) .main {
-  padding-bottom: calc(var(--editor-actionbar-h) + var(--bottom-nav-h) + var(--space-5) + env(safe-area-inset-bottom));
+.editor-publish-reason {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
 }
-.shell:has(.editor-actionbar) .timeline-panel {
+.editor-mobile-heading .editor-mobile-schedule {
+  flex-basis: 100%;
+}
+/* Empty, it stays rendered so the live region still announces; it only gives
+   back the gap it would take. */
+.editor-mobile-heading .editor-mobile-chip:empty {
+  margin-right: calc(-1 * var(--space-3));
+}
+.editor-mobile-heading .editor-save-status {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding-left: 0;
+}
+.shell:has(.editor-mobile-heading) .timeline-panel {
   padding: var(--space-4) var(--space-3);
 }
 @media (max-width: 700px) {
   /* The activity rows are already cards: no second frame around them. */
-  .shell:has(.editor-actionbar) .timeline-panel {
+  .shell:has(.editor-mobile-heading) .timeline-panel {
     border: 0;
     background: transparent;
     padding: 0;
   }
 }
-.shell:has(.editor-actionbar) .editor-timeline {
+.shell:has(.editor-mobile-heading) .editor-timeline {
   margin: var(--space-3) 0;
 }
-.shell:has(.editor-actionbar) .editor-block {
+.shell:has(.editor-mobile-heading) .editor-block {
   grid-template-columns: 44px 46px minmax(0, 1fr) auto;
   gap: var(--space-2);
   padding: var(--space-2);
   margin-bottom: var(--space-2);
 }
-.shell:has(.editor-actionbar) .editor-block .duration-field {
+.shell:has(.editor-mobile-heading) .editor-block .duration-field {
   grid-column: 4;
   grid-row: 1;
   position: relative;
   gap: 0;
 }
-.shell:has(.editor-actionbar) .editor-block .duration-field input {
+.shell:has(.editor-mobile-heading) .editor-block .duration-field input {
   width: 78px;
   padding: var(--space-2) var(--space-editor-duration-action) var(--space-2) var(--space-2);
   appearance: textfield;
 }
-.shell:has(.editor-actionbar)
+.shell:has(.editor-mobile-heading)
   .editor-block
   .duration-field
   input::-webkit-inner-spin-button {
   appearance: none;
   margin: 0;
 }
-.shell:has(.editor-actionbar) .editor-block .duration-field > span:last-child {
+.shell:has(.editor-mobile-heading) .editor-block .duration-field > span:last-child {
   position: absolute;
   right: 10px;
   color: var(--muted);
@@ -2839,10 +2819,10 @@ h3 {
 /* Las flechas accesibles aparecen al enfocar sin empujar el layout: si
    ocuparan una fila nueva, al perder el foco todo lo de abajo subiría y un
    toque posterior caería sobre otro control. */
-.shell:has(.editor-actionbar) .editor-block {
+.shell:has(.editor-mobile-heading) .editor-block {
   position: relative;
 }
-.shell:has(.editor-actionbar) .editor-block .block-move-menu:focus-within {
+.shell:has(.editor-mobile-heading) .editor-block .block-move-menu:focus-within {
   position: absolute;
   top: 50%;
   right: 92px;
@@ -3657,26 +3637,6 @@ h3 {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-}
-/* Full labels ("Guardar ahora", "Publicar") never shrink below their text: when
-   they do not fit side by side the bar wraps them onto their own row. */
-.editor-actionbar > button {
-  flex: 1 1 auto;
-  min-width: max-content;
-  white-space: nowrap;
-  line-height: var(--leading-compact);
-  padding-inline: var(--space-3);
-}
-/* At 360-420px the two labels plus the menu button need ~300px at full size and
-   "Publicar" ended up cut off; a smaller label fits in the half each one gets. */
-@media (max-width: 420px) {
-  .editor-actionbar {
-    padding-inline: var(--space-3);
-  }
-  .editor-actionbar > button {
-    font-size: var(--text-sm);
-    padding-inline: var(--space-2);
-  }
 }
 /* Design-system catalog (/demo/sistema). */
 .ds-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
@@ -4884,7 +4844,7 @@ section:not(.panel) > .empty-state .empty-icon {
 .overflow-menu > summary {
   width: 44px;
 }
-.schedule-row-main h2 {
+.schedule-row-main h3 {
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
 }
@@ -4937,7 +4897,7 @@ section:not(.panel) > .empty-state .empty-icon {
   .editor-mobile-heading + .editor-tabs {
     margin-bottom: var(--space-2);
   }
-  .shell:has(.editor-actionbar) .timeline-panel > .section-title h2 {
+  .shell:has(.editor-mobile-heading) .timeline-panel > .section-title h2 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -5057,10 +5017,12 @@ section:not(.panel) > .empty-state .empty-icon {
   color: inherit;
 }
 @media (max-width: 767px) {
-  .schedule-row-main h2 a {
+  .schedule-row-main h3 a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    /* The box stays 44 px to touch; the row only takes the line of text. */
+    margin-block: calc(-1 * var(--space-3));
   }
 }
 .auth-google button {
@@ -5268,16 +5230,6 @@ section:not(.panel) > .empty-state .empty-icon {
 .live-awake { display:inline-flex; vertical-align:middle; margin-inline-start:var(--space-1); }
 
 
-.area-state-choice > button[aria-pressed="true"][value="pending"] {
-  background: var(--coverage-yellow-bg);
-  color: var(--coverage-yellow-fg);
-  border-color: var(--warning-line);
-}
-.area-state-choice > button[aria-pressed="true"][value="not_involved"] {
-  background: var(--panel);
-  color: var(--status-gray);
-  border-color: var(--control);
-}
 .area-team-list { display:grid; gap:var(--space-2); list-style:none; padding:0; margin-block:var(--space-4); }
 .area-team-link { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:52px; padding:var(--space-3); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--text); text-decoration:none; }
 .area-team-link[aria-current="page"] { border-color:var(--accent); font-weight:var(--weight-bold); }
@@ -6336,12 +6288,11 @@ a.directory-person-link,
 .tarjeta-note {
   margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--primary-text);
   border-radius: var(--radius-sm);
-  background: var(--primary-bg);
-  color: var(--primary-text);
+  background: var(--wash);
+  color: var(--text);
 }
-.tarjeta-note small { display: block; }
+.tarjeta-note small { display: block; font-size: var(--text-sm); }
 .tarjeta-note-form { margin-top: var(--space-2); }
 .tarjeta-note-form > summary { min-height: 44px; display: flex; align-items: center; }
 
@@ -6365,6 +6316,15 @@ a.directory-person-link,
 
 /* Reunión por momento (paso 11): encabezado común, momentos y puertas. */
 .reunion-moments { margin-block: var(--space-3); }
+/* «Te toca» in the meeting: one row on a plain panel, answers open under it. */
+.main .te-toca-row { margin-block: 0 var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); font-size: var(--text-sm); }
+.main .te-toca-row > summary, .main .te-toca-closed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.main .te-toca-row > summary::after { content: none; }
+.main .te-toca-text { display: grid; flex: 1 1 10rem; min-width: 0; }
+.main .te-toca-state { color: var(--muted); }
+.main .te-toca-toggle { flex: none; min-height: 44px; gap: var(--space-1); }
+.main .te-toca-answers { display: grid; gap: var(--space-2); padding-top: var(--space-2); }
+.main .te-toca-answers p, .main .te-toca-closed p { margin: 0; }
 .reunion-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
 .reunion-date { margin: 0; }
 .reunion-share { margin-left: auto; }
@@ -6552,7 +6512,7 @@ a.directory-person-link,
 .area-state .area-state-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; }
 .area-state .area-state-choice > button { border: 0; border-radius: 0; min-height: 44px; padding-inline: var(--space-2); font-size: var(--text-sm); }
 .area-state .area-state-choice > button + button { border-left: 1px solid var(--control); }
-.area-state .area-state-choice > button[aria-pressed="true"] { font-weight: var(--weight-bold); }
+.area-state .area-state-choice > button[aria-pressed="true"] { background: var(--wash); color: var(--accent); font-weight: var(--weight-bold); }
 /* Personas (pantalla 5, mezcla): búsqueda con «Agregar» en la misma fila, pastillas con número, filas con letra. */
 .directory-bar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
 .directory-bar .directory-search { flex: 1; min-width: 0; margin: 0; }
@@ -7113,6 +7073,12 @@ a.directory-person-link,
 .todo-dot[data-tone="warn"] { background: var(--coverage-yellow-fg); }
 .todo-dot[data-tone="bad"] { background: var(--coverage-red-fg); }
 .todo-dot[data-tone="ok"] { background: var(--coverage-green-fg); }
+/* Coordinación and Admin: each «Para hacer» row says how many it holds. */
+.todo-count { display: inline-grid; place-items: center; min-width: var(--space-6); height: var(--space-6); flex: none; border-radius: var(--radius-pill); background: var(--wash); color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.vista-inicio .inicio-group-title .muted { font-weight: var(--weight-regular); }
+.inicio-subtitle { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--muted); }
+.fecha-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.fecha-row > .button { flex: none; min-height: 44px; }
 .emphasis-turn > strong {
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
@@ -7826,7 +7792,7 @@ details > form .button {
 .schedule-periods-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; }
 .member-list .schedule-row { flex-wrap: nowrap; align-items: flex-start; }
 .schedule-row-main { flex: 1 1 0; }
-.schedule-row-main h2 a::after { content: ""; position: absolute; inset: 0; }
+.schedule-row-main h3 a::after { content: ""; position: absolute; inset: 0; }
 .schedule-row .meeting-row-actions { position: relative; z-index: 1; }
 .schedule-row .meeting-row-actions:has(details[open]) { z-index: 2; }
 .calendar-list-row { margin-top: var(--space-4); }
@@ -7868,6 +7834,9 @@ details > form .button {
 .main > .folder-pills + .auth-form.new-meeting { margin-top: var(--space-4); }
 .main > .page-heading + .reunion-moments,
 .vista-personas-reunion > .page-heading + .reunion-moments { margin-block: var(--space-4); }
+/* Phone editor (22/12/2026): the same 16 px around the tabs under its own heading. */
+.main > .editor-mobile-heading:has(+ .reunion-moments) { margin-bottom: 0; }
+.main > .editor-mobile-heading + .reunion-moments { margin-block: var(--space-4); }
 .main > .reunion-moments ~ .panel { margin-block: 0; }
 .main > .reunion-moments ~ :is(.panel, .notice, details) + :is(.panel, .notice, details) { margin-top: var(--space-2); }
 .main .agenda-tag { display: inline-flex; align-items: center; min-height: 24px; height: 24px; padding-block: 0; }
@@ -8445,9 +8414,17 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
    alrededor de las pestañas, y buscador y «Filtros» en una sola fila. */
 .main.estandar:has(.schedule-bar) > .panel { padding: 0; }
 .main.estandar:has(.schedule-bar) .page-heading { margin-bottom: 0; }
-.main.estandar:has(.schedule-bar) > .panel > .folder-pills { margin-block: var(--space-3) 0; }
-.main.estandar:has(.schedule-bar) > .panel > .schedule-bar { margin-block: var(--space-4) 0; }
-.main.estandar:has(.schedule-bar) > .panel > .schedule-bar + * { margin-top: var(--space-4); }
+.main.estandar > .schedule-bar { margin-block: var(--space-3) 0; }
+.schedule-bar[hidden] { display: none; }
+/* One row: the tabs scroll if they must; the calendar stays at the right end. */
+.schedule-views { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); }
+.main.estandar .schedule-views > .folder-pills { flex: 1; min-width: 0; margin-block: 0; gap: var(--space-1); }
+.schedule-views > .folder-pills a { padding-inline: var(--space-3); }
+.schedule-calendar { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--accent); }
+/* The search button, «Crear» and «⋯» share the title line at 360 px. */
+.main.estandar .schedule-actions { gap: var(--space-1); margin-inline-start: auto; }
+.main.estandar .schedule-actions > .button { padding-inline: var(--space-3); }
+.main.estandar .schedule-actions > .schedule-search-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
 .main.estandar:has(.schedule-bar) .schedule-filters { flex-wrap: nowrap; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-search { flex: 1 1 0; width: auto; }
 .main.estandar:has(.schedule-bar) .schedule-filters { align-items: stretch; }
@@ -8465,8 +8442,7 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 
 /* Reuniones › Lista (11/12/2026): estado junto al título y un anillo por equipo
    (se completa a medida que confirman; abajo la abreviatura y «2 de 3»). */
-.schedule-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.schedule-head h2 { margin: 0; min-width: 0; }
+.schedule-row-main h3 { margin: 0; min-width: 0; }
 .team-ring-person { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
 .team-ring-name { flex: 1; min-width: 0; }
 .member-list .team-ring-person { padding: 0; border: 0; }
@@ -8482,6 +8458,21 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .schedule-list > li:first-child { padding-top: 0; }
 .schedule-row-main > p { margin-top: var(--space-1); }
 .team-ring-person { gap: var(--space-3); }
+/* Rows grouped under their day: title, then time, states and coverage in one
+   wrapping line. */
+.schedule-day-group { margin-top: var(--space-3); }
+.schedule-day-group + .schedule-day-group { margin-top: var(--space-group); }
+.main.estandar h2.schedule-day { margin: 0; font-size: var(--text-xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.schedule-day-group .schedule-list { margin: var(--space-2) 0 0; }
+.schedule-day-group .schedule-list > li { min-height: 44px; }
+.schedule-day-group .schedule-list > li:last-child { border-bottom: 1px solid var(--line); padding-bottom: var(--space-3); }
+.schedule-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-1); font-size: var(--text-sm); }
+.schedule-meta:empty { display: none; }
+.schedule-meta > time { color: var(--muted); }
+.schedule-meta .team-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: 0; }
+.schedule-meta .team-summary-line { justify-content: flex-start; }
+.schedule-meta .team-bar { flex-basis: 100%; }
+.schedule-chevron { flex: none; align-self: center; color: var(--muted); }
 /* Calendario / Lista: 12 bajo la cabecera, como pide el Estándar (medir-aire). */
 .main.estandar > .page-heading + .coverage-tabs[aria-label="Vista de reuniones"] { margin-top: var(--space-3); }
 
@@ -8721,21 +8712,18 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
    cuántas actividades siguen sin responsable y lleva a la primera (cada toque
    va a la siguiente). Color de aviso, como «Sin responsable» en las filas. */
 .editor-to-complete {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  width: 100%;
+  gap: var(--space-1);
   min-height: 44px;
-  margin: 0 0 var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--status-yellow);
-  font-weight: var(--weight-strong);
   font: inherit;
   font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   text-align: left;
   cursor: pointer;
 }
@@ -9015,15 +9003,26 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .inicio-ask-actions .button { min-height: 44px; justify-content: center; }
 
 /* «Equipo»: what is missing in the next meeting (13/12/2026). */
+.team-meeting { position: relative; }
 .team-meeting h2 { margin: 0; }
 .team-meeting p { margin: var(--space-1) 0 0; }
 .team-meeting .coverage-badge { display: inline-block; margin-top: var(--space-2); }
-.team-change > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+/* «Cambiar» sits beside the title; its picker opens below, across the card. */
+.team-meeting:has(.team-change) .team-meeting-head { min-height: 44px; padding-right: calc(var(--space-6) * 4); }
+.team-change > summary { position: absolute; top: var(--space-5); right: var(--space-5); min-height: 44px; list-style: none; cursor: pointer; }
+.team-change > summary::-webkit-details-marker { display: none; }
+/* A link list followed by a card keeps the 8 px between cards. */
+.main > .tap-list:has(+ .panel) { margin-bottom: var(--space-2); }
+/* The summary already carries its own chevron icon. */
+.main .team-change > summary::after { content: none; }
+.team-change[open] > summary > svg { rotate: 180deg; }
+.team-meeting .team-progress-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); font-size: var(--text-sm); }
+.home-progress.team-progress { height: var(--space-2); margin-top: var(--space-2); border: 0; background: var(--line); color: var(--accent); }
 .team-posts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; }
 .team-posts li:last-child { border-bottom: 0; }
 .team-posts li > span:first-child { display: grid; min-width: 0; }
 .team-posts small { font-size: var(--text-sm); color: var(--muted); }
-.team-post-waiting { display: grid; justify-items: end; gap: var(--space-1); }
+.team-posts li .st { justify-self: start; margin-top: var(--space-1); }
 .team-confirmed > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
 .team-ready-form { margin-block: var(--space-4); }
 .team-ready-form button { width: 100%; }
@@ -9337,6 +9336,17 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main .bandeja-item { margin-top: var(--space-2); }
 .main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }
 .main .bandeja-item > * { margin-block: 0; }
+/* A turn fits one screen (22/12/2026): state on its line, «Confirmar» and «No puedo» as a pair, anything else under them. */
+.main .bandeja-turn .turn-state { margin: var(--space-3) 0 0; }
+.main .bandeja-turn .request-actions.answer-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.main .bandeja-turn .request-actions.answer-stack > :nth-child(n + 3) { grid-column: 1 / -1; }
+.main .bandeja-turn .respuestas-note { margin-top: var(--space-2); font-size: var(--text-sm); }
+/* «<Equipo> te pregunta»: the date on the left, its two answers on the right. */
+.ask-days { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.ask-days li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-top: 1px solid var(--line); }
+.ask-days li:last-child { padding-bottom: 0; }
+.ask-days form { display: flex; gap: var(--space-2); margin: 0; }
+.ask-days .button { min-height: 44px; }
 /* «Leer»: 16 under the filters, as after any other filter of the screen. */
 .main.estandar > .notice-filters + .notice-day-group { margin-top: var(--space-4); }
 /* «Ya contestaste» is one card: what it holds are plain rows with a divider, no card within a card. */

@@ -134,6 +134,8 @@ export function MeetingEditor({
   slidesShare = null,
   initialReview = null,
   tabs,
+  backLink,
+  headerNotes,
   shareAction,
   statusLine,
   userId = null,
@@ -163,6 +165,10 @@ export function MeetingEditor({
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
   tabs?: React.ReactNode;
+  /** «‹ Reuniones»: on phones it shares the row with «···» and «Publicar». */
+  backLink?: React.ReactNode;
+  /** Series and one-off notices of the screen, under that row. */
+  headerNotes?: React.ReactNode;
   // «Compartir programa» inside «Más acciones», when the person can share.
   shareAction?: React.ReactNode;
   /** «Qué falta»: the coverage line under the title (Preparar › Programa). */
@@ -926,7 +932,7 @@ export function MeetingEditor({
     unconfirmed,
     autosave: !demo,
   });
-  // Where the draft saves itself the bar says it as text; the button only
+  // Where the draft saves itself the state is said as text; the button only
   // stays for the demo, an unconfirmed save and «Reintentar».
   const saveControl =
     saveState.save.kind === "status" ? (
@@ -942,7 +948,10 @@ export function MeetingEditor({
         )}
         <Button
           disabled={saveState.save.disabled}
-          variant={dirty || saveState.save.failed ? "default" : "outline"}
+          // On phones «Publicar» is the only filled button.
+          variant={
+            !mobile && (dirty || saveState.save.failed) ? "default" : "outline"
+          }
           onClick={() => void persist(snapshot)}
         >
           {saveState.save.label}
@@ -1459,41 +1468,18 @@ export function MeetingEditor({
       {mobile ? (
         <>
           <div className="editor-mobile-heading">
-            <h1>{snapshot.metadata.title}</h1>
-            <div className="editor-mobile-state">
-              <span className="editor-mobile-schedule">
-                {headingSummary.schedule}
-              </span>
-              <span
-                className="meeting-state"
-                data-tone={saveState.chip.tone}
-                aria-live="polite"
-              >
-                <span className="state-dot" aria-hidden="true"></span>
-                {saveState.chip.label}
-              </span>
-            </div>
-            {publishNote}
-            {reviewNode}
-          </div>
-          {publishedNext}
-          {statusLine}
-          {tabs}
-          {/* Fixed above the bottom navigation; first in DOM so focus order
-              follows the visual priority of the primary actions. */}
-          <section
-            className="editor-actionbar"
-            aria-label="Acciones del cronograma"
-          >
-            <details className="editor-secondary" data-menu>
-              <summary aria-label="Más acciones">
-                <MenuIcon />
-              </summary>
-              {secondaryActions}
-            </details>
-            {saveControl}
-            {canPublish && (
-              <>
+            <section
+              className="editor-mobile-actions"
+              aria-label="Acciones del cronograma"
+            >
+              {backLink}
+              <details className="editor-secondary" data-menu>
+                <summary aria-label="Más acciones">
+                  <MenuIcon />
+                </summary>
+                {secondaryActions}
+              </details>
+              {canPublish && (
                 <Button
                   disabled={publish.disabled}
                   variant={saveState.publishPrimary ? "default" : "outline"}
@@ -1504,17 +1490,44 @@ export function MeetingEditor({
                 >
                   {demo ? "Simular publicación" : "Publicar"}
                 </Button>
-                {!snapshot.blocks.length && (
-                  <p id="publish-reason" className="editor-publish-reason">
-                    {PUBLISH_BLOCKED_REASON}
-                  </p>
-                )}
-              </>
+              )}
+            </section>
+            {headerNotes}
+            <h1>{snapshot.metadata.title}</h1>
+            <div className="editor-mobile-state">
+              <span className="editor-mobile-schedule">
+                {headingSummary.schedule}
+              </span>
+              {/* The chip steps aside when the save control says the same. */}
+              <span className="editor-mobile-chip" aria-live="polite">
+                {!saveState.failureLabel &&
+                  saveState.chip.label !== saveState.save.label && (
+                    <StatusPill
+                      tone={saveState.chip.tone}
+                      icon={saveState.chip.icon}
+                    >
+                      {saveState.chip.label}
+                    </StatusPill>
+                  )}
+              </span>
+              {saveState.saveSaidByChip ? null : <>{saveControl}</>}
+            </div>
+            {canPublish && !snapshot.blocks.length && (
+              <p id="publish-reason" className="editor-publish-reason">
+                {PUBLISH_BLOCKED_REASON}
+              </p>
             )}
-          </section>
+            {publishNote}
+            {reviewNode}
+          </div>
+          {publishedNext}
+          {tabs}
+          {statusLine}
         </>
       ) : (
         <>
+          {backLink}
+          {headerNotes}
           {tabs}
           <div className="page-heading editor-heading">
             <div>

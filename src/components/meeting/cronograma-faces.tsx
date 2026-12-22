@@ -7,7 +7,6 @@ import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
 import type { faceSummary } from "@/lib/cronograma-header";
 import { answerChip } from "@/lib/status-chip";
-import { weekdayDateLabel } from "@/lib/date-label";
 import { teamShortName } from "@/lib/team-short-name";
 
 type Summary = NonNullable<ReturnType<typeof faceSummary>>;
@@ -60,20 +59,17 @@ function TeamChip({
 }
 
 /**
- * The team coverage of a meeting card (owner, 11/12/2026): «24 de 52
- * confirmaron» with a bar, the teams that still wait as chips and the finished
+ * The team coverage of a meeting row (owner, 11/12/2026): «24 de 52
+ * confirmaron» with a bar (only once somebody confirmed), the teams that still wait as chips and the finished
  * ones in one line. Touching a team opens a sheet with who confirmed and who
  * still waits (read only; «Reemplazar» only goes to the meeting's Personas).
  */
 export function CronogramaTeams({
   summary,
   meetingId,
-  date,
 }: {
   summary: Summary;
   meetingId: string;
-  /** The meeting's day, said in the same line as the count (tanda 7). */
-  date?: string;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [allWaiting, setAllWaiting] = useState(false);
@@ -109,12 +105,6 @@ export function CronogramaTeams({
     <div className="team-summary">
       <p className="team-summary-line">
         <span>
-          {date && (
-            <>
-              <time dateTime={date}>{weekdayDateLabel(date)}</time>
-              {" · "}
-            </>
-          )}
           <strong>
             {summary.confirmed} de {summary.total}
           </strong>{" "}
@@ -127,16 +117,18 @@ export function CronogramaTeams({
           </span>
         )}
       </p>
-      <div
-        className="team-bar"
-        role="progressbar"
-        aria-label="Personas que confirmaron"
-        aria-valuemin={0}
-        aria-valuemax={summary.total}
-        aria-valuenow={summary.confirmed}
-      >
-        <i style={{ width: `${percent}%` }} />
-      </div>
+      {summary.confirmed > 0 && (
+        <div
+          className="team-bar"
+          role="progressbar"
+          aria-label="Personas que confirmaron"
+          aria-valuemin={0}
+          aria-valuemax={summary.total}
+          aria-valuenow={summary.confirmed}
+        >
+          <i style={{ width: `${percent}%` }} />
+        </div>
+      )}
       {(chips.length > 0 || done.length > 0) && (
         <ul className="team-chips" aria-label="Equipos">
           {chips.map((team) => (

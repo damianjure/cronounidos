@@ -192,6 +192,12 @@ export function editorSaveState({
   return {
     chip,
     save,
+    // «Publicada · todo guardado» already says «Guardado»: on phones, where
+    // both sit on one line, the plain text steps aside.
+    saveSaidByChip:
+      save.kind === "status" &&
+      save.label === "Guardado" &&
+      chip.label.endsWith("todo guardado"),
     // «No se guardó», shown red next to «Reintentar».
     failureLabel: saveFailed && !unconfirmed ? "No se guardó" : null,
     publishPrimary: pending,

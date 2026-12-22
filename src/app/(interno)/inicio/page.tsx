@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { isDbError } from "@/lib/db-errors";
 import { PracticeInvite } from "@/components/practice/practice-invite";
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
@@ -26,13 +27,19 @@ import { FirstMeetingCard } from "@/components/inicio/first-meeting-card";
 import { AccountSync } from "@/components/inicio/account-sync";
 import { loadFirstMeeting } from "@/lib/first-meeting-read";
 import { homeNextCard } from "@/lib/home-next";
-import { ahoraKind, bandejaRow, forYou } from "@/lib/home-groups";
+import {
+  FOR_YOU_LIMIT,
+  ahoraKind,
+  bandejaRow,
+  forYou,
+  staffRows,
+} from "@/lib/home-groups";
 import { bandejaList } from "@/lib/bandeja";
 import { loadBandeja } from "@/lib/bandeja-load";
 import { onceRpc } from "@/lib/once-rpc";
 import { openPostRows } from "@/lib/home-open-posts";
 import { AnsweredLine } from "@/components/inicio/answered-line";
-import { emphasisKicker } from "@/lib/home-emphasis";
+import { emphasisKicker, shortDayLabel } from "@/lib/home-emphasis";
 import { z } from "zod";
 import {
   participationMeetings,
@@ -793,6 +800,36 @@ export default async function Dashboard({
     listedAssignments.length > 0 ||
     serves ||
     (!quiet && (upcomingFailed || nearby.length > 0));
+  // Coordinación and Admin read one list that adds up to the Bandeja's number.
+  // With a failed read there is no number, so the page stays as for everybody.
+  const staff = (canEdit || canAdmin) && bandejaPending !== null;
+  const waitingItems = staff && bandejaLoad ? bandejaList(bandejaLoad) : [];
+  // Invitations keep their inline answers, inside «Para hacer».
+  const invitationCard = staff && ahora === "respond" && invitationCount > 0;
+  const askCovers = dateAsks[0] ? 1 : (asks[0]?.days.length ?? 0);
+  const covered = staff
+    ? askCovers +
+      (invitationCard
+        ? waitingItems.filter((i) =>
+            ["invitacion", "ensayo", "responsable"].includes(i.kind),
+          ).length
+        : 0)
+    : 0;
+  const rows = staffRows({
+    items: waitingItems,
+    covered,
+    requests: pendingRequests,
+    turnPost: (id) => ownMeetings.find((meeting) => meeting.id === id)?.post,
+    day: shortDayLabel,
+  });
+  // What the Bandeja does not count stays apart, outside the number.
+  const extras = forYouAll.filter(
+    (entry) => entry !== countRow && entry.tag !== "Asignación",
+  );
+  // The requests and invitations are rows here, not an «Ahora» card.
+  const ahoraShown =
+    !!((ahora && !(staff && ahora === "respond")) || answeredNext) ||
+    !!firstRun;
   // Under «Ahora» another card keeps what asks for an answer reachable.
   const responses =
     ahora === "respond" ? (
@@ -801,7 +838,7 @@ export default async function Dashboard({
         proposals={proposals}
         offers={offers}
         accepted={accepted}
-        requests={pendingRequests}
+        requests={staff ? [] : pendingRequests}
       >
         <RehearsalInvites invites={invitations.rehearsals} inCard />
       </ResponseCard>
@@ -818,7 +855,10 @@ export default async function Dashboard({
         <div className="page-heading pendientes-heading">
           <h1>
             Pendientes
-            <span className="inicio-count">{forYouAll.length}</span>
+            {/* Staff read one number only, the Bandeja's: none here. */}
+            {!((canEdit || canAdmin) && bandejaPending !== null) && (
+              <span className="inicio-count">{forYouAll.length}</span>
+            )}
           </h1>
         </div>
         {forYouAll.length > 0 ? (
@@ -844,8 +884,14 @@ export default async function Dashboard({
           <h1>Inicio</h1>
         </div>
         {(canEdit || canAdmin) && (
-          <Button asChild variant="outline">
-            <Link href="/cronograma/nueva?volver=inicio">Crear reunión</Link>
+          <Button
+            asChild
+            variant={staff && !ahoraShown ? "default" : "outline"}
+          >
+            <Link href="/cronograma/nueva?volver=inicio">
+              {staff && !ahoraShown && <Plus size={18} aria-hidden="true" />}
+              Crear reunión
+            </Link>
           </Button>
         )}
       </div>
@@ -876,7 +922,7 @@ export default async function Dashboard({
                 : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá."}
         </p>
       )}
-      {(ahora || answeredNext || firstRun) && (
+      {ahoraShown && (
         <section className="inicio-group" aria-labelledby="ahora-title">
           <h2 id="ahora-title" className="visually-hidden">
             Ahora
@@ -892,7 +938,7 @@ export default async function Dashboard({
               pendingTeamsHref={pendingTeamsHref}
             />
           )}
-          {ahora === "respond" && responses}
+          {!staff && ahora === "respond" && responses}
           {emphasized && (
             <AssignmentCard
               assignment={emphasized}
@@ -960,7 +1006,56 @@ export default async function Dashboard({
           </form>
         </section>
       )}
-      {(forYouList.total > 0 || askCard) && (
+      {staff && (waitingItems.length > 0 || extras.length > 0) && (
+        <section className="inicio-group" aria-labelledby="para-vos-title">
+          <h2 id="para-vos-title" className="inicio-group-title">
+            <span>
+              Para hacer
+              {waitingItems.length > 0 && (
+                <span className="muted"> · {waitingItems.length}</span>
+              )}
+            </span>
+          </h2>
+          {dateAsks[0] ? (
+            <MeetingAskCard ask={dateAsks[0]} home />
+          ) : (
+            asks[0] && <AvailabilityAsks groups={[asks[0]]} />
+          )}
+          {invitationCard && responses}
+          {rows.length > 0 && (
+            <TapList>
+              {rows.map((row) => (
+                <TapRow
+                  key={row.key}
+                  href={row.href}
+                  lead={<span className="todo-count">{row.count}</span>}
+                  title={row.title}
+                  detail={row.detail}
+                />
+              ))}
+            </TapList>
+          )}
+          {extras.length > 0 && (
+            <>
+              {waitingItems.length > 0 && (
+                <h3 className="inicio-subtitle">Además</h3>
+              )}
+              <ForYouRows entries={extras.slice(0, FOR_YOU_LIMIT)} />
+              {extras.length > FOR_YOU_LIMIT && (
+                <p className="list-action">
+                  <Link
+                    className="button button-outline"
+                    href="/inicio?pendientes=1"
+                  >
+                    Ver todos los pendientes
+                  </Link>
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      )}
+      {!staff && (forYouList.total > 0 || askCard) && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
           <h2 id="para-vos-title" className="inicio-group-title">
             Para hacer
@@ -1005,6 +1100,7 @@ export default async function Dashboard({
           failed={upcomingFailed}
           days={serves}
           showCalendar={!assignmentsFailed}
+          respond={staff}
         />
       )}
       {showAfter && (

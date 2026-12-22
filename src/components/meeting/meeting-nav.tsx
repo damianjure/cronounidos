@@ -169,7 +169,7 @@ export async function MeetingNav({
   const outcome = await loadMeetingNav(id);
   if (outcome.kind === "failure") return renderLoadProblem(outcome, false);
   if (outcome.kind !== "loaded") return null;
-  // «Te toca» goes on top of Preparar, where the person gets ready; the live
+  // «Te toca» goes under the tabs of Preparar, where the person gets ready; the live
   // and closing moments have their own screens.
   const preparar = moment === "preparar";
   const [teToca, contents] = await Promise.all([
@@ -178,7 +178,6 @@ export async function MeetingNav({
   ]);
   return (
     <>
-      {teToca && <TeTocaCard read={teToca} draftTime={draftTime} />}
       <MeetingMoments
         id={id}
         nav={outcome.data}
@@ -189,6 +188,7 @@ export async function MeetingNav({
         bare={bare}
         share={share}
       />
+      {teToca && <TeTocaCard read={teToca} draftTime={draftTime} />}
     </>
   );
 }

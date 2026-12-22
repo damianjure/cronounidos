@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { CalendarCheck, CalendarDays } from "lucide-react";
+import {
+  CalendarCheck,
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
@@ -25,7 +30,8 @@ const answerHref = (meetingId: string) =>
 
 /**
  * «Te toca»: Inicio links to the response card in the Bandeja. In the meeting
- * (`volver="aqui"`), the existing inline response stays on the current page.
+ * (`volver="aqui"`), it is one compact row on a plain panel and the answers,
+ * the same forms, open under it (mockup approved on 22/12/2026).
  */
 export function AssignmentCard({
   assignment,
@@ -111,6 +117,109 @@ export function AssignmentCard({
   ));
   // In Inicio's confirmed card the material is part of the one stack.
   const stacked = !!emphasis && answered;
+  // Inside the meeting «Publicar» is the only filled button of the screen.
+  const answerForms = answersHere && (
+    <>
+      <form action={respondAssignments}>
+        {hidden}
+        <AnswerButton
+          status="confirmed"
+          variant={volver === "aqui" ? "outline" : undefined}
+        >
+          {movedFrom
+            ? `Confirmar el ${Number(assignment.date.slice(8))}`
+            : "Confirmar"}
+        </AnswerButton>
+      </form>
+      <form action={respondAssignments}>
+        {hidden}
+        <AnswerButton status="unavailable" variant="outline">
+          No puedo
+        </AnswerButton>
+      </form>
+      {canDoubt && (
+        <form action={respondAssignments}>
+          {hidden}
+          <AnswerButton status="unsure" variant="outline">
+            {volver === "aqui" ? "Aún no sé" : "Aún no lo sé"}
+          </AnswerButton>
+        </form>
+      )}
+    </>
+  );
+  const others = !!turn?.others && (
+    <p>
+      <Link href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}>
+        Responder cada actividad ({turn.others})
+      </Link>
+    </p>
+  );
+  // Inside the meeting the title and the date are already on top: the row
+  // only says what the person has to do, when, and how they answered.
+  if (volver === "aqui" && !emphasis) {
+    const moved = draftTime && (
+      <span className="te-toca-note">
+        Hora publicada. En el borrador pasa a las {draftTime}.
+      </span>
+    );
+    const opens = answered ? !!giveUp : answersHere;
+    const text = (
+      <span className="te-toca-text">
+        <strong id="next-step-title">
+          Te toca{assignment.post && ` ${assignment.post}`} · {time}
+        </strong>
+        <span className="te-toca-state">
+          {answered
+            ? answerChip(assignment.status).label
+            : assignment.status === "unsure"
+              ? "Aún no sé"
+              : "Sin responder"}
+        </span>
+        {turn?.notes.map((note) => (
+          <span key={note.key} className="te-toca-note">
+            «{note.text}»{note.by && <span className="muted"> {note.by}</span>}
+          </span>
+        ))}
+        {!opens && moved}
+      </span>
+    );
+    if (opens)
+      return (
+        <details className="te-toca-row">
+          <summary>
+            {text}
+            <span className="button button-outline te-toca-toggle">
+              {answered ? "Cambiar respuesta" : "Responder"}
+              <ChevronDown size={16} aria-hidden="true" />
+            </span>
+          </summary>
+          <div className="te-toca-answers">
+            {moved}
+            {answered ? (
+              giveUp
+            ) : (
+              <div className="answer-stack answer-row">{answerForms}</div>
+            )}
+            {others}
+          </div>
+        </details>
+      );
+    return (
+      <div className="te-toca-row te-toca-closed">
+        {text}
+        {!answered && (
+          <Link
+            className="button button-outline te-toca-toggle"
+            href={answerHref(assignment.id)}
+            aria-label={`Responder asignaciones de ${assignment.title}`}
+          >
+            Responder
+          </Link>
+        )}
+        {others}
+      </div>
+    );
+  }
   return (
     <div
       className={emphasis ? "panel home-step emphasis-card" : "panel home-step"}
@@ -182,26 +291,6 @@ export function AssignmentCard({
             </p>
           )}
         </>
-      ) : volver === "aqui" ? (
-        // Inside the meeting the title and the date are already on top: the
-        // card only says what the person has to do and when.
-        <div>
-          <h3 id="next-step-title">
-            Te toca{assignment.post && ` ${assignment.post}`} · {time}
-          </h3>
-          {draftTime && (
-            <p className="muted">
-              Hora publicada. En el borrador pasa a las {draftTime}.
-            </p>
-          )}
-          {turn?.notes.map((note) => (
-            <p key={note.key} className="emphasis-note">
-              «{note.text}»
-              {note.by && <span className="muted"> {note.by}</span>}
-            </p>
-          ))}
-          {answered && <ChipPill chip={answerChip(assignment.status)} />}
-        </div>
       ) : (
         <div className="home-card-head">
           <DateTile date={assignment.date} kind="weekday" />
@@ -220,14 +309,7 @@ export function AssignmentCard({
           </div>
         </div>
       )}
-      {/* Inside the meeting the answers sit side by side: one row, not three. */}
-      <div
-        className={
-          volver === "aqui" && answersHere && !answered
-            ? "home-step-actions answer-stack answer-row"
-            : "home-step-actions answer-stack"
-        }
-      >
+      <div className="home-step-actions answer-stack">
         {answered ? (
           <>
             {/* Inside the meeting there is nothing to open. */}
@@ -251,30 +333,7 @@ export function AssignmentCard({
             </Link>
           </Button>
         ) : answersHere ? (
-          <>
-            <form action={respondAssignments}>
-              {hidden}
-              <AnswerButton status="confirmed">
-                {movedFrom
-                  ? `Confirmar el ${Number(assignment.date.slice(8))}`
-                  : "Confirmar"}
-              </AnswerButton>
-            </form>
-            <form action={respondAssignments}>
-              {hidden}
-              <AnswerButton status="unavailable" variant="outline">
-                No puedo
-              </AnswerButton>
-            </form>
-            {canDoubt && (
-              <form action={respondAssignments}>
-                {hidden}
-                <AnswerButton status="unsure" variant="outline">
-                  {volver === "aqui" ? "Aún no sé" : "Aún no lo sé"}
-                </AnswerButton>
-              </form>
-            )}
-          </>
+          answerForms
         ) : (
           <>
             <Button asChild>
@@ -294,15 +353,7 @@ export function AssignmentCard({
           </>
         )}
       </div>
-      {!!turn?.others && (
-        <p>
-          <Link
-            href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}
-          >
-            Responder cada actividad ({turn.others})
-          </Link>
-        </p>
-      )}
+      {others}
       {!stacked && links.length > 0 && (
         <p className="editor-toolbar">{materials}</p>
       )}
@@ -328,6 +379,7 @@ export function AssignmentDates({
   failed,
   days,
   showCalendar,
+  respond = false,
 }: {
   assignments: ParticipationMeeting[];
   /** Shown only when there are no dates of their own. */
@@ -338,6 +390,8 @@ export function AssignmentDates({
   /** «Días que puedo servir»: whoever serves, not a Pastor with no team. */
   days: boolean;
   showCalendar: boolean;
+  /** Coordinación and Admin: «Responder» on each date still to be answered. */
+  respond?: boolean;
 }) {
   const own = assignments.length > 0;
   return (
@@ -350,7 +404,13 @@ export function AssignmentDates({
           </Link>
         )}
       </h2>
-      {own ? (
+      {own && respond ? (
+        <TapList>
+          {assignments.map((meeting) => (
+            <RespondRow key={meeting.id} meeting={meeting} />
+          ))}
+        </TapList>
+      ) : own ? (
         <TapList>
           {assignments.map((meeting) => (
             <TapRow
@@ -392,7 +452,15 @@ export function AssignmentDates({
           </TapList>
         )
       )}
-      {own && (
+      {own && respond && (
+        <p>
+          <Link className="button button-text" href="/cronograma">
+            Ver todas las reuniones
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </p>
+      )}
+      {own && !respond && (
         // With dates of their own the list shows no other meeting: one row opens them all.
         <TapList>
           <TapRow
@@ -433,5 +501,41 @@ export function AssignmentDates({
         </TapList>
       )}
     </section>
+  );
+}
+
+/** A date of one's own: what and when, with «Responder» while it waits. */
+function RespondRow({ meeting }: { meeting: ParticipationMeeting }) {
+  const detail = [shortDayLabel(meeting.date), meeting.post]
+    .filter(Boolean)
+    .join(" · ");
+  if (!meeting.pending)
+    return (
+      <TapRow
+        href={`/cronograma/${meeting.id}/ver?volver=inicio`}
+        title={meeting.title}
+        detail={detail}
+        trail={<ChipPill chip={answerChip(meeting.status)} />}
+      />
+    );
+  return (
+    <li className="tap-row">
+      <div className="fecha-row">
+        <span className="tap-row-text">
+          <strong>{meeting.title}</strong>
+          <small>
+            {detail}
+            {meeting.status === "unsure" && ` · ${answerChip("unsure").label}`}
+          </small>
+        </span>
+        <Link
+          className="button button-outline"
+          href={answerHref(meeting.id)}
+          aria-label={`Responder: ${meeting.title}`}
+        >
+          Responder
+        </Link>
+      </div>
+    </li>
   );
 }

@@ -125,9 +125,9 @@ describe("bottomInsetFromBars", () => {
       }),
     ).toBe("down");
   });
-  it("menu-dismiss measures both bars and has a single toggle handler", () => {
+  it("menu-dismiss measures the bottom bar and has a single toggle handler", () => {
     const source = readFileSync("src/components/menu-dismiss.tsx", "utf8");
-    expect(source).toMatch(/\.bottom-nav, \.editor-actionbar/);
+    expect(source).toMatch(/BOTTOM_BARS = "\.bottom-nav"/);
     expect(source.match(/const onToggle/g)).toHaveLength(1);
     expect(source.indexOf("place(menu)")).toBeLessThan(
       source.indexOf('type: "menu-open"'),

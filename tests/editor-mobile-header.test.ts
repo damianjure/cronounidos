@@ -1,0 +1,80 @@
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import { MeetingEditor } from "@/components/editor/meeting-editor";
+import { demoEditor } from "@/lib/editor/demo";
+import { cssValue } from "./helpers/css-rules";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/components/use-mobile-layout", () => ({
+  useMobileLayout: () => true,
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+const { snapshot, catalog } = demoEditor();
+const draw = (props: Record<string, unknown> = {}) =>
+  renderToStaticMarkup(
+    h(MeetingEditor, {
+      initial: snapshot,
+      catalog,
+      backLink: h("a", { href: "/cronograma" }, "Reuniones"),
+      headerNotes: h("p", null, "Serie: Raíces"),
+      tabs: h("nav", { "aria-label": "Secciones de la reunión" }),
+      ...props,
+    }),
+  );
+const header = (html: string) =>
+  html.match(/<section class="editor-mobile-actions"[\s\S]*?<\/section>/)![0];
+
+it("puts the back link, «···» and «Publicar» in one header row above the title", () => {
+  const html = draw();
+  const row = header(html);
+  expect(row).toContain("Reuniones");
+  expect(row).toContain('aria-label="Más acciones"');
+  expect(row).toContain("Duplicar reunión");
+  expect(row).toContain("Publicar</button>");
+  expect(html.indexOf("editor-mobile-actions")).toBeLessThan(
+    html.indexOf("Serie: Raíces"),
+  );
+  expect(html.indexOf("Serie: Raíces")).toBeLessThan(html.indexOf("<h1"));
+});
+
+it("has no fixed action bar, and «Publicar» is the only filled button", () => {
+  const html = draw({ demo: true });
+  expect(html).not.toContain("editor-actionbar");
+  // Header and save state: what is on screen above the tabs. Lower down the
+  // markup also holds closed sheets and desktop-only controls.
+  const top = html.slice(0, html.indexOf("Secciones de la reunión"));
+  const filled = top.match(/<button[^>]*button-primary[^>]*>[^<]*/g) ?? [];
+  expect(filled).toHaveLength(1);
+  expect(filled[0]).toContain("Simular publicación");
+});
+
+it("says the save state under the title, announced, before the tabs", () => {
+  const html = draw();
+  const state = html.indexOf('role="status" aria-live="polite">Guardado<');
+  expect(state).toBeGreaterThan(html.indexOf("<h1"));
+  expect(state).toBeLessThan(html.indexOf("Secciones de la reunión"));
+  expect(html).toMatch(/class="editor-mobile-chip" aria-live="polite"/);
+});
+
+it("leaves no empty slot for who cannot publish", () => {
+  const html = draw({ canPublish: false });
+  const row = header(html);
+  expect(row).toContain('aria-label="Más acciones"');
+  expect(row).not.toContain("Publicar</button>");
+  expect(html).toContain("No tenés permiso para publicar");
+});
+
+it("says why publishing is blocked next to the state", () => {
+  const html = draw({ initial: { ...snapshot, blocks: [] } });
+  expect(header(html)).toContain('aria-describedby="publish-reason"');
+  expect(html).toContain('id="publish-reason"');
+});
+
+it("«Faltan N responsables» is a plain link row, not a card", () => {
+  expect(cssValue(".editor-to-complete", "border")).toBe("0");
+  expect(cssValue(".editor-to-complete", "background")).toBe("transparent");
+  expect(cssValue(".editor-to-complete", "color")).toBe("var(--status-yellow)");
+  expect(cssValue(".editor-to-complete", "min-height")).toBe("44px");
+});

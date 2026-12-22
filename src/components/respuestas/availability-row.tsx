@@ -11,7 +11,8 @@ import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 
 /**
  * One team's question with a row per pending day, each with its own answer
- * (the data stays per day). `home` answers from Inicio and says it that way.
+ * (the data stays per day). `home` answers from Inicio with the whole
+ * question per row; Bandeja draws one compact row per date.
  */
 export function AvailabilityDays({
   group,
@@ -20,13 +21,6 @@ export function AvailabilityDays({
   group: AvailabilityAskGroup;
   home?: boolean;
 }) {
-  const yes = home ? "Puedo" : "Disponible";
-  const no = home ? "No puedo" : "No disponible";
-  const when = (date: string) => {
-    if (!home) return dateLabel(date);
-    const short = shortDayLabel(date);
-    return short.charAt(0).toLowerCase() + short.slice(1);
-  };
   return (
     <>
       <h3>{group.team_name} te pregunta</h3>
@@ -34,35 +28,46 @@ export function AvailabilityDays({
         {group.role_name ? `Como ${group.role_name}. ` : ""}
         Si hay un puesto libre para vos, queda confirmado.
       </p>
-      <ul className="member-list">
-        {group.days.map((day) => (
-          <li key={day.date} className="home-assignment">
-            <div>
-              <strong>¿Podés el {when(day.date)}?</strong>
-            </div>
-            <form action={respondAvailability}>
-              {home && <input type="hidden" name="volver" value="inicio" />}
-              <input type="hidden" name="teamId" value={day.team_id} />
-              <input type="hidden" name="date" value={day.date} />
-              <SubmitButton
-                name="response"
-                value="can"
-                variant="outline"
-                pendingText="Guardando…"
-              >
-                {yes}
-              </SubmitButton>{" "}
-              <SubmitButton
-                name="response"
-                value="cannot"
-                variant="outline"
-                pendingText="Guardando…"
-              >
-                {no}
-              </SubmitButton>
-            </form>
-          </li>
-        ))}
+      <ul className={home ? "member-list" : "ask-days"}>
+        {group.days.map((day) => {
+          const short = shortDayLabel(day.date);
+          return (
+            <li key={day.date} className={home ? "home-assignment" : undefined}>
+              {home ? (
+                <div>
+                  <strong>
+                    ¿Podés el {short.charAt(0).toLowerCase() + short.slice(1)}?
+                  </strong>
+                </div>
+              ) : (
+                <span>{short}</span>
+              )}
+              <form action={respondAvailability}>
+                {home && <input type="hidden" name="volver" value="inicio" />}
+                <input type="hidden" name="teamId" value={day.team_id} />
+                <input type="hidden" name="date" value={day.date} />
+                <SubmitButton
+                  name="response"
+                  value="can"
+                  variant="outline"
+                  pendingText="Guardando…"
+                  aria-label={home ? undefined : `Puedo el ${short}`}
+                >
+                  Puedo
+                </SubmitButton>{" "}
+                <SubmitButton
+                  name="response"
+                  value="cannot"
+                  variant="outline"
+                  pendingText="Guardando…"
+                  aria-label={home ? undefined : `No puedo el ${short}`}
+                >
+                  No puedo
+                </SubmitButton>
+              </form>
+            </li>
+          );
+        })}
       </ul>
     </>
   );
@@ -78,14 +83,9 @@ export function AvailabilityRow({
 }: {
   request: AvailabilityRequest & { days?: AvailabilityRequest[] };
 }) {
-  if (r.days && r.days.length > 1)
-    return (
-      <section className="panel" aria-label={`Disponibilidad ${r.team_name}`}>
-        <AvailabilityDays group={{ ...r, days: r.days }} />
-      </section>
-    );
+  const days = r.days?.length ? r.days : [r];
   // Already answered (or an absence already loaded): read back, nothing to send.
-  if (r.answer !== "pending" || r.auto_absence)
+  if (days.length === 1 && (r.answer !== "pending" || r.auto_absence))
     return (
       <section className="panel" aria-label={`Disponibilidad ${r.team_name}`}>
         <ul className="member-list">
@@ -117,37 +117,7 @@ export function AvailabilityRow({
     );
   return (
     <section className="panel" aria-label={`Disponibilidad ${r.team_name}`}>
-      <ul className="member-list">
-        <li className="home-assignment">
-          <div>
-            <strong>¿Podés el {dateLabel(r.date)}?</strong>
-            <p className="muted">
-              {r.team_name}
-              {r.role_name ? ` · como ${r.role_name}` : ""}
-            </p>
-          </div>
-          <form action={respondAvailability}>
-            <input type="hidden" name="teamId" value={r.team_id} />
-            <input type="hidden" name="date" value={r.date} />
-            <SubmitButton
-              name="response"
-              value="can"
-              variant="outline"
-              pendingText="Guardando…"
-            >
-              Disponible
-            </SubmitButton>{" "}
-            <SubmitButton
-              name="response"
-              value="cannot"
-              variant="outline"
-              pendingText="Guardando…"
-            >
-              No disponible
-            </SubmitButton>
-          </form>
-        </li>
-      </ul>
+      <AvailabilityDays group={{ ...r, days }} />
     </section>
   );
 }

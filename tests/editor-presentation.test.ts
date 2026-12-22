@@ -285,3 +285,27 @@ it("keeps «sin confirmar» even with the edit still on screen", () => {
   });
   expect(state.chip.label).toBe("Guardado sin confirmar");
 });
+
+it("drops the plain «Guardado» only when the chip already says it", () => {
+  const base = { busy: false, dirty: false };
+  expect(
+    editorSaveState({ ...base, published: true, unpublishedChanges: false })
+      .saveSaidByChip,
+  ).toBe(true);
+  expect(
+    editorSaveState({ ...base, published: false, unpublishedChanges: false })
+      .saveSaidByChip,
+  ).toBe(false);
+  expect(
+    editorSaveState({ ...base, published: true, unpublishedChanges: true })
+      .saveSaidByChip,
+  ).toBe(false);
+  expect(
+    editorSaveState({
+      ...base,
+      published: true,
+      unpublishedChanges: false,
+      autosave: false,
+    }).saveSaidByChip,
+  ).toBe(false);
+});
