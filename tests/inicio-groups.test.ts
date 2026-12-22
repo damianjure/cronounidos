@@ -393,7 +393,8 @@ it("la lista de pendientes trae todo lo de «Para hacer», sin el tope de 5", as
     })),
   };
   const html = await renderAll();
-  expect(html).toContain('<span class="inicio-count">6</span>');
+  // For Admin the only number is the Bandeja's: this list carries none.
+  expect(html).not.toContain("inicio-count");
   expect(html.match(/class="tap-row"/g)).toHaveLength(6);
   expect(html).toContain("Falta puesto 6");
   expect(html).toContain('href="/inicio"');

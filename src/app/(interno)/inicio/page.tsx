@@ -855,7 +855,10 @@ export default async function Dashboard({
         <div className="page-heading pendientes-heading">
           <h1>
             Pendientes
-            <span className="inicio-count">{forYouAll.length}</span>
+            {/* Staff read one number only, the Bandeja's: none here. */}
+            {!((canEdit || canAdmin) && bandejaPending !== null) && (
+              <span className="inicio-count">{forYouAll.length}</span>
+            )}
           </h1>
         </div>
         {forYouAll.length > 0 ? (
