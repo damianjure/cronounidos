@@ -169,8 +169,8 @@ it("assignments list only the caller's own meetings, once each, with a link to r
     expect.anything(),
   );
   expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
-  // «Tus fechas» keeps every assignment as a whole-row link with its state
-  // chip, then «Días que puedo servir»; «Para hacer» only summarizes them.
+  // «Tus fechas» keeps every assignment (with «Responder» here, since this
+  // viewer edits meetings), then «Días que puedo servir».
   const dates = html.slice(html.indexOf("Tus fechas"));
   expect(dates).toContain("Tus fechas");
   expect(dates).toContain(
@@ -179,7 +179,8 @@ it("assignments list only the caller's own meetings, once each, with a link to r
   expect(dates).toContain("Encuentro A");
   expect(html).not.toContain("Encuentro D");
   expect(dates).toContain("Ver todas las reuniones");
-  expect(dates.match(/class="tap-row"/g)).toHaveLength(5);
+  // Three dates and «Días»: «Ver todas las reuniones» is a text link here.
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(4);
   expect(dates).toContain("Días que puedo servir");
 });
 it("an administrator without own assignments sees none, even with meetings to manage", async () => {

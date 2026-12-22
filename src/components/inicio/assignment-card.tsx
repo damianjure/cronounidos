@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, CalendarDays } from "lucide-react";
+import { CalendarCheck, CalendarDays, ChevronRight } from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
@@ -328,6 +328,7 @@ export function AssignmentDates({
   failed,
   days,
   showCalendar,
+  respond = false,
 }: {
   assignments: ParticipationMeeting[];
   /** Shown only when there are no dates of their own. */
@@ -338,6 +339,8 @@ export function AssignmentDates({
   /** «Días que puedo servir»: whoever serves, not a Pastor with no team. */
   days: boolean;
   showCalendar: boolean;
+  /** Coordinación and Admin: «Responder» on each date still to be answered. */
+  respond?: boolean;
 }) {
   const own = assignments.length > 0;
   return (
@@ -350,7 +353,13 @@ export function AssignmentDates({
           </Link>
         )}
       </h2>
-      {own ? (
+      {own && respond ? (
+        <TapList>
+          {assignments.map((meeting) => (
+            <RespondRow key={meeting.id} meeting={meeting} />
+          ))}
+        </TapList>
+      ) : own ? (
         <TapList>
           {assignments.map((meeting) => (
             <TapRow
@@ -392,7 +401,15 @@ export function AssignmentDates({
           </TapList>
         )
       )}
-      {own && (
+      {own && respond && (
+        <p>
+          <Link className="button button-text" href="/cronograma">
+            Ver todas las reuniones
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </p>
+      )}
+      {own && !respond && (
         // With dates of their own the list shows no other meeting: one row opens them all.
         <TapList>
           <TapRow
@@ -433,5 +450,41 @@ export function AssignmentDates({
         </TapList>
       )}
     </section>
+  );
+}
+
+/** A date of one's own: what and when, with «Responder» while it waits. */
+function RespondRow({ meeting }: { meeting: ParticipationMeeting }) {
+  const detail = [shortDayLabel(meeting.date), meeting.post]
+    .filter(Boolean)
+    .join(" · ");
+  if (!meeting.pending)
+    return (
+      <TapRow
+        href={`/cronograma/${meeting.id}/ver?volver=inicio`}
+        title={meeting.title}
+        detail={detail}
+        trail={<ChipPill chip={answerChip(meeting.status)} />}
+      />
+    );
+  return (
+    <li className="tap-row">
+      <div className="fecha-row">
+        <span className="tap-row-text">
+          <strong>{meeting.title}</strong>
+          <small>
+            {detail}
+            {meeting.status === "unsure" && ` · ${answerChip("unsure").label}`}
+          </small>
+        </span>
+        <Link
+          className="button button-outline"
+          href={answerHref(meeting.id)}
+          aria-label={`Responder: ${meeting.title}`}
+        >
+          Responder
+        </Link>
+      </div>
+    </li>
   );
 }

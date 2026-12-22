@@ -7099,6 +7099,12 @@ a.directory-person-link,
 .todo-dot[data-tone="warn"] { background: var(--coverage-yellow-fg); }
 .todo-dot[data-tone="bad"] { background: var(--coverage-red-fg); }
 .todo-dot[data-tone="ok"] { background: var(--coverage-green-fg); }
+/* Coordinación and Admin: each «Para hacer» row says how many it holds. */
+.todo-count { display: inline-grid; place-items: center; min-width: var(--space-6); height: var(--space-6); flex: none; border-radius: var(--radius-pill); background: var(--wash); color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.vista-inicio .inicio-group-title .muted { font-weight: var(--weight-regular); }
+.inicio-subtitle { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--muted); }
+.fecha-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.fecha-row > .button { flex: none; min-height: 44px; }
 .emphasis-turn > strong {
   font-size: var(--text-md);
   font-weight: var(--weight-bold);

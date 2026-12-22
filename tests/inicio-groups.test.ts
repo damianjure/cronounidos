@@ -10,13 +10,12 @@ const m = vi.hoisted(() => ({
   name: "Ana Pérez" as string | null,
   person: null as string | null,
   live: null as string | null,
+  bandeja: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 // The Bandeja's number has its own tests; here nothing waits for an answer.
-vi.mock("@/lib/bandeja-load", () => ({
-  loadBandeja: async () => ({ failed: [] }),
-}));
+vi.mock("@/lib/bandeja-load", () => ({ loadBandeja: m.bandeja }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 // The invitation reads this device's storage on the client: here it is a marker.
@@ -70,6 +69,7 @@ const extra: Record<string, unknown> = {};
 
 beforeEach(() => {
   vi.resetAllMocks();
+  m.bandeja.mockResolvedValue({ failed: [] });
   m.upcoming = upcoming;
   m.notifications = 0;
   m.name = "Ana Pérez";
@@ -199,11 +199,16 @@ it("Ahora · live: the meeting in progress wins over an answer that is asked", a
   expect(html).not.toContain("Te piden una respuesta");
 });
 
-it("Ahora · answer: invitations, proposals and rehearsal invites are one card with the total", async () => {
+it("Para hacer · answer: for Admin, invitations are one card with inline answers", async () => {
   extra.my_invitation_offers = [OFFER];
   extra.my_rehearsal_invitations = [INVITE];
+  m.bandeja.mockResolvedValue({
+    failed: [],
+    offers: [{ id: "o" }],
+    rehearsals: [{ invitation_id: "r", date: "2099-11-01" }],
+  });
   const html = await render();
-  const ahora = section(html, "Ahora", "Para hacer");
+  const ahora = section(html, "Para hacer", "Próximas");
   expect(ahora).toContain("Te piden una respuesta");
   expect(plain(ahora)).toContain("2 invitaciones");
   // Their own actions are still there, answered in place.
@@ -211,7 +216,8 @@ it("Ahora · answer: invitations, proposals and rehearsal invites are one card w
   expect(ahora).toContain("Invitación a ensayo");
   expect(ahora.match(/>Aceptar</g)).toHaveLength(2);
   expect(ahora.match(/>Rechazar</g)).toHaveLength(2);
-  // The meeting being prepared gives way: one card in «Ahora».
+  expect(plain(ahora)).toContain("Para hacer · 2");
+  // The meeting being prepared still gives way to what asks for an answer.
   expect(ahora).not.toContain("Completar equipos pendientes");
   expect(html).not.toContain("Estás al día");
 });
@@ -360,7 +366,7 @@ it("Ahora · «Estás al día» when nothing asks for anything", async () => {
   expect(html).not.toContain("No tenés nada para responder");
 });
 
-it("Para hacer: at most 5 pendientes, the total beside the title and «Ver los N pendientes» to the full list", async () => {
+it("Para hacer: for Admin, at most 5 rows outside the Bandeja's number and a link to the full list", async () => {
   extra.meeting_summary = {
     attention: [1, 2, 3, 4, 5, 6].map((n) => ({
       kind: "required",
@@ -369,11 +375,13 @@ it("Para hacer: at most 5 pendientes, the total beside the title and «Ver los N
   };
   const html = await render();
   const forYouHtml = section(html, "Para hacer", "Próximas");
-  expect(forYouHtml).toContain('<span class="inicio-count">6</span>');
+  // None of these is in the Bandeja: the title carries no number.
+  expect(forYouHtml).not.toContain("inicio-count");
+  expect(plain(forYouHtml)).not.toContain("Para hacer ·");
   expect(forYouHtml.match(/class="tap-row"/g)).toHaveLength(5);
   expect(forYouHtml).toContain("Falta puesto 5");
   expect(forYouHtml).not.toContain("Falta puesto 6");
-  expect(plain(forYouHtml)).toContain("Ver los 6 pendientes");
+  expect(plain(forYouHtml)).toContain("Ver todos los pendientes");
   expect(forYouHtml).toContain('href="/inicio?pendientes=1"');
 });
 
@@ -398,8 +406,8 @@ it("Para hacer: five or fewer show no «Ver los N pendientes» link", async () =
   };
   const html = await render();
   const forYouHtml = section(html, "Para hacer", "Después");
-  expect(forYouHtml).toContain('<span class="inicio-count">1</span>');
-  expect(plain(forYouHtml)).not.toContain("Ver los");
+  expect(forYouHtml).toContain("Falta uno");
+  expect(plain(forYouHtml)).not.toMatch(/Ver (los|todos)/);
 });
 
 it("Para hacer: assignments and tasks that wait for this person are pendientes too", async () => {
@@ -686,8 +694,8 @@ describe("Plan UI/UX, tanda 7: una reunión, un lugar", () => {
     const forYouHtml = section(html, "Para hacer", "Tus fechas");
     expect(dateless(forYouHtml)).toContain("Armar letra de cierre");
     expect(dateless(forYouHtml)).not.toContain("Ensayo general");
-    expect(forYouHtml).toContain('<span class="inicio-count">1</span>');
-    // La asignación sigue a un toque, con su estado, en «Tus fechas».
+    expect(forYouHtml.match(/class="tap-row"/g)).toHaveLength(1);
+    // La asignación sigue a un toque en «Tus fechas».
     const dates = section(html, "Tus fechas", "Después");
     expect(dateless(dates)).toContain("Ensayo general");
     expect(dates).toContain("/bandeja?tab=responder&amp;meeting=");
