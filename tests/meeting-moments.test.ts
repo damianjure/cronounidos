@@ -213,7 +213,7 @@ const answers =
             {
               id,
               name: "Cámara",
-              configure: false,
+              configure: true,
               roles: [],
               people: [],
               positions: [],
@@ -273,6 +273,7 @@ it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cu
     await Personas({ params: Promise.resolve({ id }) }),
   );
   expect(html).toContain(">Equipos</h2>");
+  expect(html).toContain("Cámara");
   expect(html).toContain("Participantes");
   expect(html).toContain('name="back" value="personas"');
   for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
