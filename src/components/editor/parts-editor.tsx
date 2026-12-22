@@ -1,5 +1,6 @@
 "use client";
 
+import { minutesLabel } from "@/lib/live/model";
 import { Button } from "@/components/ui/button";
 import type { EditorBlock } from "@/lib/editor/model";
 import {
@@ -26,7 +27,7 @@ export function PredefinedBlockMenu({
 }) {
   return (
     <label className="predefined-block">
-      <span className="visually-hidden">Bloque predefinido</span>
+      <span className="visually-hidden">Actividad predefinida</span>
       <select
         disabled={disabled}
         value=""
@@ -37,7 +38,7 @@ export function PredefinedBlockMenu({
           else onAdd(value);
         }}
       >
-        <option value="">Bloque predefinido…</option>
+        <option value="">Actividad predefinida…</option>
         {PREDEFINED_BLOCKS.map((b) => (
           <option key={b.key} value={b.key}>
             {b.name} · {b.visibility === "public" ? "público" : "interno"}
@@ -96,7 +97,7 @@ export function PartsEditor({
     );
   return (
     <div className="editor-parts">
-      <h3>Partes del bloque</h3>
+      <h3>Partes de la actividad</h3>
       <ol>
         {block.parts.map((p, i) => (
           <li key={p.clientKey}>
@@ -230,12 +231,12 @@ export function PartsEditor({
           disabled={busy}
           onClick={() => onChange(mergeParts(block))}
         >
-          Volver a bloque simple
+          Volver a actividad simple
         </Button>
       </div>
       <p className="muted">
-        La duración del bloque es la suma de sus partes (
-        {Math.round(block.durationSeconds / 60)} min).
+        La duración de la actividad es la suma de sus partes (
+        {minutesLabel(block.durationSeconds)}).
       </p>
     </div>
   );

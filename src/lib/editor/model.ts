@@ -181,7 +181,7 @@ export const snapshotSchema = z
       if (keys.has(b.clientKey))
         ctx.addIssue({
           code: "custom",
-          message: "Bloques repetidos.",
+          message: "Actividades repetidas.",
           path: ["blocks", index],
         });
       keys.add(b.clientKey);
@@ -207,7 +207,7 @@ export const snapshotSchema = z
         if (isFreeBlock(b) || isHeaderBlock(b) || total !== b.durationSeconds)
           ctx.addIssue({
             code: "custom",
-            message: "Las partes deben sumar la duración del bloque.",
+            message: "Las partes deben sumar la duración de la actividad.",
             path: ["blocks", index, "parts"],
           });
       }

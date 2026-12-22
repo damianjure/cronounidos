@@ -1,4 +1,5 @@
 "use client";
+import { monthTitle } from "@/lib/availability/calendar";
 import {
   useEffect,
   useId,
@@ -17,22 +18,11 @@ import {
   toggleMonth,
 } from "@/lib/availability/day-picker";
 
-const monthName = new Intl.DateTimeFormat("es-AR", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 const weekdayName = new Intl.DateTimeFormat("es-AR", {
   weekday: "short",
   timeZone: "UTC",
 });
 const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
-
-/** «Enero de 2027», capitalised, for the heading of a month group. */
-function monthTitle(iso: string) {
-  const text = monthName.format(at(iso)).replace(" de ", " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 const noSubscribe = () => () => {};
 
@@ -123,7 +113,10 @@ export function DayPicker({
             >
               <div className="day-picker-head">
                 <strong id={`${headingId}-${group[0].slice(0, 7)}`}>
-                  {monthTitle(group[0])}
+                  {monthTitle(
+                    Number(group[0].slice(0, 4)),
+                    Number(group[0].slice(5, 7)),
+                  )}
                 </strong>
                 {ready && group.length > 1 && (
                   <button

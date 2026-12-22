@@ -1568,6 +1568,12 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 - **Historial:** un cambio de asignación dice qué pasó: «Tomás confirmó en Música», «avisó que no puede»; si lo cargó otra persona, «Carla marcó que Marcos no puede». Una cuenta eliminada no dice de quién era: ese nombre ya no existe.
 - **Programa va entero en los chips de Reuniones.** Es una excepción más al corte a 7 letras del 11/12/2026, que sigue vigente para los demás.
 
+### Segunda tanda de la revisión general: un nombre para cada cosa (22/12/2026)
+
+- **Decidido por el propietario** («arrancá con la segunda tanda»): «actividad» en lugar de «bloque», «Publicada» para la reunión, «Diciembre de 2026» y «2 h 17 min» en toda la app.
+- **No cambian** las direcciones, los nombres internos ni los datos: solo lo que se lee. Los avisos ya enviados conservan su texto.
+- **Reportes:** reemplaza la regla de minutos hasta 3 horas; desde una hora se dice en horas.
+
 ### Correos enviados: 90 días y seguimiento anónimo (22/12/2026)
 
 - **Retención:** el registro de cada correo enviado se guarda 90 días y después se borra solo («Sí, 90 días»). Alcanza para revisar un «no me llegó» sin acumular datos. Vale para las tres colas de correo; no toca avisos de la app, historial, pedidos ni respuestas de feedback. Detalle: [EMAIL.md](EMAIL.md).

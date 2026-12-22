@@ -223,6 +223,8 @@ describe("configuration and preview", () => {
     );
     expect(html).not.toContain("Ensayo");
     expect(html).not.toContain("Ana Ficticia");
-    expect(html).toContain("El programa publicado no tiene bloques públicos.");
+    expect(html).toContain(
+      "El programa publicado no tiene actividades públicas.",
+    );
   });
 });

@@ -1,4 +1,5 @@
 import { dateLabel, dateTimeLabel, timeLabel } from "@/lib/date-label";
+import { durationText } from "@/lib/editor/presentation";
 import { minutesLabel } from "@/lib/live/model";
 // «Compartir programa» (A42–A49, A56–A58). The published snapshot below is the
 // only input: it has no notes, area indications, contacts, feedback or draft
@@ -50,7 +51,7 @@ export const teamFields = {
     totalDuration: "Duración total",
   },
   blocks: {
-    name: "Nombre del bloque",
+    name: "Nombre de la actividad",
     start: "Hora de inicio",
     end: "Finalización prevista",
     duration: "Duración",
@@ -58,7 +59,7 @@ export const teamFields = {
     role: "Función",
     subactivities: "Subactividades",
     songs: "Títulos de canciones",
-    numbering: "Numeración de bloques",
+    numbering: "Numeración de actividades",
   },
   footer: {
     generatedAt: "Fecha y hora de generación",
@@ -228,7 +229,7 @@ export function teamDocument(
     if (show.subactivities)
       for (const s of block.subactivities)
         details.push(
-          `En simultáneo: ${s.title} (desde +${Math.round(s.offsetSeconds / 60)} min · ${minutesLabel(s.durationSeconds)})${show.people && s.person ? ` · ${s.person}` : ""}`,
+          `En simultáneo: ${s.title} (desde +${durationText(s.offsetSeconds)} · ${minutesLabel(s.durationSeconds)})${show.people && s.person ? ` · ${s.person}` : ""}`,
         );
     if (show.songs && block.songs.length)
       details.push(`Canciones: ${block.songs.join(", ")}`);

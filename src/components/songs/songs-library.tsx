@@ -196,7 +196,7 @@ export async function SongsLibrary({
           : query.ok === "cifrado"
             ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
             : query.ok === "agregada-reunion"
-              ? "Quedó en el primer bloque de música de la próxima reunión."
+              ? "Quedó en la primera actividad de música de la próxima reunión."
               : query.ok === "eliminada"
                 ? "Ya no está en la biblioteca."
                 : "Quedó en la biblioteca.";

@@ -1,4 +1,5 @@
 "use client";
+import { minutesLabel } from "@/lib/live/model";
 import Link from "next/link";
 import { timeLabel } from "@/lib/date-label";
 import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
@@ -106,7 +107,7 @@ function LiveFollowBody({
             Empezó {clock(view.now.startedAt)} ·{" "}
             {view.now.overtime
               ? "se pasó del tiempo previsto"
-              : `quedan ${view.now.remainingMinutes} min`}
+              : `quedan ${minutesLabel(view.now.remainingMinutes * 60)}`}
           </p>
         )}
         {view.now && view.status === "running" && (
@@ -140,7 +141,7 @@ function LiveFollowBody({
           <p className="follow-tag">
             Te toca · {clock(view.turn.startsAt)}
             {view.status === "running"
-              ? ` · en ${view.turn.inMinutes} min`
+              ? ` · en ${minutesLabel(view.turn.inMinutes * 60)}`
               : ""}
           </p>
           <h2>

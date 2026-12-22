@@ -172,13 +172,14 @@ const words: Record<string, string> = {
   "music:advance_saved": "Se cargó un setlist previo",
   "music:advance_chosen": "Se eligió la reunión de un setlist previo",
   "music:advance_retried": "Se reintentó compartir un setlist previo",
-  "music:link_added": "Se agregó un enlace de Música a un bloque",
-  "music:link_removed": "Se quitó un enlace de Música de un bloque",
+  "music:link_added": "Se agregó un enlace de Música a una actividad",
+  "music:link_removed": "Se quitó un enlace de Música de una actividad",
   "multimedia:material_prepared": "Se marcó el material como Preparado",
   "multimedia:lyrics_reviewed": "Se revisó la letra de una canción",
   "multimedia:propresenter_updated": "Se actualizó una letra en ProPresenter",
-  "multimedia:link_added": "Se agregó un enlace de Multimedia a un bloque",
-  "multimedia:link_removed": "Se quitó un enlace de Multimedia de un bloque",
+  "multimedia:link_added": "Se agregó un enlace de Multimedia a una actividad",
+  "multimedia:link_removed":
+    "Se quitó un enlace de Multimedia de una actividad",
 };
 export function historyWords(row: Pick<HistoryRow, "source" | "kind">) {
   return (

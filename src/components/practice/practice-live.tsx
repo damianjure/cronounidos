@@ -1,5 +1,6 @@
 "use client";
 
+import { minutesLabel } from "@/lib/live/model";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { EditorBlock } from "@/lib/editor/model";
@@ -8,7 +9,6 @@ import { practiceFocus } from "@/lib/practice";
 const two = (n: number) => String(n).padStart(2, "0");
 const timer = (seconds: number) =>
   `${seconds < 0 ? "+" : ""}${Math.floor(Math.abs(seconds) / 60)}:${two(Math.abs(seconds) % 60)}`;
-const minutes = (seconds: number) => `${Math.round(seconds / 60)} min`;
 
 /** The live screen with a real clock and no server: nothing is recorded. */
 export function PracticeLive({
@@ -61,14 +61,16 @@ export function PracticeLive({
               {timer(remaining)}
             </p>
             <p className="live-timer-caption">
-              de {minutes(current.durationSeconds)}
+              de {minutesLabel(current.durationSeconds)}
             </p>
           </section>
           <section className="panel live-card live-next">
             <p className="live-tag">Sigue</p>
             <h2>{next ? next.name : "Fin de la reunión"}</h2>
             {next && (
-              <p className="live-next-meta">{minutes(next.durationSeconds)}</p>
+              <p className="live-next-meta">
+                {minutesLabel(next.durationSeconds)}
+              </p>
             )}
           </section>
           <div className="meeting-row-actions">

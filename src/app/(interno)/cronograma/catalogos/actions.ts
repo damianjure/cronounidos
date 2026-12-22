@@ -388,7 +388,7 @@ export async function saveBlockTemplate(input: {
         "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
   revalidatePath("/cronograma");
-  return { ok: true, message: "Plantilla de bloque guardada." };
+  return { ok: true, message: "Plantilla de actividad guardada." };
 }
 
 export async function deleteBlockTemplate(form: FormData) {

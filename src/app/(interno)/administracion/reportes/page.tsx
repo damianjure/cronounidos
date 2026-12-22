@@ -22,7 +22,7 @@ const signed = (value: number | null) =>
     : `${value > 0 ? "+" : value < 0 ? "−" : ""}${durationLabel(value)}`;
 // "28 de 30 min" while both are short; otherwise each side gets its unit.
 const ranOf = (actual: number, planned: number) =>
-  actual < 180 && planned < 180
+  actual < 60 && planned < 60
     ? `${actual} de ${planned} min`
     : `${durationLabel(actual)} de ${durationLabel(planned)}`;
 // Same rule as the calendar, the matrix and the Puestos bar (rounds down).

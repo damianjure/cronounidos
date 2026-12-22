@@ -24,7 +24,7 @@ import { ProgramPreview } from "./program-preview";
 const LOGO = "/icons/icon-192.png";
 const groupTitles: Record<TeamGroup, string> = {
   header: "Encabezado",
-  blocks: "Bloques",
+  blocks: "Actividades",
   footer: "Pie del documento",
 };
 const locked = (group: TeamGroup, key: string) =>
@@ -193,7 +193,7 @@ export function ShareProgram({
               />
               <span>
                 <strong>Público</strong>
-                <small>Solo bloques públicos, sin personas.</small>
+                <small>Solo actividades públicas, sin personas.</small>
               </span>
             </label>
             <label>
@@ -206,14 +206,14 @@ export function ShareProgram({
               <span>
                 <strong>Equipo</strong>
                 <small>
-                  Incluye bloques internos. Sin notas ni indicaciones.
+                  Incluye actividades internas. Sin notas ni indicaciones.
                 </small>
               </span>
             </label>
           </fieldset>
           {kind === "public" ? (
             <p className="muted">
-              Solo bloques públicos, con horario y duración.
+              Solo actividades públicas, con horario y duración.
             </p>
           ) : (
             (Object.keys(teamFields) as TeamGroup[]).map((group) => {

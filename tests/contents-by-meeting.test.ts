@@ -152,8 +152,8 @@ it("groups past meetings by month, newest first", () => {
     mk("2026-10-25"),
   ]);
   expect(groups.map((g) => [g.label, g.items.length])).toEqual([
-    ["Noviembre 2026", 2],
-    ["Octubre 2026", 1],
+    ["Noviembre de 2026", 2],
+    ["Octubre de 2026", 1],
   ]);
 });
 

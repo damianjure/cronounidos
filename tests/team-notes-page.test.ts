@@ -87,7 +87,9 @@ it("names the authorized team and retains its empty state", async () => {
   );
   const html = await render();
   expect(html).toContain("Contenido · Sonido");
-  expect(html).toContain("Esta reunión no tiene bloques asignados a tu equipo");
+  expect(html).toContain(
+    "Esta reunión no tiene actividades asignadas a tu equipo",
+  );
   expect(html).toContain(
     '<details class="page-help"><summary>Cómo funciona</summary>',
   );

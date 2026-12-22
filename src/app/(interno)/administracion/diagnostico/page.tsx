@@ -36,7 +36,7 @@ const eventLabels: Record<(typeof diagnosticEvents)[number], string> = {
   realtime_recovered: "Tiempo real recuperado",
   live_action_error: "Acción del vivo rechazada",
   live_advance: "Operador: botón → respuesta",
-  live_update: "Pantalla muestra el bloque nuevo",
+  live_update: "Pantalla muestra la actividad nueva",
   live_reconnect: "Reconexión tras perder la red",
   live_resume: "Volver a la app (bloqueo/desbloqueo)",
   clock_drift: "Desfase del cronómetro",
@@ -237,7 +237,7 @@ export default async function DiagnosticBacklog({
             )}
             <p className="muted">
               El objetivo del piloto es p95 de 1 s o menos en «Pantalla muestra
-              el bloque nuevo». La legibilidad a 3 m y las tareas que
+              la actividad nueva». La legibilidad a 3 m y las tareas que
               necesitaron ayuda se anotan a mano.
             </p>
           </details>

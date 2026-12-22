@@ -48,7 +48,7 @@ describe("meetingPill", () => {
     );
   });
   it("keeps published and in-progress labels", () => {
-    expect(meetingPill({ status: "published", live: false })).toBe("Publicado");
+    expect(meetingPill({ status: "published", live: false })).toBe("Publicada");
     expect(meetingPill({ status: "published", live: true })).toBe("En curso");
   });
 });

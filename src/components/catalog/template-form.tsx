@@ -1,5 +1,6 @@
 "use client";
 
+import { minutesLabel } from "@/lib/live/model";
 import { useState } from "react";
 import { KeepForm } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -65,7 +66,9 @@ export function TemplateForm({
           value={lines}
           onChange={(e) => setLines(e.target.value)}
         />
-        <small className="muted">{totalMinutes(lines)} min en total</small>
+        <small className="muted">
+          {minutesLabel(totalMinutes(lines) * 60)} en total
+        </small>
       </label>
       <fieldset className="field">
         <legend>Puestos</legend>

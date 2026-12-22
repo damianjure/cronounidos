@@ -1026,7 +1026,7 @@ async function Preparation({
         </section>
       )}
       <section className="panel area-blocks" aria-labelledby="ind-title">
-        <h2 id="ind-title">Indicaciones por bloque</h2>
+        <h2 id="ind-title">Indicaciones por actividad</h2>
         {!blocks.success || !indications.success ? (
           <p className="muted" role="status">
             No pudimos cargar las indicaciones.

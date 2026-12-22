@@ -149,7 +149,7 @@ export function BlockPicker({
             detalle.
           </p>
           <label className="field">
-            <RequiredLabel>Nombre del bloque</RequiredLabel>
+            <RequiredLabel>Nombre de la actividad</RequiredLabel>
             <input
               value={name}
               required

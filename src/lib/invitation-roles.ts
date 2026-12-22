@@ -29,7 +29,7 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
         summary: "Armás y corregís el programa de las reuniones.",
         perms: [
           "Editar cronogramas y sus contenidos.",
-          "Elegir a las personas responsables de cada bloque.",
+          "Elegir a las personas responsables de cada actividad.",
           "Ver el programa y el contenido.",
         ],
         limits:

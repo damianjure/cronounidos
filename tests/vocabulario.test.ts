@@ -48,6 +48,19 @@ describe("vocabulario visible", () => {
     expect(offenders(/[Aa]dministrador(es)?(?![a-zñ])/)).toEqual([]);
   });
 
+  // Segunda tanda de textos (22/12/2026): lo que se arma y se comparte es una
+  // «actividad». Quedan fuera la dirección (`bloque=`, `#bloque-`, `.bloque`).
+  it("dice «actividad» y no «bloque»", () => {
+    expect(offenders(/(?<![-.#&\w])[Bb]loques?(?![\wáéíóúñ=-])/)).toEqual([]);
+  });
+
+  it("los minutos se escriben con una función común, no sueltos en la pantalla", () => {
+    // «2 h 17 min», nunca «137 min»: redondear a mano deja los minutos crudos.
+    expect(offenders(/Math\.round\([^)]*[sS]econds \/ 60\)\}? min/)).toEqual(
+      [],
+    );
+  });
+
   it("«Planificación» ya no nombra una sección ni un rol", () => {
     expect(
       offenders(

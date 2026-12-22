@@ -58,7 +58,7 @@ export function PersonasParticipants({
     (a, b) => order(a.blockKey) - order(b.blockKey),
   );
   const blockName = (key: string) =>
-    blocks.find((b) => b.client_key === key)?.name ?? "Bloque";
+    blocks.find((b) => b.client_key === key)?.name ?? "Actividad";
   const hidden = (participantId: string, version: number) => (
     <>
       <input type="hidden" name="meetingId" value={id} />
@@ -255,12 +255,12 @@ export function PersonasParticipants({
       </section>
 
       <section className="fold-block">
-        <h2>Agregar al bloque</h2>
+        <h2>Agregar a la actividad</h2>
         <form action={addParticipant} className="auth-form">
           <input type="hidden" name="meetingId" value={id} />
           <BackField back={back} />
           <label className="field">
-            Bloque
+            Actividad
             <select name="blockKey" required>
               {blocks.map((b) => (
                 <option key={b.client_key} value={b.client_key}>

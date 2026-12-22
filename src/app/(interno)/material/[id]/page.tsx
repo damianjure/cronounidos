@@ -28,8 +28,8 @@ import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 const okText: Record<string, string> = {
-  preparado: "Bloque marcado como preparado.",
-  nota: "Canción y letra cargadas. El bloque vuelve a «Nuevo» hasta que Multimedia lo revise.",
+  preparado: "Material marcado como preparado.",
+  nota: "Canción y letra cargadas. La actividad vuelve a «Nuevo» hasta que Multimedia lo revise.",
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
   "letra-revisada": "Letra marcada como revisada.",
@@ -400,7 +400,7 @@ export default async function Material({
       <details className="page-help">
         <summary>Cómo funciona</summary>
         <p>
-          Lo recibido por bloque. «En preparación» hasta que lo marques como
+          Lo recibido por actividad. «En preparación» hasta que lo marques como
           preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
         </p>
       </details>

@@ -29,19 +29,19 @@ it("the list says how many blocks are new and how many are prepared", () => {
     materialStateText({
       blocks: [block(1, "new"), block(2, "new"), block(3, "prepared")],
     }),
-  ).toBe("2 bloques nuevos · 1 preparado");
+  ).toBe("2 actividades nuevas · 1 preparada");
   expect(materialStateText({ blocks: [block(1, "new")] })).toBe(
-    "1 bloque nuevo",
+    "1 actividad nueva",
   );
   expect(materialStateText({ blocks: [block(1, "prepared")] })).toBe(
-    "1 preparado",
+    "1 preparada",
   );
 });
 
 it("blocks with nothing received do not count; a link counts", () => {
   expect(materialStateText({ blocks: [block(1, "new", 0)] })).toBeNull();
   expect(materialStateText({ blocks: [block(1, "new", 0)] }, [key(1)])).toBe(
-    "1 bloque nuevo",
+    "1 actividad nueva",
   );
   expect(materialStateText(null)).toBeNull();
 });

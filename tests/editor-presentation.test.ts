@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { durationText } from "../src/components/editor/sortable-block";
+import { durationText } from "../src/lib/editor/presentation";
 import {
   blockPresentation,
   countLabel,
@@ -43,7 +43,7 @@ describe("editor heading summary", () => {
   };
   it("condenses date, time range and duration into one line", () => {
     expect(editorHeadingSummary(base).schedule).toBe(
-      "18/10/2026 · 10:00–11:05 · 65 min",
+      "18/10/2026 · 10:00–11:05 · 1 h 5 min",
     );
   });
   it("shows only the start when there are no activities yet", () => {
@@ -64,7 +64,7 @@ describe("editor heading summary", () => {
         endDate: "2026-10-19",
         totalMinutes: 870.5,
       }).schedule,
-    ).toBe("18/10/2026 · 10:00–00:30 (19/10/2026) · 870,5 min");
+    ).toBe("18/10/2026 · 10:00–00:30 (19/10/2026) · 14 h 30,5 min");
   });
   it("does not repeat in the heading what the status pill says", () => {
     expect(
@@ -73,7 +73,7 @@ describe("editor heading summary", () => {
   });
   it("forecasts the planned end, marking another day", () => {
     expect(editorHeadingSummary(base).endForecast).toBe(
-      "Finalización prevista 11:05 · 65 min",
+      "Finalización prevista 11:05 · 1 h 5 min",
     );
     expect(
       editorHeadingSummary({
@@ -82,7 +82,7 @@ describe("editor heading summary", () => {
         endDate: "2026-10-19",
         totalMinutes: 870.5,
       }).endForecast,
-    ).toBe("Finalización prevista 00:30 (19/10/2026) · 870,5 min");
+    ).toBe("Finalización prevista 00:30 (19/10/2026) · 14 h 30,5 min");
   });
   it.each([
     [{ busy: false, dirty: false }, "Guardado ✓"],
@@ -198,9 +198,11 @@ describe("la fecha se dice una vez en el celular", () => {
       busy: false,
       dirty: false,
     };
-    expect(editorHeadingSummary(input).schedule).toBe("10:00–12:17 · 137 min");
+    expect(editorHeadingSummary(input).schedule).toBe(
+      "10:00–12:17 · 2 h 17 min",
+    );
     expect(editorHeadingSummary({ ...input, compact: true }).schedule).toBe(
-      "Dom 22/11 · 10:00–12:17 · 137 min",
+      "Dom 22/11 · 10:00–12:17 · 2 h 17 min",
     );
   });
   it("durationText shows minutes as text", () => {

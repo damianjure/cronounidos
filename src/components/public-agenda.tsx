@@ -1,3 +1,4 @@
+import { durationLabel } from "@/lib/agenda/public-summary";
 import Link from "next/link";
 import { fullDateLabel, timeLabel } from "@/lib/date-label";
 import { nowKey } from "@/lib/public-now";
@@ -51,7 +52,7 @@ export function PublicAgenda({
                   {r.activity}
                 </span>
                 <span className="muted">
-                  {Math.round(r.duration_seconds / 60)} min
+                  {durationLabel(r.duration_seconds)}
                 </span>
               </div>
             ))}

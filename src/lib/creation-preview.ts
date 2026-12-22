@@ -1,3 +1,4 @@
+import { minutesLabel } from "@/lib/live/model";
 // «Se va a crear» (boceto H, 13/12/2026): what «Crear borrador» is about to make.
 export type CreationPreview = {
   activities: number;
@@ -33,7 +34,7 @@ export function previewRows(
     activities
       ? [
           count(activities, "actividad", "actividades"),
-          count(minutes, "minuto", "minutos"),
+          minutesLabel(minutes * 60),
         ]
       : ["Sin actividades", "Se arman después"],
     summary

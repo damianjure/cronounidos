@@ -90,5 +90,5 @@ it("F06A: the start field names the block start as reference, in seconds", () =>
       edit: vi.fn(),
     } as unknown as Parameters<typeof DetailPanel>[0]),
   );
-  expect(html).toContain("Comienza (segundos desde el inicio del bloque)");
+  expect(html).toContain("Comienza (segundos desde el inicio de la actividad)");
 });

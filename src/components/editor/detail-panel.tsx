@@ -314,7 +314,7 @@ export function DetailPanel({
                       else setError(result.message);
                     }}
                   >
-                    Guardar como plantilla de bloque
+                    Guardar como plantilla de actividad
                   </Button>
                 )}
                 <Button
@@ -1020,7 +1020,7 @@ export function DetailPanel({
                       </label>
                       <div className="field-grid">
                         <label className="field">
-                          Comienza (segundos desde el inicio del bloque)
+                          Comienza (segundos desde el inicio de la actividad)
                           <input
                             type="number"
                             min={0}

@@ -59,7 +59,7 @@ export function PersonasTeamNotes({
   if (!snapshot.blocks.length)
     return (
       <p className="muted">
-        Esta reunión no tiene bloques asignados a tu equipo.
+        Esta reunión no tiene actividades asignadas a tu equipo.
       </p>
     );
   return (
