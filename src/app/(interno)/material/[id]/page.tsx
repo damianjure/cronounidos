@@ -24,6 +24,7 @@ import {
   markPrepared,
   removeLink,
 } from "./actions";
+import { MeetingMore } from "@/components/meeting/meeting-heading";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
@@ -135,19 +136,25 @@ export default async function Material({
         <ChevronLeft size={18} aria-hidden="true" />
         Materiales
       </Link>
-      <div className="page-heading">
+      <div className="page-heading meeting-heading">
         <div>
           <h1>Material de Multimedia</h1>
           {meetingName && (
             <p className="muted material-meeting">{meetingName}</p>
           )}
         </div>
+        {meeting.kind === "loaded" && (
+          <div className="meeting-heading-actions">
+            <MeetingMore id={id} nav={meeting.data} />
+          </div>
+        )}
       </div>
       <MeetingNav
         id={id}
         moment="preparar"
         sub="material"
         volver={query.volver}
+        share={false}
       />
       {query.ok && okText[query.ok] && (
         <p className="notice" role="status">
