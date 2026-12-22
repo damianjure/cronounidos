@@ -18,6 +18,7 @@ import { fichaPath, withFlag } from "@/lib/personas-tabs";
 import { accountLabel } from "@/lib/directory-presentation";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { loadPendingProposals, proposalKey } from "@/lib/remove-from-team";
 
 export const metadata = { title: "Ficha de persona" };
 
@@ -272,6 +273,9 @@ export default async function Ficha({
       ),
     };
   }
+  const proposals = memberships.some((m) => canEditList(m.team_id))
+    ? await loadPendingProposals(a.client, a.orgId)
+    : new Set<string>();
   // With an approved account the ficha is the unified one: roles live in
   // «Equipos» and «Eliminar persona» sits next to «Eliminar cuenta».
   const unified = account?.status === "approved";
@@ -361,6 +365,7 @@ export default async function Ficha({
         functions={functions}
         canAssign={canAssign}
         canEditList={canEditList}
+        proposedIn={(teamId) => proposals.has(proposalKey(teamId, person.id))}
         account={teamAccount}
       />
       {canAdmin &&

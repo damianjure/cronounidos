@@ -1,3 +1,4 @@
+import { removeFromTeamNote } from "@/lib/remove-from-team";
 import { Fragment } from "react";
 import { MemberSearch } from "@/components/area/member-search";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
@@ -517,8 +518,9 @@ export default async function AreaTeam({
                         className="member-remove"
                         confirm={{
                           title: `¿Quitar a ${m.name.split(" ")[0]} del equipo?`,
-                          description:
-                            "Pierde el acceso y se quitan sus asignaciones futuras de este equipo. Su historial se conserva.",
+                          description: removeFromTeamNote({
+                            proposed: pendingProposal?.user_id === m.userId,
+                          }),
                           confirmLabel: "Quitar del equipo",
                         }}
                       >

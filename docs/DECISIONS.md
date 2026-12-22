@@ -1578,3 +1578,13 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 
 - **Retención:** el registro de cada correo enviado se guarda 90 días y después se borra solo («Sí, 90 días»). Alcanza para revisar un «no me llegó» sin acumular datos. Vale para las tres colas de correo; no toca avisos de la app, historial, pedidos ni respuestas de feedback. Detalle: [EMAIL.md](EMAIL.md).
 - **Seguimiento de Brevo:** queda en anónimo (Ajustes › E-mails transaccionales › Seguimiento › Sí): cuenta aperturas y clics sin asociarlos a cada persona. El plan actual no ofrece apagarlo.
+
+### Cinco decisiones antes de los testers (22/12/2026)
+
+Decididas por el propietario una por una, con cada caso revisado antes en el código.
+
+- **Canciones en la vista de lectura («Sí, mostralos»):** la actividad con canciones muestra los títulos, en orden y sin tono, a cualquiera que pueda abrir la reunión. Lo compartido por Música manda. Si Música preparó canciones y no las compartió, dice «Música todavía no compartió las canciones.» El tono queda en el Setlist.
+- **Responsables («Sí, mostralos»):** en una reunión **publicada**, cualquiera que pueda abrirla ve el nombre y la función de quien está a cargo de cada actividad. Sin contacto, sin si confirmó y sin motivos; quien avisó que no puede no aparece. En los borradores no cambia nada. Amplía la regla del 12/12/2026, que solo alcanzaba a quien puede editar.
+- **Cambio de fecha de un ensayo («Sí, hacelo así»):** la invitación aceptada por el Responsable de otro equipo vuelve a «pendiente» y se le avisa con la fecha nueva; mientras no contesta, sigue viendo el ensayo. Los programas paralelos se mueven con la reunión principal y sus confirmados vuelven a «pendiente». Si cambia solo la hora, no se vuelve a preguntar.
+- **Quitar de un equipo («Sí, dejalo así»):** la regla no cambia (se van también las facultades y la propuesta de ser Responsable). Todas las pantallas dicen lo mismo antes de confirmar: «Pierde el acceso y los permisos que tenía en este equipo, y se quitan sus asignaciones futuras. Conserva su cuenta y sus otros equipos.», y si hay una propuesta pendiente, «También se cancela la propuesta de ser Responsable.» A quien no tiene cuenta se le sigue diciendo solo lo que le toca.
+- **Recordatorio de letras («Sí, uno solo»):** un solo aviso, 48 horas antes. Se revisa con el uso de los testers.
