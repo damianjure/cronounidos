@@ -134,7 +134,7 @@ export function Shell({
       </a>
       {!guest && (
         <aside className="sidebar">
-          <Link href="/" className="logo">
+          <Link href="/inicio" className="logo">
             <span className="brand-mark">
               <Clock size={25} />
             </span>
@@ -176,7 +176,7 @@ export function Shell({
       )}
       <header className="topbar">
         <Link
-          href="/"
+          href={guest ? "/" : "/inicio"}
           className="logo"
           aria-label={guest ? "Crono US · agenda pública" : undefined}
         >

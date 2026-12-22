@@ -1673,6 +1673,11 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
       path: `/tmp/crono-live-${info.project.name}.png`,
       fullPage: true,
     });
+    // 22/12/2026: the closed console leads to Cierre (on a phone neither
+    // «Reunión» nor the bottom bar is drawn there).
+    await page.getByRole("link", { name: "Ir al cierre", exact: true }).click();
+    await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}\/cierre/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   } finally {
     await info.attach("realtime-packet-metadata", {
       body: JSON.stringify(realtimePackets),

@@ -9,7 +9,7 @@ it("la PWA conserva su identidad técnica y muestra Crono US", () => {
     name: "Crono US",
     short_name: "Crono US",
     id: "/",
-    start_url: "/",
+    start_url: "/?ir=inicio",
     scope: "/",
   });
   const layout = readFileSync("src/app/layout.tsx", "utf8");

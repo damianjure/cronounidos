@@ -340,6 +340,13 @@ Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/D
 
 «Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area` (desde el 13/12/2026; antes `/mi-area/equipo`). Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
 
+**Cortes de recorrido (22/12/2026, propietario; vigente):**
+
+- **«Equipo» también para Admin y Coordinación**, en «Más» (en la barra sigue siendo del Responsable). La pantalla ya les mostraba todos los equipos; faltaba el enlace.
+- **`/pendiente` dice lo que pasa:** «Falta pedir acceso» hasta que la persona toca «Solicitar acceso»; «Estamos revisando tu cuenta» solo cuando la solicitud existe; «Tu cuenta todavía no tiene acceso» si no se puede pedir.
+- **Consola en vivo cerrada:** debajo de los datos del cierre va el botón primario «Ir al cierre».
+- **Inicio propio:** la app instalada y «Volver al inicio» del 404 abren `/?ir=inicio`, que lleva a Inicio a quien tiene cuenta aprobada y muestra la agenda pública al resto. El logo lleva a Inicio con sesión aprobada y a la agenda pública sin ella.
+
 
 ### Escritorio — 07/12/2026
 
