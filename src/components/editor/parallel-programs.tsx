@@ -43,7 +43,11 @@ export function ParallelPrograms({
       {data.programs.length > 0 && (
         <div className="editor-toolbar">
           {data.programs.map((p) => (
-            <Link key={p.id} href={`/cronograma/${p.id}`} className="pill">
+            <Link
+              key={p.id}
+              href={`/cronograma/${p.id}`}
+              className="st st-wrap"
+            >
               {p.title} · {p.startLocalTime}
             </Link>
           ))}

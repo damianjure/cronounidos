@@ -46,7 +46,7 @@ export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
                 >
                   {text}
                   {row.badge && (
-                    <span className="pill" data-tone="neutral">
+                    <span className="st" data-tone="neutral">
                       {row.badge}
                     </span>
                   )}
@@ -60,7 +60,7 @@ export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
                 <div className="tap-row-static">
                   {text}
                   {row.badge && (
-                    <span className="pill" data-tone="neutral">
+                    <span className="st" data-tone="neutral">
                       {row.badge}
                     </span>
                   )}

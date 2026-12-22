@@ -33,9 +33,11 @@ describe("empty state with icon, hint and action", () => {
     expect(box).toMatch(/flex-direction:\s*column/);
     expect(box).toMatch(/text-align:\s*center/);
     expect(box).toMatch(/border:\s*0/);
-    expect(rule(".empty-state > h2")).toMatch(
-      /font-weight:\s*var\(--weight-heavy\)/,
-    );
+    expect(
+      rule(
+        ".empty-state > h2,\n.empty h2,\n.empty h3,\n.panel.empty > h3:first-child",
+      ),
+    ).toMatch(/font-weight:\s*var\(--weight-heavy\)/);
     expect(rule(".empty-icon")).toMatch(/background:\s*var\(--wash\)/);
   });
 });

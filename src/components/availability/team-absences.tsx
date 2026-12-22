@@ -24,8 +24,8 @@ export function TeamAbsences({ people }: { people: PersonAbsences[] }) {
                 {p.ranges.map((r) => (
                   <span
                     key={`${r.from}|${r.to}`}
-                    className="pill"
-                    data-tone="alert"
+                    className="st"
+                    data-tone="bad"
                   >
                     No disponible · {range(r)}
                   </span>

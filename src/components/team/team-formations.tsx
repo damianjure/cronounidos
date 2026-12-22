@@ -54,7 +54,7 @@ export function TeamFormations({
                   {formation.members.map((member) => (
                     <li key={member.personId}>
                       {member.name} ·{" "}
-                      <span className="pill">{member.roleName}</span>
+                      <span className="st st-wrap">{member.roleName}</span>
                     </li>
                   ))}
                 </ul>

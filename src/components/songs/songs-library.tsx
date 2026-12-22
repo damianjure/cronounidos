@@ -590,7 +590,9 @@ export async function SongsLibrary({
             {sheetNotice}
             {nextMeeting?.songIds.has(s.id) && (
               <p className="song-add-meeting">
-                <span className="pill">Ya está en {nextMeeting.title}</span>
+                <span className="st st-wrap">
+                  Ya está en {nextMeeting.title}
+                </span>
               </p>
             )}
             <FichaTabs

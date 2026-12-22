@@ -33,14 +33,14 @@ export default async function DesignSystem() {
           <Button disabled>Deshabilitado</Button>
         </div>
         <div className="ds-row">
-          <span className="pill">Etiqueta</span>
-          <span className="coverage-badge" data-coverage="red">
+          <span className="st">Etiqueta</span>
+          <span className="st" data-tone="bad">
             Crítico
           </span>
-          <span className="coverage-badge" data-coverage="yellow">
+          <span className="st" data-tone="warn">
             Parcial
           </span>
-          <span className="coverage-badge" data-coverage="green">
+          <span className="st" data-tone="ok">
             Cubierto
           </span>
         </div>

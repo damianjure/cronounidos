@@ -445,7 +445,7 @@ export default async function AreaTeam({
           <span className="member-who">
             <strong>{m.name}</strong>
             {responsible ? (
-              <span className="pill">
+              <span className="st">
                 {area.areaKey === "program"
                   ? "Coordinador de reunión"
                   : levelLabel(m.level)}

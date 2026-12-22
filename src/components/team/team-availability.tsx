@@ -490,21 +490,21 @@ export async function TeamAvailability({
             .join(", ");
         const counts = [
           {
-            tone: "success",
+            tone: "ok",
             sign: "✓",
             n: can.length,
             one: "puede",
             many: "pueden",
           },
           {
-            tone: "pending",
+            tone: "warn",
             sign: "?",
             n: by("pending").length,
             one: "sin responder",
             many: "sin responder",
           },
           {
-            tone: "alert",
+            tone: "bad",
             sign: "✕",
             n: by("cannot").length,
             one: "no puede",
@@ -522,7 +522,7 @@ export async function TeamAvailability({
               <strong>{weekdayDateLabel(date)}</strong>
               <span className="availability-counts">
                 {counts.map((c) => (
-                  <span key={c.tone} className="pill" data-tone={c.tone}>
+                  <span key={c.tone} className="st" data-tone={c.tone}>
                     <span aria-hidden="true">
                       {c.sign} {c.n}
                     </span>

@@ -180,11 +180,11 @@ export default async function Material({
                 <span>
                   <strong>{r.title}</strong>{" "}
                   {r.status === "pending" ? (
-                    <span className="pill" data-tone="pending">
+                    <span className="st" data-tone="warn">
                       Para revisar
                     </span>
                   ) : (
-                    <span className="pill" data-tone="success">
+                    <span className="st" data-tone="ok">
                       <span aria-hidden="true">✓ </span>
                       {r.via === "propresenter"
                         ? "Actualizada en ProPresenter"
@@ -253,8 +253,8 @@ export default async function Material({
           <div className="material-block-head">
             <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
             <span
-              className="pill"
-              data-tone={b.state === "prepared" ? "success" : "pending"}
+              className="st"
+              data-tone={b.state === "prepared" ? "ok" : "warn"}
             >
               {b.state === "prepared" && <span aria-hidden="true">✓ </span>}
               {b.state === "prepared" ? "Preparado" : "Nuevo"}

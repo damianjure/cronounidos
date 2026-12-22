@@ -24,10 +24,7 @@ export function FirstMeetingCard({
               <strong>{step.name}</strong>
               <small className="muted">{step.detail}</small>
             </span>
-            <span
-              className="pill"
-              data-tone={step.done ? "success" : undefined}
-            >
+            <span className="st" data-tone={step.done ? "ok" : undefined}>
               {step.done ? "✓ Listo" : "Falta"}
             </span>
           </li>

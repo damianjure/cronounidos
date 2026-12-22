@@ -13,15 +13,11 @@ const cerca = (size, esperado) => Math.abs(size - esperado) <= 1;
 // Title rules by the role the collector gave each heading (`funcion`).
 function revisarTitulo(t, ancho, F, D) {
   const medido = `${t.funcion} ${t.size}px/${t.weight}`;
-  if (t.funcion === "seccion") {
+  // An empty state speaks like a section (owner, 22/12/2026).
+  if (t.funcion === "seccion" || t.funcion === "vacio") {
     const { size, weight } = TITULO_SECCION;
     if (!cerca(t.size, size) || t.weight !== weight)
       F("texto-titulo", t, medido, `${size}/${weight}`);
-    return;
-  }
-  if (t.funcion === "vacio") {
-    if (!cerca(t.size, 20) || t.weight !== 800)
-      F("texto-titulo", t, medido, "20/800");
     return;
   }
   // The meeting title is 28 px at every width (owner, 12/12/2026; it was 30
@@ -29,15 +25,10 @@ function revisarTitulo(t, ancho, F, D) {
   const reunion = /meeting-heading/.test(t.sel ?? "");
   const esperado = {
     pantalla: !reunion && ancho >= 768 ? [28, 36] : [28],
-    tarjeta: [20],
+    tarjeta: [16],
     item: [16],
   }[t.funcion];
   if (!esperado) return;
-  // DESIGN.md also lists a card under the 16/600 item title.
-  if (t.funcion === "tarjeta" && cerca(t.size, 16)) {
-    D("titulo-tarjeta", t, medido, "20/700 o 16/600");
-    return;
-  }
   if (!esperado.some((e) => cerca(t.size, e)))
     F("texto-titulo", t, medido, `${esperado.join(" o ")}px`);
   if (t.funcion !== "item" && t.weight === 600)

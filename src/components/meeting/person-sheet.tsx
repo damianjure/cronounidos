@@ -17,10 +17,10 @@ import {
 import { SheetButton } from "./sheet-host";
 
 const TONE = {
-  confirmed: "success",
-  pending: "pending",
-  unsure: "pending",
-  unavailable: "alert",
+  confirmed: "ok",
+  pending: "warn",
+  unsure: "warn",
+  unavailable: "bad",
 } as const;
 
 /** The state of one place; the color always comes with its words. */
@@ -33,7 +33,7 @@ export function PlacePill({
   ask?: string;
 }) {
   return (
-    <span className="pill" data-tone={TONE[status]}>
+    <span className="st" data-tone={TONE[status]}>
       {status === "confirmed" && <span aria-hidden="true">✓ </span>}
       {isWaiting(status) && ask ? ask : confirmationLabels[status]}
     </span>

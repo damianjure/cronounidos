@@ -244,7 +244,7 @@ it("marks pending area state as pending, never as ready", async () => {
   withPrep(() => prep([]));
   const html = await render();
   expect(html).toMatch(
-    /class="pill" data-tone="neutral"[^>]*>.*Pendiente<\/span>/,
+    /class="st" data-tone="neutral"[^>]*>.*Pendiente<\/span>/,
   );
 });
 
@@ -252,7 +252,7 @@ it("whoever sets the state sees it once, in a soft segmented control", async () 
   withPrep(() => prepFor([], { canManage: true }));
   const html = await render();
   expect(html).toContain(">Preparación</h2>");
-  expect(html).not.toContain('class="pill"');
+  expect(html).not.toContain('class="st"');
   expect(html).toContain("Sin tareas necesarias: marcala lista cuando esté.");
   expect(html.match(/>Pendiente</g)).toHaveLength(1);
   expect(html).toMatch(
@@ -374,8 +374,8 @@ it("R-16: an overdue task wears an alert pill, a pending one does not", async ()
     ]),
   );
   const html = await render();
-  expect(html).toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Vencida/);
-  expect(html).not.toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Pendiente/);
+  expect(html).toMatch(/data-tone="bad"[^>]*>(<[^>]+>)*Vencida/);
+  expect(html).not.toMatch(/data-tone="bad"[^>]*>(<[^>]+>)*Pendiente/);
 });
 
 it("R-25: with no upcoming meetings a person with two areas can still switch area", async () => {

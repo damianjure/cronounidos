@@ -421,13 +421,13 @@ export default async function Schedule({
                             out of the ordinary gets a pill. */}
                               {m.status !== "published" && (
                                 <span
-                                  className="pill schedule-state"
+                                  className="st schedule-state"
                                   data-state={m.status}
                                   data-tone={
                                     m.status === "draft"
-                                      ? "pending"
+                                      ? "warn"
                                       : m.status === "cancelled"
-                                        ? "alert"
+                                        ? "bad"
                                         : undefined
                                   }
                                 >
@@ -435,12 +435,12 @@ export default async function Schedule({
                                 </span>
                               )}
                               {changes && (
-                                <span className="pill" data-tone="pending">
+                                <span className="st" data-tone="warn">
                                   Con cambios sin publicar
                                 </span>
                               )}
                               {interruptedLive.has(m.id) && (
-                                <span className="pill" data-tone="alert">
+                                <span className="st" data-tone="bad">
                                   Jornada interrumpida
                                 </span>
                               )}

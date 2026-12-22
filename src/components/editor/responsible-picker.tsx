@@ -150,7 +150,7 @@ export function ResponsiblePicker({
                     {person.detail && <small>{person.detail}</small>}
                   </span>
                   {person.away && (
-                    <span className="pill" data-state="unavailable">
+                    <span className="st" data-tone="bad">
                       No disponible
                     </span>
                   )}
