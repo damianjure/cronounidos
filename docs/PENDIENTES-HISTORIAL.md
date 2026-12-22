@@ -1818,3 +1818,7 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 
 - [x] ~~Responder: la tarjeta de una invitación ocupa más de una pantalla (tres botones, «Deshacer» sobre «Aún no lo sé» y dos párrafos), y el título se parte en cinco renglones por la pastilla de estado.~~ Hecho el 22/12/2026: tarjeta con fecha, título en un renglón, dos botones y un solo párrafo de ayuda. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [x] ~~Reuniones › Lista a 360 px: tres filas de controles antes de la primera reunión, que empieza pasada la mitad de la pantalla.~~ Hecho el 22/12/2026: una fila de acciones y una de filtros; la lista va agrupada por día. La parte de las pestañas sigue abierta en PENDIENTES. (auditoría general, 22/12/2026)
+
+## Movido el 22/12/2026 desde PENDIENTES.md (reglas únicas de interfaz)
+
+- [x] Cinco puntos que el documento de diseño anterior resuelve de más de una forma: corte de «Ver las N», cómo se muestra «Publicada», título del estado vacío, botones de respuesta y áreas táctiles de 32 a 40 px. Lista en `DESIGN.md › Pendiente de decidir`. (reglas únicas de interfaz, 22/12/2026) Decididos por el propietario el 22/12/2026 con maqueta; quedaron escritos en `DESIGN.md › Estándar de pantalla`.

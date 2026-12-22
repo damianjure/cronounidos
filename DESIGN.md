@@ -124,7 +124,7 @@ No se escriben a mano radios, capas ni `44px`: se usa el token. Quedan fuera de 
 
 ## Estándar de pantalla
 
-Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen las aprobó el propietario el 22/12/2026 con maqueta, después de medir 43 pantallas a 360 px. **Valen para todo lo nuevo y para lo que se toque.** La app todavía no las cumple en todas las pantallas: se aplican por tandas, anotadas en [docs/PENDIENTES.md](docs/PENDIENTES.md). Los chequeos automáticos se actualizan junto con la tanda que aplica cada regla.
+Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen, y cinco puntos sueltos («Ver las N», «Publicada», título del estado vacío, botones de respuesta y excepciones a los 44 px), las aprobó el propietario el 22/12/2026 con maqueta, después de medir 43 pantallas a 360 px. **Valen para todo lo nuevo y para lo que se toque.** La app todavía no las cumple en todas las pantallas: se aplican por tandas, anotadas en [docs/PENDIENTES.md](docs/PENDIENTES.md). Los chequeos automáticos se actualizan junto con la tanda que aplica cada regla.
 
 ### Texto
 
@@ -133,6 +133,7 @@ Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen las aprob
 | Título de pantalla | 28/700 (36 desde 768 px) | Uno por pantalla |
 | Título de sección | 18/800 | Sobre el fondo, con el total o la acción a la derecha |
 | Título de tarjeta | 16/700 | El primer título dentro de una tarjeta |
+| Título de estado vacío | 18/800 | Igual que el de sección |
 | Título de ítem | 16/600 | Fila, actividad, ítem dentro de una tarjeta |
 | Cuerpo | 16/400 | Texto que se lee |
 | Detalle | 14, siempre atenuado | Bajada, fecha, autor, ayuda |
@@ -183,6 +184,8 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 - Tres pesos: **relleno** para la acción principal, **con borde** para las demás, **texto** para la de menor peso.
 - Un solo botón relleno por pantalla. En una lista, solo el primer ítem pendiente lo lleva.
 - El radio de píldora queda para filtros y pastillas, no para botones.
+- **Responder una invitación:** «Confirmar», «No puedo» con borde y «Aún no lo sé» como texto. «Confirmar» va relleno solo en la primera invitación pendiente de la pantalla; en las demás, con borde.
+- **Excepciones a los 44 px**, las únicas dos: la franja «+» entre actividades del editor (32 px de alto, todo el ancho de la fila) y la franja «+» de la celda del calendario en escritorio (34 px, todo el ancho de la celda). No se agrega otra sin aprobación del propietario.
 
 ### 5. Títulos de sección
 
@@ -192,6 +195,7 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
 
 - Una familia: redonda, 24 px de alto, letra 14/600 (`.st`).
 - Cuatro tonos: bien (verde), aviso (amarillo), problema (rojo) y neutro (gris). El rojo es solo para un problema real, nunca para «falta».
+- **Lo normal no se anuncia.** En una lista de reuniones, también en Calendario, «Publicada» no lleva nada; solo las excepciones llevan pastilla («Borrador», «Cancelada», «Con cambios sin publicar»). Dentro de la reunión, «Publicada» va como pastilla verde bajo el título.
 - Un estado se dice una vez por pantalla. En filas angostas la pastilla va debajo del texto, no al lado.
 
 ### 7. Tarjetas
@@ -208,6 +212,7 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
 ### Estructura
 
 - Un enlace suelto subrayado no es una acción: se convierte en fila de lista, en botón o en filtro, según lo que haga. Subrayado solo dentro de un párrafo.
+- **«Ver las N»:** un resumen dentro de otra pantalla muestra 5 filas; un catálogo largo, 10. El resto queda tras «Ver las N», donde N es el total. La pantalla que es la lista muestra todo, sin corte.
 - Una fecha completa no se repite si el recuadro de día ya la muestra; queda solo para lectores de pantalla.
 - Todo campo tiene caja visible, con contraste 3:1 o más contra su fondo.
 - Estado vacío: va en `EmptyState` (título, una línea gris y la acción como botón con borde), nunca suelto.
@@ -328,13 +333,3 @@ Las especificaciones con fecha están en [docs/DESIGN-PANTALLAS.md](docs/DESIGN-
 | 9 · Música y Recursos | Setlist, canciones, material |
 | 10 · Personas, equipos y agenda pública | Directorio, fichas, agenda |
 | 11 · Proceso, historial y referencias | Auditorías, correos, animaciones |
-
-## Pendiente de decidir
-
-Cosas que el documento anterior resuelve de más de una forma y que el propietario todavía no eligió. Hasta entonces vale lo que diga la Parte de cada pantalla.
-
-- **«Ver las N»:** el corte aparece después de 3, 4, 5, 10, 12 o 20 ítems según la pantalla.
-- **Estado «Publicada»:** sin pastilla, con pastilla verde o con punto, según la pantalla.
-- **Título del estado vacío:** hoy 20/800, fuera de los tres tamaños de título.
-- **Botones de respuesta:** la maqueta del 22/12/2026 los muestra como relleno, con borde y texto; el rediseño de Inicio dejó «Confirmar» con borde.
-- **Áreas táctiles de 32 a 40 px** que quedaron como excepción en pantallas puntuales.

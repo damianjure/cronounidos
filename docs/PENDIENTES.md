@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (22/12/2026):** 356 abiertos: 2 en «Ahora», 46 por decidir, 191 de código, 51 para probar en celular o cuenta real, 64 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (22/12/2026):** 359 abiertos: 2 en «Ahora», 45 por decidir, 195 de código, 51 para probar en celular o cuenta real, 64 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -14,7 +14,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] Cinco puntos que el documento de diseño anterior resuelve de más de una forma: corte de «Ver las N», cómo se muestra «Publicada», título del estado vacío, botones de respuesta y áreas táctiles de 32 a 40 px. Lista en `DESIGN.md › Pendiente de decidir`. (reglas únicas de interfaz, 22/12/2026)
 - [ ] Elegir el proveedor de WhatsApp para los avisos; el resto del plan ya está decidido ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
 - [ ] Alta de una persona: unir «Guardar y continuar» y «Solicitar acceso» en un solo paso. Hoy son dos; el título ya no dice «Estamos revisando tu cuenta» antes de pedir (22/12/2026). Decidir, porque crea la solicitud sin que la persona la pida y cruza con las invitaciones. (auditoría general, 22/12/2026)
 - [ ] «Más» de Admin y Coordinación: «Equipo» queda solo bajo el grupo «Reuniones»; decidir si pasa a «Personas». (auditoría general, 22/12/2026)
@@ -208,7 +207,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · «Mi área (`/mi-area`)»: menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 
-### Diseño, textos y pantallas (64)
+### Diseño, textos y pantallas (68)
 
 - [ ] Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)
 - [ ] `DESIGN.md` se contradice (espaciado 24/32/48 en una sección y 12/8/20 en otra; título de sección 18 y 20) y describe Avisos, Pedidos, Notas y Respuestas como pantallas: dejar un estándar corto y vigente y pasar el resto al historial. `CLAUDE.md` todavía dice «aire 16/8/32». (auditoría general, 22/12/2026)
@@ -217,6 +216,10 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Aplicar la regla de botones (4): 44 px de alto (hoy la mayoría mide 45), el componente `Button` en los 96 botones armados con clases, y los tokens en vez de radios, capas y `44px` escritos a mano. (reglas únicas de interfaz, 22/12/2026)
 - [ ] Aplicar las reglas de títulos y de pastilla de estado (5 y 6): título de tarjeta 16/700 (hoy 20/700) y una sola familia de pastilla (hoy `.st`, `.pill` y `.coverage-badge`). (reglas únicas de interfaz, 22/12/2026)
 - [ ] Aplicar las reglas de tarjetas y de pliegues (7 y 8): rellenos y radios sueltos, y la flecha del pliegue en un solo componente (hoy una regla general, seis excepciones y tres íconos a mano). (reglas únicas de interfaz, 22/12/2026)
+- [ ] «Ver las N» con dos cortes: 5 en resúmenes y 10 en catálogos. «Próximas» en Inicio pasa de 3 a 5 reuniones. (reglas únicas de interfaz, 22/12/2026)
+- [ ] «Publicada»: quitar el punto verde de Calendario (solo las excepciones llevan pastilla) y mostrarla como pastilla verde bajo el título dentro de la reunión. (reglas únicas de interfaz, 22/12/2026)
+- [ ] Título del estado vacío en 18/800 (hoy 20/800). (reglas únicas de interfaz, 22/12/2026)
+- [ ] Responder una invitación: «Confirmar» relleno solo en la primera pendiente de la pantalla; en las demás, con borde. (reglas únicas de interfaz, 22/12/2026)
 - [ ] Actualizar `scripts/auditar-diseno.mjs` y `scripts/medir-aire.mjs` con cada tanda, para que midan las reglas nuevas. (reglas únicas de interfaz, 22/12/2026)
 - [ ] Baja · Bandeja › Responder pregunta «¿Podés el 3 de enero de 2027?» e Inicio «¿Podés el dom 03/01?»: usar la fecha corta en los dos (`availability-row.tsx`). (Regla de textos, 22/12/2026)
 - [ ] Plan UI/UX 17/12 · Setlist: arrastrar para reordenar con el asa (hoy el orden se cambia con «Subir» y «Bajar» en la hoja de la canción; el asa de la maqueta pide dnd-kit y una acción que guarde el orden completo). (Plan UI/UX, 17/12/2026)
