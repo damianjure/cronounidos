@@ -49,6 +49,11 @@ it("S8: when the answer is missing the link is not offered", async () => {
   expect(await render()).not.toContain("Material de Multimedia");
 });
 
+it("meeting cards sit 8 px apart", async () => {
+  mount(true);
+  expect(await render()).toContain('<ul class="stack-compact list-clean">');
+});
+
 it("each row dates the meeting short, with the year when it is not this one", async () => {
   mount(true);
   const html = await render();

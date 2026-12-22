@@ -61,19 +61,19 @@ export default async function History({
       <div className="page-heading">
         <div>
           <h1>Historial</h1>
-          <p className="muted">
-            Quién hizo qué y cuándo.
-            {admin.data ? " Admin ve todo." : " Ves las acciones de tu equipo."}
-          </p>
         </div>
       </div>
+      {admin.data && <AdminTabs current="historial" />}
+      <p className="muted">
+        Quién hizo qué y cuándo.
+        {admin.data ? " Admin ve todo." : " Ves las acciones de tu equipo."}
+      </p>
       <details className="page-help">
         <summary>Cómo funciona</summary>
         <p className="muted">
           Es solo de consulta: nadie borra el historial desde la aplicación.
         </p>
       </details>
-      {admin.data && <AdminTabs current="historial" />}
       <div className="history-filters">
         <nav className="filter-pills" aria-label="Tipo de acción">
           <Link

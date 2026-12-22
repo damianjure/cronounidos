@@ -97,7 +97,7 @@ export async function MaterialsLibrary() {
           </p>
         </div>
       </div>
-      <ul className="stack list-clean">
+      <ul className="stack-compact list-clean">
         {meetings.map((m) => (
           <li className="panel" key={m.id}>
             <h3>{m.title}</h3>

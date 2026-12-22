@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ParallelProgramForm } from "@/components/editor/parallel-program-form";
+import { TapList, TapRow } from "@/components/tap-row";
 import { isUuid } from "@/lib/is-uuid";
 
 export type ParallelData = {
@@ -41,16 +42,17 @@ export function ParallelPrograms({
     >
       <h2>Programas paralelos</h2>
       {data.programs.length > 0 && (
-        <div className="editor-toolbar">
-          {data.programs.map((p) => (
-            <Link
-              key={p.id}
-              href={`/cronograma/${p.id}`}
-              className="st st-wrap"
-            >
-              {p.title} · {p.startLocalTime}
-            </Link>
-          ))}
+        <div className="card-links">
+          <TapList>
+            {data.programs.map((p) => (
+              <TapRow
+                key={p.id}
+                href={`/cronograma/${p.id}`}
+                title={p.title}
+                detail={p.startLocalTime}
+              />
+            ))}
+          </TapList>
         </div>
       )}
       {data.others > 0 && <p className="muted">Otra actividad en curso</p>}

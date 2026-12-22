@@ -62,7 +62,7 @@ export default async function MeetingSummary({
     <>
       <Link className="back-link" href="/cronograma">
         <ChevronLeft size={18} aria-hidden="true" />
-        Crono
+        Reuniones
       </Link>
       <div className="page-heading">
         <div>

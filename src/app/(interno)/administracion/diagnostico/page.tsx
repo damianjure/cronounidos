@@ -125,13 +125,13 @@ export default async function DiagnosticBacklog({
       <div className="page-heading">
         <div>
           <h1>Diagnóstico</h1>
-          <p className="muted">
-            Fallas y tiempos del vivo que la app registra sola, sin datos
-            personales. Solo para Admin.
-          </p>
         </div>
       </div>
       <AdminTabs current="diagnostico" />
+      <p className="muted">
+        Fallas y tiempos del vivo que la app registra sola, sin datos
+        personales. Solo para Admin.
+      </p>
       <form
         className="editor-toolbar diag-period"
         aria-label="Período del diagnóstico"

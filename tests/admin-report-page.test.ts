@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -154,4 +155,25 @@ it("a timing report failure does not hide the rest of the reports", async () => 
   );
   expect(html).toContain("<caption>Cobertura por equipo</caption>");
   expect(html).toContain("No se pudo calcular la puntualidad");
+});
+
+it("keys two people with the same name apart", async () => {
+  const same = { person: "Ana Ficticia", assignments: 1, declined: 0 };
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : name === "timing_report"
+        ? { data: [], error: null }
+        : { data: { teams: [], people: [same, same] }, error: null },
+  );
+  const keys: string[] = [];
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!isValidElement<{ children?: unknown }>(node)) return;
+    if (node.type === "tr" && node.key !== null) keys.push(node.key);
+    walk(node.props.children);
+  };
+  walk(await Reports({ searchParams: Promise.resolve({}) }));
+  expect(keys).toHaveLength(2);
+  expect(new Set(keys).size).toBe(2);
 });

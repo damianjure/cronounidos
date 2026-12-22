@@ -27,7 +27,7 @@ export default async function ShareProgramPage({
     <div className="share-program-page">
       <Link className="back-link no-print" href={`/cronograma/${id}/ver`}>
         <ChevronLeft size={18} aria-hidden="true" />
-        Volver al cronograma
+        Reuniones
       </Link>
       <div className="page-heading no-print">
         <div>
