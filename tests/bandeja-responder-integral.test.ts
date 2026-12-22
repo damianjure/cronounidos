@@ -248,7 +248,7 @@ it("shows one number for everything pending and lists each thing in the same pag
   );
   expect(html).toContain("Culto del domingo");
   expect(html).toContain("Ensayo general");
-  expect(html).toContain("¿Podés el");
+  expect(html).toContain("Música te pregunta");
   expect(html).toContain(`form-${fb}`);
   expect(html).not.toContain("Estás al día");
 });
@@ -332,7 +332,7 @@ it("shows the proposal read error next to the dates, and never «Estás al día�
     failing: ["my_live_replacement_proposals"],
   });
   const html = await render();
-  expect(html).toContain("¿Podés el");
+  expect(html).toContain("Música te pregunta");
   expect(html).toContain(turnsFailed);
   expect(html).not.toContain("Estás al día");
 });
@@ -498,9 +498,9 @@ it("Confirmar: someone who answers for others gets a link to the management view
 it("Disponibilidad: only dates pending show the buttons, with the link to mark them all", async () => {
   setup({ availability: [askedDate("pending", "2099-11-29")] });
   const html = await render();
-  expect(html).toContain("¿Podés el");
-  expect(html).toContain(">Disponible<");
-  expect(html).toContain(">No disponible<");
+  expect(html).toContain("te pregunta");
+  expect(html).toContain(">Puedo<");
+  expect(html).toContain(">No puedo<");
   expect(html).toContain('href="/mi-servicio?tab=disponibilidad"');
   expect(html).toContain('<span id="disponibilidad"></span>');
   expect(html).not.toContain("Domingos que puedo");
@@ -666,12 +666,14 @@ it("the card names the team and the post, and shows the manager's note", async (
     },
   });
   const html = await render();
-  expect(html).toContain("<h4>Cámara y video · Cámara 1</h4>");
+  expect(html).toContain(
+    '<p class="muted">22/11 · Cámara 1 · Cámara y video</p>',
+  );
   // The meeting post says nothing extra; a specific activity is named under it.
   expect(html).not.toContain("Puesto de la reunión");
   expect(html).toContain('<p class="muted">Testimonio</p>');
   expect(html).toContain("«Llegá a las 9:30 para probar la señal.»");
-  expect(html.match(/Nota del encargado/g)).toHaveLength(1);
+  expect(html.match(/Nota del Responsable/g)).toHaveLength(1);
 });
 it("the note says who wrote it and when; without an author it keeps the plain label", async () => {
   setup({
@@ -690,14 +692,14 @@ it("the note says who wrote it and when; without an author it keeps the plain la
     },
   });
   const html = await render();
-  expect(html).toContain("Lucas Ficticio, encargado");
-  expect(html).toMatch(/Lucas Ficticio, encargado[^<]*20 nov/);
+  expect(html).toContain("Lucas Ficticio, Responsable");
+  expect(html).toMatch(/Lucas Ficticio, Responsable[^<]*20 nov/);
   // A note written before authors were kept still reads as it always did.
   expect(html).toContain("«Traé el trípode.»");
-  expect(html).toContain("Nota del encargado");
-  expect(html.match(/, encargado/g)).toHaveLength(1);
+  expect(html).toContain("Nota del Responsable");
+  expect(html.match(/, Responsable/g)).toHaveLength(1);
 });
-it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado»", async () => {
+it("una cuenta eliminada como autora no queda como «Cuenta eliminada, Responsable»", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -711,8 +713,8 @@ it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado
     },
   });
   const html = await render();
-  expect(html).toContain("Cuenta eliminada, 20 nov");
-  expect(html).not.toContain("Cuenta eliminada, encargado");
+  expect(html).toContain("Cuenta eliminada · 20 nov");
+  expect(html).not.toContain("Cuenta eliminada, Responsable");
 });
 it("each card offers «Confirmar», «No puedo» and «Aún no lo sé», stacked", async () => {
   setup({
@@ -753,7 +755,7 @@ it("«Aún no lo sé» still counts as pending: same number, still before «Ya c
   );
   expect(html).toContain("Aún no lo sé");
   expect(html).not.toContain('value="unsure"');
-  expect(html).toContain("Te vamos a recordar 7 y 2 días antes de la reunión.");
+  expect(html).toContain("Te recordamos 7 y 2 días antes.");
   // It does not promise something nobody does: Programa is not pushed a notice.
   expect(html).not.toContain("Le avisamos a Programa");
   // The person can still confirm or say «No puedo» whenever they want.

@@ -6336,12 +6336,11 @@ a.directory-person-link,
 .tarjeta-note {
   margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--primary-text);
   border-radius: var(--radius-sm);
-  background: var(--primary-bg);
-  color: var(--primary-text);
+  background: var(--wash);
+  color: var(--text);
 }
-.tarjeta-note small { display: block; }
+.tarjeta-note small { display: block; font-size: var(--text-sm); }
 .tarjeta-note-form { margin-top: var(--space-2); }
 .tarjeta-note-form > summary { min-height: 44px; display: flex; align-items: center; }
 
@@ -9337,6 +9336,17 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main .bandeja-item { margin-top: var(--space-2); }
 .main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }
 .main .bandeja-item > * { margin-block: 0; }
+/* A turn fits one screen (22/12/2026): state on its line, «Confirmar» and «No puedo» as a pair, anything else under them. */
+.main .bandeja-turn .turn-state { margin: var(--space-3) 0 0; }
+.main .bandeja-turn .request-actions.answer-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.main .bandeja-turn .request-actions.answer-stack > :nth-child(n + 3) { grid-column: 1 / -1; }
+.main .bandeja-turn .respuestas-note { margin-top: var(--space-2); font-size: var(--text-sm); }
+/* «<Equipo> te pregunta»: the date on the left, its two answers on the right. */
+.ask-days { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.ask-days li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-top: 1px solid var(--line); }
+.ask-days li:last-child { padding-bottom: 0; }
+.ask-days form { display: flex; gap: var(--space-2); margin: 0; }
+.ask-days .button { min-height: 44px; }
 /* «Leer»: 16 under the filters, as after any other filter of the screen. */
 .main.estandar > .notice-filters + .notice-day-group { margin-top: var(--space-4); }
 /* «Ya contestaste» is one card: what it holds are plain rows with a divider, no card within a card. */
