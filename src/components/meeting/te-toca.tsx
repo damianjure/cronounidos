@@ -72,7 +72,7 @@ export const loadTeToca = cache(async (id: string): Promise<TeToca> => {
   }
 });
 
-/** «Te toca» at the top of the meeting: the same card as «Ahora» in Inicio. */
+/** «Te toca» under the meeting tabs: the compact form of Inicio's card. */
 export function TeTocaCard({
   read,
   draftTime,

@@ -17,9 +17,13 @@ vi.mock("@/app/(interno)/cronograma/[id]/actions", () => ({
   addParallelProgram: vi.fn(),
 }));
 vi.mock("@/components/editor/meeting-editor", () => ({
-  MeetingEditor: (props: { canPublish: boolean; userId: string | null }) => {
+  MeetingEditor: (props: {
+    canPublish: boolean;
+    userId: string | null;
+    headerNotes?: import("react").ReactNode;
+  }) => {
     m.props(props);
-    return h("p", null, `canPublish=${props.canPublish}`);
+    return h("p", null, `canPublish=${props.canPublish}`, props.headerNotes);
   },
 }));
 vi.mock("@/lib/editor/server", async (original) => ({

@@ -103,7 +103,7 @@ describe("option 1: the emphasis card on Inicio", () => {
     expect(html).not.toContain("Confirmar");
     expect(html).not.toContain("No puedo");
   });
-  it("without emphasis (the meeting's «Te toca») it stays as before", () => {
+  it("without emphasis (the meeting's «Te toca») it is a compact row", () => {
     const html = renderToStaticMarkup(
       h(AssignmentCard, {
         assignment: meeting(),
@@ -113,7 +113,9 @@ describe("option 1: the emphasis card on Inicio", () => {
     );
     // Inside the meeting the title is not repeated as a heading: it is on top.
     expect(html).not.toContain('<h3 id="next-step-title">Domingo completo');
-    expect(html).toContain('<h3 id="next-step-title">Te toca Multimedia · ');
+    expect(html).toContain(
+      '<strong id="next-step-title">Te toca Multimedia · ',
+    );
     expect(html).not.toContain("home-next-kicker");
   });
 });

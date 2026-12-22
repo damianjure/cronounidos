@@ -282,34 +282,46 @@ export async function EditorContent({
   const liveChanges = live?.changes ?? null;
   return (
     <>
-      <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
-      {series && (
-        <p className="muted meeting-series">
-          Serie: {series.title}
-          {series.number ? ` · N.º ${series.number}` : ""}
-        </p>
-      )}
-      {query.creada === "1" && (
-        <FlashToast message="Borrador creado" duration={3000} />
-      )}
-      <LeftFreeNotice data={leftFree} />
-      {query.principal && <ParallelCreated parentId={query.principal} />}
-      {query.guardada === "plantilla" && (
-        <FlashToast message="Plantilla guardada" />
-      )}
-      {query.guardada === "error" && (
-        <p className="notice error" role="alert">
-          No se guardó la plantilla. Recargá y probá de nuevo.
-        </p>
-      )}
-      {query.ensayo === "invitaciones" && (
-        <p className="notice error" role="alert">
-          El ensayo se creó, pero no se pudieron invitar todos los equipos.
-          Sumalos desde Personas.
-        </p>
-      )}
       <WorshipViewProvider value={worship}>
         <MeetingEditor
+          backLink={
+            <MeetingBack
+              id={id}
+              volver={volver}
+              date={snapshot.metadata.date}
+            />
+          }
+          headerNotes={
+            <>
+              {series && (
+                <p className="muted meeting-series">
+                  Serie: {series.title}
+                  {series.number ? ` · N.º ${series.number}` : ""}
+                </p>
+              )}
+              {query.creada === "1" && (
+                <FlashToast message="Borrador creado" duration={3000} />
+              )}
+              <LeftFreeNotice data={leftFree} />
+              {query.principal && (
+                <ParallelCreated parentId={query.principal} />
+              )}
+              {query.guardada === "plantilla" && (
+                <FlashToast message="Plantilla guardada" />
+              )}
+              {query.guardada === "error" && (
+                <p className="notice error" role="alert">
+                  No se guardó la plantilla. Recargá y probá de nuevo.
+                </p>
+              )}
+              {query.ensayo === "invitaciones" && (
+                <p className="notice error" role="alert">
+                  El ensayo se creó, pero no se pudieron invitar todos los
+                  equipos. Sumalos desde Personas.
+                </p>
+              )}
+            </>
+          }
           tabs={
             <MeetingNav
               id={id}
