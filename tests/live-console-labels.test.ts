@@ -143,3 +143,24 @@ describe("stage pill color", () => {
     expect(stageRhythmState(12_600, true, "overtime")).toBe("overtime");
   });
 });
+
+// 22/12/2026: on a phone the closed console has no «Reunión» nor bottom bar.
+describe("from the closed console to Cierre", () => {
+  const cierre = `href="/cronograma/${uid(1)}/cierre"`;
+  it("offers «Ir al cierre» once the meeting is closed", () => {
+    const closed = liveSnapshot.parse({
+      ...initial,
+      status: "finished",
+      activeBlockId: null,
+      closedAt: "2099-11-01T14:00:00Z",
+    });
+    const html = renderToStaticMarkup(h(LiveConsole, { initial: closed }));
+    expect(html).toContain(cierre);
+    expect(text(html)).toContain("Ir al cierre");
+  });
+  it("does not offer it while the meeting runs", () => {
+    expect(renderToStaticMarkup(h(LiveConsole, { initial }))).not.toContain(
+      cierre,
+    );
+  });
+});

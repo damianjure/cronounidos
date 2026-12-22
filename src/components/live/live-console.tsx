@@ -992,6 +992,14 @@ export function LiveConsole({
                         )}
                       </dd>
                     </dl>
+                    {/* On a phone neither «Reunión» nor the bottom bar is
+                        drawn here: without this the closing is four taps away. */}
+                    <Link
+                      className="button"
+                      href={`/cronograma/${snapshot.meetingId}/cierre`}
+                    >
+                      Ir al cierre
+                    </Link>
                   </>
                 )}
                 {active && (

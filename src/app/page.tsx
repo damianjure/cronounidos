@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { publicClient } from "@/lib/supabase/public";
 import { SetupNotice } from "@/components/setup-notice";
@@ -9,19 +10,30 @@ import { UpcomingMeetings } from "@/components/upcoming-meetings";
 import { accessContext } from "@/lib/auth";
 import { summarizeMeetings } from "@/lib/agenda/public-summary";
 import { parsePublicNow } from "@/lib/public-now";
+import { OWN_HOME_PARAM, OWN_HOME_VALUE } from "@/lib/own-home";
 export const dynamic = "force-dynamic";
 // A broken session check must not take the public agenda down with it.
-async function signedIn() {
+async function sessionState() {
   try {
-    const access = await accessContext();
-    return access.state === "approved" || access.state === "pending";
+    return (await accessContext()).state;
   } catch {
-    return false;
+    return null;
   }
 }
 export const metadata = { title: "Agenda" };
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+} = {}) {
+  const state = await sessionState();
+  // The installed app and «Volver al inicio» ask for one's own home.
+  if (
+    state === "approved" &&
+    (await searchParams)?.[OWN_HOME_PARAM] === OWN_HOME_VALUE
+  )
+    redirect("/inicio");
   const client = publicClient();
   const result = client
     ? await client.rpc("public_agenda", { p_meeting: null })
@@ -63,7 +75,7 @@ export default async function Home() {
     for (const [id, head] of heads)
       if (head?.title) laterTitles[id] = head.title;
   }
-  const guest = !(await signedIn());
+  const guest = state !== "approved" && state !== "pending";
   return (
     <>
       <div className="page-heading">

@@ -72,12 +72,14 @@ type MenuProfile = {
 const roleMenu: Record<MenuRole, MenuProfile> = {
   admin: {
     work: "cronograma",
-    links: ["personas", "historial", "administracion"],
+    // 22/12/2026: Admin and Coordinación follow every team, so they get
+    // «Equipo» in «Más» (creating a team and its people live there).
+    links: ["equipo", "personas", "historial", "administracion"],
     coverage: true,
   },
   coordinator: {
     work: "cronograma",
-    links: ["miArea", "personas", "historial"],
+    links: ["equipo", "miArea", "personas", "historial"],
     coverage: true,
   },
   teamLead: {

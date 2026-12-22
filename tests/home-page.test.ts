@@ -130,3 +130,27 @@ it("marks the running activity on the next meeting", async () => {
   expect(html).toContain("Ahora");
   expect(html).toContain("Actividad 1");
 });
+
+// 22/12/2026: the installed app and «Volver al inicio» open `/?ir=inicio`.
+it("sends an approved account that asks for its own home to «Inicio»", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u" } });
+  await expect(
+    Home({ searchParams: Promise.resolve({ ir: "inicio" }) }),
+  ).rejects.toMatchObject({ digest: expect.stringContaining(";/inicio;") });
+});
+
+it.each(["anonymous", "pending"])(
+  "keeps the public agenda for %s even when it asks for its own home",
+  async (state) => {
+    m.access.mockResolvedValue({ state, user: { id: "u" } });
+    const html = renderToStaticMarkup(
+      await Home({ searchParams: Promise.resolve({ ir: "inicio" }) }),
+    );
+    expect(html).toContain("Próxima");
+  },
+);
+
+it("an approved account still reads the public agenda at «/»", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u" } });
+  expect(await render()).toContain("Próxima");
+});

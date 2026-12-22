@@ -1,5 +1,6 @@
 import { designTokens } from "@/lib/design-tokens";
 import { appPath } from "@/lib/app-path";
+import { OWN_HOME } from "@/lib/own-home";
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -7,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Crono US",
     short_name: "Crono US",
     description: "Coordinación de reuniones y equipos",
-    start_url: appPath("/"),
+    start_url: appPath(OWN_HOME),
     scope: appPath("/"),
     display: "standalone",
     background_color: designTokens.background.dark,

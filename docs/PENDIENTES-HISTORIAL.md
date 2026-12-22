@@ -1801,3 +1801,7 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 - [x] ~~`STATUS.md`: sigue «Pendiente para después» (STATUS.md:651). (h:188) (primera carga 12/11/2026, §5)~~ **Ya no aplica:** `STATUS.md` se reescribió y esa línea pasó a `STATUS-HISTORIAL.md`. (revisión 21/12/2026)
 - [x] ~~Baja · Limpieza sin UX: ui/calendar.tsx sin importadores. Nota 29/11: borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). (h:590) (Auditoría de sensación nativa, 18/11/2026)~~ (hecho: c1f2490 (17/12/2026, #558) borró `ui/calendar.tsx`; `react-day-picker` ya no está en `package.json`)
   - Repetido en otra sección: ~~(calendar.tsx sin uso); además `mi-area/equipo/page.tsx:337` y el config.toml de la pasada. (h:795) (Verificación contra el código, 20/11/2026)~~ (hecho: c1f2490 (17/12/2026) borró `calendar.tsx`; queda `mi-area/equipo/page.tsx:337` y el `config.toml` de la pasada sin verificar)
+
+## Movido el 22/12/2026 desde PENDIENTES.md (cortes de recorrido)
+
+- [x] ~~«Equipo (`/mi-area/equipo`)»: Admin no tiene ningún enlace a Equipo (decidir si se agrega).~~ Hecho el 22/12/2026: Admin y Coordinación tienen «Equipo» en «Más» (aprobado por el propietario en la auditoría general). (Prueba de funcionamiento por rol, 04/12/2026)

@@ -46,7 +46,9 @@ it("sends an account that has not completed its data to the profile form first",
 
 it("does not block when completion is unknown (read failed or migration pending)", async () => {
   m.profile.mockResolvedValue({ data: null });
-  await expect(render()).resolves.toContain("Estamos revisando tu cuenta");
+  await expect(render()).resolves.toContain(
+    "Tu cuenta todavía no tiene acceso",
+  );
 });
 
 it("confirms the saved data after the form", async () => {
@@ -56,8 +58,13 @@ it("confirms the saved data after the form", async () => {
 it("shows the handoff copy and actions with no organization field", async () => {
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const html = await render();
-  expect(html).toContain("Estamos revisando tu cuenta");
-  expect(html).toContain("Admin tiene que aprobarla.");
+  // 22/12/2026: nothing was asked yet, so the title says what is missing
+  // instead of «Estamos revisando tu cuenta».
+  expect(html).toContain("<h1>Falta pedir acceso</h1>");
+  expect(html).not.toContain("Estamos revisando tu cuenta");
+  expect(html).toContain(
+    "Admin tiene que aprobar tu cuenta. Pedí acceso y, cuando lo haga, ya podés entrar.",
+  );
   expect(html).toContain("Solicitar acceso");
   expect(html).toContain('href="/">Ver agenda pública</a>');
   expect(html).toContain("Cerrar sesión");
@@ -129,7 +136,9 @@ it.each([
   ],
 ])("%s: the page works as before", async (_n, result) => {
   m.claim.mockResolvedValue(result);
-  await expect(render()).resolves.toContain("Estamos revisando tu cuenta");
+  await expect(render()).resolves.toContain(
+    "Tu cuenta todavía no tiene acceso",
+  );
 });
 it("the invitation is checked before asking for the profile data", async () => {
   m.profile.mockResolvedValue({ data: { profile_completed_at: null } });
@@ -149,6 +158,7 @@ it.each([
 it("marks a submitted request in one message, without a dead button or an email promise", async () => {
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const html = await render({ solicitado: "1" });
+  expect(html).toContain("<h1>Estamos revisando tu cuenta</h1>");
   expect(html).toContain(
     "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar.",
   );
