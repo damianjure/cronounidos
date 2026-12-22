@@ -13,7 +13,7 @@ function Unsure({ hidden }: { hidden: React.ReactNode }) {
   return (
     <form action={respondAssignments}>
       {hidden}
-      <AnswerButton status="unsure" variant="outline">
+      <AnswerButton status="unsure" variant="text">
         Aún no lo sé
       </AnswerButton>
     </form>
@@ -109,7 +109,7 @@ export function ResponseForm({
         </form>
       )}
       {compact && status === "pending" && <Unsure hidden={hidden} />}
-      {status !== "pending" && (
+      {status !== "pending" && !(compact && status === "unsure") && (
         <form action={respondAssignments}>
           {hidden}
           <SubmitButton name="status" value="pending" variant="outline">
@@ -167,6 +167,7 @@ export function PersonActions({
   const canUndo =
     single &&
     single.status !== "pending" &&
+    !(compact && single.status === "unsure") &&
     lastEvent &&
     lastEvent.status === single.status &&
     lastEvent.previousStatus === "pending";

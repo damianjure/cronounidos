@@ -90,16 +90,17 @@ describe("one question per team, with a row per day", () => {
       }),
     );
     expect(html.match(/Música te pregunta/g)).toHaveLength(1);
-    expect(html.match(/¿Podés el/g)).toHaveLength(3);
-    expect(html.match(/Disponible</g)?.length).toBe(3);
-    expect(html.match(/No disponible</g)).toHaveLength(3);
+    expect(html.match(/name="date"/g)).toHaveLength(3);
+    expect(html.match(/>Puedo</g)).toHaveLength(3);
+    expect(html.match(/>No puedo</g)).toHaveLength(3);
   });
 
-  it("a single day keeps its question", async () => {
+  it("a single day is a team card with one row", async () => {
     const html = await text(
       createElement(AvailabilityRow, { request: ask("2099-01-10") }),
     );
-    expect(html).toContain("¿Podés el");
+    expect(html).toContain("Música te pregunta");
+    expect(html.match(/name="date"/g)).toHaveLength(1);
   });
 });
 
