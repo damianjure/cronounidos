@@ -2291,6 +2291,10 @@ a.directory-chip {
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+p.detail-link {
+  margin: 0;
+  cursor: default;
+}
 .detail-link > span,
 .agenda-row > span {
   min-width: 0;
@@ -9463,6 +9467,34 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .enlaces-meeting > .muted { margin-block: var(--space-2) 0; }
 .main .enlaces-month { margin-top: var(--space-group); }
 .main .folder-pills + div > .enlaces-month { margin-top: 0; }
+
+/* Equipos invitados of a rehearsal (22/12/2026): a card title, 8 between its
+   parts, and the team picker under its label at full width. */
+.main .rehearsal-teams { display: grid; gap: var(--space-2); }
+.main .rehearsal-teams > * { margin: 0; }
+.main .rehearsal-teams > h2 { font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: var(--leading-compact); }
+.main .rehearsal-teams .member-list li { padding-block: 0; }
+.main .rehearsal-teams .member-list li + li { margin-top: var(--space-2); padding-top: var(--space-2); }
+/* The pill sits on a text line that already leaves 4 below it. */
+.main .rehearsal-teams .member-list li > :is(details, form) { margin-top: var(--space-1); }
+.main .rehearsal-teams > form { display: grid; gap: var(--space-2); }
+.main .rehearsal-teams > form > label { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.main .rehearsal-teams > form select { width: 100%; }
+.main .rehearsal-teams > form .button { justify-self: start; }
+
+/* A rehearsal invitation: 12 inside the card and 8 before its answers, the same
+   in Inicio and Bandeja. */
+.main .rehearsal-invite { padding: var(--space-3); }
+.main .rehearsal-invite-rows { margin-top: var(--space-2); }
+.main :is(.rehearsal-invite, .rehearsal-invite-rows) form.answer-stack { margin-top: var(--space-2); }
+.main :is(.rehearsal-invite, .rehearsal-invite-rows) .member-list > li:first-child { padding-top: 0; }
+.main :is(.rehearsal-invite, .rehearsal-invite-rows) .member-list > li:last-child { padding-bottom: 0; }
+
+/* Activity detail: 20 between groups. The rows bring their own 12, so a title
+   adds nothing to a list and 8 to a plain sentence. */
+.detail-sheet-body > section { margin-block: var(--space-group); }
+.detail-sheet-body > section > .detail-list { margin-block: 0; }
+.detail-sheet-body > section > h3 + p.muted { margin-block: var(--space-2) 0; }
 
 /* Reunión › Personas (22/12/2026, propietario): lo que falta, quién no respondió y los equipos, un
    renglón por cada uno. Las tres listas comparten la fila: nombre 16/600, detalle 14 y a la derecha el

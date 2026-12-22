@@ -12,6 +12,8 @@ const rehearsalList = z.array(
     start_local_time: z.string(),
     owner_team_name: z.string(),
     team_name: z.string(),
+    // Set when the rehearsal moved after the team had accepted this day.
+    previous_date: z.string().nullish(),
   }),
 );
 export type RehearsalInvite = z.infer<typeof rehearsalList>[number];

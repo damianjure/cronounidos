@@ -1804,5 +1804,8 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 
 ### Decisiones antes de los testers
 
+- [x] ~~Mostrar quién está a cargo de cada actividad a todos los que pueden abrir una reunión publicada (migración sobre `get_program_people`). Decidido, ver DECISIONS › «Cinco decisiones antes de los testers». (22/12/2026)~~ Hecho el 22/12/2026 (migraciones `20270218124000` y `20270218124100`).
+- [x] ~~Al cambiar la fecha: la invitación aceptada de un equipo a un ensayo vuelve a «pendiente» con aviso a su Responsable, y los programas paralelos se mueven con la reunión principal (migración). Decidido, ver DECISIONS › «Cinco decisiones antes de los testers». (22/12/2026)~~ Hecho el 22/12/2026 (migraciones `20270218124000` y `20270218124100`).
+- [x] ~~Mostrar los títulos de las canciones dentro de la actividad al abrir la reunión, a quien solo sirve. Necesita una lectura propia en la base: `get_worship_view` solo reconoce la actividad creada desde el Setlist. Decidido, ver DECISIONS › «Cinco decisiones antes de los testers». (Pasada por el cronograma, 12/12/2026)~~ Hecho el 22/12/2026 (migraciones `20270218124000` y `20270218124100`).
 - [x] ~~«Ficha de persona › Equipos»: quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar. (Prueba de funcionamiento por rol, 04/12/2026)~~ Decidido el 22/12/2026: la regla queda igual y el mensaje lo dice en todas las pantallas.
 - [x] ~~Recordatorio de letras: decidir si se repite (hoy avisa una sola vez, a quien guardó el repertorio; migración `20261222100200`). (Estándar de pantalla · tanda 3, 02/12/2026)~~ Decidido el 22/12/2026: un solo aviso.

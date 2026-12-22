@@ -803,7 +803,7 @@ export default async function Dashboard({
         accepted={accepted}
         requests={pendingRequests}
       >
-        <RehearsalInvites invites={invitations.rehearsals} />
+        <RehearsalInvites invites={invitations.rehearsals} inCard />
       </ResponseCard>
     ) : null;
   if (showingAll) {

@@ -389,14 +389,16 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 - No se repite lo que la pantalla ya muestra: si cada fila dice «0 de 2 confirmados», no hace falta una frase que lo cuente.
 - Prueba: si quitás el párrafo y se sigue entendiendo qué tocar, se pliega o se borra.
 
-**Cómo compactar un texto largo (aprobado el 03/12/2026 sobre Equipo y la ficha de persona).** Cada texto visible pasa estas preguntas en orden:
+**Cómo compactar un texto largo (aprobado el 03/12/2026 sobre Equipo y la ficha de persona).** **Se usa siempre (propietario, 22/12/2026):** en toda pantalla nueva o que se toque, sin que lo pida, y para todos sus textos: títulos, explicaciones, botones, casillas, confirmaciones, avisos y errores. Cada texto visible pasa estas preguntas en orden:
 
 1. **¿El botón o la etiqueta de al lado ya dice lo que hace?** Entonces el texto se borra. «Quitar del equipo» no lleva abajo un párrafo que explique que quita del equipo.
 2. **¿Agrega algo que no se ve en pantalla** (consecuencia, a quién se avisa, caso raro)? Va a «Cómo funciona», una sola vez por pantalla, como término y explicación (`dl.facts`). Si hay confirmación, la consecuencia se dice ahí y no se repite junto al botón.
 3. **¿La acción no se puede deshacer o afecta a otra persona?** Queda a la vista una sola línea con lo que no se recupera o no se borra («No se puede deshacer. El directorio y el historial se conservan.»). El detalle, a «Cómo funciona».
 4. **¿Se puede decir con la palabra común?** «Permiso», «Dónde», «Quitar», «Por su cargo», «Sin funciones». La casilla de confirmación dice solo lo que se acepta («Entiendo que es definitivo»).
 5. **¿El dato cambia alguna vez?** Si siempre dice lo mismo («Hasta cuándo: Sin vencimiento»), no se muestra.
-6. **¿Sigue siendo cierto en todos los casos?** Compactar no puede prometer de más: se coteja con el código cada variante (la casilla anterior decía que se borraban datos de perfil también cuando no se borraban).
+6. **¿El título repite al de arriba?** «1 invitación» y debajo «Invitación a ensayo» dicen lo mismo: queda uno, y el otro solo para lectores de pantalla.
+7. **¿La fecha va corta?** En tarjetas, filas y preguntas: «mar 29/12». El año solo en listas de archivo, cuando no es el actual; la fecha larga queda para documentos.
+8. **¿Sigue siendo cierto en todos los casos?** Compactar no puede prometer de más: se coteja con el código cada variante (la casilla anterior decía que se borraban datos de perfil también cuando no se borraban).
 
 Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite del chequeo automático). Antes de cambiar textos de una pantalla se muestra la tabla de antes y después, con boceto si cambia la disposición; después se aplica a **todos** los textos de esa pantalla, para no volver, y se mide en claro y oscuro.
 
@@ -435,7 +437,8 @@ Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite d
 2. ¿Cada bloque sigue Texto, Espacio, Estructura y Acento?
 3. ¿Sin scroll horizontal a 360, 768 y 1280 px, en claro y oscuro?
 4. ¿Probé cómo funciona (acciones, filtros y estados, también vacíos) con todos los roles? Ver «Tres reglas que van siempre juntas».
-5. `npm run build` y contraste AA.
+5. ¿Cada texto pasó «Cómo compactar un texto largo», con la tabla de antes y después aprobada?
+6. `npm run build` y contraste AA.
 
 Medido hasta ahora: Personas 11 152 → 3 343 px a 360 px (botón 51→45, pastilla 30→24); Inicio sin scroll horizontal a 360/768/1280, filas de reuniones 91→69 px. Contraste AA sin fallas en 203 textos de Personas, claro y oscuro (oscuro aproximado). Inicio: no medí contraste ni oscuro formalmente.
 
@@ -955,6 +958,8 @@ Encabezado con «+» redondo (`.icon-button.icon-button-round`, `aria-label` «N
 - **Editor › total por sección y «Para completar» (12/12/2026, propietario; etapa 3):** la fila de un encabezado dice el tiempo y las actividades de su sección («10 min · 2 actividades»; el tiempo libre suma tiempo pero no cuenta como actividad); sin actividades sigue diciendo «Sin tiempo». Arriba de la lista, una línea de 44 px «Faltan N responsables ›» («Falta 1 responsable ›»; antes «Para completar: N sin responsables», cambiado el 21/12/2026) en el color de aviso de «Sin responsable» (`--status-yellow`) cuenta las actividades sin responsable ni invitado (nunca encabezados ni tiempo libre; la Alabanza con responsable compartido cuenta como cubierta); cada toque lleva a la siguiente actividad y le da foco. Desaparece cuando no falta ninguna.
 - **Editor › canciones dentro de una parte (12/12/2026, propietario; etapa 4):** una canción del bloque puede quedar asignada a una de sus partes. En el detalle, pestaña «Canciones», si la actividad tiene partes y canciones aparece «¿En qué parte se toca cada canción? (opcional)» con un selector por canción («Toda la actividad» o una parte). La fila muestra «♪ nombre» bajo el título de la parte en el desplegable «N partes ⌄». La canción sigue siendo de la actividad: Alabanza, biblioteca y vivo la ven igual. Una parte no tiene canciones propias en otra tabla.
 - **Vista de lectura › partes (12/12/2026, propietario):** la fila de una actividad con partes las muestra debajo, sin plegar, separadas por una línea fina: hora, título, persona, «♪ canción» y duración (texto de 14). Sin notas ni indicaciones por área. Van dentro de la misma tarjeta (tocarla abre el detalle).
+- **Vista de lectura › canciones de Alabanza (22/12/2026, propietario):** el detalle de la actividad lista los títulos que compartió Música, en orden y sin tono; la fila dice «♪ N canciones». Con canciones preparadas y sin compartir: «Música todavía no compartió las canciones.» en texto apagado. Un elemento del detalle que solo tiene título es texto, sin flecha ni toque; con enlace, texto o archivo, se abre. Aire del detalle: 20 entre grupos; el rótulo no suma nada sobre una lista (las filas ya traen 12) y deja 8 antes de una frase.
+- **Invitación a ensayo (22/12/2026):** en Bandeja es la tarjeta de énfasis, con 12 de relleno y 8 entre sus elementos. En Inicio va dentro de la tarjeta de respuestas, sin tarjeta propia y con el rótulo solo para lectores de pantalla («1 invitación» ya lo dice). La fecha va corta: «mar 29/12». «Equipos invitados» (Personas de la reunión) es una tarjeta con título 20/700, 8 entre sus partes y el selector debajo de su etiqueta, a todo el ancho.
 
 **Cara de una persona (11/12/2026, propietario).** Donde hay foto y nombre juntos, la foto va dentro de un aro del color de la persona (`avatarTone`, `.avatar-photo`); sin foto, el círculo entero lleva ese color con sus iniciales. Donde hay solo el círculo y ningún nombre se dejan las iniciales. La foto es privada: se muestra solo si la persona la autorizó (`profiles.photo_shared`, apagado por defecto) y entonces la ven todas las cuentas de su organización.
 

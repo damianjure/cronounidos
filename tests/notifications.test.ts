@@ -351,6 +351,9 @@ describe("task notices", () => {
       "retirado",
     );
     expect(canRespond("rehearsal_team_withdrawn")).toBe(false);
+    const declined = notice("rehearsal_team_withdrawn");
+    declined.payload_json.declined = true;
+    expect(noticeText(declined).title).toBe("Multimedia no va al ensayo");
   });
   it("tells about live replacement", () => {
     for (const k of [

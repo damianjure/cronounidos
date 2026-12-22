@@ -262,10 +262,14 @@ describe("invitar y responder equipos desde la reunión", () => {
   });
 
   it("la respuesta del equipo invitado sigue ocurriendo en Inicio", async () => {
-    await respondRehearsalInvitation(form({ invitation, accept: "si" }));
+    await respondRehearsalInvitation(
+      form({ invitation, accept: "si", date: "2026-12-29" }),
+    );
+    // The day on screen travels with the answer.
     expect(calls()[0][1]).toEqual({
       p_invitation: invitation,
       p_accept: true,
+      p_date: "2026-12-29",
     });
     expect(m.redirect).toHaveBeenCalledWith("/inicio?ensayo=aceptado");
   });
@@ -275,7 +279,20 @@ describe("invitar y responder equipos desde la reunión", () => {
       data: null,
       error: { code: "CU002", message: "Meeting closed" },
     });
-    await respondRehearsalInvitation(form({ invitation, accept: "si" }));
+    await respondRehearsalInvitation(
+      form({ invitation, accept: "si", date: "2026-12-29" }),
+    );
     expect(m.redirect).toHaveBeenCalledWith("/inicio?ensayo=error");
+  });
+
+  it("si la fecha cambió mientras respondía, lo dice y no da la respuesta por buena", async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: "CU001", message: "Version conflict" },
+    });
+    await respondRehearsalInvitation(
+      form({ invitation, accept: "si", date: "2026-12-24" }),
+    );
+    expect(m.redirect).toHaveBeenCalledWith("/inicio?ensayo=fecha");
   });
 });
