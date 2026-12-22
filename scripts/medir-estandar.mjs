@@ -14,8 +14,7 @@ if (!state || !widths || routes.length === 0) {
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const CARD =
   ".panel,.home-next,.empty,.empty-state,.account-cover,.tap-list,.directory";
-const TABS =
-  ".section-tabs,.view-tabs,.filter-pills,.notice-filters";
+const TABS = ".section-tabs,.view-tabs,.filter-pills,.notice-filters";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 for (const width of widths.split(",").map(Number)) {
   const ctx = await browser.newContext({

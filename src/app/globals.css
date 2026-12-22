@@ -7209,7 +7209,7 @@ details > form .button {
 
 /* E4 · option 2: one meeting header — title 30/800 (owner: «30»), «Dom 13/12 · 10:00» in
    tabular numbers, the state with a dot, and the actions in the title row. */
-.meeting-heading h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-heavy); line-height: var(--leading-tight); }
+.meeting-heading h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
 .meeting-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .meeting-state { display: inline-flex; align-items: center; gap: var(--space-1); }
 .meeting-state .state-dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--muted); }
@@ -8921,7 +8921,7 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .page-heading.page-heading-detail > .page-heading-title { grid-area: 2 / 1 / auto / -1; min-width: 0; }
 .page-heading.editor-mobile-actions { margin: 0; }
 .page-heading > .directory-add:has(details[open]) { grid-column: 1 / -1; }
-.page-heading > .button, .page-heading-actions > .button, .page-heading > .directory-add > button { flex: none; min-height: var(--size-touch); border-radius: var(--radius-sm); }
+.page-heading > .button, .page-heading-actions > .button, .page-heading > .directory-add > button { flex: none; min-height: var(--size-touch); border-radius: var(--radius-sm); padding-block: 0; }
 
 /* One mechanism for an action whose word does not fit beside the title: below
    30rem a button that marks its word with `.action-word` shows only its icon.

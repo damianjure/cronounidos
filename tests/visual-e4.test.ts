@@ -195,7 +195,7 @@ describe("E4 · option 2, the meeting header", () => {
     const tokens = readFileSync("src/app/tokens.css", "utf8");
     expect(tokens).toMatch(/--text-title: 1\.75rem;/);
     expect(css).toMatch(
-      /\.meeting-heading h1 \{[^}]*font-size: var\(--text-title\);[^}]*font-weight: var\(--weight-heavy\);/,
+      /\.meeting-heading h1 \{[^}]*font-size: var\(--text-title\);[^}]*font-weight: var\(--weight-bold\);/,
     );
     expect(css).toMatch(/\.meeting-meta \{[^}]*tabular-nums/);
   });
