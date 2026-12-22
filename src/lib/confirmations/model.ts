@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { countStatuses } from "@/lib/program/participants";
 // «unsure» is «Aún no lo sé»: seen, but the person cannot tell yet. It counts as
 // pending wherever a number of «what still waits» is shown.
 const confirmationStatus = z.enum([
@@ -138,15 +137,6 @@ export function groupByPerson(rows: ConfirmationRow[]) {
   }
   return [...groups.values()];
 }
-export function summarize(rows: ConfirmationRow[]) {
-  // Same count as every other counter of «Personas».
-  const base = countStatuses(rows.map((row) => row.status));
-  return {
-    ...base,
-    // «Aún no lo sé» is still pending; `unsure` says how many of them.
-    unsure: rows.filter((row) => row.status === "unsure").length,
-  };
-}
 // Anything not seen yet wins, then «Aún no lo sé», then a decline, so a person
 // only reads as confirmed once every one of their assignments is.
 export function personStatus(
@@ -156,9 +146,4 @@ export function personStatus(
   if (rows.some((row) => row.status === "unsure")) return "unsure";
   if (rows.some((row) => row.status === "unavailable")) return "unavailable";
   return "confirmed";
-}
-// A decline still needs follow-up (someone must cover the post), so it stays
-// in the "Pendientes" view.
-export function needsResponse(rows: ConfirmationRow[]) {
-  return rows.some((row) => row.status !== "confirmed");
 }

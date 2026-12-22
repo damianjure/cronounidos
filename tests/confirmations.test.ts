@@ -5,11 +5,9 @@ import {
   expectedRows,
   groupByPerson,
   isWaiting,
-  needsResponse,
   ownConfirmationLabels,
   confirmationLabels,
   personStatus,
-  summarize,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { shortDateLabel } from "@/lib/date-label";
@@ -129,29 +127,6 @@ describe("resumen de confirmaciones", () => {
     status: ConfirmationRow["status"],
     over: Partial<ConfirmationRow> = {},
   ) => ({ ...row, id: crypto.randomUUID(), status, ...over });
-  it("cuenta confirmados, pendientes y quienes no pueden", () => {
-    expect(
-      summarize([
-        at("confirmed"),
-        at("pending"),
-        at("pending"),
-        at("unavailable"),
-      ]),
-    ).toEqual({
-      total: 4,
-      confirmed: 1,
-      pending: 2,
-      unsure: 0,
-      unavailable: 1,
-    });
-    expect(summarize([])).toEqual({
-      total: 0,
-      confirmed: 0,
-      pending: 0,
-      unsure: 0,
-      unavailable: 0,
-    });
-  });
   it("el estado de una persona es pendiente si le falta algo, luego no disponible, luego confirmado", () => {
     expect(personStatus([at("confirmed"), at("pending")])).toBe("pending");
     expect(personStatus([at("confirmed"), at("unavailable")])).toBe(
@@ -159,11 +134,6 @@ describe("resumen de confirmaciones", () => {
     );
     expect(personStatus([at("unavailable"), at("pending")])).toBe("pending");
     expect(personStatus([at("confirmed")])).toBe("confirmed");
-  });
-  it("«Pendientes» deja a quien tiene algo sin confirmar, incluido quien dijo que no puede", () => {
-    expect(needsResponse([at("confirmed")])).toBe(false);
-    expect(needsResponse([at("confirmed"), at("unavailable")])).toBe(true);
-    expect(needsResponse([at("pending")])).toBe(true);
   });
   it("la pestaña muestra día y mes cortos", () => {
     expect(shortDateLabel("2026-10-25")).toBe("25 oct");
@@ -192,20 +162,13 @@ describe("«Aún no lo sé» (unsure)", () => {
       confirmationRequest.safeParse({ ...base, status: "maybe" }).success,
     ).toBe(false);
   });
-  it("keeps counting as pending in the totals, and says how many are undecided", () => {
-    const totals = summarize([
-      withStatus("pending"),
-      withStatus("unsure"),
-      withStatus("confirmed"),
-    ]);
-    expect(totals).toMatchObject({ pending: 2, unsure: 1, confirmed: 1 });
+  it("keeps waiting for a firm answer", () => {
     expect(isWaiting("unsure")).toBe(true);
     expect(isWaiting("pending")).toBe(true);
     expect(isWaiting("confirmed")).toBe(false);
     expect(isWaiting("unavailable")).toBe(false);
   });
-  it("still needs a response and reads «Aún no sabe» to managers, «Aún no lo sé» to the person", () => {
-    expect(needsResponse([withStatus("unsure")])).toBe(true);
+  it("reads «Aún no sabe» to managers, «Aún no lo sé» to the person", () => {
     expect(personStatus([withStatus("unsure"), withStatus("confirmed")])).toBe(
       "unsure",
     );

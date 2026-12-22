@@ -4,10 +4,8 @@ import {
   criticalOpen,
   parseTally,
   positionState,
-  inTally,
   optionalPositions,
   positionTally,
-  positionsSummary,
   teamCoverage,
 } from "../src/lib/staffing/positions-summary";
 
@@ -55,45 +53,7 @@ const view = (positions: ReturnType<typeof position>[]) =>
     ],
   });
 
-it("resume «5 de 7 confirmados» y nombra lo que falta, sin contar lo opcional", () => {
-  const s = positionsSummary(
-    view([
-      position(1, "Cámara 1", "critical", "confirmed"),
-      position(2, "Cámara 2", "required", "pending"),
-      position(3, "Streaming", "critical", null),
-      position(4, "Luces", "optional", null),
-    ]),
-  );
-  expect(s).toEqual({
-    headline: "1 de 3 confirmados",
-    missing: "Faltan Cámara 2 y Streaming",
-  });
-});
-it("un solo faltante va en singular", () => {
-  const one = positionsSummary(
-    view([position(1, "Guitarra", "required", "pending")]),
-  );
-  expect(one?.missing).toBe("Falta Guitarra");
-});
-it("con más de dos faltantes suma «y N más»; con todo cubierto no dice qué falta", () => {
-  const many = positionsSummary(
-    view([
-      position(1, "A", "required", "pending"),
-      position(2, "B", "required", "unsure"),
-      position(3, "C", "required", "unavailable"),
-    ]),
-  );
-  expect(many?.missing).toBe("Faltan A, B y 1 más");
-  const done = positionsSummary(
-    view([position(1, "Cámara 1", "critical", "confirmed")]),
-  );
-  expect(done).toEqual({ headline: "1 de 1 confirmados", missing: null });
-  expect(positionsSummary(view([position(1, "Luces", "optional", null)]))).toBe(
-    null,
-  );
-});
-
-it("los casilleros suman los puestos requeridos: lo mismo que dice el titular", () => {
+it("los estados suman los puestos requeridos: el total del resumen", () => {
   const v = view([
     position(1, "A", "critical", "confirmed"),
     position(2, "B", "required", "confirmed"),
@@ -111,28 +71,12 @@ it("los casilleros suman los puestos requeridos: lo mismo que dice el titular", 
     unavailable: 1,
     vacant: 1,
   });
-  // 6 requeridos: el titular dice «2 de 6» y los casilleros suman 6.
-  expect(positionsSummary(v)?.headline).toBe("2 de 6 confirmados");
+  // 6 requeridos: «2 de 6 puestos confirmados».
   expect(Object.values(tally).reduce((a, b) => a + b, 0)).toBe(6);
-  // Los opcionales se dicen aparte y no entran en ningún casillero.
+  // Los opcionales se dicen aparte y no entran en ningún estado.
   expect(optionalPositions(v)).toBe(2);
   expect(positionState(v.teams[0].positions[3])).toBe("pending");
   expect(positionState(v.teams[0].positions[5])).toBe("vacant");
-});
-
-it("cada casillero lista exactamente los puestos que cuenta (sin opcionales)", () => {
-  const v = view([
-    position(1, "A", "required", "confirmed"),
-    position(2, "B", "required", "pending"),
-    position(3, "C", "optional", "pending"),
-    position(4, "D", "optional", null),
-    position(5, "E", "required", null),
-  ]);
-  const tally = positionTally(v);
-  for (const key of ["confirmed", "pending", "unavailable", "vacant"] as const)
-    expect(v.teams[0].positions.filter((p) => inTally(p, key))).toHaveLength(
-      tally[key],
-    );
 });
 
 it("una reunión sin puestos cuenta cero en todo", () => {
@@ -145,7 +89,7 @@ it("una reunión sin puestos cuenta cero en todo", () => {
   expect(criticalOpen(view([]))).toBe(0);
 });
 
-it("solo los cuatro filtros conocidos se aceptan de la URL", () => {
+it("solo los cuatro estados conocidos se aceptan de la URL", () => {
   for (const key of ["confirmed", "pending", "unavailable", "vacant"])
     expect(parseTally(key)).toBe(key);
   for (const bad of [undefined, "", "todos", "constructor", "__proto__"])

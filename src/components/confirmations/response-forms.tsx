@@ -241,9 +241,6 @@ export function PersonActions({
   );
 }
 
-export function activitiesLabel(count: number) {
-  return `${count} ${count === 1 ? "actividad" : "actividades"}`;
-}
 export function rolesLabel(rows: ConfirmationRow[]) {
   const names = [
     ...new Set(rows.map((row) => row.roleName ?? row.teamName).filter(Boolean)),
