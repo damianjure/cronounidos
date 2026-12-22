@@ -12,11 +12,11 @@
 --    rule for a new date then puts their confirmed people back to «pendiente».
 -- A new time on the same day asks nothing.
 
-alter table public.rehearsal_invitations add column reconfirm_from date;
+alter table public.rehearsal_invitations add column if not exists reconfirm_from date;
 comment on column public.rehearsal_invitations.reconfirm_from is
   'Day the team had accepted, set when the rehearsal moved to another day and the answer is needed again.';
 
-create function private.reopen_rehearsal_invitations()
+create or replace function private.reopen_rehearsal_invitations()
 returns trigger
 language plpgsql
 security definer
@@ -34,7 +34,7 @@ begin
   return null;
 end $function$;
 revoke all on function private.reopen_rehearsal_invitations() from public, anon, authenticated;
-create trigger reopen_rehearsal_invitations after update of date on public.meetings
+create or replace trigger reopen_rehearsal_invitations after update of date on public.meetings
 for each row when (old.date is distinct from new.date and new.owner_team_id is not null
   and new.status not in ('finished', 'cancelled'))
 execute function private.reopen_rehearsal_invitations();
@@ -42,7 +42,7 @@ execute function private.reopen_rehearsal_invitations();
 -- What leaving a rehearsal does, shared by the owner («Retirar equipo») and by
 -- the invited team when it says no to the new day. The callers check who asks,
 -- lock the meeting and the invitation, and check that the meeting is open.
-create function private.take_team_off_rehearsal(p_invitation uuid, p_declined boolean)
+create or replace function private.take_team_off_rehearsal(p_invitation uuid, p_declined boolean)
 returns void
 language plpgsql
 security definer
@@ -121,8 +121,8 @@ end $function$;
 
 -- `p_date` is the day the person was looking at: an answer never counts for a
 -- day they did not see. Optional, so the version already published keeps working.
-drop function public.respond_rehearsal_invitation(uuid, boolean);
-create function public.respond_rehearsal_invitation(p_invitation uuid, p_accept boolean, p_date date default null)
+drop function if exists public.respond_rehearsal_invitation(uuid, boolean);
+create or replace function public.respond_rehearsal_invitation(p_invitation uuid, p_accept boolean, p_date date default null)
 returns void
 language plpgsql
 security definer
@@ -159,7 +159,7 @@ revoke all on function public.respond_rehearsal_invitation(uuid, boolean, date) 
 grant execute on function public.respond_rehearsal_invitation(uuid, boolean, date) to authenticated;
 
 -- New last column in both readers; a changed result type needs a drop.
-drop function public.my_rehearsal_invitations();
+drop function if exists public.my_rehearsal_invitations();
 create function public.my_rehearsal_invitations()
 returns table(invitation_id uuid, meeting_id uuid, title text, date date, start_local_time time without time zone, owner_team_name text, team_name text, previous_date date)
 language sql
@@ -177,7 +177,7 @@ $function$;
 revoke all on function public.my_rehearsal_invitations() from public, anon;
 grant execute on function public.my_rehearsal_invitations() to authenticated;
 
-drop function public.rehearsal_invitations_for(uuid);
+drop function if exists public.rehearsal_invitations_for(uuid);
 create function public.rehearsal_invitations_for(p_meeting uuid)
 returns table(invitation_id uuid, team_id uuid, team_name text, status text, invited_at timestamp with time zone, responded_at timestamp with time zone, responded_by_name text, previous_date date)
 language plpgsql
@@ -216,7 +216,7 @@ begin
   raise exception 'Published revision is immutable';
 end $function$;
 
-create function private.move_parallel_programs()
+create or replace function private.move_parallel_programs()
 returns trigger
 language plpgsql
 security definer
@@ -255,7 +255,7 @@ begin
   return null;
 end $function$;
 revoke all on function private.move_parallel_programs() from public, anon, authenticated;
-create trigger move_parallel_programs after update of date on public.meetings
+create or replace trigger move_parallel_programs after update of date on public.meetings
 for each row when (old.date is distinct from new.date and new.parent_meeting_id is null
   and new.owner_team_id is null and new.status not in ('finished', 'cancelled'))
 execute function private.move_parallel_programs();

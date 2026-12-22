@@ -59,7 +59,7 @@ $function$;
 revoke all on function public.get_program_people(uuid) from public, anon;
 grant execute on function public.get_program_people(uuid) to authenticated;
 
-create function public.get_program_songs(p_revision uuid)
+create or replace function public.get_program_songs(p_revision uuid)
 returns jsonb
 language sql
 stable
