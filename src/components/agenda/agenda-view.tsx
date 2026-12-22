@@ -306,20 +306,33 @@ export function AgendaDetails({
                   ))}
                 </section>
               )}
+              {frame.block.songsNote && (
+                <section>
+                  <h3>Canciones</h3>
+                  <p className="muted">{frame.block.songsNote}</p>
+                </section>
+              )}
               {frame.block.sections.map((s) => (
                 <section key={s.title}>
                   <h3>{s.title}</h3>
-                  {s.items.map((item) => (
-                    <button
-                      type="button"
-                      className="detail-link"
-                      key={item.id}
-                      onClick={() => stack.push({ kind: "item", item })}
-                    >
-                      {item.title}
-                      <ChevronRight size={18} />
-                    </button>
-                  ))}
+                  {s.items.map((item) =>
+                    // Only a title: nothing to open.
+                    item.text || item.href || item.links?.length ? (
+                      <button
+                        type="button"
+                        className="detail-link"
+                        key={item.id}
+                        onClick={() => stack.push({ kind: "item", item })}
+                      >
+                        {item.title}
+                        <ChevronRight size={18} />
+                      </button>
+                    ) : (
+                      <p className="detail-link" key={item.id}>
+                        {item.title}
+                      </p>
+                    ),
+                  )}
                 </section>
               ))}
               {editHref && (
@@ -389,11 +402,6 @@ export function AgendaDetails({
                   Abrir recurso original ↗
                 </a>
               )}
-              {!frame.item.text &&
-                !frame.item.href &&
-                !frame.item.links?.length && (
-                  <p className="muted">Sin información adicional.</p>
-                )}
             </>
           )}
         </DetailSheet>

@@ -74,6 +74,7 @@ const invitationRow = z.object({
   team_name: z.string(),
   status: z.string(),
   responded_by_name: z.string().nullable(),
+  previous_date: z.string().nullish(),
 });
 export type RehearsalInvitation = {
   id: string;
@@ -81,6 +82,8 @@ export type RehearsalInvitation = {
   teamName: string;
   status: string;
   respondedByName: string | null;
+  // Accepted for another day: the answer for the new one is still missing.
+  askedAgain: boolean;
 };
 
 /**
@@ -127,6 +130,7 @@ export const loadRehearsalInvitations = cache(
         teamName: row.team_name,
         status: row.status,
         respondedByName: row.responded_by_name,
+        askedAgain: Boolean(row.previous_date),
       })),
       teams: (teams.data ?? []).map((row) => ({
         id: String(row.id),

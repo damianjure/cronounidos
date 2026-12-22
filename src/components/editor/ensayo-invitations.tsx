@@ -39,10 +39,11 @@ export function EnsayoInvitations({
       .map((row) => row.teamId),
   );
   return (
-    <section className="panel" aria-labelledby="ensayo-inv-title">
-      <h2 id="ensayo-inv-title" className="reunion-kicker">
-        Equipos invitados
-      </h2>
+    <section
+      className="panel rehearsal-teams"
+      aria-labelledby="ensayo-inv-title"
+    >
+      <h2 id="ensayo-inv-title">Equipos invitados</h2>
       {message && (
         <p
           className={`notice${message.ok ? "" : " error"}`}
@@ -55,70 +56,75 @@ export function EnsayoInvitations({
         <p className="muted">Todavía no invitaste a otro equipo.</p>
       ) : (
         <ul className="member-list">
-          {invitations.map((row) => (
-            <li key={row.id}>
-              <strong>{row.teamName}</strong>{" "}
-              <StatusPill
-                tone={
-                  row.status === "accepted"
-                    ? "ok"
-                    : row.status === "pending"
-                      ? "warn"
-                      : "neutral"
-                }
-                icon={
-                  row.status === "accepted"
-                    ? "check"
-                    : row.status === "pending"
-                      ? "clock"
-                      : "alert"
-                }
-              >
-                {INVITATION_LABEL[row.status] ?? row.status}
-              </StatusPill>
-              {row.status === "accepted" && row.respondedByName
-                ? ` (${row.respondedByName})`
-                : ""}
-              {manages && row.status === "pending" ? (
-                <form
-                  action={cancelRehearsalInvitation}
-                  className="inline-form"
+          {invitations.map((row) => {
+            const answer =
+              row.status === "accepted" && row.askedAgain
+                ? "again"
+                : row.status;
+            const waiting = answer === "pending" || answer === "again";
+            return (
+              <li key={row.id}>
+                <strong>{row.teamName}</strong>{" "}
+                <StatusPill
+                  tone={
+                    answer === "accepted" ? "ok" : waiting ? "warn" : "neutral"
+                  }
+                  icon={
+                    answer === "accepted"
+                      ? "check"
+                      : waiting
+                        ? "clock"
+                        : "alert"
+                  }
                 >
-                  <input type="hidden" name="meeting" value={meetingId} />
-                  <input type="hidden" name="invitation" value={row.id} />
-                  <SubmitButton variant="outline">
-                    Cancelar invitación
-                  </SubmitButton>
-                </form>
-              ) : null}
-              {manages && !closed && row.status === "accepted" ? (
-                <details className="fold-form">
-                  <summary>Retirar equipo</summary>
-                  <form action={withdrawRehearsalTeam} className="auth-form">
+                  {INVITATION_LABEL[answer] ?? answer}
+                </StatusPill>
+                {answer === "accepted" && row.respondedByName
+                  ? ` (${row.respondedByName})`
+                  : ""}
+                {manages && row.status === "pending" ? (
+                  <form
+                    action={cancelRehearsalInvitation}
+                    className="inline-form"
+                  >
                     <input type="hidden" name="meeting" value={meetingId} />
                     <input type="hidden" name="invitation" value={row.id} />
-                    <p>
-                      {row.teamName} deja de ver el ensayo, sus asignaciones y
-                      tareas de este ensayo dejan de contar, y se avisa a su
-                      Responsable y a las personas asignadas. Queda registrado
-                      quién lo retiró y cuándo; para volver a sumarlo hay que
-                      invitarlo y que acepte de nuevo.
-                    </p>
-                    <label>
-                      <input
-                        type="checkbox"
-                        name="confirm"
-                        value="yes"
-                        required
-                      />{" "}
-                      Entiendo y quiero retirar al equipo
-                    </label>
-                    <SubmitButton variant="danger">Retirar equipo</SubmitButton>
+                    <SubmitButton variant="outline">
+                      Cancelar invitación
+                    </SubmitButton>
                   </form>
-                </details>
-              ) : null}
-            </li>
-          ))}
+                ) : null}
+                {manages && !closed && row.status === "accepted" ? (
+                  <details className="fold-form">
+                    <summary>Retirar equipo</summary>
+                    <form action={withdrawRehearsalTeam} className="auth-form">
+                      <input type="hidden" name="meeting" value={meetingId} />
+                      <input type="hidden" name="invitation" value={row.id} />
+                      <p>
+                        {row.teamName} deja de ver el ensayo, sus asignaciones y
+                        tareas de este ensayo dejan de contar, y se avisa a su
+                        Responsable y a las personas asignadas. Queda registrado
+                        quién lo retiró y cuándo; para volver a sumarlo hay que
+                        invitarlo y que acepte de nuevo.
+                      </p>
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="confirm"
+                          value="yes"
+                          required
+                        />{" "}
+                        Entiendo y quiero retirar al equipo
+                      </label>
+                      <SubmitButton variant="danger">
+                        Retirar equipo
+                      </SubmitButton>
+                    </form>
+                  </details>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
       {manages && !closed ? (

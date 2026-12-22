@@ -57,6 +57,11 @@ export function rehearsalResultMessage(code: string | undefined) {
     return { ok: true, text: "Aceptaste la invitación al ensayo." };
   if (code === "rechazado")
     return { ok: true, text: "Rechazaste la invitación al ensayo." };
+  if (code === "fecha")
+    return {
+      ok: false,
+      text: "El ensayo cambió de fecha mientras respondías. Mirá la fecha nueva y respondé de nuevo.",
+    };
   if (code === "error")
     return {
       ok: false,

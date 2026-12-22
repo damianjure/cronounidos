@@ -65,6 +65,7 @@ export function rehearsalErrorCode(error: DbErrorLike | null | undefined) {
 }
 export const INVITATION_LABEL: Record<string, string> = {
   pending: "Invitación enviada",
+  again: "Falta que confirme la fecha nueva",
   accepted: "Aceptó",
   rejected: "Rechazó",
   cancelled: "Cancelada",

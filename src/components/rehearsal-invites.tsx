@@ -6,48 +6,63 @@ import { respondRehearsalInvitation } from "@/lib/rehearsal-actions";
 export function RehearsalInvites({
   invites,
   volver,
+  inCard = false,
 }: {
   invites: RehearsalInvite[];
   volver?: "avisos";
+  /** Inside another card (Inicio): no card of its own. */
+  inCard?: boolean;
 }) {
   if (!invites.length) return null;
+  const Title = inCard ? "h3" : "h2";
   return (
     <section
-      className="panel rehearsal-invite"
+      className={inCard ? "rehearsal-invite-rows" : "panel rehearsal-invite"}
       aria-labelledby="rehearsal-inv-title"
     >
-      <h2 id="rehearsal-inv-title">Invitación a ensayo</h2>
+      <Title id="rehearsal-inv-title">Invitación a ensayo</Title>
       <ul className="member-list">
         {invites.map((i) => (
           <li key={i.invitation_id}>
             <strong>
-              {i.owner_team_name} invita a {i.team_name}
+              {i.previous_date
+                ? `${i.owner_team_name} cambió la fecha del ensayo`
+                : `${i.owner_team_name} invita a ${i.team_name}`}
             </strong>
             <div className="muted">
               {i.title} · {dateLabel(i.date)} · {i.start_local_time.slice(0, 5)}
             </div>
             <p className="muted">
-              Si aceptás, {i.team_name} verá este ensayo y podrás asignar
-              personas.
+              {i.previous_date
+                ? `Antes era el ${dateLabel(i.previous_date)}. Mientras no respondas, ${i.team_name} sigue en el ensayo.`
+                : `Si aceptás, ${i.team_name} verá este ensayo y podrás asignar personas.`}
             </p>
             <form action={respondRehearsalInvitation} className="answer-stack">
               <input type="hidden" name="invitation" value={i.invitation_id} />
+              <input type="hidden" name="date" value={i.date} />
               {volver && <input type="hidden" name="volver" value={volver} />}
               <AskButton
                 name="accept"
                 value="si"
-
-                question={`¿Aceptás la invitación al ensayo «${i.title}»?`}
+                question={
+                  i.previous_date
+                    ? `¿${i.team_name} va al ensayo el ${dateLabel(i.date)}?`
+                    : `¿Aceptás la invitación al ensayo «${i.title}»?`
+                }
               >
-                Aceptar
+                {i.previous_date ? "Podemos ir" : "Aceptar"}
               </AskButton>
               <AskButton
                 variant="outline"
                 name="accept"
                 value="no"
-                question={`¿Rechazás la invitación al ensayo «${i.title}»?`}
+                question={
+                  i.previous_date
+                    ? `¿${i.team_name} deja el ensayo? Se avisa a sus personas asignadas.`
+                    : `¿Rechazás la invitación al ensayo «${i.title}»?`
+                }
               >
-                Rechazar
+                {i.previous_date ? "No podemos" : "Rechazar"}
               </AskButton>
             </form>
           </li>
