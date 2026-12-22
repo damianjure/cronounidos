@@ -588,14 +588,14 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
         );
       });
 
-      it("two days before, Producción and the team's Responsable are told once, with person, role and meeting", async () => {
+      it("two days before, Producción is told once, with person, role and meeting; the team's Responsable, once by the team notice", async () => {
         const s = await staffed(2, P.musicCollab, x.teams.music);
         await x.w.db.exec(
           `update public.assignments set status='unsure',responded_at=now() where id='${s.asg}'`,
         );
         await job();
         await job();
-        for (const user of [U.admin, U.programResp, U.musicResp]) {
+        for (const user of [U.admin, U.programResp]) {
           const got = await planner(user, "Reunión +2");
           expect(got).toHaveLength(1);
           expect(got[0].payload_json).toMatchObject({
@@ -605,6 +605,21 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
           expect(got[0].payload_json.person).toBeTruthy();
           expect(got[0].payload_json.note).toBeUndefined();
         }
+        // The Responsable hears it in the notice of their team, not twice.
+        expect(await planner(U.musicResp, "Reunión +2")).toEqual([]);
+        // Other tests leave their own «Reunión +2»: only this meeting counts.
+        const team = (
+          await x.w.db.query<{ payload_json: Record<string, unknown> }>(
+            `select payload_json from public.assignment_notifications
+              where kind::text='team_pending' and user_id='${id(U.musicResp)}' and meeting_id='${s.m}'`,
+          )
+        ).rows;
+        expect(team).toHaveLength(1);
+        expect(team[0].payload_json).toMatchObject({
+          teamId: x.teams.music,
+          peopleTotal: 1,
+          daysLeft: 2,
+        });
         // The person who answered does not get the planning notice.
         expect(await planner(U.musicCollab, "Reunión +2")).toEqual([]);
       });

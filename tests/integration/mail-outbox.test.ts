@@ -402,5 +402,9 @@ it("applying the migration again changes nothing", async () => {
   await db.exec(
     readFileSync("supabase/migrations/20270218123300_mail_topics.sql", "utf8"),
   );
+  // Avisos tanda 3 patches the claim and the list of kinds again.
+  await db.exec(
+    readFileSync("supabase/migrations/20270218123500_team_notices.sql", "utf8"),
+  );
   expect(await snapshot()).toEqual(before);
 });

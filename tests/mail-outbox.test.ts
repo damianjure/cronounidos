@@ -49,7 +49,7 @@ const created = () =>
     Response.json({ messageId: "fictitious" }, { status: 201 }),
   ) as unknown as typeof fetch;
 
-it("ships the kinds of tanda 2 (account), tanda 3, 4 and 5 (notice) and tanda 6 (bulk), avisos tanda 1 and 2 (notice) and nothing else", () => {
+it("ships the kinds of tanda 2 (account), tanda 3, 4 and 5 (notice) and tanda 6 (bulk), avisos tanda 1, 2 and 3 (notice) and nothing else", () => {
   expect(Object.keys(MAIL_KINDS).sort()).toEqual([
     "account_approved",
     "assignment_no_answer",
@@ -60,6 +60,8 @@ it("ships the kinds of tanda 2 (account), tanda 3, 4 and 5 (notice) and tanda 6 
     "meeting_reminder",
     "request",
     "review",
+    "team_cancelled",
+    "team_pending",
     "team_published",
     "week",
   ]);
@@ -74,6 +76,8 @@ it("ships the kinds of tanda 2 (account), tanda 3, 4 and 5 (notice) and tanda 6 
     invitation_expired: "notice",
     invitation_expiring: "account",
     meeting_reminder: "notice",
+    team_cancelled: "notice",
+    team_pending: "notice",
     team_published: "notice",
     review: "notice",
     request: "notice",
