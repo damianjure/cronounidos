@@ -337,7 +337,7 @@ export default async function Schedule({
           {/* One row, one choice: what to list (tanda 7 of the UI/UX plan).
               «Mías» only narrows «Próximas», so the history never offers it. */}
           <div className="schedule-views">
-            <nav className="folder-pills" aria-label="Qué reuniones ver">
+            <nav className="filter-pills" aria-label="Qué reuniones ver">
               {pills.map((option) => {
                 const current =
                   filters.view === option.view &&

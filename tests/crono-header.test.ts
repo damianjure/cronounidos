@@ -189,7 +189,7 @@ const heading = (html: string) =>
 const anchor = (html: string, href: string) =>
   html.match(new RegExp(`<a [^>]*href="${href}"[^>]*>`))?.[0] ?? "";
 const pills = (html: string) =>
-  html.match(/<nav class="folder-pills"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  html.match(/<nav class="filter-pills"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
 beforeEach(() => {
   vi.resetAllMocks();

@@ -14,7 +14,10 @@ it("offers one «Cobertura» link with the month, under «Cobertura del mes»", 
   const html = render(true);
   expect(html).toContain('aria-label="Cobertura del mes"');
   expect(html).toContain(">Cobertura del mes<");
-  expect(html).toContain('href="/cobertura?month=2029-11">Cobertura<');
+  // A link to another page is a list row with an arrow, not a tab.
+  expect(html).toContain('class="tap-row"');
+  expect(html).toContain('href="/cobertura?month=2029-11"');
+  expect(html).toContain("<strong>Cobertura</strong>");
   expect(html).not.toContain("Puestos");
   expect(html).not.toContain("Personas");
   expect(html.match(/<a /g)).toHaveLength(1);

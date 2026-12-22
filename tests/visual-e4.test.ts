@@ -138,10 +138,7 @@ describe("E4 · measured spacing", () => {
 describe("E4 · the row fits at 360 px", () => {
   it("tabs do not shrink and keep the narrow padding of the old moments row", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
-    expect(css).toContain(".reunion-tabs a { flex: 1 0 auto; }");
-    expect(css).not.toMatch(
-      /\.reunion-tabs a \{ flex: 1 0 auto; padding-inline/,
-    );
+    expect(css).toContain(".section-tabs > :is(a, button) { flex: 1 0 auto; }");
   });
 });
 

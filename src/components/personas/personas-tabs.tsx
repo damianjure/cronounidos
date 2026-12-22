@@ -24,7 +24,7 @@ export function PersonasTabs({
   return (
     <LinkTabs
       label="Secciones de personas y equipos"
-      className="directory-tabs"
+      className="section-tabs"
       current={current}
       tabs={tabs.map((tab) => {
         const Icon = ICONS[tab.key];

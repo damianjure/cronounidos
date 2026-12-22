@@ -78,7 +78,7 @@ export default async function MiServicio({
           </p>
         </section>
       )}
-      <nav className="admin-tabs" aria-label="Mi servicio">
+      <nav className="section-tabs" aria-label="Mi servicio">
         {tabs.map(({ key, href, label }) => (
           <Link
             key={key}

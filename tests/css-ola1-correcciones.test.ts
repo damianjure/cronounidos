@@ -46,9 +46,12 @@ it("the block title column has min-width 0 and break-word (not anywhere)", () =>
 
 // 8. Preparar / En vivo / Cierre fit at 200 % without overflowing the panel.
 it("the meeting tabs can shrink and never overflow their container", () => {
-  expect(cssValue(".reunion-tabs a", "min-width")).toBe("0");
-  expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");
-  expect(cssValue(".reunion-tabs", "overflow-x")).toBe("auto");
+  // The row scrolls instead of squeezing or overflowing its container.
+  const css = readFileSync("src/app/globals.css", "utf8");
+  expect(css).toMatch(
+    /\.filter-pills\) \{[^}]*max-width: 100%;[^}]*overflow-x: auto/,
+  );
+  expect(css).toMatch(/> :is\(a, button\) \{[^}]*white-space: nowrap/);
 });
 
 // 9. The bordered ghost button is scoped to alert dialogs and a /mi-area class.

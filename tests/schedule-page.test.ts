@@ -350,7 +350,7 @@ it("primera vez: solo el título, el menú y una tarjeta para armar la primera",
   for (const hidden of [
     "Ver como calendario",
     "schedule-search-toggle",
-    "folder-pills",
+    "filter-pills",
     "Período de reuniones",
     "Cobertura del mes",
   ])
@@ -366,7 +366,7 @@ it("sin próximas pero con historial: la misma tarjeta, «la próxima», y «Ver
   expect(html).toContain('href="/cronograma?view=history');
   expect(html).toContain("Ver historial");
   expect(html).not.toContain("Ver como calendario");
-  expect(html).not.toContain("folder-pills");
+  expect(html).not.toContain("filter-pills");
   expect(html).not.toContain("Cobertura del mes");
 });
 
@@ -385,7 +385,7 @@ it("primera vez no cambia lo que ve quien no edita reuniones", async () => {
 });
 
 const nav = (html: string) =>
-  html.match(/<nav class="folder-pills"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+  html.match(/<nav class="filter-pills"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
 const labels = (html: string) =>
   [...nav(html).matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) =>
     match[1].replace(/<[^>]+>/g, "").replace(/\d+$/, ""),
@@ -420,7 +420,9 @@ it("«Mías» marcada es la lista de las propias, y volver a «Próximas» las s
   expect(nav(html)).toMatch(/href="\/cronograma\?view=upcoming"[^>]*>Próximas/);
 });
 it("el selector es un objetivo táctil de 44 px", () => {
-  expect(cssValue(".folder-pills a", "min-height")).toBe("44px");
+  expect(readFileSync("src/app/globals.css", "utf8")).toMatch(
+    /:is\(\.section-tabs, \.view-tabs, \.filter-pills\) > :is\(a, button\) \{[^}]*min-height: var\(--size-touch\)/,
+  );
 });
 
 it("«Con cambios sin publicar» es una marca solo para quien edita", async () => {
@@ -537,7 +539,7 @@ it("una sola fila de controles: sin el selector Calendario / Lista y con el cale
   expect(html).not.toContain("Vista de reuniones");
   expect(html).not.toContain(">Lista</a>");
   expect(html).toMatch(
-    /<div class="schedule-views"><nav class="folder-pills"[\s\S]*?<\/nav><a [^>]*aria-label="Ver como calendario"/,
+    /<div class="schedule-views"><nav class="filter-pills"[\s\S]*?<\/nav><a [^>]*aria-label="Ver como calendario"/,
   );
   expect(calendarLink(html)).toContain('href="/calendario"');
   expect(cssValue(".schedule-calendar", "min-height")).toBe("44px");

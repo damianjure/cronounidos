@@ -9,7 +9,7 @@ it("field grids do not stretch inputs when a neighbour has a hint", () => {
 
 it("admin tabs stay compact and left aligned on desktop", () => {
   expect(css).toMatch(
-    /@media \(min-width: 720px\) \{\s*\.admin-tabs \{[^}]*justify-content: start;/,
+    /@media \(min-width: 720px\) \{\s*\.section-tabs-compact \{ width: fit-content; \}/,
   );
 });
 

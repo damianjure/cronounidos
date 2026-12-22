@@ -101,7 +101,7 @@ export function MeetingMoments({
           )}
         </div>
       )}
-      <nav className="reunion-tabs" aria-label="Secciones de la reunión">
+      <nav className="section-tabs" aria-label="Secciones de la reunión">
         <Link
           replace
           href={programa}

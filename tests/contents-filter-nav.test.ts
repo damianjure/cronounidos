@@ -15,7 +15,7 @@ it("keeps the upcoming-meetings filter links inside a nav", () => {
       onlyMissing: false,
     }),
   );
-  const filter = html.match(/<nav class="folder-pills"[^>]*>(.*?)<\/nav>/s);
+  const filter = html.match(/<nav class="filter-pills"[^>]*>(.*?)<\/nav>/s);
   expect(filter).not.toBeNull();
   // One row: Próximas · Con faltantes N · Pasadas, the current one marked.
   expect(filter![1]).toContain('aria-current="page"');

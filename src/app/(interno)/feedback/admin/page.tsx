@@ -44,7 +44,7 @@ export default async function AdminFeedback({
           <Link href="/bandeja?tab=responder#feedback">Mi feedback</Link>
         </Button>
       </div>
-      <nav className="auth-links" aria-label="Reuniones con feedback">
+      <nav className="filter-pills" aria-label="Reuniones con feedback">
         {meetings.map((m) => (
           <Link
             key={m.id}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TapList, TapRow } from "@/components/tap-row";
 
 /**
  * «Reuniones» has two views of the same meetings (DECISIONS 10/12/2026):
@@ -22,8 +23,8 @@ export function MeetingViews({
     ["lista", "Lista", month ? `/cronograma?month=${month}` : "/cronograma"],
   ];
   return (
-    // Same segmented control as the coverage tabs: no new style.
-    <nav className="coverage-tabs" aria-label="Vista de reuniones">
+    // Two views of the same meetings.
+    <nav className="view-tabs" aria-label="Vista de reuniones">
       {views.map(([key, label, href]) => (
         <Link
           key={key}
@@ -52,9 +53,9 @@ export function MonthCoverage({
   return (
     <nav aria-label="Cobertura del mes">
       <p className="muted">Cobertura del mes</p>
-      <div className="coverage-tabs">
-        <Link href={`/cobertura?month=${month}`}>Cobertura</Link>
-      </div>
+      <TapList>
+        <TapRow href={`/cobertura?month=${month}`} title="Cobertura" />
+      </TapList>
     </nav>
   );
 }
