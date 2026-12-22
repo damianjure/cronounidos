@@ -1,6 +1,11 @@
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { z } from "zod";
 import { requireAdminPage } from "@/lib/admin-page";
+import {
+  loadMailProviderStatus,
+  mailBlockedSentence,
+  type MailProviderStatus,
+} from "@/lib/mail/provider-status";
 import { diagnosticEvents } from "@/lib/diagnostics";
 import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 const zone = ARGENTINA_ZONE;
@@ -103,6 +108,32 @@ function figures(result: z.infer<typeof backlog>): Figure[] {
         },
   ];
 }
+// Mail has no period: it is how the queues stand now.
+function mailFigures(mail: MailProviderStatus | null): Figure[] {
+  if (!mail)
+    return [{ state: "none", text: "Correo: no se pudo leer el estado" }];
+  const parts = [
+    mail.failed &&
+      `${mail.failed} ${mail.failed === 1 ? "fallido" : "fallidos"}`,
+    mail.review && `${mail.review} en revisión`,
+  ].filter(Boolean);
+  return [
+    ...(mail.blockedSince
+      ? [
+          {
+            state: "bad" as const,
+            text: mailBlockedSentence(mail.blockedSince, mail.timezone),
+          },
+        ]
+      : []),
+    {
+      state: parts.length ? "warn" : "ok",
+      text: parts.length
+        ? `Correo: ${parts.join(", ")}`
+        : "Correo: sin fallidos ni en revisión",
+    },
+  ];
+}
 export const metadata = { title: "Diagnóstico" };
 
 export default async function DiagnosticBacklog({
@@ -114,10 +145,13 @@ export default async function DiagnosticBacklog({
   if (!access) return null;
   const requested = Number((await searchParams).dias);
   const days = periods.find((p) => p === requested) ?? 7;
-  const { data, error } = await access.client.rpc("diagnostic_backlog", {
-    p_org: access.orgId,
-    p_days: days,
-  });
+  const [{ data, error }, mail] = await Promise.all([
+    access.client.rpc("diagnostic_backlog", {
+      p_org: access.orgId,
+      p_days: days,
+    }),
+    loadMailProviderStatus(access.client, access.orgId),
+  ]);
   const parsed = error ? null : backlog.safeParse(data);
   const result = parsed?.success ? parsed.data : null;
   return (
@@ -148,22 +182,25 @@ export default async function DiagnosticBacklog({
         </label>
         <button className="button button-outline">Actualizar</button>
       </form>
-      {!result ? (
+      {!result && (
         <p className="notice error" role="alert">
           No se pudo cargar el diagnóstico.
         </p>
-      ) : (
+      )}
+      <section className="diag-figures" aria-label="Cifras del período">
+        <h2 className="visually-hidden">Cifras del período</h2>
+        <ul>
+          {[...(result ? figures(result) : []), ...mailFigures(mail)].map(
+            (f) => (
+              <li key={f.text} data-state={f.state}>
+                {f.text}
+              </li>
+            ),
+          )}
+        </ul>
+      </section>
+      {result && (
         <>
-          <section className="diag-figures" aria-label="Cifras del período">
-            <h2 className="visually-hidden">Cifras del período</h2>
-            <ul>
-              {figures(result).map((f) => (
-                <li key={f.text} data-state={f.state}>
-                  {f.text}
-                </li>
-              ))}
-            </ul>
-          </section>
           <details className="panel report-table">
             <summary>Fallas agrupadas ({result.errors.length})</summary>
             <table>

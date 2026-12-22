@@ -92,6 +92,10 @@ import {
 import { MeetingAskCard } from "@/components/availability/meeting-ask";
 import { loadMeetingAsks } from "@/lib/availability/asks";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
+import {
+  loadMailProviderStatus,
+  mailBlockedSentence,
+} from "@/lib/mail/provider-status";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -270,6 +274,7 @@ export default async function Dashboard({
     staffingRead,
     missingRead,
     openPostsRead,
+    mailStatus,
   ] = await Promise.all([
     // A failed read just keeps the planned label.
     nextMeeting
@@ -391,6 +396,9 @@ export default async function Dashboard({
           )
           .catch(() => null)
       : null,
+    // Only Admin asks: a blocked provider is theirs to fix. A failed read says
+    // nothing here; Diagnóstico does.
+    canAdmin ? loadMailProviderStatus(access.client, access.orgId) : null,
   ]);
   // A failed read just keeps the planned label.
   const nextCard = nextMeeting
@@ -900,6 +908,14 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
+      {mailStatus?.blockedSince && (
+        <p className="notice error" role="alert">
+          {mailBlockedSentence(mailStatus.blockedSince, mailStatus.timezone)}.{" "}
+          <Link className="link-action" href="/administracion/diagnostico">
+            Ver diagnóstico
+          </Link>
+        </p>
+      )}
       {canEdit && !hasMeetings && <PracticeInvite />}
       {/* A confirmed answer is not repeated (owner, 14/12/2026): only a declined
       one, whose meeting leaves Inicio, keeps its way back. */}

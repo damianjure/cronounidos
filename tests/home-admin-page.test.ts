@@ -262,3 +262,46 @@ it("with several pending teams the button opens the whole list", async () => {
   const button = html.match(/<a[^>]*>Completar equipos pendientes<\/a>/)?.[0];
   expect(button).toContain(`href="/cronograma/${M1}/personas"`);
 });
+
+const blockedMail = (blockedSince: string | null) => {
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, args: unknown) =>
+    name === "mail_provider_status"
+      ? {
+          data: {
+            blockedSince,
+            timezone: "America/Argentina/Buenos_Aires",
+            failed: 0,
+            review: 0,
+          },
+          error: null,
+        }
+      : base(name, args),
+  );
+};
+const BLOCKED_SENTENCE =
+  "El correo está frenado desde las 14:20: revisá la clave o el crédito del proveedor";
+
+it("tells Admin that mail is blocked, with the way to Diagnóstico", async () => {
+  blockedMail("2026-12-22T17:20:00Z");
+  const html = await render();
+  expect(plain(html)).toContain(BLOCKED_SENTENCE);
+  expect(html).toContain('href="/administracion/diagnostico"');
+});
+
+it("says nothing about mail while it is not blocked", async () => {
+  blockedMail(null);
+  expect(await render()).not.toContain("El correo está frenado");
+});
+
+it("never tells anyone else, nor even asks", async () => {
+  blockedMail("2026-12-22T17:20:00Z");
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, args: unknown) =>
+    name === "has_permission" ? { data: false, error: null } : base(name, args),
+  );
+  expect(await render()).not.toContain("El correo está frenado");
+  expect(m.rpc.mock.calls.map((c) => c[0])).not.toContain(
+    "mail_provider_status",
+  );
+});

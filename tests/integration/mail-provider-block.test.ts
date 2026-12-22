@@ -268,3 +268,54 @@ it("only the worker touches the block", async () => {
   ).rejects.toThrow(/permission denied/);
   await db.exec("reset role");
 });
+
+async function status(user: string | null, orgId = org) {
+  await db.exec(
+    `set role ${user ? "authenticated" : "anon"};select set_config('request.jwt.claim.sub','${user ?? ""}',false)`,
+  );
+  try {
+    return (
+      await db.query<{ s: unknown }>(
+        "select public.mail_provider_status($1) s",
+        [orgId],
+      )
+    ).rows[0].s;
+  } finally {
+    await db.exec(
+      "reset role;select set_config('request.jwt.claim.sub','',false)",
+    );
+  }
+}
+
+it("Admin reads since when mail is blocked and how much failed or needs review", async () => {
+  await db.exec(
+    `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${ana}','administer',null) on conflict do nothing`,
+  );
+  expect(await status(ana)).toEqual({
+    blockedSince: null,
+    timezone: "America/Argentina/Buenos_Aires",
+    failed: 0,
+    review: 0,
+  });
+  for (const name of queues) await queue(name);
+  await db.exec(`update private.mail_outbox set status='failed';
+    update private.assignment_email_outbox set status='review';
+    update private.feedback_email_outbox set status='failed'`);
+  await db.exec("select private.mail_provider_blocked()");
+  const read = (await status(ana)) as Record<string, unknown>;
+  expect(read).toMatchObject({ failed: 2, review: 1 });
+  expect(read.blockedSince).toEqual(expect.any(String));
+  // No address and no content: these four fields are everything.
+  expect(Object.keys(read).sort()).toEqual([
+    "blockedSince",
+    "failed",
+    "review",
+    "timezone",
+  ]);
+});
+
+it("nobody but an Admin of the organisation reads the mail status", async () => {
+  await db.exec("delete from public.permission_grants");
+  await expect(status(ana)).rejects.toThrow(/Forbidden/);
+  await expect(status(null)).rejects.toThrow(/permission denied/);
+});

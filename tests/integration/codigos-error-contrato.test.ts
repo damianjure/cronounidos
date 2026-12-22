@@ -261,6 +261,7 @@ const reshapedLater = [
   "mail_provider_probed",
   "mail_provider_blocked",
   "mail_provider_accepted",
+  "mail_provider_status",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

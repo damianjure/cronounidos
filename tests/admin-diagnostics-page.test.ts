@@ -112,3 +112,46 @@ it("keeps permission lookup failures as technical errors", async () => {
     "No se pudieron verificar los permisos.",
   );
 });
+
+const withMail = (status: unknown) =>
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : name === "mail_provider_status"
+        ? { data: status, error: null }
+        : { data: backlog, error: null },
+  );
+const mail = {
+  blockedSince: null,
+  timezone: "America/Argentina/Buenos_Aires",
+  failed: 0,
+  review: 0,
+};
+
+it("shows since when mail is blocked and how much failed or waits for review", async () => {
+  withMail({
+    ...mail,
+    blockedSince: "2026-12-22T17:20:00Z",
+    failed: 1,
+    review: 2,
+  });
+  const html = await render();
+  expect(m.rpc).toHaveBeenCalledWith("mail_provider_status", { p_org: "org" });
+  expect(html).toContain(
+    '<li data-state="bad">El correo está frenado desde las 14:20: revisá la clave o el crédito del proveedor</li>',
+  );
+  expect(html).toContain(
+    '<li data-state="warn">Correo: 1 fallido, 2 en revisión</li>',
+  );
+});
+
+it("says mail has nothing failed and no block, or that it could not be read", async () => {
+  withMail(mail);
+  const html = await render();
+  expect(html).not.toContain("El correo está frenado");
+  expect(html).toContain(
+    '<li data-state="ok">Correo: sin fallidos ni en revisión</li>',
+  );
+  withMail(null);
+  expect(await render()).toContain("Correo: no se pudo leer el estado");
+});
