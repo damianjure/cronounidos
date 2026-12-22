@@ -1573,3 +1573,8 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 - **Decidido por el propietario** («arrancá con la segunda tanda»): «actividad» en lugar de «bloque», «Publicada» para la reunión, «Diciembre de 2026» y «2 h 17 min» en toda la app.
 - **No cambian** las direcciones, los nombres internos ni los datos: solo lo que se lee. Los avisos ya enviados conservan su texto.
 - **Reportes:** reemplaza la regla de minutos hasta 3 horas; desde una hora se dice en horas.
+
+### Correos enviados: 90 días y seguimiento anónimo (22/12/2026)
+
+- **Retención:** el registro de cada correo enviado se guarda 90 días y después se borra solo («Sí, 90 días»). Alcanza para revisar un «no me llegó» sin acumular datos. Vale para las tres colas de correo; no toca avisos de la app, historial, pedidos ni respuestas de feedback. Detalle: [EMAIL.md](EMAIL.md).
+- **Seguimiento de Brevo:** queda en anónimo (Ajustes › E-mails transaccionales › Seguimiento › Sí): cuenta aperturas y clics sin asociarlos a cada persona. El plan actual no ofrece apagarlo.
