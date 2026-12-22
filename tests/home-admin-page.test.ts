@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({
@@ -282,7 +282,22 @@ const blockedMail = (blockedSince: string | null) => {
 const BLOCKED_SENTENCE =
   "El correo está frenado desde las 14:20: revisá la clave o el crédito del proveedor";
 
+const onDay = (iso: string) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(iso));
+};
+afterEach(() => vi.useRealTimers());
+
+it("says the day when the block did not start today", async () => {
+  onDay("2026-12-22T12:00:00Z");
+  blockedMail("2026-12-21T17:20:00Z");
+  expect(plain(await render())).toContain(
+    "El correo está frenado desde el lun 21 dic a las 14:20:",
+  );
+});
+
 it("tells Admin that mail is blocked, with the way to Diagnóstico", async () => {
+  onDay("2026-12-22T20:00:00Z");
   blockedMail("2026-12-22T17:20:00Z");
   const html = await render();
   expect(plain(html)).toContain(BLOCKED_SENTENCE);

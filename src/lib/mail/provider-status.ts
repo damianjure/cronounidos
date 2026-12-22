@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { timeLabel } from "@/lib/date-label";
+import { timeLabel, weekdayDateLabel } from "@/lib/date-label";
 
 const status = z.object({
   blockedSince: z.string().nullable(),
@@ -29,5 +29,13 @@ export async function loadMailProviderStatus(client: Client, orgId: string) {
   }
 }
 
-export const mailBlockedSentence = (since: string, timeZone: string) =>
-  `El correo está frenado desde las ${timeLabel(since, timeZone)}: revisá la clave o el crédito del proveedor`;
+// The day is named when the block did not start today.
+export function mailBlockedSentence(since: string, timeZone: string) {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone });
+  const started = day.format(new Date(since));
+  const when =
+    started === day.format(new Date())
+      ? `las ${timeLabel(since, timeZone)}`
+      : `el ${weekdayDateLabel(started)} a las ${timeLabel(since, timeZone)}`;
+  return `El correo está frenado desde ${when}: revisá la clave o el crédito del proveedor`;
+}

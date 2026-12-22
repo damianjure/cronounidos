@@ -210,16 +210,16 @@ Segunda cola para los correos que no cuelgan de una reunión (cuenta, seguridad,
 
 ## Proveedor frenado por clave o crédito (22/12/2026)
 
-Cuando Brevo responde **401, 402 o 403**, el problema es la clave o el crédito, no el correo. Migraciones `20270218124200_mail_provider_block.sql` y `20270218124300_mail_provider_status.sql`, no aplicadas todavía al Supabase real. No está confirmado qué código devuelve Brevo sin crédito; se tratan los tres igual.
+Cuando Brevo responde **401, 402 o 403**, el problema es la clave o el crédito, no el correo. Migraciones `20270218124200_mail_provider_block.sql`, `20270218124300_mail_provider_status.sql` y `20270218124400_mail_provider_block_window.sql`, no aplicadas todavía al Supabase real. No está confirmado qué código devuelve Brevo sin crédito; se tratan los tres igual.
 
 **Cómo funciona**
 
-- El correo vuelve a la cola (`pending`, `last_error = provider_blocked`) y se le devuelve el intento. No queda `failed` ni `review`. La corrida corta: el resto de la tanda vuelve igual, sin llamar al proveedor, y no se toman las colas siguientes.
-- `private.mail_provider_block` (una sola fila) guarda desde cuándo (`blocked_since`) y la última prueba (`last_probe_at`). Mientras está frenado, los tres reclamos no entregan nada, salvo **un correo en total cada 15 minutos**. Si sale aceptado (o `duplicate`), el freno se levanta y la cola sigue sola; cualquier otro resultado lo mantiene.
+- Un correo que no tenía intentos previos vuelve a la cola (`pending`, `last_error = provider_blocked`) y se le devuelve el intento: el proveedor lo rechazó, así que reenviarlo es seguro. La corrida corta: el resto de la tanda vuelve igual, sin llamar al proveedor, y no se toman las colas siguientes.
+- `private.mail_provider_block` (una sola fila) guarda desde cuándo (`blocked_since`) y la última prueba (`last_probe_at`). Mientras está frenado, los tres reclamos no entregan nada, salvo **un correo en total cada 15 minutos**. Si sale aceptado (o `duplicate`), el freno se levanta y la cola sigue sola; cualquier otro resultado lo mantiene. Si la prueba termina en `retry`, `uncertain` o `invalid_response`, no gasta los 15 minutos: la corrida siguiente vuelve a probar y el correo reintenta dentro de su ventana.
 - Lo que lleva 24 horas sin salir (`pending`) se cancela como `expired` en las tres colas, también la de feedback. Las horas de silencio siguen valiendo para lo que nunca se intentó, así que de noche puede no haber con qué probar.
-- Un correo que ya había tenido un intento dudoso (`retry`) y después topa con el freno queda `pending`: puede salir hasta 24 horas después. En ese caso, muy raro, la clave de idempotencia de Brevo puede haber vencido y llegar dos veces.
+- **Un correo con un intento previo no se reenvía fuera de la ventana de 10 minutos.** Si al topar con el freno ya había tenido un intento (`retry`, `uncertain` o `invalid_response`), queda `retry` con la misma ventana; lo mismo el que estaba esperando reintento cuando otro correo levantó el freno. Al vencer la ventana pasa a `review` y no sale solo: se ve en la cuenta «en revisión».
 
-**Cómo se ve.** Admin lee en Inicio y en Administración › Diagnóstico «El correo está frenado desde las HH:MM: revisá la clave o el crédito del proveedor». Diagnóstico muestra además cuántos envíos están `failed` y en `review` (feedback y asignaciones por organización; `mail_outbox` no tiene organización y se cuenta entera), sin direcciones ni contenido. La lectura es `public.mail_provider_status`, solo Admin.
+**Cómo se ve.** Admin lee en Inicio y en Administración › Diagnóstico «El correo está frenado desde las HH:MM: revisá la clave o el crédito del proveedor» (con el día, «desde el lun 21 dic a las HH:MM», si no empezó hoy). Diagnóstico muestra además cuántos envíos están `failed` y en `review` de la organización (los generales, por las personas que son miembros de ella), sin direcciones ni contenido. La lectura es `public.mail_provider_status`, solo Admin.
 
 **Cómo se destraba.** Corregir la clave (`BREVO_API_KEY` en Vercel y redeploy) o cargar crédito: la próxima prueba sale y levanta el freno sola. Para levantarlo a mano, desde SQL Editor y solo como propietario de confianza:
 

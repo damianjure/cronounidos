@@ -152,20 +152,80 @@ it.each(queues)(
   },
 );
 
+const elapse = (name: Queue, interval: string) =>
+  db.exec(
+    `update ${table[name]} set first_attempt_at=first_attempt_at-interval '${interval}' where first_attempt_at is not null`,
+  );
+
 it.each(queues)(
-  "%s: a mail that had already tried never ends failed or in review for the block",
+  "%s: a mail that had already tried goes back to retry, still inside its ten minute window",
+  async (name) => {
+    await queue(name);
+    const [first] = await claim(name);
+    await finish(first, "uncertain");
+    await due();
+    const [second] = await claim(name);
+    await finish(second, "provider_blocked");
+    expect(await row(name)).toMatchObject({
+      status: "retry",
+      attempts: 1,
+      sender_email: sender,
+      recipient_email: "ana@example.invalid",
+    });
+    // A repeated acknowledgement is harmless.
+    await finish(second, "provider_blocked");
+    expect((await row(name)).status).toBe("retry");
+  },
+);
+
+it.each(queues)(
+  "%s: a mail that may have been delivered is not sent again hours later",
+  async (name) => {
+    await queue(name);
+    const [first] = await claim(name);
+    await finish(first, "uncertain");
+    await due();
+    const [second] = await claim(name);
+    await finish(second, "provider_blocked");
+    await elapse(name, "3 hours");
+    await db.exec("select private.mail_provider_accepted()");
+    await due();
+    expect(await claim(name)).toEqual([]);
+    expect(await row(name)).toMatchObject({ status: "review" });
+  },
+);
+
+it.each(queues)(
+  "%s: a mail waiting to retry when another one raises the block ends in review",
   async (name) => {
     await queue(name);
     const [first] = await claim(name);
     await finish(first, "retry");
+    await blockWith(name === "mail" ? "assignment" : "mail");
+    await elapse(name, "11 minutes");
     await due();
-    const [second] = await claim(name);
-    await finish(second, "provider_blocked");
-    await db.exec(
-      `update ${table[name]} set first_attempt_at=now()-interval '11 minutes'`,
-    );
-    await claim(name);
-    expect(await row(name)).toMatchObject({ status: "pending", attempts: 1 });
+    expect(await claim(name)).toEqual([]);
+    expect(await row(name)).toMatchObject({ status: "review" });
+  },
+);
+
+it.each(
+  queues.flatMap((name) =>
+    ["retry", "uncertain", "invalid_response"].map(
+      (outcome) => [name, outcome] as const,
+    ),
+  ),
+)(
+  "%s: a probe that ends %s does not waste the next 15 minutes",
+  async (name, outcome) => {
+    await blockWith(name);
+    await probeDue();
+    const [probe] = await claim(name);
+    await finish(probe, outcome);
+    await due();
+    expect(await claim(name)).toHaveLength(1);
+    expect(await claim(name)).toEqual([]);
+    expect(await block()).not.toBeNull();
   },
 );
 
@@ -206,8 +266,8 @@ it.each(["accepted", "duplicate"])(
   },
 );
 
-it.each(["retry", "rejected", "uncertain", "provider_blocked"])(
-  "a probe that ends %s keeps the block",
+it.each(["rejected", "provider_blocked"])(
+  "a probe that ends %s keeps the block and the wait",
   async (outcome) => {
     await blockWith("mail");
     await probeDue();
@@ -318,4 +378,60 @@ it("nobody but an Admin of the organisation reads the mail status", async () => 
   await db.exec("delete from public.permission_grants");
   await expect(status(ana)).rejects.toThrow(/Forbidden/);
   await expect(status(null)).rejects.toThrow(/permission denied/);
+});
+
+const orgB = id(101),
+  bea = id(5),
+  cora = id(6);
+async function withOtherOrganisation() {
+  await db.exec(`insert into public.organizations(id,name,slug) values('${orgB}','Otra','otra-m') on conflict do nothing;
+    insert into auth.users(id,email,email_confirmed_at) values('${bea}','bea@example.invalid',now()),('${cora}','cora@example.invalid',now()) on conflict do nothing;
+    update public.profiles set approved_at=now();
+    insert into public.memberships(org_id,user_id,status) values('${orgB}','${bea}','approved') on conflict do nothing;
+    insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${ana}','administer',null),('${orgB}','${bea}','administer',null) on conflict do nothing;`);
+}
+
+it("the general queue counts only mail to people of the Admin's organisation", async () => {
+  await withOtherOrganisation();
+  // Ana belongs to this organisation, Bea to the other one, Cora to none.
+  for (const user of [ana, bea, cora])
+    await db.query(
+      "select private.enqueue_mail($1,'test_notice','count','{}')",
+      [user],
+    );
+  await db.exec("update private.mail_outbox set status='failed'");
+  expect(await status(ana)).toMatchObject({ failed: 1, review: 0 });
+});
+
+it("an Admin of another organisation reads nothing of this one", async () => {
+  await withOtherOrganisation();
+  await expect(status(bea)).rejects.toThrow(/Forbidden/);
+});
+
+it.each([
+  "private.mail_provider_blocked()",
+  "private.mail_provider_accepted()",
+  "private.mail_provider_room(integer)",
+  "public.finish_mail_email(uuid,uuid,text,text)",
+  "public.finish_assignment_email(uuid,uuid,text,text)",
+  "public.finish_feedback_email(uuid,uuid,text,text)",
+  "public.claim_assignment_emails(text,text,integer)",
+  "public.claim_feedback_emails(text,text,integer)",
+])("%s is not for signed in or anonymous users", async (fn) => {
+  const args = fn
+    .slice(fn.indexOf("(") + 1, -1)
+    .split(",")
+    .filter(Boolean)
+    .map((type) => `null::${type}`);
+  const call = `select ${fn.slice(0, fn.indexOf("("))}(${args.join(",")})`;
+  for (const role of ["authenticated", "anon"]) {
+    const { rows } = await db.query<{ can: boolean }>(
+      "select has_function_privilege($1,$2,'execute') can",
+      [role, fn],
+    );
+    expect(rows[0].can).toBe(false);
+    await db.exec(`set role ${role}`);
+    await expect(db.query(call)).rejects.toThrow(/permission denied/);
+    await db.exec("reset role");
+  }
 });

@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -128,7 +128,11 @@ const mail = {
   review: 0,
 };
 
+afterEach(() => vi.useRealTimers());
+
 it("shows since when mail is blocked and how much failed or waits for review", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-22T20:00:00Z"));
   withMail({
     ...mail,
     blockedSince: "2026-12-22T17:20:00Z",
