@@ -75,6 +75,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "avisos a las personas de una tarea: la fecha de la tarea no depende del programa de la reunión",
   "public.remove_unavailability":
     "carga a quien había dicho «puedo» en las reuniones de los días de la ausencia, de cualquier programa (el puesto ya pertenece a una reunión concreta)",
+  "public.set_day_answers":
+    "igual que remove_unavailability: carga a quien había dicho «puedo» en las reuniones de los días que dejan de ser «no puedo», de cualquier programa (el puesto ya pertenece a una reunión concreta)",
   "public.respond_availability":
     "asigna a quien dijo «puedo» al puesto libre de su función en las reuniones de ese día, de cualquier programa (el puesto ya pertenece a una reunión concreta)",
   "public.my_live_replacement_proposals":

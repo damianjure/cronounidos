@@ -6,12 +6,19 @@ import { requireAccess } from "@/lib/auth";
 import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import {
   availabilityRequest,
+  dayAnswerErrors,
   unavailabilityErrors,
 } from "@/lib/availability/model";
-import { pickedDays } from "@/lib/availability/calendar";
+import { dayAnswersForm } from "@/lib/availability/day-answers";
 import type { FormResult } from "@/lib/ux-forms";
-const back = (personId: unknown) =>
-  `/disponibilidad?persona=${z.uuid().safeParse(personId).success ? personId : ""}`;
+// Back to the screen the form was on. Straight to Mi servicio, without the hop
+// through /disponibilidad, so the days picked and not sent yet stay on screen.
+const back = (form: FormData) => {
+  if (form.get("volver") === "mi-servicio")
+    return "/mi-servicio?tab=disponibilidad";
+  const person = z.uuid().safeParse(form.get("personId"));
+  return `/disponibilidad?persona=${person.success ? person.data : ""}`;
+};
 function databaseError(error: DbErrorLike) {
   if (isDbError(error, "invalidRange") || isDbError(error, "invalidNote"))
     return "rango";
@@ -19,7 +26,12 @@ function databaseError(error: DbErrorLike) {
   return "guardar";
 }
 function refresh() {
-  for (const path of ["/disponibilidad", "/cronograma", "/inicio"])
+  for (const path of [
+    "/disponibilidad",
+    "/mi-servicio",
+    "/cronograma",
+    "/inicio",
+  ])
     revalidatePath(path);
 }
 // Answers with the form's state on a mistake so the dates and the note stay
@@ -29,7 +41,7 @@ export async function addUnavailability(
   form: FormData,
 ): Promise<FormResult> {
   const parsed = availabilityRequest.safeParse(Object.fromEntries(form));
-  const url = back(form.get("personId"));
+  const url = back(form);
   if (!parsed.success) return { message: unavailabilityErrors.rango };
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
@@ -45,54 +57,42 @@ export async function addUnavailability(
   // `t` makes each success a different URL, so the page can remount the form empty (CONF-14).
   return redirect(`${url}&ok=agregado&t=${Date.now()}`);
 }
-// The calendar sends the days one by one (they are not always consecutive) and
-// one note for all of them. Each day goes through the same database rule as a
-// range of one day, so the permission check and the 180-day limit are the same.
-export async function addUnavailabilityDays(
+// Mi servicio: «puedo» and «no puedo» travel together and the database keeps
+// all of them or none, with one answer per day.
+export async function saveDayAnswers(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const days = pickedDays.safeParse(form.getAll("dates").map(String));
-  const url = back(form.get("personId"));
-  if (!days.success) return { message: unavailabilityErrors.rango };
-  const checked = days.data.map((day) =>
-    availabilityRequest.safeParse({
-      personId: form.get("personId"),
-      startsOn: day,
-      endsOn: "",
-      note: String(form.get("note") ?? ""),
-    }),
-  );
-  const bad = checked.find((c) => !c.success);
-  if (bad) return { message: unavailabilityErrors.rango };
+  const parsed = dayAnswersForm.safeParse({
+    personId: form.get("personId"),
+    can: form.getAll("can"),
+    cannot: form.getAll("cannot"),
+    clear: form.getAll("clear"),
+  });
+  if (!parsed.success) return { message: dayAnswerErrors.fechas };
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  let saved = 0;
-  for (const c of checked) {
-    if (!c.success) continue;
-    const { error } = await access.client.rpc("add_unavailability", {
-      p_person: c.data.personId,
-      p_starts: c.data.startsOn,
-      p_ends: c.data.endsOn,
-      p_note: c.data.note,
-    });
-    if (error) {
-      if (saved) refresh();
-      const text = unavailabilityErrors[databaseError(error)];
-      return {
-        message: saved
-          ? `Se guardaron ${saved} de ${checked.length} días. ${text}`
-          : text,
-      };
-    }
-    saved += 1;
-  }
+  const { personId, can, cannot, clear } = parsed.data;
+  const { error } = await access.client.rpc("set_day_answers", {
+    p_person: personId,
+    p_can: can,
+    p_cannot: cannot,
+    p_clear: clear,
+  });
+  if (error)
+    return {
+      message: isDbError(error, "invalidDates")
+        ? dayAnswerErrors.fechas
+        : isDbError(error, "personUnavailable")
+          ? dayAnswerErrors.viaje
+          : unavailabilityErrors[databaseError(error)],
+    };
   refresh();
-  return redirect(`${url}&ok=agregado&t=${Date.now()}`);
+  return redirect(`${back(form)}&ok=dias&t=${Date.now()}`);
 }
 export async function removeUnavailability(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
-  const url = back(form.get("personId"));
+  const url = back(form);
   if (!id.success) return redirect(`${url}&error=guardar`);
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
@@ -357,35 +357,4 @@ export async function resendAvailability(form: FormData) {
   return redirect(
     `${url}&ok=${reached.success ? `reenviada-${reached.data}` : "reenviada"}`,
   );
-}
-
-// «Días que puedo»: the person marks, on their own, the days they can serve.
-export async function offerDays(form: FormData) {
-  const url = back(form.get("personId"));
-  const person = z.uuid().safeParse(form.get("personId"));
-  const dates = collectDates(form);
-  if (!person.success || dates.length === 0 || dates.length > 31)
-    return redirect(`${url}&error=fechas`);
-  const access = await requireAccess();
-  if (access.state !== "approved") return redirect("/ingresar");
-  const { error } = await access.client.rpc("offer_days", {
-    p_person: person.data,
-    p_days: dates,
-  });
-  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
-  refresh();
-  return redirect(`${url}&ok=ofrecidos`);
-}
-export async function removeOfferedDay(form: FormData) {
-  const id = z.uuid().safeParse(form.get("id"));
-  const url = back(form.get("personId"));
-  if (!id.success) return redirect(`${url}&error=guardar`);
-  const access = await requireAccess();
-  if (access.state !== "approved") return redirect("/ingresar");
-  const { error } = await access.client.rpc("remove_offered_day", {
-    p_id: id.data,
-  });
-  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
-  refresh();
-  return redirect(`${url}&ok=quitado`);
 }

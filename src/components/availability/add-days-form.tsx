@@ -11,10 +11,13 @@ export function AddDaysForm({
   personId,
   today,
   mine,
+  embedded,
 }: {
   personId: string;
   today: string;
   mine: boolean;
+  /** Inside Mi servicio: saving comes back there. */
+  embedded: boolean;
 }) {
   const [state, action] = useActionState(addUnavailability, { message: "" });
   const { ref } = useFormFeedback(state);
@@ -27,6 +30,7 @@ export function AddDaysForm({
     <form action={action} ref={ref} className="field-grid">
       <RequiredLegend />
       <input type="hidden" name="personId" value={personId} />
+      {embedded && <input type="hidden" name="volver" value="mi-servicio" />}
       {state.message && (
         <p className="notice error" role="alert" tabIndex={-1}>
           {state.message}
@@ -73,7 +77,7 @@ export function AddDaysForm({
         )}
       </Field>
       <div>
-        <SubmitButton>Guardar días</SubmitButton>
+        <SubmitButton variant="outline">Avisar estas fechas</SubmitButton>
       </div>
     </form>
   );

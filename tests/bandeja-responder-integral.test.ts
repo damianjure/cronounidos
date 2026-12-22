@@ -25,11 +25,9 @@ vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
   createOwnPerson: vi.fn(),
   linkOwnPerson: vi.fn(),
   removeUnavailability: vi.fn(),
-  offerDays: vi.fn(),
-  removeOfferedDay: vi.fn(),
   respondAvailability: vi.fn(),
   addUnavailability: vi.fn(),
-  addUnavailabilityDays: vi.fn(),
+  saveDayAnswers: vi.fn(),
 }));
 vi.mock("@/components/ui/use-back-dismiss", () => ({
   useBackDismiss: () => ({ retire: async () => undefined }),
@@ -505,9 +503,9 @@ it("Disponibilidad: only dates pending show the buttons, with the link to mark t
   expect(html).toContain(">No disponible<");
   expect(html).toContain('href="/mi-servicio?tab=disponibilidad"');
   expect(html).toContain('<span id="disponibilidad"></span>');
-  expect(html).not.toContain("Días que puedo servir");
+  expect(html).not.toContain("Domingos que puedo");
   expect(html).not.toContain("Bloquear un rango de fechas");
-  expect(html).not.toContain("Días marcados");
+  expect(html).not.toContain("Avisaste que no podés");
   expect(m.rpc).not.toHaveBeenCalledWith(
     "list_unavailability",
     expect.anything(),

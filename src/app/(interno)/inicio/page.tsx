@@ -628,9 +628,10 @@ export default async function Dashboard({
   const countRow = bandejaRow(bandejaPending);
   const forYouAll: TodoEntry[] = [
     ...(countRow ? [countRow] : []),
-    // The posts to cover, each with its meeting's day.
+    // The posts to cover, each with its meeting's day. A task has its own due
+    // date, so there the day says whose it is.
     ...(missing ?? []).map((item) => ({
-      tag: `${item.detail} · ${weekdayDateLabel(nextMeeting!.date)}`,
+      tag: `${item.detail} · ${item.task ? "reunión del " : ""}${weekdayDateLabel(nextMeeting!.date)}`,
       label: item.title,
       action: "Ver",
       description: `Ver ${item.title}`,

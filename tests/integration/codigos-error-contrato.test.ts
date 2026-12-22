@@ -213,6 +213,8 @@ const reshapedLater = [
   "queue_team_published_mail",
   "team_published_mail_open",
   "expire_operational_notices",
+  // Mi servicio: «puedo» y «no puedo» se guardan juntos.
+  "set_day_answers",
   // Avisos tanda 2: correo de «enviar a revisión» y «devuelto». El disparador
   // nuevo sobre meeting_reviews no cambia las dos funciones públicas.
   "queue_review_mail",

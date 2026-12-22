@@ -22,6 +22,15 @@ export function upcomingSundays(from: string, count = 8): string[] {
   });
 }
 
+/** At least the next `count` Sundays, with the last month never cut short. */
+export function sundaysByWholeMonth(from: string, count = 8): string[] {
+  const listed = upcomingSundays(from, count);
+  const month = listed[listed.length - 1]?.slice(0, 7);
+  return upcomingSundays(from, count + 4).filter(
+    (d, i) => i < count || d.slice(0, 7) === month,
+  );
+}
+
 export const requestForm = z.object({
   teamId: z.uuid(),
   dates: z.array(isoDay).min(1, "Elegí al menos una fecha.").max(31),

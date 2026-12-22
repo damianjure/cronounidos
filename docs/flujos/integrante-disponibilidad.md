@@ -5,6 +5,8 @@
 - **Estado:** «Antes» = implementado (leído en el código el 24/11/2026). «Después» = **propuesta, no aprobada**.
 - **Fuente:** `src/components/respuestas/availability-view.tsx`, `src/app/(interno)/disponibilidad/actions.ts`, `src/app/(interno)/inicio/page.tsx` · [DECISIONS.md](../DECISIONS.md) §«Disponibilidad: consultar por función y «Días que puedo»»
 
+**Actualización (21/12/2026):** los días se cargan en Mi servicio › Disponibilidad, en una sola lista: un toque «puedo», dos «no puedo», y un botón para todo (lo propuesto en «Después»). El diagrama «Antes» queda como registro.
+
 Leyenda: ⚠ fricción detectada · ★ cambio propuesto.
 
 ## Antes

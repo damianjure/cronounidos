@@ -11,6 +11,8 @@ const EXCEPTIONS = new Map<string, TeamShortName>([
   ["multimedia", { text: "Multi", icon: null }],
   ["musica", { text: "Música", icon: "music" }],
   ["transmision", { text: "Stream", icon: null }],
+  // One letter over the cut: «Program» saves nothing and reads as English.
+  ["programa", { text: "Programa", icon: null }],
   ["sonido stream", { text: "S. Stream", icon: null }],
 ]);
 

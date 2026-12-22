@@ -4,30 +4,27 @@ import { AddDaysForm } from "@/components/availability/add-days-form";
 import { BlockedConflicts } from "@/components/availability/blocked-conflicts";
 import { ConfirmForm } from "@/components/confirm-form";
 import { loadConfirmar } from "@/lib/respuestas";
-import { AvailabilityCalendar } from "@/components/availability/availability-calendar";
-import { markedDays } from "@/lib/availability/calendar";
+import { DayAnswers } from "@/components/availability/day-answers";
+import { dayBoard } from "@/lib/availability/day-answers";
 import { RequiredLabel } from "@/components/ui/required";
-import Link from "next/link";
+import { Users } from "lucide-react";
+import { TapList, TapRow } from "@/components/tap-row";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { rangeLabel } from "@/lib/availability/model";
-import { upcomingSundays } from "@/lib/availability/dates";
+import { firstAskableDay } from "@/lib/availability/dates";
 import { linkRequestWhatsappUrl } from "@/lib/share";
 import {
   acceptOwnPersonSuggestion,
   createOwnPerson,
   linkOwnPerson,
   removeUnavailability,
-  offerDays,
-  removeOfferedDay,
 } from "@/app/(interno)/disponibilidad/actions";
-import { dateLabel } from "@/lib/date-label";
 import { argentinaDate } from "@/lib/schedule-list";
 import { permissionRpc } from "@/lib/permission-rpc";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Coordinación los verá al asignar.",
-  ofrecidos: "Listo. Coordinación verá que podés esos días.",
   quitado: "Días quitados.",
   vinculado: "Cuenta vinculada a tu persona.",
   respuesta: "Respuesta guardada.",
@@ -249,10 +246,16 @@ export async function AvailabilityView({
     p_person: personId,
   });
   const offered = offeredRows.safeParse(offeredRead.data);
-  const offeredFailed = !!offeredRead.error || !offered.success;
-  const offeredByDay = new Set(
-    offered.success ? offered.data.map((o) => o.day) : [],
-  );
+  // The database counts days in UTC: from 21:00 today can no longer be answered.
+  const from = firstAskableDay();
+  const board =
+    !offeredRead.error && offered.success
+      ? dayBoard(
+          from,
+          offered.data.map((o) => o.day),
+          days.data,
+        )
+      : null;
   const askable = mine
     ? await access.client.rpc("list_askable_teams", { p_org: access.orgId })
     : null;
@@ -300,6 +303,7 @@ export async function AvailabilityView({
       {query.ok &&
         query.ok !== "agregado" &&
         query.ok !== "quitado" &&
+        query.ok !== "dias" &&
         okMessages[query.ok] && (
           <p className="notice" role="status">
             {okMessages[query.ok]}
@@ -310,109 +314,52 @@ export async function AvailabilityView({
           {errorMessages[query.error]}
         </p>
       )}
-      {canAsk && (
-        <p className="page-action">
-          <Link className="button button-outline" href="/disponibilidad/equipo">
-            Consultar disponibilidad de mi equipo
-          </Link>
-        </p>
-      )}
-      <section aria-labelledby="offer-days-title">
-        <h2 id="offer-days-title">Días que puedo servir</h2>
-        <p className="muted">
-          Un día sin marcar no quiere decir que no puedas: solo que todavía no
-          avisaste.
-        </p>
-        {offeredFailed && (
-          <p className="notice error" role="alert">
-            No se pudieron cargar tus días. Reintentá.
-          </p>
-        )}
-        <form action={offerDays} className="field-grid">
-          <input type="hidden" name="personId" value={personId} />
-          <fieldset className="field">
-            <legend>Domingos</legend>
-            {upcomingSundays(today).map((d) => (
-              <label key={d}>
-                <input
-                  type="checkbox"
-                  name="dates"
-                  value={d}
-                  defaultChecked={offeredByDay.has(d)}
-                  disabled={offeredByDay.has(d)}
-                />{" "}
-                {dateLabel(d)}
-                {offeredByDay.has(d) ? " · ya marcado" : ""}
-              </label>
-            ))}
-          </fieldset>
-          <label className="field">
-            Otra fecha (opcional)
-            <input type="date" name="extra" min={today} />
-          </label>
-          <div>
-            <SubmitButton pendingText="Guardando…">
-              Marcar los días que puedo
-            </SubmitButton>
-          </div>
-        </form>
-        {offered.success && offered.data.length > 0 && (
-          <>
-            <h3>Días marcados como disponibles</h3>
-            <ul className="member-list">
-              {offered.data.map((o) => (
-                <li key={o.id} className="home-assignment">
-                  <strong>{dateLabel(o.day)}</strong>
-                  <form action={removeOfferedDay}>
-                    <input type="hidden" name="id" value={o.id} />
-                    <input type="hidden" name="personId" value={personId} />
-                    <SubmitButton
-                      variant="outline"
-                      pendingText="Quitando…"
-                      aria-label={`Quitar ${dateLabel(o.day)}`}
-                    >
-                      Quitar
-                    </SubmitButton>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
-      <section aria-labelledby="add-days-title">
-        <h2 id="add-days-title">Marcar días</h2>
-        <AvailabilityCalendar
-          key={query.t ?? "new"}
-          personId={personId}
-          today={today}
-          mine={mine}
-          marked={[...markedDays(days.data)]}
-        />
-        <details className="avail-range">
-          <summary>Bloquear un rango de fechas</summary>
-          <p className="muted">
-            Para vacaciones largas: hasta 180 días por vez.
-          </p>
-          <AddDaysForm
-            key={query.t ?? "new"}
+      <section
+        className="day-answers-section"
+        aria-labelledby="day-answers-title"
+      >
+        <h2 id="day-answers-title">
+          {mine ? "¿Qué domingos podés?" : "¿Qué domingos puede?"}
+        </h2>
+        {/* Without the saved «puedo» the list would lie: it is not shown. */}
+        {board ? (
+          <DayAnswers
             personId={personId}
-            today={today}
             mine={mine}
-          />
-        </details>
+            embedded={embedded}
+            from={from}
+            last={board.last}
+            days={board.days}
+            answers={board.answers}
+            locked={board.locked}
+            trips={board.trips}
+            saved={query.ok === "dias" ? query.t : undefined}
+          >
+            <AddDaysForm
+              key={query.ok === "agregado" ? query.t : "new"}
+              personId={personId}
+              today={today}
+              mine={mine}
+              embedded={embedded}
+            />
+          </DayAnswers>
+        ) : (
+          <ErrorState title="No se pudieron cargar los días" />
+        )}
       </section>
       <BlockedConflicts
         meetings={conflicts}
         personId={personId}
         failed={!!assigned?.failed}
-        saved={query.ok === "agregado" ? query.t : undefined}
+        saved={
+          query.ok === "agregado" || query.ok === "dias" ? query.t : undefined
+        }
       />
-      <section className="panel" aria-labelledby="days-title">
-        <h2 id="days-title">Días marcados</h2>
-        {days.data.length ? (
+      {!!board?.listed.length && (
+        <section className="panel" aria-labelledby="days-title">
+          <h2 id="days-title">Vacaciones y viajes</h2>
           <ul className="member-list">
-            {days.data.map((row) => {
+            {board.listed.map((row) => {
               const label = rangeLabel(row.starts_on, row.ends_on);
               return (
                 <li key={row.id} className="home-assignment">
@@ -433,6 +380,9 @@ export async function AvailabilityView({
                   >
                     <input type="hidden" name="id" value={row.id} />
                     <input type="hidden" name="personId" value={personId} />
+                    {embedded && (
+                      <input type="hidden" name="volver" value="mi-servicio" />
+                    )}
                     <SubmitButton
                       variant="outline"
                       pendingText="Quitando…"
@@ -445,10 +395,22 @@ export async function AvailabilityView({
               );
             })}
           </ul>
-        ) : (
-          <p className="muted">No hay días marcados.</p>
-        )}
-      </section>
+        </section>
+      )}
+      {canAsk && (
+        <TapList>
+          <TapRow
+            href="/mi-area/equipo?tab=disponibilidad"
+            title="Disponibilidad de mi equipo"
+            detail="Preguntar quién puede"
+            lead={
+              <span className="tap-row-icon">
+                <Users size={20} aria-hidden="true" />
+              </span>
+            }
+          />
+        </TapList>
+      )}
     </>
   );
 }

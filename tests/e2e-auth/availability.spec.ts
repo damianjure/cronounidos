@@ -68,13 +68,27 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Mi servicio",
   );
-  // A range of dates is the folded secondary form under the calendar.
-  await page.getByText("Bloquear un rango de fechas").click();
-  const range = page.locator("details.avail-range");
+  // One tap «puedo», two taps «no puedo», sent together.
+  const pills = page.locator(".day-answers-days button");
+  await pills.nth(1).click();
+  await pills.nth(2).click();
+  await pills.nth(2).click();
+  await page
+    .getByRole("button", { name: "Avisar: 1 puedo · 1 no puedo" })
+    .click();
+  await expect(page.getByRole("button", { name: "Avisado" })).toBeVisible();
+  expect(
+    sql(
+      `select (select count(*) from private.person_offered_days where person_id='${personId}')||'-'||(select count(*) from public.person_unavailability where person_id='${personId}')`,
+    ),
+  ).toBe("1-1");
+  // A trip is the folded secondary form under the list.
+  await page.getByText("Vacaciones o viaje", { exact: true }).click();
+  const range = page.locator("details.day-answers-trip");
   await range.getByLabel("Desde").fill(day);
   await range.getByLabel("Nota (opcional)").fill("Viaje familiar");
   await range
-    .getByRole("button", { name: "Guardar días", exact: true })
+    .getByRole("button", { name: "Avisar estas fechas", exact: true })
     .click();
   await expect(page.getByText("Días guardados")).toBeVisible();
   await expect(page.getByText("16 de diciembre de 2029")).toBeVisible();
@@ -184,7 +198,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     .getByRole("button", { name: "Quitar", exact: true })
     .click();
   await expect(page.getByText("Días quitados")).toBeVisible();
-  await expect(page.getByText("No hay días marcados.")).toBeVisible();
+  await expect(page.getByText("Viaje familiar")).toHaveCount(0);
 
   // The person answers from «Responder» of the Bandeja (the assignment waits
   // there, not in «Leer»); planning hears about it.
