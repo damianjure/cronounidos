@@ -130,7 +130,7 @@ function FormationForm({
     ]),
   );
   return (
-    <KeepForm action={saveFormation}>
+    <KeepForm action={saveFormation} className="formation-form">
       <input type="hidden" name="team" value={team} />
       {formation && (
         <input type="hidden" name="formation" value={formation.id} />

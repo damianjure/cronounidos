@@ -50,7 +50,7 @@ function figures(report: Report): Figure[] {
         },
     {
       state: "none",
-      text: `${assignments} ${assignments === 1 ? "asignación" : "asignaciones"}, ${declined} respondió «No disponible»`,
+      text: `${assignments} ${assignments === 1 ? "asignación" : "asignaciones"}, ${declined} ${declined === 1 ? "respondió" : "respondieron"} «No puedo»`,
     },
   ];
 }

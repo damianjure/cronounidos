@@ -12,6 +12,13 @@ export const unavailabilityErrors = {
   guardar:
     "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
 } as const;
+// The same for the days answered in the list (public.set_day_answers).
+export const dayAnswerErrors = {
+  fechas:
+    "Revisá los días: desde hoy, hasta dentro de un año y no más de 62 por vez.",
+  viaje:
+    "Uno de esos días es parte de un viaje. Quitá el viaje y volvé a intentar.",
+} as const;
 // Mirrors the database rules of public.add_unavailability.
 export const availabilityRequest = z
   .object({

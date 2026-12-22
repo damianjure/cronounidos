@@ -479,3 +479,20 @@ it("la cobertura de la fila dice la fecha y «N de M confirmaron» en un mismo r
   expect(line.indexOf("<time")).toBeLessThan(line.indexOf("confirmaron"));
   expect(line).toContain("1 de 2");
 });
+it.each([
+  [1, "1 no puede"],
+  [2, "2 no pueden"],
+])("la fila concuerda con cuántos no pueden (%i)", (count, text) => {
+  const summary = faceSummary(
+    Array.from({ length: count }, (_, i) => ({
+      personId: `p${i}`,
+      personName: `Persona ${i}`,
+      status: "unavailable",
+      teamName: "Música",
+    })),
+  )!;
+  const html = renderToStaticMarkup(
+    createElement(CronogramaTeams, { summary, meetingId: row().id }),
+  );
+  expect(html.replace(/<!-- -->/g, "")).toContain(`>${text}</span>`);
+});

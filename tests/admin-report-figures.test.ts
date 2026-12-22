@@ -47,7 +47,7 @@ it("opens with figures: coverage and assignments, before the tables", async () =
   expect(html).toContain(
     "Cobertura: 60% (6 de 10 puestos requeridos confirmados)",
   );
-  expect(html).toContain("8 asignaciones, 1 respondió «No disponible»");
+  expect(html).toContain("8 asignaciones, 1 respondió «No puedo»");
   expect(html).toContain('data-state="warn"');
 });
 

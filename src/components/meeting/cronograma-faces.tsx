@@ -121,7 +121,11 @@ export function CronogramaTeams({
           confirmaron
         </span>
         {/* «Sin respuesta» is what is left of the count; only a decline is news. */}
-        {cannot > 0 && <span className="muted">{cannot} no pueden</span>}
+        {cannot > 0 && (
+          <span className="muted">
+            {cannot} {cannot === 1 ? "no puede" : "no pueden"}
+          </span>
+        )}
       </p>
       <div
         className="team-bar"

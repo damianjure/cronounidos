@@ -66,14 +66,42 @@ export default async function MiServicio({
       <div className="page-heading">
         <h1>Mi servicio</h1>
       </div>
-      <section
-        className="panel service-summary"
-        aria-label="Tu perfil de servicio"
-      >
-        {name && <strong>{name}</strong>}
-        <ServiceTeamSummary teams={roles.teams} />
-        {dates && (
-          <>
+      {!!pending && (
+        <section className="panel" aria-labelledby="service-pending-title">
+          <h2 id="service-pending-title">Te falta</h2>
+          <p>
+            <Link href={queriesHref}>
+              {pending === 1
+                ? "1 consulta de disponibilidad por responder"
+                : `${pending} consultas de disponibilidad por responder`}
+            </Link>
+          </p>
+        </section>
+      )}
+      <nav className="admin-tabs" aria-label="Mi servicio">
+        {tabs.map(({ key, href, label }) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={key === active.key ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {active.key === "fechas" && !dates && (
+        <ErrorState title="No se pudo cargar" />
+      )}
+      {active.key === "fechas" && dates && (
+        <>
+          <section
+            className="panel service-summary"
+            aria-label="Tu perfil de servicio"
+          >
+            <div className="service-who">
+              {name && <strong>{name}</strong>}
+              <ServiceTeamSummary teams={roles.teams} />
+            </div>
             <dl className="service-stats">
               <div>
                 <dt>Este año</dt>
@@ -94,38 +122,7 @@ export default async function MiServicio({
                 </dd>
               </div>
             </dl>
-            <p className="muted">
-              Cuentan las reuniones pasadas donde participaste.
-            </p>
-          </>
-        )}
-      </section>
-      {!!pending && (
-        <section className="panel" aria-labelledby="service-pending-title">
-          <h2 id="service-pending-title">Te falta</h2>
-          <p>
-            <Link href={queriesHref}>
-              {pending === 1
-                ? "1 consulta de disponibilidad por responder"
-                : `${pending} consultas de disponibilidad por responder`}
-            </Link>
-          </p>
-        </section>
-      )}
-      {!dates && <ErrorState title="No se pudo cargar" />}
-      <nav className="admin-tabs" aria-label="Mi servicio">
-        {tabs.map(({ key, href, label }) => (
-          <Link
-            key={key}
-            href={href}
-            aria-current={key === active.key ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      {active.key === "fechas" && dates && (
-        <>
+          </section>
           <ServiceDates
             title="Próximas"
             dates={dates.upcoming}
@@ -144,14 +141,7 @@ export default async function MiServicio({
         </>
       )}
       {active.key === "disponibilidad" && (
-        <>
-          <p className="page-action">
-            <Link className="button button-outline" href={queriesHref}>
-              Ver consultas en la Bandeja
-            </Link>
-          </p>
-          <AvailabilityView access={access} query={{ ok, error, t }} embedded />
-        </>
+        <AvailabilityView access={access} query={{ ok, error, t }} embedded />
       )}
       {active.key === "funciones" &&
         (roles.failed ? (
@@ -159,6 +149,32 @@ export default async function MiServicio({
         ) : (
           <ServiceFunctions teams={roles.teams} />
         ))}
+      {active.key !== "funciones" && (
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <dl className="facts">
+            {active.key === "fechas" ? (
+              <div>
+                <dt>Este año</dt>
+                <dd>Cuentan las reuniones pasadas donde participaste.</dd>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <dt>Cambiar un día</dt>
+                  <dd>Tocalo de nuevo: el tercer toque lo deja sin avisar.</dd>
+                </div>
+                <div>
+                  <dt>Día sin avisar</dt>
+                  <dd>
+                    No quiere decir que no puedas: solo que todavía no avisaste.
+                  </dd>
+                </div>
+              </>
+            )}
+          </dl>
+        </details>
+      )}
     </>
   );
 }

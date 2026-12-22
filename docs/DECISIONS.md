@@ -1555,3 +1555,15 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 ### Cobertura en una sola pantalla (21/12/2026)
 
 **Aprobado por el propietario el 21/12/2026** («Sí, avanzá», tras la revisión de flujo por rol y el boceto del lienzo «Cobertura para Producción y Admin»). «Puestos» y «Personas» pasan a ser una sola vista, «Cobertura»: la lista «Para atender» primero, la matriz del mes plegada y cada reunión abre su pantalla Personas, que es donde se asigna. La vista de gente por estado (la única que no existía en otro lado: «Libre» y «Sin asignar») pasa a Personas de la reunión como pliegue «Quién está libre», solo para quien planifica. Se propuso «Sin responder» como nombre común, pero se usa «Pendientes», como ya dice la reunión, porque el número incluye «Aún no lo sé» y los puestos sin asignar. Al sacar la pestaña se va también un error: asignar desde ahí no respondía el pedido del equipo. Detalle en `DESIGN.md` › «Cobertura (`/cobertura`)» y en `odd/tasks/cobertura-unificada.md`.
+
+### Mi servicio › Disponibilidad y pestañas (21/12/2026)
+
+- **Decidido por el propietario:** los domingos van agrupados por mes y se tocan para elegirlos, en lugar de una casilla por renglón («tendrías menos filas»). Las pestañas con relleno no llevan línea debajo, en toda la app («sacá la línea en todas»).
+- **Decidido por el propietario** (boceto aprobado, «construilo así»): una sola lista para las dos respuestas. Un toque es «puedo», dos «no puedo» y tres lo limpia; se envían juntas. Reemplaza el selector «Puedo / No puedo» que se había propuesto antes, porque olvidarse de cuál estaba elegido hacía avisar al revés.
+- **Consecuencia en la base:** `set_day_answers` guarda todo o nada y deja una respuesta por día. Un viaje no se parte: para cambiar uno de sus días se quita el viaje, y vuelve lo que se había avisado antes. Quitar un «no puedo» vuelve a cargar a la persona, como ya se había decidido el 12/12/2026.
+
+### Primera tanda de la revisión general (22/12/2026)
+
+- **Decidido por el propietario** («Dale, arrancá con la primera tanda»), sobre el informe de la revisión de toda la app: corregir textos, el aire de las pestañas y lo que estaba pegado. No cambia cómo se usa nada.
+- **Historial:** un cambio de asignación dice qué pasó: «Tomás confirmó en Música», «avisó que no puede»; si lo cargó otra persona, «Carla marcó que Marcos no puede». Una cuenta eliminada no dice de quién era: ese nombre ya no existe.
+- **Programa va entero en los chips de Reuniones.** Es una excepción más al corte a 7 letras del 11/12/2026, que sigue vigente para los demás.

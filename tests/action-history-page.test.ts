@@ -196,6 +196,46 @@ const base = {
 };
 it.each([
   [base, "Carla asignó a Paula en Guitarra"],
+  [{ ...base, subject: "Carla" }, "Carla se asignó en Guitarra"],
+  [
+    {
+      ...base,
+      kind: "changed",
+      subject: "Carla",
+      detail: { status: "confirmed" },
+    },
+    "Carla confirmó en Guitarra",
+  ],
+  [
+    {
+      ...base,
+      kind: "changed",
+      subject: "Carla",
+      detail: { status: "unavailable" },
+    },
+    "Carla avisó que no puede en Guitarra",
+  ],
+  [
+    {
+      ...base,
+      kind: "changed",
+      subject: "Carla",
+      detail: { status: "unsure" },
+    },
+    "Carla avisó que aún no sabe si puede en Guitarra",
+  ],
+  [
+    { ...base, kind: "changed", detail: { status: "unavailable" } },
+    "Carla marcó que Paula no puede en Guitarra",
+  ],
+  [
+    { ...base, kind: "changed", detail: {} },
+    "Carla cambió la asignación de Paula en Guitarra",
+  ],
+  [
+    { ...base, source: "accounts", kind: "deleted", teamName: null },
+    "Carla eliminó una cuenta",
+  ],
   [
     { ...base, source: "removals", kind: "member_removed" },
     "Carla retiró a Paula de Guitarra",

@@ -181,6 +181,41 @@ it("removing an absence loads the person who had said yes", async () => {
   expect(await version(meeting)).toBe(before + 1);
 });
 
+// Mi servicio saves both answers with one function: leaving «no puedo» there
+// loads the person just the same, and offering a day alone loads nobody.
+it.each(["can", "clear"])(
+  "changing «no puedo» in Mi servicio (%s) loads the person who had said yes",
+  async (kind) => {
+    await sayCan(days.a);
+    const answer = (list: string) =>
+      x.w.as(
+        U.musicCollab,
+        `select public.set_day_answers(p_person => '${P.musicCollab}', ${["can", "cannot", "clear"].map((k) => `p_${k} => ${k === list ? `array['${days.a}']::date[]` : "null"}`).join(", ")})`,
+      );
+    await answer("cannot");
+    const meeting = await create(days.a);
+    expect(await loaded(meeting)).toEqual([]);
+    const before = await version(meeting);
+    await answer(kind);
+    expect(await loaded(meeting)).toEqual([
+      { person: P.musicCollab, status: "confirmed" },
+    ]);
+    expect(await version(meeting)).toBe(before + 1);
+  },
+);
+
+it("offering a day in Mi servicio does not load a meeting that already exists", async () => {
+  const meeting = await create(days.a);
+  const before = await version(meeting);
+  for (const list of ["p_cannot", "p_can"])
+    await x.w.as(
+      U.musicCollab,
+      `select public.set_day_answers(p_person => '${P.musicCollab}', ${["p_can", "p_cannot", "p_clear"].map((k) => `${k} => ${k === list ? `array['${days.a}']::date[]` : "null"}`).join(", ")})`,
+    );
+  expect(await loaded(meeting)).toEqual([]);
+  expect(await version(meeting)).toBe(before);
+});
+
 it("a copy leaves free the position of someone busy at that time", async () => {
   const source = await create(days.a);
   await oneHourBlock(source);
