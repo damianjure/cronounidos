@@ -25,13 +25,13 @@ export const metadata = { title: "Agenda" };
 export default async function Home({
   searchParams,
 }: {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-} = {}) {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const state = await sessionState();
   // The installed app and «Volver al inicio» ask for one's own home.
   if (
     state === "approved" &&
-    (await searchParams)?.[OWN_HOME_PARAM] === OWN_HOME_VALUE
+    (await searchParams)[OWN_HOME_PARAM] === OWN_HOME_VALUE
   )
     redirect("/inicio");
   const client = publicClient();

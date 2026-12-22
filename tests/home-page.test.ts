@@ -37,7 +37,8 @@ const answer = (rows: unknown[]) =>
       ? { data: rows, error: null }
       : { data: [], error: null },
   );
-const render = async () => renderToStaticMarkup(await Home());
+const render = async () =>
+  renderToStaticMarkup(await Home({ searchParams: Promise.resolve({}) }));
 
 beforeEach(() => {
   vi.resetAllMocks();

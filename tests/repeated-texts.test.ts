@@ -9,7 +9,9 @@ vi.mock("@/lib/auth", () => ({
 import Home from "../src/app/page";
 
 it("the public agenda does not repeat the brand line the header already shows", async () => {
-  const html = renderToStaticMarkup(await Home());
+  const html = renderToStaticMarkup(
+    await Home({ searchParams: Promise.resolve({}) }),
+  );
   expect(html).toContain("<h1>Agenda</h1>");
   expect(html).not.toContain("Unidos para Servir");
 });
