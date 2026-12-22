@@ -348,7 +348,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ### Correos y cuenta (17)
 
 - [x] ~~La cola de correo del feedback guarda direcciones sin límite de tiempo.~~ Desde `20270218123900_mail_retention.sql` se borran a los 90 días, como las otras dos colas (22/12/2026). (UX por rol, 13/12/2026)
-- [ ] Aplicar `20270218123900_mail_retention.sql` en el Supabase real, con el OK del propietario, y comprobar que quedó el trabajo `crono-unidos-mail-retention`. (retención de correos, 22/12/2026)
+- [x] ~~Aplicar `20270218123900_mail_retention.sql` en el Supabase real y comprobar el trabajo `crono-unidos-mail-retention`.~~ Hecho el 22/12/2026. (retención de correos, 22/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
 - [x] ~~Correos con el estilo de la app y voseo argentino en los textos~~: las 14 plantillas aprobadas el 21/12/2026 (DESIGN.md › Correos, bocetos en `docs/correos/`); las 4 de cuenta ya están en `supabase/templates/`. (UX por rol, 13/12/2026)
 - [ ] Pasar al diseño HTML aprobado los correos que todavía no tienen envío: recordatorio, resumen, pedido, cuenta aprobada, sin respuesta, días, invitación por vencer y Google conectado. Ya hecho el 21/12/2026: los 6 avisos de equipo y el de feedback que salen por Brevo llevan HTML con solo los datos que tiene el aviso (`src/lib/notifications/mail-html.ts`), con el texto plano de respaldo. Los botones de respuesta abren la app, nunca confirman solos. Plan por tandas y decisiones abiertas: `docs/PLAN-CORREOS.md`. (plantillas de correo, 21/12/2026)
