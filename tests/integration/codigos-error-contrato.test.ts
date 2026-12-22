@@ -236,6 +236,8 @@ const reshapedLater = [
   "publish_notified_count",
   "rehearsal_ok_as",
   "meeting_team_notice_people",
+  // Retención de correos: los registros de envío se borran a los 90 días.
+  "purge_old_mail",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
