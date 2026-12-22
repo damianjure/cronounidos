@@ -911,9 +911,7 @@ export default async function Dashboard({
       {mailStatus?.blockedSince && (
         <p className="notice error" role="alert">
           {mailBlockedSentence(mailStatus.blockedSince, mailStatus.timezone)}.{" "}
-          <Link className="link-action" href="/administracion/diagnostico">
-            Ver diagnóstico
-          </Link>
+          <Link href="/administracion/diagnostico">Ver diagnóstico</Link>
         </p>
       )}
       {canEdit && !hasMeetings && <PracticeInvite />}

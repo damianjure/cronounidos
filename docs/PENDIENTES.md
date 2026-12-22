@@ -295,7 +295,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] Media · Administración › Diagnóstico muestra cuántos correos hay fallidos y en revisión, pero no cuáles (hoy, solo la consulta de `docs/EMAIL.md`): sumar la lista, sin direcciones, y cómo reenviar uno. (auditoría general, 22/12/2026; el conteo se sumó el 22/12/2026)
 - [ ] Baja · Correo frenado: si la prueba de los 15 minutos termina en duda, cada cola siguiente puede probar una vez en esa misma corrida (hasta 4 correos, dentro de los 5 habituales); dejarlo en uno exige que el proceso sepa que está frenado. (arreglo del rechazo del proveedor, 22/12/2026)
-- [ ] Baja · Inicio, aviso de correo frenado: el enlace «Ver diagnóstico» dentro del texto separa de más el último renglón (el alto mínimo del enlace empuja la línea). (captura a 360 px, 22/12/2026)
+- [ ] Baja · Inicio, aviso de correo frenado: «Ver diagnóstico» es un enlace dentro del texto, de menos de 44 px de alto; pasarlo a fila entera o botón, como pide el estándar para Inicio. (captura a 360 px, 22/12/2026)
 - [ ] Baja · Correo frenado: el aviso a Admin sigue hasta que sale un correo, aunque la clave ya esté arreglada y no haya nada en cola; sumar una forma de probar o de levantarlo a mano desde Diagnóstico (hoy, la consulta de `docs/EMAIL.md`). (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
 - [ ] Gmail pone los correos de la app en Promociones: por ahora, que cada persona mueva uno a «Principal»; si sigue molestando, evaluar otro proveedor. (prueba real, 21/12/2026)
