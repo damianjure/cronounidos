@@ -17,7 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] Alta · **Plan de avisos, correo y WhatsApp:** decidir los 6 puntos de [PLAN-AVISOS](PLAN-AVISOS.md) (aviso al Responsable al publicar, horas de silencio, revisión por correo, el «Puedo», preferencias, WhatsApp). (Plan de avisos, 21/12/2026)
+- [x] ~~Alta · **Plan de avisos, correo y WhatsApp:** decidir los 6 puntos de [PLAN-AVISOS](PLAN-AVISOS.md) (aviso al Responsable al publicar, horas de silencio, revisión por correo, el «Puedo», preferencias, WhatsApp).~~ Decididos y construidos (tandas 1 a 3, #581, #584 y #586); queda elegir el proveedor de WhatsApp. (Plan de avisos, 21/12/2026)
 - [x] ~~Alta · **Copia «Simplificar por rol» adoptada: publicarla.**~~ Publicada el 21/12/2026: PR #556 fusionado y las seis migraciones (`20270218121300`, `20270218121400`, `20270218121700`, `20270218121800`, `20270218121900` y `20270218122000`) aplicadas a la base real con OK del propietario. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~Alta · **Privacidad de ensayos en la app publicada:** aplicar a la base real la corrección de `team_stepped_down` (`20270218121500` y `20270218121600`), aunque no se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)~~ Aplicado a la base real con OK del propietario (20/12/2026), registrado con las versiones de los archivos.
 - [x] ~~**«Ya no puedo» con puesto y actividades:** anulaba solo el puesto y las actividades seguían confirmadas.~~ Construido en la copia (20/12/2026): pregunta qué deja. En la app publicada sigue como antes hasta que se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
@@ -357,10 +357,11 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [x] ~~Mi cuenta › Notificaciones: pasar de la lista por tipo a tres interruptores («Lo que me toca», «Pedidos y respuestas», «Resúmenes»). (PLAN-AVISOS, decisión 5, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 2.
 - [x] ~~«Enviar a revisión» y «Devuelto» también por correo. (PLAN-AVISOS, decisión 3, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 2.
 - [x] ~~Los cuatro huecos de avisos: «Se avisó a N personas», «No puedo» de un equipo sin Responsable, «Faltan responder» dos días antes y cancelación a los Responsables. (PLAN-AVISOS, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 3 (#586).
-- [ ] «Cuenta nueva por revisar» no tiene aviso dentro de la app. (tanda 4 de correos, 21/12/2026)
-- [ ] «Pedir días»: el mensaje de éxito o de error sale arriba de la página, lejos del botón. (tanda 6 de correos, 21/12/2026)
-- [ ] El mensaje «En espera de aprobación del Coordinador de reunión» no dice a quién le llegó: también les llega a Admin y a quien puede publicar. (PLAN-AVISOS, 21/12/2026)
-- [ ] Decidir cuánto tiempo se guardan los correos ya enviados en `private.mail_outbox`. (21/12/2026)
+- [x] ~~«Cuenta nueva por revisar» no tiene aviso dentro de la app.~~ Mal anotado: Admin ya la ve en Bandeja › Responder («Lucía quiere entrar»), en Personas › Por aprobar y en el contador de «Más»; no se construye otro aviso (22/12/2026). (tanda 4 de correos, 21/12/2026)
+- [x] ~~«Pedir días»: el mensaje de éxito o de error sale arriba de la página, lejos del botón.~~ Sale debajo del botón, en el mismo panel (22/12/2026). (tanda 6 de correos, 21/12/2026)
+- [ ] Baja · «Pedir días»: después de enviar, el mes elegido vuelve al siguiente; si se pidió otro, «ese mes» queda junto a un mes que no es. (prueba en pantalla, 22/12/2026)
+- [x] ~~El mensaje «En espera de aprobación del Coordinador de reunión» no dice a quién le llegó: también les llega a Admin y a quien puede publicar.~~ Dice «Enviado. Lo aprueba el Coordinador de reunión o Admin.» (22/12/2026). (PLAN-AVISOS, 21/12/2026)
+- [x] ~~Decidir cuánto tiempo se guardan los correos ya enviados en `private.mail_outbox`.~~ 90 días (22/12/2026, #589). (21/12/2026)
 - [ ] Probar el primer aviso real que manda la app desde «Crono US <avisos@unidos.digital>» (por ejemplo, publicar una reunión con alguien asignado) y que llegue a la bandeja de entrada. `cuenta@unidos.digital` ya se probó el 21/12/2026 con «Olvidé mi contraseña». (remitentes en unidos.digital, 21/12/2026)
 - [ ] Correo «Tu semana»: el resumen de los lunes y el «Días» del día 20 comparten el tope de 250 masivos por día; lo que no sale ese día vence a las 24 h sin avisar a nadie. Contar los `expired` de `private.mail_outbox` (kind `week`) y escalonar el envío si el uso crece. (revisión tanda 6b 21/12)
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)

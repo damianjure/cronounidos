@@ -180,3 +180,37 @@ it("tells kindly when the same month was already asked today or the month is wro
     "Elegí el mes actual o uno de los próximos.",
   );
 });
+
+// The answer is read where the person tapped, not at the top of the page.
+it("says the answer to «Pedir días» once, under its button", async () => {
+  for (const [params, text, role] of [
+    [{ ok: "dias-4" }, "Pedido enviado a 4 personas.", "status"],
+    [
+      { error: "dias-repetido" },
+      "Ya les pediste los días de ese mes a este equipo.",
+      "alert",
+    ],
+    [
+      { error: "dias-permiso" },
+      "No tenés permiso para consultar a este equipo.",
+      "alert",
+    ],
+    [{ error: "dias-guardar" }, "No se guardó.", "alert"],
+  ] as const) {
+    const html = await render(undefined, params);
+    expect(count(html, text)).toBe(1);
+    const panel = html.slice(html.indexOf('id="pedir-dias"'));
+    const inside = panel.slice(0, panel.indexOf("</section>"));
+    expect(inside.indexOf(text)).toBeGreaterThan(inside.indexOf("<button"));
+    expect(inside).toContain(`role="${role}"`);
+  }
+});
+
+it("keeps the answers of the other forms at the top", async () => {
+  for (const params of [{ ok: "consultada" }, { error: "guardar" }]) {
+    const html = await render(undefined, params);
+    const at = html.indexOf('class="notice');
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(html.indexOf('id="pedir-dias"'));
+  }
+});

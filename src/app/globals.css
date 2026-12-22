@@ -9591,6 +9591,9 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main .ask-fold > summary { min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--radius); background: var(--primary-bg); color: var(--primary-text); font-weight: var(--weight-strong); }
 .main .ask-fold > summary ~ * { margin-top: var(--space-2); }
 .main .availability-dates { margin-block: 0 var(--space-2); }
+/* «Pedir días» comes back here with its answer: keep the panel off the edge. */
+#pedir-dias { scroll-margin-top: var(--space-4); }
+#pedir-dias > .notice { margin-bottom: 0; }
 .main .availability-dates .fold-row > summary { grid-template-columns: 1fr auto auto; }
 .main .availability-dates .fold-row > summary::after { grid-column: 3; grid-row: 1; }
 .availability-dates .fold-row > summary > strong::first-letter { text-transform: uppercase; }
