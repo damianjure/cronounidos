@@ -187,7 +187,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] «Mi área (`/mi-area`)»: Media: el Colaborador de Programa no puede proponer tareas a otros equipos (segunda pasada de Mi área, 05/12/2026). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Concurrencia mínima: al guardar el rol de un equipo, `special` se lee antes del guardado y `save_member_access_checked` solo compara `area_roles`; una revocación simultánea de Admin podría revertirse. Pide migración. (Ficha de persona unificada, 03/12/2026)
 - [x] ~~Disponibilidad ofrece dos formas de marcar días (casillas de domingos y calendario): revisar el flujo.~~ Una sola lista: un toque «puedo», dos «no puedo» (21/12/2026). (Hallazgos de la pasada por rol, 03/12/2026)
-- [ ] Aplicar `20270218123400_set_my_days.sql` en el Supabase real, con el OK del propietario, antes de publicar #582. (Mi servicio, 21/12/2026)
+- [x] ~~Aplicar `20270218123400_set_my_days.sql` en el Supabase real, con el OK del propietario, antes de publicar #582.~~ Aplicada el 22/12/2026. (Mi servicio, 21/12/2026)
 - [ ] Probar con dos o tres personas del equipo, sin explicarles nada, si entienden «1 toque: puedo · 2 toques: no puedo». Si se traban, volver a un selector. (Mi servicio, 21/12/2026)
 - [ ] Baja · `offer_days` y `remove_offered_day` quedaron sin uso en la app: retirarles el permiso en una migración posterior a publicar #582. (Mi servicio, 21/12/2026)
 - [ ] Correr `tests/e2e-auth/availability.spec.ts` con el Supabase local: se adaptó a la lista única sin poder ejecutarlo (la sesión no pudo descargar la imagen). (Mi servicio, 21/12/2026)
