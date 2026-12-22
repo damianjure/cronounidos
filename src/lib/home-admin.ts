@@ -22,7 +22,7 @@ export function meetingPill({
   live: boolean;
 }) {
   if (live) return "En curso";
-  return status === "draft" ? "Borrador · sin publicar" : "Publicado";
+  return status === "draft" ? "Borrador · sin publicar" : "Publicada";
 }
 
 /**

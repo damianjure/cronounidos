@@ -100,9 +100,7 @@ export function editorHeadingSummary({
   // Without autosave (demo) the edits wait for the person: «Cambios sin guardar».
   autosave?: boolean;
 }) {
-  const minutes = new Intl.NumberFormat("es-AR", {
-    maximumFractionDigits: 2,
-  }).format(totalMinutes);
+  const duration = durationText(totalMinutes * 60);
   const otherDay =
     endDate && endDate !== date ? ` (${displayDate(endDate)})` : "";
   // The title often carries the date already; do not repeat it.
@@ -114,9 +112,9 @@ export function editorHeadingSummary({
   return {
     schedule:
       totalMinutes > 0
-        ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`
+        ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${duration}`
         : `${datePrefix}${startLocalTime} · sin actividades`,
-    endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
+    endForecast: `Finalización prevista ${endLabel}${otherDay} · ${duration}`,
     status: busy
       ? "Guardando…"
       : dirty && !unconfirmed && !autosave
@@ -293,6 +291,17 @@ export function songLeadRows(
 
 export const PUBLISH_BLOCKED_REASON = "Agregá una actividad para publicar.";
 
+/** «30 min», «1,5 min» or «1 h 5 min»: how the editor writes a duration. */
+export function durationText(seconds: number) {
+  const minutes = seconds / 60;
+  const text = (value: number) =>
+    new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(value);
+  if (minutes < 60) return `${text(minutes)} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} h ${text(rest)} min` : `${hours} h`;
+}
+
 // Sheet subtitle: type · start · minutes, without repeating the activity name.
 export function editorDetailSubtitle(
   name: string,
@@ -303,7 +312,7 @@ export function editorDetailSubtitle(
   return [
     type !== name && type,
     start,
-    `${Math.round(durationSeconds / 60)} min`,
+    durationText(Math.round(durationSeconds / 60) * 60),
   ]
     .filter(Boolean)
     .join(" · ");

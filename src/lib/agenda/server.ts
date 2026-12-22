@@ -1,3 +1,4 @@
+import { durationText } from "@/lib/editor/presentation";
 import { minutesLabel } from "@/lib/live/model";
 import { isDbError } from "@/lib/db-errors";
 import "server-only";
@@ -418,7 +419,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             items: b.block_subactivities.map((s) => ({
               id: s.id,
               title: s.title,
-              text: `Desde +${s.offset_seconds / 60} min · ${minutesLabel(s.duration_seconds)}${s.people ? `\n${s.people.first_name} ${s.people.last_name}` : ""}${s.notes ? `\n${s.notes}` : ""}`,
+              text: `Desde +${durationText(s.offset_seconds)} · ${minutesLabel(s.duration_seconds)}${s.people ? `\n${s.people.first_name} ${s.people.last_name}` : ""}${s.notes ? `\n${s.notes}` : ""}`,
             })),
           },
           {

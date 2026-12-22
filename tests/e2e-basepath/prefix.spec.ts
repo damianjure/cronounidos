@@ -230,7 +230,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   const activity = `Actividad prefijo ${suffix}`;
   const noteText = `Nota privada ${suffix}`;
   await picker.getByRole("button", { name: /Actividad personalizada/ }).click();
-  await picker.getByLabel("Nombre del bloque").fill(activity);
+  await picker.getByLabel("Nombre de la actividad").fill(activity);
   await picker
     .getByRole("button", { name: "Crear actividad", exact: true })
     .click();

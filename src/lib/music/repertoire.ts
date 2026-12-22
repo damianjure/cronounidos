@@ -187,7 +187,7 @@ export const materialCapabilities = z.object({
   noteBlocks: z.array(z.uuid()),
 });
 
-/** «2 bloques nuevos · 1 preparado»: what Multimedia still has to look at. */
+/** «2 actividades nuevas · 1 preparada»: what Multimedia still has to look at. */
 export function materialStateText(
   view: {
     blocks: {
@@ -208,8 +208,10 @@ export function materialStateText(
   const done = got.length - fresh;
   const parts: string[] = [];
   if (fresh)
-    parts.push(`${fresh} ${fresh === 1 ? "bloque nuevo" : "bloques nuevos"}`);
-  if (done) parts.push(`${done} ${done === 1 ? "preparado" : "preparados"}`);
+    parts.push(
+      `${fresh} ${fresh === 1 ? "actividad nueva" : "actividades nuevas"}`,
+    );
+  if (done) parts.push(`${done} ${done === 1 ? "preparada" : "preparadas"}`);
   return parts.length ? parts.join(" · ") : null;
 }
 

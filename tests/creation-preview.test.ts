@@ -25,7 +25,7 @@ const base = {
 describe("«Se va a crear»", () => {
   it("says activities, minutes, teams, posts and people", () => {
     expect(previewRows(base, teams)).toEqual([
-      ["6 actividades", "80 minutos"],
+      ["6 actividades", "1 h 20 min"],
       ["2 equipos · 8 puestos", "Música y Multimedia"],
       [
         "6 personas pendientes",

@@ -63,7 +63,7 @@ export async function ProgramaTeamContent({
           >
             <span>{team.name}</span>
             <span className="muted">
-              {blocks} {blocks === 1 ? "bloque" : "bloques"}
+              {blocks} {blocks === 1 ? "actividad" : "actividades"}
             </span>
             <ChevronRight size={18} aria-hidden="true" />
           </Link>

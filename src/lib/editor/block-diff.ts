@@ -1,3 +1,4 @@
+import { minutesLabel } from "@/lib/live/model";
 // Lámina 7A: «Qué cambia» entre la versión publicada y el borrador, por bloque.
 export type DiffBlock = {
   clientKey: string;
@@ -10,8 +11,6 @@ export type BlockChange = {
   before: string;
   after: string;
 };
-const minutes = (seconds: number) => `${Math.round(seconds / 60)} min`;
-
 /** Bloques nuevos, quitados y con otro nombre o duración, en orden del borrador. */
 export function diffBlocks(
   published: DiffBlock[],
@@ -27,7 +26,7 @@ export function diffBlocks(
         key: b.clientKey,
         name: b.name,
         before: "No existía",
-        after: `Nuevo · ${minutes(b.durationSeconds)}`,
+        after: `Nuevo · ${minutesLabel(b.durationSeconds)}`,
       });
     else if (old.name !== b.name || old.durationSeconds !== b.durationSeconds)
       changes.push({
@@ -35,9 +34,9 @@ export function diffBlocks(
         name: b.name,
         before:
           old.name !== b.name
-            ? `${old.name} · ${minutes(old.durationSeconds)}`
-            : minutes(old.durationSeconds),
-        after: minutes(b.durationSeconds),
+            ? `${old.name} · ${minutesLabel(old.durationSeconds)}`
+            : minutesLabel(old.durationSeconds),
+        after: minutesLabel(b.durationSeconds),
       });
   }
   for (const b of published)
@@ -45,7 +44,7 @@ export function diffBlocks(
       changes.push({
         key: b.clientKey,
         name: b.name,
-        before: minutes(b.durationSeconds),
+        before: minutesLabel(b.durationSeconds),
         after: "Quitado",
       });
   return changes;

@@ -51,7 +51,7 @@ export const errorText: Record<string, string> = {
   playlist: "Pegá una playlist de Spotify o YouTube.",
   enlace: "Usá un enlace https válido, sin usuario ni contraseña.",
   vacio: "Agregá al menos una canción antes de compartir.",
-  "sin-material": "Todavía no hay material en ese bloque.",
+  "sin-material": "Todavía no hay material en esa actividad.",
   parcial:
     "La canción se guardó en la biblioteca, pero no se pudo agregar al setlist.",
   "sin-reunion":

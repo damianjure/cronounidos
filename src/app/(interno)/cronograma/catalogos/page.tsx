@@ -427,7 +427,7 @@ export default async function Catalogos({
         <ConfirmForm
           action={deleteBlockTemplate}
           confirm={{
-            title: "¿Eliminar esta plantilla de bloque?",
+            title: "¿Eliminar esta plantilla de actividad?",
             description: "No se puede deshacer.",
             confirmLabel: "Eliminar",
           }}
@@ -562,7 +562,7 @@ export default async function Catalogos({
           </section>
           {!blockTemplates.error && blockTemplateRows.length > 0 && (
             <section className="panel">
-              <h2>Plantillas de bloque</h2>
+              <h2>Plantillas de actividad</h2>
               <PersonSheetRows rows={blockTemplateRows} />
             </section>
           )}
@@ -571,10 +571,11 @@ export default async function Catalogos({
             <dl className="facts">
               <dt>Tipos de actividad</dt>
               <dd>Editarlos no reescribe las actividades ya creadas.</dd>
-              <dt>Plantillas de bloque</dt>
+              <dt>Plantillas de actividad</dt>
               <dd>
-                Se crean en el editor, con «Guardar como plantilla de bloque».
-                Cambiar una parte en una reunión no cambia la plantilla.
+                Se crean en el editor, con «Guardar como plantilla de
+                actividad». Cambiar una parte en una reunión no cambia la
+                plantilla.
               </dd>
             </dl>
           </details>

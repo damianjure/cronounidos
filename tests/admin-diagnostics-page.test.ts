@@ -71,7 +71,7 @@ it("groups failures and summarizes live metrics for the chosen period", async ()
   expect(html).toContain("<td>4</td>");
   expect(html).toContain("Android, iPhone");
   expect(html).toContain("<caption>Métricas del vivo</caption>");
-  expect(html).toContain("Pantalla muestra el bloque nuevo");
+  expect(html).toContain("Pantalla muestra la actividad nueva");
   expect(html).toContain("<td>420 ms</td><td>980 ms</td><td>1,3 s</td>");
   expect(html).toContain("Sin reunión");
   expect(html).toContain("<td>60 min</td>");

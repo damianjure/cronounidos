@@ -81,6 +81,6 @@ describe("dayBoard", () => {
   });
 });
 
-it("names the month without «de»", () => {
-  expect(monthTitle(2026, 12)).toBe("Diciembre 2026");
+it("names the month as «Diciembre de 2026», like the rest of the app", () => {
+  expect(monthTitle(2026, 12)).toBe("Diciembre de 2026");
 });

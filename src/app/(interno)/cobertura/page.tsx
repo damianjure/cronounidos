@@ -1,3 +1,4 @@
+import { monthTitle } from "@/lib/availability/calendar";
 import { notFound } from "next/navigation";
 import { isDbError } from "@/lib/db-errors";
 import { requireAccess } from "@/lib/auth";
@@ -67,11 +68,10 @@ export default async function Coverage({
     timeZone: "America/Argentina/Buenos_Aires",
   }).format(new Date());
   const stats = monthCoverageStats(meetings, rows, today);
-  const monthLabel = new Intl.DateTimeFormat("es-AR", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${month}-01T12:00:00Z`));
+  const monthLabel = monthTitle(
+    Number(month.slice(0, 4)),
+    Number(month.slice(5, 7)),
+  );
   const attentionRow = (m: (typeof stats.attention)[number]) => (
     <TapRow
       key={m.id}

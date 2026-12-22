@@ -1,3 +1,4 @@
+import { monthTitle } from "@/lib/availability/calendar";
 import { blockPresentation } from "@/lib/editor/presentation";
 
 // «Por reunión»: groups what each meeting's latest draft uses (series, message,
@@ -153,23 +154,12 @@ export function withMissing(list: MeetingContents[]) {
 
 /** Past meetings grouped by month, newest first («Noviembre 2026»). */
 export function groupByMonth(list: MeetingContents[]) {
-  const names = [
-    "Enero",
-    "Febrero",
-    "Marzo",
-    "Abril",
-    "Mayo",
-    "Junio",
-    "Julio",
-    "Agosto",
-    "Septiembre",
-    "Octubre",
-    "Noviembre",
-    "Diciembre",
-  ];
   const groups: { label: string; items: MeetingContents[] }[] = [];
   for (const meeting of list) {
-    const label = `${names[Number(meeting.date.slice(5, 7)) - 1]} ${meeting.date.slice(0, 4)}`;
+    const label = monthTitle(
+      Number(meeting.date.slice(0, 4)),
+      Number(meeting.date.slice(5, 7)),
+    );
     const last = groups[groups.length - 1];
     if (last?.label === label) last.items.push(meeting);
     else groups.push({ label, items: [meeting] });

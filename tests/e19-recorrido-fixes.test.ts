@@ -124,17 +124,18 @@ it("el selector y los botones del editor dicen «actividad», no «bloque»", ()
 });
 
 // R-24 · The predefined menu label is hidden, not printed beside the buttons.
-it("la etiqueta «Bloque predefinido» queda oculta de verdad", () => {
+it("la etiqueta «Actividad predefinida» queda oculta de verdad", () => {
   const html = renderToStaticMarkup(
     h(PredefinedBlockMenu, { disabled: false, onAdd: () => {} }),
   );
-  const cls = html.match(/<span class="([^"]+)">Bloque predefinido/)?.[1] ?? "";
+  const cls =
+    html.match(/<span class="([^"]+)">Actividad predefinida/)?.[1] ?? "";
   expect(cls).not.toBe("");
   expect(cssValue(`.${cls}`, "position")).toBe("absolute");
   expect(cssValue(`.${cls}`, "clip")).toBeDefined();
   // The select still carries its visible placeholder and its option list.
   expect(html).toMatch(
-    /<option[^>]*value=""[^>]*>Bloque predefinido…<\/option>/,
+    /<option[^>]*value=""[^>]*>Actividad predefinida…<\/option>/,
   );
 });
 it("las demás etiquetas ocultas (carga) usan una clase que existe", () => {
@@ -173,12 +174,12 @@ it("el menú «…» agrupa sus tres ítems con el mismo estilo", () => {
   );
 });
 
-it("el menú «…» conserva Duplicar, Guardar como plantilla de bloque y el borrado con su nombre accesible", () => {
+it("el menú «…» conserva Duplicar, Guardar como plantilla de actividad y el borrado con su nombre accesible", () => {
   const menu = editor.match(
     /<details className="block-menu"[\s\S]*?<\/details>/,
   )?.[0];
   expect(menu).toContain("Duplicar actividad");
-  expect(menu).toContain("Guardar como plantilla de bloque");
+  expect(menu).toContain("Guardar como plantilla de actividad");
   expect(menu).toContain("requestDelete(active.clientKey)");
   expect(menu).toContain('aria-label="Más acciones de actividad"');
 });

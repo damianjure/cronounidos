@@ -782,7 +782,7 @@ describe("una sección que falla lo dice y no tira las demás", () => {
 describe("mensajes", () => {
   it("un código de error o de éxito de cualquiera de las cuatro pantallas se explica", async () => {
     expect(await draw({ error: "repetido" })).toContain(
-      "Esa persona o grupo ya está en el bloque.",
+      "Esa persona o grupo ya está en la actividad.",
     );
     expect(await draw({ error: "conflicto" })).toContain("La reunión cambió.");
     expect(await draw({ error: "inventado" })).toContain("No se pudo guardar.");

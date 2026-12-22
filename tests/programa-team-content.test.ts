@@ -44,8 +44,8 @@ describe("Programa: contenido por equipo", () => {
     }));
     const html = await draw();
     expect(html).toContain("Contenido por equipo");
-    expect(html).toContain("2 bloques");
-    expect(html).toContain("1 bloque<");
+    expect(html).toContain("2 actividades");
+    expect(html).toContain("1 actividad<");
     expect(html).toContain(`href="/cronograma/${id}/equipos/${musica}"`);
     expect(html).toContain(`href="/cronograma/${id}/equipos/${sonido}"`);
   });

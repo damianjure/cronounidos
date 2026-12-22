@@ -11,7 +11,7 @@ export function homeNextCard({
     return { kicker: "Reunión en curso", state: "En curso", live: true };
   return {
     kicker: "Próxima reunión",
-    state: status === "draft" ? "Borrador" : "Publicado",
+    state: status === "draft" ? "Borrador" : "Publicada",
     live: false,
   };
 }

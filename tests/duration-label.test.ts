@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { durationLabel } from "@/lib/reports";
 
-it("short spans stay in minutes", () => {
+it("an hour or more is said in hours, never «100 min»", () => {
   expect(durationLabel(0)).toBe("0 min");
   expect(durationLabel(-7)).toBe("7 min");
-  expect(durationLabel(100)).toBe("100 min");
+  expect(durationLabel(100)).toBe("1 h 40 min");
 });
 
 it("long spans read as hours and days instead of raw minutes", () => {

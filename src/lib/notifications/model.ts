@@ -1,3 +1,4 @@
+import { minutesLabel } from "@/lib/live/model";
 import { z } from "zod";
 import { dateLabel, titleWithoutDate } from "@/lib/date-label";
 import { shortDayLabel } from "@/lib/home-emphasis";
@@ -545,8 +546,8 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "material_new":
       return {
         title: p.reshared
-          ? `Cambió el material de ${p.activity ?? "un bloque"}`
-          : `Material nuevo en ${p.activity ?? "un bloque"}`,
+          ? `Cambió el material de ${p.activity ?? "una actividad"}`
+          : `Material nuevo en ${p.activity ?? "una actividad"}`,
         detail: meeting,
       };
     case "request_received":
@@ -697,7 +698,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           `Orden: pasa del puesto ${p.previousBlockOrder} al ${p.blockOrder}`,
         p.previousDurationMin !== undefined &&
           p.durationMin !== undefined &&
-          `Duración: de ${p.previousDurationMin} a ${p.durationMin} min`,
+          `Duración: de ${
+            p.previousDurationMin < 60 && p.durationMin < 60
+              ? p.previousDurationMin
+              : minutesLabel(p.previousDurationMin * 60)
+          } a ${minutesLabel(p.durationMin * 60)}`,
         p.previousSongs !== undefined &&
           `Canciones: ahora ${p.songs?.length ? p.songs.join(", ") : "sin canciones"} (antes ${p.previousSongs.length ? p.previousSongs.join(", ") : "sin canciones"})`,
       ].filter(Boolean);

@@ -350,7 +350,7 @@ async function MusicScreen({
   }));
   const blockSelect = (
     <label className="field">
-      Bloque
+      Actividad
       <select name="blockKey" required>
         {data.blocks.map((b) => (
           <option key={b.blockKey} value={b.blockKey}>
@@ -431,7 +431,7 @@ async function MusicScreen({
                     }
                     subtitle={
                       data.blocks.find((b) => b.blockKey === s.blockKey)
-                        ?.name ?? "Bloque"
+                        ?.name ?? "Actividad"
                     }
                   >
                     <div className="stack song-sheet">
@@ -687,7 +687,7 @@ async function MusicScreen({
 
         <details className="panel song-fold">
           <summary>
-            <h2 id="links">Enlaces en las notas del bloque</h2>
+            <h2 id="links">Enlaces en las notas de la actividad</h2>
             <span className="muted">
               {links.length === 1 ? "1 enlace" : `${links.length} enlaces`}
             </span>

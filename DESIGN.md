@@ -173,6 +173,13 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 **«Responder» y «Avisos» (aprobado 13/12/2026, sobre capturas):** reemplaza lo escrito antes en este documento cuando dice «Avisos» para `/respuestas` o «Notificaciones» para `/avisos`. Los enlaces que llevan a responder dicen «Responder» (no «Responder en Avisos»), el de una respuesta ya dada «Cambiar respuesta», y en Mi servicio «Ver consultas en Responder». El bloque «Notificaciones» de Mi cuenta (hora del recordatorio de tareas) no cambia.
 
+**Un solo nombre para cada cosa (22/12/2026, aprobado por el propietario):**
+
+- **«Actividad»**, nunca «bloque», para cada renglón del programa: también en plantillas, material, indicaciones, permisos y avisos. Donde este documento dice «bloque» en un texto de pantalla, vale «actividad». Lo vigila `tests/vocabulario.test.ts`.
+- **«Publicada»** para la reunión. «Publicado» queda para el programa, el cronograma y el ensayo.
+- **«Diciembre de 2026»**: el mes con su año lleva «de» y mayúscula. Sale de `monthTitle` (`src/lib/availability/calendar.ts`).
+- **«2 h 17 min»**, nunca «137 min»: desde una hora se dice en horas. Excepciones: el número grande del cierre («1 h 15», boceto aprobado) y las comparaciones cortas («28 de 30 min»).
+
 ## Parte 2 · Fundamentos visuales
 
 Color, tipografía, escalas, profundidad y forma. Todo se define una vez en `src/app/tokens.css`.
@@ -1343,7 +1350,7 @@ Pantalla revisada de arriba a abajo contra el Estándar de pantalla (antes solo 
 
 **Tareas (decidido 02/12/2026).** Cada tarea tiene un solo pliegue, «Editar o cancelar» (o «Editar» / «Cancelar tarea» según el permiso): formulario de edición, luego «Cancelar tarea» y «Eliminar tarea» como bloques separados por una línea fina de 16 de aire, cada uno con su campo «Motivo» a la vista y su botón de contorno, y «Cómo funciona» una sola vez al final. «Editar o cancelar» y «Agregar tarea» son filas de 44 px con línea fina arriba. «Guardar cambios» es de contorno; «Agregar tarea» conserva el botón primario. La opción elegida de «Estado del equipo» se marca como un chip activo (relleno primario), no en amarillo. Una persona sin tareas ve el estado vacío estándar («Sin tareas en esta reunión») con «Ver mis asignaciones» como botón, no un enlace subrayado en la tarjeta de énfasis (tenía contraste 1,45:1).
 
-**Puestos, propuestas e indicaciones (decidido 02/12/2026).** «Indicaciones por bloque» es un pliegue de 44 px por bloque (contenido repetido va en acordeón; los 10 bloques de un domingo pasaron de unos 2000 px a unos 500), con una pastilla gris «Con indicación» si el equipo ya dejó una. En «Puestos», el contador «0/2» y las respuestas «Pendiente» y «Confirmado» van en gris; solo «No puede» conserva el rojo. En «Propuestas de Coordinación», «Aceptar» y «Rechazar» son de contorno, la pastilla «Necesaria» es gris y el aviso de cómo funciona va en un pliegue. Medido en Domingo completo (Multimedia) a 360 px: 3253 → 2056 px con una propuesta, sin desborde, contraste AA sin fallas en claro y oscuro.
+**Puestos, propuestas e indicaciones (decidido 02/12/2026).** «Indicaciones por actividad» es un pliegue de 44 px por actividad (contenido repetido va en acordeón; los 10 bloques de un domingo pasaron de unos 2000 px a unos 500), con una pastilla gris «Con indicación» si el equipo ya dejó una. En «Puestos», el contador «0/2» y las respuestas «Pendiente» y «Confirmado» van en gris; solo «No puede» conserva el rojo. En «Propuestas de Coordinación», «Aceptar» y «Rechazar» son de contorno, la pastilla «Necesaria» es gris y el aviso de cómo funciona va en un pliegue. Medido en Domingo completo (Multimedia) a 360 px: 3253 → 2056 px con una propuesta, sin desborde, contraste AA sin fallas en claro y oscuro.
 
 **Prueba por rol (05/12/2026).**
 - «Tu próximo paso» es solo una tarea de quien mira (primero las necesarias) y su título lleva a la tarea; sin tareas propias no hay tarjeta.

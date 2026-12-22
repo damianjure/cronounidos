@@ -7,7 +7,7 @@ import { staffingMessages, type Overlap } from "./model";
 const errors: Record<string, string> = {
   ...staffingMessages,
   permiso: "No tenés permiso para esa acción.",
-  repetido: "Esa persona o grupo ya está en el bloque.",
+  repetido: "Esa persona o grupo ya está en la actividad.",
   cerrada: "La reunión ya cerró: no se pudo guardar el cambio.",
   motivo: "El motivo debe tener entre 3 y 300 caracteres.",
 };

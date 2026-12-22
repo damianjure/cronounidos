@@ -1176,9 +1176,7 @@ export function LiveConsole({
                       {next.parts.map((p) => (
                         <li key={p.id}>
                           {p.title}{" "}
-                          <small>
-                            · {Math.round(p.durationSeconds / 60)} min
-                          </small>
+                          <small>· {minutesLabel(p.durationSeconds)}</small>
                           {p.personName ? (
                             <small> · {p.personName}</small>
                           ) : null}
@@ -1573,7 +1571,7 @@ export function LiveConsole({
       </LiveDialog>
       <LiveDialog
         open={dialog === "note"}
-        title="Indicación del bloque"
+        title="Indicación de la actividad"
         onClose={() => setDialog(null)}
       >
         {notes.length > 0 ? (

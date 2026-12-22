@@ -1116,7 +1116,7 @@ export function MeetingEditor({
               <caption>Qué cambia</caption>
               <thead>
                 <tr>
-                  <th>Bloque</th>
+                  <th>Actividad</th>
                   <th>Publicado</th>
                   <th>Ahora</th>
                 </tr>

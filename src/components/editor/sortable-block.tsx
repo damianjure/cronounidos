@@ -18,6 +18,7 @@ import {
   shortName,
   songLeadRows,
   songNamesOfPart,
+  durationText,
 } from "@/lib/editor/presentation";
 import { useWorshipView } from "@/lib/worship/context";
 import {
@@ -68,19 +69,8 @@ export function composeDragListeners<
   return composed as L;
 }
 
-/** «30 min», «1,5 min» or «1 h 5 min»: the row shows the time, never a field. */
 /** Durations offered under the time of a row, in minutes. */
 const DURATION_CHIPS = [5, 10, 15, 25, 30];
-
-export function durationText(seconds: number) {
-  const minutes = seconds / 60;
-  if (minutes >= 60 && Number.isInteger(minutes)) {
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    return rest ? `${hours} h ${rest} min` : `${hours} h`;
-  }
-  return `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(minutes)} min`;
-}
 
 export function SortableBlock({
   block,

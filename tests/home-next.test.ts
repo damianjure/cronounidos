@@ -14,7 +14,7 @@ describe("home next meeting card", () => {
   it("keeps the published label before the meeting starts", () => {
     expect(homeNextCard({ status: "published", liveStatus: null })).toEqual({
       kicker: "Próxima reunión",
-      state: "Publicado",
+      state: "Publicada",
       live: false,
     });
   });

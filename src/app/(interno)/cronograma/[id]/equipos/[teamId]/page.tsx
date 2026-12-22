@@ -46,8 +46,8 @@ export default async function TeamNotes({
           <h1>Contenido · {notes.teamName}</h1>
           {!snapshot.canEdit && (
             <p className="muted">
-              Estás viendo el contenido publicado de los bloques de tu equipo.
-              Lo edita su Responsable.
+              Estás viendo el contenido publicado de las actividades de tu
+              equipo. Lo edita su Responsable.
             </p>
           )}
         </div>

@@ -22,7 +22,7 @@ export const metadata = { title: "Resumen de la reunión" };
 
 const STATUS: Record<string, string> = {
   draft: "Borrador",
-  published: "Publicado",
+  published: "Publicada",
   finished: "Finalizada",
   cancelled: "Cancelada",
 };

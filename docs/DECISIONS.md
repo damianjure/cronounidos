@@ -1567,3 +1567,9 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 - **Decidido por el propietario** («Dale, arrancá con la primera tanda»), sobre el informe de la revisión de toda la app: corregir textos, el aire de las pestañas y lo que estaba pegado. No cambia cómo se usa nada.
 - **Historial:** un cambio de asignación dice qué pasó: «Tomás confirmó en Música», «avisó que no puede»; si lo cargó otra persona, «Carla marcó que Marcos no puede». Una cuenta eliminada no dice de quién era: ese nombre ya no existe.
 - **Programa va entero en los chips de Reuniones.** Es una excepción más al corte a 7 letras del 11/12/2026, que sigue vigente para los demás.
+
+### Segunda tanda de la revisión general: un nombre para cada cosa (22/12/2026)
+
+- **Decidido por el propietario** («arrancá con la segunda tanda»): «actividad» en lugar de «bloque», «Publicada» para la reunión, «Diciembre de 2026» y «2 h 17 min» en toda la app.
+- **No cambian** las direcciones, los nombres internos ni los datos: solo lo que se lee. Los avisos ya enviados conservan su texto.
+- **Reportes:** reemplaza la regla de minutos hasta 3 horas; desde una hora se dice en horas.

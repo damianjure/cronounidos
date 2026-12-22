@@ -1,3 +1,4 @@
+import { monthTitle } from "@/lib/availability/calendar";
 import Link from "next/link";
 import { isDbError } from "@/lib/db-errors";
 import { ChevronLeft } from "lucide-react";
@@ -202,11 +203,6 @@ export default async function Calendar({
     ["main", "Principales"],
     ["team", "Equipos"],
   ] as const;
-  const monthTitle = new Intl.DateTimeFormat("es-AR", {
-    year: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${range.from}T12:00:00Z`));
   return (
     <>
       {participantsFailed && (
@@ -222,7 +218,12 @@ export default async function Calendar({
       <MonthCoverage month={month} show={canSeeCoverage === true} />
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
-          <h2>{monthTitle}</h2>
+          <h2>
+            {monthTitle(
+              Number(range.from.slice(0, 4)),
+              Number(range.from.slice(5, 7)),
+            )}
+          </h2>
           <MonthNav previous={range.previous} next={range.next} />
         </div>
         {canSeeCoverage === true && (

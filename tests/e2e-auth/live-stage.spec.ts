@@ -113,12 +113,12 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await page.getByRole("button", { name: "Más acciones", exact: true }).click();
   await page
     .getByRole("menuitem", {
-      name: "Ver indicación del bloque",
+      name: "Ver indicación de la actividad",
       exact: true,
     })
     .click();
   const indication = page.getByRole("dialog", {
-    name: "Indicación del bloque",
+    name: "Indicación de la actividad",
     exact: true,
   });
   await expect(indication).toContainText("Sigue · Cierre escenario");
@@ -181,7 +181,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     stage.getByRole("status", { name: "Mensaje de la consola" }),
   ).toContainText("Ir cerrando");
   // Since 09/12 the stage's «Sigue» card shows the next block's indication to
-  // whoever can open «Ver indicación del bloque».
+  // whoever can open «Ver indicación de la actividad».
   await expect(stage).toContainText("Agradecer y despedir");
   await expect(stage).toContainText(/Sigue · \d{2}:\d{2}.*Cierre escenario/s);
   await expect(

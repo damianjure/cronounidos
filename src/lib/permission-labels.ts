@@ -5,7 +5,7 @@ export const PERMISSION_OPTIONS: ReadonlyArray<readonly [string, string]> = [
   ["read_content", "Consultar notas y contenidos"],
   ["plan", "Planificar"],
   ["publish", "Publicar cronogramas"],
-  ["edit_schedule", "Editar cronogramas y responsables de bloques"],
+  ["edit_schedule", "Editar cronogramas y responsables de actividades"],
   ["manage_contacts", "Gestionar contactos privados"],
   ["assign", "Asignar"],
   ["edit_roles", "Editar roles"],

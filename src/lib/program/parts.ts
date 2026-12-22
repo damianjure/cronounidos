@@ -35,7 +35,7 @@ export const PREDEFINED_BLOCKS = [
 
 export function predefinedBlock(key: string, duration = 600): EditorBlock {
   const def = PREDEFINED_BLOCKS.find((b) => b.key === key);
-  if (!def) throw new Error("Bloque predefinido desconocido");
+  if (!def) throw new Error("Actividad predefinida desconocida");
   const block = {
     ...emptyBlock(def.name),
     visibility: def.visibility,

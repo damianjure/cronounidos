@@ -51,7 +51,7 @@ export function ProgramPreview({
         </ol>
       ) : (
         <p className="program-doc-empty">
-          El programa publicado no tiene bloques públicos.
+          El programa publicado no tiene actividades públicas.
         </p>
       )}
       {!!doc.footer.length && <footer>{doc.footer.join(" · ")}</footer>}

@@ -15,7 +15,7 @@ it("keeps the song search visible and folds the secondary forms", () => {
   expect(folds).toHaveLength(2);
   for (const label of [
     "¿No está? Cargarla nueva",
-    "Enlaces en las notas del bloque",
+    "Enlaces en las notas de la actividad",
     "Compartir setlist",
   ])
     expect(page).toContain(label);
