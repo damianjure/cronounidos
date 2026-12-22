@@ -840,7 +840,11 @@ export default async function Dashboard({
         accepted={accepted}
         requests={staff ? [] : pendingRequests}
       >
-        <RehearsalInvites invites={invitations.rehearsals} inCard />
+        <RehearsalInvites
+          invites={invitations.rehearsals}
+          inCard
+          lead={!proposals.length && !offers?.length}
+        />
       </ResponseCard>
     ) : null;
   if (showingAll) {

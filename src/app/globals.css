@@ -186,13 +186,21 @@ p {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-3) var(--space-4);
+  /* DESIGN.md «Estándar de pantalla», rule 4: 44 px, 16/600. The block padding
+     only shows when a label wraps to two lines. */
+  min-height: var(--size-touch);
+  padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
+  font-size: var(--text-md);
   font-weight: var(--weight-strong);
   white-space: nowrap;
   transition: scale var(--duration-press) var(--ease-out);
+}
+/* Live screens keep their own button box. */
+:where([data-force-dark]) .button {
+  padding: var(--space-3) var(--space-4);
+  font-size: inherit;
 }
 .button:active:not(:disabled) {
   scale: var(--scale-press);
@@ -4531,6 +4539,11 @@ section:not(.panel) > .empty-state .empty-icon {
 .detail-sheet-body > .muted:first-child {
   margin-bottom: var(--space-4);
 }
+.editor-team-posts > .title-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+}
 .detail-sheet-body > .button {
   margin-top: var(--space-4);
 }
@@ -6257,10 +6270,6 @@ a.directory-person-link,
 .vista-personas-reunion strong {
   font-weight: var(--weight-strong);
 }
-.vista-personas-reunion .button {
-  padding-block: var(--space-button-compact);
-}
-
 /* Pilot (02/12/2026): one collapsible row per team on Preparar › Personas. */
 .vista-personas-reunion .team-accordion > summary {
   display: flex;
@@ -6390,10 +6399,6 @@ a.directory-person-link,
 
 .vista-inicio .home-meeting-item {
   padding-block: var(--space-1);
-}
-
-.vista-inicio .button {
-  padding-block: var(--space-button-compact);
 }
 
 /* Inicio hierarchy (02/12/2026): header option A, clear title steps, cards
@@ -6865,12 +6870,6 @@ a.directory-person-link,
 
 .main.estandar .empty-state-page h1 {
   font-size: var(--text-lg);
-}
-
-/* Secondary button ~44-45 px visible (DESIGN.md «Estándar de pantalla › Espacio»),
-   same padding as on Inicio. */
-.main.estandar .button {
-  padding-block: var(--space-button-compact);
 }
 
 /* Count inside a filter chip («Mis reuniones 2», «Todas 5»). */
@@ -8921,7 +8920,7 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .page-heading.page-heading-detail > .page-heading-title { grid-area: 2 / 1 / auto / -1; min-width: 0; }
 .page-heading.editor-mobile-actions { margin: 0; }
 .page-heading > .directory-add:has(details[open]) { grid-column: 1 / -1; }
-.page-heading > .button, .page-heading-actions > .button, .page-heading > .directory-add > button { flex: none; min-height: var(--size-touch); border-radius: var(--radius-sm); padding-block: 0; }
+.page-heading > .button, .page-heading-actions > .button, .page-heading > .directory-add > button { flex: none; min-height: var(--size-touch); border-radius: var(--radius-sm); }
 
 /* One mechanism for an action whose word does not fit beside the title: below
    30rem a button that marks its word with `.action-word` shows only its icon.

@@ -140,7 +140,8 @@ export function AssignmentCard({
       {canDoubt && (
         <form action={respondAssignments}>
           {hidden}
-          <AnswerButton status="unsure" variant="outline">
+          {/* The dark emphasis card keeps its own buttons. */}
+          <AnswerButton status="unsure" variant={emphasis ? "outline" : "text"}>
             {volver === "aqui" ? "Aún no sé" : "Aún no lo sé"}
           </AnswerButton>
         </form>
