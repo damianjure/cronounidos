@@ -132,19 +132,19 @@ export default async function Material({
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
-      <Link className="back-link" href="/recursos?tab=materiales">
-        <ChevronLeft size={18} aria-hidden="true" />
-        Materiales
-      </Link>
-      <div className="page-heading meeting-heading">
-        <div>
+      <div className="page-heading page-heading-detail meeting-heading">
+        <Link className="back-link" href="/recursos?tab=materiales">
+          <ChevronLeft size={18} aria-hidden="true" />
+          Materiales
+        </Link>
+        <div className="page-heading-title">
           <h1>Material de Multimedia</h1>
           {meetingName && (
             <p className="muted material-meeting">{meetingName}</p>
           )}
         </div>
         {meeting.kind === "loaded" && (
-          <div className="meeting-heading-actions">
+          <div className="page-heading-actions">
             <MeetingMore id={id} nav={meeting.data} />
           </div>
         )}

@@ -177,7 +177,7 @@ describe("E4 · option 2, the meeting header", () => {
     const html = await draw({ ...base, time: "" }, "Editar");
     expect(html.replace(/<[^>]*>/g, "")).not.toContain("·  ·");
     expect(html).toMatch(
-      /class="meeting-heading-actions"><a href="\/x">Editar<\/a><\/div>/,
+      /class="page-heading-actions"><a href="\/x">Editar<\/a><\/div>/,
     );
   });
   it("the screens use it: Ver, Personas, En vivo and Cierre", () => {

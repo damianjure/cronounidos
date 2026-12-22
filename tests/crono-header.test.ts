@@ -202,11 +202,13 @@ describe("encabezado de quien coordina", () => {
     const bar = heading(html);
     const create = anchor(bar, "/cronograma/nueva");
     expect(create).toContain("button-primary");
-    expect(bar).toContain("Crear</a>");
+    expect(bar).toContain('<span class="action-word">Crear</span></a>');
     expect(html).not.toContain("+ Nueva reunión");
     expect(html).not.toContain("Tipos y plantillas");
     const menu =
-      bar.match(/<details class="overflow-menu"[\s\S]*?<\/details>/)?.[0] ?? "";
+      bar.match(
+        /<details class="overflow-menu more-menu"[\s\S]*?<\/details>/,
+      )?.[0] ?? "";
     expect(menu).toContain('href="/cronograma/catalogos"');
     expect(menu).toContain("Ajustes de reuniones");
     // 7.1: «Contenidos reutilizables» es una pestaña de «Recursos».

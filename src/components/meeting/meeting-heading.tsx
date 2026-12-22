@@ -3,7 +3,7 @@ import Link from "next/link";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { minutesLabel } from "@/lib/live/model";
 import { canShareProgram, type MeetingNav } from "@/lib/meeting-nav";
-import { MenuIcon } from "@/components/ui-icons";
+import { OverflowMenu } from "@/components/overflow-menu";
 
 type Tone = "ok" | "neutral" | "bad";
 
@@ -24,27 +24,34 @@ export function meetingState(nav: Heading): { label: string; tone: Tone } {
 
 /**
  * Header of every screen of one meeting (E4, option 2): the title at 30/800,
- * «Dom 13/12 · 10:00» in tabular numbers with the state and its dot, and the
- * actions of the screen in the same row as the title.
+ * «Dom 13/12 · 10:00» in tabular numbers with the state and its dot. With
+ * `back` it is a detail header: back link and actions in one row, title below.
  */
 export function MeetingHeading({
   nav,
   span,
+  back,
   actions,
   children,
 }: {
   nav: Heading;
   /** End and length of the program; only the published program sends them. */
   span?: { end: string; durationSeconds: number } | null;
-  /** Buttons of this screen («Editar», «⋮»): they sit right of the title. */
+  /** «‹ destino»: it takes the left of the header row. */
+  back?: ReactNode;
+  /** Buttons of this screen, at the right of the header row; «···» last. */
   actions?: ReactNode;
   /** A line between the title and the date (for example, a rehearsal label). */
   children?: ReactNode;
 }) {
   const state = meetingState(nav);
   return (
-    <div className="page-heading meeting-heading">
-      <div>
+    <div
+      className={`page-heading${back ? " page-heading-detail" : ""} meeting-heading`}
+    >
+      {back}
+      {actions && <div className="page-heading-actions">{actions}</div>}
+      <div className="page-heading-title">
         <h1>{nav.title}</h1>
         {children}
         <p className="meeting-meta">
@@ -63,30 +70,16 @@ export function MeetingHeading({
           </span>
         </p>
       </div>
-      {actions && <div className="meeting-heading-actions">{actions}</div>}
     </div>
   );
 }
 
-/** «⋮» with «Compartir programa», for screens that have no menu of their own. */
+/** «···» with «Compartir programa», for screens that have no menu of their own. */
 export function MeetingMore({ id, nav }: { id: string; nav: MeetingNav }) {
   if (!canShareProgram(nav)) return null;
   return (
-    <details className="consult-share reunion-share">
-      <summary
-        className="button button-outline consult-more"
-        aria-label="Más acciones"
-      >
-        <MenuIcon />
-      </summary>
-      <div className="consult-share-menu">
-        <Link
-          className="button button-outline"
-          href={`/cronograma/${id}/compartir`}
-        >
-          Compartir programa
-        </Link>
-      </div>
-    </details>
+    <OverflowMenu className="reunion-share">
+      <Link href={`/cronograma/${id}/compartir`}>Compartir programa</Link>
+    </OverflowMenu>
   );
 }

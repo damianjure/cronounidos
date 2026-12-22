@@ -986,7 +986,7 @@ form.auth-form {
     max-width: 430px;
     width: 100%;
   }
-  .shell[data-preview="mobile"] .page-heading {
+  .shell[data-preview="mobile"] .page-heading.live-heading {
     flex-direction: column;
   }
 }
@@ -996,7 +996,7 @@ form.auth-form {
     flex-direction: column;
     gap: var(--space-3);
   }
-  .page-heading {
+  .page-heading.live-heading {
     flex-direction: column;
   }
   .intro {
@@ -1625,25 +1625,6 @@ h1 {
   box-shadow: 0 8px 20px var(--shadow-medium);
   border-color: var(--accent);
 }
-.editor-secondary {
-  position: relative;
-}
-.editor-secondary > summary {
-  cursor: pointer;
-  min-height: 44px;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-}
-.secondary-content {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  min-width: min(280px, 100%);
-}
 .block-picker {
   margin: auto;
   border: 1px solid var(--line);
@@ -1774,14 +1755,6 @@ h1 {
   .shell:not([data-preview="mobile"]) .editor-block .block-move-menu {
     grid-column: 1/-1;
     gap: var(--space-1);
-  }
-  .shell:not([data-preview="mobile"]) .secondary-content {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    width: 300px;
-    z-index: 4;
-    box-shadow: 0 8px 20px var(--shadow-soft);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2238,43 +2211,6 @@ p.detail-link {
   max-height: none;
   position: static;
 }
-.block-menu {
-  position: relative;
-}
-.block-menu summary {
-  min-width: 44px;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.block-menu[open] {
-  background: var(--panel);
-}
-/* R-4: the three items share one popover instead of flowing loose. */
-.block-menu-panel {
-  position: absolute;
-  right: 0;
-  z-index: 5;
-  display: grid;
-  min-width: min(240px, calc(100vw - var(--space-6)));
-  max-width: calc(100vw - var(--space-6));
-  margin-top: var(--space-2);
-  padding: var(--space-2);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px var(--shadow-medium);
-}
-.block-menu-panel button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  text-align: left;
-}
 .directory-person-link {
   text-align: left;
   background: none;
@@ -2586,58 +2522,6 @@ h3 {
   font-weight: var(--weight-strong);
   white-space: nowrap;
 }
-/* Phone header: «‹ Reuniones», «···» and «Publicar» in one row (22/12/2026);
-   it wraps at large text instead of cutting a label. */
-.editor-mobile-actions {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-.editor-mobile-actions .back-link {
-  margin-right: auto;
-}
-.editor-mobile-actions > button {
-  min-height: 44px;
-  touch-action: manipulation;
-}
-.editor-mobile-actions .editor-secondary {
-  position: static;
-}
-.editor-mobile-actions .editor-secondary > summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  padding: 0;
-  background: var(--panel);
-  border-color: var(--control);
-  touch-action: manipulation;
-}
-.editor-mobile-actions .secondary-content {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-2));
-  z-index: 19;
-  width: min(320px, 100%);
-  box-shadow: 0 8px 24px var(--shadow-medium);
-  gap: var(--space-1);
-  padding: var(--space-2);
-  border-radius: var(--radius-dialog);
-}
-.editor-mobile-actions .secondary-content > .button {
-  justify-content: flex-start;
-  min-height: 44px;
-  padding-inline: var(--space-3);
-}
-.editor-mobile-actions .secondary-content form {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-top: 1px solid var(--line);
-}
 .editor-publish-reason {
   margin: 0;
   color: var(--text);
@@ -2920,24 +2804,6 @@ h3 {
 
 /* Inicio: asignaciones para responder con acción directa. */
 .consult-actions { align-items: flex-start; }
-.consult-share { position: relative; }
-.consult-share > summary { list-style: none; cursor: pointer; }
-.consult-share > summary::-webkit-details-marker { display: none; }
-.consult-share-menu {
-  position: absolute;
-  z-index: 15;
-  top: calc(100% + 6px);
-  right: 0;
-  display: grid;
-  gap: var(--space-2);
-  min-width: 240px;
-  padding: var(--space-3);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px var(--shadow-soft);
-}
-.consult-share-menu > * { width: 100%; justify-content: flex-start; }
 .home-next {
   margin: 0 0 var(--space-4);
   padding: var(--space-3);
@@ -3961,12 +3827,12 @@ details > summary {
 details > summary::-webkit-details-marker {
   display: none;
 }
-details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary {
+details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary::after {
+details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after {
   content: "";
   flex: none;
   width: 8px;
@@ -3978,7 +3844,7 @@ details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .bloc
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--duration-press) var(--ease-out);
 }
-details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary::after {
+details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after {
   transform: translateY(2px) rotate(225deg);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4162,10 +4028,6 @@ section:not(.panel) > .empty-state .empty-icon {
   top: var(--space-3);
   right: calc(var(--space-4) + 44px + var(--space-2));
   z-index: 2;
-}
-.detail-sheet[aria-label="Editar actividad"] .block-menu > summary {
-  border: 1px solid var(--control);
-  border-radius: var(--radius);
 }
 .detail-sheet[aria-label="Editar actividad"] .detail-context {
   display: none;
@@ -4591,12 +4453,6 @@ section:not(.panel) > .empty-state .empty-icon {
   font-size: var(--text-sm);
 }
 @media (max-width: 700px) {
-  .main:has(.schedule-bar) .page-heading {
-    margin-bottom: var(--space-3);
-  }
-  .main:has(.schedule-bar) .page-heading p {
-    display: none;
-  }
   .main:has(.schedule-bar) > .panel {
     padding: 0;
     border: 0;
@@ -4610,18 +4466,6 @@ section:not(.panel) > .empty-state .empty-icon {
   padding-left: var(--space-1);
 }
 @media (max-width: 700px) {
-  .main:has(.schedule-bar) .page-heading .editor-toolbar {
-    display: flex;
-    width: 100%;
-  }
-  .main:has(.schedule-bar) .page-heading .editor-toolbar > .button {
-    flex: 1;
-    min-height: 44px;
-  }
-  .main:has(.schedule-bar) .page-heading {
-    flex-direction: column;
-    gap: var(--space-3);
-  }
 }
 .live-stage .live-card h2.live-stage-now {
   font-size: var(--text-live-stage-now);
@@ -5099,9 +4943,6 @@ section:not(.panel) > .empty-state .empty-icon {
   border: 0;
   background: transparent;
 }
-.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading { gap: var(--space-3); }
-.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading .editor-toolbar { display: flex; width: 100%; }
-.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading .editor-toolbar > .button { flex: 1; min-height: 44px; }
 .shell[data-preview="mobile"] .calendar-panel { padding: var(--space-2); }
 .shell[data-preview="mobile"] .calendar-grid { gap: var(--space-hairline); }
 .shell[data-preview="mobile"] .calendar-day { padding: 0; position: relative; min-height: 44px; }
@@ -5747,24 +5588,7 @@ a.directory-person-link,
 .person-actions > details[open] {
   order: 2;
 }
-/* A heading with only a title and an overflow menu keeps them side by side. */
-.page-heading:has(> .overflow-menu),
-.shell[data-preview="mobile"] .page-heading:has(> .overflow-menu) {
-  flex-direction: row;
-  gap: var(--space-3);
-}
-.page-heading:has(> .overflow-menu) > h1 {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 
-/* Consult actions: the «···» trigger is a square icon button, 44px. */
-.consult-more {
-  width: 44px;
-  padding: 0;
-  justify-content: center;
-}
 
 /* Shared screen patterns (DESIGN.md · «Patrones de pantalla»). Change them here
    and every list reads the same way.
@@ -6165,8 +5989,6 @@ a.directory-person-link,
 
 /* Entre equipos (pantallas 10 y 11): carpetas en pastillas, notas con borde, pedidos con ficha de fecha. */
 .note-cards, .request-cards { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
-.page-heading.page-heading-row, .shell[data-preview="mobile"] .page-heading.page-heading-row { flex-direction: row; align-items: center; gap: var(--space-3); }
-.page-heading-row > .button, .page-heading-row > button { flex: none; }
 .note-cards .note-card { align-items: stretch; text-align: left; width: 100%; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
 .note-cards .note-card-head { display: flex; justify-content: space-between; gap: var(--space-2); color: var(--muted); font-size: var(--text-sm); }
 .note-card-body { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
@@ -6383,7 +6205,7 @@ a.directory-person-link,
   background: var(--primary-bg);
   color: var(--primary-text);
 }
-.page-heading .editor-toolbar {
+.live-heading .editor-toolbar {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
@@ -6577,8 +6399,6 @@ a.directory-person-link,
 /* Inicio hierarchy (02/12/2026): header option A, clear title steps, cards
    that separate from the page background. Color only through tokens. */
 .vista-inicio .page-heading {
-  align-items: center;
-  gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
 
@@ -6594,9 +6414,6 @@ a.directory-person-link,
   line-height: var(--leading-tight);
 }
 
-.vista-inicio .page-heading .button {
-  flex: none;
-}
 
 /* Rule 11 (E3, 07/12/2026): section titles 20/800 in sentence case, with the
    count or action on the right. */
@@ -6693,10 +6510,6 @@ a.directory-person-link,
   border-color: color-mix(in srgb, var(--control) 45%, var(--line));
 }
 
-.shell .vista-inicio .page-heading {
-  flex-direction: row;
-  justify-content: space-between;
-}
 
 /* Inicio: compact welcome card and «Para vos» rows (02/12/2026). */
 .vista-inicio .home-step {
@@ -6850,21 +6663,10 @@ a.directory-person-link,
    route through src/lib/pantalla-estandar.ts: the shell adds `.estandar` to
    <main>. Same rules as .vista-inicio, shared. Color only through tokens. */
 .main.estandar .page-heading {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
 
-.main.estandar .page-heading .button {
-  flex: none;
-}
 
-.main.estandar .page-heading > :first-child {
-  flex: 1 1 auto;
-}
 
 .main.estandar h1 {
   margin: 0;
@@ -6932,9 +6734,6 @@ a.directory-person-link,
   margin-top: 0;
 }
 
-.main.estandar .page-heading .directory-add:has(details[open]) {
-  flex-basis: 100%;
-}
 
 .main.estandar .directory-bar .directory-search {
   flex: 1 1 100%;
@@ -7007,24 +6806,10 @@ a.directory-person-link,
   hyphens: manual;
 }
 
-.main.estandar .page-heading .editor-toolbar {
-  flex: none;
-}
 
-.main.estandar .page-heading .editor-toolbar .button {
-  flex: none;
-  min-height: 44px;
-}
 
 @media (max-width: 700px) {
-  .main.estandar:has(.schedule-bar) .page-heading .editor-toolbar {
-    width: auto;
-  }
 
-  .main.estandar:has(.schedule-bar) .page-heading .editor-toolbar > .button {
-    flex: none;
-    min-height: 44px;
-  }
 }
 
 /* Vertical rhythm between blocks (DESIGN.md «Estándar de pantalla»): 8 between
@@ -7391,7 +7176,6 @@ details > form .button {
 .main .agenda-tag { display: inline-flex; align-items: center; min-height: 24px; height: 24px; padding-block: 0; }
 .view-tasks > ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
 .attention-more > ul { margin-top: var(--space-2); }
-.consult-share-menu > a { display: flex; align-items: center; min-height: 44px; }
 
 /* Puestos: 8 between the person grid and the card under it. */
 
@@ -7425,16 +7209,12 @@ details > form .button {
 
 /* E4 · option 2: one meeting header — title 30/800 (owner: «30»), «Dom 13/12 · 10:00» in
    tabular numbers, the state with a dot, and the actions in the title row. */
-.main .meeting-heading { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .meeting-heading h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-heavy); line-height: var(--leading-tight); }
 .meeting-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .meeting-state { display: inline-flex; align-items: center; gap: var(--space-1); }
 .meeting-state .state-dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--muted); }
 .meeting-state[data-tone="ok"] .state-dot { background: var(--coverage-green-fg); }
 .meeting-state[data-tone="bad"] .state-dot { background: var(--coverage-red-fg); }
-/* A long date line wraps inside its column; the actions stay by the title. */
-.main.estandar .meeting-heading { flex-wrap: nowrap; }
-.meeting-heading-actions { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 
 /* E6 · option 5: informative notices cut by day, hour at the right, unread in bold. */
 .notice-day { margin-block: var(--space-3) var(--space-2); font-size: var(--text-md); font-weight: var(--weight-strong); color: var(--muted); }
@@ -7822,31 +7602,7 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.song-card-menu .consult-more {
-  min-width: 44px;
-  min-height: 44px;
-  justify-content: center;
-}
-.song-card-menu .consult-share-menu form {
-  display: block;
-}
-.song-card-menu .consult-share-menu .button {
-  width: 100%;
-  min-height: 44px;
-}
 /* Rows with an icon, like the ⋮ of En vivo; «Quitar canción» alone, in red. */
-.song-card-menu .consult-share-menu .button-ghost {
-  justify-content: flex-start;
-  gap: var(--space-3);
-}
-.song-card-menu .consult-share-menu .menu-danger {
-  color: var(--danger);
-}
-.song-card-menu .consult-share-menu .menu-separator {
-  /* An <hr> brings its own dark border; the soft line is the background. */
-  margin: var(--space-1) 0;
-  border: 0;
-}
 .song-setup {
   display: grid;
   gap: var(--space-4);
@@ -7957,18 +7713,13 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
    suma sangría (todo arranca a 16 como el título), 12 bajo la cabecera, 16
    alrededor de las pestañas, y buscador y «Filtros» en una sola fila. */
 .main.estandar:has(.schedule-bar) > .panel { padding: 0; }
-.main.estandar:has(.schedule-bar) .page-heading { margin-bottom: 0; }
-.main.estandar > .schedule-bar { margin-block: var(--space-3) 0; }
+.main.estandar .schedule-bar { margin-block: var(--space-3) 0; }
 .schedule-bar[hidden] { display: none; }
 /* One row: the tabs scroll if they must; the calendar stays at the right end. */
 .schedule-views { display: flex; align-items: center; gap: var(--space-1); margin-block: var(--space-4); }
 .main.estandar .schedule-views > .filter-pills { flex: 1; min-width: 0; margin-block: 0; gap: var(--space-1); }
 .schedule-views > .filter-pills a { padding-inline: var(--space-3); }
-.schedule-calendar { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--accent); }
-/* The search button, «Crear» and «⋯» share the title line at 360 px. */
-.main.estandar .schedule-actions { gap: var(--space-1); margin-inline-start: auto; }
-.main.estandar .schedule-actions > .button { padding-inline: var(--space-3); }
-.main.estandar .schedule-actions > .schedule-search-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
+.schedule-search-toggle, .schedule-calendar { flex: none; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--accent); }
 .main.estandar:has(.schedule-bar) .schedule-filters { flex-wrap: nowrap; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-search { flex: 1 1 0; width: auto; }
 .main.estandar:has(.schedule-bar) .schedule-filters { align-items: stretch; }
@@ -7996,8 +7747,6 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
    con caja; aire del Estándar (12 de relleno de fila, 8 entre elementos); la
    respuesta de cada persona es un aro de color alrededor de su cara, con el
    texto al lado (sin punto aparte). */
-.overflow-menu-bare > summary { border-color: transparent; min-width: 44px; color: var(--muted); }
-.overflow-menu-bare > summary:hover, .overflow-menu-bare[open] > summary { background: var(--wash); }
 .schedule-list > li { padding-block: var(--space-3); }
 .schedule-list > li:first-child { padding-top: 0; }
 .schedule-row-main > p { margin-top: var(--space-1); }
@@ -8482,14 +8231,14 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
   display: block;
 }
 
-/* Boxed «more options»: the drawn box is 36 px, the touch target stays 44. */
-.overflow-menu:not(.overflow-menu-bare) > summary {
+/* Account and move menus: the drawn box is 38 px, the touch target stays 44. */
+.overflow-menu:not(.more-menu) > summary {
   position: relative;
   isolation: isolate;
   border-color: transparent;
   background: transparent;
 }
-.overflow-menu:not(.overflow-menu-bare) > summary::before {
+.overflow-menu:not(.more-menu) > summary::before {
   content: "";
   position: absolute;
   inset: 3px;
@@ -8687,7 +8436,7 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
    only what opens inside a screen is added: fold contents fade in (opacity only, 150 ms, once);
    nothing moves under the finger. Not in En vivo, not in matrices or tables. */
 @keyframes fade-in { from { opacity: 0; } }
-details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *) > :not(summary) {
+details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *) > :not(summary) {
   animation: fade-in var(--duration-fade) var(--ease-out) backwards;
 }
 .editor-save-state { transition: color var(--duration-fade) var(--ease-out); }
@@ -9159,3 +8908,36 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   font-size: var(--text-section);
   font-weight: var(--weight-heavy);
 }
+
+/* ===== Page header and «···» menu (rules 1 and 2, 22/12/2026) =====
+   DESIGN.md «Estándar de pantalla». One header: a single row with the title (or
+   «‹ destino») at the left and up to three actions at the right, «···» last; on
+   a detail screen the title goes below. The live header keeps its own. */
+.page-heading:not(.live-heading) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); }
+.page-heading:not(.live-heading) > :first-child { min-width: 0; }
+.page-heading-actions { grid-column: 2; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.page-heading.page-heading-detail > .back-link { grid-area: 1 / 1; justify-self: start; margin: 0; }
+.page-heading.page-heading-detail > .page-heading-actions { grid-area: 1 / 2; }
+.page-heading.page-heading-detail > .page-heading-title { grid-area: 2 / 1 / auto / -1; min-width: 0; }
+.page-heading.editor-mobile-actions { margin: 0; }
+.page-heading > .directory-add:has(details[open]) { grid-column: 1 / -1; }
+.page-heading > .button, .page-heading-actions > .button, .page-heading > .directory-add > button { flex: none; min-height: var(--size-touch); border-radius: var(--radius-sm); }
+
+/* One mechanism for an action whose word does not fit beside the title: below
+   30rem a button that marks its word with `.action-word` shows only its icon.
+   The word stays for screen readers and the type never shrinks. */
+@media (max-width: 30rem) {
+  .page-heading .action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .page-heading .button:has(.action-word) { position: relative; width: var(--size-touch); padding-inline: 0; justify-content: center; }
+}
+.shell[data-preview="mobile"] .page-heading .action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shell[data-preview="mobile"] .page-heading .button:has(.action-word) { position: relative; width: var(--size-touch); padding-inline: 0; justify-content: center; }
+
+/* «···»: 44 × 44, radius 8, bordered like any button; in a list row the border
+   goes and the size stays. */
+.overflow-menu.more-menu > summary { width: var(--size-touch); height: var(--size-touch); border: 1px solid var(--control); border-radius: var(--radius-sm); background: var(--panel); color: var(--text); }
+.overflow-menu.more-menu.overflow-menu-bare > summary { border-color: transparent; background: transparent; color: var(--muted); }
+.overflow-menu.more-menu.overflow-menu-bare > summary:hover, .overflow-menu.more-menu.overflow-menu-bare[open] > summary { background: var(--wash); }
+.overflow-menu-panel a, .overflow-menu-panel button { gap: var(--space-2); }
+.overflow-menu-panel.secondary-content { width: min(320px, calc(100vw - var(--space-6))); gap: var(--space-1); z-index: var(--z-menu); }
+.overflow-menu-panel.secondary-content form { display: grid; gap: var(--space-3); padding: var(--space-3); border-top: 1px solid var(--line); }

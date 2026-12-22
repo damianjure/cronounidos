@@ -24,15 +24,20 @@ const draw = (props: Record<string, unknown> = {}) =>
     }),
   );
 const header = (html: string) =>
-  html.match(/<section class="editor-mobile-actions"[\s\S]*?<\/section>/)![0];
+  html.match(
+    /<section class="page-heading page-heading-detail editor-mobile-actions"[\s\S]*?<\/section>/,
+  )![0];
 
-it("puts the back link, «···» and «Publicar» in one header row above the title", () => {
+it("puts the back link, «Publicar» and then «···» in one header row above the title", () => {
   const html = draw();
   const row = header(html);
   expect(row).toContain("Reuniones");
   expect(row).toContain('aria-label="Más acciones"');
   expect(row).toContain("Duplicar reunión");
   expect(row).toContain("Publicar</button>");
+  expect(row.indexOf("Publicar</button>")).toBeLessThan(
+    row.indexOf('aria-label="Más acciones"'),
+  );
   expect(html.indexOf("editor-mobile-actions")).toBeLessThan(
     html.indexOf("Serie: Raíces"),
   );

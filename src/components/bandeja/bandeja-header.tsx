@@ -37,9 +37,7 @@ export function BandejaHeader({
 }) {
   return (
     <>
-      <div
-        className={action ? "page-heading page-heading-row" : "page-heading"}
-      >
+      <div className="page-heading">
         <div>
           <h1>Bandeja</h1>
         </div>
