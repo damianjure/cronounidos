@@ -17,6 +17,7 @@ import {
   reviewAfterSave,
   reviewPanelState,
   reviewSchema,
+  SENT_MESSAGE,
 } from "../src/lib/editor/review";
 
 const meeting = "11111111-1111-4111-8111-111111111111";
@@ -258,4 +259,11 @@ describe("reviewAfterSave", () => {
     const returned = { ...pending, status: "returned" as const };
     expect(reviewAfterSave(returned)).toBe(returned);
   });
+});
+
+// The notice goes to every Coordinador de reunión who can publish and to Admin.
+it("names everyone who can approve what was sent", () => {
+  expect(SENT_MESSAGE).toBe(
+    "Enviado. Lo aprueba el Coordinador de reunión o Admin.",
+  );
 });

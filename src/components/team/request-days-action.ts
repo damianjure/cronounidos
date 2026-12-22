@@ -9,7 +9,7 @@ import { isDbError } from "@/lib/db-errors";
  * «Pedir días»: whoever can ask a team for availability sends mail 12
  * («¿Qué días de enero podés servir?») to that team for a month. The database
  * decides who may, and refuses the same team and month twice in a day. It
- * answers back to the team's Disponibilidad tab.
+ * answers back to the «Pedir días» panel of the team's Disponibilidad tab.
  */
 export async function requestTeamDays(form: FormData) {
   const team = z.uuid().safeParse(form.get("teamId"));
@@ -18,7 +18,7 @@ export async function requestTeamDays(form: FormData) {
     .regex(/^\d{4}-\d{2}-01$/)
     .safeParse(form.get("month"));
   const answer = (key: "ok" | "error", code: string) =>
-    `/mi-area/equipo?tab=disponibilidad${team.success ? `&equipo=${team.data}` : ""}&${key}=${code}`;
+    `/mi-area/equipo?tab=disponibilidad${team.success ? `&equipo=${team.data}` : ""}&${key}=${code}#pedir-dias`;
   if (!team.success || !month.success)
     return redirect(answer("error", "dias-mes"));
   const access = await requireAccess();
@@ -32,12 +32,12 @@ export async function requestTeamDays(form: FormData) {
       answer(
         "error",
         isDbError(error, "forbidden")
-          ? "permiso"
+          ? "dias-permiso"
           : isDbError(error, "requestAlreadyExists")
             ? "dias-repetido"
             : isDbError(error, "invalidDates")
               ? "dias-mes"
-              : "guardar",
+              : "dias-guardar",
       ),
     );
   revalidatePath("/mi-area/equipo");

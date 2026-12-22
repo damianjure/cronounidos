@@ -47,16 +47,20 @@ function okMessage(ok: string | undefined) {
   }
   return ok ? okMessages[ok] : undefined;
 }
+const NO_PERMISSION = "No tenés permiso para consultar a este equipo.";
+const NOT_SAVED =
+  "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
 const errorMessages: Record<string, string> = {
   fechas: "Elegí al menos una fecha que no haya pasado.",
-  permiso: "No tenés permiso para consultar a este equipo.",
-  guardar:
-    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+  permiso: NO_PERMISSION,
+  guardar: NOT_SAVED,
   asignada:
     "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
   noconsultada: "Esa fecha ya no está entre las consultas de esa persona.",
   formacion: "Elegí una formación con personas y al menos una fecha.",
   vacia: "Esa formación todavía no tiene personas.",
+  "dias-permiso": NO_PERMISSION,
+  "dias-guardar": NOT_SAVED,
   "dias-repetido": "Ya les pediste los días de ese mes a este equipo.",
   "dias-mes": "Elegí el mes actual o uno de los próximos.",
 };
@@ -150,6 +154,22 @@ export async function TeamAvailability({
   const managed = listed.success ? listed.data : [];
   const team = managed.find((t) => t.teamId === teamId) ?? managed[0];
   if (!team) notFound();
+  // «Pedir días» answers under its own button; the other forms, at the top.
+  const aboutDays = Boolean((ok ?? error)?.startsWith("dias-"));
+  const answer = (
+    <>
+      {okMessage(ok) && (
+        <p className="notice" role="status">
+          {okMessage(ok)}
+        </p>
+      )}
+      {error && errorMessages[error] && (
+        <p className="notice error" role="alert">
+          {errorMessages[error]}
+        </p>
+      )}
+    </>
+  );
   const href = (id: string) =>
     `/mi-area/equipo?tab=disponibilidad&equipo=${id}`;
   const result = await access.client.rpc("team_availability", {
@@ -342,7 +362,11 @@ export async function TeamAvailability({
           </DayPicker>
         </form>
       </section>
-      <section className="panel" aria-labelledby="ask-days-title">
+      <section
+        className="panel"
+        id="pedir-dias"
+        aria-labelledby="ask-days-title"
+      >
         <h2 id="ask-days-title">Pedir días</h2>
         <p className="muted">Cada persona marca qué días puede servir.</p>
         <form action={requestTeamDays} className="field-grid">
@@ -365,6 +389,7 @@ export async function TeamAvailability({
             Pedir días
           </SubmitButton>
         </form>
+        {aboutDays && answer}
       </section>
       {wholeTeam.length > 0 && (
         <section className="panel" aria-labelledby="ask-formation-title">
@@ -641,21 +666,12 @@ export async function TeamAvailability({
           </ul>
         </nav>
       )}
-      {okMessage(ok) && (
-        <p className="notice" role="status">
-          {okMessage(ok)}
-        </p>
-      )}
-      {error && errorMessages[error] && (
-        <p className="notice error" role="alert">
-          {errorMessages[error]}
-        </p>
-      )}
+      {!aboutDays && answer}
       {sent && !failed ? (
         <>
           <details
             className="ask-fold"
-            open={!!base || !!(error && errorMessages[error])}
+            open={!!base || aboutDays || !!(error && errorMessages[error])}
           >
             <summary>Preguntar por más días</summary>
             {askForms}
