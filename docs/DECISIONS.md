@@ -1555,3 +1555,8 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 ### Cobertura en una sola pantalla (21/12/2026)
 
 **Aprobado por el propietario el 21/12/2026** («Sí, avanzá», tras la revisión de flujo por rol y el boceto del lienzo «Cobertura para Producción y Admin»). «Puestos» y «Personas» pasan a ser una sola vista, «Cobertura»: la lista «Para atender» primero, la matriz del mes plegada y cada reunión abre su pantalla Personas, que es donde se asigna. La vista de gente por estado (la única que no existía en otro lado: «Libre» y «Sin asignar») pasa a Personas de la reunión como pliegue «Quién está libre», solo para quien planifica. Se propuso «Sin responder» como nombre común, pero se usa «Pendientes», como ya dice la reunión, porque el número incluye «Aún no lo sé» y los puestos sin asignar. Al sacar la pestaña se va también un error: asignar desde ahí no respondía el pedido del equipo. Detalle en `DESIGN.md` › «Cobertura (`/cobertura`)» y en `odd/tasks/cobertura-unificada.md`.
+
+### Correos enviados: 90 días y seguimiento anónimo (22/12/2026)
+
+- **Retención:** el registro de cada correo enviado se guarda 90 días y después se borra solo («Sí, 90 días»). Alcanza para revisar un «no me llegó» sin acumular datos. Vale para las tres colas de correo; no toca avisos de la app, historial, pedidos ni respuestas de feedback. Detalle: [EMAIL.md](EMAIL.md).
+- **Seguimiento de Brevo:** queda en anónimo (Ajustes › E-mails transaccionales › Seguimiento › Sí): cuenta aperturas y clics sin asociarlos a cada persona. El plan actual no ofrece apagarlo.
