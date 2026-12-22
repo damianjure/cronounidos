@@ -123,7 +123,7 @@ describe("team row", () => {
     expect(html).toContain(`data-team="${teamTone(team)}"`);
     expect(html).toContain("1 de 2");
     expect(html).toContain("Falta Bajo");
-    expect(html).toContain('data-tone="pending"');
+    expect(html).toContain('data-tone="warn"');
   });
 
   it("says «Sin confirmados» when nobody did", async () => {
@@ -142,7 +142,7 @@ describe("team row", () => {
     // The ready state could not be read: it claims nothing about it.
     const unknown = await row(done);
     expect(unknown).toContain("Todos confirmados");
-    expect(unknown).toContain('data-tone="success"');
+    expect(unknown).toContain('data-tone="ok"');
   });
 
   it("without required posts there is no count", async () => {

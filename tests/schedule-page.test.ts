@@ -174,7 +174,7 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cance
   expect(html).toContain('<time dateTime="2026-11-08">');
   // Title first, then one line with the start time and the state pills.
   expect(html).toMatch(
-    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><time dateTime="10:30">10:30<\/time><span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
+    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><time dateTime="10:30">10:30<\/time><span class="st[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");

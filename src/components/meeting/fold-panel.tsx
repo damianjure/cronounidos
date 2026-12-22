@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type FoldTone = "success" | "pending" | "alert" | "neutral";
+export type FoldTone = "ok" | "warn" | "bad" | "neutral";
 
 /**
  * A closed row that says its state without opening («un pliegue cerrado nunca
@@ -40,9 +40,9 @@ export function FoldPanel({
       <details className="team-accordion" open={open}>
         <summary>
           <h2>{title}</h2>
-          <span className="pill" data-tone={tone}>
+          <span className="st" data-tone={tone}>
             <span aria-hidden="true">
-              {tone === "success" ? "✓" : tone === "pending" ? "◷" : ""}
+              {tone === "ok" ? "✓" : tone === "warn" ? "◷" : ""}
             </span>{" "}
             {state}
           </span>

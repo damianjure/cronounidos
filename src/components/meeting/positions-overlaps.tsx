@@ -165,7 +165,7 @@ export function PositionsOverlaps({
       <FoldPanel
         title="Choques de horario"
         row={row}
-        tone={toReview ? "pending" : "success"}
+        tone={toReview ? "warn" : "ok"}
         state={
           toReview
             ? `${toReview} por revisar`

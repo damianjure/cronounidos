@@ -444,7 +444,7 @@ export function SortableBlock({
               <li key={song.position}>
                 <span className="live-song-title">{song.title}</span>
                 {!song.hasLyrics && (
-                  <span className="pill" data-tone="pending">
+                  <span className="st" data-tone="warn">
                     Sin letra
                   </span>
                 )}

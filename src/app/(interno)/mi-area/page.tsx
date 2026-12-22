@@ -532,7 +532,7 @@ async function Preparation({
             written. */}
         {!canManage && (
           <p>
-            <span className="pill" data-tone="neutral">
+            <span className="st" data-tone="neutral">
               <span aria-hidden="true">
                 {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
               </span>
@@ -605,13 +605,13 @@ async function Preparation({
             <li key={task.id} id={`tarea-${task.id}`}>
               <h3>
                 {task.title}{" "}
-                <span className="pill" data-tone="neutral">
+                <span className="st" data-tone="neutral">
                   {task.required ? "Necesaria" : "Opcional"}
                 </span>{" "}
                 <span
-                  className="pill"
+                  className="st"
                   data-tone={
-                    task.done ? "success" : task.overdue ? "alert" : "neutral"
+                    task.done ? "ok" : task.overdue ? "bad" : "neutral"
                   }
                 >
                   {task.done && <span aria-hidden="true">✓ </span>}
@@ -907,7 +907,7 @@ async function Preparation({
               {cancelled.map((task) => (
                 <li key={task.id}>
                   <p>
-                    {task.title} <span className="pill">Cancelada</span>
+                    {task.title} <span className="st">Cancelada</span>
                   </p>
                   {task.reason && (
                     <p className="muted">Motivo: {task.reason}</p>
@@ -932,7 +932,7 @@ async function Preparation({
               {deleted.map((task) => (
                 <li key={task.id}>
                   <p>
-                    {task.title} <span className="pill">Eliminada</span>
+                    {task.title} <span className="st">Eliminada</span>
                   </p>
                   {task.reason && (
                     <p className="muted">Motivo: {task.reason}</p>
@@ -963,7 +963,7 @@ async function Preparation({
               <li key={proposal.id}>
                 <h3>
                   {proposal.title}{" "}
-                  <span className="pill" data-tone="neutral">
+                  <span className="st" data-tone="neutral">
                     {proposal.required ? "Necesaria" : "Opcional"}
                   </span>
                 </h3>
@@ -1056,7 +1056,7 @@ async function Preparation({
                     <summary>
                       <span>{block.name}</span>
                       {own && (
-                        <span className="pill" data-tone="neutral">
+                        <span className="st" data-tone="neutral">
                           Con indicación
                         </span>
                       )}

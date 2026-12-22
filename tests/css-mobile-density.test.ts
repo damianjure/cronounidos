@@ -10,7 +10,9 @@ it("supporting text under a page title is small and tight", () => {
 
 it("phones use the narrower page and panel gutters", () => {
   expect(cssValue(".main", "padding-inline", phone)).toBe("var(--space-4)");
-  expect(cssValue(".panel", "padding", phone)).toBe("var(--space-4)");
+  // Cards take 12 px at every width (DESIGN.md «Tarjetas», 22/12/2026).
+  expect(cssValue(".panel", "padding")).toBe("var(--space-3)");
+  expect(cssValue(".panel", "padding", phone)).toBeUndefined();
 });
 
 it("the editor timeline panel drops its own frame on phones (rows are the cards)", () => {

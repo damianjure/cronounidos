@@ -71,7 +71,7 @@ export function WorshipSummary({
             {summary.lyrics.map((song) => (
               <li key={song.songId}>
                 <strong>{song.title}</strong>{" "}
-                <span className="pill" data-tone="pending">
+                <span className="st" data-tone="warn">
                   Sin letra
                 </span>
                 {editable ? (

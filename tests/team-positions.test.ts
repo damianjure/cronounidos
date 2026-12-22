@@ -194,7 +194,9 @@ describe("PositionsMissing", () => {
     expect(html).toMatch(
       /role="progressbar"[^>]*aria-valuemax="5"[^>]*aria-valuenow="1"/,
     );
-    expect(html).toMatch(/data-coverage="red"[^>]*>3 puestos por resolver</);
+    expect(html).toMatch(
+      /class="st st-wrap" data-tone="bad"[^>]*>3 puestos por resolver</,
+    );
     expect(html).toMatch(
       /Por resolver[\s\S]*Falta responder[\s\S]*· 2[\s\S]*Confirmados/,
     );

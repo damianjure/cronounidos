@@ -136,7 +136,7 @@ export function AgendaView({
                   <span>
                     <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
                     {b.relevance && (
-                      <span className="pill agenda-tag">
+                      <span className="st agenda-tag">
                         {b.relevance === "mine" ? "Participás" : "Mi equipo"}
                       </span>
                     )}

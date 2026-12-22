@@ -228,7 +228,7 @@ export default async function Account({
                 <input type="hidden" name="person" value={own[0].person_id} />
                 <p className="account-card-head">
                   <strong>{own[0].team_name}</strong>
-                  <span className="pill">{levelOf(own[0].team_name)}</span>
+                  <span className="st">{levelOf(own[0].team_name)}</span>
                 </p>
                 <label className="field">
                   <span className="field-label">Función principal</span>
@@ -252,7 +252,7 @@ export default async function Account({
             <div key={team} className="account-card">
               <p className="account-card-head">
                 <strong>{team}</strong>
-                <span className="pill">{levelOf(team)}</span>
+                <span className="st">{levelOf(team)}</span>
               </p>
               <p className="muted">Todavía no tenés funciones cargadas.</p>
             </div>

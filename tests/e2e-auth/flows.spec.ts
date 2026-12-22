@@ -830,7 +830,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .click();
   await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(group.getByRole("status")).toContainText("Respuesta guardada");
-  await expect(group.locator(".place-head .pill")).toHaveText([
+  await expect(group.locator(".place-head .st")).toHaveText([
     /Confirmado/,
     /Confirmado/,
   ]);
@@ -842,7 +842,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       has: page.getByRole("heading", { name: title }),
     });
   const first = place("Primer rol ficticio");
-  const state = (title: string) => place(title).locator(".place-head .pill");
+  const state = (title: string) => place(title).locator(".place-head .st");
   // «No puede» asks to confirm in place, with no reason.
   await first.getByText("Más opciones", { exact: true }).click();
   await first.getByRole("button", { name: "No puede", exact: true }).click();

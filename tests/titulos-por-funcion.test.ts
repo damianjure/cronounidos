@@ -8,18 +8,19 @@ const rule = (selector: string) => {
   return css.slice(at, css.indexOf("}", at));
 };
 
-// S01: `.main.estandar h2` (card title, 20/700) used to win over these.
+// S01: a generic h2 rule inside .main.estandar used to win over these. The sizes
+// now live once, in the unified block (tests/unified-titles-pills-cards.test.ts).
 describe("titles keep the scale of their role inside .main.estandar", () => {
+  it("has no generic size rule that could win over the unified scale", () => {
+    for (const selector of [
+      ".main.estandar h2 {",
+      ".main.estandar .item-title {",
+    ])
+      expect(rule(selector)).not.toMatch(/font-(size|weight)/);
+  });
   it("sections are 18/800", () => {
-    const body = rule(
-      ".main.estandar :is(.section-heading, .section-title > h2, .notice-group > h2)",
-    );
+    const body = rule(".section-heading,");
     expect(body).toContain("font-size: var(--text-section)");
     expect(body).toContain("font-weight: var(--weight-heavy)");
-  });
-  it("empty states are 20/800", () => {
-    expect(rule(".main.estandar .empty-state > h2")).toContain(
-      "font-weight: var(--weight-heavy)",
-    );
   });
 });

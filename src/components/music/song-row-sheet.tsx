@@ -57,7 +57,7 @@ export function SongRowSheet({
             <small data-pending={voicePending || undefined}>{detail}</small>
           </span>
           {noLyrics && (
-            <span className="pill" data-tone="pending" aria-hidden="true">
+            <span className="st" data-tone="warn" aria-hidden="true">
               Sin letra
             </span>
           )}

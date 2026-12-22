@@ -202,8 +202,8 @@ export async function PositionsMissing({
         )}
         {counts && (
           <p
-            className={problem ? "coverage-badge" : "muted"}
-            data-coverage={problem ? "red" : undefined}
+            className={problem ? "st st-wrap" : "muted"}
+            data-tone={problem ? "bad" : undefined}
           >
             {counts}
           </p>
