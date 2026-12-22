@@ -18,7 +18,7 @@ Source: docs/PLAN-AVISOS.md, rows 6, 7, 8, 10 and 12 of Â«El flujo de una reuniÃ
 
 - [x] T1 S1-S7. Delegated writer. d7a107c; rehearsal step-up found in review: own commit, migration 20270218123700.
 - [x] T2 S8. Inline, own files. d534366; RED 7, then GREEN.
-- [ ] T3 Docs, access review, `npm run verify`, push, PR. Inline.
+- [x] T3 Docs, access review, `npm run verify`, push, PR. Inline. #586, merged 42c496e; migrations applied 21/12/2026.
 
 ## Log
 
