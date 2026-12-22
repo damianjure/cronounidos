@@ -240,6 +240,19 @@ const reshapedLater = [
   "meeting_team_notice_people",
   // Retención de correos: los registros de envío se borran a los 90 días.
   "purge_old_mail",
+  // Quién está a cargo y canciones para quien puede abrir la reunión.
+  "get_program_people",
+  "get_program_songs",
+  // Cambio de fecha: se vuelve a preguntar al equipo invitado y los programas
+  // paralelos se mueven con la reunión principal.
+  "reopen_rehearsal_invitations",
+  "take_team_off_rehearsal",
+  "withdraw_rehearsal_team",
+  "respond_rehearsal_invitation",
+  "my_rehearsal_invitations",
+  "rehearsal_invitations_for",
+  "freeze_revision",
+  "move_parallel_programs",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

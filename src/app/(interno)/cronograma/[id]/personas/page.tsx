@@ -576,6 +576,11 @@ export default async function Personas({
                     Cada reemplazo comienza pendiente y conserva el historial
                     anterior.
                   </p>
+                  {rehearsal && rehearsalInvites && (
+                    <p>
+                      La invitación a otro equipo la responde su Responsable.
+                    </p>
+                  )}
                 </FoldPanel>
               )}
             </div>

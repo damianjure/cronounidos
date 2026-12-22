@@ -91,6 +91,8 @@ const noticePayload = z.object({
   date: z.string(),
   time: z.string().optional(),
   team: z.string().optional(),
+  // The invited team said no to the new day of a rehearsal.
+  declined: z.boolean().optional(),
   role: z.string().optional(),
   activity: z.string().optional(),
   previousDate: z.string().optional(),
@@ -334,7 +336,9 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "rehearsal_team_withdrawn":
       return {
-        title: `${p.team ?? "Tu equipo"} fue retirado del ensayo`,
+        title: p.declined
+          ? `${p.team ?? "Un equipo"} no va al ensayo`
+          : `${p.team ?? "Tu equipo"} fue retirado del ensayo`,
         detail: meeting,
       };
     case "live_replacement_needed":

@@ -1802,6 +1802,14 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 - [x] ~~Baja · Limpieza sin UX: ui/calendar.tsx sin importadores. Nota 29/11: borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). (h:590) (Auditoría de sensación nativa, 18/11/2026)~~ (hecho: c1f2490 (17/12/2026, #558) borró `ui/calendar.tsx`; `react-day-picker` ya no está en `package.json`)
   - Repetido en otra sección: ~~(calendar.tsx sin uso); además `mi-area/equipo/page.tsx:337` y el config.toml de la pasada. (h:795) (Verificación contra el código, 20/11/2026)~~ (hecho: c1f2490 (17/12/2026) borró `calendar.tsx`; queda `mi-area/equipo/page.tsx:337` y el `config.toml` de la pasada sin verificar)
 
+### Decisiones antes de los testers
+
+- [x] ~~Mostrar quién está a cargo de cada actividad a todos los que pueden abrir una reunión publicada (migración sobre `get_program_people`). Decidido, ver DECISIONS › «Cinco decisiones antes de los testers». (22/12/2026)~~ Hecho el 22/12/2026 (migraciones `20270218124000` y `20270218124100`).
+- [x] ~~Al cambiar la fecha: la invitación aceptada de un equipo a un ensayo vuelve a «pendiente» con aviso a su Responsable, y los programas paralelos se mueven con la reunión principal (migración). Decidido, ver DECISIONS › «Cinco decisiones antes de los testers». (22/12/2026)~~ Hecho el 22/12/2026 (migraciones `20270218124000` y `20270218124100`).
+- [x] ~~Mostrar los títulos de las canciones dentro de la actividad al abrir la reunión, a quien solo sirve. Necesita una lectura propia en la base: `get_worship_view` solo reconoce la actividad creada desde el Setlist. Decidido, ver DECISIONS › «Cinco decisiones antes de los testers». (Pasada por el cronograma, 12/12/2026)~~ Hecho el 22/12/2026 (migraciones `20270218124000` y `20270218124100`).
+- [x] ~~«Ficha de persona › Equipos»: quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar. (Prueba de funcionamiento por rol, 04/12/2026)~~ Decidido el 22/12/2026: la regla queda igual y el mensaje lo dice en todas las pantallas.
+- [x] ~~Recordatorio de letras: decidir si se repite (hoy avisa una sola vez, a quien guardó el repertorio; migración `20261222100200`). (Estándar de pantalla · tanda 3, 02/12/2026)~~ Decidido el 22/12/2026: un solo aviso.
+
 ## Movido el 22/12/2026 desde PENDIENTES.md (cortes de recorrido)
 
 - [x] ~~«Equipo (`/mi-area/equipo`)»: Admin no tiene ningún enlace a Equipo (decidir si se agrega).~~ Hecho el 22/12/2026: Admin y Coordinación tienen «Equipo» en «Más» (aprobado por el propietario en la auditoría general). (Prueba de funcionamiento por rol, 04/12/2026)
