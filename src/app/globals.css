@@ -4884,7 +4884,7 @@ section:not(.panel) > .empty-state .empty-icon {
 .overflow-menu > summary {
   width: 44px;
 }
-.schedule-row-main h2 {
+.schedule-row-main h3 {
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
 }
@@ -5057,10 +5057,12 @@ section:not(.panel) > .empty-state .empty-icon {
   color: inherit;
 }
 @media (max-width: 767px) {
-  .schedule-row-main h2 a {
+  .schedule-row-main h3 a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    /* The box stays 44 px to touch; the row only takes the line of text. */
+    margin-block: calc(-1 * var(--space-3));
   }
 }
 .auth-google button {
@@ -7825,7 +7827,7 @@ details > form .button {
 .schedule-periods-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; }
 .member-list .schedule-row { flex-wrap: nowrap; align-items: flex-start; }
 .schedule-row-main { flex: 1 1 0; }
-.schedule-row-main h2 a::after { content: ""; position: absolute; inset: 0; }
+.schedule-row-main h3 a::after { content: ""; position: absolute; inset: 0; }
 .schedule-row .meeting-row-actions { position: relative; z-index: 1; }
 .schedule-row .meeting-row-actions:has(details[open]) { z-index: 2; }
 .calendar-list-row { margin-top: var(--space-4); }
@@ -8444,9 +8446,17 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
    alrededor de las pestañas, y buscador y «Filtros» en una sola fila. */
 .main.estandar:has(.schedule-bar) > .panel { padding: 0; }
 .main.estandar:has(.schedule-bar) .page-heading { margin-bottom: 0; }
-.main.estandar:has(.schedule-bar) > .panel > .folder-pills { margin-block: var(--space-3) 0; }
-.main.estandar:has(.schedule-bar) > .panel > .schedule-bar { margin-block: var(--space-4) 0; }
-.main.estandar:has(.schedule-bar) > .panel > .schedule-bar + * { margin-top: var(--space-4); }
+.main.estandar > .schedule-bar { margin-block: var(--space-3) 0; }
+.schedule-bar[hidden] { display: none; }
+/* One row: the tabs scroll if they must; the calendar stays at the right end. */
+.schedule-views { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); }
+.main.estandar .schedule-views > .folder-pills { flex: 1; min-width: 0; margin-block: 0; gap: var(--space-1); }
+.schedule-views > .folder-pills a { padding-inline: var(--space-3); }
+.schedule-calendar { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--accent); }
+/* The search button, «Crear» and «⋯» share the title line at 360 px. */
+.main.estandar .schedule-actions { gap: var(--space-1); margin-inline-start: auto; }
+.main.estandar .schedule-actions > .button { padding-inline: var(--space-3); }
+.main.estandar .schedule-actions > .schedule-search-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
 .main.estandar:has(.schedule-bar) .schedule-filters { flex-wrap: nowrap; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-search { flex: 1 1 0; width: auto; }
 .main.estandar:has(.schedule-bar) .schedule-filters { align-items: stretch; }
@@ -8464,8 +8474,7 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 
 /* Reuniones › Lista (11/12/2026): estado junto al título y un anillo por equipo
    (se completa a medida que confirman; abajo la abreviatura y «2 de 3»). */
-.schedule-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.schedule-head h2 { margin: 0; min-width: 0; }
+.schedule-row-main h3 { margin: 0; min-width: 0; }
 .team-ring-person { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
 .team-ring-name { flex: 1; min-width: 0; }
 .member-list .team-ring-person { padding: 0; border: 0; }
@@ -8481,6 +8490,21 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .schedule-list > li:first-child { padding-top: 0; }
 .schedule-row-main > p { margin-top: var(--space-1); }
 .team-ring-person { gap: var(--space-3); }
+/* Rows grouped under their day: title, then time, states and coverage in one
+   wrapping line. */
+.schedule-day-group { margin-top: var(--space-3); }
+.schedule-day-group + .schedule-day-group { margin-top: var(--space-group); }
+.main.estandar h2.schedule-day { margin: 0; font-size: var(--text-xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.schedule-day-group .schedule-list { margin: var(--space-2) 0 0; }
+.schedule-day-group .schedule-list > li { min-height: 44px; }
+.schedule-day-group .schedule-list > li:last-child { border-bottom: 1px solid var(--line); padding-bottom: var(--space-3); }
+.schedule-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-1); font-size: var(--text-sm); }
+.schedule-meta:empty { display: none; }
+.schedule-meta > time { color: var(--muted); }
+.schedule-meta .team-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: 0; }
+.schedule-meta .team-summary-line { justify-content: flex-start; }
+.schedule-meta .team-bar { flex-basis: 100%; }
+.schedule-chevron { flex: none; align-self: center; color: var(--muted); }
 /* Calendario / Lista: 12 bajo la cabecera, como pide el Estándar (medir-aire). */
 .main.estandar > .page-heading + .coverage-tabs[aria-label="Vista de reuniones"] { margin-top: var(--space-3); }
 

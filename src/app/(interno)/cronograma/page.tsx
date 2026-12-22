@@ -1,7 +1,13 @@
-import { Plus, SlidersHorizontal, CalendarPlus } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  ChevronRight,
+  Plus,
+  SlidersHorizontal,
+} from "lucide-react";
 import { weekdayDateLabel } from "@/lib/date-label";
 import Link from "next/link";
-import { MeetingViews } from "@/components/meeting-views";
+import { ScheduleHeader } from "@/components/schedule-header";
 import { appPath } from "@/lib/app-path";
 import { monthRange } from "@/lib/calendar/model";
 import { z } from "zod";
@@ -15,7 +21,6 @@ import {
   escapeSearch,
   statusLabel,
   statusesFor,
-  titleHasDate,
   liveLabel,
 } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
@@ -63,7 +68,7 @@ export default async function Schedule({
   let query = a.client
     .from("meeting_list")
     .select(
-      "id,title,date,status,version,draft_revision_id,published_revision_id",
+      "id,title,date,start_local_time,status,version,draft_revision_id,published_revision_id",
     )
     .eq("org_id", a.orgId);
   query =
@@ -186,38 +191,98 @@ export default async function Schedule({
       : []),
     { label: "Historial", view: "history", scope: "all" },
   ];
+  // The list already comes ordered by date: each day is one run of rows.
+  const days: { date: string; meetings: typeof listed }[] = [];
+  for (const meeting of listed) {
+    const day = days.at(-1);
+    if (day && day.date === meeting.date) day.meetings.push(meeting);
+    else days.push({ date: meeting.date, meetings: [meeting] });
+  }
+  const headerActions = (
+    <>
+      {teamLeader && (
+        <Link className="button button-primary" href="/cronograma/nueva">
+          <Plus size={18} aria-hidden="true" /> Reunión de equipo
+        </Link>
+      )}
+      {permission.data && (
+        <>
+          {!nothingUpcoming && (
+            <Link className="button button-primary" href="/cronograma/nueva">
+              <Plus size={18} aria-hidden="true" /> Crear
+            </Link>
+          )}
+          <OverflowMenu label="Más opciones del cronograma">
+            <Link href="/practica">Reunión de ejemplo</Link>
+            <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
+            <Link href="/recursos?tab=contenidos">Contenidos</Link>
+          </OverflowMenu>
+        </>
+      )}
+    </>
+  );
+  const searchForm = showFilters ? (
+    <form className="schedule-filters" action={appPath("/cronograma")}>
+      <input type="hidden" name="view" value={filters.view} />
+      {selectedMonth && (
+        <input type="hidden" name="month" value={selectedMonth} />
+      )}
+      {scope !== "all" && <input type="hidden" name="scope" value={scope} />}
+      <label className="field schedule-search">
+        <span className="visually-hidden">Buscar reunión</span>
+        <input
+          name="q"
+          defaultValue={filters.q}
+          maxLength={100}
+          placeholder="Buscar reunión…"
+        />
+      </label>
+      <details className="schedule-more-filters">
+        <summary>
+          <SlidersHorizontal size={18} aria-hidden="true" />
+          {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
+        </summary>
+        <div className="schedule-filter-sheet">
+          <label className="field">
+            Estado
+            <select name="status" defaultValue={filters.status}>
+              <option value="all">Todos los estados</option>
+              {statusesFor(filters.view).map((status) => (
+                <option key={status} value={status}>
+                  {statusLabel(status)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit">Ver reuniones</Button>
+        </div>
+      </details>
+      {(filters.q || filters.status !== "all") && hasRows && (
+        <Link
+          className="button button-outline"
+          href={href({ q: "", status: "all" })}
+        >
+          Limpiar filtros
+        </Link>
+      )}
+    </form>
+  ) : null;
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Reuniones</h1>
+      {nothingUpcoming ? (
+        <div className="page-heading">
+          <div>
+            <h1>Reuniones</h1>
+          </div>
+          <div className="editor-toolbar">{headerActions}</div>
         </div>
-        {teamLeader && (
-          <div className="editor-toolbar">
-            <Link className="button button-primary" href="/cronograma/nueva">
-              <Plus size={18} aria-hidden="true" /> Reunión de equipo
-            </Link>
-          </div>
-        )}
-        {permission.data && (
-          <div className="editor-toolbar">
-            {!nothingUpcoming && (
-              <Link className="button button-primary" href="/cronograma/nueva">
-                <Plus size={18} aria-hidden="true" /> Crear
-              </Link>
-            )}
-            <OverflowMenu label="Más opciones del cronograma">
-              <Link href="/practica">Reunión de ejemplo</Link>
-              <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
-              <Link href="/recursos?tab=contenidos">Contenidos</Link>
-            </OverflowMenu>
-          </div>
-        )}
-      </div>
-      {!nothingUpcoming && (
-        <>
-          <MeetingViews current="lista" month={selectedMonth} />
-        </>
+      ) : (
+        <ScheduleHeader
+          search={searchForm}
+          active={Boolean(filters.q) || filters.status !== "all"}
+        >
+          {headerActions}
+        </ScheduleHeader>
       )}
       {params.error && (
         <p className="notice error" role="alert">
@@ -271,191 +336,171 @@ export default async function Schedule({
         <section className="panel" aria-label="Listado de reuniones">
           {/* One row, one choice: what to list (tanda 7 of the UI/UX plan).
               «Mías» only narrows «Próximas», so the history never offers it. */}
-          <nav className="folder-pills" aria-label="Qué reuniones ver">
-            {pills.map((option) => {
-              const current =
-                filters.view === option.view &&
-                (option.view === "history" || scope === option.scope);
-              const count =
-                // Counts only mean something while looking at what is coming.
-                filters.view !== "upcoming" || option.view === "history"
-                  ? null
-                  : option.scope === "mine"
-                    ? mineCount
-                    : upcomingCount;
-              return (
-                <Link
-                  key={option.label}
-                  aria-current={current ? "page" : undefined}
-                  href={withMonth(
-                    withScope(
-                      listHref({ ...filters, view: option.view }),
-                      option.scope,
-                    ),
-                  )}
-                >
-                  {option.label}
-                  {count !== null && (
-                    <span className="folder-pill-count">{count}</span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="schedule-bar">
-            {showFilters && (
-              <form
-                className="schedule-filters"
-                action={appPath("/cronograma")}
-              >
-                <input type="hidden" name="view" value={filters.view} />
-                {selectedMonth && (
-                  <input type="hidden" name="month" value={selectedMonth} />
-                )}
-                {scope !== "all" && (
-                  <input type="hidden" name="scope" value={scope} />
-                )}
-                <label className="field schedule-search">
-                  <span className="visually-hidden">Buscar reunión</span>
-                  <input
-                    name="q"
-                    defaultValue={filters.q}
-                    maxLength={100}
-                    placeholder="Buscar reunión…"
-                  />
-                </label>
-                <details className="schedule-more-filters">
-                  <summary>
-                    <SlidersHorizontal size={18} aria-hidden="true" />
-                    {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
-                  </summary>
-                  <div className="schedule-filter-sheet">
-                    <label className="field">
-                      Estado
-                      <select name="status" defaultValue={filters.status}>
-                        <option value="all">Todos los estados</option>
-                        {statusesFor(filters.view).map((status) => (
-                          <option key={status} value={status}>
-                            {statusLabel(status)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <Button type="submit">Ver reuniones</Button>
-                  </div>
-                </details>
-                {(filters.q || filters.status !== "all") && hasRows && (
+          <div className="schedule-views">
+            <nav className="folder-pills" aria-label="Qué reuniones ver">
+              {pills.map((option) => {
+                const current =
+                  filters.view === option.view &&
+                  (option.view === "history" || scope === option.scope);
+                const count =
+                  // Counts only mean something while looking at what is coming.
+                  filters.view !== "upcoming" || option.view === "history"
+                    ? null
+                    : option.scope === "mine"
+                      ? mineCount
+                      : upcomingCount;
+                return (
                   <Link
-                    className="button button-outline"
-                    href={href({ q: "", status: "all" })}
-                  >
-                    Limpiar filtros
-                  </Link>
-                )}
-              </form>
-            )}
-          </div>
-          <ul className="member-list schedule-list">
-            {listed.map((m) => {
-              const cancelled = m.status === "cancelled";
-              const open = !cancelled && m.status !== "finished";
-              const cancellable = open && !startedLive.has(m.id);
-              const live = m.published_revision_id && !cancelled;
-              const teamContent = open && !permission.data ? editableTeams : [];
-              const hasMenu = permission.data
-                ? open || live || cancellable
-                : teamContent.length > 0 || live;
-              return (
-                <li key={m.id} data-state={m.status}>
-                  <div className="schedule-row">
-                    <div className="schedule-row-main">
-                      <div className="schedule-head">
-                        <h2>
-                          <Link href={`/cronograma/${m.id}/ver`}>
-                            {m.title}
-                          </Link>
-                        </h2>
-                        {/* «Publicada» is the normal state: only what is
-                            out of the ordinary gets a pill. */}
-                        {m.status !== "published" && (
-                          <span
-                            className="pill schedule-state"
-                            data-state={m.status}
-                            data-tone={
-                              m.status === "draft"
-                                ? "pending"
-                                : m.status === "cancelled"
-                                  ? "alert"
-                                  : undefined
-                            }
-                          >
-                            {statusLabel(m.status)}
-                          </span>
-                        )}
-                        {permission.data &&
-                          open &&
-                          m.draft_revision_id &&
-                          m.published_revision_id && (
-                            <span className="pill" data-tone="pending">
-                              Con cambios sin publicar
-                            </span>
-                          )}
-                        {interruptedLive.has(m.id) && (
-                          <span className="pill" data-tone="alert">
-                            Jornada interrumpida
-                          </span>
-                        )}
-                      </div>
-                      {!titleHasDate(m.title, m.date) && !faces.get(m.id) && (
-                        <p className="muted">
-                          <time dateTime={m.date}>
-                            {weekdayDateLabel(m.date)}
-                          </time>
-                        </p>
-                      )}
-                      {faces.get(m.id) && (
-                        // The team's coverage, apart from the program's state.
-                        <CronogramaTeams
-                          summary={faces.get(m.id)!}
-                          meetingId={m.id}
-                          date={
-                            titleHasDate(m.title, m.date) ? undefined : m.date
-                          }
-                        />
-                      )}
-                    </div>
-                    {hasMenu && (
-                      <div className="meeting-row-actions">
-                        <OverflowMenu bare label={`Más opciones de ${m.title}`}>
-                          {open && permission.data && (
-                            <Link href={`/cronograma/${m.id}`}>
-                              Abrir editor
-                            </Link>
-                          )}
-                          {teamContent.map((team) => (
-                            <Link
-                              key={team.id}
-                              href={`/cronograma/${m.id}/equipos/${team.id}`}
-                            >
-                              Contenido de {team.name}
-                            </Link>
-                          ))}
-                          {live && (
-                            <Link href={`/en-vivo/${m.id}`}>
-                              {liveLabel(m.status)}
-                            </Link>
-                          )}
-                          {permission.data && cancellable && (
-                            <CancelMeetingForm id={m.id} version={m.version} />
-                          )}
-                        </OverflowMenu>
-                      </div>
+                    key={option.label}
+                    aria-current={current ? "page" : undefined}
+                    href={withMonth(
+                      withScope(
+                        listHref({ ...filters, view: option.view }),
+                        option.scope,
+                      ),
                     )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  >
+                    {option.label}
+                    {count !== null && (
+                      <span className="folder-pill-count">{count}</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+            <Link
+              className="schedule-calendar"
+              aria-label="Ver como calendario"
+              href={
+                selectedMonth
+                  ? `/calendario?month=${selectedMonth}`
+                  : "/calendario"
+              }
+            >
+              <CalendarDays size={20} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="schedule-days">
+            {days.map((day) => (
+              <section key={day.date} className="schedule-day-group">
+                <h2 className="schedule-day">
+                  <time dateTime={day.date}>{weekdayDateLabel(day.date)}</time>
+                </h2>
+                <ul className="member-list schedule-list">
+                  {day.meetings.map((m) => {
+                    const cancelled = m.status === "cancelled";
+                    const open = !cancelled && m.status !== "finished";
+                    const cancellable = open && !startedLive.has(m.id);
+                    const live = m.published_revision_id && !cancelled;
+                    const teamContent =
+                      open && !permission.data ? editableTeams : [];
+                    const hasMenu = permission.data
+                      ? open || live || cancellable
+                      : teamContent.length > 0 || live;
+                    const summary = faces.get(m.id);
+                    const changes =
+                      permission.data &&
+                      open &&
+                      m.draft_revision_id &&
+                      m.published_revision_id;
+                    const startTime = m.start_local_time?.slice(0, 5);
+                    return (
+                      <li key={m.id} data-state={m.status}>
+                        <div className="schedule-row">
+                          <div className="schedule-row-main">
+                            <h3>
+                              <Link href={`/cronograma/${m.id}/ver`}>
+                                {m.title}
+                              </Link>
+                            </h3>
+                            <div className="schedule-meta">
+                              {startTime && (
+                                <time dateTime={startTime}>{startTime}</time>
+                              )}
+                              {/* «Publicada» is the normal state: only what is
+                            out of the ordinary gets a pill. */}
+                              {m.status !== "published" && (
+                                <span
+                                  className="pill schedule-state"
+                                  data-state={m.status}
+                                  data-tone={
+                                    m.status === "draft"
+                                      ? "pending"
+                                      : m.status === "cancelled"
+                                        ? "alert"
+                                        : undefined
+                                  }
+                                >
+                                  {statusLabel(m.status)}
+                                </span>
+                              )}
+                              {changes && (
+                                <span className="pill" data-tone="pending">
+                                  Con cambios sin publicar
+                                </span>
+                              )}
+                              {interruptedLive.has(m.id) && (
+                                <span className="pill" data-tone="alert">
+                                  Jornada interrumpida
+                                </span>
+                              )}
+                              {/* The team's coverage, apart from the program's state. */}
+                              {summary && (
+                                <CronogramaTeams
+                                  summary={summary}
+                                  meetingId={m.id}
+                                />
+                              )}
+                            </div>
+                          </div>
+                          {hasMenu && (
+                            <div className="meeting-row-actions">
+                              <OverflowMenu
+                                bare
+                                label={`Más opciones de ${m.title}`}
+                              >
+                                {open && permission.data && (
+                                  <Link href={`/cronograma/${m.id}`}>
+                                    Abrir editor
+                                  </Link>
+                                )}
+                                {teamContent.map((team) => (
+                                  <Link
+                                    key={team.id}
+                                    href={`/cronograma/${m.id}/equipos/${team.id}`}
+                                  >
+                                    Contenido de {team.name}
+                                  </Link>
+                                ))}
+                                {live && (
+                                  <Link href={`/en-vivo/${m.id}`}>
+                                    {liveLabel(m.status)}
+                                  </Link>
+                                )}
+                                {permission.data && cancellable && (
+                                  <CancelMeetingForm
+                                    id={m.id}
+                                    version={m.version}
+                                  />
+                                )}
+                              </OverflowMenu>
+                            </div>
+                          )}
+                          {!hasMenu && (
+                            <ChevronRight
+                              className="schedule-chevron"
+                              size={18}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
           {!rows.data?.length &&
             (filters.q || filters.status !== "all" ? (
               <EmptyState

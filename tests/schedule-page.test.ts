@@ -35,6 +35,7 @@ type Row = {
   version: number;
   draft_revision_id: string | null;
   published_revision_id: string | null;
+  start_local_time?: string;
 };
 const row = (over: Partial<Row> = {}): Row => ({
   id: "11111111-1111-4111-8111-111111111111",
@@ -68,7 +69,9 @@ async function render(params: Record<string, string> = {}) {
 }
 // The list itself: the «Estado» filter also names «Publicada».
 const rowsOf = (html: string) =>
-  html.match(/<ul class="member-list schedule-list">[\s\S]*?<\/ul>/)?.[0] ?? "";
+  [...html.matchAll(/<ul class="member-list schedule-list"[\s\S]*?<\/ul>/g)]
+    .map((match) => match[0])
+    .join("");
 const menus = (html: string) =>
   [
     ...html.matchAll(/<details class="overflow-menu[^"]*"[\s\S]*?<\/details>/g),
@@ -126,11 +129,7 @@ it("editor: «+ Crear» va en el encabezado; Ajustes y Contenidos quedan en el �
   expect(bar).toContain('href="/cronograma/catalogos"');
   expect(bar).toContain("Contenidos");
   expect(bar).toContain('href="/recursos?tab=contenidos"');
-  // DECISIONS 10/12/2026: one «Reuniones» with «Calendario / Lista» on top.
   expect(html).toContain("<h1>Reuniones</h1>");
-  expect(html).toMatch(
-    /aria-label="Vista de reuniones"><a href="\/calendario">Calendario<\/a><a aria-current="page" href="\/cronograma">Lista</,
-  );
   // Fuera del menú no queda ningún enlace suelto a Contenidos ni a Ajustes.
   expect(html.replace(bar, "")).not.toContain("Contenidos");
   expect(html.replace(bar, "")).not.toContain("Ajustes de reuniones");
@@ -169,17 +168,13 @@ it("«Próximas» solo ofrece los estados que puede listar y la paginación apar
 });
 
 it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cancelar dentro del «⋯»", async () => {
-  setup(true, [row()]);
+  setup(true, [row({ start_local_time: "10:30:00" })]);
   const html = await render();
   const [, rowMenu] = menus(html);
   expect(html).toContain('<time dateTime="2026-11-08">');
+  // Title first, then one line with the start time and the state pills.
   expect(html).toMatch(
-    /<span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
-  );
-  // DECISIONS 11/12/2026: the program's state is a pill next to the title; the
-  // team coverage is a separate row of rings under it.
-  expect(html).toMatch(
-    /<div class="schedule-head"><h2>.*?<\/h2><span class="pill[^"]*" data-state="draft"/,
+    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><time dateTime="10:30">10:30<\/time><span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");
@@ -315,9 +310,8 @@ it("la Lista no ofrece «Cobertura del mes»: Cobertura vive en Calendario", asy
     "people_matrix",
   ])
     expect(m.rpc).not.toHaveBeenCalledWith(name, expect.anything());
-  // The switch to the calendar keeps the month.
-  expect(html).toContain('href="/calendario?month=2029-11">Calendario</a>');
-  expect(html).toContain('href="/cronograma?month=2029-11">Lista</a>');
+  // The calendar link keeps the month.
+  expect(calendarLink(html)).toContain('href="/calendario?month=2029-11"');
 });
 
 it("conserva el mes al cambiar de pestaña, de página o de filtro en Lista", async () => {
@@ -354,7 +348,8 @@ it("primera vez: solo el título, el menú y una tarjeta para armar la primera",
   expect(html).toContain("Elegís cuándo es y qué equipos participan.");
   expect(html.match(/href="\/cronograma\/nueva"/g)).toHaveLength(1);
   for (const hidden of [
-    "Vista de reuniones",
+    "Ver como calendario",
+    "schedule-search-toggle",
     "folder-pills",
     "Período de reuniones",
     "Cobertura del mes",
@@ -370,7 +365,7 @@ it("sin próximas pero con historial: la misma tarjeta, «la próxima», y «Ver
   expect(html).toContain('href="/cronograma/nueva"');
   expect(html).toContain('href="/cronograma?view=history');
   expect(html).toContain("Ver historial");
-  expect(html).not.toContain("Vista de reuniones");
+  expect(html).not.toContain("Ver como calendario");
   expect(html).not.toContain("folder-pills");
   expect(html).not.toContain("Cobertura del mes");
 });
@@ -386,7 +381,7 @@ it("primera vez no cambia lo que ve quien no edita reuniones", async () => {
   setup(false, []);
   const html = await render();
   expect(html).not.toContain("Armá tu primera reunión");
-  expect(html).toContain("Vista de reuniones");
+  expect(html).toContain("Ver como calendario");
 });
 
 const nav = (html: string) =>
@@ -451,33 +446,32 @@ it("una reunión publicada y sin cambios no lleva ninguna pastilla", async () =>
   expect(rowsOf(html)).not.toContain("schedule-state");
   expect(rowsOf(html)).not.toContain("Publicada");
 });
-it("la cobertura de la fila dice la fecha y «N de M confirmaron» en un mismo renglón", () => {
-  const summary = faceSummary([
-    {
-      personId: "p1",
-      personName: "Ana",
-      status: "confirmed",
+const coverage = (statuses: string[]) =>
+  faceSummary(
+    statuses.map((status, i) => ({
+      personId: `p${i}`,
+      personName: `Persona ${i}`,
+      status: status as "confirmed" | "pending",
       teamName: "Música",
-    },
-    {
-      personId: "p2",
-      personName: "Beto",
-      status: "pending",
-      teamName: "Música",
-    },
-  ])!;
-  const html = renderToStaticMarkup(
+    })),
+  )!;
+const teams = (statuses: string[]) =>
+  renderToStaticMarkup(
     createElement(CronogramaTeams, {
-      summary,
+      summary: coverage(statuses),
       meetingId: row().id,
-      date: "2026-12-20",
     }),
   );
-  const line =
-    html.match(/<p class="team-summary-line">[\s\S]*?<\/p>/)?.[0] ?? "";
-  expect(line).toContain('<time dateTime="2026-12-20">');
-  expect(line.indexOf("<time")).toBeLessThan(line.indexOf("confirmaron"));
-  expect(line).toContain("1 de 2");
+it("la cobertura de la fila dice «N de M confirmaron», sin repetir la fecha", () => {
+  const html = teams(["confirmed", "pending"]);
+  expect(html).toContain("<strong>1 de 2</strong>");
+  expect(html).not.toContain("<time");
+});
+it("sin nadie confirmado no dibuja la barra vacía", () => {
+  const html = teams(["pending", "pending"]);
+  expect(html).toContain("<strong>0 de 2</strong>");
+  expect(html).not.toContain('role="progressbar"');
+  expect(teams(["confirmed", "pending"])).toContain('role="progressbar"');
 });
 it.each([
   [1, "1 no puede"],
@@ -495,4 +489,88 @@ it.each([
     createElement(CronogramaTeams, { summary, meetingId: row().id }),
   );
   expect(html.replace(/<!-- -->/g, "")).toContain(`>${text}</span>`);
+});
+
+const days = (html: string) =>
+  [...html.matchAll(/<h2 class="schedule-day"[^>]*>(.*?)<\/h2>/g)].map(
+    (match) => match[1].replace(/<[^>]+>/g, ""),
+  );
+const second = "22222222-2222-4222-8222-222222222222";
+const third = "33333333-3333-4333-8333-333333333333";
+
+it("agrupa las reuniones bajo el día, una sola vez por día y en el orden de la lista", async () => {
+  setup(true, [
+    row({ title: "Uno", date: "2026-12-25" }),
+    row({ id: second, title: "Dos", date: "2026-12-25" }),
+    row({ id: third, title: "Tres", date: "2026-12-26" }),
+  ]);
+  const html = await render();
+  expect(days(html)).toEqual(["vie 25 dic", "sáb 26 dic"]);
+  const groups = html.split('class="schedule-day-group"').slice(1);
+  expect(groups).toHaveLength(2);
+  expect(groups[0]).toContain("Uno");
+  expect(groups[0]).toContain("Dos");
+  expect(groups[0]).not.toContain("Tres");
+  expect(groups[1]).toContain("Tres");
+});
+
+it("la fila no repite la fecha: la dice el día del grupo", async () => {
+  setup(true, [row({ date: "2026-12-25", start_local_time: "20:00:00" })]);
+  const html = await render();
+  expect(rowsOf(html)).not.toContain("25 dic");
+  expect(rowsOf(html)).toContain(">20:00</time>");
+});
+
+it("la fila sin «⋯» muestra una flecha; la que tiene menú, el menú", async () => {
+  setup(false, [row()]);
+  expect(rowsOf(await render())).toContain("schedule-chevron");
+  setup(true, [row()]);
+  expect(rowsOf(await render())).not.toContain("schedule-chevron");
+});
+
+const calendarLink = (html: string) =>
+  html.match(/<a [^>]*aria-label="Ver como calendario"[^>]*>/)?.[0] ?? "";
+
+it("una sola fila de controles: sin el selector Calendario / Lista y con el calendario al final de las pestañas", async () => {
+  setup(true, [row()]);
+  const html = await render();
+  expect(html).not.toContain("Vista de reuniones");
+  expect(html).not.toContain(">Lista</a>");
+  expect(html).toMatch(
+    /<div class="schedule-views"><nav class="folder-pills"[\s\S]*?<\/nav><a [^>]*aria-label="Ver como calendario"/,
+  );
+  expect(calendarLink(html)).toContain('href="/calendario"');
+  expect(cssValue(".schedule-calendar", "min-height")).toBe("44px");
+  expect(cssValue(".schedule-calendar", "min-width")).toBe("44px");
+});
+
+const toggle = (html: string) =>
+  html.match(/<button [^>]*aria-label="Buscar reunión"[^>]*>/)?.[0] ?? "";
+const searchBar = (html: string) =>
+  html.match(/<div[^>]*class="schedule-bar"[^>]*>/)?.[0] ?? "";
+
+it("el buscador y «Filtros» quedan cerrados detrás del botón de la cabecera", async () => {
+  setup(true, [row()]);
+  const html = await render();
+  expect(toggle(html)).toContain('aria-expanded="false"');
+  expect(toggle(html)).toContain('aria-controls="schedule-search"');
+  expect(searchBar(html)).toContain('id="schedule-search"');
+  expect(searchBar(html)).toContain("hidden");
+  // The button sits in the header, before «Crear».
+  expect(html.indexOf(toggle(html))).toBeLessThan(
+    html.indexOf('href="/cronograma/nueva"'),
+  );
+});
+it.each<Record<string, string>>([{ q: "Reu" }, { status: "draft" }])(
+  "con una búsqueda o un filtro aplicado (%o) el buscador ya está abierto",
+  async (params) => {
+    setup(true, [row()]);
+    const html = await render(params);
+    expect(toggle(html)).toContain('aria-expanded="true"');
+    expect(searchBar(html)).not.toContain("hidden");
+  },
+);
+it("sin nada que buscar no hay botón de búsqueda", async () => {
+  setup(false, []);
+  expect(toggle(await render())).toBe("");
 });
