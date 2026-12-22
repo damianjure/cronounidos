@@ -6362,6 +6362,8 @@ a.directory-person-link,
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
 }
+/* 8 at each side, not 12: with two-digit numbers the three tabs still fit 320 px. */
+.main .respuestas-tabs a { padding-inline: var(--space-2); }
 .respuestas-tabs .respuestas-count {
   margin-left: var(--space-1);
 }
