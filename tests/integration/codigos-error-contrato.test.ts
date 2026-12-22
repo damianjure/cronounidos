@@ -234,6 +234,8 @@ const reshapedLater = [
   "team_pending_mail_open",
   "team_cancelled_mail_open",
   "publish_notified_count",
+  "rehearsal_ok_as",
+  "meeting_team_notice_people",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

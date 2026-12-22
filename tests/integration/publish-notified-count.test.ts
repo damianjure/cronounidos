@@ -113,6 +113,18 @@ it("says the mails wait during quiet hours, only if somebody was told", async ()
   expect(await count(m)).toEqual({ people: 0, mailFrom8: false });
 });
 
+it("a private rehearsal answers to its team's Responsable, not to who cannot read it", async () => {
+  const date = await day(26);
+  const m = await draft(date);
+  await publish(m, date);
+  await db().exec(
+    `update public.meetings set owner_team_id='${x.teams.music}' where id='${m}'`,
+  );
+  expect((await count(m, U.musicResp))!.people).toBeGreaterThanOrEqual(0);
+  // Programa's Responsable plans and publishes, but not this rehearsal.
+  await expect(count(m, U.programResp)).rejects.toThrow(/Forbidden/);
+});
+
 it("answers only to whoever can publish that meeting", async () => {
   const date = await day(25);
   const m = await draft(date);

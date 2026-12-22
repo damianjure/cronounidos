@@ -406,5 +406,11 @@ it("applying the migration again changes nothing", async () => {
   await db.exec(
     readFileSync("supabase/migrations/20270218123500_team_notices.sql", "utf8"),
   );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218123700_team_notice_rehearsals.sql",
+      "utf8",
+    ),
+  );
   expect(await snapshot()).toEqual(before);
 });

@@ -11,6 +11,9 @@ import { setMailQuiet } from "../helpers/mail-quiet";
 // clock, or the real triggers. Fictitious data only.
 const KINDS = "supabase/migrations/20270218123400_team_notice_kinds.sql";
 const MIGRATION = "supabase/migrations/20270218123500_team_notices.sql";
+// Adds who can read a rehearsal to the functions of MIGRATION: goes after it.
+const REHEARSALS =
+  "supabase/migrations/20270218123700_team_notice_rehearsals.sql";
 const sender = "crono@example.invalid",
   origin = "https://crono.example.invalid";
 const guitar = id(910),
@@ -226,6 +229,11 @@ const withoutGrants = (user: number) =>
 const withGrants = () =>
   db().exec(
     "insert into public.permission_grants select * from saved_grants; drop table saved_grants",
+  );
+// The meeting becomes a private rehearsal of that team.
+const rehearsalOf = (meetingId: string, team: string) =>
+  db().exec(
+    `update public.meetings set owner_team_id='${team}' where id='${meetingId}'`,
   );
 const setLevel = (user: number, team: string, level: string) =>
   db().exec(
@@ -479,6 +487,13 @@ describe("S2 · the «no puedo» mail", () => {
     expect(await declineMail(marta, U.musicResp)).toEqual([email(U.pastor)]);
   });
 
+  it("in a rehearsal Programa cannot read, goes to whoever reviews", async () => {
+    const { luis, m } = await setup();
+    await rehearsalOf(m, sound());
+    await setLevel(U.soundResp, sound(), "collaborator");
+    expect(await declineMail(luis, U.soundCollab)).toEqual([email(U.admin)]);
+  });
+
   it("does not use a Responsable who is suspended", async () => {
     const { sofia } = await setup();
     await db().exec(
@@ -643,6 +658,19 @@ describe("S3 · two days before", () => {
     expect(await heard("team_pending", m)).toEqual(
       users(U.musicResp, U.soundResp),
     );
+  });
+
+  it("a rehearsal of a team without Responsable tells whoever reviews, not Programa, who cannot read it", async () => {
+    const { m } = await setup();
+    await rehearsalOf(m, music());
+    await setLevel(U.musicResp, music(), "collaborator");
+    await run(await now0());
+    expect(await heard("team_pending", m)).toEqual(users(U.admin));
+    expect(await mails("team_pending")).toHaveLength(1);
+    // Still true when the mail goes out.
+    expect(
+      (await claim()).filter((j) => j.kind === "team_pending"),
+    ).toHaveLength(1);
   });
 
   it("a team that answered, or has nobody, gets nothing", async () => {
@@ -1337,7 +1365,10 @@ describe("S7 · safety", () => {
       `create or replace function private.${name}(${args}) returns ${returns}
        language plpgsql as $f$ begin raise exception 'boom'; end $f$`,
     );
-  const restore = () => db().exec(readFileSync(MIGRATION, "utf8"));
+  const restore = () =>
+    db().exec(
+      readFileSync(MIGRATION, "utf8") + readFileSync(REHEARSALS, "utf8"),
+    );
 
   it("an error in the team notices does not stop the rest of the daily job", async () => {
     const { m, date } = await ahead();
@@ -1524,8 +1555,14 @@ describe("the migrations", () => {
       ).rows[0].s;
     const before = await snapshot();
     await db().exec(readFileSync(KINDS, "utf8"));
-    await db().exec(readFileSync(MIGRATION, "utf8"));
-    await db().exec(readFileSync(MIGRATION, "utf8"));
+    for (const file of [
+      MIGRATION,
+      REHEARSALS,
+      MIGRATION,
+      REHEARSALS,
+      REHEARSALS,
+    ])
+      await db().exec(readFileSync(file, "utf8"));
     expect(await snapshot()).toBe(before);
   });
 
