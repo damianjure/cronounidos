@@ -9,12 +9,12 @@ vi.mock("next/navigation", async (original) => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
-import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
+import { replaceKey } from "@/components/meeting/personas-sheets";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsTeam } from "@/components/meeting/positions-team";
 import type { PositionsBoard } from "@/lib/staffing/board";
 import type { Overlap } from "@/lib/staffing/model";
-import { replaceLinks } from "@/lib/staffing/replace-links";
+import { missingPlaces, peoplePlaces } from "@/lib/staffing/people-places";
 
 const uuid = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -85,6 +85,7 @@ const team = (b: PositionsBoard) =>
       board: b,
       teamId: uuid(8),
       back: "personas",
+      head: "Técnica",
     }),
   );
 const overlap: Overlap = {
@@ -112,9 +113,9 @@ const postLink = `href="${base}/personas?asignar=${uuid(30)}#puesto-${uuid(20)}"
 it("F07: un puesto vacío dice su estado una sola vez, con la prioridad aparte", () => {
   for (const closed of [false, true]) {
     const html = team(board({ closed, assigned: false }));
-    expect(html).not.toContain("Sin asignar");
-    expect(html.match(/Vacante/g)).toHaveLength(1);
-    expect(html).toContain('data-priority="critical"');
+    expect(html.match(/Sin asignar/g)).toHaveLength(1);
+    expect(html).toContain("Sin asignar · Crítico");
+    expect(html.includes(">Asignar</button>")).toBe(!closed);
   }
 });
 
@@ -165,43 +166,21 @@ it("F08: un cruce de actividad lleva a los responsables; sin dato, al cronograma
   expect(crossed({ assigned: false })).toContain(`href="${base}/ver"`);
 });
 
-const respond = (b: PositionsBoard | null) =>
-  renderToStaticMarkup(
-    h(PersonasConfirmations, {
-      id: meeting,
-      snapshot: {
-        meetingId: meeting,
-        title: "Culto",
-        date: "2027-01-10",
-        assignments: [
-          {
-            id: uuid(30),
-            personId: ana,
-            personName: "Ana Ficticia",
-            teamName: "Técnica",
-            roleName: "Sonido",
-            activity: "Puesto de reunión",
-            status: "unavailable",
-            respondedAt: null,
-            history: [],
-          },
-        ],
-      } as never,
-      proposals: [],
-      showAll: true,
-      hrefs: { pending: "#", all: "#" },
-      replace: replaceLinks(meeting, b),
-    }),
-  );
+const solve = (b: PositionsBoard) => {
+  const [place] = missingPlaces(b, peoplePlaces(b, []));
+  return { place, to: replaceKey(b, place) };
+};
 
-it("F10: de una respuesta «No puedo» se va directo al reemplazo", () => {
-  const html = respond(board({ status: "unavailable" }));
-  expect(html).toContain(postLink);
-  expect(html).toContain("Buscar reemplazo");
+it("F10: de una respuesta «No puede» se va directo al reemplazo", () => {
+  const { place, to } = solve(board({ status: "unavailable" }));
+  expect(place).toMatchObject({ title: "Sonido", personName: "Ana Ficticia" });
+  expect(to).toBe(`asignar:${uuid(20)}:${uuid(30)}`);
 });
 
 it("F10: sin permiso sobre los puestos o con la reunión cerrada no se ofrece", () => {
-  expect(respond(null)).not.toContain("Buscar reemplazo");
-  const closed = board({ status: "unavailable", closed: true });
-  expect(respond(closed)).not.toContain("Buscar reemplazo");
+  const { place } = solve(board({ status: "unavailable" }));
+  expect(replaceKey(null, place)).toBeUndefined();
+  expect(
+    solve(board({ status: "unavailable", closed: true })).to,
+  ).toBeUndefined();
 });

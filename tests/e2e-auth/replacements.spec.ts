@@ -72,7 +72,7 @@ const unfold = async (page: Page) => {
   await page.evaluate(() =>
     document
       .querySelectorAll(
-        "details.team-accordion, details.team-accordion details, details.fold-form, details.fold-row, details.fold-row details",
+        "details.fold-form, details.fold-row, details.fold-row details",
       )
       .forEach((d) => ((d as HTMLDetailsElement).open = true)),
   );
@@ -181,7 +181,7 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
     await login(page);
     const personas = `/cronograma/${meetingId}/personas`;
     const open = async () => {
-      await page.goto(personas);
+      await page.goto(`${personas}?reemplazos=1`);
       await unfold(page);
     };
 
@@ -199,12 +199,9 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
 
     // 2. Assign the post from its sheet.
     await unfold(page);
-    const post = page.locator(".position-list > li").filter({
-      has: page.getByRole("heading", {
-        name: `Cámara ${suffix} #1`,
-        exact: true,
-      }),
-    });
+    const post = page
+      .locator('li[id^="puesto-"]')
+      .filter({ hasText: `Cámara ${suffix}` });
     await post.getByRole("button", { name: "Asignar", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: /^Asignar/ });
     await sheet.locator(`input[name="personId"][value="${original}"]`).check();
@@ -213,6 +210,13 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
 
     // 3. Replace who leads an activity, in the draft.
     await open();
+    await post.getByRole("button").first().click();
+    await page
+      .getByRole("dialog")
+      .locator(".place-list > li")
+      .filter({ hasText: "Actividad del programa" })
+      .getByRole("button", { name: "Reemplazar", exact: true })
+      .click();
     const submit = page.getByRole("button", {
       name: "Proponer reemplazo",
       exact: true,

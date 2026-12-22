@@ -1578,3 +1578,12 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 
 - **Retención:** el registro de cada correo enviado se guarda 90 días y después se borra solo («Sí, 90 días»). Alcanza para revisar un «no me llegó» sin acumular datos. Vale para las tres colas de correo; no toca avisos de la app, historial, pedidos ni respuestas de feedback. Detalle: [EMAIL.md](EMAIL.md).
 - **Seguimiento de Brevo:** queda en anónimo (Ajustes › E-mails transaccionales › Seguimiento › Sí): cuenta aperturas y clics sin asociarlos a cada persona. El plan actual no ofrece apagarlo.
+
+### Reunión › Personas, sin anillo ni caras (22/12/2026)
+
+**Aprobado por el propietario** («construilo como en el boceto»), tras la revisión de flujo y el boceto. Reemplaza la lista de equipos con anillo y caras del 08/12/2026.
+
+- La pantalla responde tres preguntas en orden: a quién le falta puesto o reemplazo, quién no respondió y cómo está cada equipo. Un solo total.
+- Se quitan el anillo, las caras, los filtros por número y las listas «Responsables de actividades» y «Equipos completos»: repetían a la misma persona con estados que parecían contradecirse.
+- Todo lo de una persona (puestos y actividades) se resuelve en una sola hoja.
+- Agregado al construir, fuera del boceto: «Ya respondieron» dentro de «Más», porque sin esa fila no había cómo llegar a quien ya contestó en una actividad sin puesto. El equipo se abre en el lugar, no en otra vista.

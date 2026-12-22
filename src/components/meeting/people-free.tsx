@@ -13,6 +13,7 @@ export function PeopleFree({ people }: { people: MatrixPerson[] }) {
   const free = groups.find((g) => g.state === "free")?.people.length ?? 0;
   return (
     <FoldPanel
+      row
       id="quien-esta-libre"
       title="Quién está libre"
       tone="neutral"

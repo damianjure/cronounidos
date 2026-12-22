@@ -18,7 +18,7 @@ export function SavedNotice() {
   }, []);
   return visible ? (
     <p className="notice" role="status">
-      Respuesta guardada en esta tarjeta.
+      Respuesta guardada.
     </p>
   ) : null;
 }
