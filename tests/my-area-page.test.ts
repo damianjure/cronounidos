@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
+import { readFileSync } from "node:fs";
 
 const m = vi.hoisted(() => ({
   access: vi.fn(),
@@ -15,15 +16,23 @@ vi.mock("@/components/submit-button", async () => {
     SubmitButton: ({
       children,
       disabled,
+      variant,
       ...rest
     }: {
       children: import("react").ReactNode;
       disabled?: boolean;
+      variant?: string;
       "data-blocked"?: boolean;
+      "aria-pressed"?: boolean;
     }) =>
       React.createElement(
         "button",
-        rest["data-blocked"] ? { disabled, "data-blocked": true } : null,
+        {
+          ...(rest["aria-pressed"]
+            ? { "data-variant": variant, "aria-pressed": true }
+            : {}),
+          ...(rest["data-blocked"] ? { disabled, "data-blocked": true } : {}),
+        },
         children,
       ),
   };
@@ -239,6 +248,23 @@ it("marks pending area state as pending, never as ready", async () => {
   );
 });
 
+it("whoever sets the state sees it once, in a soft segmented control", async () => {
+  withPrep(() => prepFor([], { canManage: true }));
+  const html = await render();
+  expect(html).toContain(">Preparación</h2>");
+  expect(html).not.toContain('class="pill"');
+  expect(html).toContain("Sin tareas necesarias: marcala lista cuando esté.");
+  expect(html.match(/>Pendiente</g)).toHaveLength(1);
+  expect(html).toMatch(
+    /<button data-variant="outline" aria-pressed="true">Pendiente</,
+  );
+  expect(html).not.toContain('data-variant="default"');
+  const css = readFileSync("src/app/globals.css", "utf8");
+  expect(css).toMatch(
+    /\.area-state \.area-state-choice > button\[aria-pressed="true"\] \{ background: var\(--wash\); color: var\(--accent\);/,
+  );
+});
+
 const outside = uid(9);
 it("opens the requested meeting even when it is not among the first six", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
@@ -377,7 +403,7 @@ it("shows the meeting once, with the selects behind «Cambiar»", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
   const html = await render();
   expect(html).toMatch(/<h2[^>]*>Encuentro A<\/h2>/);
-  expect(html).toMatch(/<summary>Cambiar<\/summary>/);
+  expect(html).toMatch(/<summary class="button button-outline">Cambiar<svg/);
 });
 
 it("the Responsable reaches Personas, Disponibilidad and Formaciones below", async () => {
