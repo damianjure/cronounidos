@@ -592,7 +592,10 @@ describe("the mail", () => {
     await db().exec(
       `update public.meetings set status='cancelled' where id='${m}'`,
     );
-    expect(await claim()).toEqual([]);
+    // The cancellation itself is another mail (team_cancelled).
+    expect((await claim()).filter((j) => j.kind === "team_published")).toEqual(
+      [],
+    );
     expect((await mails()).map((r) => r.status)).toEqual([
       "cancelled",
       "cancelled",
@@ -619,7 +622,9 @@ describe("the mail", () => {
       `update public.meetings set status='cancelled' where id='${m}';
        update private.mail_outbox set lease_until=clock_timestamp()-interval '1 minute' where kind='team_published'`,
     );
-    expect(await claim()).toEqual([]);
+    expect((await claim()).filter((j) => j.kind === "team_published")).toEqual(
+      [],
+    );
     expect((await mails()).map((r) => r.status)).toEqual(["review", "review"]);
   });
 });

@@ -99,12 +99,13 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por construir o arreglar (código)
 
+- [ ] Bandeja: la pestaña elegida («Leer») tiene el texto pegado al borde izquierdo de la pastilla, a 360 px, claro y oscuro. (prueba de avisos tanda 3, 21/12/2026)
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~Inicio cuenta doble: la tarjeta grande ya es un pendiente y debajo dice «N cosas esperan tu respuesta».~~ Hecho en la copia (20/12/2026). (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~La hoja «¿Confirmás que no podés?» no dice qué se anula (puesto, actividades).~~ Hecho en la copia (20/12/2026). (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «Lo mío» dice «No tenés actividades asignadas» a quien tiene un puesto. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Los pedidos se leen en primera persona («Pedí 1 puesto…») también para quien los resuelve. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
-- [ ] «Se avisará a N personas» al publicar no dice a quiénes. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] «Se avisará a N personas» al publicar no dice a quiénes. Desde el 21/12/2026 nombra también a los Responsables de equipo y, al terminar, dice a cuántos se avisó; falta la lista de nombres. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Al crear una reunión, «Ejemplo “Culto dominical”» lleva a crear una plantilla y desvía: ofrecer primero «Copiar una reunión», que ahorra la mayoría de los toques. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Una reunión publicada se abre en edición para quien no puede publicar y le dice «No tenés permiso para publicar»: abrirla en «Ver» con un botón «Editar» (`src/lib/meeting-nav.ts`). (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Publicar un borrador que cambió después de enviarse a revisión: el motivo queda abajo de todo y «Reintentar» no sirve; avisarlo antes y ofrecer devolverlo. (recorrido de la copia «Simplificar por rol», 20/12/2026)
@@ -349,6 +350,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Apagar el seguimiento de aperturas y clics de Brevo para los correos de la app y repetir la prueba: hoy Gmail los pone en Promociones. Lo hace el propietario o el asistente con su navegador. (prueba real, 21/12/2026)
 - [x] ~~Mi cuenta › Notificaciones: pasar de la lista por tipo a tres interruptores («Lo que me toca», «Pedidos y respuestas», «Resúmenes»). (PLAN-AVISOS, decisión 5, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 2.
 - [x] ~~«Enviar a revisión» y «Devuelto» también por correo. (PLAN-AVISOS, decisión 3, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 2.
+- [x] ~~Los cuatro huecos de avisos: «Se avisó a N personas», «No puedo» de un equipo sin Responsable, «Faltan responder» dos días antes y cancelación a los Responsables. (PLAN-AVISOS, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 3; falta publicarla.
 - [ ] «Cuenta nueva por revisar» no tiene aviso dentro de la app. (tanda 4 de correos, 21/12/2026)
 - [ ] «Pedir días»: el mensaje de éxito o de error sale arriba de la página, lejos del botón. (tanda 6 de correos, 21/12/2026)
 - [ ] El mensaje «En espera de aprobación del Coordinador de reunión» no dice a quién le llegó: también les llega a Admin y a quien puede publicar. (PLAN-AVISOS, 21/12/2026)

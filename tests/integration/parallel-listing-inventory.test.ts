@@ -65,6 +65,12 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "no lista reuniones: dice si el envío a revisión o la devolución de UN programa sigue vigente para esa persona; cada hija se revisa por sí misma",
   "private.team_published_mail_open":
     "no lista reuniones: dice si el aviso de UNA reunión y equipo sigue vigente para esa persona, también de la hija",
+  "private.send_team_pending_notices":
+    "aviso al Responsable de quién no respondió en su equipo, por programa publicado, también la hija: los lugares son de esa reunión concreta (misma regla que send_assignment_reminders)",
+  "private.team_pending_mail_open":
+    "no lista reuniones: dice si el aviso de UNA reunión, equipo y fecha sigue vigente para esa persona, también de la hija",
+  "private.team_cancelled_mail_open":
+    "no lista reuniones: dice si la cancelación de UNA reunión sigue vigente para esa persona, también de la hija",
   "private.dispatch_task_reminders":
     "avisos a las personas de una tarea: la fecha de la tarea no depende del programa de la reunión",
   "public.remove_unavailability":

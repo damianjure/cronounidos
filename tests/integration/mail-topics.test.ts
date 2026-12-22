@@ -64,6 +64,8 @@ it("every mail a person can turn off belongs to the approved switch", async () =
     meeting_cancelled: mine,
     meeting_reminder: mine,
     team_published: mine,
+    team_cancelled: mine,
+    team_pending: asks,
     availability_asked: asks,
     assignment_no_answer: asks,
     days: asks,
@@ -144,5 +146,9 @@ it("is closed to anon and signed-in users, and can be applied twice", async () =
   const before = await defs();
   expect(before).toHaveLength(3);
   await db.exec(readFileSync(MIGRATION, "utf8"));
+  // Avisos tanda 3 adds its two kinds to the list, so it goes again.
+  await db.exec(
+    readFileSync("supabase/migrations/20270218123500_team_notices.sql", "utf8"),
+  );
   expect(await defs()).toEqual(before);
 });

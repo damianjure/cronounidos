@@ -103,6 +103,8 @@ export const NOTICE_ROLE: Record<NoticeKind, NoticeRole> = {
   lyrics_missing_reminder: L,
   availability_asked: R,
   team_published: L,
+  team_pending: L,
+  team_cancelled: L,
 };
 
 /**
