@@ -31,6 +31,18 @@ describe("auditar-diseno · reglas", () => {
       ]);
   });
 
+  it("1 título de hoja: 18/800", () => {
+    expect(titulo("hoja", 18, 800)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("hoja", 16, 700).fallas)).toEqual(["texto-titulo"]);
+  });
+
+  it("1 la letra de una pestaña mide 16", () => {
+    expect(titulo("pestana", 16, 600)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("pestana", 14, 600).fallas)).toEqual([
+      "texto-pestana",
+    ]);
+  });
+
   it("1 título de tarjeta: 16/700 pasa, 16/600 es duda, 18 y 20 fallan", () => {
     expect(titulo("tarjeta", 16, 700)).toEqual({ fallas: [], dudas: [] });
     expect(reglas(titulo("tarjeta", 16, 600).dudas)).toEqual([

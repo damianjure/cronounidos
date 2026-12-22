@@ -1,3 +1,4 @@
+import { SUMMARY_ROWS } from "@/lib/list-cuts";
 import { SubmitButton } from "@/components/submit-button";
 import { StatusPill } from "@/components/status-pill";
 import { answerLiveReplacement } from "@/lib/confirmation-actions";
@@ -11,9 +12,6 @@ import {
 import type { ReplacementProposal } from "@/lib/staffing/proposals";
 import { PlacePill } from "./person-sheet";
 import { SheetButton } from "./sheet-host";
-
-/** People shown at once; the rest sit behind «Ver las N». */
-const VISIBLE = 4;
 
 /** «Falta alguien»: places with nobody, or whose person cannot. */
 export function MissingList({
@@ -133,11 +131,13 @@ export function WaitingList({
         </small>
       </h2>
       <div className="fold-list">
-        <ul className="place-rows">{people.slice(0, VISIBLE).map(row)}</ul>
-        {people.length > VISIBLE && (
+        <ul className="place-rows">{people.slice(0, SUMMARY_ROWS).map(row)}</ul>
+        {people.length > SUMMARY_ROWS && (
           <details className="place-more" open={showAll}>
             <summary>Ver las {people.length}</summary>
-            <ul className="place-rows">{people.slice(VISIBLE).map(row)}</ul>
+            <ul className="place-rows">
+              {people.slice(SUMMARY_ROWS).map(row)}
+            </ul>
           </details>
         )}
       </div>

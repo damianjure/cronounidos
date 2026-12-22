@@ -4,6 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import {
+  MeetingStatePill,
+  meetingState,
+} from "@/components/meeting/meeting-heading";
+import {
   SummaryAttention,
   SummaryLive,
   SummaryProgramLinks,
@@ -19,13 +23,6 @@ import {
 } from "@/lib/meeting-summary-attention";
 import { readMeetingSummary, summaryIsOver } from "@/lib/summary-meeting";
 export const metadata = { title: "Resumen de la reunión" };
-
-const STATUS: Record<string, string> = {
-  draft: "Borrador",
-  published: "Publicada",
-  finished: "Finalizada",
-  cancelled: "Cancelada",
-};
 
 export default async function MeetingSummary({
   params,
@@ -67,10 +64,23 @@ export default async function MeetingSummary({
       <div className="page-heading">
         <div>
           <h1>{s.title}</h1>
-          <p className="muted">
-            {shortDayLabel(s.date)}
-            {time && ` · ${time}`} · {STATUS[s.status] ?? s.status}
-            {team && " · tu equipo"}
+          <p className="meeting-meta">
+            <span>
+              {shortDayLabel(s.date)}
+              {time && ` · ${time}`}
+              {team && " · tu equipo"}
+            </span>
+            <MeetingStatePill
+              {...meetingState({
+                title: s.title,
+                date: s.date,
+                time,
+                status: s.status,
+                published: s.status !== "draft",
+                liveRunning:
+                  navRead.kind === "loaded" && navRead.data.liveRunning,
+              })}
+            />
           </p>
         </div>
       </div>

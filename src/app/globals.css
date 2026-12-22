@@ -1947,27 +1947,6 @@ a.directory-chip {
 .directory-general summary::-webkit-details-marker {
   display: none;
 }
-/* Same 10px-wide arrow as the select caret below. */
-.directory-manage summary::after,
-.directory-team-content summary::after,
-.directory-add summary::after,
-.directory-general summary::after {
-  content: "";
-  flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-.directory-manage[open] > summary::after,
-.directory-manage details[open] > summary::after,
-.directory-team-content[open] > summary::after,
-.directory-team-content details[open] > summary::after,
-.directory-add details[open] > summary::after,
-.directory-general details[open] > summary::after {
-  transform: translateY(2px) rotate(-135deg);
-}
 .directory-actions {
   padding: var(--space-3);
   margin-top: var(--space-2);
@@ -2530,11 +2509,6 @@ h3 {
 }
 .editor-mobile-heading .editor-mobile-schedule {
   flex-basis: 100%;
-}
-/* Empty, it stays rendered so the live region still announces; it only gives
-   back the gap it would take. */
-.editor-mobile-heading .editor-mobile-chip:empty {
-  margin-right: calc(-1 * var(--space-3));
 }
 .editor-mobile-heading .editor-save-status {
   flex: 0 0 auto;
@@ -3557,7 +3531,6 @@ main p > a:only-child {
 }
 .member-list li[data-state] { position: relative; padding-left: var(--space-5); }
 .member-list li[data-state]::before { content: ""; position: absolute; inset-block-start: 1.1em; inset-inline-start: var(--space-2); width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); box-sizing: border-box; }
-.member-list li[data-state="published"]::before { background: var(--status-green); }
 .member-list li[data-state="draft"]::before { border: 2px solid var(--coverage-yellow-fg); }
 .schedule-state::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-2); border-radius: 50%; background: currentColor; }
 .schedule-state[data-state="published"]::before { content: none; }
@@ -3606,6 +3579,7 @@ main p > a:only-child {
   padding: 0 var(--space-3);
   text-align: left;
 }
+.overflow-menu-panel .button-danger { border-color: transparent; background: transparent; }
 
 /* Puestos: cobertura arriba y un puesto por tarjeta. */
 .coverage-summary {
@@ -3667,10 +3641,6 @@ main p > a:only-child {
   color: var(--text);
   font-weight: var(--weight-strong);
   white-space: nowrap;
-}
-.person-actions > details > summary::after,
-.editor-toolbar > details > summary::after {
-  margin-left: var(--space-1);
 }
 .person-actions > details[open],
 .editor-toolbar > details[open] {
@@ -3818,7 +3788,8 @@ main p > a:only-child {
 }
 
 /* Disclosure: one drawn chevron instead of the native triangle, at the touch
-   minimum. Menus that show their own trigger icon stay without it. */
+   minimum. Menus that show their own trigger icon stay without it.
+   «.fold-chevron» is the same drawing where the fold is not a summary row. */
 details > summary {
   list-style: none;
   min-height: 44px;
@@ -3832,8 +3803,10 @@ details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > s
   align-items: center;
   gap: var(--space-2);
 }
-details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after {
+details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after,
+.fold-chevron {
   content: "";
+  display: inline-block;
   flex: none;
   width: 8px;
   height: 8px;
@@ -3844,11 +3817,14 @@ details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > s
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--duration-press) var(--ease-out);
 }
-details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after {
+details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after,
+details[open] > summary .fold-chevron,
+[aria-expanded="true"] > .fold-chevron {
   transform: translateY(2px) rotate(225deg);
 }
 @media (prefers-reduced-motion: reduce) {
-  details > summary::after {
+  details > summary::after,
+  .fold-chevron {
     transition: none;
   }
 }
@@ -5859,8 +5835,7 @@ a.directory-person-link,
 /* Editor (24/11/2026): la duración de la fila es texto; se edita en el detalle.
    Un solo estado de guardado en una línea, con su ícono y texto. */
 .editor-block .duration-field { font-size: var(--text-sm); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.editor-save-line { margin-top: var(--space-2); }
-.meeting-state[data-tone="warn"] .state-dot { background: var(--coverage-yellow-fg); }
+.editor-save-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
 .live-title { margin-bottom: var(--space-2); }
 .back-link + .live-title { margin-top: var(--space-2); }
 .panel.parallel-programs { padding: var(--space-3); gap: var(--space-2); }
@@ -7193,7 +7168,7 @@ details > form .button {
 .main .fold-row > summary::-webkit-details-marker { display: none; }
 .main .fold-row > summary > :is(strong, small) { grid-column: 1; overflow-wrap: anywhere; }
 .main .fold-row > summary > small { font-size: var(--text-sm); color: var(--muted); }
-.main .fold-row > summary::after { grid-column: 2; grid-row: 1 / span 2; color: var(--muted); }
+.main .fold-row > summary::after { grid-column: 2; grid-row: 1 / span 2; }
 .main .fold-body { display: grid; gap: var(--space-4); padding-bottom: var(--space-4); min-width: 0; }
 .main .fold-body h3 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-strong); }
 .main .fold-body .editor-fields { margin: 0; }
@@ -7211,10 +7186,6 @@ details > form .button {
    tabular numbers, the state with a dot, and the actions in the title row. */
 .meeting-heading h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
 .meeting-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.meeting-state { display: inline-flex; align-items: center; gap: var(--space-1); }
-.meeting-state .state-dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--muted); }
-.meeting-state[data-tone="ok"] .state-dot { background: var(--coverage-green-fg); }
-.meeting-state[data-tone="bad"] .state-dot { background: var(--coverage-red-fg); }
 
 /* E6 · option 5: informative notices cut by day, hour at the right, unread in bold. */
 .notice-day { margin-block: var(--space-3) var(--space-2); font-size: var(--text-md); font-weight: var(--weight-strong); color: var(--muted); }
@@ -7468,7 +7439,6 @@ details.participant-row > summary::after { grid-area: 1 / 2; margin-inline-start
 .participant-note { flex: 0 1 auto; }
 .participant-note[open] { flex-basis: 100%; }
 details.participant-note > summary { display: inline-flex; }
-details.participant-note > summary::after { margin-inline-start: var(--space-1); }
 .participant-foot > form { margin-inline-start: auto; }
 .participant-remove { min-height: 44px; color: var(--danger); }
 @container (max-width: 15rem) {
@@ -8298,9 +8268,6 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .team-change > summary::-webkit-details-marker { display: none; }
 /* A link list followed by a card keeps the 8 px between cards. */
 .main > .tap-list:has(+ .panel) { margin-bottom: var(--space-2); }
-/* The summary already carries its own chevron icon. */
-.main .team-change > summary::after { content: none; }
-.team-change[open] > summary > svg { rotate: 180deg; }
 .team-meeting .team-progress-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); font-size: var(--text-sm); }
 .home-progress.team-progress { height: var(--space-2); margin-top: var(--space-2); border: 0; background: var(--line); color: var(--accent); }
 .team-posts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; }
@@ -8708,9 +8675,9 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .service-who strong + .member-list > li::before { content: "· "; }
 .day-picker-empty { color: var(--text); font-weight: var(--weight-bold); margin: var(--space-2) 0; }
 
-/* 20/12/2026: team availability, one line per date. «Preguntar por más días» is the screen's main action. */
+/* 20/12/2026: team availability, one line per date. */
 .main .ask-fold { margin-block: var(--space-4) var(--space-2); }
-.main .ask-fold > summary { min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--radius); background: var(--primary-bg); color: var(--primary-text); font-weight: var(--weight-strong); }
+.main .ask-fold > summary { font-weight: var(--weight-strong); }
 .main .ask-fold > summary ~ * { margin-top: var(--space-2); }
 .main .availability-dates { margin-block: 0 var(--space-2); }
 /* «Pedir días» comes back here with its answer: keep the panel off the edge. */
@@ -8812,7 +8779,6 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 /* Beside «Reemplazar» the name still opens the person, without a second arrow. */
 .place-open:not(:last-child)::after { content: none; }
 .place-more > summary { justify-content: center; min-height: 44px; color: var(--accent); font-weight: var(--weight-strong); cursor: pointer; }
-.main .place-more > summary::after { margin-left: 0; }
 .place-more[open] > summary { display: none; }
 .main .vista-personas-reunion .fold-row > summary { row-gap: 0; min-height: 60px; }
 .main .team-fold > summary { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 60px; }

@@ -104,13 +104,15 @@ describe("1. the subtitle shows the same state as the meeting heading", () => {
   it("says «En curso» while the live session runs", async () => {
     m.nav.mockResolvedValue(nav({ liveRunning: true }));
     const html = await render();
-    expect(html).toContain("Domingo 8/11 · En curso");
+    expect(html).toMatch(/Domingo 8\/11.*data-tone="ok">En curso</);
     expect(html).not.toContain("Publicada");
   });
   it("says «Publicada» when nothing runs and «Finalizada» when it is over", async () => {
-    expect(await render()).toContain("Domingo 8/11 · Publicada");
+    expect(await render()).toMatch(/Domingo 8\/11.*data-tone="ok">Publicada</);
     m.nav.mockResolvedValue(nav({ status: "finished" }));
-    expect(await render()).toContain("Domingo 8/11 · Finalizada");
+    expect(await render()).toMatch(
+      /Domingo 8\/11.*data-tone="neutral">Finalizada</,
+    );
   });
 });
 

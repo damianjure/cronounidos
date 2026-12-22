@@ -158,22 +158,12 @@ export function editorSaveState({
   const pending = !published || unpublishedChanges || dirty;
   const failure = saveFailureLabel(saveFailed, unconfirmed);
   const waiting = dirty && !unconfirmed && autosave && !failure;
-  const chip: {
-    tone: "ok" | "warn";
-    icon: "check" | "clock" | "edit";
-    label: string;
-  } = busy
-    ? { tone: "warn", icon: "clock", label: "Guardando…" }
-    : // Unconfirmed wins over «sin guardar»: the edit may already be stored.
-      dirty && !unconfirmed && !autosave
-      ? { tone: "warn", icon: "edit", label: "Cambios sin guardar" }
-      : failure
-        ? { tone: "warn", icon: "edit", label: failure }
-        : !published
-          ? { tone: "warn", icon: "edit", label: "Borrador · sin publicar" }
-          : unpublishedChanges
-            ? { tone: "warn", icon: "edit", label: "Cambios sin publicar" }
-            : { tone: "ok", icon: "check", label: "Publicada · todo guardado" };
+  // The state of the meeting; how the save is going never goes in it.
+  const publication: { tone: "ok" | "warn"; label: string } = !published
+    ? { tone: "warn", label: "Borrador · sin publicar" }
+    : unpublishedChanges
+      ? { tone: "warn", label: "Cambios sin publicar" }
+      : { tone: "ok", label: "Publicada" };
   const save:
     | { kind: "status"; label: string }
     | { kind: "button"; label: string; disabled: boolean; failed?: boolean } =
@@ -189,15 +179,22 @@ export function editorSaveState({
             kind: "status",
             label: busy || waiting ? "Guardando…" : "Guardado",
           };
+  // Muted text for what the save control does not say itself: a button names
+  // an action, not the state.
+  const note =
+    save.kind === "status"
+      ? null
+      : busy
+        ? "Guardando…"
+        : unconfirmed
+          ? failure
+          : dirty && !autosave && !failure
+            ? "Cambios sin guardar"
+            : null;
   return {
-    chip,
+    publication,
     save,
-    // «Publicada · todo guardado» already says «Guardado»: on phones, where
-    // both sit on one line, the plain text steps aside.
-    saveSaidByChip:
-      save.kind === "status" &&
-      save.label === "Guardado" &&
-      chip.label.endsWith("todo guardado"),
+    note,
     // «No se guardó», shown red next to «Reintentar».
     failureLabel: saveFailed && !unconfirmed ? "No se guardó" : null,
     publishPrimary: pending,

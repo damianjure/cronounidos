@@ -701,7 +701,7 @@ describe("accesos que ya existían", () => {
     );
   });
 
-  it("cuatro personas a la vista y el resto en «Ver las N»", async () => {
+  it("cinco personas a la vista y el resto en «Ver las N»", async () => {
     m.nav.mockResolvedValue(loaded({ canStaff: false, canConfirm: true }));
     const many = {
       ...snapshot,
@@ -717,8 +717,8 @@ describe("accesos que ya existían", () => {
     const html = await draw();
     expect(html).toContain("<summary>Ver las 7</summary>");
     const [before, after] = html.split("<summary>Ver las 7</summary>");
-    expect(before.match(/id="respuesta-/g)).toHaveLength(4);
-    expect(after.match(/id="respuesta-/g)).toHaveLength(3);
+    expect(before.match(/id="respuesta-/g)).toHaveLength(5);
+    expect(after.match(/id="respuesta-/g)).toHaveLength(2);
     // «?ver=todos» arrives with everybody in view.
     expect(await draw({ ver: "todos" })).toContain(
       '<details class="place-more" open="">',

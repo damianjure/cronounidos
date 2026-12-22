@@ -60,7 +60,21 @@ it("says the save state under the title, announced, before the tabs", () => {
   const state = html.indexOf('role="status" aria-live="polite">Guardado<');
   expect(state).toBeGreaterThan(html.indexOf("<h1"));
   expect(state).toBeLessThan(html.indexOf("Secciones de la reunión"));
-  expect(html).toMatch(/class="editor-mobile-chip" aria-live="polite"/);
+  expect(html).not.toContain("editor-mobile-chip");
+});
+
+it("keeps the template form in its own sheet, one row in «···»", () => {
+  const html = draw();
+  const row = header(html);
+  expect(row).toContain("Guardar como plantilla</button>");
+  expect(row).not.toContain("<form");
+  expect(row).not.toContain("Nombre de la plantilla");
+  const sheet = html.match(
+    /<dialog[^>]*id="sheet-plantilla"[\s\S]*?<\/dialog>/,
+  )![0];
+  expect(sheet).toContain("Nombre de la plantilla");
+  expect(sheet).toContain('name="meetingId"');
+  expect(sheet).toContain('minLength="2"');
 });
 
 it("leaves no empty slot for who cannot publish", () => {

@@ -154,14 +154,12 @@ describe("E4 · option 2, the meeting header", () => {
       }),
     );
   };
-  it("title, then «Dom 13/12 · 10:00» in tabular numbers and the state with a dot", async () => {
+  it("title, then «Dom 13/12 · 10:00» in tabular numbers and the state in a pill", async () => {
     const html = await draw({ ...base, time: "10:00" });
     expect(html).toContain("<h1>Culto del domingo</h1>");
     expect(html).toMatch(/class="meeting-meta"/);
     expect(html.replace(/<[^>]*>/g, "")).toContain("Dom 13/12 · 10:00");
-    expect(html).toMatch(
-      /class="meeting-state" data-tone="ok"><span class="state-dot" aria-hidden="true"><\/span>Publicada/,
-    );
+    expect(html).toContain('<span class="st" data-tone="ok">Publicada</span>');
   });
   it("says Borrador, Finalizada or Cancelada with their tone", async () => {
     const draft = await draw({ ...base, status: "draft", published: false });

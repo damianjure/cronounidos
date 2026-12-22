@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { loadMeetingNav } from "@/lib/meeting-nav";
-import { meetingState } from "@/components/meeting/meeting-heading";
+import {
+  MeetingStatePill,
+  meetingState,
+} from "@/components/meeting/meeting-heading";
 import { loadShareProgram } from "@/lib/share-program/server";
 import { ShareProgram } from "@/components/share-program/share-program";
 import "@/components/share-program/share-program.css";
@@ -32,10 +35,11 @@ export default async function ShareProgramPage({
       <div className="page-heading no-print">
         <div>
           <h1>Compartir programa</h1>
-          <p className="muted">
-            {title}
-            {outcome.kind === "loaded" &&
-              ` · ${meetingState(outcome.data).label}`}
+          <p className="meeting-meta">
+            <span>{title}</span>
+            {outcome.kind === "loaded" && (
+              <MeetingStatePill {...meetingState(outcome.data)} />
+            )}
           </p>
         </div>
       </div>

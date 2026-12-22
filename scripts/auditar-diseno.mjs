@@ -11,7 +11,8 @@
 //   nuevos llevan «(pliegues abiertos)» en `regla`.
 //
 // Reglas (ids):
-//  1 texto-minimo (<14 px) · texto-titulo (h1 28/36, h2 20, h3 16) · texto-peso (solo
+//  1 texto-minimo (<14 px) · texto-titulo (h1 28/36, sección y hoja 18/800,
+//    tarjeta e ítem 16) · texto-pestana (16) · texto-peso (solo
 //    400/600/700) · texto-peso-titulo (h1/h2 en 600: duda)
 //  2 espacio-44 (botón, fila, summary, enlace-fila <44 px) · espacio-pastilla (≈24 px
 //    de alto, 14 de texto: duda)

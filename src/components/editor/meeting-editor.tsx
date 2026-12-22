@@ -37,7 +37,6 @@ import { DetailPanel, type DetailTab } from "./detail-panel";
 import { ChevronRight, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
-import { StatusPill } from "@/components/status-pill";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
 import type { PickerData } from "@/lib/staffing/responsible-list";
@@ -109,6 +108,8 @@ import {
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
+import { SheetDialog } from "@/components/account-sheet";
+import { MeetingStatePill } from "@/components/meeting/meeting-heading";
 import {
   AgendaDetails,
   type AgendaFrame,
@@ -241,6 +242,7 @@ export function MeetingEditor({
   const [notified, setNotified] = useState<PublishNotified | null>(null);
   const [failDemo, setFailDemo] = useState(false);
   const duplicateSheet = useRef<HTMLDialogElement>(null);
+  const templateSheet = useRef<HTMLDialogElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   // Position where the picker inserts (null = at the end).
   const [insertAt, setInsertAt] = useState<number | null>(null);
@@ -959,6 +961,9 @@ export function MeetingEditor({
         </Button>
       </>
     );
+  const saveNote = saveState.note && (
+    <span className="editor-save-status">{saveState.note}</span>
+  );
   const publish = publishAction({
     canPublish,
     busy,
@@ -1203,28 +1208,15 @@ export function MeetingEditor({
         Duplicar reunión
       </Button>
       {!demo && (
-        <form action={saveTemplate}>
-          <RequiredLegend />
-          <input type="hidden" name="meetingId" value={snapshot.meetingId} />
-          <input type="hidden" name="version" value={snapshot.version} />
-          <label className="field">
-            <RequiredLabel>Nombre de la plantilla</RequiredLabel>
-            <input
-              name="name"
-              defaultValue={snapshot.metadata.title}
-              minLength={2}
-              maxLength={120}
-              required
-            />
-          </label>
-          <SubmitButton
-            disabled={busy || dirty}
-            variant="outline"
-            pendingText="Guardando…"
-          >
-            Guardar como plantilla
-          </SubmitButton>
-        </form>
+        <Button
+          variant="ghost"
+          onClick={(event) => {
+            event.currentTarget.closest("details")?.removeAttribute("open");
+            templateSheet.current?.showModal();
+          }}
+        >
+          Guardar como plantilla
+        </Button>
       )}
     </>
   );
@@ -1330,6 +1322,7 @@ export function MeetingEditor({
               <span className="editor-mobile-schedule">
                 {headingSummary.schedule}
               </span>
+              <MeetingStatePill {...saveState.publication} />
             </div>
           </div>
           <div className="editor-toolbar page-heading-actions">
@@ -1338,7 +1331,11 @@ export function MeetingEditor({
               aria-live="polite"
               data-dirty={dirty || undefined}
             >
-              {saveState.chip.label}
+              {saveState.failureLabel ??
+                saveState.note ??
+                (saveState.save.kind === "status"
+                  ? saveState.save.label
+                  : "Guardado")}
             </span>
             <Button
               disabled={busy || !dirty}
@@ -1498,19 +1495,11 @@ export function MeetingEditor({
               <span className="editor-mobile-schedule">
                 {headingSummary.schedule}
               </span>
-              {/* The chip steps aside when the save control says the same. */}
-              <span className="editor-mobile-chip" aria-live="polite">
-                {!saveState.failureLabel &&
-                  saveState.chip.label !== saveState.save.label && (
-                    <StatusPill
-                      tone={saveState.chip.tone}
-                      icon={saveState.chip.icon}
-                    >
-                      {saveState.chip.label}
-                    </StatusPill>
-                  )}
+              <span aria-live="polite">
+                <MeetingStatePill {...saveState.publication} />
               </span>
-              {saveState.saveSaidByChip ? null : <>{saveControl}</>}
+              {saveNote}
+              {saveControl}
             </div>
             {canPublish && !snapshot.blocks.length && (
               <p id="publish-reason" className="editor-publish-reason">
@@ -1533,12 +1522,8 @@ export function MeetingEditor({
             <div>
               <h1>{snapshot.metadata.title}</h1>
               <div className="editor-save-line" aria-live="polite">
-                <StatusPill
-                  tone={saveState.chip.tone}
-                  icon={saveState.chip.icon}
-                >
-                  {saveState.chip.label}
-                </StatusPill>
+                <MeetingStatePill {...saveState.publication} />
+                {saveNote}
               </div>
               {publishNote}
               {reviewNode}
@@ -1922,6 +1907,36 @@ export function MeetingEditor({
       </div>
       {mobile && demoNotice}
       {mobile && metadataPanel}
+      {!demo && (
+        <SheetDialog
+          id="plantilla"
+          title="Guardar como plantilla"
+          dialogRef={templateSheet}
+        >
+          <form action={saveTemplate} className="field-grid">
+            <RequiredLegend />
+            <input type="hidden" name="meetingId" value={snapshot.meetingId} />
+            <input type="hidden" name="version" value={snapshot.version} />
+            <label className="field">
+              <RequiredLabel>Nombre de la plantilla</RequiredLabel>
+              <input
+                name="name"
+                defaultValue={snapshot.metadata.title}
+                minLength={2}
+                maxLength={120}
+                required
+              />
+            </label>
+            <SubmitButton
+              disabled={busy || dirty}
+              variant="outline"
+              pendingText="Guardando…"
+            >
+              Guardar como plantilla
+            </SubmitButton>
+          </form>
+        </SheetDialog>
+      )}
       <DuplicateSheet
         dialogRef={duplicateSheet}
         title={snapshot.metadata.title}
