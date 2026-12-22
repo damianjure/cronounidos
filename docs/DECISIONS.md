@@ -1567,3 +1567,8 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 - **Decidido por el propietario** («Dale, arrancá con la primera tanda»), sobre el informe de la revisión de toda la app: corregir textos, el aire de las pestañas y lo que estaba pegado. No cambia cómo se usa nada.
 - **Historial:** un cambio de asignación dice qué pasó: «Tomás confirmó en Música», «avisó que no puede»; si lo cargó otra persona, «Carla marcó que Marcos no puede». Una cuenta eliminada no dice de quién era: ese nombre ya no existe.
 - **Programa va entero en los chips de Reuniones.** Es una excepción más al corte a 7 letras del 11/12/2026, que sigue vigente para los demás.
+
+### Correos enviados: 90 días y seguimiento anónimo (22/12/2026)
+
+- **Retención:** el registro de cada correo enviado se guarda 90 días y después se borra solo («Sí, 90 días»). Alcanza para revisar un «no me llegó» sin acumular datos. Vale para las tres colas de correo; no toca avisos de la app, historial, pedidos ni respuestas de feedback. Detalle: [EMAIL.md](EMAIL.md).
+- **Seguimiento de Brevo:** queda en anónimo (Ajustes › E-mails transaccionales › Seguimiento › Sí): cuenta aperturas y clics sin asociarlos a cada persona. El plan actual no ofrece apagarlo.
