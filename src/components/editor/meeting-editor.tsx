@@ -1510,7 +1510,7 @@ export function MeetingEditor({
                     </StatusPill>
                   )}
               </span>
-              {saveControl}
+              {saveState.saveSaidByChip ? null : <>{saveControl}</>}
             </div>
             {canPublish && !snapshot.blocks.length && (
               <p id="publish-reason" className="editor-publish-reason">

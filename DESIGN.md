@@ -348,6 +348,19 @@ Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/D
 - **Inicio propio:** la app instalada y «Volver al inicio» del 404 abren `/?ir=inicio`, que lleva a Inicio a quien tiene cuenta aprobada y muestra la agenda pública al resto. El logo lleva a Inicio con sesión aprobada y a la agenda pública sin ella.
 
 
+**Rediseño de cinco pantallas en celular (22/12/2026, propietario, aprobado con maqueta; vigente):**
+
+- **Reuniones › Lista:** una fila de acciones (buscar, «Crear», «···») y una de filtros («Próximas», «Mías», «Historial» y el paso al calendario). La lista va agrupada por día, con el día como rótulo; cada reunión muestra hora, estado y, si tiene puestos, el avance de confirmaciones.
+- **Editor de la reunión:** «Reuniones», «···» y «Publicar» van en una fila sobre el título; no hay barra fija abajo. «Publicar» es el único botón relleno, y solo cuando hay algo para publicar. El estado va bajo el título en una pastilla; el texto «Guardado» no se repite cuando la pastilla ya dice «todo guardado». «Faltan N responsables» es un enlace de texto en color de aviso, de 44 px. Alrededor de las pestañas, 16 px.
+- **«Te toca» dentro de la reunión:** una fila sobre panel liso, bajo las pestañas, con el estado y «Responder» (o «Cambiar respuesta»), que despliega las respuestas, todas con borde; la hora del borrador va adentro. Vale también en escritorio y en las otras pestañas de la reunión. Reemplaza la tarjeta «Te toca» sobre las pestañas y la barra de acciones del editor descritas más abajo.
+- **Bandeja › Responder:** la tarjeta de una invitación lleva la pastilla de fecha, el título en un renglón, «fecha · función · equipo», la nota de quien pide, dos botones («Confirmar» relleno y «No puedo») y un solo párrafo de ayuda. «Aún no lo sé» queda como botón de texto. Las consultas de fecha van en filas compactas.
+- **Equipo (`/mi-area`):** el avance de confirmaciones es neutro (texto y barra de acento). El rojo queda para «No puedo» o una función requerida sin cubrir. La sección se llama «Falta responder · N» y solo «Aún no lo sé» lleva etiqueta. El control de Preparación marca el elegido con relleno de acento. «Cambiar» va junto al título de la tarjeta, con una sola flecha.
+- **Inicio de quien edita reuniones o administra:** «Para hacer · N» es el número de la Bandeja y sus filas suman N. Lo que la Bandeja no cuenta (puestos que faltan, tareas) va bajo «Además», fuera del número. Las fechas propias pendientes llevan «Responder». «Crear reunión» es relleno solo cuando no hay tarjeta de «Ahora». El Inicio del Integrante no cambió.
+
+No estaban en la maqueta y quedan a confirmar por el propietario: «Además» en Inicio, la regla de «Crear reunión», «Te toca» también en escritorio y «Confirmar» con borde dentro de «Responder».
+
+Medido en la app a 360 px, claro y oscuro, con cuentas de prueba locales. Sin probar en celular real.
+
 ### Escritorio — 07/12/2026
 
 Aprobado por el propietario con [Crono-Docu: informes/wireframes-escritorio/index.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframes-escritorio/index.html) (capturas reales del antes y después, y wireframes). Todo se limita al escritorio (≥1024 px con puntero fino); en el celular no cambia nada.
