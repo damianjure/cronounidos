@@ -229,7 +229,7 @@ export function PersonActions({
         </form>
       )}
       {!hideOverflow && (
-        <OverflowMenu label={`Más opciones de ${person.name}`}>
+        <OverflowMenu label={`Más acciones de ${person.name}`}>
           <form action={respondAssignments}>
             {hidden}
             <SubmitButton name="status" value="pending" variant="ghost">

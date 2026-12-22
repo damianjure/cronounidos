@@ -537,7 +537,7 @@ it("una sola fila de controles: sin el selector Calendario / Lista y con el cale
   expect(html).not.toContain("Vista de reuniones");
   expect(html).not.toContain(">Lista</a>");
   expect(html).toMatch(
-    /<div class="schedule-views"><nav class="folder-pills"[\s\S]*?<\/nav><a [^>]*aria-label="Ver como calendario"/,
+    /<div class="schedule-views"><nav class="folder-pills"[\s\S]*?<\/nav><button [^>]*aria-label="Buscar reunión"[^>]*>[\s\S]*?<\/button><a [^>]*aria-label="Ver como calendario"/,
   );
   expect(calendarLink(html)).toContain('href="/calendario"');
   expect(cssValue(".schedule-calendar", "min-height")).toBe("44px");
@@ -549,16 +549,16 @@ const toggle = (html: string) =>
 const searchBar = (html: string) =>
   html.match(/<div[^>]*class="schedule-bar"[^>]*>/)?.[0] ?? "";
 
-it("el buscador y «Filtros» quedan cerrados detrás del botón de la cabecera", async () => {
+it("el buscador y «Filtros» quedan cerrados detrás del botón de la fila de filtros", async () => {
   setup(true, [row()]);
   const html = await render();
   expect(toggle(html)).toContain('aria-expanded="false"');
   expect(toggle(html)).toContain('aria-controls="schedule-search"');
   expect(searchBar(html)).toContain('id="schedule-search"');
   expect(searchBar(html)).toContain("hidden");
-  // The button sits in the header, before «Crear».
-  expect(html.indexOf(toggle(html))).toBeLessThan(
-    html.indexOf('href="/cronograma/nueva"'),
+  // The button sits in the filter row, not in the page header.
+  expect(html.indexOf(toggle(html))).toBeGreaterThan(
+    html.indexOf('class="schedule-views"'),
   );
 });
 it.each<Record<string, string>>([{ q: "Reu" }, { status: "draft" }])(

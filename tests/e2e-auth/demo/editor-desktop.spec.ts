@@ -537,7 +537,7 @@ test("«−» y «+» mueven los minutos de a 5 y «Bajar» sale del menú «·�
     .locator('.block-detail summary[aria-label="Más acciones de actividad"]')
     .click();
   await page
-    .locator(".block-menu-panel")
+    .locator(".block-menu .overflow-menu-panel")
     .getByRole("button", { name: `Mover ${name} abajo`, exact: true })
     .click();
   await expect(blockRows(page).nth(1)).toContainText(name);

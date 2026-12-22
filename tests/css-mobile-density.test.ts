@@ -63,7 +63,7 @@ it("the editor title column can shrink and wraps only when a word cannot fit", (
   );
 });
 it("the header row wraps instead of cutting «Publicar» at large text", () => {
-  expect(cssValue(".editor-mobile-actions", "flex-wrap")).toBe("wrap");
+  expect(cssValue(".page-heading-actions", "grid-column")).toBe("2");
 });
 it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
   expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");

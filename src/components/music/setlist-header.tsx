@@ -27,7 +27,7 @@ export function SetlistHeader({
     ? `${shortDayLabel(nav.date)}${nav.time ? ` · ${nav.time}` : ""}`
     : null;
   return (
-    <>
+    <div className="page-heading page-heading-detail meeting-heading setlist-heading">
       <Link
         className="back-link"
         href={nav ? programaHref(id, nav) : `/cronograma/${id}/ver`}
@@ -35,17 +35,15 @@ export function SetlistHeader({
         <ChevronLeft size={18} aria-hidden="true" />
         {nav?.title ?? title ?? "Reunión"}
       </Link>
-      <div className="page-heading meeting-heading setlist-heading">
-        <div>
-          <h1>Setlist</h1>
-          <p className="muted meeting-meta">
-            {when ? `${when} · ${status}` : status}
-          </p>
-        </div>
-        <div className="meeting-heading-actions">
-          {nav && <MeetingMore id={id} nav={nav} />}
-        </div>
+      <div className="page-heading-actions">
+        {nav && <MeetingMore id={id} nav={nav} />}
       </div>
-    </>
+      <div className="page-heading-title">
+        <h1>Setlist</h1>
+        <p className="muted meeting-meta">
+          {when ? `${when} · ${status}` : status}
+        </p>
+      </div>
+    </div>
   );
 }

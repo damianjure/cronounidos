@@ -42,11 +42,11 @@ export default async function TeamNotes({
     : `/cronograma/${id}/ver${originQuery(query.volver)}`;
   return (
     <>
-      <Link className="back-link" href={meetingHref}>
-        ‹ {snapshot.title}
-      </Link>
-      <div className="page-heading meeting-heading">
-        <div>
+      <div className="page-heading page-heading-detail meeting-heading">
+        <Link className="back-link" href={meetingHref}>
+          ‹ {snapshot.title}
+        </Link>
+        <div className="page-heading-title">
           <h1>Contenido · {notes.teamName}</h1>
           {!snapshot.canEdit && (
             <p className="muted">
@@ -56,7 +56,7 @@ export default async function TeamNotes({
           )}
         </div>
         {meeting.kind === "loaded" && (
-          <div className="meeting-heading-actions">
+          <div className="page-heading-actions">
             <MeetingMore id={id} nav={meeting.data} />
           </div>
         )}

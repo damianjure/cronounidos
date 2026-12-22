@@ -46,7 +46,7 @@ export function PositionActions({
           </Button>
         )}
         {(adjust || history) && (
-          <OverflowMenu label={`Más opciones de ${title}`}>
+          <OverflowMenu label={`Más acciones de ${title}`}>
             {adjust && (
               <button type="button" onClick={() => setAction("adjust")}>
                 Ajustar puesto

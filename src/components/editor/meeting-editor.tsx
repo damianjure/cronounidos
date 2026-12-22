@@ -114,7 +114,8 @@ import {
   type AgendaFrame,
 } from "@/components/agenda/agenda-view";
 import { editorAgenda } from "@/lib/agenda/model";
-import { MenuIcon, MoveIcon } from "@/components/ui-icons";
+import { OverflowMenu } from "@/components/overflow-menu";
+import { MoveIcon } from "@/components/ui-icons";
 // dnd-kit modifier: keep only the vertical movement of the dragged card.
 const lockVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
@@ -1182,7 +1183,7 @@ export function MeetingEditor({
       void persist(current, current, true);
   }
   const secondaryActions = (
-    <div className="secondary-content">
+    <>
       {shareAction}
       {!demo && (
         <Link
@@ -1225,7 +1226,7 @@ export function MeetingEditor({
           </SubmitButton>
         </form>
       )}
-    </div>
+    </>
   );
   // «Modo práctica» says it under the title, through `statusLine`.
   const demoNotice = demo && !practice && (
@@ -1322,8 +1323,8 @@ export function MeetingEditor({
     return (
       <>
         {tabs}
-        <div className="page-heading editor-heading">
-          <div>
+        <div className="page-heading page-heading-detail editor-heading">
+          <div className="page-heading-title">
             <h1>{snapshot.metadata.title}</h1>
             <div className="editor-mobile-state">
               <span className="editor-mobile-schedule">
@@ -1331,7 +1332,7 @@ export function MeetingEditor({
               </span>
             </div>
           </div>
-          <div className="editor-toolbar">
+          <div className="editor-toolbar page-heading-actions">
             <span
               className="editor-save-state"
               aria-live="polite"
@@ -1469,28 +1470,27 @@ export function MeetingEditor({
         <>
           <div className="editor-mobile-heading">
             <section
-              className="editor-mobile-actions"
+              className="page-heading page-heading-detail editor-mobile-actions"
               aria-label="Acciones del cronograma"
             >
               {backLink}
-              <details className="editor-secondary" data-menu>
-                <summary aria-label="Más acciones">
-                  <MenuIcon />
-                </summary>
-                {secondaryActions}
-              </details>
-              {canPublish && (
-                <Button
-                  disabled={publish.disabled}
-                  variant={saveState.publishPrimary ? "default" : "outline"}
-                  aria-describedby={
-                    snapshot.blocks.length ? undefined : "publish-reason"
-                  }
-                  onClick={() => void requestPublish()}
-                >
-                  {demo ? "Simular publicación" : "Publicar"}
-                </Button>
-              )}
+              <div className="page-heading-actions">
+                {canPublish && (
+                  <Button
+                    disabled={publish.disabled}
+                    variant={saveState.publishPrimary ? "default" : "outline"}
+                    aria-describedby={
+                      snapshot.blocks.length ? undefined : "publish-reason"
+                    }
+                    onClick={() => void requestPublish()}
+                  >
+                    {demo ? "Simular publicación" : "Publicar"}
+                  </Button>
+                )}
+                <OverflowMenu panelClassName="secondary-content">
+                  {secondaryActions}
+                </OverflowMenu>
+              </div>
             </section>
             {headerNotes}
             <h1>{snapshot.metadata.title}</h1>
@@ -1554,10 +1554,9 @@ export function MeetingEditor({
                   {demo ? "Simular publicación" : "Publicar"}
                 </Button>
               )}
-              <details className="editor-secondary" data-menu>
-                <summary>Más acciones</summary>
+              <OverflowMenu panelClassName="secondary-content">
                 {secondaryActions}
-              </details>
+              </OverflowMenu>
             </div>
           </div>
           {publishedNext}
