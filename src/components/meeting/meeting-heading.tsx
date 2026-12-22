@@ -7,7 +7,7 @@ import { OverflowMenu } from "@/components/overflow-menu";
 
 type Tone = "ok" | "neutral" | "bad";
 
-/** The state of the meeting in one word, with the tone of its dot. */
+/** The state of the meeting in one word, with the tone of its pill. */
 type Heading = Pick<
   MeetingNav,
   "title" | "date" | "time" | "status" | "published" | "liveRunning"
@@ -22,9 +22,24 @@ export function meetingState(nav: Heading): { label: string; tone: Tone } {
   return { label: "Publicada", tone: "ok" };
 }
 
+/** «Publicada» and its exceptions look the same on every screen of a meeting. */
+export function MeetingStatePill({
+  tone,
+  label,
+}: {
+  tone: Tone | "warn";
+  label: string;
+}) {
+  return (
+    <span className="st" data-tone={tone}>
+      {label}
+    </span>
+  );
+}
+
 /**
  * Header of every screen of one meeting (E4, option 2): the title at 30/800,
- * «Dom 13/12 · 10:00» in tabular numbers with the state and its dot. With
+ * «Dom 13/12 · 10:00» in tabular numbers with the state pill. With
  * `back` it is a detail header: back link and actions in one row, title below.
  */
 export function MeetingHeading({
@@ -64,10 +79,7 @@ export function MeetingHeading({
                 : ""}
             </time>
           )}
-          <span className="meeting-state" data-tone={state.tone}>
-            <span className="state-dot" aria-hidden="true"></span>
-            {state.label}
-          </span>
+          <MeetingStatePill {...state} />
         </p>
       </div>
     </div>

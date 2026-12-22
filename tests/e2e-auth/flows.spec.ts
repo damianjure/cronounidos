@@ -455,13 +455,19 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     timeout: 20_000,
   });
   await page.locator('summary[aria-label="Más acciones"]').click();
+  await page.getByRole("button", { name: "Guardar como plantilla" }).click();
+  const templateSheet = page.getByRole("dialog", {
+    name: "Guardar como plantilla",
+  });
   await expect(
-    page.getByRole("button", { name: "Guardar como plantilla" }),
+    templateSheet.getByRole("button", { name: "Guardar como plantilla" }),
   ).toBeEnabled();
-  await page
+  await templateSheet
     .getByRole("textbox", { name: "Nombre de la plantilla" })
     .fill(templateName);
-  await page.getByRole("button", { name: "Guardar como plantilla" }).click();
+  await templateSheet
+    .getByRole("button", { name: "Guardar como plantilla" })
+    .click();
   // Saving a template keeps the person in the editor.
   await expect(page).toHaveURL(
     /\/cronograma\/[0-9a-f-]{36}\?guardada=plantilla$/,

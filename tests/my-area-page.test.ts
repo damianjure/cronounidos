@@ -403,7 +403,9 @@ it("shows the meeting once, with the selects behind «Cambiar»", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
   const html = await render();
   expect(html).toMatch(/<h2[^>]*>Encuentro A<\/h2>/);
-  expect(html).toMatch(/<summary class="button button-outline">Cambiar<svg/);
+  expect(html).toMatch(
+    /<summary class="button button-outline">Cambiar<\/summary>/,
+  );
 });
 
 it("the Responsable reaches Personas, Disponibilidad and Formaciones below", async () => {

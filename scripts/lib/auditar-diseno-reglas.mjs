@@ -14,7 +14,12 @@ const cerca = (size, esperado) => Math.abs(size - esperado) <= 1;
 function revisarTitulo(t, ancho, F, D) {
   const medido = `${t.funcion} ${t.size}px/${t.weight}`;
   // An empty state speaks like a section (owner, 22/12/2026).
-  if (t.funcion === "seccion" || t.funcion === "vacio") {
+  // A sheet title too; tab text is 16 px (owner, 22/12/2026).
+  if (t.funcion === "pestana") {
+    if (!cerca(t.size, 16)) F("texto-pestana", t, medido, "16px");
+    return;
+  }
+  if (["seccion", "vacio", "hoja"].includes(t.funcion)) {
     const { size, weight } = TITULO_SECCION;
     if (!cerca(t.size, size) || t.weight !== weight)
       F("texto-titulo", t, medido, `${size}/${weight}`);

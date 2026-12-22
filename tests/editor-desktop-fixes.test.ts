@@ -16,9 +16,9 @@ it("the desktop heading says the meeting status once", () => {
   // Only the rehearsal mode keeps the toolbar text: it has no heading status.
   expect(editor.match(/className="editor-save-state"/g)).toHaveLength(1);
   // Desktop keeps the pill line; the mobile heading shows the same pill under
-  // the schedule, next to the save state (22/12/2026).
+  // the schedule, apart from the save state (22/12/2026).
   expect(editor.match(/className="editor-save-line"/g)).toHaveLength(1);
-  expect(editor.match(/className="editor-mobile-chip"/g)).toHaveLength(1);
+  expect(editor).not.toContain("editor-mobile-chip");
 });
 
 it("the add buttons wrap instead of leaving the panel", () => {

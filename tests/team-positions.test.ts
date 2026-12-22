@@ -238,7 +238,7 @@ describe("PositionsMissing", () => {
     m.board.mockResolvedValue(loaded(view(mixed)));
     const html = await draw({ picker: "PICKER" });
     expect(html).toMatch(
-      /<details class="team-change"><summary class="button button-outline">Cambiar<svg[\s\S]*?<\/summary>PICKER<\/details>/,
+      /<details class="team-change"><summary class="button button-outline">Cambiar<\/summary>PICKER<\/details>/,
     );
   });
   it("assigns on this screen: each open post carries the form that returns here", async () => {

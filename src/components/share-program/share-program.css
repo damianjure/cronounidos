@@ -71,9 +71,6 @@
 .share-program-group.is-open > button {
   background: var(--wash);
 }
-.share-program-group.is-open > button svg {
-  transform: rotate(180deg);
-}
 .share-program-switch {
   display: flex;
   align-items: center;

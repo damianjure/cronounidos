@@ -1,10 +1,11 @@
+import { SUMMARY_ROWS } from "@/lib/list-cuts";
 // Inicio in three blocks: «Ahora» (one card), «Para hacer» (at most five rows)
 // and «Tus fechas». Pure decisions only; the page owns the data and the
 // permissions, so nothing here changes what a role sees.
 import type { BandejaItem } from "./bandeja";
 
 /** «Para hacer» shows at most this many rows (simplificar por rol, etapa F). */
-export const FOR_YOU_LIMIT = 5;
+export const FOR_YOU_LIMIT = SUMMARY_ROWS;
 
 /**
  * The first row of «Para hacer»: how many things wait for an answer, from the
