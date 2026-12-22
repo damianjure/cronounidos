@@ -412,5 +412,12 @@ it("applying the migration again changes nothing", async () => {
       "utf8",
     ),
   );
+  // The provider pause patches the claim and redefines the finish.
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218124200_mail_provider_block.sql",
+      "utf8",
+    ),
+  );
   expect(await snapshot()).toEqual(before);
 });

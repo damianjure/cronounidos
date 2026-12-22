@@ -16,6 +16,7 @@ export type MailOutcome = {
     | "retry"
     | "uncertain"
     | "rejected"
+    | "provider_blocked"
     | "invalid_response"
     | "invalid_recipient"
     | "configuration_changed";
@@ -184,6 +185,9 @@ export async function sendMail(
     }
     if (response.status === 429 || response.status >= 500)
       return plain("retry");
+    // Expired key or no credit: nothing is wrong with the mail itself.
+    if ([401, 402, 403].includes(response.status))
+      return plain("provider_blocked");
     return plain("rejected");
   } catch {
     return plain("uncertain");
@@ -193,6 +197,13 @@ export type MailRpc = (
   name: string,
   args: Record<string, unknown>,
 ) => PromiseLike<{ data: unknown; error: unknown }>;
+export type MailSummary = {
+  processed: number;
+  accepted: number;
+  deferred: number;
+  failed: number;
+  providerBlocked?: boolean;
+};
 export async function processFeedbackEmails(
   rpc: MailRpc,
   config: NonNullable<ReturnType<typeof mailConfig>>,
@@ -206,12 +217,19 @@ export async function processFeedbackEmails(
   });
   if (claimed.error) throw new Error("Mail queue unavailable");
   const jobs = z.array(emailJob).max(5).parse(claimed.data);
-  const summary = { processed: 0, accepted: 0, deferred: 0, failed: 0 };
+  const summary: MailSummary = {
+    processed: 0,
+    accepted: 0,
+    deferred: 0,
+    failed: 0,
+  };
   for (const job of jobs) {
     // Frozen retries must never cross a sender/origin or environment cutover.
-    const result: MailOutcome =
-      job.sender.toLowerCase() !== config.sender.toLowerCase() ||
-      job.origin !== config.origin
+    const result: MailOutcome = summary.providerBlocked
+      ? // Claimed already: give it back without calling the provider.
+        { outcome: "provider_blocked", messageId: null }
+      : job.sender.toLowerCase() !== config.sender.toLowerCase() ||
+          job.origin !== config.origin
         ? { outcome: "configuration_changed", messageId: null }
         : await sendFeedbackEmail(job, config.apiKey, fetcher);
     const saved = await rpc("finish_feedback_email", {
@@ -221,6 +239,7 @@ export async function processFeedbackEmails(
       p_message_id: result.messageId,
     });
     if (saved.error) throw new Error("Mail acknowledgement unavailable");
+    if (result.outcome === "provider_blocked") summary.providerBlocked = true;
     summary.processed++;
     if (["accepted", "duplicate"].includes(result.outcome)) summary.accepted++;
     else if (["rejected", "invalid_recipient"].includes(result.outcome))
