@@ -1,0 +1,29 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+
+// Revisión general, tanda 3 (22/12/2026). Measured in the app at 360 px.
+const css = readFileSync("src/app/globals.css", "utf8");
+
+it("Contenidos keeps 8 px between cards, not the 32 of a page stack", () => {
+  expect(css).toMatch(
+    /\.stack\.enlaces-list \{[^}]*gap: var\(--space-2\)[^}]*\}/,
+  );
+});
+
+it("«···» sits beside the title, not alone in a line above the tabs", () => {
+  for (const page of [
+    "src/app/(interno)/material/[id]/page.tsx",
+    "src/app/(interno)/cronograma/[id]/equipos/[teamId]/page.tsx",
+  ]) {
+    const source = readFileSync(page, "utf8");
+    const heading = source.slice(
+      source.indexOf("page-heading meeting-heading"),
+      source.indexOf("<MeetingNav"),
+    );
+    expect(heading, page).toContain("<MeetingMore");
+    expect(
+      source.slice(source.indexOf("<MeetingNav")).split("/>")[0],
+      page,
+    ).toContain("share={false}");
+  }
+});
