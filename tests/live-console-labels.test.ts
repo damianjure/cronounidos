@@ -155,7 +155,8 @@ describe("from the closed console to Cierre", () => {
       closedAt: "2099-11-01T14:00:00Z",
     });
     const html = renderToStaticMarkup(h(LiveConsole, { initial: closed }));
-    expect(html).toContain(cierre);
+    // Drawn as the primary button: `.button` alone has no fill nor border.
+    expect(html).toContain(`class="button button-primary" ${cierre}`);
     expect(text(html)).toContain("Ir al cierre");
   });
   it("does not offer it while the meeting runs", () => {

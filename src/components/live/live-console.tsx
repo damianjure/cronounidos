@@ -995,7 +995,7 @@ export function LiveConsole({
                     {/* On a phone neither «Reunión» nor the bottom bar is
                         drawn here: without this the closing is four taps away. */}
                     <Link
-                      className="button"
+                      className="button button-primary"
                       href={`/cronograma/${snapshot.meetingId}/cierre`}
                     >
                       Ir al cierre
