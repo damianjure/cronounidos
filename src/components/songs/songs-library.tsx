@@ -590,7 +590,9 @@ export async function SongsLibrary({
             {sheetNotice}
             {nextMeeting?.songIds.has(s.id) && (
               <p className="song-add-meeting">
-                <span className="pill">Ya está en {nextMeeting.title}</span>
+                <span className="st st-wrap">
+                  Ya está en {nextMeeting.title}
+                </span>
               </p>
             )}
             <FichaTabs
@@ -782,7 +784,7 @@ export async function SongsLibrary({
             )}
           </summary>
           <p className="song-filter-label muted">Etiqueta</p>
-          <nav className="folder-pills" aria-label="Filtrar por etiqueta">
+          <nav className="filter-pills" aria-label="Filtrar por etiqueta">
             {(
               [
                 [null, "Todas"],
@@ -800,7 +802,7 @@ export async function SongsLibrary({
             ))}
           </nav>
           <p className="song-filter-label muted">Letra</p>
-          <nav className="folder-pills" aria-label="Filtrar por letra">
+          <nav className="filter-pills" aria-label="Filtrar por letra">
             {(
               [
                 [null, "Todas"],
@@ -863,7 +865,7 @@ export async function SongsLibrary({
           gaps.links > 0 ||
           lyricsFilter === "sin" ||
           linksFilter) && (
-          <nav className="folder-pills song-gaps" aria-label="Lo que falta">
+          <nav className="filter-pills song-gaps" aria-label="Lo que falta">
             {(
               [
                 ["Sin letra", gaps.lyrics, lyricsFilter === "sin", "letra"],

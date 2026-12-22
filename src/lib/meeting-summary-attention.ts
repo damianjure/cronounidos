@@ -21,7 +21,7 @@ export type AttentionRow = {
   /** The state in words: «Vencida», «Por confirmar», «Pendiente»… */
   label: string;
   /** Red for what is overdue or critical, yellow for what waits on someone. */
-  tone: "alert" | "pending";
+  tone: "bad" | "warn";
   title: string;
   /** The team, as a muted second line. */
   team?: string;
@@ -79,7 +79,7 @@ export function attentionRows({
       rows.push({
         key: `task-${index}`,
         label: "Pendiente",
-        tone: "pending",
+        tone: "warn",
         title: item.label,
         href: tasksHref(id),
       });
@@ -91,7 +91,7 @@ export function attentionRows({
       rows.push({
         key: `position-${index}`,
         label: critical ? "Crítico" : "Requerido",
-        tone: critical ? "alert" : "pending",
+        tone: critical ? "bad" : "warn",
         title: item.label,
         href: personasHref(id),
       });
@@ -102,7 +102,7 @@ export function attentionRows({
     rows.push({
       key: `position-${index}`,
       label: vacant ? "Sin asignar" : "Pendiente",
-      tone: vacant && critical ? "alert" : "pending",
+      tone: vacant && critical ? "bad" : "warn",
       title: many ? `${role} (${many})` : role,
       team,
       href: personasHref(id, vacant ? "vacant" : "pending"),
@@ -121,7 +121,7 @@ export function attentionRows({
     rows.push({
       key: `task-${t.id}`,
       label: t.overdue ? "Vencida" : "Pendiente",
-      tone: t.overdue ? "alert" : "pending",
+      tone: t.overdue ? "bad" : "warn",
       title: t.title,
       team: teams.get(t.team_id),
       href: tasksHref(id, t.team_id),
@@ -130,7 +130,7 @@ export function attentionRows({
     rows.push({
       key: `lead-${lead.teamId ?? lead.teamName}`,
       label: "Falta quién lidere",
-      tone: "pending",
+      tone: "warn",
       title: lead.teamName,
       href: `${personasHref(id)}${lead.teamId ? `#equipo-${lead.teamId}` : ""}`,
     });

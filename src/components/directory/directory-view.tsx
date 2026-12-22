@@ -204,12 +204,11 @@ export function DirectoryView({
             )}
           </div>
           {initialView === "personas" && (
-            <div className="directory-pills" role="group" aria-label="Mostrar">
+            <div className="filter-pills" role="group" aria-label="Mostrar">
               {pills.map((pill) => (
                 <button
                   key={pill.key}
                   type="button"
-                  className="directory-pill"
                   aria-pressed={pill.on}
                   onClick={() => setFilter(pill.patch)}
                 >

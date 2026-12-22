@@ -174,7 +174,7 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cance
   expect(html).toContain('<time dateTime="2026-11-08">');
   // Title first, then one line with the start time and the state pills.
   expect(html).toMatch(
-    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><time dateTime="10:30">10:30<\/time><span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
+    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><time dateTime="10:30">10:30<\/time><span class="st[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");
@@ -350,7 +350,7 @@ it("primera vez: solo el título, el menú y una tarjeta para armar la primera",
   for (const hidden of [
     "Ver como calendario",
     "schedule-search-toggle",
-    "folder-pills",
+    "filter-pills",
     "Período de reuniones",
     "Cobertura del mes",
   ])
@@ -366,7 +366,7 @@ it("sin próximas pero con historial: la misma tarjeta, «la próxima», y «Ver
   expect(html).toContain('href="/cronograma?view=history');
   expect(html).toContain("Ver historial");
   expect(html).not.toContain("Ver como calendario");
-  expect(html).not.toContain("folder-pills");
+  expect(html).not.toContain("filter-pills");
   expect(html).not.toContain("Cobertura del mes");
 });
 
@@ -385,7 +385,7 @@ it("primera vez no cambia lo que ve quien no edita reuniones", async () => {
 });
 
 const nav = (html: string) =>
-  html.match(/<nav class="folder-pills"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+  html.match(/<nav class="filter-pills"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
 const labels = (html: string) =>
   [...nav(html).matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) =>
     match[1].replace(/<[^>]+>/g, "").replace(/\d+$/, ""),
@@ -420,7 +420,9 @@ it("«Mías» marcada es la lista de las propias, y volver a «Próximas» las s
   expect(nav(html)).toMatch(/href="\/cronograma\?view=upcoming"[^>]*>Próximas/);
 });
 it("el selector es un objetivo táctil de 44 px", () => {
-  expect(cssValue(".folder-pills a", "min-height")).toBe("44px");
+  expect(readFileSync("src/app/globals.css", "utf8")).toMatch(
+    /:is\(\.section-tabs, \.view-tabs, \.filter-pills\) > :is\(a, button\) \{[^}]*min-height: var\(--size-touch\)/,
+  );
 });
 
 it("«Con cambios sin publicar» es una marca solo para quien edita", async () => {
@@ -537,7 +539,7 @@ it("una sola fila de controles: sin el selector Calendario / Lista y con el cale
   expect(html).not.toContain("Vista de reuniones");
   expect(html).not.toContain(">Lista</a>");
   expect(html).toMatch(
-    /<div class="schedule-views"><nav class="folder-pills"[\s\S]*?<\/nav><a [^>]*aria-label="Ver como calendario"/,
+    /<div class="schedule-views"><nav class="filter-pills"[\s\S]*?<\/nav><button [^>]*aria-label="Buscar reunión"[^>]*>[\s\S]*?<\/button><a [^>]*aria-label="Ver como calendario"/,
   );
   expect(calendarLink(html)).toContain('href="/calendario"');
   expect(cssValue(".schedule-calendar", "min-height")).toBe("44px");
@@ -549,16 +551,16 @@ const toggle = (html: string) =>
 const searchBar = (html: string) =>
   html.match(/<div[^>]*class="schedule-bar"[^>]*>/)?.[0] ?? "";
 
-it("el buscador y «Filtros» quedan cerrados detrás del botón de la cabecera", async () => {
+it("el buscador y «Filtros» quedan cerrados detrás del botón de la fila de filtros", async () => {
   setup(true, [row()]);
   const html = await render();
   expect(toggle(html)).toContain('aria-expanded="false"');
   expect(toggle(html)).toContain('aria-controls="schedule-search"');
   expect(searchBar(html)).toContain('id="schedule-search"');
   expect(searchBar(html)).toContain("hidden");
-  // The button sits in the header, before «Crear».
-  expect(html.indexOf(toggle(html))).toBeLessThan(
-    html.indexOf('href="/cronograma/nueva"'),
+  // The button sits in the filter row, not in the page header.
+  expect(html.indexOf(toggle(html))).toBeGreaterThan(
+    html.indexOf('class="schedule-views"'),
   );
 });
 it.each<Record<string, string>>([{ q: "Reu" }, { status: "draft" }])(

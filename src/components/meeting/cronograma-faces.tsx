@@ -16,13 +16,6 @@ type Team = Summary["teams"][number];
 // the teams that still wait as chips (the ones with most missing first), and
 // the finished ones folded into one line.
 const MAX_CHIPS = 2;
-const PILL_TONE = {
-  ok: "success",
-  warn: "pending",
-  bad: "alert",
-  neutral: "neutral",
-} as const;
-
 function TeamChip({
   team,
   onOpen,
@@ -191,7 +184,7 @@ export function CronogramaTeams({
                       size="sm"
                     />
                     <span className="team-ring-name">{person.name}</span>
-                    <span className="pill" data-tone={PILL_TONE[chip.tone]}>
+                    <span className="st" data-tone={chip.tone}>
                       {chip.label}
                     </span>
                     {person.status === "unavailable" && person.canReplace && (

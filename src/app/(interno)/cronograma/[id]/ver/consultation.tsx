@@ -22,7 +22,7 @@ import { ProgramaTeamContent } from "@/components/meeting/programa-team-content"
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
-import { MenuIcon } from "@/components/ui-icons";
+import { OverflowMenu } from "@/components/overflow-menu";
 const taskRow = z.object({
   task_id: z.uuid(),
   title: z.string(),
@@ -116,8 +116,8 @@ export async function Consultation({
   const canShare = navRead.kind === "loaded" && canShareProgram(navRead.data);
   return (
     <>
-      <MeetingBack id={id} volver={volver} date={agenda.date} />
       <MeetingHeading
+        back={<MeetingBack id={id} volver={volver} date={agenda.date} />}
         nav={{
           title: agenda.title,
           date: agenda.date,
@@ -146,25 +146,12 @@ export async function Consultation({
                 Editar
               </Link>
             )}
-            <details className="consult-share">
-              <summary
-                className="button button-outline consult-more"
-                aria-label="Más acciones"
-              >
-                <MenuIcon />
-              </summary>
-              <div className="consult-share-menu">
-                {canShare && (
-                  <Link
-                    className="button button-outline"
-                    href={`/cronograma/${id}/compartir`}
-                  >
-                    Compartir
-                  </Link>
-                )}
-                <PrintButton />
-              </div>
-            </details>
+            <OverflowMenu>
+              {canShare && (
+                <Link href={`/cronograma/${id}/compartir`}>Compartir</Link>
+              )}
+              <PrintButton />
+            </OverflowMenu>
           </>
         }
       >

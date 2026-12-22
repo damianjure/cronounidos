@@ -2,7 +2,7 @@
 import { designTokens } from "@/lib/design-tokens";
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { ChevronDown, Download, Printer, Share2 } from "lucide-react";
+import { Download, Printer, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareLinkActions } from "@/components/meeting/share-link-actions";
 import { appBasePath, appPath } from "@/lib/app-path";
@@ -237,7 +237,7 @@ export function ShareProgram({
                         {activeCount(options, group)} campos activos
                       </small>
                     </span>
-                    <ChevronDown aria-hidden="true" />
+                    <span className="fold-chevron" aria-hidden="true" />
                   </button>
                   {expanded && (
                     <div id={`share-group-${group}`}>

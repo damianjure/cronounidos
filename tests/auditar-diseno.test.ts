@@ -31,17 +31,30 @@ describe("auditar-diseno · reglas", () => {
       ]);
   });
 
-  it("1 título de tarjeta: 20 pasa, 16 es duda, 18 falla", () => {
-    expect(titulo("tarjeta", 20, 700)).toEqual({ fallas: [], dudas: [] });
-    expect(reglas(titulo("tarjeta", 16, 600).dudas)).toEqual([
-      "titulo-tarjeta",
+  it("1 título de hoja: 18/800", () => {
+    expect(titulo("hoja", 18, 800)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("hoja", 16, 700).fallas)).toEqual(["texto-titulo"]);
+  });
+
+  it("1 la letra de una pestaña mide 16", () => {
+    expect(titulo("pestana", 16, 600)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("pestana", 14, 600).fallas)).toEqual([
+      "texto-pestana",
     ]);
+  });
+
+  it("1 título de tarjeta: 16/700 pasa, 16/600 es duda, 18 y 20 fallan", () => {
+    expect(titulo("tarjeta", 16, 700)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("tarjeta", 16, 600).dudas)).toEqual([
+      "texto-peso-titulo",
+    ]);
+    expect(reglas(titulo("tarjeta", 20, 700).fallas)).toEqual(["texto-titulo"]);
     expect(reglas(titulo("tarjeta", 18, 800).fallas)).toEqual(["texto-titulo"]);
   });
 
-  it("1 título de estado vacío va en 20/800", () => {
-    expect(titulo("vacio", 20, 800)).toEqual({ fallas: [], dudas: [] });
-    expect(reglas(titulo("vacio", 20, 700).fallas)).toEqual(["texto-titulo"]);
+  it("1 título de estado vacío va en 18/800", () => {
+    expect(titulo("vacio", 18, 800)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("vacio", 20, 800).fallas)).toEqual(["texto-titulo"]);
   });
 
   it("1 el título de ítem va en 16 aunque sea un h2", () => {
@@ -62,7 +75,7 @@ describe("auditar-diseno · reglas", () => {
     ).toEqual([]);
   });
 
-  it("1 títulos 28/20/16 y pesos 400/600/700", () => {
+  it("1 títulos 28/16/16 y pesos 400/600/700", () => {
     const mal = evaluar(
       foto({
         textos: [
@@ -75,7 +88,7 @@ describe("auditar-diseno · reglas", () => {
       foto({
         textos: [
           { ...it0, tag: "h1", funcion: "pantalla", size: 28, weight: 700 },
-          { ...it0, tag: "h2", funcion: "tarjeta", size: 20, weight: 700 },
+          { ...it0, tag: "h2", funcion: "tarjeta", size: 16, weight: 700 },
           { ...it0, tag: "h3", funcion: "item", size: 16, weight: 600 },
         ],
       }),

@@ -140,7 +140,7 @@ export default async function AreaTeam({
   const teamLabel = (x: { name: string; areaKey: string | null }) =>
     x.areaKey === "program" ? "Coordinación" : x.name;
   const tabBar = (
-    <nav className="admin-tabs" aria-label="Secciones del equipo">
+    <nav className="section-tabs" aria-label="Secciones del equipo">
       <Link
         href={`/mi-area/equipo?area=${area?.teamId ?? ""}&tab=personas`}
         aria-current={tab === "personas" ? "page" : undefined}
@@ -445,7 +445,7 @@ export default async function AreaTeam({
           <span className="member-who">
             <strong>{m.name}</strong>
             {responsible ? (
-              <span className="pill">
+              <span className="st">
                 {area.areaKey === "program"
                   ? "Coordinador de reunión"
                   : levelLabel(m.level)}
@@ -816,19 +816,16 @@ export default async function AreaTeam({
       {notices}
       {tabBar}
       {managed.length > 1 && (
-        <nav aria-label="Equipos">
-          <ul className="team-pills">
-            {managed.map((x) => (
-              <li key={x.teamId}>
-                <Link
-                  href={`/mi-area/equipo?area=${x.teamId}&tab=${tab}`}
-                  aria-current={x.teamId === area.teamId ? "page" : undefined}
-                >
-                  {teamLabel(x)}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav className="filter-pills filter-pills-wrap" aria-label="Equipos">
+          {managed.map((x) => (
+            <Link
+              key={x.teamId}
+              href={`/mi-area/equipo?area=${x.teamId}&tab=${tab}`}
+              aria-current={x.teamId === area.teamId ? "page" : undefined}
+            >
+              {teamLabel(x)}
+            </Link>
+          ))}
         </nav>
       )}
       {tab === "formaciones" ? (

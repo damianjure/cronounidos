@@ -80,8 +80,11 @@ export default async function Cierre({
   if (!cierreStarted(nav))
     return (
       <>
-        <MeetingBack id={id} volver={volver} date={nav.date} />
-        <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
+        <MeetingHeading
+          back={<MeetingBack id={id} volver={volver} date={nav.date} />}
+          nav={nav}
+          actions={<MeetingMore id={id} nav={nav} />}
+        />
         <MeetingNav id={id} moment="cierre" volver={volver} bare />
         <EmptyState
           framed
@@ -154,8 +157,11 @@ export default async function Cierre({
     !teams.teams.some((team) => team.attendance?.kind === "failure");
   return (
     <>
-      <MeetingBack id={id} volver={volver} date={nav.date} />
-      <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />}>
+      <MeetingHeading
+        back={<MeetingBack id={id} volver={volver} date={nav.date} />}
+        nav={nav}
+        actions={<MeetingMore id={id} nav={nav} />}
+      >
         {fullSummary?.closedBy && (
           <p className="muted">Cerró {fullSummary.closedBy}</p>
         )}

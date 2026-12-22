@@ -138,10 +138,7 @@ describe("E4 · measured spacing", () => {
 describe("E4 · the row fits at 360 px", () => {
   it("tabs do not shrink and keep the narrow padding of the old moments row", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
-    expect(css).toContain(".reunion-tabs a { flex: 1 0 auto; }");
-    expect(css).not.toMatch(
-      /\.reunion-tabs a \{ flex: 1 0 auto; padding-inline/,
-    );
+    expect(css).toContain(".section-tabs > :is(a, button) { flex: 1 0 auto; }");
   });
 });
 
@@ -157,14 +154,12 @@ describe("E4 · option 2, the meeting header", () => {
       }),
     );
   };
-  it("title, then «Dom 13/12 · 10:00» in tabular numbers and the state with a dot", async () => {
+  it("title, then «Dom 13/12 · 10:00» in tabular numbers and the state in a pill", async () => {
     const html = await draw({ ...base, time: "10:00" });
     expect(html).toContain("<h1>Culto del domingo</h1>");
     expect(html).toMatch(/class="meeting-meta"/);
     expect(html.replace(/<[^>]*>/g, "")).toContain("Dom 13/12 · 10:00");
-    expect(html).toMatch(
-      /class="meeting-state" data-tone="ok"><span class="state-dot" aria-hidden="true"><\/span>Publicada/,
-    );
+    expect(html).toContain('<span class="st" data-tone="ok">Publicada</span>');
   });
   it("says Borrador, Finalizada or Cancelada with their tone", async () => {
     const draft = await draw({ ...base, status: "draft", published: false });
@@ -180,7 +175,7 @@ describe("E4 · option 2, the meeting header", () => {
     const html = await draw({ ...base, time: "" }, "Editar");
     expect(html.replace(/<[^>]*>/g, "")).not.toContain("·  ·");
     expect(html).toMatch(
-      /class="meeting-heading-actions"><a href="\/x">Editar<\/a><\/div>/,
+      /class="page-heading-actions"><a href="\/x">Editar<\/a><\/div>/,
     );
   });
   it("the screens use it: Ver, Personas, En vivo and Cierre", () => {
@@ -198,7 +193,7 @@ describe("E4 · option 2, the meeting header", () => {
     const tokens = readFileSync("src/app/tokens.css", "utf8");
     expect(tokens).toMatch(/--text-title: 1\.75rem;/);
     expect(css).toMatch(
-      /\.meeting-heading h1 \{[^}]*font-size: var\(--text-title\);[^}]*font-weight: var\(--weight-heavy\);/,
+      /\.meeting-heading h1 \{[^}]*font-size: var\(--text-title\);[^}]*font-weight: var\(--weight-bold\);/,
     );
     expect(css).toMatch(/\.meeting-meta \{[^}]*tabular-nums/);
   });

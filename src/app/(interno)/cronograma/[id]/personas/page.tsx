@@ -373,8 +373,11 @@ export default async function Personas({
                 : undefined
         }
       >
-        <MeetingBack id={id} volver={volver} date={nav.date} />
-        <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
+        <MeetingHeading
+          back={<MeetingBack id={id} volver={volver} date={nav.date} />}
+          nav={nav}
+          actions={<MeetingMore id={id} nav={nav} />}
+        />
         <MeetingNav
           id={id}
           moment="preparar"

@@ -454,14 +454,20 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await expect(page.locator(".editor-save-status")).toHaveText("Guardado", {
     timeout: 20_000,
   });
-  await page.locator(".editor-secondary > summary").click();
+  await page.locator('summary[aria-label="Más acciones"]').click();
+  await page.getByRole("button", { name: "Guardar como plantilla" }).click();
+  const templateSheet = page.getByRole("dialog", {
+    name: "Guardar como plantilla",
+  });
   await expect(
-    page.getByRole("button", { name: "Guardar como plantilla" }),
+    templateSheet.getByRole("button", { name: "Guardar como plantilla" }),
   ).toBeEnabled();
-  await page
+  await templateSheet
     .getByRole("textbox", { name: "Nombre de la plantilla" })
     .fill(templateName);
-  await page.getByRole("button", { name: "Guardar como plantilla" }).click();
+  await templateSheet
+    .getByRole("button", { name: "Guardar como plantilla" })
+    .click();
   // Saving a template keeps the person in the editor.
   await expect(page).toHaveURL(
     /\/cronograma\/[0-9a-f-]{36}\?guardada=plantilla$/,
@@ -539,7 +545,7 @@ test("reunión: crea borrador y cancela conservando historial", async ({
     .locator("li")
     .filter({ has: page.getByRole("heading", { name: title }) });
   await expect(row).toContainText("Borrador");
-  await row.locator("summary[aria-label^='Más opciones']").click();
+  await row.locator("summary[aria-label^='Más acciones']").click();
   await row.getByRole("button", { name: "Cancelar reunión" }).click();
   await page
     .getByRole("alertdialog", { name: "¿Cancelar esta reunión?" })
@@ -830,7 +836,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .click();
   await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(group.getByRole("status")).toContainText("Respuesta guardada");
-  await expect(group.locator(".place-head .pill")).toHaveText([
+  await expect(group.locator(".place-head .st")).toHaveText([
     /Confirmado/,
     /Confirmado/,
   ]);
@@ -842,7 +848,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       has: page.getByRole("heading", { name: title }),
     });
   const first = place("Primer rol ficticio");
-  const state = (title: string) => place(title).locator(".place-head .pill");
+  const state = (title: string) => place(title).locator(".place-head .st");
   // «No puede» asks to confirm in place, with no reason.
   await first.getByText("Más opciones", { exact: true }).click();
   await first.getByRole("button", { name: "No puede", exact: true }).click();

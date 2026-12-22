@@ -257,7 +257,7 @@ it("labels the program area and its roles without changing the form values", asy
   const html = await render();
   expect(html).toContain("<h1>Equipo · Coordinación</h1>");
   expect(html).toContain("Controlar el vivo");
-  expect(html).toContain('class="pill">Coordinador de reunión</span>');
+  expect(html).toContain('class="st">Coordinador de reunión</span>');
   expect(html).toContain(`name="team" value="${teamId}"`);
   expect(html).toContain('name="program" value="1"');
 });

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
 
@@ -10,7 +11,9 @@ it("supporting text under a page title is small and tight", () => {
 
 it("phones use the narrower page and panel gutters", () => {
   expect(cssValue(".main", "padding-inline", phone)).toBe("var(--space-4)");
-  expect(cssValue(".panel", "padding", phone)).toBe("var(--space-4)");
+  // Cards take 12 px at every width (DESIGN.md «Tarjetas», 22/12/2026).
+  expect(cssValue(".panel", "padding")).toBe("var(--space-3)");
+  expect(cssValue(".panel", "padding", phone)).toBeUndefined();
 });
 
 it("the editor timeline panel drops its own frame on phones (rows are the cards)", () => {
@@ -63,10 +66,12 @@ it("the editor title column can shrink and wraps only when a word cannot fit", (
   );
 });
 it("the header row wraps instead of cutting «Publicar» at large text", () => {
-  expect(cssValue(".editor-mobile-actions", "flex-wrap")).toBe("wrap");
+  expect(cssValue(".page-heading-actions", "grid-column")).toBe("2");
 });
 it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
-  expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");
+  expect(readFileSync("src/app/globals.css", "utf8")).toMatch(
+    /\.filter-pills\) > :is\(a, button\) \{[^}]*white-space: nowrap/,
+  );
 });
 
 // T4-5: a ghost button gets a thin border and the same height as its siblings,

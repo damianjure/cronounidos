@@ -122,7 +122,7 @@ it("la lista de canciones se ve sin abrir el desplegable", () => {
 it("marca solo lo que falta: chip «Sin letra» y «sin voz» suave", () => {
   const html = render(block(), view());
   // Una sola canción sin letra y una sola sin voz: una marca de cada una.
-  expect(times(html, 'data-tone="pending"')).toBe(1);
+  expect(times(html, 'data-tone="warn"')).toBe(1);
   expect(html).toContain("Sin letra");
   expect(times(html, "sin voz</small>")).toBe(1);
   // Lo que está completo no lleva marca: las dos canciones con letra y con voz

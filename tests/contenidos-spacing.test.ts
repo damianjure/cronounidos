@@ -17,7 +17,7 @@ it("«···» sits beside the title, not alone in a line above the tabs", () =>
   ]) {
     const source = readFileSync(page, "utf8");
     const heading = source.slice(
-      source.indexOf("page-heading meeting-heading"),
+      source.indexOf("page-heading page-heading-detail meeting-heading"),
       source.indexOf("<MeetingNav"),
     );
     expect(heading, page).toContain("<MeetingMore");

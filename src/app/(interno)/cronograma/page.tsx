@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { weekdayDateLabel } from "@/lib/date-label";
 import Link from "next/link";
-import { ScheduleHeader } from "@/components/schedule-header";
+import { ScheduleFilterRow } from "@/components/schedule-filter-row";
 import { appPath } from "@/lib/app-path";
 import { monthRange } from "@/lib/calendar/model";
 import { z } from "zod";
@@ -202,17 +202,19 @@ export default async function Schedule({
     <>
       {teamLeader && (
         <Link className="button button-primary" href="/cronograma/nueva">
-          <Plus size={18} aria-hidden="true" /> Reunión de equipo
+          <Plus size={18} aria-hidden="true" />
+          <span className="action-word">Reunión de equipo</span>
         </Link>
       )}
       {permission.data && (
         <>
           {!nothingUpcoming && (
             <Link className="button button-primary" href="/cronograma/nueva">
-              <Plus size={18} aria-hidden="true" /> Crear
+              <Plus size={18} aria-hidden="true" />
+              <span className="action-word">Crear</span>
             </Link>
           )}
-          <OverflowMenu label="Más opciones del cronograma">
+          <OverflowMenu>
             <Link href="/practica">Reunión de ejemplo</Link>
             <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
             <Link href="/recursos?tab=contenidos">Contenidos</Link>
@@ -269,21 +271,10 @@ export default async function Schedule({
   ) : null;
   return (
     <>
-      {nothingUpcoming ? (
-        <div className="page-heading">
-          <div>
-            <h1>Reuniones</h1>
-          </div>
-          <div className="editor-toolbar">{headerActions}</div>
-        </div>
-      ) : (
-        <ScheduleHeader
-          search={searchForm}
-          active={Boolean(filters.q) || filters.status !== "all"}
-        >
-          {headerActions}
-        </ScheduleHeader>
-      )}
+      <div className="page-heading">
+        <h1>Reuniones</h1>
+        <div className="page-heading-actions">{headerActions}</div>
+      </div>
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "cancelar"
@@ -336,8 +327,11 @@ export default async function Schedule({
         <section className="panel" aria-label="Listado de reuniones">
           {/* One row, one choice: what to list (tanda 7 of the UI/UX plan).
               «Mías» only narrows «Próximas», so the history never offers it. */}
-          <div className="schedule-views">
-            <nav className="folder-pills" aria-label="Qué reuniones ver">
+          <ScheduleFilterRow
+            search={searchForm}
+            active={Boolean(filters.q) || filters.status !== "all"}
+          >
+            <nav className="filter-pills" aria-label="Qué reuniones ver">
               {pills.map((option) => {
                 const current =
                   filters.view === option.view &&
@@ -379,7 +373,7 @@ export default async function Schedule({
             >
               <CalendarDays size={20} aria-hidden="true" />
             </Link>
-          </div>
+          </ScheduleFilterRow>
           <div className="schedule-days">
             {days.map((day) => (
               <section key={day.date} className="schedule-day-group">
@@ -421,13 +415,13 @@ export default async function Schedule({
                             out of the ordinary gets a pill. */}
                               {m.status !== "published" && (
                                 <span
-                                  className="pill schedule-state"
+                                  className="st schedule-state"
                                   data-state={m.status}
                                   data-tone={
                                     m.status === "draft"
-                                      ? "pending"
+                                      ? "warn"
                                       : m.status === "cancelled"
-                                        ? "alert"
+                                        ? "bad"
                                         : undefined
                                   }
                                 >
@@ -435,12 +429,12 @@ export default async function Schedule({
                                 </span>
                               )}
                               {changes && (
-                                <span className="pill" data-tone="pending">
+                                <span className="st" data-tone="warn">
                                   Con cambios sin publicar
                                 </span>
                               )}
                               {interruptedLive.has(m.id) && (
-                                <span className="pill" data-tone="alert">
+                                <span className="st" data-tone="bad">
                                   Jornada interrumpida
                                 </span>
                               )}
@@ -457,7 +451,7 @@ export default async function Schedule({
                             <div className="meeting-row-actions">
                               <OverflowMenu
                                 bare
-                                label={`Más opciones de ${m.title}`}
+                                label={`Más acciones de ${m.title}`}
                               >
                                 {open && permission.data && (
                                   <Link href={`/cronograma/${m.id}`}>

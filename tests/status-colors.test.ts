@@ -12,7 +12,7 @@ const rule = (selector: string) =>
 describe("status colours", () => {
   it("renders the gray coverage state with neutral tokens, not the green wash", () => {
     const gray = css.match(
-      /\.coverage-dot\[data-coverage="gray"\],\s*\.coverage-badge\[data-coverage="gray"\]\s*\{([^}]*)\}/,
+      /\.coverage-dot\[data-coverage="gray"\]\s*\{([^}]*)\}/,
     )?.[1];
     expect(gray).toContain("background: var(--bg)");
     expect(gray).toContain("color: var(--muted)");
@@ -22,7 +22,7 @@ describe("status colours", () => {
   // 03/12/2026: a pill with no tone said «done» (green) for «Pendiente» or
   // «Inactiva». Gray is the default; colour has to be asked for.
   it("renders a pill with no tone in neutral gray", () => {
-    const base = css.match(/^\.pill \{([^}]*)\}/m)?.[1] ?? "";
+    const base = css.match(/^\.st \{([^}]*)\}/m)?.[1] ?? "";
     expect(base).toContain("background: var(--status-neutral-bg)");
     expect(base).toContain("color: var(--status-neutral-fg)");
   });
@@ -30,9 +30,7 @@ describe("status colours", () => {
   // Approved 03/12/2026: fill = something to attend to; green outline = fine,
   // informative only; gray = plain data.
   it("draws every green status as an outline, never a fill", () => {
-    const outline = css.match(
-      /\.pill\[data-tone="success"\],[^{]*\.st\[data-tone="ok"\][^{]*\{([^}]*)\}/,
-    )?.[1];
+    const outline = css.match(/^\.st\[data-tone="ok"\][^{]*\{([^}]*)\}/m)?.[1];
     expect(outline).toContain("background: transparent");
     expect(outline).toContain("color: var(--coverage-green-fg)");
     expect(outline).toContain("box-shadow: inset 0 0 0 1px currentColor");
@@ -44,22 +42,20 @@ describe("status colours", () => {
   it("marks Crítico and Requerido as urgency in the meeting summary", () => {
     // 08/12/2026: the mapping moved to the attention helper of the summary.
     const page = read("src/lib/meeting-summary-attention.ts");
-    expect(page).toMatch(/tone: critical \? "alert" : "pending"/);
+    expect(page).toMatch(/tone: critical \? "bad" : "warn"/);
   });
 
   it("gives pending pills the warning pair and declines the danger pair", () => {
-    expect(rule('\\.pill\\[data-tone="pending"\\]')).toContain(
+    expect(rule('\\.st\\[data-tone="warn"\\]')).toContain(
       "--coverage-yellow-bg",
     );
-    expect(rule('\\.pill\\[data-tone="alert"\\]')).toContain(
-      "--coverage-red-bg",
-    );
+    expect(rule('\\.st\\[data-tone="bad"\\]')).toContain("--coverage-red-bg");
   });
 
   it("marks a person's pending and declined answers in Personas", () => {
     const sheet = read("src/components/meeting/person-sheet.tsx");
-    expect(sheet).toMatch(/pending: "pending"/);
-    expect(sheet).toMatch(/unavailable: "alert"/);
+    expect(sheet).toMatch(/pending: "warn"/);
+    expect(sheet).toMatch(/unavailable: "bad"/);
     expect(sheet).toContain("data-tone={TONE[status]}");
   });
 

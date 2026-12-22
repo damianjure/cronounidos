@@ -22,7 +22,7 @@ export function SummaryAttention({
           {rows.map((row) => (
             <li key={row.key} className="tap-row">
               <Link href={row.href}>
-                <span className="pill" data-tone={row.tone}>
+                <span className="st" data-tone={row.tone}>
                   {row.label}
                 </span>
                 <span className="tap-row-text">
@@ -101,14 +101,14 @@ export function SummaryTiles({
           </strong>
           <span className="summary-tile-line">
             {p.pending > 0 && (
-              <span className="pill" data-tone="pending">
+              <span className="st" data-tone="warn">
                 {plural(p.pending, "pendiente", "pendientes")}
               </span>
             )}
             {p.unassigned > 0 && (
               <span
-                className="pill"
-                data-tone={p.criticalUnassigned > 0 ? "alert" : "pending"}
+                className="st"
+                data-tone={p.criticalUnassigned > 0 ? "bad" : "warn"}
               >
                 {p.unassigned} sin asignar
               </span>

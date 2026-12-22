@@ -33,9 +33,11 @@ describe("empty state with icon, hint and action", () => {
     expect(box).toMatch(/flex-direction:\s*column/);
     expect(box).toMatch(/text-align:\s*center/);
     expect(box).toMatch(/border:\s*0/);
-    expect(rule(".empty-state > h2")).toMatch(
-      /font-weight:\s*var\(--weight-heavy\)/,
-    );
+    expect(
+      rule(
+        ".empty-state > h2,\n.empty h2,\n.empty h3,\n.panel.empty > h3:first-child",
+      ),
+    ).toMatch(/font-weight:\s*var\(--weight-heavy\)/);
     expect(rule(".empty-icon")).toMatch(/background:\s*var\(--wash\)/);
   });
 });
@@ -119,7 +121,7 @@ describe("Mi servicio: an empty «Próximas» says what to do next", () => {
   });
   it("the first heading under the tabs sits 16 below them, not 32", () => {
     expect(
-      rule(".main > .admin-tabs + section > .section-heading:first-child"),
+      rule(".main > .section-tabs + section > .section-heading:first-child"),
     ).toMatch(/margin-top:\s*var\(--space-4\)/);
   });
   it("the page wires the action to the availability tab", () => {

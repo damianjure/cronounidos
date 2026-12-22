@@ -544,9 +544,9 @@ describe("E3 · option 1 on Inicio", () => {
     );
     expect(html).not.toContain("Estás al día");
   });
-  it("«Próximas» lists three and «Ver las N» opens the whole schedule", async () => {
+  it("«Próximas» lists five and «Ver las N» opens the whole schedule", async () => {
     member();
-    m.upcoming = [1, 2, 3, 4, 5].map((n) => ({
+    m.upcoming = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
       id: `7777777${n}-7777-4777-8777-777777777777`,
       title: `Reunión ${n}`,
       date: `2099-11-0${n}`,
@@ -554,8 +554,8 @@ describe("E3 · option 1 on Inicio", () => {
     }));
     const html = await render();
     const next = section(html, "Próximas");
-    expect(next.match(/class="tap-row"/g)).toHaveLength(3);
-    expect(next).toMatch(/href="\/cronograma"[^>]*>Ver las 5/);
+    expect(next.match(/class="tap-row"/g)).toHaveLength(5);
+    expect(next).toMatch(/href="\/cronograma"[^>]*>Ver las 7/);
   });
   it("what others ask is not a card of Inicio any more: the Bandeja's number row counts it", async () => {
     m.person = T2;

@@ -336,7 +336,7 @@ function PostRow({
         </SheetButton>
       )}
       {!assignment && (canAdjust || post.history.length > 0) && (
-        <OverflowMenu label={`Más opciones de ${label}`} bare>
+        <OverflowMenu label={`Más acciones de ${label}`} bare>
           {canAdjust && (
             <SheetButton to={adjustKey(post)}>Ajustar puesto</SheetButton>
           )}

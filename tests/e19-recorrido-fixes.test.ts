@@ -156,30 +156,30 @@ it("borrar la actividad abierta en el panel móvil cierra el panel", () => {
 // R-4 · The «…» menu is one popover with three items alike.
 it("el menú «…» agrupa sus tres ítems con el mismo estilo", () => {
   const menu = editor.match(
-    /<details className="block-menu"[\s\S]*?<\/details>/,
+    /<OverflowMenu\s+label="Más acciones de actividad"[\s\S]*?<\/OverflowMenu>/,
   )?.[0];
   expect(menu).toBeDefined();
-  expect(menu).toContain('className="block-menu-panel"');
+  expect(menu).toContain('className="block-menu"');
   // «Eliminar» is a ghost button like «Duplicar», not a bordered icon button.
   expect(menu).not.toContain('className="icon-button"');
   expect(menu).toMatch(
     /<Button[^>]*aria-label=\{`Eliminar \$\{active\.name\}`\}/,
   );
   expect(menu).toContain("Eliminar");
-  expect(cssValue(".block-menu-panel", "position")).toBe("absolute");
-  expect(cssValue(".block-menu-panel", "z-index")).toBeDefined();
-  expect(cssValue(".block-menu-panel", "background")).toBe("var(--panel)");
-  expect(cssValue(".block-menu-panel button", "justify-content")).toBe(
+  expect(cssValue(".overflow-menu-panel", "position")).toBe("absolute");
+  expect(cssValue(".overflow-menu-panel", "z-index")).toBeDefined();
+  expect(cssValue(".overflow-menu-panel", "background")).toBe("var(--panel)");
+  expect(cssValue(".overflow-menu-panel button", "justify-content")).toBe(
     "flex-start",
   );
 });
 
 it("el menú «…» conserva Duplicar, Guardar como plantilla de actividad y el borrado con su nombre accesible", () => {
   const menu = editor.match(
-    /<details className="block-menu"[\s\S]*?<\/details>/,
+    /<OverflowMenu\s+label="Más acciones de actividad"[\s\S]*?<\/OverflowMenu>/,
   )?.[0];
   expect(menu).toContain("Duplicar actividad");
   expect(menu).toContain("Guardar como plantilla de actividad");
   expect(menu).toContain("requestDelete(active.clientKey)");
-  expect(menu).toContain('aria-label="Más acciones de actividad"');
+  expect(menu).toContain('label="Más acciones de actividad"');
 });

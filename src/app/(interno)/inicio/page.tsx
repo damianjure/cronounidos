@@ -34,6 +34,7 @@ import {
   forYou,
   staffRows,
 } from "@/lib/home-groups";
+import { SUMMARY_ROWS } from "@/lib/list-cuts";
 import { bandejaList } from "@/lib/bandeja";
 import { loadBandeja } from "@/lib/bandeja-load";
 import { onceRpc } from "@/lib/once-rpc";
@@ -757,7 +758,7 @@ export default async function Dashboard({
   const listedAssignments = upcomingDates(
     ownMeetings,
     emphasized?.id,
-    UPCOMING_SHOWN,
+    SUMMARY_ROWS,
   );
   // An assignment that «Tus fechas» already lists with its state and the same
   // way to answer it is not repeated here (tanda 7: one meeting, one place).
@@ -840,7 +841,11 @@ export default async function Dashboard({
         accepted={accepted}
         requests={staff ? [] : pendingRequests}
       >
-        <RehearsalInvites invites={invitations.rehearsals} inCard />
+        <RehearsalInvites
+          invites={invitations.rehearsals}
+          inCard
+          lead={!proposals.length && !offers?.length}
+        />
       </ResponseCard>
     ) : null;
   if (showingAll) {
@@ -1091,9 +1096,9 @@ export default async function Dashboard({
       {showDates && (
         <AssignmentDates
           assignments={listedAssignments}
-          meetings={nearby.slice(0, UPCOMING_SHOWN)}
+          meetings={nearby.slice(0, SUMMARY_ROWS)}
           moreMeetings={
-            foldedMeetings.length > Math.min(nearby.length, UPCOMING_SHOWN)
+            foldedMeetings.length > Math.min(nearby.length, SUMMARY_ROWS)
               ? foldedMeetings.length
               : 0
           }
@@ -1122,8 +1127,6 @@ export default async function Dashboard({
   );
 }
 
-// «Tus fechas» shows the first three; «Ver las N» opens the whole list.
-const UPCOMING_SHOWN = 3;
 /** Where a pending assignment is answered (the same link in every list). */
 const answerPath = (meetingId: string) =>
   `/bandeja?tab=responder&meeting=${meetingId}`;

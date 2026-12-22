@@ -7,6 +7,7 @@ import {
   withMissing,
   type MeetingContents,
 } from "@/lib/contents/by-meeting";
+import { TapList, TapRow } from "@/components/tap-row";
 
 const STATUS: Record<string, string> = {
   published: "Publicada",
@@ -124,9 +125,11 @@ function Meeting({
           {linked.length === 0 && meeting.blocks.length > 0 && (
             <p className="muted">Sin enlace</p>
           )}
-          <p className="page-links">
-            <Link href={`/repertorio/${meeting.id}`}>Canciones →</Link>
-          </p>
+          <div className="card-links">
+            <TapList>
+              <TapRow href={`/repertorio/${meeting.id}`} title="Canciones" />
+            </TapList>
+          </div>
         </>
       )}
     </li>
@@ -156,7 +159,7 @@ export function ContentsByMeeting({
     <section aria-label="Contenidos por reunión">
       {/* A <nav>, not a <p>: links outside a nav get the global action-link
           colour, which made the current filter's text the same as its fill. */}
-      <nav className="folder-pills" aria-label="Filtro">
+      <nav className="filter-pills" aria-label="Filtro">
         <Link
           href={`${base}&periodo=proximas`}
           aria-current={

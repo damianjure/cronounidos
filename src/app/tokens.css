@@ -102,7 +102,6 @@
   --space-topbar-desktop-gap: 13px;
   --space-editor-duration-action: 34px;
   --space-live-stage-card: clamp(14px, 3vw, 28px);
-  --space-button-compact: 9px;
   --space-agenda-indent: 7px;
   --space-inline-icon: 0.3em;
   --offset-inline-icon: -0.15em;
@@ -116,6 +115,7 @@
   --space-document-diff-cell: 0.375rem;
   --space-document-diff-inline: 0.5rem;
   /* Capas compartidas: velo + hoja/diálogo, y lo que va sobre todo (salto, barra de ruta). */
+  --z-menu: 19;
   --z-scrim: 60;
   --z-sheet: 61;
   --z-top: 100;

@@ -161,7 +161,7 @@ export function PositionsReplacements({
         id="reemplazos"
         title="Reemplazos"
         open={open}
-        tone={unresolved ? "pending" : "success"}
+        tone={unresolved ? "warn" : "ok"}
         state={
           unresolved
             ? `${unresolved} ${unresolved === 1 ? "abierto" : "abiertos"}`

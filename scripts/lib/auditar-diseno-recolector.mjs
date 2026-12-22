@@ -92,6 +92,9 @@ export function recolectar() {
   const funcionDe = (e) => {
     if (e.tagName === "H1") return "pantalla";
     if (e.matches(".item-title")) return "item";
+    if (e.matches(".detail-sheet-header h2")) return "hoja";
+    if (e.matches(":is(.section-tabs,.view-tabs) > :is(a,button)"))
+      return "pestana";
     if (e.matches(".section-heading,.inicio-group-title,.section-title > h2"))
       return "seccion";
     if (!e.matches("h2,h3,h4")) return undefined;

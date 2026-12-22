@@ -137,7 +137,9 @@ it("el editor no repite el «⋮»: comparte desde el de su barra", () => {
 it("«Compartir programa» va dentro de «⋮» en el encabezado, con su regla de permiso", () => {
   const html = draw(planner, "preparar", "programa");
   expect(html).toContain('aria-label="Más acciones"');
-  expect(html).toMatch(/class="consult-share-menu">.*?>Compartir programa</);
+  expect(html).toMatch(
+    /class="overflow-menu-panel">.*?>Compartir programa<\/a>/,
+  );
   expect(html.match(/Compartir/g)).toHaveLength(1);
   expect(html).toContain(`href="/cronograma/${id}/compartir"`);
   expect(canShareProgram(planner)).toBe(true);

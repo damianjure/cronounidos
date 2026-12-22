@@ -196,7 +196,7 @@ export function InvitationList({
         {invitations.map((r) => (
           <li key={r.id}>
             <strong>{r.name}</strong>{" "}
-            <span className="pill">{stateLabel[r.state]}</span>
+            <span className="st">{stateLabel[r.state]}</span>
             <p className="muted">
               {r.email ?? "Sin correo"}
               {r.state === "pending" && r.until
@@ -218,7 +218,7 @@ export function InvitationList({
           <li key={l.id}>
             {l.reference ? <strong>{l.reference} · </strong> : null}
             Enlace creado el {l.createdAt}{" "}
-            <span className="pill">{stateLabel[l.state]}</span>
+            <span className="st">{stateLabel[l.state]}</span>
             {l.state === "pending" && (
               <>
                 <span className="muted"> · vence el {l.until}</span>

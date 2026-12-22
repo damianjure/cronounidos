@@ -170,10 +170,8 @@ export async function AccessBlock({
       {!unified && (
         <p className="muted">
           <span
-            className="pill"
-            data-tone={
-              pending || status === "suspended" ? "neutral" : "success"
-            }
+            className="st"
+            data-tone={pending || status === "suspended" ? "neutral" : "ok"}
           >
             {!pending && status !== "suspended" && (
               <span aria-hidden="true">✓ </span>

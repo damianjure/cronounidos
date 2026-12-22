@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
 import { PositionActions } from "@/components/editor/position-actions";
@@ -202,8 +201,8 @@ export async function PositionsMissing({
         )}
         {counts && (
           <p
-            className={problem ? "coverage-badge" : "muted"}
-            data-coverage={problem ? "red" : undefined}
+            className={problem ? "st st-wrap" : "muted"}
+            data-tone={problem ? "bad" : undefined}
           >
             {counts}
           </p>
@@ -215,10 +214,7 @@ export async function PositionsMissing({
         )}
         {picker && (
           <details className="team-change">
-            <summary className="button button-outline">
-              Cambiar
-              <ChevronDown size={16} aria-hidden="true" />
-            </summary>
+            <summary className="button button-outline">Cambiar</summary>
             {picker}
           </details>
         )}

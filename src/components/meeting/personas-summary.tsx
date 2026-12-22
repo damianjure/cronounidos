@@ -96,13 +96,9 @@ export function TeamCoverageHead({
         <small>{teamLine(team, ready)}</small>
       </span>
       <span
-        className="pill"
+        className="st"
         data-tone={
-          !team.total
-            ? "neutral"
-            : team.open.length === 0
-              ? "success"
-              : "pending"
+          !team.total ? "neutral" : team.open.length === 0 ? "ok" : "warn"
         }
       >
         {team.total ? (

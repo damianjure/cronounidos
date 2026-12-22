@@ -1,4 +1,5 @@
 "use client";
+import { CATALOGUE_ROWS } from "@/lib/list-cuts";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import {
 } from "@/lib/staffing/responsible-list";
 type Person = { id: string; name: string };
 /** Past this many rows the rest stays behind a button. */
-const SHOWN = 12;
 
 // The people of an activity: tap a person to add them, tap again to take them
 // out. Typing narrows the list over the whole directory and offers «invitado»
@@ -75,7 +75,7 @@ export function ResponsiblePicker({
     unavailable,
   });
   const total = groups.reduce((n, group) => n + group.people.length, 0);
-  let room = all || name ? Infinity : SHOWN;
+  let room = all || name ? Infinity : CATALOGUE_ROWS;
   const actions = typedActions(query, canCreatePerson);
   return (
     <div className="responsible-picker">
@@ -150,7 +150,7 @@ export function ResponsiblePicker({
                     {person.detail && <small>{person.detail}</small>}
                   </span>
                   {person.away && (
-                    <span className="pill" data-state="unavailable">
+                    <span className="st" data-tone="bad">
                       No disponible
                     </span>
                   )}
@@ -160,7 +160,7 @@ export function ResponsiblePicker({
           </div>
         );
       })}
-      {!all && !name && total > SHOWN && (
+      {!all && !name && total > CATALOGUE_ROWS && (
         <Button type="button" variant="outline" onClick={() => setAll(true)}>
           Ver las {total}
         </Button>

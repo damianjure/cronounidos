@@ -194,7 +194,9 @@ describe("PositionsMissing", () => {
     expect(html).toMatch(
       /role="progressbar"[^>]*aria-valuemax="5"[^>]*aria-valuenow="1"/,
     );
-    expect(html).toMatch(/data-coverage="red"[^>]*>3 puestos por resolver</);
+    expect(html).toMatch(
+      /class="st st-wrap" data-tone="bad"[^>]*>3 puestos por resolver</,
+    );
     expect(html).toMatch(
       /Por resolver[\s\S]*Falta responder[\s\S]*· 2[\s\S]*Confirmados/,
     );
@@ -236,7 +238,7 @@ describe("PositionsMissing", () => {
     m.board.mockResolvedValue(loaded(view(mixed)));
     const html = await draw({ picker: "PICKER" });
     expect(html).toMatch(
-      /<details class="team-change"><summary class="button button-outline">Cambiar<svg[\s\S]*?<\/summary>PICKER<\/details>/,
+      /<details class="team-change"><summary class="button button-outline">Cambiar<\/summary>PICKER<\/details>/,
     );
   });
   it("assigns on this screen: each open post carries the form that returns here", async () => {

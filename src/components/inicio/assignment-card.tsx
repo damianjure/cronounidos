@@ -1,10 +1,5 @@
 import Link from "next/link";
-import {
-  CalendarCheck,
-  CalendarDays,
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
+import { CalendarCheck, CalendarDays, ChevronRight } from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
@@ -140,7 +135,8 @@ export function AssignmentCard({
       {canDoubt && (
         <form action={respondAssignments}>
           {hidden}
-          <AnswerButton status="unsure" variant="outline">
+          {/* The dark emphasis card keeps its own buttons. */}
+          <AnswerButton status="unsure" variant={emphasis ? "outline" : "text"}>
             {volver === "aqui" ? "Aún no sé" : "Aún no lo sé"}
           </AnswerButton>
         </form>
@@ -190,7 +186,7 @@ export function AssignmentCard({
             {text}
             <span className="button button-outline te-toca-toggle">
               {answered ? "Cambiar respuesta" : "Responder"}
-              <ChevronDown size={16} aria-hidden="true" />
+              <span className="fold-chevron" aria-hidden="true" />
             </span>
           </summary>
           <div className="te-toca-answers">

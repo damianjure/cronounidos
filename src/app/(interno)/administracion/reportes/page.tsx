@@ -80,6 +80,7 @@ export default async function Reports({
           <h1>Reportes</h1>
         </div>
       </div>
+      <AdminTabs current="reportes" />
       <details className="page-help">
         <summary>Cómo funciona</summary>
         <p className="muted">
@@ -91,7 +92,6 @@ export default async function Reports({
           lo previsto.
         </p>
       </details>
-      <AdminTabs current="reportes" />
       <form
         className="editor-toolbar report-range"
         aria-label="Período del reporte"
@@ -166,8 +166,9 @@ export default async function Reports({
                 </tr>
               </thead>
               <tbody>
-                {report.people.map((row) => (
-                  <tr key={row.person}>
+                {/* Names repeat: the position keeps the key unique. */}
+                {report.people.map((row, index) => (
+                  <tr key={`${index}-${row.person}`}>
                     <td>{row.person}</td>
                     <td>{row.assignments}</td>
                     <td>{row.declined}</td>

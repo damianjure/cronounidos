@@ -13,11 +13,14 @@ export function RehearsalInvites({
   invites,
   volver,
   inCard = false,
+  lead = true,
 }: {
   invites: RehearsalInvite[];
   volver?: "avisos";
   /** Inside another card (Inicio): no card of its own. */
   inCard?: boolean;
+  /** False when another card already has the screen's solid button. */
+  lead?: boolean;
 }) {
   if (!invites.length) return null;
   const Title = inCard ? "h3" : "h2";
@@ -33,7 +36,7 @@ export function RehearsalInvites({
         Invitación a ensayo
       </Title>
       <ul className="member-list">
-        {invites.map((i) => (
+        {invites.map((i, index) => (
           <li key={i.invitation_id}>
             <strong>
               {i.previous_date
@@ -55,6 +58,7 @@ export function RehearsalInvites({
               <AskButton
                 name="accept"
                 value="si"
+                variant={lead && index === 0 ? "default" : "outline"}
                 question={
                   i.previous_date
                     ? `¿${i.team_name} va al ensayo el ${day(i.date)}?`

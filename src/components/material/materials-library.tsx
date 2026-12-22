@@ -10,6 +10,7 @@ import {
   songCountText,
 } from "@/lib/music/repertoire";
 import { argentinaDate } from "@/lib/schedule-list";
+import { TapList, TapRow } from "@/components/tap-row";
 
 // Pestaña «Materiales» de «Recursos»: las próximas reuniones con su repertorio y
 // su material, que es la biblioteca que antes era la entrada «Música por
@@ -96,7 +97,7 @@ export async function MaterialsLibrary() {
           </p>
         </div>
       </div>
-      <ul className="stack list-clean">
+      <ul className="stack-compact list-clean">
         {meetings.map((m) => (
           <li className="panel" key={m.id}>
             <h3>{m.title}</h3>
@@ -110,13 +111,18 @@ export async function MaterialsLibrary() {
                 </>
               ) : null}
             </p>
-            <nav className="page-links" aria-label={`Contenido de ${m.title}`}>
-              {(readable?.has(m.id) ?? true) && (
-                <Link href={`/repertorio/${m.id}`}>Setlist</Link>
-              )}
-              {canOpenMaterial === true && (
-                <Link href={`/material/${m.id}`}>Material de Multimedia</Link>
-              )}
+            <nav className="card-links" aria-label={`Contenido de ${m.title}`}>
+              <TapList>
+                {(readable?.has(m.id) ?? true) && (
+                  <TapRow href={`/repertorio/${m.id}`} title="Setlist" />
+                )}
+                {canOpenMaterial === true && (
+                  <TapRow
+                    href={`/material/${m.id}`}
+                    title="Material de Multimedia"
+                  />
+                )}
+              </TapList>
             </nav>
           </li>
         ))}

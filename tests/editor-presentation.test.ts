@@ -120,18 +120,17 @@ describe("editorSaveState: un solo estado de guardado", () => {
   };
   it("published and saved: green, «Guardado ✓» off, Publicar not primary", () => {
     const state = editorSaveState(base);
-    expect(state.chip).toEqual({
+    expect(state.publication).toEqual({
       tone: "ok",
-      icon: "check",
-      label: "Publicada · todo guardado",
+      label: "Publicada",
     });
     expect(state.save.label).toBe("Guardado");
     expect(state.publishPrimary).toBe(false);
   });
   it("saved but not published yet: «Cambios sin publicar» and Publicar is primary", () => {
     const state = editorSaveState({ ...base, unpublishedChanges: true });
-    expect(state.chip.label).toBe("Cambios sin publicar");
-    expect(state.chip.tone).toBe("warn");
+    expect(state.publication.label).toBe("Cambios sin publicar");
+    expect(state.publication.tone).toBe("warn");
     expect(state.publishPrimary).toBe(true);
   });
   it("never published: «Borrador · sin publicar» and Publicar is primary", () => {
@@ -140,7 +139,7 @@ describe("editorSaveState: un solo estado de guardado", () => {
       published: false,
       unpublishedChanges: true,
     });
-    expect(state.chip.label).toBe("Borrador · sin publicar");
+    expect(state.publication.label).toBe("Borrador · sin publicar");
     expect(state.publishPrimary).toBe(true);
   });
   it("waiting for the autosave: the title keeps the meeting state and the bar says «Guardando…»", () => {
@@ -150,13 +149,13 @@ describe("editorSaveState: un solo estado de guardado", () => {
       unpublishedChanges: true,
       dirty: true,
     });
-    expect(state.chip.label).toBe("Borrador · sin publicar");
+    expect(state.publication.label).toBe("Borrador · sin publicar");
     expect(state.save).toEqual({ kind: "status", label: "Guardando…" });
     expect(state.publishPrimary).toBe(true);
   });
   it("saving: «Guardando…» as text, no button", () => {
     const state = editorSaveState({ ...base, busy: true, dirty: true });
-    expect(state.chip.label).toBe("Guardando…");
+    expect(state.publication.label).toBe("Publicada");
     expect(state.save).toEqual({ kind: "status", label: "Guardando…" });
   });
   it("saved: the bar says «Guardado» as text", () => {
@@ -167,7 +166,7 @@ describe("editorSaveState: un solo estado de guardado", () => {
   });
   it("without autosave (demo) the manual button stays", () => {
     const edited = editorSaveState({ ...base, dirty: true, autosave: false });
-    expect(edited.chip.label).toBe("Cambios sin guardar");
+    expect(edited.note).toBe("Cambios sin guardar");
     expect(edited.save).toEqual({
       kind: "button",
       label: "Guardar ahora",
@@ -226,7 +225,7 @@ describe("a failed save never reads as saved", () => {
     [{ saveFailed: true, unconfirmed: true }, "Guardado sin confirmar"],
   ])("%o", (failure, label) => {
     const state = editorSaveState({ ...base, ...failure });
-    expect(state.chip).toMatchObject({ tone: "warn", label });
+    expect(state.failureLabel ?? state.note).toBe(label);
     expect(state.save.label).not.toContain("✓");
     expect(
       editorHeadingSummary({
@@ -283,29 +282,5 @@ it("keeps «sin confirmar» even with the edit still on screen", () => {
     saveFailed: true,
     unconfirmed: true,
   });
-  expect(state.chip.label).toBe("Guardado sin confirmar");
-});
-
-it("drops the plain «Guardado» only when the chip already says it", () => {
-  const base = { busy: false, dirty: false };
-  expect(
-    editorSaveState({ ...base, published: true, unpublishedChanges: false })
-      .saveSaidByChip,
-  ).toBe(true);
-  expect(
-    editorSaveState({ ...base, published: false, unpublishedChanges: false })
-      .saveSaidByChip,
-  ).toBe(false);
-  expect(
-    editorSaveState({ ...base, published: true, unpublishedChanges: true })
-      .saveSaidByChip,
-  ).toBe(false);
-  expect(
-    editorSaveState({
-      ...base,
-      published: true,
-      unpublishedChanges: false,
-      autosave: false,
-    }).saveSaidByChip,
-  ).toBe(false);
+  expect(state.note).toBe("Guardado sin confirmar");
 });
