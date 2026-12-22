@@ -1212,7 +1212,7 @@ Movido desde «Alcance y excepciones del Estándar».
 Aprobado por el propietario sobre un boceto de antes y después.
 
 - **«Ceder el control» (En vivo):** elegir a la persona no manda nada. La oferta sale con «Enviar oferta», apagado hasta elegir; debajo va «Cancelar».
-- **Después de publicar (editor):** en lugar del aviso que desaparece, queda el bloque «Cambios publicados.» con «Ver publicado» y, si la persona puede compartir esa reunión, «Compartir». Se va con la próxima edición.
+- **Después de publicar (editor):** en lugar del aviso que desaparece, queda el bloque «Cambios publicados.» con «Ver publicado» y, si la persona puede compartir esa reunión, «Compartir». Se va con la próxima edición. **Aprobado el 21/12/2026:** el bloque suma a cuántas personas se avisó, contadas después de publicar («Cambios publicados. Se avisó a 14 personas.» o «… No hizo falta avisar a nadie.»; de 22 a 8, «Los correos salen desde las 8.»); si no se pudo leer, dice solo «Cambios publicados.». El diálogo dice, la primera vez, «Se avisará a 12 personas y a los Responsables de equipo, en la app y por correo.» y, al republicar, «Se avisará solo a quienes les cambió algo, en la app y por correo.», sin número.
 - **Sin permiso de publicar (editor):** «Publicar» no se muestra y «Enviar a revisión» es la acción principal.
 
 ### Cierre y guardado fallido: textos cortos — 14/12/2026

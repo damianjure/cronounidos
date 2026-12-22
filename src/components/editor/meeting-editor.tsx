@@ -45,6 +45,7 @@ import { unavailableOn } from "@/lib/availability/model";
 import {
   saveMeeting,
   readEditorSnapshot,
+  loadPublishNotified,
   loadPublishPreview,
   loadPublishedBlocks,
   duplicateMeeting,
@@ -91,6 +92,7 @@ import {
   publishConfirmLabel,
   publishTitle,
   withoutResponsibleLine,
+  type PublishNotified,
 } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useEditorBackup } from "./use-editor-backup";
@@ -229,6 +231,7 @@ export function MeetingEditor({
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
+  const [notified, setNotified] = useState<PublishNotified | null>(null);
   const [failDemo, setFailDemo] = useState(false);
   const duplicateSheet = useRef<HTMLDialogElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -764,6 +767,12 @@ export function MeetingEditor({
       setLastSaved(result.snapshot);
       // Publishing the draft closes its pending review (the database clears it).
       setJustPublished(publish && !demo);
+      if (publish && !demo) {
+        setNotified(null);
+        void loadPublishNotified(result.snapshot.meetingId)
+          .then(setNotified)
+          .catch(() => {});
+      }
       if (publish) practice?.onPublished(result.snapshot);
       if (publish) {
         setReview(null);
@@ -1439,7 +1448,11 @@ export function MeetingEditor({
   const publishedNext = justPublished &&
     !dirty &&
     snapshot.revisionId === snapshot.publishedRevisionId && (
-      <PublishedNext meetingId={snapshot.meetingId} canShare={canShare} />
+      <PublishedNext
+        meetingId={snapshot.meetingId}
+        canShare={canShare}
+        notified={notified}
+      />
     );
   return (
     <>

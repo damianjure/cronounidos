@@ -18,7 +18,9 @@ import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { NOTHING_SAVED, UNCONFIRMED_CREATION } from "@/lib/new-meeting";
 import { cancelErrorMessage } from "@/lib/editor/cancel-message";
 import {
+  publishNotifiedSchema,
   publishPreviewSchema,
+  type PublishNotified,
   type PublishPreview,
 } from "@/lib/editor/publish-preview";
 import { conflicts } from "@/lib/staffing/model";
@@ -169,6 +171,22 @@ export async function loadPublishPreview(
   if (!found.success) return { ok: true, preview: withTeams };
   const overlaps = found.data.filter((c) => !c.justification).length;
   return { ok: true, preview: { ...withTeams, overlaps } };
+}
+// How many people the last publish told. Extra information: if it cannot be read
+// the page only says that the changes were published.
+export async function loadPublishNotified(
+  meetingId: string,
+): Promise<PublishNotified | null> {
+  const id = z.uuid().safeParse(meetingId);
+  if (!id.success) return null;
+  const editor = await meetingEditorAccess(id.data);
+  if (!editor.ok) return null;
+  const { data, error } = await editor.access.client.rpc(
+    "publish_notified_count",
+    { p_meeting: id.data },
+  );
+  const parsed = publishNotifiedSchema.safeParse(data);
+  return error || !parsed.success ? null : parsed.data;
 }
 // Teams of the meeting (meeting_teams) with no position at all. A read that
 // fails only drops this line of the notice: it never blocks publishing.

@@ -12,14 +12,15 @@ Source: docs/PLAN-AVISOS.md, rows 6, 7, 8, 10 and 12 of «El flujo de una reuni�
 - **S5 Cancelled meeting.** «Se cancela la reunión | Todos los asignados y Responsables | Sumar a Responsables». When a published meeting that has not started or passed is cancelled, each Responsable of a team with people or required places in it gets one in-app notice, kind `team_cancelled`, naming their teams, and one mail. One per person even with several teams. Not to whoever cancels, nor to someone who already hears `meeting_cancelled` for a place of their own. A team without a Responsable notifies nobody else here: Coordinación is who cancels.
 - **S6 Mail kinds.** `team_pending` (switch `topic_asks`) and `team_cancelled` (switch `topic_mine`), class `notice`, through `private.enqueue_mail`; they obey quiet hours and switches. At send time each is cancelled if it is no longer true for that person: `team_pending` if the meeting is no longer published and ahead, nobody is left to answer, or the person is no longer who hears about the team or cannot read the meeting; `team_cancelled` if the meeting is no longer cancelled, its date is past, or the person is no longer Responsable of any of those teams or cannot read it.
 - **S7 Safety.** A failure in any of this never blocks an answer, a cancellation or the daily job. Rehearsals follow `private.team_takes_part`. No notes, reasons, emails or phones in payloads. Both in-app kinds expire with the other operational notices.
-- **S8 Publish texts.** «Se avisó a N personas» after publishing, and the number before republishing. Waits for the owner's OK on the texts.
+- **S8 Publish texts.** Approved by the owner. Dialog, first time: «Se avisará a 12 personas y a los Responsables de equipo, en la app y por correo.» Dialog, republish: «Se avisará solo a quienes les cambió algo, en la app y por correo.» (no number: it would need simulating the publish). After: «Cambios publicados. Se avisó a 14 personas.» or «Cambios publicados. No hizo falta avisar a nadie.» From 22 to 8 it adds «Los correos salen desde las 8.» The number counts each person once, Responsables included, and comes from the notices written. Assumption, not in the approved table: first time with nobody who has an account but with teams in the plan, «Se avisará solo a los Responsables de equipo, en la app y por correo.», because «no se avisará a nadie» stopped being true.
 
 ## Tasks
 
 - [ ] T1 S1-S7. Delegated writer.
-- [ ] T2 S8. Blocked on the owner's OK.
+- [ ] T2 S8. Inline, own files.
 - [ ] T3 Docs, access review, `npm run verify`, push, PR. Inline.
 
 ## Log
 
 - L1 (21/12/2026) Owner: «Sí, arrancá con esa tanda», answering the proposal of the four gaps.
+- L2 (21/12/2026) Owner, on the table of texts: «Sí, van esos textos».

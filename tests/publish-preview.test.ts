@@ -1,18 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { describePublish } from "@/lib/editor/publish-preview";
+import { describePublish, notifiedText } from "@/lib/editor/publish-preview";
 
 const base = {
   recipients: 9,
   positions: { unassigned: 0, pending: 0, criticalUnassigned: 0 },
 };
 describe("ventana de publicación", () => {
-  it("dice a cuántas personas se avisa, en singular y plural", () => {
-    expect(describePublish(base).facts).toEqual(["Se avisará a 9 personas."]);
-    expect(describePublish({ ...base, recipients: 1 }).facts).toEqual([
-      "Se avisará a 1 persona.",
+  const first = (p: Parameters<typeof describePublish>[0]) =>
+    describePublish(p, undefined, { firstPublish: true }).facts;
+  it("la primera vez dice a cuántas personas, a los Responsables y por dónde", () => {
+    expect(first(base)).toEqual([
+      "Se avisará a 9 personas y a los Responsables de equipo, en la app y por correo.",
     ]);
-    expect(describePublish({ ...base, recipients: 0 }).facts).toEqual([
+    expect(first({ ...base, recipients: 1 })).toEqual([
+      "Se avisará a 1 persona y a los Responsables de equipo, en la app y por correo.",
+    ]);
+  });
+  it("al republicar no muestra un número: solo a quienes les cambió algo", () => {
+    for (const recipients of [0, 1, 9])
+      expect(describePublish({ ...base, recipients }).facts).toEqual([
+        "Se avisará solo a quienes les cambió algo, en la app y por correo.",
+      ]);
+  });
+  it("la primera vez, sin nadie con cuenta, no dice que nadie se entera si un Responsable sí", () => {
+    expect(first({ ...base, recipients: 0 })).toEqual([
       "Nadie recibe aviso: todavía no hay personas asignadas.",
+    ]);
+    expect(
+      first({
+        ...base,
+        recipients: 0,
+        positions: { unassigned: 2, pending: 0, criticalUnassigned: 0 },
+      }),
+    ).toEqual([
+      "Se avisará solo a los Responsables de equipo, en la app y por correo.",
     ]);
   });
   it("junta lo que hay que mirar en una lista aparte, lo más grave primero", () => {
@@ -36,20 +57,19 @@ describe("ventana de publicación", () => {
     expect(describePublish({ ...base, overlaps: 0 }).review).toEqual([]);
     expect(describePublish(base).review).toEqual([]);
   });
-  it("sin destinatarios explica la causa cuando hay asignados sin cuenta", () => {
+  it("aclara a qué asignados no les llega", () => {
     expect(
-      describePublish({ ...base, recipients: 0, assignedWithoutAccount: 6 })
-        .facts,
-    ).toEqual(["No se avisará a nadie: 6 asignados no tienen cuenta."]);
-  });
-  it("con destinatarios aclara a quién no llega el aviso", () => {
-    expect(
-      describePublish({ ...base, recipients: 3, assignedWithoutAccount: 1 })
-        .facts,
+      first({ ...base, recipients: 0, assignedWithoutAccount: 6 }),
     ).toEqual([
-      "Se avisará a 3 personas.",
-      "1 asignado no tiene cuenta y no recibe aviso.",
+      "Se avisará solo a los Responsables de equipo, en la app y por correo.",
+      "6 asignados no tienen cuenta y no reciben aviso.",
     ]);
+    expect(
+      first({ ...base, recipients: 3, assignedWithoutAccount: 1 })[1],
+    ).toBe("1 asignado no tiene cuenta y no recibe aviso.");
+    expect(
+      describePublish({ ...base, assignedWithoutAccount: 1 }).facts[1],
+    ).toBe("1 asignado no tiene cuenta y no recibe aviso.");
   });
   it("dice que la reunión aparece en la agenda pública solo si es cierto", () => {
     expect(describePublish({ ...base, onPublicAgenda: true }).facts).toContain(
@@ -155,10 +175,23 @@ describe("el cartel avisa lo que falta (18/12/2026)", () => {
     expect(review).toEqual([]);
     expect(facts[1]).toBe("Quienes confirmaron confirman de nuevo.");
   });
-  it("quienes no tienen cuenta conservan su variante", () => {
-    expect(
-      describePublish({ ...base, recipients: 0, assignedWithoutAccount: 6 })
-        .facts,
-    ).toEqual(["No se avisará a nadie: 6 asignados no tienen cuenta."]);
+});
+
+describe("después de publicar", () => {
+  it("dice a cuántas personas se avisó", () => {
+    expect(notifiedText({ people: 14, mailFrom8: false })).toBe(
+      "Se avisó a 14 personas.",
+    );
+    expect(notifiedText({ people: 1, mailFrom8: false })).toBe(
+      "Se avisó a 1 persona.",
+    );
+    expect(notifiedText({ people: 0, mailFrom8: false })).toBe(
+      "No hizo falta avisar a nadie.",
+    );
+  });
+  it("entre las 22 y las 8 avisa que los correos esperan", () => {
+    expect(notifiedText({ people: 3, mailFrom8: true })).toBe(
+      "Se avisó a 3 personas. Los correos salen desde las 8.",
+    );
   });
 });
