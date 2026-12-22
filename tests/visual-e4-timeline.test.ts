@@ -177,10 +177,8 @@ describe("E4 · option 3, the timeline draws one line and nothing over the time"
   });
 });
 
-describe("E4 · five meeting tabs fit at 360 px", () => {
-  it("from the fifth tab on, the row uses 14 px text instead of cutting «Cierre»", () => {
-    expect(css).toMatch(
-      /\.section-tabs:has\(> :nth-child\(5\)\) > :is\(a, button\) \{ font-size: var\(--text-sm\); \}/,
-    );
+describe("E4 · five meeting tabs at 360 px", () => {
+  it("keeps 16 px text and lets the row scroll (DESIGN.md, rule 3)", () => {
+    expect(css).not.toMatch(/\.section-tabs:has\(> :nth-child\(5\)\)/);
   });
 });
