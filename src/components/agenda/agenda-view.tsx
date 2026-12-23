@@ -110,11 +110,6 @@ export function AgendaView({
             ) : (
               <li
                 key={b.id}
-                style={
-                  {
-                    "--block-minutes": Math.round(b.durationSeconds / 60),
-                  } as React.CSSProperties
-                }
                 data-in-section={
                   blocks.slice(0, i).some((x) => x.header) || undefined
                 }
