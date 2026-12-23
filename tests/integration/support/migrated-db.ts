@@ -11,7 +11,6 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setMailQuiet } from "../../helpers/mail-quiet";
 
@@ -27,11 +26,18 @@ import { setMailQuiet } from "../../helpers/mail-quiet";
 // resuelve el de la carpeta principal, que puede tener otra versión.
 
 const MIGRATIONS = "supabase/migrations";
-const CACHE_DIR = join(tmpdir(), "cronounidos-pglite-base");
+// Carpeta fija, no `tmpdir()`: cada sesión con sandbox recibe un TMPDIR propio y
+// dejaba ahí su copia de la caché, que nadie volvía a limpiar.
+export const CACHE_DIR =
+  process.env.CRONO_PGLITE_CACHE || "/tmp/cronounidos-pglite-base";
 const LOCK_STALE_MS = 5 * 60_000;
 // Cada volcado pesa ~70 MB y cada cambio de migraciones arma otros: se borran
-// los que nadie usó en este tiempo.
+// los que nadie usó en este tiempo y, si el total pasa el tope, los que hace más
+// que no se usan. Los de la última hora no cuentan para el tope: son de una
+// corrida en curso y borrarlos la obligaría a rearmarlos.
 const DUMP_UNUSED_MS = 2 * 24 * 60 * 60_000;
+const DUMP_IN_USE_MS = 60 * 60_000;
+const CACHE_MAX_BYTES = 4 * 1024 ** 3;
 
 const PGLITE_BUILD = readFileSync(
   createRequire(import.meta.url).resolve("@electric-sql/pglite"),
@@ -71,14 +77,21 @@ async function build(prelude: string, file: string, include?: Include) {
 }
 
 function pruneUnused() {
-  for (const name of readdirSync(CACHE_DIR)) {
-    if (!/\.tar(\.\d+\.tmp)?$/.test(name)) continue;
-    const path = join(CACHE_DIR, name);
-    try {
-      if (Date.now() - statSync(path).mtimeMs > DUMP_UNUSED_MS) rmSync(path);
-    } catch {
-      /* otro proceso ya lo borró */
-    }
+  const dumps = readdirSync(CACHE_DIR)
+    .filter((name) => /\.tar(\.\d+\.tmp)?$/.test(name))
+    .flatMap((name) => {
+      const path = join(CACHE_DIR, name);
+      const stat = statSync(path, { throwIfNoEntry: false });
+      return stat
+        ? [{ path, size: stat.size, idle: Date.now() - stat.mtimeMs }]
+        : [];
+    })
+    .sort((a, b) => a.idle - b.idle);
+  let total = 0;
+  for (const { path, size, idle } of dumps) {
+    total += size;
+    const overCap = total > CACHE_MAX_BYTES && idle > DUMP_IN_USE_MS;
+    if (idle > DUMP_UNUSED_MS || overCap) rmSync(path, { force: true });
   }
 }
 
