@@ -1,6 +1,6 @@
 // Visual improvements E4, option 3 (approved 07/12/2026): the programa as a
-// timeline. Each row grows with its duration (with a floor and a ceiling), a
-// bar says how much is «Armado» (owner: «A», activities with a responsible),
+// timeline. Each row is as tall as its content (the height by minutes was
+// removed on 23/12/2026), a bar says how much is «Armado» (owner: «A», activities with a responsible),
 // and the Todo · Mi equipo · Lo mío filter uses the chip style.
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -107,16 +107,14 @@ describe("E4 · option 3, the «Armado» bar", () => {
   });
 });
 
-describe("E4 · option 3, height follows the duration", () => {
-  it("each activity row carries its minutes", async () => {
+describe("E4 · option 3, a row is as tall as its content", () => {
+  // Owner, 23/12/2026: the height by minutes left empty cards on the phone.
+  it("an activity row carries no minutes", async () => {
     const out = await text(createElement(AgendaView, { blocks }));
-    expect(out).toContain("--block-minutes:10");
-    expect(out).toContain("--block-minutes:40");
+    expect(out).not.toContain("--block-minutes");
   });
-  it("the row grows with a floor and a ceiling", () => {
-    expect(css).toMatch(
-      /\.agenda-row\s*\{\s*min-height:\s*clamp\(56px,\s*calc\(var\(--block-minutes,\s*0\)\s*\*\s*3px\),\s*180px\);/,
-    );
+  it("no rule sizes a row by its minutes", () => {
+    expect(css).not.toContain("--block-minutes");
   });
 });
 

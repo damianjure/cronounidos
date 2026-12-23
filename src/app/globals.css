@@ -5779,11 +5779,9 @@ a.directory-person-link,
 .filter-chips button { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; text-decoration: none; cursor: pointer; }
 .filter-chips a[aria-current="page"],
 .filter-chips button[aria-pressed="true"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: var(--weight-strong); }
-/* E4 · option 3: the programa as a timeline. A row grows with its minutes
-   (3 px each) between a floor and a ceiling; «Armado» counts responsibles. */
-.agenda-workspace .agenda-list > li { --block-minutes: 0; }
+/* E4 · option 3: the programa as a timeline. A row is as tall as its content
+   (owner, 23/12/2026); «Armado» counts responsibles. */
 .agenda-workspace .agenda-row {
-  min-height: clamp(56px, calc(var(--block-minutes, 0) * 3px), 180px);
   align-items: flex-start;
 }
 .agenda-ready { display: flex; align-items: center; gap: var(--space-3); margin-block: var(--space-4) var(--space-1); font-size: var(--text-sm); }
