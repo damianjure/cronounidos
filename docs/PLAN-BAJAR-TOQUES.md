@@ -1,6 +1,6 @@
 # Plan para bajar los toques de las tareas largas
 
-**Estado: propuesta, sin aprobar ni construir (23/12/2026).** No cambia código, base ni producción. Cada pantalla se construye recién con su boceto aprobado.
+**Estado (23/12/2026): tanda 1 aprobada y construida, sin publicar. Tandas 2 a 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
 
 ## Resumen
 
@@ -43,6 +43,8 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 - Si no está, «Cargar «…» nueva» sigue en la misma hoja, con el título puesto y la letra opcional.
 - La actividad se elige una vez, queda a la vista y se recuerda en ese setlist. La primera vez **no se propone ninguna**: hoy se propone la primera, «Previa», y la canción no se ve en Programa (hallazgo H20).
 - Guardar una letra desde el setlist vuelve al setlist, a la misma canción.
+
+**Construida el 23/12/2026.** Medido en la app local a 360 px: abrir, agregar 3 canciones, cargar 1 nueva con letra y cerrar son **7 toques; antes, 17** (contados en el código). El resto del recorrido no cambió, así que el total da 30. Falta registrar la pantalla en `DESIGN-PANTALLAS.md` y `STATUS.md` al juntar las ramas; el texto es el de `DECISIONS.md`.
 
 ```text
 ┌──────────────────────────────────┐

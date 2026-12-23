@@ -66,8 +66,10 @@ export async function saveSongLyrics(form: FormData) {
     songId: form.get("songId"),
     lyrics: form.get("lyrics"),
   });
-  if (!p.success)
-    return redirect("/canciones?error=letra", RedirectType.replace);
+  // From the setlist («Revisar y compartir») it goes back to that setlist.
+  const meeting = z.uuid().safeParse(form.get("meetingId"));
+  const from = meeting.success ? `/repertorio/${meeting.data}` : "/canciones";
+  if (!p.success) return redirect(`${from}?error=letra`, RedirectType.replace);
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("save_song_lyrics", {
@@ -77,10 +79,14 @@ export async function saveSongLyrics(form: FormData) {
   });
   if (error)
     return redirect(
-      `/canciones?error=${rpcErrorCode(error)}`,
+      `${from}?error=${rpcErrorCode(error)}`,
       RedirectType.replace,
     );
   revalidatePath("/canciones");
+  if (meeting.success) {
+    revalidatePath(from);
+    return redirect(`${from}?ok=letra#resumen-alabanza`, RedirectType.replace);
+  }
   return redirect(
     recursosHref("canciones", {
       ...lyricsKeep(form),

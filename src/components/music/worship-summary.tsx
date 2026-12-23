@@ -81,6 +81,7 @@ export function WorshipSummary({
                       songId={song.songId}
                       initial={song.lyrics ?? ""}
                       label="Guardar letra"
+                      meetingId={meetingId}
                     />
                   </details>
                 ) : null}

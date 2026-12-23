@@ -17,10 +17,8 @@ import {
   type MusicView,
 } from "@/lib/music/repertoire";
 import { MeetingSongChart } from "@/components/songs/song-chart";
-import { SONG_KEYS } from "@/lib/chords";
 import {
   addLink,
-  addSong,
   moveSong,
   removeLink,
   removeSong,
@@ -46,6 +44,7 @@ import {
   voiceChoices,
 } from "@/lib/music/worship";
 import { SongKeyQuick } from "@/components/music/song-key-quick";
+import { AddSongsSheet } from "@/components/music/add-songs-sheet";
 import { SongRowSheet } from "@/components/music/song-row-sheet";
 import { songRowDetail } from "@/lib/music/setlist-row";
 
@@ -66,12 +65,6 @@ const okText: Record<string, string> = {
   nota: "Aclaración guardada.",
   deshecho: "Se deshizo el último guardado: volvió la lista anterior.",
 };
-const tagText = {
-  choir: "Coro",
-  music: "Música",
-  both: "Coro y Música",
-} as const;
-
 function Hidden({ id, version }: { id: string; version: number }) {
   return (
     <>
@@ -93,11 +86,8 @@ export default async function RepertoirePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     volver?: string;
-    q?: string;
     ok?: string;
     error?: string;
-    song?: string;
-    block?: string;
   }>;
 }) {
   const { id } = await params;
@@ -112,16 +102,8 @@ export default async function RepertoirePage({
   const nav = navOutcome.kind === "loaded" ? navOutcome.data : null;
   const message = (
     <>
-      {(query.ok === "agregada" || query.ok === "agregada-sin-letra") && (
-        <FlashToast message="Canción agregada" />
-      )}
-      {query.ok === "agregada-sin-letra" && (
-        <p className="notice" role="status">
-          La canción no tiene letra cargada. Se agregó igual; Multimedia no
-          tendrá qué proyectar hasta que Música la cargue.
-        </p>
-      )}
-      {query.ok && query.ok !== "agregada" && okText[query.ok] && (
+      {query.ok === "letra" && <FlashToast message="Letra guardada" />}
+      {query.ok && okText[query.ok] && (
         <p className="notice" role="status">
           {okText[query.ok]}
         </p>
@@ -148,31 +130,15 @@ export default async function RepertoirePage({
   if (navOutcome.kind === "failure")
     return renderLoadProblem(navOutcome, false);
 
-  const retry =
-    query.error === "parcial" &&
-    data.scope === "music" &&
-    data.canWrite &&
-    isUuid(query.song ?? "") &&
-    isUuid(query.block ?? "") ? (
-      <form action={addSong} className="editor-toolbar">
-        <Hidden id={id} version={data.version} />
-        <input type="hidden" name="songId" value={query.song} />
-        <input type="hidden" name="blockKey" value={query.block} />
-        <SubmitButton variant="outline">Reintentar agregar</SubmitButton>
-      </form>
-    ) : null;
-
   if (data.scope === "music")
     return (
       <>
         <MusicScreen
           id={id}
           data={data}
-          q={(query.q ?? "").slice(0, 200)}
           links={linkRows}
           nav={nav}
           message={message}
-          retry={retry}
           a={a}
         />
       </>
@@ -276,36 +242,18 @@ export default async function RepertoirePage({
 async function MusicScreen({
   id,
   data,
-  q,
   links,
   nav,
   message,
-  retry,
   a,
 }: {
   id: string;
   data: MusicView;
-  q: string;
   links: { id: string; blockKey: string; label: string; url: string }[];
   nav: MeetingNav | null;
   message: React.ReactNode;
-  retry: React.ReactNode;
   a: Extract<Awaited<ReturnType<typeof requireAccess>>, { state: "approved" }>;
 }) {
-  const suggestions =
-    q.length >= 2 && data.canWrite
-      ? (((
-          await a.client.rpc("suggest_library_songs", {
-            p_org: a.orgId,
-            p_query: q,
-          })
-        ).data ?? []) as {
-          id: string;
-          title: string;
-          artist: string | null;
-          area_tag: keyof typeof tagText;
-        }[])
-      : [];
   const editable = data.canWrite && !data.locked;
   // «Deshacer» el último guardado: la base lo bloquea con el vivo iniciado, y el
   // encabezado ya dice «Bloqueado: el vivo ya empezó».
@@ -374,7 +322,6 @@ async function MusicScreen({
         }
       />
       {message}
-      {retry}
       {undoOffer && (
         <UndoCard
           offer={undoOffer}
@@ -585,96 +532,12 @@ async function MusicScreen({
         )}
 
         {editable && (
-          <details
-            className="add-song"
-            id="add-song"
-            open={q.length >= 2 || undefined}
-          >
-            <summary className="button button-outline">
-              + Agregar canción
-            </summary>
-            <div className="panel stack">
-              <form
-                action={appPath(`/repertorio/${id}`)}
-                className="editor-toolbar"
-              >
-                <label className="field">
-                  Escribí el título para ver si ya está en la biblioteca
-                  <input
-                    type="search"
-                    name="q"
-                    enterKeyHint="search"
-                    defaultValue={q}
-                    maxLength={200}
-                  />
-                </label>
-                <button className="button button-outline">Buscar</button>
-              </form>
-              {suggestions.map((s) => (
-                <form action={addSong} className="editor-toolbar" key={s.id}>
-                  <Hidden id={id} version={data.version} />
-                  <input type="hidden" name="songId" value={s.id} />
-                  <span>
-                    {s.title}{" "}
-                    <span className="muted">
-                      · {s.artist ?? "Sin artista"} · {tagText[s.area_tag]}
-                    </span>
-                  </span>
-                  {blockSelect}
-                  <SubmitButton variant="outline">Agregar esta</SubmitButton>
-                </form>
-              ))}
-              {q.length >= 2 && !suggestions.length && (
-                <p className="muted">
-                  No hay coincidencias: podés cargarla como nueva.
-                </p>
-              )}
-              <details
-                className="song-fold"
-                open={q.length >= 2 && !suggestions.length}
-              >
-                <summary>¿No está? Cargarla nueva</summary>
-                <form action={addSong} className="stack">
-                  <Hidden id={id} version={data.version} />
-                  <p className="muted">Queda en la biblioteca con tu nombre.</p>
-                  <label className="field">
-                    Título
-                    <input
-                      name="title"
-                      defaultValue={q}
-                      required
-                      maxLength={200}
-                    />
-                  </label>
-                  <label className="field">
-                    Artista (opcional)
-                    <input name="artist" maxLength={200} />
-                  </label>
-                  <label className="field">
-                    Etiqueta
-                    <select name="tag" defaultValue="music">
-                      <option value="music">Música</option>
-                      <option value="choir">Coro</option>
-                      <option value="both">Coro y Música</option>
-                    </select>
-                  </label>
-                  {blockSelect}
-                  <label className="field">
-                    Tono (opcional)
-                    <select name="key" defaultValue="">
-                      <option value="">Sin tono</option>
-                      {SONG_KEYS.map((k) => (
-                        <option key={k} value={k}>
-                          {k}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <SubmitButton>Cargar y agregar</SubmitButton>
-                </form>
-              </details>
-            </div>
-          </details>
+          <AddSongsSheet
+            meetingId={id}
+            version={data.version}
+            blocks={data.blocks}
+            items={data.items}
+          />
         )}
 
         {!editable && data.playlist && (

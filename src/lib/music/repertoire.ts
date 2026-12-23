@@ -10,6 +10,20 @@ export type RepertoireEntry = {
 export const addItem = (list: RepertoireEntry[], entry: RepertoireEntry) =>
   list.some((x) => x.songId === entry.songId) ? list : [...list, entry];
 
+/**
+ * The activity the next song goes to: the one of the last song in the list, or
+ * the only one there is. Otherwise none: guessing the first left songs in
+ * «Previa», out of the Programa.
+ */
+export function proposedBlock(
+  items: { blockKey: string }[],
+  blocks: { blockKey: string }[],
+) {
+  const last = items.at(-1)?.blockKey;
+  if (last && blocks.some((b) => b.blockKey === last)) return last;
+  return blocks.length === 1 ? blocks[0].blockKey : "";
+}
+
 /** El tono que elige la reunión: uno por reunión y canción, no por bloque. */
 export const setItemKey = (
   list: RepertoireEntry[],

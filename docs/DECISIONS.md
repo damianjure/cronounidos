@@ -1597,3 +1597,14 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - Se quitan el anillo, las caras, los filtros por número y las listas «Responsables de actividades» y «Equipos completos»: repetían a la misma persona con estados que parecían contradecirse.
 - Todo lo de una persona (puestos y actividades) se resuelve en una sola hoja.
 - Agregado al construir, fuera del boceto: «Ya respondieron» dentro de «Más», porque sin esa fila no había cómo llegar a quien ya contestó en una actividad sin puesto. El equipo se abre en el lugar, no en otra vista.
+
+## Setlist: agregar canciones sin salir — 23/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 1 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «+ Agregar canción» abre una hoja que queda abierta: se busca al escribir y un toque agrega. «Listo · N agregadas» la cierra.
+- **Actividad:** la primera vez la elige la persona; después se propone la de la última canción del setlist. Si la reunión tiene una sola actividad, es esa. Reemplaza proponer siempre la primera («Previa»), donde la canción no se veía en Programa.
+- **Canción nueva:** se carga en la misma hoja, con letra opcional. Si el título y artista ya existían con letra, **no se pisa** y se avisa.
+- «Quitar» junto a una canción recién agregada en esa hoja no pregunta: todavía no tiene tono, voces ni nota de esta reunión. «Quitar canción» del setlist sigue preguntando.
+- Guardar una letra desde «Revisar y compartir» vuelve al setlist, no a Recursos.
+- Los enlaces de YouTube y Spotify siguen en la ficha de la canción (04/12/2026).

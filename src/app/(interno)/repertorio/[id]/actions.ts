@@ -8,6 +8,7 @@ import { addBlockLink } from "@/lib/music/block-link";
 import { isSongKey } from "@/lib/chords";
 import { rpcErrorCode } from "@/lib/music/errors";
 import { isConfirmed } from "@/lib/confirmed";
+import { MAX_LYRICS } from "@/lib/music/lyrics";
 import {
   addItem,
   moveItem,
@@ -35,22 +36,30 @@ async function context(form: FormData) {
   return { access, meetingId: parsed.data.meetingId };
 }
 
+type Approved = Extract<
+  Awaited<ReturnType<typeof requireAccess>>,
+  { state: "approved" }
+>;
+
 // The current draft, so each action edits it and saves the whole list again.
-async function draft(form: FormData) {
-  const { access, meetingId } = await context(form);
+async function readDraft(
+  access: Approved,
+  meetingId: string,
+  expectedVersion: unknown,
+) {
   const found = await access.client.rpc("get_repertoire", {
     p_meeting: meetingId,
   });
   const view = repertoireView.safeParse(found.data);
   if (found.error || !view.success || view.data.scope !== "music")
-    return back(meetingId, "error", "permiso");
+    return { error: "permiso" as const };
   const expected = z.coerce
     .number()
     .int()
     .nonnegative()
-    .safeParse(form.get("expectedVersion") ?? undefined);
+    .safeParse(expectedVersion ?? undefined);
   if (!expected.success || expected.data !== view.data.version)
-    return back(meetingId, "error", "conflicto");
+    return { error: "conflicto" as const };
   const items: RepertoireEntry[] = view.data.items.map((i) => ({
     songId: i.songId,
     blockKey: i.blockKey,
@@ -64,9 +73,16 @@ async function draft(form: FormData) {
     playlist: view.data.playlist ?? null,
   };
 }
+type Draft = Exclude<Awaited<ReturnType<typeof readDraft>>, { error: string }>;
+
+async function draft(form: FormData): Promise<Draft> {
+  const { access, meetingId } = await context(form);
+  const d = await readDraft(access, meetingId, form.get("expectedVersion"));
+  return d.error !== undefined ? back(meetingId, "error", d.error) : d;
+}
 
 async function save(
-  d: Awaited<ReturnType<typeof draft>>,
+  d: Draft,
   items: RepertoireEntry[],
   playlist: string | null,
 ) {
@@ -80,7 +96,7 @@ async function save(
 }
 
 async function persist(
-  d: Awaited<ReturnType<typeof draft>>,
+  d: Draft,
   items: RepertoireEntry[],
   playlist: string | null,
   okCode: string,
@@ -92,6 +108,7 @@ async function persist(
 }
 
 const addInput = z.object({
+  meetingId: z.uuid(),
   blockKey: z.uuid(),
   songId: z.uuid().optional(),
   title: z.string().trim().min(1).max(200).optional(),
@@ -99,65 +116,152 @@ const addInput = z.object({
   tag: z.enum(["choir", "music", "both"]).optional(),
   key: z.string().trim().max(12).optional(),
 });
-// Adds a library song, or creates it (with who added it) when it is new.
-export async function addSong(form: FormData) {
-  const d = await draft(form);
-  const p = addInput.safeParse({
-    blockKey: form.get("blockKey"),
-    songId: form.get("songId") || undefined,
-    title: form.get("title") || undefined,
-    artist: form.get("artist") || undefined,
-    tag: form.get("tag") || undefined,
-    key: form.get("key") || undefined,
-  });
+export type AddSongInput = z.input<typeof addInput> & {
+  expectedVersion: number;
+  lyrics?: string;
+};
+/** What happened with the lyrics: the song already had them, still has none,
+ *  or the typed ones were saved, not needed («kept») or not saved. */
+export type AddSongResult =
+  | {
+      ok: true;
+      songId: string;
+      version: number;
+      lyrics: "has" | "none" | "saved" | "kept" | "failed";
+    }
+  | { ok: false; error: string };
+
+/**
+ * Adds a library song, or creates it (with who added it) when it is new, and
+ * answers without leaving the sheet. Repeating it is safe: add_library_song
+ * returns the same song, and one already in the setlist only gets its missing
+ * lyrics.
+ */
+export async function addSetlistSong(
+  input: AddSongInput,
+): Promise<AddSongResult> {
+  const p = addInput.safeParse(input);
   if (!p.success || (!p.data.songId && !(p.data.title && p.data.tag)))
-    return back(d.meetingId, "error", "datos");
+    return { ok: false, error: "datos" };
+  const lyrics = String(input.lyrics ?? "").trim();
+  if (lyrics.length > MAX_LYRICS) return { ok: false, error: "letra" };
+  const access = await requireAccess();
+  if (access.state !== "approved") return { ok: false, error: "permiso" };
+  const path = `/repertorio/${p.data.meetingId}`;
+  const d = await readDraft(access, p.data.meetingId, input.expectedVersion);
+  if (d.error !== undefined) {
+    // Someone else saved: bring the current list, so the next tap can work.
+    revalidatePath(path);
+    return { ok: false, error: d.error };
+  }
   let songId = p.data.songId;
-  let savedNew = false;
   if (!songId) {
-    const created = await d.access.client.rpc("add_library_song", {
-      p_org: d.access.orgId,
+    const created = await access.client.rpc("add_library_song", {
+      p_org: access.orgId,
       p_title: p.data.title,
-      p_artist: p.data.artist ?? null,
+      p_artist: p.data.artist || null,
       p_tag: p.data.tag,
     });
     if (created.error || typeof created.data !== "string")
-      return back(d.meetingId, "error", rpcErrorCode(created.error));
+      return { ok: false, error: rpcErrorCode(created.error) };
     songId = created.data;
-    savedNew = true;
   }
-  if (d.items.some((x) => x.songId === songId))
-    return back(d.meetingId, "error", "repetida");
-  const error = await save(
-    d,
-    addItem(d.items, {
-      songId,
-      blockKey: p.data.blockKey,
-      key: p.data.key ?? null,
-    }),
-    d.playlist,
-  );
-  if (error) {
-    // La canción ya está en la biblioteca: se informa el resultado parcial y
-    // «Reintentar agregar» usa esa misma canción, sin crear otra.
-    if (savedNew)
-      return redirect(
-        `/repertorio/${d.meetingId}?error=parcial&song=${songId}&block=${p.data.blockKey}`,
-      );
-    return back(d.meetingId, "error", rpcErrorCode(error));
+  const inside = d.items.some((x) => x.songId === songId);
+  if (inside && !lyrics) return { ok: false, error: "repetida" };
+  if (!inside) {
+    const error = await save(
+      d,
+      addItem(d.items, {
+        songId,
+        blockKey: p.data.blockKey,
+        key: p.data.key || null,
+      }),
+      d.playlist,
+    );
+    if (error) {
+      revalidatePath(path);
+      return {
+        ok: false,
+        error: p.data.songId ? rpcErrorCode(error) : "parcial",
+      };
+    }
   }
-  revalidatePath(`/repertorio/${d.meetingId}`);
-  // Sin letra no se impide agregar: solo se avisa.
-  const after = await d.access.client.rpc("get_repertoire", {
+  const after = await access.client.rpc("get_repertoire", {
     p_meeting: d.meetingId,
   });
   const view = repertoireView.safeParse(after.data);
-  const added =
-    view.success && view.data.scope === "music"
-      ? view.data.items.find((i) => i.songId === songId)
-      : undefined;
-  const noLyrics = added !== undefined && !(added.lyrics ?? "").trim();
-  return back(d.meetingId, "ok", noLyrics ? "agregada-sin-letra" : "agregada");
+  const music =
+    view.success && view.data.scope === "music" ? view.data : undefined;
+  const added = music?.items.find((i) => i.songId === songId);
+  const version = music?.version ?? d.version + (inside ? 0 : 1);
+  const had = Boolean(added?.lyrics?.trim());
+  if (inside && had) return { ok: false, error: "repetida" };
+  let state: Extract<AddSongResult, { ok: true }>["lyrics"] = had
+    ? lyrics
+      ? "kept"
+      : "has"
+    : "none";
+  // A title that already existed keeps its lyrics: save_song_lyrics replaces
+  // the text everywhere. Without having read them, nothing is written.
+  if (lyrics && !had) {
+    const saved =
+      added &&
+      !(
+        await access.client.rpc("save_song_lyrics", {
+          p_org: access.orgId,
+          p_song: songId,
+          p_lyrics: lyrics,
+        })
+      ).error;
+    state = saved ? "saved" : "failed";
+  }
+  revalidatePath(path);
+  return { ok: true, songId, version, lyrics: state };
+}
+
+/** «Quitar» beside a song just added in the sheet: nothing else hangs from it
+ *  yet, so it does not ask. The setlist's own «Quitar canción» still does. */
+export async function dropSetlistSong(input: {
+  meetingId: string;
+  expectedVersion: number;
+  songId: string;
+}): Promise<{ ok: true; version: number } | { ok: false; error: string }> {
+  const p = z
+    .object({ meetingId: z.uuid(), songId: z.uuid() })
+    .safeParse(input);
+  if (!p.success) return { ok: false, error: "datos" };
+  const access = await requireAccess();
+  if (access.state !== "approved") return { ok: false, error: "permiso" };
+  const d = await readDraft(access, p.data.meetingId, input.expectedVersion);
+  const error =
+    d.error !== undefined
+      ? d.error
+      : await save(d, removeItem(d.items, p.data.songId), d.playlist).then(
+          (e) => (e ? rpcErrorCode(e) : null),
+        );
+  revalidatePath(`/repertorio/${p.data.meetingId}`);
+  return error
+    ? { ok: false, error }
+    : { ok: true, version: input.expectedVersion + 1 };
+}
+
+export type LibraryHit = {
+  id: string;
+  title: string;
+  artist: string | null;
+  area_tag: "choir" | "music" | "both";
+};
+/** The library songs that match, or null when they could not be read. */
+export async function searchSetlistSongs(
+  query: string,
+): Promise<LibraryHit[] | null> {
+  const access = await requireAccess();
+  if (access.state !== "approved") return null;
+  const { data, error } = await access.client.rpc("suggest_library_songs", {
+    p_org: access.orgId,
+    p_query: String(query).trim().slice(0, 200),
+  });
+  return error ? null : ((data ?? []) as LibraryHit[]);
 }
 
 export async function removeSong(form: FormData) {
@@ -192,7 +296,7 @@ const keyInput = z.object({ songId: z.uuid(), key: z.string().trim().max(12) });
 // versión que vio la pantalla, como el resto del repertorio.
 // Valida el tono pedido y arma la lista nueva; el error es el código de siempre.
 function keyChange(
-  d: Awaited<ReturnType<typeof draft>>,
+  d: Draft,
   form: FormData,
 ): { items: RepertoireEntry[] } | { error: string } {
   const p = keyInput.safeParse({

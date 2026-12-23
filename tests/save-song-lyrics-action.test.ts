@@ -84,3 +84,22 @@ it("replaces the entry, so closing the sheet returns to the list", async () => {
     "replace",
   );
 });
+
+const MEETING = "11111111-1111-4111-8111-111111111111";
+it("saved from the setlist, it goes back to the setlist, also when refused", async () => {
+  const f = form("Verso");
+  f.set("meetingId", MEETING);
+  await expect(saveSongLyrics(f)).rejects.toThrow(
+    `redirect:/repertorio/${MEETING}?ok=letra#resumen-alabanza`,
+  );
+  m.rpc.mockResolvedValue({ error: { code: "42501", message: "Forbidden" } });
+  await expect(saveSongLyrics(f)).rejects.toThrow(
+    `redirect:/repertorio/${MEETING}?error=permiso`,
+  );
+});
+
+it("ignores a meeting that is not an id", async () => {
+  const f = form("Verso");
+  f.set("meetingId", "//evil.example");
+  await expect(saveSongLyrics(f)).rejects.toThrow("redirect:/recursos?");
+});
