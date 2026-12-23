@@ -192,6 +192,7 @@ export async function Consultation({
           blocks={agenda.blocks}
           editHref={agenda.canEdit ? `/cronograma/${id}${origin}` : undefined}
           personalized={!!agenda.viewer}
+          wholeMeeting={agenda.wholeMeeting}
           tasks={tasks}
           meetingId={id}
           volver={volver}

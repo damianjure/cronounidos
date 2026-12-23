@@ -56,7 +56,12 @@ describe("cancelled meeting notices", () => {
     expect(listed.map((r) => (r as { id: string }).id)).toContain(active);
     const { j } = await relevance(U.musicCollab, active);
     expect(j).toEqual([
-      { blockKey: blockKey(1300), mine: true, teamIds: [x.teams.music] },
+      {
+        blockKey: blockKey(1300),
+        mine: true,
+        wholeMeeting: false,
+        teamIds: [x.teams.music],
+      },
     ]);
   });
 
@@ -72,7 +77,14 @@ describe("cancelled meeting notices", () => {
 
   it("a cancelled meeting returns mine=false and teamIds=[]", async () => {
     const { j } = await relevance(U.musicCollab, cancelled);
-    expect(j).toEqual([{ blockKey: blockKey(1310), mine: false, teamIds: [] }]);
+    expect(j).toEqual([
+      {
+        blockKey: blockKey(1310),
+        mine: false,
+        wholeMeeting: false,
+        teamIds: [],
+      },
+    ]);
   });
 
   it("a member outside a published rehearsal's audience gets Forbidden", async () => {

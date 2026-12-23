@@ -315,6 +315,23 @@ describe("aviso al salir con cambios sin guardar", () => {
     expect(rt.pushes).toEqual(["/reuniones/1?d=2#paso"]);
   });
 
+  it("«Salir» con la app bajo /crono no repite el prefijo: el router ya lo agrega", async () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+    start(true);
+    const pressed = pressClick(
+      clickOn(new FakeAnchor("https://crono.test/crono/inicio?d=2#paso")),
+    );
+    const action = (confirmButton().onClick as (event: Props) => unknown)({
+      preventDefault: () => {},
+    });
+    await vi.advanceTimersByTimeAsync(600);
+    await action;
+    await pressed;
+    vi.unstubAllEnvs();
+
+    expect(rt.pushes).toEqual(["/inicio?d=2#paso"]);
+  });
+
   it("«Salir» en un enlace de otro dominio navega a su URL completa, no a una ruta de este sitio", async () => {
     const assigned: string[] = [];
     vi.stubGlobal("location", {

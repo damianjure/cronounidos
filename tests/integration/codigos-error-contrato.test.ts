@@ -262,6 +262,10 @@ const reshapedLater = [
   "mail_provider_blocked",
   "mail_provider_accepted",
   "mail_provider_status",
+  // «Lo mío» con el puesto de toda la reunión y las partes; a quién reemplaza
+  // cada persona de una actividad mientras falta publicar.
+  "get_agenda_relevance",
+  "get_block_staffing",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

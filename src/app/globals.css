@@ -5658,6 +5658,16 @@ a.directory-person-link,
 .member-list:has(.item-head) > li:last-child {
   padding-bottom: 0;
 }
+/* Bandeja › Responder: several posts of one meeting, each with its buttons. */
+.bandeja-turn .member-list > li {
+  padding-block: var(--space-3);
+}
+.bandeja-turn .member-list > li:first-child {
+  padding-top: 0;
+}
+.bandeja-turn .member-list > li:last-child {
+  padding-bottom: 0;
+}
 
 .confirm-dialog ul {
   margin: 0;

@@ -192,6 +192,19 @@ export function PersonSheet({
               {place.status === "unavailable" && row?.declineReason && (
                 <p className="muted">Motivo: {row.declineReason}</p>
               )}
+              {place.takenBy && (
+                <p className="muted">
+                  {place.takenBy} reemplaza a {person.name} en el borrador. Vale
+                  cuando Coordinación publique los cambios.
+                </p>
+              )}
+              {!!place.block?.replaces?.length && (
+                <p className="muted">
+                  Reemplaza a{" "}
+                  {place.block.replaces.map((old) => old.personName).join(", ")}{" "}
+                  cuando Coordinación publique los cambios.
+                </p>
+              )}
               {place.note && (
                 <p className="muted">Nota para la persona: {place.note}</p>
               )}

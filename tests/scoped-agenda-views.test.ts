@@ -105,6 +105,16 @@ it("en Mi equipo y Lo mío lo ajeno se pliega en una línea y no se pierde el or
   // General no pliega nada.
   expect(await html("all")).not.toContain("agenda-folded");
 });
+it("un puesto de toda la reunión: Lo mío muestra todas las actividades y lo dice", async () => {
+  const mine = await html("mine", { wholeMeeting: true });
+  expect(mine).toContain("Tu puesto es de toda la reunión.");
+  expect(mine).not.toContain("no participás");
+  expect(mine).not.toContain("No tenés actividades asignadas");
+  // Mi equipo sigue filtrando.
+  const team = await html("team", { wholeMeeting: true });
+  expect(team).toContain("fuera de tu equipo");
+  expect(team).not.toContain("Tu puesto es de toda la reunión.");
+});
 it("la etiqueta de una actividad propia dice «Participás»", async () => {
   const out = await html("all");
   expect(out).toContain("Participás");

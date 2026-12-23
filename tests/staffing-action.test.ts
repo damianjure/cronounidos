@@ -222,3 +222,84 @@ it("a failed overlap read never hides that the assignment was saved", async () =
   await staffPosition(none, staff({ unavailableReason: "" }));
   expect(m.redirect).toHaveBeenCalledWith(`${back}?ok=1`);
 });
+
+// Somebody else saved first: without reading the page again the form kept the
+// old version and every retry failed the same way.
+const conflict = withCode("Staffing conflict");
+const staffingWith = (holder: string | null) => ({
+  meetingId: meeting,
+  title: "Culto",
+  version: 2,
+  closed: false,
+  teams: [
+    {
+      id: "00000000-0000-4000-8000-0000000000b1",
+      name: "Sonido",
+      configure: false,
+      roles: [],
+      people: [],
+      positions: [
+        {
+          id: position,
+          role: "FOH",
+          roleId: "00000000-0000-4000-8000-0000000000b2",
+          priority: "required",
+          index: 1,
+          history: [],
+          assignment: holder && {
+            id: holder,
+            personId: person,
+            personName: "Ana Ficticia",
+            status: "pending",
+            respondedAt: null,
+          },
+        },
+      ],
+    },
+  ],
+});
+it("a conflict refreshes the page and stays in the form while the post is the same", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_meeting_staffing"
+      ? { data: staffingWith(null), error: null }
+      : { data: null, error: conflict },
+  );
+  const result = await staffPosition(none, staff({ unavailableReason: "" }));
+  expect(result.message).toMatch(/La reunión cambió/);
+  expect(m.revalidate).toHaveBeenCalledWith("/mi-area");
+  expect(m.revalidate).toHaveBeenCalledWith(back);
+  expect(m.redirect).not.toHaveBeenCalled();
+});
+it("a conflict on a post somebody already filled says so on the page", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_meeting_staffing"
+      ? {
+          data: staffingWith("00000000-0000-4000-8000-0000000000c1"),
+          error: null,
+        }
+      : { data: null, error: conflict },
+  );
+  await staffPosition(none, staff({ unavailableReason: "" }));
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?error=conflicto`);
+});
+it("another refusal does not refresh the page", async () => {
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: withCode("Person unavailable"),
+  });
+  await staffPosition(none, staff({ unavailableReason: "" }));
+  expect(m.revalidate).not.toHaveBeenCalled();
+});
+it("replacing who does an activity says it stays in the draft", async () => {
+  await replaceBlockPerson(
+    none,
+    form({
+      meetingId: meeting,
+      assignmentId: position,
+      personId: person,
+      version: "1",
+      ack: "yes",
+    }),
+  );
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?ok=borrador`);
+});

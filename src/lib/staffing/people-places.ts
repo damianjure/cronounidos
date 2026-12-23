@@ -25,6 +25,8 @@ export type Place = {
   /** Set when this person sees the staffing: what «Reemplazar» works on. */
   post?: { team: Team; position: Post };
   block?: PositionsBoard["blockPeople"][number];
+  /** Who replaces them in the draft; it counts once published. */
+  takenBy?: string;
 };
 export type PersonPlaces = { id: string; name: string; places: Place[] };
 
@@ -86,6 +88,11 @@ export function peoplePlaces(
       block,
     });
   }
+  const takenBy = new Map(
+    (board?.blockPeople ?? []).flatMap((block) =>
+      (block.replaces ?? []).map((old) => [old.id, block.personName] as const),
+    ),
+  );
   for (const row of answers) {
     const post = row.activity === MEETING_POST;
     const roleName = row.roleName ?? row.teamName ?? "Sin rol";
@@ -99,6 +106,7 @@ export function peoplePlaces(
       critical: false,
       note: row.note ?? null,
       row,
+      takenBy: takenBy.get(row.id),
     });
   }
   return [...people.values()];
@@ -159,6 +167,8 @@ export type Missing = {
   critical: boolean;
   personId?: string;
   personName?: string;
+  /** Already replaced in the draft: only publishing is left. */
+  takenBy?: string;
   post?: Place["post"];
   block?: Place["block"];
 };
@@ -193,6 +203,7 @@ export function missingPlaces(
         critical: place.critical,
         personId: person.id,
         personName: person.name,
+        takenBy: place.takenBy,
         post: place.post,
         block: place.block,
       })),

@@ -127,6 +127,29 @@ describe("turn card", () => {
     expect(html).toContain("bandeja-turn");
   });
 
+  it("with a meeting post and an activity, each one carries its own buttons under its name", () => {
+    const html = draw([
+      row(2, "confirmed"),
+      row(3, "pending", { activity: "Prueba de sonido" }),
+    ]);
+    const [first, second, ...rest] = html
+      .split("<h4>")
+      .slice(1)
+      .map((part) => part.split("</li>")[0]);
+    expect(rest).toEqual([]);
+    expect(first).toContain("Puesto de la reunión");
+    expect(first).toContain("Estado actual: Confirmado");
+    expect(first).toContain(id(2));
+    expect(first).not.toContain(id(3));
+    expect(second).toContain("Prueba de sonido");
+    expect(second).toContain(">Confirmar</button>");
+    expect(second).toContain(id(3));
+    expect(second).not.toContain(id(2));
+    // Nothing to answer is left outside the list, and one button is solid.
+    expect(html.split("</ul>").at(-1)).not.toContain("<form");
+    expect(html.match(/button-primary[^>]*>Confirmar</g)).toHaveLength(1);
+  });
+
   it("says what follows in one paragraph", () => {
     const html = draw([row(2, "unsure")], true);
     expect(html.match(/respuestas-note/g)).toHaveLength(1);

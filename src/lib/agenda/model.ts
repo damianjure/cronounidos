@@ -73,6 +73,8 @@ export type Agenda = {
   blocks: AgendaBlock[];
   // Null when the account has no linked person: there is nothing to prioritize.
   viewer?: AgendaViewer | null;
+  // The viewer holds a post of the meeting itself, not of one activity.
+  wholeMeeting?: boolean;
 };
 // What the viewer has to do with one activity, from the facts the database
 // computes for the caller (get_agenda_relevance). «Mío» wins over «Mi equipo».

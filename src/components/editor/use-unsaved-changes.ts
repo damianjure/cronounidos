@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { routePath } from "@/lib/app-path";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
 /**
@@ -65,7 +66,7 @@ export function useUnsavedChanges(
       });
       if (!leave) return;
       if (target.origin === location.origin)
-        router.push(target.pathname + target.search + target.hash);
+        router.push(routePath(target.pathname) + target.search + target.hash);
       else location.assign(target.href);
     };
     window.addEventListener("beforeunload", beforeUnload);
