@@ -8297,6 +8297,10 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .creation-rows li:last-child { border-bottom: 0; }
 .creation-rows li > span { display: grid; min-width: 0; }
 .creation-rows small { font-size: var(--text-sm); color: var(--muted); }
+/* A notice under the card keeps the 16 px between blocks. */
+.missing-card ~ .notice {
+  margin-top: var(--space-4);
+}
 .missing-card > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
 .missing-card > .tap-list { margin: 0; padding: 0; border: 0; background: none; }
 .creation-preview { display: grid; gap: var(--space-2); }

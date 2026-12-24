@@ -84,3 +84,16 @@ describe("dayBoard", () => {
 it("names the month as «Diciembre de 2026», like the rest of the app", () => {
   expect(monthTitle(2026, 12)).toBe("Diciembre de 2026");
 });
+
+it("a «puedo» given to a question shows its day and is not something to send", () => {
+  // 22/12/2026 is a Tuesday: it only appears because it was answered.
+  const board = dayBoard(
+    "2026-12-20",
+    [],
+    [],
+    ["2026-12-22", "2026-12-22", "2026-12-01"],
+  );
+  expect(board.days).toContain("2026-12-22");
+  expect(board.told).toEqual(["2026-12-22"]);
+  expect(board.answers).toEqual({});
+});

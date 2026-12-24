@@ -13,6 +13,7 @@ import {
   type DayAnswers as Answers,
   type DayDraft,
 } from "@/lib/availability/day-answers";
+import { useUnsavedChanges } from "@/components/editor/use-unsaved-changes";
 import { groupByMonth } from "@/lib/availability/day-picker";
 import { monthTitle } from "@/lib/availability/calendar";
 
@@ -41,6 +42,7 @@ export function DayAnswers({
   last,
   days,
   answers,
+  told = [],
   locked,
   trips,
   saved,
@@ -55,6 +57,8 @@ export function DayAnswers({
   last: string;
   days: string[];
   answers: Answers;
+  /** Days answered «puedo» to a question: said unless this list says «no». */
+  told?: string[];
   locked: string[];
   /** Ranges saved as trips, `[from, to]`: their days cannot be answered. */
   trips: string[][];
@@ -63,7 +67,9 @@ export function DayAnswers({
   /** The trip form, folded next to «Otro día». */
   children: ReactNode;
 }) {
-  const [state, action] = useActionState(saveDayAnswers, { message: "" });
+  const [state, action, pending] = useActionState(saveDayAnswers, {
+    message: "",
+  });
   const { ref } = useFormFeedback(state);
   const id = useId();
   const [draft, setDraft] = useState<DayDraft>({});
@@ -81,7 +87,10 @@ export function DayAnswers({
   const inTrip = (d: string) =>
     locked.includes(d) || trips.some(([a, b]) => a <= d && d <= b);
   const answerOf = (d: string): DayAnswer | null =>
-    inTrip(d) ? "no" : d in draft ? draft[d] : (answers[d] ?? null);
+    inTrip(d)
+      ? "no"
+      : ((d in draft ? draft[d] : answers[d]) ??
+        (told.includes(d) ? "yes" : null));
   const set = (list: string[], answer: DayAnswer | null) => {
     setHint("");
     setDraft((now) => ({
@@ -106,10 +115,16 @@ export function DayAnswers({
   const months = groupByMonth([...days, ...extras]);
   const changes = dayChanges(answers, draft, Object.keys(draft).filter(inTrip));
   const label = answersLabel(changes, mine);
-  const answered = Object.keys(answers).length > 0;
+  const answered = Object.keys(answers).length + told.length > 0;
+  const leaveDialog = useUnsavedChanges(!!label && !pending, {
+    title: "¿Salir sin avisar?",
+    description: "Los días que marcaste se pierden si salís ahora.",
+    confirmLabel: "Salir sin avisar",
+  });
 
   return (
     <div className="day-answers">
+      {leaveDialog}
       <form action={action} ref={ref}>
         <input type="hidden" name="personId" value={personId} />
         {embedded && <input type="hidden" name="volver" value="mi-servicio" />}
@@ -140,7 +155,7 @@ export function DayAnswers({
         <div className="panel day-answers-list">
           {months.map((group) => {
             const month = group[0].slice(0, 7);
-            const free = group.filter((d) => !inTrip(d));
+            const free = group.filter((d) => !inTrip(d) && !told.includes(d));
             const every = free.every((d) => answerOf(d) === "yes");
             return (
               <div

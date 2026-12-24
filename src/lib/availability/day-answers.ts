@@ -28,6 +28,8 @@ export function dayBoard<T extends Absence>(
   from: string,
   offered: string[],
   absences: T[],
+  // Days answered «puedo» to a question, outside this list.
+  told: string[] = [],
 ) {
   const last = plusDays(from, HORIZON_DAYS);
   const inside = (day: string) => day >= from && day <= last;
@@ -39,6 +41,7 @@ export function dayBoard<T extends Absence>(
     ...new Set([
       ...sundaysByWholeMonth(from),
       ...offered.filter(inside),
+      ...told.filter(inside),
       ...single,
     ]),
   ].sort();
@@ -53,6 +56,7 @@ export function dayBoard<T extends Absence>(
     days,
     last,
     answers,
+    told: [...new Set(told)].filter(inside),
     locked,
     trips: trips.map(({ starts_on, ends_on }) => [starts_on, ends_on]),
     listed: current.filter(

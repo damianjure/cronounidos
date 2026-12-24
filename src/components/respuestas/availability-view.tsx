@@ -6,6 +6,7 @@ import { ConfirmForm } from "@/components/confirm-form";
 import { loadConfirmar } from "@/lib/respuestas";
 import { DayAnswers } from "@/components/availability/day-answers";
 import { dayBoard } from "@/lib/availability/day-answers";
+import { loadToldDays } from "@/lib/availability/told-days";
 import { RequiredLabel } from "@/components/ui/required";
 import { Users } from "lucide-react";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -242,9 +243,11 @@ export async function AvailabilityView({
     if (embedded) return <ErrorState title="No se pudo cargar" />;
     throw new Error("No se pudo cargar la disponibilidad.");
   }
-  const offeredRead = await access.client.rpc("list_offered_days", {
-    p_person: personId,
-  });
+  const [offeredRead, told] = await Promise.all([
+    access.client.rpc("list_offered_days", { p_person: personId }),
+    // The database only tells each person their own answers.
+    mine ? loadToldDays(access.client) : [],
+  ]);
   const offered = offeredRows.safeParse(offeredRead.data);
   // The database counts days in UTC: from 21:00 today can no longer be answered.
   const from = firstAskableDay();
@@ -254,6 +257,7 @@ export async function AvailabilityView({
           from,
           offered.data.map((o) => o.day),
           days.data,
+          told,
         )
       : null;
   const askable = mine
@@ -331,6 +335,7 @@ export async function AvailabilityView({
             last={board.last}
             days={board.days}
             answers={board.answers}
+            told={board.told}
             locked={board.locked}
             trips={board.trips}
             saved={query.ok === "dias" ? query.t : undefined}
