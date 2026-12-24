@@ -1,6 +1,6 @@
 # Plan para bajar los toques de las tareas largas
 
-**Estado (23/12/2026): tandas 1 y 2 aprobadas y construidas, sin publicar. Tandas 3 a 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
+**Estado (24/12/2026): tandas 1 a 3 aprobadas y construidas, sin publicar. Tandas 4 y 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
 
 ## Resumen
 
@@ -94,6 +94,8 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 
 ### Tanda 3 · Equipo del día y voces (30 → 22, estimado)
 
+**Construida el 24/12/2026.** Medido en la app local a 360 px: el equipo del día se guarda en **2 toques** (3 si se marca quién lidera; antes 6, contados en el código) y cada voz, en **2** (antes 3). Con cuatro canciones, el recorrido queda en 22 sumando lo medido y lo que no cambió.
+
 - Equipo del día llega **propuesto** con quienes tienen puesto de Música en la reunión. No se guarda hasta tocar «Guardar equipo del día» (6 → 2).
 - En la hoja de la canción, la primera voz ya muestra su selector; «+ voz» queda para la segunda y la tercera (12 → 8).
 
@@ -117,7 +119,7 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 **Riesgos**
 - **Tomar la propuesta por guardada:** dice «Propuesto» hasta guardar. Quien respondió «No puede» no se propone.
 - **Pisar lo elegido:** si ya hay equipo guardado, no se propone nada.
-- **Permisos:** falta comprobar si quien arma el setlist sin ser Responsable puede leer esos puestos. Si no, hace falta una migración de lectura, en tanda aparte y con `rls-reviewer`.
+- **Permisos (comprobado el 24/12/2026 en la base local):** los leen el Responsable de Música, Admin y los integrantes con «Asignar puestos»; un integrante común no, y ve la pantalla sin propuesta. No hizo falta migración.
 
 ## Tanda 2 · Persona nueva
 
@@ -294,7 +296,6 @@ Las tandas 1 y 3 tocan el setlist: van una después de la otra. Las demás son i
 
 - No se corrió la app ni se volvió a contar: se leyó el código y se miraron las capturas del recorrido.
 - No se probó en un celular real, donde el teclado y el selector de fecha pueden sumar toques.
-- No se comprobó quién puede leer los puestos de Música desde el setlist (tanda 3).
 
 ## Dónde está en el código
 

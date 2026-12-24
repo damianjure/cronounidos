@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (23/12/2026):** 369 abiertos: 2 en «Ahora», 45 por decidir, 201 de código, 53 para probar en celular o cuenta real, 66 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (24/12/2026):** 371 abiertos: 2 en «Ahora», 46 por decidir, 202 de código, 53 para probar en celular o cuenta real, 66 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -14,6 +14,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
+- [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
 - [ ] «Agregar persona»: si la persona ya está cargada en otro equipo y no tiene cuenta, el Responsable ve el aviso de repetida pero no puede sumarla desde ahí. Resolverlo implica mostrarle personas de otros equipos: es un cambio de permisos. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Elegir el proveedor de WhatsApp para los avisos; el resto del plan ya está decidido ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
 - [ ] Alta de una persona: unir «Guardar y continuar» y «Solicitar acceso» en un solo paso. Hoy son dos; el título ya no dice «Estamos revisando tu cuenta» antes de pedir (22/12/2026). Decidir, porque crea la solicitud sin que la persona la pida y cruza con las invitaciones. (auditoría general, 22/12/2026)
@@ -207,7 +208,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · «Mi área (`/mi-area`)»: menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 
-### Diseño, textos y pantallas (73)
+### Diseño, textos y pantallas (74)
 
 - [ ] Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)
 - [ ] `DESIGN.md` se contradice (espaciado 24/32/48 en una sección y 12/8/20 en otra; título de sección 18 y 20) y describe Avisos, Pedidos, Notas y Respuestas como pantallas: dejar un estándar corto y vigente y pasar el resto al historial. `CLAUDE.md` todavía dice «aire 16/8/32». (auditoría general, 22/12/2026)
@@ -281,6 +282,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Textos a revisar en Disponibilidad: el párrafo de «Consultar a esta formación» pasa los 100 caracteres, y el aviso nuevo los pasa con nombres de función largos. (tanda 1, 14/12/2026)
 - [ ] Baja · El título de las hojas mide 20/700 y el auditor pide 18/800; es del componente común. (auditor de diseño, 15/12/2026)
 - [ ] Hojas de dos niveles que siguen abiertas después de guardar (las demás que usan `useDetailStack`: ficha y alta de persona, filas del equipo, editor, agenda): revisar si la X deja de cerrar tras varios guardados, como pasaba en Setlist y «Agregar persona»; ahí se corrigió con la opción `stays`. (menos toques, tandas 1 y 2, 23/12/2026)
+- [ ] Baja · Hoja de una canción del Setlist: hueco de más entre «Guardar», «Letra» y «Nota interna» (cerca de 32 px a la vista; medir). (menos toques, tanda 3, 24/12/2026)
 
 ### Rendimiento y sensación nativa (5)
 
@@ -343,7 +345,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Ver Cierre en el celular real. (Después de la revisión de Cierre, 07/12/2026)
 - [ ] Ver en pantalla real: Formaciones y «Equipo listo»; Recursos, Música y Material; y «Alabanza» armada desde Música. (Etapas 6.1 y 7.1 a 7.3 de la Crono reordenada y pedido del propietario, 27/11/2026) _(3 ítems unidos el 22/12/2026)_
 - [ ] Control del vivo sin red: sin prueba. (primera carga 12/11/2026, §4)
-- [ ] «Agregar canciones» (Setlist) y «Agregar persona» (Equipo): varios guardados seguidos, «Atrás» del teléfono y la X, con el teclado abierto; e invitar a un correo real. (menos toques, tandas 1 y 2, 23/12/2026)
+- [ ] «Agregar canciones», equipo del día y voces (Setlist) y «Agregar persona» (Equipo): varios guardados seguidos, «Atrás» del teléfono y la X, con el teclado abierto; e invitar a un correo real. (menos toques, tandas 1 y 2, 23/12/2026)
 
 ### En un iPhone (3)
 

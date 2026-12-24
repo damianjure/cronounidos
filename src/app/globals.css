@@ -8438,6 +8438,9 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .team-fold-text > strong { font-weight: var(--weight-strong); }
 .team-fold-text > small { font-size: var(--text-sm); overflow-wrap: anywhere; }
 .team-fold[open] > summary { margin-bottom: var(--space-3); }
+.day-team-form.stack { gap: var(--space-3); }
+.day-team-form > * { margin: 0; }
+.day-team-form .team-pills { margin: var(--space-2) 0 0; }
 .song-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
 .song-list-head > h2 { margin: 0; }
 .song-list-head > .muted { font-size: var(--text-sm); }

@@ -39,7 +39,7 @@ Cada uno lleva una etiqueta: **cerrado** (construido y publicado, solo registro)
 
 | Documento | Estado y para qué sirve |
 | --- | --- |
-| [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md) | **Abierto** (23/12/2026): menos toques en las tareas largas. Tandas 1 (setlist) y 2 (persona nueva) construidas; 3 a 5, sin aprobar. |
+| [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md) | **Abierto** (23/12/2026): menos toques en las tareas largas. Tandas 1 y 3 (setlist) y 2 (persona nueva) construidas; 4 y 5, sin aprobar. |
 | [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md) | **Abierto** (solo la etapa 7, probar con tres personas; es el único lugar para esa prueba). Etapas 1 a 6 publicadas en #441. |
 | [PLAN-UI-UX.md](PLAN-UI-UX.md) | **Cerrado** en lo planeado (tandas 0 a 7 publicadas); quedan los pendientes sueltos del final. |
 | [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) | **Abierto como guion repetible:** corrido el 09/12/2026; se vuelve a correr al decir «hacer prueba con celular». |

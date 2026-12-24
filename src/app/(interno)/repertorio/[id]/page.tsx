@@ -41,8 +41,10 @@ import { WorshipSummary } from "@/components/music/worship-summary";
 import {
   parseSongLeadVoices,
   parseWorshipDay,
+  proposedDayTeam,
   voiceChoices,
 } from "@/lib/music/worship";
+import { staffing } from "@/lib/staffing/model";
 import { SongKeyQuick } from "@/components/music/song-key-quick";
 import { AddSongsSheet } from "@/components/music/add-songs-sheet";
 import { SongRowSheet } from "@/components/music/song-row-sheet";
@@ -268,6 +270,26 @@ async function MusicScreen({
   ]);
   const day = parseWorshipDay(dayRaw.data);
   const leads = parseSongLeadVoices(voicesRaw.data);
+  // Without a saved team, the Música posts propose one. The same read as
+  // Personas decides who sees them: anyone else is refused and gets no proposal.
+  let proposed: string[] = [];
+  if (editable && !day.team.length && day.candidates.length) {
+    const [posts, music] = await Promise.all([
+      a.client.rpc("get_meeting_staffing", { p_meeting: id }),
+      a.client
+        .from("teams")
+        .select("id")
+        .eq("org_id", a.orgId)
+        .eq("area_key", "music")
+        .eq("active", true)
+        .maybeSingle(),
+    ]);
+    proposed = proposedDayTeam(
+      day,
+      staffing.safeParse(posts.data).data ?? null,
+      music.data?.id ?? null,
+    );
+  }
   type SongLinkRow = {
     id: string;
     youtube_url: string | null;
@@ -329,7 +351,12 @@ async function MusicScreen({
           fields={{ meetingId: id }}
         />
       )}
-      <WorshipDayTeam meetingId={id} day={day} editable={editable} />
+      <WorshipDayTeam
+        meetingId={id}
+        day={day}
+        proposed={proposed}
+        editable={editable}
+      />
       <div className="stack repertoire-cards">
         {data.items.length > 0 && (
           <div className="song-list-head">
