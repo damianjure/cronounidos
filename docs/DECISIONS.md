@@ -1597,3 +1597,12 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - Se quitan el anillo, las caras, los filtros por número y las listas «Responsables de actividades» y «Equipos completos»: repetían a la misma persona con estados que parecían contradecirse.
 - Todo lo de una persona (puestos y actividades) se resuelve en una sola hoja.
 - Agregado al construir, fuera del boceto: «Ya respondieron» dentro de «Más», porque sin esa fila no había cómo llegar a quien ya contestó en una actividad sin puesto. El equipo se abre en el lugar, no en otra vista.
+
+### Decisiones pendientes, tanda 1 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construirlas; el trabajo está en [PENDIENTES.md](PENDIENTES.md).
+
+- **Alta en un solo paso:** al guardar sus datos, quien no tiene invitación pide acceso en el mismo toque, y el botón lo dice. Quien tiene invitación sigue como hoy.
+- **Choques de horario:** el puesto de una persona y una actividad suya dentro de la misma reunión no son un choque. Siguen avisando dos reuniones a la vez y dos actividades al mismo tiempo.
+- **Un solo número de confirmados:** se cuentan puestos obligatorios confirmados, igual en todas las pantallas que muestran el avance de una reunión.
+- **Avisar un problema:** para los testers, solo «Escribinos por WhatsApp» en el menú; falta el número. El sistema de reportes completo espera a ver cuánto se usa.
