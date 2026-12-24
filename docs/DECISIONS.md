@@ -1624,3 +1624,11 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **Integrante de Programa:** no pide puestos a otros equipos. No cambian los permisos.
 - **Ligar un puesto a una actividad:** no se hace. Se vuelve a mirar si lo piden los testers.
 - **Cuentas con lista y acceso desparejos:** se emparejan caso por caso, con el sí del propietario en cada uno.
+
+### Decisiones pendientes, tanda 4 (23/12/2026)
+
+**Respondidas por el propietario** («los otros tres te doy el ok»). Falta construir la primera y la tercera.
+
+- **Error al guardar letra o cifrado:** la hoja de la canción queda abierta, con lo escrito y el error a la vista.
+- **«Quitar cifrado»:** no se agrega. «Deshacer» vuelve a lo anterior, y a vacío si era el primer cifrado; solo alcanza al último cambio.
+- **Historial:** se registra la eliminación de una canción (quién, cuándo y título). La nota de materiales de Multimedia no.
