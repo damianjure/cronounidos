@@ -3,6 +3,10 @@ const ERRORS: Record<string, string> = {
     "Los cargos de esta persona cambiaron mientras tenías la ficha abierta. No se guardó nada: revisá cómo quedaron y volvé a intentar.",
   derivado:
     "Ese permiso viene del cargo de la persona en el equipo. Cambialo en su ficha, no acá.",
+  limite:
+    "Ese equipo ya tiene 4 Responsables, el máximo. No se guardó nada: quitá uno y volvé a intentar.",
+  ficha:
+    "No se guardó el acceso. Revisá que la cuenta siga aprobada y vinculada a esta ficha, y volvé a intentar.",
   confirmar: "Confirmá el cambio para continuar.",
   responsable: "Es Responsable de este equipo: lo puede quitar un Admin.",
   "ultimo-admin":
