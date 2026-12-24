@@ -39,7 +39,15 @@ export function ProgramInvitations({
       <p className="muted">
         {intro} {DELIVERY_NOTE}
       </p>
-      <form ref={ref} action={action} className="editor-fields">
+      <form
+        ref={ref}
+        action={action}
+        className="editor-fields"
+        onReset={(event) => {
+          // React resets a form after its action: a refusal keeps what was typed.
+          if (state.message && !state.ok) event.preventDefault();
+        }}
+      >
         <PillPicker
           mode="single"
           options={people}

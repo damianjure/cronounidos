@@ -6,7 +6,7 @@ import { requireAccess } from "@/lib/auth";
 import { playlistUrl } from "@/lib/media-links";
 import { addBlockLink } from "@/lib/music/block-link";
 import { isSongKey } from "@/lib/chords";
-import { rpcErrorCode } from "@/lib/music/errors";
+import { errorMessage, rpcErrorCode } from "@/lib/music/errors";
 import { isConfirmed } from "@/lib/confirmed";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
 import {
@@ -359,7 +359,8 @@ export async function shareRepertoire(form: FormData) {
 export async function addLink(form: FormData) {
   const { access, meetingId } = await context(form);
   const r = await addBlockLink(access.client, form);
-  if (r.error) return back(meetingId, "error", r.error);
+  // Answered to the form (see KeepForm), so what was typed stays.
+  if (r.error) return { message: errorMessage(r.error) };
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "enlace");
 }

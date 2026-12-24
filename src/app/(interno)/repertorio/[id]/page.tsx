@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import Link from "next/link";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
@@ -602,7 +603,7 @@ async function MusicScreen({
             ))}
           </ul>
           {data.canWrite && (
-            <form action={addLink} className="stack">
+            <KeepForm action={addLink} className="stack">
               <Hidden id={id} version={data.version} />
               {blockSelect}
               <label className="field">
@@ -614,7 +615,7 @@ async function MusicScreen({
                 <input name="url" type="url" required maxLength={2048} />
               </label>
               <SubmitButton variant="outline">Agregar enlace</SubmitButton>
-            </form>
+            </KeepForm>
           )}
         </details>
         {/* Cierre de la carga: qué falta, la playlist y compartir, todo junto al

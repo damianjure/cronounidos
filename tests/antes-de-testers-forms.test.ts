@@ -33,7 +33,7 @@ describe("Días que puedo after «Puedo» in Inicio", () => {
         last: "2027-12-21",
         days: ["2026-12-20", "2026-12-27"],
         answers,
-        told: ["2026-12-27"],
+        told: { "2026-12-27": "yes" },
         locked: [],
         trips: [],
         children: null,
@@ -53,7 +53,7 @@ describe("Días que puedo after «Puedo» in Inicio", () => {
     );
   });
 
-  it("reads both kinds of question and only the «puedo»", async () => {
+  it("reads both kinds of question, with «puedo» and «no puedo»", async () => {
     const request = {
       team_id: "00000000-0000-4000-8000-0000000000c1",
       team_name: "Sonido",
@@ -74,12 +74,22 @@ describe("Días que puedo after «Puedo» in Inicio", () => {
           : [
               { ...request, date: "2026-12-27", answer: "can" },
               { ...request, date: "2027-01-17", answer: "cannot" },
+              { ...request, date: "2026-12-27", answer: "cannot" },
+              {
+                ...request,
+                date: "2027-01-24",
+                answer: "cannot",
+                auto_absence: true,
+              },
             ],
       error: null,
     });
-    await expect(loadToldDays({ rpc } as never)).resolves.toEqual([
-      "2026-12-27",
-      "2027-01-03",
-    ]);
+    await expect(loadToldDays({ rpc } as never)).resolves.toEqual({
+      // One team got «puedo»: that is enough for the day.
+      "2026-12-27": "yes",
+      "2027-01-03": "yes",
+      "2027-01-17": "no",
+      // 24/01 is an absence: the list already has it.
+    });
   });
 });

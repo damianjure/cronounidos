@@ -18,7 +18,14 @@ export function CrossTeamRequest({
   return (
     <>
       <p className="muted">Decide el otro Responsable y la persona acepta.</p>
-      <form action={action} className="auth-form">
+      <form
+        action={action}
+        className="auth-form"
+        onReset={(event) => {
+          // React resets a form after its action: a refusal keeps what was typed.
+          if (state.error) event.preventDefault();
+        }}
+      >
         <UnsavedFields
           title="¿Salir sin enviar el pedido?"
           description="Lo que escribiste se pierde si salís ahora."

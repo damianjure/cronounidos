@@ -29,7 +29,15 @@ export function InvitePersonForm({
   );
   const { ref, attrs, error } = useFormFeedback(state);
   return (
-    <form ref={ref} action={action} className="stack add-form">
+    <form
+      ref={ref}
+      action={action}
+      className="stack add-form"
+      onReset={(event) => {
+        // React resets a form after its action: a refusal keeps what was typed.
+        if (state.message && !state.ok) event.preventDefault();
+      }}
+    >
       <input type="hidden" name="person" value={person} />
       <input type="hidden" name="access" value={`collaborator:${team}`} />
       <div className="field">
