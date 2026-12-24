@@ -1659,3 +1659,4 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 
 - **Fechas:** quien asigna en el equipo ve las fechas en que el Responsable no puede, para no asignarlo mal.
 - **Funciones:** las del Responsable en su equipo, y su función principal, solo las cambian esa persona o Admin. Tampoco las cambia otro Responsable del mismo equipo ni el de Programa.
+- **Funciones de los demás:** las guarda quien asigna en el equipo, también el Responsable de Programa y un Integrante con «Asignar puestos» («Sí, que puedan guardar», 24/12/2026). Eso no les abre la lista del equipo.

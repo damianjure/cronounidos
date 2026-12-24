@@ -120,9 +120,19 @@ describe("the functions of a Responsable", () => {
   });
 
   it("everybody else's stay with who assigns in the team", async () => {
-    for (const who of [U.musicResp, U.other, U.admin]) {
+    // Owner decision 24/12/2026: the Integrante who assigns and the Responsable
+    // de Programa save them too, although they cannot edit the team's list.
+    for (const who of [
+      U.musicResp,
+      U.other,
+      U.admin,
+      U.musicCollab,
+      U.programResp,
+    ]) {
       expect(await save(who, P.noAccount, [voice])).toBe("ALLOWED");
+      expect(await functionsOf(P.noAccount)).toEqual([voice]);
       expect(await save(who, P.noAccount, [])).toBe("ALLOWED");
+      expect(await functionsOf(P.noAccount)).toEqual([]);
     }
     expect(
       await x.outcome(
@@ -134,6 +144,59 @@ describe("the functions of a Responsable", () => {
       "ALLOWED",
     );
     expect(await primary(U.musicResp, P.musicCollab, voice)).toBe("ALLOWED");
+  });
+
+  it("who does not assign in the team saves nobody's", async () => {
+    for (const who of [U.soundCollab, U.soundResp]) {
+      expect(await save(who, P.noAccount, [voice])).toMatch(/Forbidden/);
+    }
+    expect(await functionsOf(P.noAccount)).toEqual([voice]);
+  });
+
+  it("who assigns still needs a person of the team, valid functions and a fresh list", async () => {
+    const { music } = x.teams;
+    const call = (person: string, expected: string[], roles: string[]) =>
+      x.outcome(
+        U.musicCollab,
+        `select public.set_person_team_functions('${org}','${music}','${person}',${list(expected)},${list(roles)})`,
+      );
+    expect(await call(id(898), [], [voice])).toMatch(/Membership unavailable/);
+    expect(await call(P.noAccount, [guitar], [])).toMatch(/Functions changed/);
+    expect(await call(P.noAccount, [voice], [id(899)])).toMatch(
+      /Invalid active team function/,
+    );
+    expect(await functionsOf(P.noAccount)).toEqual([voice]);
+  });
+
+  it("saving them does not open the team's list", async () => {
+    const { music } = x.teams;
+    for (const who of [U.musicCollab, U.programResp]) {
+      expect(
+        await x.outcome(
+          who,
+          `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${music}','${P.plain}')`,
+        ),
+      ).toMatch(/row-level security/);
+      await x.outcome(
+        who,
+        `delete from public.team_memberships where team_id='${music}' and person_id='${P.noAccount}'`,
+      );
+    }
+    const left = await x.w.db.query(
+      `select 1 from public.team_memberships where team_id='${music}' and person_id='${P.noAccount}'`,
+    );
+    expect(left.rows).toHaveLength(1);
+  });
+
+  it("a suspended account that assigned no longer saves them", async () => {
+    const status = (value: string) =>
+      x.w.db.exec(
+        `update public.memberships set status='${value}' where user_id='${id(U.musicCollab)}'`,
+      );
+    await status("suspended");
+    expect(await save(U.musicCollab, P.noAccount, [])).toMatch(/Forbidden/);
+    await status("approved");
+    expect(await functionsOf(P.noAccount)).toEqual([voice]);
   });
 
   it("stepping down gives them back to who assigns", async () => {
