@@ -238,10 +238,7 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
   await page
     .getByRole("button", { name: "Agregar integrantes", exact: true })
     .click();
-  const dialog = page.getByRole("dialog", {
-    name: "Agregar integrantes",
-    exact: true,
-  });
+  const dialog = page.getByRole("dialog", { name: /^Sumar a / });
   for (const p of people.data!)
     await dialog
       .getByRole("checkbox", {

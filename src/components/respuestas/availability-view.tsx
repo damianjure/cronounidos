@@ -246,7 +246,7 @@ export async function AvailabilityView({
   const [offeredRead, told] = await Promise.all([
     access.client.rpc("list_offered_days", { p_person: personId }),
     // The database only tells each person their own answers.
-    mine ? loadToldDays(access.client) : [],
+    mine ? loadToldDays(access.client) : {},
   ]);
   const offered = offeredRows.safeParse(offeredRead.data);
   // The database counts days in UTC: from 21:00 today can no longer be answered.

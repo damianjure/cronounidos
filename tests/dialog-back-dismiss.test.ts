@@ -9,6 +9,7 @@ import {
   menuHistoryReducer,
   topEntryOwner,
   type BackDismissState,
+  keptMark,
 } from "@/components/ui/use-back-dismiss";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -238,5 +239,38 @@ describe("block picker", () => {
   it("every way out goes through leave(), never a bare onClose/onCreate", () => {
     expect(source).not.toMatch(/onClick=\{onClose\}/);
     expect(source).not.toMatch(/^\s*onCreate\(/m);
+  });
+});
+
+// A sheet that stays open after saving: Next rewrites the entry on refresh.
+describe("keptMark", () => {
+  const next = { __NA: true };
+  const sheet = (depth: number) => ({ owner: "s", depth, baseSeq: 4 });
+
+  it("puts back the mark of the level the sheet is on, counted from its base", () => {
+    expect(keptMark(next, sheet(1))).toEqual({
+      ...next,
+      cronoDetail: { owner: "s", depth: 1 },
+      cronoSeq: 5,
+    });
+    expect(keptMark(next, sheet(2))).toMatchObject({ cronoSeq: 6 });
+  });
+
+  it("replaces the mark of another level: many saves never inflate the count", () => {
+    const wrong = { cronoDetail: { owner: "s", depth: 2 }, cronoSeq: 9 };
+    const fixed = keptMark(wrong, sheet(1));
+    expect(fixed).toMatchObject({
+      cronoDetail: { owner: "s", depth: 1 },
+      cronoSeq: 5,
+    });
+    // Closing lands exactly on the entry under the sheet.
+    expect(stepsToBase(4, fixed, 1)).toBe(-1);
+  });
+
+  it("leaves alone a right mark, an open dialog and a closed sheet", () => {
+    const right = { cronoDetail: { owner: "s", depth: 1 }, cronoSeq: 5 };
+    expect(keptMark(right, sheet(1))).toBeNull();
+    expect(keptMark({ cronoDialog: { consumed: false } }, sheet(1))).toBeNull();
+    expect(keptMark(next, sheet(0))).toBeNull();
   });
 });

@@ -41,10 +41,14 @@ export function KeepForm({
     },
     { message: "" },
   );
-  // Refused: what was typed is still unsaved, so the leave warning comes back.
+  const alert = useRef<HTMLParagraphElement>(null);
+  // Refused: what was typed is still unsaved, so the leave warning comes back,
+  // and the reason goes to the middle: at the end it hid under the bottom bar.
   useEffect(() => {
-    if (state.message)
-      ref.current?.dispatchEvent(new Event("input", { bubbles: true }));
+    if (!state.message) return;
+    ref.current?.dispatchEvent(new Event("input", { bubbles: true }));
+    alert.current?.focus({ preventScroll: true });
+    alert.current?.scrollIntoView({ block: "center" });
   }, [state, ref]);
   return (
     <form
@@ -59,7 +63,12 @@ export function KeepForm({
     >
       {children}
       {state.message && (
-        <p className="form-message error" role="alert">
+        <p
+          ref={alert}
+          className="form-message error"
+          role="alert"
+          tabIndex={-1}
+        >
           {state.message}
         </p>
       )}

@@ -3501,6 +3501,19 @@ main p > a:only-child {
   align-items: center;
   font-weight: var(--weight-strong);
 }
+/* Hojas que quedan abiertas para agregar: canciones y personas. */
+.add-sheet, .add-form.stack { gap: var(--space-3); }
+.add-sheet > * { margin: 0; }
+.add-sheet > :empty { display: none; }
+.add-form .field { width: 100%; }
+.add-form .team-pills { margin-bottom: 0; }
+.add-form .field > .team-pills { margin: 0; }
+.add-choice { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; }
+.add-results { list-style: none; margin: 0; padding: 0; }
+.add-results > li { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch); padding-block: var(--space-2); }
+.add-results > li + li { border-top: 1px solid var(--line); }
+.add-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.add-name > small { display: block; color: var(--muted); font-size: var(--text-sm); }
 /* Mi área: selector de área y de reunión en una línea. */
 .area-picker {
   display: flex;
@@ -7089,7 +7102,7 @@ details > form .button {
   margin: var(--space-4) 0;
   padding: 0;
 }
-.sheet-menu-trigger {
+.add-person-trigger {
   width: 100%;
   margin-top: var(--space-4);
 }
@@ -8146,6 +8159,7 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .new-meeting .new-step[hidden], .source-list[hidden] { display: none; }
 .new-meeting .new-step h2 { margin: 0; }
 .new-meeting .step-count { margin: 0; }
+.new-meeting .new-step > .panel, .new-meeting .new-step .team-pills { margin: var(--space-1) 0; }
 .new-meeting .source-card { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); }
 .source-pick, .source-list button { width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .source-pick { display: grid; padding: 0; }
@@ -8448,6 +8462,9 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .team-fold-text > strong { font-weight: var(--weight-strong); }
 .team-fold-text > small { font-size: var(--text-sm); overflow-wrap: anywhere; }
 .team-fold[open] > summary { margin-bottom: var(--space-3); }
+.day-team-form.stack { gap: var(--space-3); }
+.day-team-form > * { margin: 0; }
+.day-team-form .team-pills { margin: var(--space-2) 0 0; }
 .song-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
 .song-list-head > h2 { margin: 0; }
 .song-list-head > .muted { font-size: var(--text-sm); }

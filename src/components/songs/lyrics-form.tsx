@@ -15,12 +15,15 @@ export function LyricsForm({
   initial,
   label,
   keep = {},
+  meetingId,
 }: {
   songId: string;
   initial: string;
   label: string;
   /** The list context (search, filters, page) the ficha comes back to after saving. */
   keep?: Record<string, string>;
+  /** The setlist it was opened from: saving goes back there. */
+  meetingId?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   return (
@@ -31,6 +34,7 @@ export function LyricsForm({
         confirmLabel="Salir sin guardar"
       />
       <input type="hidden" name="songId" value={songId} />
+      {meetingId && <input type="hidden" name="meetingId" value={meetingId} />}
       {Object.entries(keep).map(([k, v]) => (
         <input key={k} type="hidden" name={`keep_${k}`} value={v} />
       ))}

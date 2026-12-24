@@ -26,6 +26,7 @@ import {
 } from "./actions";
 import { MeetingMore } from "@/components/meeting/meeting-heading";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { KeepForm } from "@/components/keep-form";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 const okText: Record<string, string> = {
@@ -331,7 +332,7 @@ export default async function Material({
                       Cargar canción y letra de un grupo o especial
                     </strong>
                   </summary>
-                  <form action={addNote} className="stack">
+                  <KeepForm action={addNote} className="stack">
                     <UnsavedFields
                       title="¿Salir sin guardar la nota?"
                       description="La nota no se guardó."
@@ -353,7 +354,7 @@ export default async function Material({
                       />
                     </label>
                     <SubmitButton variant="outline">Cargar</SubmitButton>
-                  </form>
+                  </KeepForm>
                 </details>
               )}
               {caps.canLink && (
@@ -361,7 +362,7 @@ export default async function Material({
                   <summary>
                     <strong>Agregar enlace (Canva, Drive…)</strong>
                   </summary>
-                  <form action={addLink} className="stack">
+                  <KeepForm action={addLink} className="stack">
                     <UnsavedFields
                       title="¿Salir sin guardar el enlace?"
                       description="El enlace no se guardó."
@@ -380,7 +381,7 @@ export default async function Material({
                     <SubmitButton variant="outline">
                       Agregar enlace
                     </SubmitButton>
-                  </form>
+                  </KeepForm>
                 </details>
               )}
             </>

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_LEAD_VOICES,
-  TEAM_LATER_HINT,
   addVoice,
   exitSummary,
   hasLyrics,
@@ -10,6 +9,7 @@ import {
   missingLyrics,
   parseSongLeadVoices,
   parseWorshipDay,
+  proposedDayTeam,
   removeVoice,
   shareAvailable,
   teamOfDay,
@@ -202,8 +202,6 @@ describe("equipo del día y quién lidera: opcional", () => {
       leader: null,
       pending: true,
     });
-    expect(TEAM_LATER_HINT).toMatch(/opcional/i);
-    expect(TEAM_LATER_HINT).toMatch(/después/);
   });
 
   it("con equipo y líder devuelve las personas en orden y quién lidera", () => {
@@ -247,7 +245,7 @@ import {
   MAX_LEAD_VOICES as MAX_VOICES,
 } from "@/lib/music/worship";
 
-describe("addVoiceSlot («+ voz»)", () => {
+describe("addVoiceSlot («+ Otra voz»)", () => {
   it("adds an empty slot, up to the maximum", () => {
     let slots: string[] = [];
     for (let i = 0; i < MAX_VOICES + 2; i++) {
@@ -263,5 +261,59 @@ describe("addVoiceSlot («+ voz»)", () => {
   it("keeps addVoice dropping empty and duplicate ids", () => {
     expect(addVoice(["a"], "")).toEqual(["a"]);
     expect(addVoice(["a"], "a")).toEqual(["a"]);
+  });
+});
+
+describe("proposedDayTeam (from the Música posts)", () => {
+  const music = uid(90);
+  const post = (
+    person: number | null,
+    status: "pending" | "confirmed" | "unavailable" | "unsure" = "pending",
+  ) => ({
+    assignment: person ? { personId: uid(person), status } : null,
+  });
+  const staffing = (...positions: ReturnType<typeof post>[]) => ({
+    teams: [
+      { id: uid(91), positions: [post(4, "confirmed")] },
+      { id: music, positions },
+    ],
+  });
+  const day = (extra: Record<string, unknown> = {}) =>
+    parseWorshipDay({
+      canWrite: true,
+      team: [],
+      candidates: [1, 2, 3, 4].map((n) => ({ personId: uid(n), name: "X" })),
+      ...extra,
+    });
+
+  it("proposes whoever has a post, confirmed or not, once and in order", () => {
+    expect(
+      proposedDayTeam(
+        day(),
+        staffing(
+          post(2, "confirmed"),
+          post(null),
+          post(1),
+          post(2),
+          post(3, "unsure"),
+        ),
+        music,
+      ),
+    ).toEqual([uid(2), uid(1), uid(3)]);
+  });
+  it("leaves out who said «No puedo», other teams and who left Música", () => {
+    expect(
+      proposedDayTeam(
+        day(),
+        staffing(post(1, "unavailable"), post(7, "confirmed")),
+        music,
+      ),
+    ).toEqual([]);
+  });
+  it("never proposes over a saved team, nor without a readable answer", () => {
+    const saved = day({ team: [{ personId: uid(1), name: "X" }] });
+    expect(proposedDayTeam(saved, staffing(post(2)), music)).toEqual([]);
+    expect(proposedDayTeam(day(), null, music)).toEqual([]);
+    expect(proposedDayTeam(day(), staffing(post(2)), null)).toEqual([]);
   });
 });

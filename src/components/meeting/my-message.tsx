@@ -33,7 +33,13 @@ export function MyMessage({
           el cambio a Coordinación.
         </p>
       ) : (
-        <form ref={ref} action={action} className="editor-fields">
+        <form
+          ref={ref}
+          action={action}
+          className="editor-fields"
+          // React resets a form after its action: a refused save lost the text.
+          onReset={(event) => event.preventDefault()}
+        >
           <input type="hidden" name="meetingId" value={meetingId} />
           <input type="hidden" name="messageId" value={message.id} />
           <label className="field">

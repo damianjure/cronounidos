@@ -21,7 +21,6 @@ vi.mock("@/lib/directory-invitation", () => ({
 }));
 import {
   accessOptions,
-  teamAccessOptions,
   canInviteProgramAccess,
   parseAccess,
 } from "@/lib/program-invites";
@@ -165,19 +164,13 @@ it("a refusal from the database sends nothing and invalid input never reaches it
   expect(m.rpc).not.toHaveBeenCalled();
 });
 
-it("a team Responsable's panel offers only Integrante of their own team", () => {
-  expect(teamAccessOptions({ id: M, name: "Música" })).toEqual([
-    { value: `collaborator:${M}`, label: "Integrante de Música" },
-  ]);
-});
-
 it("the shared panel is reused for the team: own title, one preselected option, no Pastor or Responsable", () => {
   const html = renderToStaticMarkup(
     createElement(ProgramInvitations, {
       title: "Invitar al equipo",
       intro: "Invitás como Integrante a alguien de la lista del equipo.",
       people: [{ id: person, name: "Ana Prueba" }],
-      options: teamAccessOptions({ id: M, name: "Música" }),
+      options: [{ value: `collaborator:${M}`, label: "Integrante de Música" }],
     }),
   );
   expect(html).toContain("Invitar al equipo");
@@ -189,17 +182,6 @@ it("the shared panel is reused for the team: own title, one preselected option, 
     /<input type="hidden" name="access" value="collaborator:[^"]+"/,
   );
   expect(html).not.toContain('name="access" required');
-});
-
-it("inside a sheet it still says what the person is invited as", () => {
-  const html = renderToStaticMarkup(
-    createElement(ProgramInvitations, {
-      people: [{ id: person, name: "Ana Prueba" }],
-      options: teamAccessOptions({ id: M, name: "Música" }),
-      bare: true,
-    }),
-  );
-  expect(html).toContain("Entra como Integrante de Música.");
 });
 
 it("inviting also refreshes the team page", async () => {

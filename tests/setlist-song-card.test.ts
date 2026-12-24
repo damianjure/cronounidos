@@ -104,7 +104,7 @@ describe("Tono y Voces en un solo formulario", () => {
     expect(html).toContain(`name="songId" value="${song}"`);
     for (const label of ["Tono", "Voces", "Voz 1"])
       expect(html).toMatch(new RegExp(`class="song-label"[^>]*>${label}(<| )`));
-    expect(html).toContain("de una a tres, opcional");
+    expect(html).toContain("hasta tres, opcional");
   });
 
   it("cada voz se quita con «Quitar voz N»", () => {

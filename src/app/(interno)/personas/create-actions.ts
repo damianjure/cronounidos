@@ -197,6 +197,7 @@ export async function saveTeamFunctions(
         "No se guardaron las funciones. Conservamos la selección; recargá si otra persona cambió este equipo.",
     };
   revalidatePath("/personas");
+  revalidatePath("/mi-area/equipo");
   return {
     ok: true,
     message:

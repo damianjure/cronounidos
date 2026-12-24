@@ -343,6 +343,17 @@ it("opens an administrator's own team first and explains why every area is liste
   expect(html).toContain("Ves todos los equipos porque sos Admin");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
+it("Admin reaches the people of a team they do not lead; a Coordinador does not", async () => {
+  mountPrivileged({ admin: true, programLevel: null }, []);
+  const html = await render();
+  expect(html).toContain("El equipo");
+  expect(html).toMatch(/href="\/mi-area\/equipo\?area=[0-9a-f-]+"/);
+  expect(html).toContain("tab=disponibilidad");
+  // Only the Responsable keeps them.
+  expect(html).not.toContain("tab=formaciones");
+  mountPrivileged({ admin: false, programLevel: "responsible" }, []);
+  expect(await render()).not.toContain("/mi-area/equipo?area=");
+});
 it("says which area it opened (the picker is right below) when the privileged person has no team", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, []);
   const html = await render();

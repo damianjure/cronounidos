@@ -1598,6 +1598,50 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - Todo lo de una persona (puestos y actividades) se resuelve en una sola hoja.
 - Agregado al construir, fuera del boceto: «Ya respondieron» dentro de «Más», porque sin esa fila no había cómo llegar a quien ya contestó en una actividad sin puesto. El equipo se abre en el lugar, no en otra vista.
 
+## Setlist: agregar canciones sin salir — 23/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 1 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «+ Agregar canción» abre una hoja que queda abierta: se busca al escribir y un toque agrega. «Listo · N agregadas» la cierra.
+- **Actividad:** la primera vez la elige la persona; después se propone la de la última canción del setlist. Si la reunión tiene una sola actividad, es esa. Reemplaza proponer siempre la primera («Previa»), donde la canción no se veía en Programa.
+- **Canción nueva:** se carga en la misma hoja, con letra opcional. Si el título y artista ya existían con letra, **no se pisa** y se avisa.
+- «Quitar» junto a una canción recién agregada en esa hoja no pregunta: todavía no tiene tono, voces ni nota de esta reunión. «Quitar canción» del setlist sigue preguntando.
+- Guardar una letra desde «Revisar y compartir» vuelve al setlist, no a Recursos.
+- Los enlaces de YouTube y Spotify siguen en la ficha de la canción (04/12/2026).
+
+## Persona nueva en una sola hoja — 23/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 2 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «Agregar persona» (Equipo › Personas) abre un solo buscador, en lugar del menú «Ya tiene cuenta» / «Invitar por correo» / «Enlace o QR». Cada resultado dice qué se puede hacer: «Sumar», «Invitar», «Invitación pendiente» o «Ya está en el equipo». Con hasta 12 personas para sumar o invitar se ven sin escribir. «Enlace o QR» queda al final.
+- **Persona nueva:** nombre, apellido, funciones e invitación en un solo guardado. «Invitarla por correo» llega **desmarcada**: mandar un correo siempre es una elección. El correo sirve para buscar repetidos e invitar, y no se guarda como contacto.
+- **Si algo falla a mitad de camino,** la persona queda cargada, se dice qué faltó y «Reintentar» hace solo eso: nunca se crea dos veces.
+- **Repetida:** se avisa y «Es otra persona» la crea igual.
+- La fila «Sin cuenta» suma «Invitar» y sus funciones para quien gestiona el equipo. Reemplaza «sin acciones» (03/12/2026).
+- Cargan personas nuevas el Responsable del equipo y Admin; en Coordinación, solo Admin. Las facultades siguen aparte: exigen una cuenta.
+- **Repetida en otro equipo y sin cuenta (24/12/2026):** el aviso va a mostrar solo a la persona que coincide, con su equipo y «Sumar a {equipo}»; nunca la lista de otros equipos. Requiere migración: queda en Pendientes.
+
+## Setlist: equipo del día propuesto y primera voz a la vista — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 3 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- **Propuesta:** sin equipo guardado, «Equipo del día» llega marcado con quienes tienen un puesto de Música en esa reunión, hayan confirmado o no. Quien dijo «No puedo» queda afuera. Dice «Propuesto, sin guardar · N» y no escribe nada hasta «Guardar equipo del día».
+- **Un equipo guardado nunca se pisa.** Si se guarda vacío, la propuesta vuelve a aparecer: la base no distingue «vacío» de «sin elegir».
+- **Quién lidera** se toca entre las personas elegidas y no se adivina: los nombres de los puestos los inventa cada equipo. Para que lidere alguien que no está, primero se lo marca en el equipo.
+- **Quién ve la propuesta:** quien ya puede leer los puestos (Responsable de Música, Admin y los integrantes con «Asignar puestos»). Un integrante común arma el setlist igual, sin propuesta. Mostrársela requiere una migración de lectura: queda para después.
+- **Voces:** la primera ya está a la vista; vacía, no se guarda ni frena el tono. «+ Otra voz» suma hasta tres.
+- **Integrantes comunes de Música (24/12/2026):** siguen sin ver la propuesta; se decide con lo que digan los testers.
+
+## Reunión en blanco: fecha, hora y equipos propuestos — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 4 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Ajusta lo decidido el 25/11/2026: siguen las tres preguntas, cambia lo que viene puesto. Sin migraciones ni permisos nuevos.
+
+- **De dónde sale:** de la última reunión general que ya pasó o es de hoy; si no hay ninguna, de la próxima. No cuentan las canceladas ni las de equipo. La pantalla la nombra.
+- **Fecha y hora:** el mismo día de la semana y la misma hora, en la próxima fecha sin reunión. Si se entra desde un día del calendario, se respeta ese día y solo se propone la hora.
+- **Equipos:** los de esa reunión que siguen activos, marcados; «Desmarcar todos» los saca. Si no tenía, no se marca ninguno.
+- **El título nunca se propone:** nadie crea una reunión con el nombre de otra sin darse cuenta.
+- **Si no se pueden leer las fechas ocupadas**, no se propone nada: llega como antes.
+
 ### Decisiones pendientes, tanda 1 (23/12/2026)
 
 **Respondidas por el propietario** («Sí, las cuatro»). Falta construirlas; el trabajo está en [PENDIENTES.md](PENDIENTES.md).
@@ -1660,3 +1704,13 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **Fechas:** quien asigna en el equipo ve las fechas en que el Responsable no puede, para no asignarlo mal.
 - **Funciones:** las del Responsable en su equipo, y su función principal, solo las cambian esa persona o Admin. Tampoco las cambia otro Responsable del mismo equipo ni el de Programa.
 - **Funciones de los demás:** las guarda quien asigna en el equipo, también el Responsable de Programa y un Integrante con «Asignar puestos» («Sí, que puedan guardar», 24/12/2026). Eso no les abre la lista del equipo.
+
+## Equipo nuevo de corrido — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 5 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «Equipo nuevo» es la misma hoja en Personas y equipos › Equipos y en Equipo › Gestión: nombre, roles opcionales y, después de crear, «Sumar a {equipo}». «Crear sin personas» abre el equipo directamente.
+- **Nombre repetido:** no se crea «música» ni «Musica» si existe «Música». Lo controla la app; la base sigue frenando solo el nombre idéntico.
+- **A mitad de camino:** el equipo se crea primero. Si fallan los roles, se dice qué faltó y «Reintentar» no crea otro. Cerrar la hoja con el equipo ya creado lo abre.
+- «Activo» sale del alta y sigue al editar.
+- La lista para sumar personas aparece solo si la base deja editar la lista de ese equipo.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addItem,
+  proposedBlock,
   moveItem,
   removeItem,
   toSaveItems,
@@ -45,4 +46,18 @@ describe("edición del repertorio", () => {
       { songId: "1", blockKey: "b", key: "G" },
       { songId: "2", blockKey: "b1" },
     ]));
+});
+
+describe("proposedBlock", () => {
+  const blocks = [{ blockKey: "previa" }, { blockKey: "alabanza" }];
+  it("no adivina: con varias actividades y el setlist vacío no propone ninguna", () => {
+    expect(proposedBlock([], blocks)).toBe("");
+  });
+  it("propone la de la última canción, si esa actividad sigue estando", () => {
+    expect(proposedBlock([{ blockKey: "alabanza" }], blocks)).toBe("alabanza");
+    expect(proposedBlock([{ blockKey: "borrada" }], blocks)).toBe("");
+  });
+  it("propone la única que hay", () => {
+    expect(proposedBlock([], blocks.slice(1))).toBe("alabanza");
+  });
 });

@@ -7,7 +7,6 @@ const m = vi.hoisted(() => ({
   error: "",
   code: "",
   failFrom: Infinity,
-  newTeam: "40000000-0000-4000-8000-000000000009",
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -19,7 +18,6 @@ vi.mock("next/navigation", () => ({
 import { withCode } from "./helpers/db-error-variants";
 import {
   authorizeProgramTeam,
-  createProgramTeam,
   saveMemberFaculties,
   setTeamResponsible,
 } from "../src/app/(interno)/mi-area/actions";
@@ -40,7 +38,7 @@ beforeEach(() => {
       rpc: (name: string, args: Record<string, unknown>) => {
         m.calls.push({ name, args });
         return Promise.resolve({
-          data: name === "create_team" ? m.newTeam : null,
+          data: null,
           error: m.error
             ? {
                 code: m.code || withCode(m.error).code,
@@ -126,46 +124,6 @@ it("rejects malformed ids before calling the database", async () => {
     saveMemberFaculties(form({ team: "x", user, faculty: [] })),
   ).rejects.toThrow("REDIRECT /mi-area/equipo?error=datos");
   expect(m.calls).toHaveLength(0);
-});
-
-it("creates a team and lands on it", async () => {
-  await expect(createProgramTeam(form({ name: "  Jóvenes " }))).rejects.toThrow(
-    `REDIRECT /mi-area/equipo?area=${m.newTeam}&ok=equipo-creado`,
-  );
-  expect(m.calls).toEqual([
-    { name: "create_team", args: { p_org: org, p_name: "Jóvenes" } },
-  ]);
-});
-
-it("refuses an empty team name without calling the database", async () => {
-  expect(await createProgramTeam(form({ name: "  " }))).toEqual({
-    message: "Escribí un nombre.",
-  });
-  expect(m.calls).toHaveLength(0);
-});
-
-it.each([
-  [
-    'duplicate key value violates unique constraint "teams_org_id_name_key"',
-    "23505",
-    "Ya hay un equipo con ese nombre.",
-  ],
-  // El 23505 nativo alcanza aunque el texto cambie; sin código, el texto solo no decide.
-  ["texto que no dice nada", "23505", "Ya hay un equipo con ese nombre."],
-  [
-    "duplicate key value violates unique constraint",
-    "",
-    "No se pudo crear el equipo. Reintentá.",
-  ],
-  ["Invalid name", "", "Ese nombre está reservado. Elegí otro."],
-  ["Forbidden", "", "No tenés permiso para este cambio."],
-  ["boom", "", "No se pudo crear el equipo. Reintentá."],
-])("says why a team was not created (%s)", async (error, code, message) => {
-  m.error = error;
-  m.code = code;
-  expect(await createProgramTeam(form({ name: "Jóvenes" }))).toEqual({
-    message,
-  });
 });
 
 it("does not claim to save faculties that did not change", async () => {
