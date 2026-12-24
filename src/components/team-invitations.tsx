@@ -298,9 +298,11 @@ function NewPerson({
   });
   const [values, setValues] = useState({ first: "", last: "", email: "" });
   const { ref, attrs, error } = useFormFeedback(state);
+  // Saving refreshes the list: the person just added is not a repeated one.
   const matches = findPersonMatches(
     roster.map((p) => ({ ...p, email: null })),
     { firstName: values.first, lastName: values.last, email: values.email },
+    state.personId,
   );
   const set =
     (key: keyof typeof values) => (e: { target: { value: string } }) =>

@@ -5,8 +5,10 @@ import { setTeamResponsibleForPerson } from "@/app/(interno)/personas/actions";
 /**
  * «Hacer responsable» in the member's sheet. Naming is a proposal the person
  * accepts (never a silent appointment); without an active account there is no one
- * to propose to, so the button is off and says why. The page shows it only where the database says this viewer
- * may name (Administración; Programa where the team has no Responsable).
+ * to propose to, so the button is off and says why. While the proposal waits for
+ * an answer it says so instead of offering to send it again. The page shows it
+ * only where the database says this viewer may name (Administración; Programa
+ * where the team has no Responsable).
  */
 export function ResponsibleControl({
   teamId,
@@ -14,12 +16,14 @@ export function ResponsibleControl({
   teamName,
   isResponsible,
   hasAccount,
+  proposed = false,
 }: {
   teamId: string;
   personId: string;
   teamName: string;
   isResponsible: boolean;
   hasAccount: boolean;
+  proposed?: boolean;
 }) {
   const ids = (
     <>
@@ -40,6 +44,12 @@ export function ResponsibleControl({
         {ids}
         <SubmitButton variant="ghost">Quitar como responsable</SubmitButton>
       </ConfirmForm>
+    );
+  if (proposed)
+    return (
+      <p className="muted">
+        Propuesta enviada para ser responsable. Falta que la acepte.
+      </p>
     );
   if (!hasAccount)
     return (

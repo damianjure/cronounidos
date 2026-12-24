@@ -12,6 +12,7 @@ const DONE: Record<string, string> = {
   sumada: "Persona sumada al equipo.",
   quitada: "Persona quitada del equipo.",
   suspendido: "Acceso suspendido.",
+  propuesta: "Propuesta enviada. Es responsable cuando la acepte.",
   "sin-cambios": "No había cambios para guardar.",
 };
 

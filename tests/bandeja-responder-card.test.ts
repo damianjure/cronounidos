@@ -195,3 +195,32 @@ describe("«<Equipo> te pregunta» in Bandeja", () => {
     expect(html).not.toContain("ask-days");
   });
 });
+
+describe("a post of a team the person left", () => {
+  const AT = "2099-01-02T12:00:00Z";
+  const left = (n: number) =>
+    row(n, "unavailable", {
+      respondedAt: AT,
+      history: [
+        { at: AT, event: "removed_from_team" },
+        { at: AT, status: "unavailable", previousStatus: "pending" },
+      ],
+    });
+
+  it("says so and offers no answer", () => {
+    const html = draw([left(2)], true);
+    expect(html).toContain("Ya no estás en el equipo");
+    expect(html).not.toContain("<form");
+    expect(html).not.toContain("No puedo");
+    expect(html).not.toContain("Si no podés");
+  });
+
+  it("keeps the answer of the posts that are still theirs", () => {
+    const html = draw([left(2), row(3, "pending")]);
+    expect(html.match(/>Confirmar</g)).toHaveLength(1);
+  });
+
+  it("still lets change a «No puedo» of their own", () => {
+    expect(draw([row(2, "unavailable")])).toContain("Confirmar");
+  });
+});

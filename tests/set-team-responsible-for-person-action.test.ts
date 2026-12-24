@@ -33,7 +33,9 @@ it("«Hacer responsable» propone por la persona y vuelve al equipo", async () =
     setTeamResponsibleForPerson(
       form({ teamId: team, personId: person, enabled: "on" }),
     ),
-  ).rejects.toThrow(`REDIRECT /personas?ok=1&view=equipos&team=${team}`);
+  ).rejects.toThrow(
+    `REDIRECT /personas?ok=propuesta&view=equipos&team=${team}`,
+  );
   expect(m.rpc).toHaveBeenCalledExactlyOnceWith(
     "set_team_responsible_for_person",
     { p_team: team, p_person: person, p_enabled: true },
