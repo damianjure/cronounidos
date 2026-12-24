@@ -144,6 +144,7 @@ export function editorSaveState({
   dirty,
   saveFailed = false,
   unconfirmed = false,
+  conflict = false,
   autosave = true,
 }: {
   published: boolean;
@@ -152,6 +153,8 @@ export function editorSaveState({
   dirty: boolean;
   saveFailed?: boolean;
   unconfirmed?: boolean;
+  // Somebody else saved first: the same save can never go through.
+  conflict?: boolean;
   // False in the demo, where shouldAutosave never runs.
   autosave?: boolean;
 }) {
@@ -167,18 +170,21 @@ export function editorSaveState({
   const save:
     | { kind: "status"; label: string }
     | { kind: "button"; label: string; disabled: boolean; failed?: boolean } =
-    saveFailed && !unconfirmed
-      ? { kind: "button", label: "Reintentar", disabled: busy, failed: true }
-      : !autosave || unconfirmed
-        ? {
-            kind: "button",
-            label: dirty || busy || failure ? "Guardar ahora" : "Guardado ✓",
-            disabled: busy || !dirty,
-          }
-        : {
-            kind: "status",
-            label: busy || waiting ? "Guardando…" : "Guardado",
-          };
+    conflict
+      ? // The notice carries «Recargar»; saving again would fail again.
+        { kind: "status", label: "No se guardó" }
+      : saveFailed && !unconfirmed
+        ? { kind: "button", label: "Reintentar", disabled: busy, failed: true }
+        : !autosave || unconfirmed
+          ? {
+              kind: "button",
+              label: dirty || busy || failure ? "Guardar ahora" : "Guardado ✓",
+              disabled: busy || !dirty,
+            }
+          : {
+              kind: "status",
+              label: busy || waiting ? "Guardando…" : "Guardado",
+            };
   // Muted text for what the save control does not say itself: a button names
   // an action, not the state.
   const note =

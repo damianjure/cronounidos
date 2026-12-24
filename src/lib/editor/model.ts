@@ -638,13 +638,15 @@ export function copyForPreview(
       : [],
   };
 }
+/** The editor offers «Recargar» instead of «Reintentar» for this one. */
+export const VERSION_CONFLICT_MESSAGE =
+  "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
 export function readableError(
   error: { code?: string; message?: string } | null,
 ) {
   if (!error)
     return "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
-  if (isDbError(error, "versionConflict"))
-    return "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
+  if (isDbError(error, "versionConflict")) return VERSION_CONFLICT_MESSAGE;
   if (isDbError(error, "publishPermissionRequired"))
     return "No tenés permiso para publicar. Pedile a quien publica que lo revise.";
   if (isDbError(error, "reviewOutOfDate"))

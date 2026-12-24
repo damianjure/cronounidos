@@ -58,6 +58,8 @@ export function DirectoryForm({
       action={action}
       ref={formRef}
       className="editor-fields"
+      // React resets a form after its action: the box would go back to «Activo».
+      onReset={(event) => event.preventDefault()}
       onSubmit={() => {
         const url = new URL(location.href);
         url.searchParams.delete("ok");

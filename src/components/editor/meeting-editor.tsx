@@ -73,6 +73,7 @@ import {
   type EditorBlock,
   type CopyOptions,
   emptyBlock,
+  VERSION_CONFLICT_MESSAGE,
 } from "@/lib/editor/model";
 import { optimisticSave } from "@/lib/editor/transaction";
 import { SortableBlock } from "./sortable-block";
@@ -237,6 +238,8 @@ export function MeetingEditor({
   const [saveFailed, setSaveFailed] = useState(false);
   // The server may or may not have written the last save.
   const [unconfirmed, setUnconfirmed] = useState(false);
+  // Somebody else saved first: only a reload gets out of it.
+  const [conflict, setConflict] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   const [notified, setNotified] = useState<PublishNotified | null>(null);
@@ -733,6 +736,7 @@ export function MeetingEditor({
       setError(validated.error.issues[0].message);
       setSaveFailed(true);
       setUnconfirmed(false);
+      setConflict(false);
       return false;
     }
     pending.current = true;
@@ -740,6 +744,7 @@ export function MeetingEditor({
     setError("");
     setSaveFailed(false);
     setUnconfirmed(false);
+    setConflict(false);
     setMessage("");
     // The save toast reflects the save in flight, never a previous success.
     if (!silent) toast.loading("Guardando…", { id: "editor-save" });
@@ -812,6 +817,7 @@ export function MeetingEditor({
       toast.dismiss("editor-save");
       setSaveFailed(true);
       setUnconfirmed(outcome.unconfirmed());
+      setConflict(result.error === VERSION_CONFLICT_MESSAGE);
       setError(
         silent ? `No se pudo guardar solo. ${result.error}` : result.error,
       );
@@ -933,13 +939,19 @@ export function MeetingEditor({
     dirty,
     saveFailed,
     unconfirmed,
+    conflict,
     autosave: !demo,
   });
   // Where the draft saves itself the state is said as text; the button only
   // stays for the demo, an unconfirmed save and «Reintentar».
   const saveControl =
     saveState.save.kind === "status" ? (
-      <span className="editor-save-status" role="status" aria-live="polite">
+      <span
+        className="editor-save-status"
+        data-failed={saveState.failureLabel ? "" : undefined}
+        role="status"
+        aria-live="polite"
+      >
         {saveState.save.label}
       </span>
     ) : (
@@ -975,14 +987,15 @@ export function MeetingEditor({
       {publish.note}
     </p>
   );
-  // With an unconfirmed save, reloading is the way to see what is stored.
+  // With an unconfirmed save or somebody else's version, reloading is the way to see what is stored.
   const errorNotice = error && (
     <div className="notice error" role="alert">
       <p>{error}</p>
-      {unconfirmed && (
+      {conflict && dirty && <p>Lo que cambiaste acá se pierde al recargar.</p>}
+      {(unconfirmed || conflict) && (
         <div className="meeting-row-actions">
           <Button variant="outline" onClick={() => window.location.reload()}>
-            Recargar para comprobar
+            {conflict ? "Recargar" : "Recargar para comprobar"}
           </Button>
         </div>
       )}
