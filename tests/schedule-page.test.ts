@@ -456,6 +456,11 @@ const coverage = (statuses: string[]) =>
       status: status as "confirmed" | "pending",
       teamName: "Música",
     })),
+    statuses.map((status) => ({
+      teamName: "Música",
+      priority: "required",
+      status: status as "confirmed" | "pending",
+    })),
   )!;
 const teams = (statuses: string[]) =>
   renderToStaticMarkup(
@@ -464,7 +469,7 @@ const teams = (statuses: string[]) =>
       meetingId: row().id,
     }),
   );
-it("la cobertura de la fila dice «N de M confirmaron», sin repetir la fecha", () => {
+it("la cobertura de la fila dice «N de M puestos confirmados», sin repetir la fecha", () => {
   const html = teams(["confirmed", "pending"]);
   expect(html).toContain("<strong>1 de 2</strong>");
   expect(html).not.toContain("<time");
@@ -485,6 +490,11 @@ it.each([
       personName: `Persona ${i}`,
       status: "unavailable",
       teamName: "Música",
+    })),
+    Array.from({ length: count }, () => ({
+      teamName: "Música",
+      priority: "required",
+      status: "unavailable",
     })),
   )!;
   const html = renderToStaticMarkup(

@@ -43,10 +43,10 @@ export type NavItem = {
 export const menuGroups: { title: string; keys: NavKey[] }[] = [
   {
     title: "Reuniones",
-    keys: ["inicio", "bandeja", "cronograma", "enVivo", "equipo", "miArea"],
+    keys: ["inicio", "bandeja", "cronograma", "enVivo", "miArea"],
   },
   { title: "Biblioteca", keys: ["recursos"] },
-  { title: "Personas", keys: ["personas", "historial"] },
+  { title: "Personas", keys: ["equipo", "personas", "historial"] },
   { title: "Cuenta", keys: ["administracion", "cuenta"] },
 ];
 

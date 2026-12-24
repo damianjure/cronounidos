@@ -2,7 +2,11 @@ import { monthTitle } from "@/lib/availability/calendar";
 import Link from "next/link";
 import { isDbError } from "@/lib/db-errors";
 import { ChevronLeft } from "lucide-react";
-import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
+import {
+  MeetingViews,
+  MonthCoverage,
+  TeamMeetingLink,
+} from "@/components/meeting-views";
 import { z } from "zod";
 import {
   CalendarLegend,
@@ -24,6 +28,7 @@ import {
   withParticipants,
 } from "@/lib/staffing/coverage";
 import { CalendarSubscription } from "@/components/calendar/calendar-subscription";
+import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
 import { permissionRpc } from "@/lib/permission-rpc";
 const subscriptionStatus = z.object({
   canChurch: z.boolean(),
@@ -197,6 +202,14 @@ export default async function Calendar({
   data.meetings = decorate(data.meetings);
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos del calendario.");
+  // Whoever leads a team but does not plan creates that team's meeting from
+  // here too. A failed read only leaves the button out.
+  const teamLeader =
+    canCreate !== true &&
+    (await loadMyResponsibleTeams().then(
+      (teams) => teams.length > 0,
+      () => false,
+    ));
   const shownMeetings = filterMeetings(data.meetings, filter);
   const filters = [
     ["all", "Todas"],
@@ -213,6 +226,7 @@ export default async function Calendar({
       )}
       <div className="page-heading">
         <h1>Reuniones</h1>
+        {teamLeader && <TeamMeetingLink />}
       </div>
       <MeetingViews current="calendario" month={month} />
       <MonthCoverage month={month} show={canSeeCoverage === true} />
