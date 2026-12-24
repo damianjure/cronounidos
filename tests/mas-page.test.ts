@@ -155,3 +155,34 @@ it("applies the profile gate to an approved account", async () => {
     expect.objectContaining({ state: "approved" }),
   );
 });
+
+it("«Escribinos por WhatsApp» shows only with a valid number configured", async () => {
+  m.context.mockResolvedValue({
+    admin: false,
+    special: null,
+    programLevel: null,
+    areas: [],
+  });
+  for (const number of ["", "abc", "12"]) {
+    vi.stubEnv("SUPPORT_WHATSAPP", number);
+    expect(await render()).not.toContain("WhatsApp");
+  }
+  vi.stubEnv("SUPPORT_WHATSAPP", "+54 9 11 0000-0000");
+  const html = await render();
+  expect(html).toContain("Escribinos por WhatsApp");
+  expect(html).toContain('href="https://wa.me/5491100000000"');
+  vi.unstubAllEnvs();
+});
+
+it("«Equipo» goes with the people, not with the meetings", async () => {
+  m.context.mockResolvedValue({
+    admin: true,
+    special: null,
+    programLevel: null,
+    areas: [],
+  });
+  const html = await render();
+  const people = html.indexOf('aria-label="Personas"');
+  expect(people).toBeGreaterThan(-1);
+  expect(html.indexOf('href="/mi-area"')).toBeGreaterThan(people);
+});
