@@ -1646,3 +1646,9 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **Cargar personas:** «ya está cargada» se sigue marcando al «Revisar», no mientras se escribe.
 - **Reportes, carga por persona:** se cuenta por reunión. Quien tiene un puesto y una parte del programa en la misma reunión suma 1.
 - **Pedidos de acceso:** se acepta por ahora que el nombre de una persona rechazada quede en los avisos internos después de la purga de 90 días, y que el tope de 20 pendientes no sea estricto ante envíos simultáneos.
+
+### Decisiones pendientes, tanda 6 (23/12/2026)
+
+**Respondida por el propietario** («Sí, fijos»).
+
+- **Límites de la base local:** los valores altos de `supabase/config.toml` quedan fijos, porque las pruebas automáticas dependen de ellos. Las direcciones `/crono` se quitan. Solo vale en la máquina local; producción no usa ese archivo.

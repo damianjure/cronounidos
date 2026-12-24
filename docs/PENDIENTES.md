@@ -14,7 +14,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] Revertir `supabase/config.toml` al terminar la pasada: config.toml:158,196,205,208 con comentarios PASADA. Nota 29/11: la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. (h:597) (Preparación de la pasada sin celular, 18/11/2026)
+Nada por decidir: los 45 puntos se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
 
 ## Por construir o arreglar (código)
 
@@ -457,6 +457,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre. (Asignar por rol, 19/12/2026)
 - [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo). (Asignar por rol, 19/12/2026)
 - [ ] Baja · Limpiar ramas locales, con OK del propietario: el 23/12/2026 había 108 ya fusionadas y 10 sin fusionar (una en uso). (revisión de decisiones pendientes, 23/12/2026)
+- [ ] Baja · `supabase/config.toml`: cambiar los comentarios PASADA, que dicen «revertir», por el motivo de los límites altos (la suite E2E local los necesita) y quitar las direcciones `/crono`; reiniciar la base local y correr los e2e de ingreso. (decisión del propietario, 23/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 
