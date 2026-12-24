@@ -5,6 +5,7 @@ import { isWaiting, saidNoTo } from "@/lib/confirmations/model";
 import { assignList, availabilityOf, servedSummary } from "./assign-list";
 import { coverageProgress, type MatrixRow } from "./coverage";
 import { blockStaffing, conflicts, staffing } from "./model";
+import { readAll } from "@/lib/read-all";
 
 export type ApprovedAccess = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
@@ -211,16 +212,20 @@ export async function loadPositionsBoard(
               }),
               access.client.rpc("team_offered_days", { p_team: t.id }),
               // Same rows the person already reads (assign or confirm).
-              access.client
-                .from("assignments")
-                .select(
-                  "person_id,meetings!inner(id,date),meeting_required_positions!inner(team_id)",
-                )
-                .eq("meeting_required_positions.team_id", t.id)
-                .eq("status", "confirmed")
-                .is("replaced_by_id", null)
-                .gte("meetings.date", since)
-                .lt("meetings.date", day),
+              readAll(
+                () =>
+                  access.client
+                    .from("assignments")
+                    .select(
+                      "person_id,meetings!inner(id,date),meeting_required_positions!inner(team_id)",
+                    )
+                    .eq("meeting_required_positions.team_id", t.id)
+                    .eq("status", "confirmed")
+                    .is("replaced_by_id", null)
+                    .gte("meetings.date", since)
+                    .lt("meetings.date", day),
+                ["id"],
+              ),
             ]);
             const broke = (read: {
               error?: { code?: string; message: string } | null;
@@ -302,12 +307,16 @@ export async function loadPositionsBoard(
   });
   let unscopedPeople: { id: string; name: string }[] = [];
   if (blockPeople.some((a) => a.teamId === null)) {
-    const people = await access.client
-      .from("people")
-      .select("id,first_name,last_name")
-      .eq("org_id", access.orgId)
-      .eq("active", true)
-      .order("first_name");
+    const people = await readAll(
+      () =>
+        access.client
+          .from("people")
+          .select("id,first_name,last_name")
+          .eq("org_id", access.orgId)
+          .eq("active", true)
+          .order("first_name"),
+      ["id"],
+    );
     if (people.error)
       throw new Error("No se pudieron consultar las personas autorizadas.");
     unscopedPeople = (people.data ?? []).map((p) => ({

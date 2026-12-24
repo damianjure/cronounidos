@@ -2,6 +2,7 @@ import { isDbError } from "@/lib/db-errors";
 import { programTimes } from "@/lib/rehearsal";
 import { groupRows, participantRows } from "@/lib/program/participants";
 import type { ApprovedAccess } from "./board";
+import { readAll } from "@/lib/read-all";
 
 function forbidden(error: { code?: string; message: string }) {
   return isDbError(error, "forbidden");
@@ -63,15 +64,19 @@ export async function loadParticipantsBoard<
     .map((b, i) => ({ ...b, start: times[i] }))
     .filter((b) => b.kind !== "header");
   const groups = groupRows.parse(groupsResult.data);
-  const people =
-    (
-      await access.client
+  const peopleResult = await readAll(
+    () =>
+      access.client
         .from("people")
         .select("id,first_name,last_name")
         .eq("org_id", access.orgId)
         .eq("active", true)
-        .order("first_name")
-    ).data ?? [];
+        .order("first_name"),
+    ["id"],
+  );
+  if (peopleResult.error)
+    throw new Error("No se pudieron consultar las personas.");
+  const people = peopleResult.data ?? [];
   return { rows, blocks, groups, people, meeting };
 }
 export type ParticipantsBoard = NonNullable<

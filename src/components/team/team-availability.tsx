@@ -25,6 +25,7 @@ import { consultFormation } from "@/app/(interno)/mi-area/equipo/actions";
 import { requestTeamDays } from "@/components/team/request-days-action";
 import type { ApprovedAccess } from "@/lib/staffing/board";
 import type { TeamFormation } from "@/lib/formations";
+import { readAll } from "@/lib/read-all";
 
 const okMessages: Record<string, string> = {
   consultada: "Consulta enviada. Las respuestas aparecen acá.",
@@ -172,10 +173,14 @@ export async function TeamAvailability({
   );
   const href = (id: string) =>
     `/mi-area/equipo?tab=disponibilidad&equipo=${id}`;
-  const result = await access.client.rpc("team_availability", {
-    p_team: team.teamId,
-    p_dates: null,
-  });
+  const result = await readAll(
+    () =>
+      access.client.rpc("team_availability", {
+        p_team: team.teamId,
+        p_dates: null,
+      }),
+    ["date", "name", "person_id"],
+  );
   const rows = board.safeParse(result.data);
   const failed = !!result.error || !rows.success;
   // El aviso de cruce es un complemento: si falla, el tablero sigue igual.
@@ -712,11 +717,15 @@ async function upcomingPosts(
     .array(z.object({ id: z.uuid() }))
     .safeParse(
       (
-        await access.client
-          .from("meetings")
-          .select("id")
-          .eq("org_id", access.orgId)
-          .not("owner_team_id", "is", null)
+        await readAll(
+          () =>
+            access.client
+              .from("meetings")
+              .select("id")
+              .eq("org_id", access.orgId)
+              .not("owner_team_id", "is", null),
+          ["id"],
+        )
       ).data,
     );
   // A rehearsal does not take the answers of that day.

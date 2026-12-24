@@ -8,6 +8,7 @@ import {
   decideBackup,
   legacyBackupKey,
   readBackup,
+  rebaseSnapshot,
   serializeBackup,
   shouldWriteBackup,
   writeBackup,
@@ -352,5 +353,41 @@ describe("copia local del editor: barrido al cerrar sesión", () => {
       },
     } as SweepableStorage;
     expect(() => clearAllBackups(broken)).not.toThrow();
+  });
+});
+
+describe("copia local del editor: sobre lo que la persona ya guardó", () => {
+  const person = (assignmentId: string | null, personId: string) => ({
+    assignmentId,
+    personId,
+    teamId: null,
+    roleId: null,
+  });
+  const block = (
+    id: string | null,
+    clientKey: string,
+    responsibles: ReturnType<typeof person>[],
+  ) => ({ id, clientKey, responsibles }) as EditorSnapshot["blocks"][number];
+
+  it("toma la versión y los ids guardados, y guarda como nuevo lo que ya no está", () => {
+    const copy = snapshot({
+      blocks: [
+        block("old-1", "kept", [person("a-old", "ana"), person("a-2", "beto")]),
+        block("old-2", "removed", [person("a-3", "ana")]),
+      ],
+    });
+    const current = snapshot({
+      version: 4,
+      revisionId: "33333333-3333-4333-8333-333333333333",
+      blocks: [block("new-1", "kept", [person("a-new", "ana")])],
+    });
+    const result = rebaseSnapshot(copy, current);
+
+    expect(result.version).toBe(4);
+    expect(result.revisionId).toBe(current.revisionId);
+    expect(result.blocks.map((b) => b.id)).toEqual(["new-1", null]);
+    expect(
+      result.blocks.map((b) => b.responsibles.map((r) => r.assignmentId)),
+    ).toEqual([["a-new", null], [null]]);
   });
 });
