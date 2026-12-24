@@ -35,11 +35,11 @@ export default async function Join({
     return (
       <section className="panel auth-form">
         <h1>Enlace no válido</h1>
-        <p className="muted mt-2">
+        <p className="muted">
           Este enlace no es válido. Revisá que esté completo o pedí uno nuevo a
           quien te invitó.
         </p>
-        <Link href="/" className="button button-outline mt-6">
+        <Link href="/" className="button button-outline">
           Ver agenda pública
         </Link>
       </section>
@@ -49,7 +49,7 @@ export default async function Join({
     return (
       <section className="panel auth-form">
         <h1>Te invitaron a unirte a un equipo</h1>
-        <p className="muted mt-2">Ingresá o creá tu cuenta para seguir.</p>
+        <p className="muted">Ingresá o creá tu cuenta para seguir.</p>
         <form action={rememberLink}>
           <input type="hidden" name="token" value={token} />
           <SubmitButton name="to" value="ingresar" pendingText="Un momento…">
@@ -85,13 +85,13 @@ export default async function Join({
     <section className="panel auth-form">
       <h1>Unirme a un equipo</h1>
       {params.r && (
-        <p role="alert" className="form-message error mt-2">
+        <p role="alert" className="form-message error mt-2!">
           {linkJoinMessage(params.r)}
         </p>
       )}
       {state === "pending" && link?.person ? (
         <>
-          <p className="mt-2">
+          <p className="mt-2!">
             Vas a entrar como <strong>{link.person}</strong>, en el equipo{" "}
             <strong>{link.team}</strong>
             {link.org ? ` de ${link.org}` : ""} como{" "}
@@ -101,7 +101,7 @@ export default async function Join({
             })}
             . Este enlace sirve una sola vez.
           </p>
-          <p className="muted mt-2">
+          <p className="muted mt-2!">
             Si no sos vos, no sigas: pedí tu propio enlace.
           </p>
           <form action={joinAsPerson}>
@@ -111,7 +111,7 @@ export default async function Join({
         </>
       ) : state === "pending" ? (
         <>
-          <p className="mt-2">
+          <p className="mt-2!">
             Te invitaron a unirte al equipo <strong>{link?.team}</strong>
             {link?.org ? ` de ${link.org}` : ""} como{" "}
             {joinRoleLabel(link?.level, {
@@ -128,7 +128,7 @@ export default async function Join({
           </form>
         </>
       ) : (
-        <p className="muted mt-2">
+        <p className="muted mt-2!">
           {linkJoinMessage(state === "accepted" ? "used" : state)}
         </p>
       )}
