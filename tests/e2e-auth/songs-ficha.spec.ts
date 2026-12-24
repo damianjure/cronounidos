@@ -144,6 +144,19 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   await expect(sheet).toHaveCount(0);
   await expect(row.locator(".song-summary")).toContainText("Grupo ficticio");
 
+  // Refused chords: the sheet stays with what was typed, and closing asks first.
+  await summary.click();
+  await tabLink("Acordes").click();
+  const chords = sheet.locator('textarea[name="chords"]');
+  await chords.fill("[C sin cerrar");
+  await sheet.locator('select[name="key"]').selectOption("D");
+  await sheet.getByRole("button", { name: /cifrado/i }).click();
+  await expect(sheet.getByRole("alert")).toContainText("corchete");
+  await expect(chords).toHaveValue("[C sin cerrar");
+  await close();
+  await page.getByRole("button", { name: "Cerrar sin guardar" }).click();
+  await expect(sheet).toHaveCount(0);
+
   // Pagination keeps working, with nothing open.
   await page.goto(list + "&page=2");
   await expect(rows).toHaveCount(2);

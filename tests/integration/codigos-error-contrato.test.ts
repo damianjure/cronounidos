@@ -273,6 +273,27 @@ const reshapedLater = [
   // cada persona de una actividad mientras falta publicar.
   "get_agenda_relevance",
   "get_block_staffing",
+  // Decisiones del 23/12: choques, Responsables en la lista, Historial de
+  // canciones y «¿Vos también vas a servir?».
+  "staffing_pairs",
+  "mark_lead_row",
+  "keep_lead_mark",
+  "lead_row_follows_role",
+  "lead_row_follows_link",
+  "drop_stale_lead_rows",
+  "can_read_person_private",
+  "can_manage_person",
+  "sync_member_team_list",
+  "team_list_follows_role",
+  "log_song_deleted",
+  "lead_serves",
+  "serves_in_team",
+  "meeting_lead_service",
+  "set_meeting_lead_service",
+  "confirm_if_available",
+  "load_position",
+  "reset_confirmations_on_date_change",
+  "ask_states",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

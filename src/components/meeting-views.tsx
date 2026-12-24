@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { TapList, TapRow } from "@/components/tap-row";
 
 /**
@@ -35,6 +36,19 @@ export function MeetingViews({
         </Link>
       ))}
     </nav>
+  );
+}
+
+/**
+ * The way a Responsable creates their team's meeting, on both views (owner,
+ * 23/12/2026). Whoever plans creates any meeting instead, so never both.
+ */
+export function TeamMeetingLink() {
+  return (
+    <Link className="button button-primary" href="/cronograma/nueva">
+      <Plus size={18} aria-hidden="true" />
+      <span className="action-word">Reunión de equipo</span>
+    </Link>
   );
 }
 

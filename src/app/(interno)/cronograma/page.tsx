@@ -26,6 +26,7 @@ import {
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { CronogramaTeams } from "@/components/meeting/cronograma-faces";
+import { TeamMeetingLink } from "@/components/meeting-views";
 import {
   countUpcoming,
   type Scope,
@@ -123,9 +124,10 @@ export default async function Schedule({
     permission.data && filters.view === "upcoming"
       ? await loadFaces(
           a.client,
-          listed
-            .filter((m) => m.status === "draft" || m.status === "published")
-            .map((m) => m.id),
+          a.orgId,
+          listed.filter(
+            (m) => m.status === "draft" || m.status === "published",
+          ),
         )
       : (new Map() as Awaited<ReturnType<typeof loadFaces>>);
   // The same pill travels through period, search and pages.
@@ -200,12 +202,7 @@ export default async function Schedule({
   }
   const headerActions = (
     <>
-      {teamLeader && (
-        <Link className="button button-primary" href="/cronograma/nueva">
-          <Plus size={18} aria-hidden="true" />
-          <span className="action-word">Reunión de equipo</span>
-        </Link>
-      )}
+      {teamLeader && <TeamMeetingLink />}
       {permission.data && (
         <>
           {!nothingUpcoming && (

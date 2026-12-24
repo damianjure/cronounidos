@@ -266,6 +266,10 @@ it("shows Te falta under the tabs of Disponibilidad and links to the answer", as
   expect(html.indexOf("Te falta")).toBeGreaterThan(html.indexOf("</nav>"));
   expect(html).toContain("Te falta");
   expect(html).toContain("1 consulta de disponibilidad por responder");
+  // The attention border: it still needs the person.
+  expect(html).toMatch(
+    /<section class="panel" data-attention="true" aria-labelledby="service-pending-title">/,
+  );
   expect(html).toContain('href="/bandeja?tab=responder#disponibilidad"');
 });
 

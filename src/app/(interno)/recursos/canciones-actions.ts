@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { isSongKey, MAX_CHORDS } from "@/lib/chords";
-import { rpcErrorCode } from "@/lib/music/errors";
+import { errorMessage, errorText, rpcErrorCode } from "@/lib/music/errors";
 import { fichaHref, fichaKeep } from "@/components/songs/ficha";
 
 const input = z.object({
@@ -16,7 +16,8 @@ const input = z.object({
 /**
  * 7.4 · Los acordes de una canción se guardan una vez (DECISIONS 25/11/2026),
  * con el tono en que están escritos; cada reunión elige después el suyo. La base
- * es la que decide quién escribe (Música y Administración): acá solo se avisa.
+ * es la que decide quién escribe (Música y Administración): acá solo se avisa,
+ * sin cerrar la hoja ni perder lo escrito.
  */
 export async function saveSongChords(form: FormData) {
   const p = input.safeParse({
@@ -24,11 +25,10 @@ export async function saveSongChords(form: FormData) {
     chords: form.get("chords"),
     key: form.get("key"),
   });
-  if (!p.success)
-    return redirect(
-      `/canciones?error=${["cifrado", "tono"].includes(p.error.issues[0]?.message ?? "") ? p.error.issues[0]!.message : "datos"}`,
-      RedirectType.replace,
-    );
+  if (!p.success) {
+    const field = p.error.issues[0]?.message ?? "";
+    return { message: errorText[field] ?? errorText.datos };
+  }
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("save_song_chords", {
@@ -37,11 +37,7 @@ export async function saveSongChords(form: FormData) {
     p_chords: p.data.chords,
     p_key: p.data.key,
   });
-  if (error)
-    return redirect(
-      `/canciones?error=${rpcErrorCode(error)}`,
-      RedirectType.replace,
-    );
+  if (error) return { message: errorMessage(rpcErrorCode(error)) };
   revalidatePath("/recursos");
   return redirect(
     fichaHref("acordes", {

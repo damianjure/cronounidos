@@ -149,5 +149,7 @@ export const staffingMessages: Record<string, string> = {
   cerrada: "La reunión está cerrada: ya no se puede dejar una nota.",
   notaAsignacion:
     "La persona quedó asignada, pero la nota no se guardó. Probá dejarla desde el puesto.",
+  lugar:
+    "Ya tenés un lugar en este equipo para la reunión. Liberalo antes de cambiar la respuesta.",
   guardar: "No se pudo guardar. Revisá permisos y pertenencia al equipo.",
 };

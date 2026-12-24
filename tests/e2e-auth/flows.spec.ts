@@ -435,9 +435,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   const row = page.getByRole("button", { name: new RegExp(typeName) });
   await row.click();
   const sheet = page.getByRole("dialog");
-  await sheet
-    .getByRole("button", { name: "Guardar nueva versión del tipo" })
-    .click();
+  await sheet.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("Cambio guardado.")).toBeVisible();
 
   await page.goto("/cronograma/nueva");

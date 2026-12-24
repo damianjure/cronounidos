@@ -42,6 +42,7 @@ import {
 import { permissionAsker } from "@/lib/permission-rpc";
 
 const messages: Record<string, string> = {
+  "sin-reunion": "Elegí una reunión.",
   datos: "Los datos enviados no son válidos.",
   confirmar: "Confirmá el cambio para continuar.",
   conflicto: "Otro cambio modificó este registro. Recargá e intentá de nuevo.",
@@ -219,7 +220,9 @@ export default async function Catalogos({
               name="version"
               value={row.definition_version}
             />
-            <p className="muted">Se reemplaza su contenido. Hasta 20.</p>
+            <p className="muted">
+              Se reemplazan las actividades de las reuniones elegidas. Hasta 20.
+            </p>
             <div role="group" aria-label="Reuniones para actualizar">
               {updatable.map((meeting) => (
                 <label className="check-row" key={meeting.id}>

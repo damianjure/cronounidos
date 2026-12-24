@@ -12,6 +12,7 @@ import {
   askTeam,
   configurePosition,
   requestPosition,
+  setLeadService,
   setParticipationLead,
 } from "@/lib/staffing-actions";
 import { PlacePill, adjustKey, assignKey } from "./person-sheet";
@@ -58,6 +59,7 @@ export function PositionsTeam({
   if (!team) return null;
   const lead = leadByTeam.get(team.id);
   const posts = [...team.positions].sort((a, b) => rank(a) - rank(b));
+  const own = team.positions.length ? board.ownService(team.id) : undefined;
   const leadText = (
     <span className="place-text">
       <strong>Quién lidera hoy</strong>
@@ -124,6 +126,15 @@ export function PositionsTeam({
               </>
             )}
           </div>
+        )}
+        {own && !view.closed && (
+          <LeadService
+            meetingId={id}
+            teamId={team.id}
+            teamName={team.name}
+            serves={own.serves}
+            back={back}
+          />
         )}
         {content && <p className="muted">{content}</p>}
         {!team.positions.length && (
@@ -276,6 +287,57 @@ export function PositionsTeam({
         )}
       </div>
     </details>
+  );
+}
+
+/** Asked once per meeting to the team's Responsable; the answer can change. */
+function LeadService({
+  meetingId,
+  teamId,
+  teamName,
+  serves,
+  back,
+}: {
+  meetingId: string;
+  teamId: string;
+  teamName: string;
+  serves: boolean | null;
+  back?: Back;
+}) {
+  const form = (value: "si" | "no", button: React.ReactNode) => (
+    <form action={setLeadService}>
+      <input type="hidden" name="meetingId" value={meetingId} />
+      <BackField back={back} />
+      <input type="hidden" name="teamId" value={teamId} />
+      <input type="hidden" name="serves" value={value} />
+      {button}
+    </form>
+  );
+  return (
+    <div
+      role="group"
+      aria-label={`Tu lugar en ${teamName}`}
+      className="lead-service"
+    >
+      {serves === null ? (
+        <>
+          <p>
+            <strong>¿Vos también vas a servir?</strong>
+            <small>Es solo para esta reunión.</small>
+          </p>
+          {form("si", <SubmitButton variant="outline">Sí</SubmitButton>)}
+          {form("no", <SubmitButton variant="outline">No</SubmitButton>)}
+        </>
+      ) : (
+        <>
+          <p>{serves ? "Vas a servir" : "No vas a servir, solo organizás"}</p>
+          {form(
+            serves ? "no" : "si",
+            <SubmitButton variant="text">Cambiar</SubmitButton>,
+          )}
+        </>
+      )}
+    </div>
   );
 }
 

@@ -32,7 +32,7 @@ function TeamChip({
         className="team-chip"
         data-full={full || undefined}
         aria-haspopup="dialog"
-        aria-label={`${team.name}: ${team.confirmed} de ${team.total} confirmaron`}
+        aria-label={`${team.name}: ${team.confirmed} de ${team.total} puestos confirmados`}
         onClick={() => onOpen(team.name)}
       >
         {short.icon === "music" ? (
@@ -53,7 +53,7 @@ function TeamChip({
 
 /**
  * The team coverage of a meeting row (owner, 11/12/2026): «24 de 52
- * confirmaron» with a bar (only once somebody confirmed), the teams that still wait as chips and the finished
+ * puestos confirmados», the same count as Personas, with a bar (only once somebody confirmed), the teams that still wait as chips and the finished
  * ones in one line. Touching a team opens a sheet with who confirmed and who
  * still waits (read only; «Reemplazar» only goes to the meeting's Personas).
  */
@@ -86,9 +86,7 @@ export function CronogramaTeams({
   const done = summary.teams.filter((team) => team.confirmed === team.total);
   const chips = allWaiting ? waiting : waiting.slice(0, MAX_CHIPS);
   const hidden = waiting.length - chips.length;
-  const cannot = summary.people.filter(
-    (p) => p.status === "unavailable",
-  ).length;
+  const cannot = summary.unavailable;
   const percent = summary.total
     ? Math.round((summary.confirmed / summary.total) * 100)
     : 0;
@@ -101,7 +99,7 @@ export function CronogramaTeams({
           <strong>
             {summary.confirmed} de {summary.total}
           </strong>{" "}
-          confirmaron
+          puestos confirmados
         </span>
         {/* «Sin respuesta» is what is left of the count; only a decline is news. */}
         {cannot > 0 && (
@@ -114,7 +112,7 @@ export function CronogramaTeams({
         <div
           className="team-bar"
           role="progressbar"
-          aria-label="Personas que confirmaron"
+          aria-label="Puestos confirmados"
           aria-valuemin={0}
           aria-valuemax={summary.total}
           aria-valuenow={summary.confirmed}
@@ -199,6 +197,13 @@ export function CronogramaTeams({
                 );
               })}
             </ul>
+            {active.vacant > 0 && (
+              <p className="muted">
+                {active.vacant === 1
+                  ? "1 puesto sin asignar"
+                  : `${active.vacant} puestos sin asignar`}
+              </p>
+            )}
           </>
         )}
       </SheetDialog>

@@ -229,17 +229,15 @@ it("an Integrante does not get that link", async () => {
   expect(await render()).not.toContain('href="/mi-area"');
 });
 
-it("with the meeting running, the primary action is «Abrir en vivo» and the areas link stays secondary", async () => {
+it("with the meeting running, the only action is «Abrir en vivo»: nothing left to prepare", async () => {
   m.live = "running";
   const html = await render();
   expect(html).toContain("Reunión en curso");
   expect(html).toMatch(
     new RegExp(`href="/en-vivo/${M1}"[^>]*>[\\s\\S]*Abrir en vivo`),
   );
-  expect(html).toContain("Completar equipos pendientes");
-  expect(html.indexOf("Abrir en vivo")).toBeLessThan(
-    html.indexOf("Completar equipos pendientes"),
-  );
+  expect(html).not.toContain("Completar equipos pendientes");
+  expect(html).not.toContain("Sin empezar");
 });
 
 it("without a running meeting there is no «Abrir en vivo»", async () => {

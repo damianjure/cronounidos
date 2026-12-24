@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { MAX_CHORDS, SONG_KEYS } from "@/lib/chords";
 import { saveSongChords } from "@/app/(interno)/recursos/canciones-actions";
+import { KeepForm } from "@/components/keep-form";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 // Time the on-screen keyboard needs to finish opening before the layout is
@@ -30,7 +31,7 @@ export function SongChordsForm({
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   return (
-    <form ref={formRef} action={saveSongChords} className="stack">
+    <KeepForm formRef={formRef} action={saveSongChords} className="stack">
       <UnsavedFields
         title="¿Salir sin guardar los acordes?"
         description="Lo que escribiste se pierde si salís ahora."
@@ -81,6 +82,6 @@ export function SongChordsForm({
         Acordes entre corchetes; cada parte empieza con # («# Coro»).
       </p>
       <SubmitButton variant="outline">{label}</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
