@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   claim: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
     throw new Error(`redirect:${path}`);

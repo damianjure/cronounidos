@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   form: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
     throw new Error(`redirect:${path}`);
@@ -56,6 +57,18 @@ it("first entry: «Paso 1 de 2», a single short line and no long explanation", 
   expect(html).toContain("Admin los revisa. Podés cambiarlos después.");
   expect(html).not.toContain("Es un paso corto");
   expect(html).not.toContain("Guardar tus datos no habilita la cuenta");
+});
+
+it("without a membership it is one step: the form asks for access too", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
+  m.access.mockResolvedValue({
+    state: "pending",
+    membership: "none",
+    user: { id: "u", email: "lucia@ejemplo.org", app_metadata: {} },
+  });
+  expect(await render()).not.toContain("Paso 1 de 2");
+  expect(m.form.mock.calls[0][0].asksAccess).toBe(true);
+  vi.unstubAllEnvs();
 });
 
 it("first entry without a saved birthday leaves the field out", async () => {

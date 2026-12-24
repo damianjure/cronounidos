@@ -345,6 +345,7 @@ Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](DECISI
 **Cortes de recorrido (22/12/2026, propietario; vigente):**
 
 - **«Equipo» también para Admin y Coordinación**, en «Más» (en la barra sigue siendo del Responsable). La pantalla ya les mostraba todos los equipos; faltaba el enlace.
+- **Alta en un solo paso (23/12/2026, propietario):** quien no tiene invitación ve «Guardar y pedir acceso» en «Completá tus datos», sin «Paso 1 de 2», y sale con la solicitud hecha. Con invitación o enlace de equipo sigue «Guardar y continuar». Si el pedido falla, los datos quedan guardados y `/pendiente` ofrece «Solicitar acceso».
 - **`/pendiente` dice lo que pasa:** «Falta pedir acceso» hasta que la persona toca «Solicitar acceso»; «Estamos revisando tu cuenta» solo cuando la solicitud existe; «Tu cuenta todavía no tiene acceso» si no se puede pedir.
 - **Consola en vivo cerrada:** debajo de los datos del cierre va el botón primario «Ir al cierre».
 - **Inicio propio:** la app instalada y «Volver al inicio» del 404 abren `/?ir=inicio`, que lleva a Inicio a quien tiene cuenta aprobada y muestra la agenda pública al resto. El logo lleva a Inicio con sesión aprobada y a la agenda pública sin ella.

@@ -34,6 +34,7 @@ vi.mock("next/navigation", () => ({
 }));
 import { completeProfile } from "@/app/completar-perfil/actions";
 import { joinTeam, rememberLink } from "@/app/unirse/actions";
+import { LINK_COOKIE } from "@/lib/invitations";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const google = {
@@ -61,6 +62,7 @@ const run = (f = form()) => completeProfile({ message: "" }, f);
 beforeEach(() => {
   vi.resetAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   m.cookie.mockReturnValue(undefined);
   m.access.mockResolvedValue({ state: "pending", user: { id: "u1" } });
   m.rpc.mockResolvedValue({ error: null });
@@ -98,6 +100,47 @@ it("saves through the RPC and sends a pending account to /pendiente", async () =
   });
   expect(m.upload).not.toHaveBeenCalled();
 });
+it("one step: without a membership, saving also asks for access", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
+  const none = { state: "pending", membership: "none", user: { id: "u1" } };
+  m.access.mockResolvedValue(none);
+  await expect(run()).rejects.toThrow(/^redirect:\/pendiente\?perfil=1$/);
+  expect(m.rpc.mock.calls.map(([name]) => name)).toEqual([
+    "complete_my_profile",
+    "request_access",
+  ]);
+  expect(m.rpc).toHaveBeenLastCalledWith("request_access", {
+    p_slug: "unidos-demo",
+  });
+  // The data is saved even if the request fails, and the page says so.
+  m.rpc.mockImplementation(async (name: string) => ({
+    error: name === "request_access" ? { message: "down" } : null,
+  }));
+  await expect(run()).rejects.toThrow(
+    "redirect:/pendiente?perfil=1&error=solicitud",
+  );
+});
+it.each([
+  ["already pending or invited", "pending", undefined, "unidos-demo"],
+  ["suspended", "suspended", undefined, "unidos-demo"],
+  ["coming from a team link", "none", "a".repeat(64), "unidos-demo"],
+  ["no organization configured", "none", undefined, ""],
+])(
+  "saving does not ask for access: %s",
+  async (_name, membership, link, slug) => {
+    vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", slug);
+    m.cookie.mockImplementation((name: string) =>
+      link && name === LINK_COOKIE ? { value: link } : undefined,
+    );
+    m.access.mockResolvedValue({
+      state: "pending",
+      membership,
+      user: { id: "u1" },
+    });
+    await expect(run()).rejects.toThrow("redirect:/pendiente?perfil=1");
+    expect(m.rpc).not.toHaveBeenCalledWith("request_access", expect.anything());
+  },
+);
 it("«que mis compañeros vean mi foto» sends the consent to the RPC", async () => {
   await expect(run(form({ sharePhoto: "on" }))).rejects.toThrow("redirect:");
   expect(m.rpc).toHaveBeenCalledWith(

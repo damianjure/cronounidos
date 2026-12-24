@@ -1,4 +1,7 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { savingAsksAccess } from "@/lib/access-request";
+import { LINK_COOKIE } from "@/lib/invitations";
 import { afterLoginPath } from "@/lib/session-expired";
 import { accessContext } from "@/lib/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
@@ -53,12 +56,16 @@ export default async function CompleteProfile({
   // left out only when there is none saved, so saving never blanks a value.
   const omitBirthDate =
     !again && access.state !== "approved" && !data.birth_date;
+  const asksAccess = savingAsksAccess(
+    access,
+    (await cookies()).get(LINK_COOKIE)?.value,
+  );
   const photo = (await avatarUrls(client, [data.avatar_path])).get(
     data.avatar_path ?? "",
   );
   return (
     <section className="panel auth-form">
-      {!again && access.state !== "approved" && (
+      {!again && !asksAccess && access.state !== "approved" && (
         <p className="auth-step">Paso 1 de 2</p>
       )}
       <h1>{again ? "Tus datos" : "Completá tus datos"}</h1>
@@ -78,6 +85,7 @@ export default async function CompleteProfile({
         photoShared={data.photo_shared === true}
         omitBirthDate={omitBirthDate}
         inReview={access.state !== "approved"}
+        asksAccess={asksAccess}
         volver={volver}
       />
       <TeamChoice notice={notice} />
