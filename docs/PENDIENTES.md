@@ -127,7 +127,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Dos canales de tiempo real para lo mismo en el modo en vivo: unificarlos; es complejidad y riesgo de que diverjan. (revisión de código, 16/12/2026)
 - [ ] Telemetría del vivo: ya se envían `realtime_fallback` y `realtime_recovered` (`src/components/live/use-live-sync.ts`) y se listan en Administración › Diagnóstico; faltan los fallos de la lectura periódica y confirmar que ahí se ven datos suficientes. (revisión de código, 16/12/2026)
 
-### Personas, equipos y permisos (31)
+### Personas, equipos y permisos (33)
 
 - [ ] Una cuenta aprobada sin equipo ve «Todavía no estás en ningún equipo» en Mi cuenta y no puede pedir uno (`cuenta/page.tsx`). (auditoría general, 22/12/2026)
 - [ ] Auditoría de E12 (12/11/2026, subagente de solo lectura): `redeem_member_link` sin distinct (20261120090000:60-70); carrera por correo sin test. (h:45) (primera carga 12/11/2026, §1)
@@ -165,6 +165,8 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Alta en un solo paso: quien no tiene invitación pide acceso al guardar sus datos, y el botón lo dice. Con invitación, igual que hoy (se reclama antes de pedir). Cuidar que una cuenta suspendida o ya pendiente no vuelva a pedir. (decisión del propietario, 23/12/2026)
 - [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (Asignar por rol, T3, 19/12/2026)
 - [ ] Baja · Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`): la función se retiró el 20/12/2026 (ddb7b61; `src/lib/member-swap-proposals.ts` ya no existe), así que habría que construirla de nuevo; sus restos están en «Pruebas y deuda técnica». (Gestión de personas, pedido del propietario, 13/12/2026)
+- [ ] Todo Responsable figura en la lista de su equipo, también en Programa: sumarlo al tomar el rol y agregar a los que hoy faltan. Hoy solo se suman solos los Integrantes (`20270206100200`), y quien no está en la lista no puede ocupar un puesto. No cambia permisos. Lleva migración con cambio de datos: OK del propietario antes de aplicarla. (decisión del propietario, 23/12/2026)
+- [ ] «¿Vos también vas a servir?»: preguntarlo al Responsable cuando empieza a armar su equipo para una reunión, una vez por reunión y con opción de cambiarlo. Con «Sí» aparece entre los disponibles; con «No», no aparece ese día y sigue organizando. Hoy la consulta de disponibilidad saltea a quien pregunta (`20270218121800`). Va después del ítem anterior; mostrar boceto antes de construir. (decisión del propietario, 23/12/2026)
 
 ### Música y canciones (14)
 
