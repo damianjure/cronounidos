@@ -116,6 +116,15 @@ export const leftWithTeam = (
   row.status === "unavailable" &&
   !!row.respondedAt &&
   removedAt(row).has(row.respondedAt);
+/** A freed post, as the table has it: the person's own «No puedo», or nobody's
+ *  answer when the team list freed it. */
+export const saidNoTo = (row: {
+  responded_at: string | null;
+  assignment_events: { event: string; at: string }[];
+}) =>
+  !row.assignment_events.some(
+    (e) => e.event === LEFT_TEAM && e.at === row.responded_at,
+  );
 export function toldHistory(row: Pick<ConfirmationRow, "history">) {
   const removed = removedAt(row);
   return row.history.filter((e) => e.event === LEFT_TEAM || !removed.has(e.at));

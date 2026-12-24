@@ -1,7 +1,7 @@
 import type { requireAccess } from "@/lib/auth";
 import { isDbError } from "@/lib/db-errors";
 import { unavailableOn } from "@/lib/availability/model";
-import { isWaiting } from "@/lib/confirmations/model";
+import { isWaiting, saidNoTo } from "@/lib/confirmations/model";
 import { assignList, availabilityOf, servedSummary } from "./assign-list";
 import { coverageProgress, type MatrixRow } from "./coverage";
 import { blockStaffing, conflicts, staffing } from "./model";
@@ -23,6 +23,10 @@ type ParticipationLead = {
   deduced?: boolean;
   canSet: boolean;
   candidates: { id: string; name: string }[];
+};
+type DeclinedPost = Parameters<typeof saidNoTo>[0] & {
+  person_id: string;
+  meeting_required_positions: { team_id: string };
 };
 type LiveReplacement = {
   id: string;
@@ -65,6 +69,7 @@ export async function loadPositionsBoard(
     leadResult,
     linkStatus,
     replacementsResult,
+    declinedResult,
   ] = await Promise.all([
     access.client.rpc("get_staffing_conflicts", { p_meeting: id }),
     access.client.rpc("get_block_staffing", { p_meeting: id }),
@@ -82,6 +87,15 @@ export async function loadPositionsBoard(
       .eq("meeting_id", id)
       .in("status", ["needed", "proposed", "accepted"])
       .order("requested_at"),
+    // Every «No puedo» to a post of this meeting, also the ones already covered
+    // by somebody else (the read policy filters by team).
+    access.client
+      .from("assignments")
+      .select(
+        "person_id,responded_at,meeting_required_positions!inner(team_id),assignment_events(event,at)",
+      )
+      .eq("meeting_id", id)
+      .eq("status", "unavailable"),
   ]);
   if (conflictResult.error)
     throw new Error("No se pudieron verificar los solapamientos.");
@@ -118,7 +132,26 @@ export async function loadPositionsBoard(
   // Teams whose answers the database was asked for and returned.
   const answeredTeams = new Set<string>();
   // A reading that broke (not a «Forbidden»): the sheet says so and retries.
-  const uncheckedTeams = new Set<string>();
+  const uncheckedTeams = new Set<string>(
+    declinedResult.error ? view.teams.map((t) => t.id) : [],
+  );
+  // Who said «No puedo» to a post of this meeting and holds no other one. As
+  // every answer, it counts only in the team it was given to.
+  const holding = new Set(
+    view.teams
+      .flatMap((t) => t.positions)
+      .flatMap((p) =>
+        p.assignment && p.assignment.status !== "unavailable"
+          ? [p.assignment.personId]
+          : [],
+      ),
+  );
+  const declined = ((declinedResult.data ?? []) as unknown as DeclinedPost[])
+    .filter((row) => saidNoTo(row) && !holding.has(row.person_id))
+    .map((row) => ({
+      teamId: row.meeting_required_positions.team_id,
+      personId: row.person_id,
+    }));
   const askedByTeam = new Map<string, boolean | null>();
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
@@ -223,7 +256,12 @@ export async function loadPositionsBoard(
   const teamFacts = (teamId: string) => ({
     canSaid: canByTeam.get(teamId) ?? new Set<string>(),
     offered: offeredByTeam.get(teamId) ?? new Set<string>(),
-    cannot: cannotByTeam.get(teamId) ?? new Set<string>(),
+    cannot: new Set([
+      ...(cannotByTeam.get(teamId) ?? []),
+      ...declined
+        .filter((row) => row.teamId === teamId)
+        .map((row) => row.personId),
+    ]),
     unsure: unsureByTeam.get(teamId) ?? new Set<string>(),
     away: unavailable,
   });

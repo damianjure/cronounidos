@@ -148,3 +148,27 @@ it("stays quiet when the account is already linked", async () => {
   asPending({ person_id: OTHER });
   expect(await render()).not.toContain("¿Ya está en el directorio?");
 });
+
+it("a suspended account offers only «Reaprobar acceso», as the main button", async () => {
+  const approved = rows.memberships;
+  rows.memberships = { ...(approved as object), status: "suspended" };
+  try {
+    const html = await render();
+    // The database refuses to save the roles of a suspended account.
+    expect(html).not.toContain("Guardar acceso");
+    expect(html).not.toContain("Nivel en cada equipo");
+    expect(html).toContain(
+      "Para cambiar sus roles, primero reaprobá el acceso.",
+    );
+    expect(html).toMatch(
+      /<button(?![^>]*button-outline)[^>]*>Reaprobar acceso<\/button>/,
+    );
+  } finally {
+    rows.memberships = approved;
+  }
+});
+
+it("an approved account keeps «Guardar acceso»", async () => {
+  rows.memberships = { ...(rows.memberships as object), status: "approved" };
+  expect(await render()).toContain("Guardar acceso");
+});

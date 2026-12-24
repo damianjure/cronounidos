@@ -546,6 +546,9 @@ export default async function People({
                                 teamName={team.name}
                                 isResponsible={isResponsible}
                                 hasAccount={naming.accounts.has(person.id)}
+                                proposed={proposals.has(
+                                  proposalKey(team.id, person.id),
+                                )}
                               />
                             ) : null;
                             return [

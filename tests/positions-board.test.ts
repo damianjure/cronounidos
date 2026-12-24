@@ -41,14 +41,19 @@ function board({
   away = [],
   date = DAY,
   day = DAY,
+  declined = ok([]),
+  positions = [],
 }: {
   availability?: Record<string, Read>;
   offered?: Record<string, Read>;
   away?: unknown[];
   date?: string;
   day?: string;
+  /** The «No puedo» answers given to posts of this meeting. */
+  declined?: Read;
+  positions?: unknown[];
 }) {
-  const query = (result: Read) => {
+  const query = (result: Read, whenDeclined = result) => {
     const chain: Record<string, unknown> = {
       then: (done: (value: Read) => unknown) =>
         Promise.resolve(result).then(done),
@@ -56,6 +61,10 @@ function board({
     for (const name of ["select", "eq", "in", "is", "gte", "lt", "lte"])
       chain[name] = () => chain;
     for (const name of ["order", "maybeSingle"]) chain[name] = () => chain;
+    chain.eq = (column: string, value: unknown) =>
+      column === "status" && value === "unavailable"
+        ? query(whenDeclined)
+        : chain;
     return chain;
   };
   const client = {
@@ -66,7 +75,10 @@ function board({
           title: "Culto ficticio",
           version: 1,
           closed: false,
-          teams: [team(MUSIC, "Música"), team(MEDIA, "Multimedia")],
+          teams: [
+            { ...team(MUSIC, "Música"), positions },
+            team(MEDIA, "Multimedia"),
+          ],
         });
       if (name === "team_availability")
         return availability[args.p_team] ?? ok([]);
@@ -80,6 +92,7 @@ function board({
           : table === "meetings"
             ? ok({ date })
             : ok([]),
+        table === "assignments" ? declined : undefined,
       ),
   };
   const access = { client, orgId: uuid(9) } as unknown as ApprovedAccess;
@@ -176,6 +189,71 @@ describe("loadPositionsBoard availability by team", () => {
       ).assignGroups(MUSIC, uuid(8))[0].people[0].confirms;
     expect(await confirms({})).toBe(true);
     expect(await confirms({ date: "2099-10-13" })).toBe(false);
+  });
+});
+
+describe("who already said «No puedo» to a post of this meeting", () => {
+  const AT = "2099-10-01T12:00:00+00:00";
+  const said = (events: unknown[] = []) =>
+    ok([
+      {
+        person_id: ANA,
+        responded_at: AT,
+        meeting_required_positions: { team_id: MUSIC },
+        assignment_events: events,
+      },
+    ]);
+
+  it("marks them in that team only, even when nobody was asked about the day", async () => {
+    const value = await board({ declined: said() });
+    expect(rows(value, MUSIC)).toEqual([["Equipo", "Dijo que no puede"]]);
+    expect(rows(value, MEDIA)).toEqual([["Equipo", "0 veces este mes"]]);
+    expect(value.personLabel(ana, MUSIC)).toBe(
+      "Ana Ficticia · dijo que no puede",
+    );
+  });
+
+  it("wins over a «puedo» given before for the day", async () => {
+    const value = await board({
+      availability: { [MUSIC]: answer("can") },
+      declined: said(),
+    });
+    expect(rows(value, MUSIC)).toEqual([["No pueden", "Dijo que no puede"]]);
+  });
+
+  it("leaves out who was taken out of a team: that is not their answer", async () => {
+    const value = await board({
+      declined: said([{ event: "removed_from_team", at: AT }]),
+    });
+    expect(rows(value, MUSIC)).toEqual([["Equipo", "0 veces este mes"]]);
+  });
+
+  it("leaves out who holds another post of the meeting", async () => {
+    const value = await board({
+      declined: said(),
+      positions: [
+        {
+          id: uuid(20),
+          role: "Bajo",
+          index: 1,
+          priority: "required",
+          assignment: {
+            id: uuid(22),
+            personId: ANA,
+            personName: "Ana Ficticia",
+            status: "confirmed",
+            respondedAt: AT,
+          },
+          history: [],
+        },
+      ],
+    });
+    expect(rows(value, MUSIC)[0][1]).not.toBe("Dijo que no puede");
+  });
+
+  it("says it could not check when that reading fails", async () => {
+    const value = await board({ declined: broken });
+    expect(value.unchecked(MUSIC)).toBe(true);
   });
 });
 

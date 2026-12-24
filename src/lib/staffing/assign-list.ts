@@ -98,10 +98,10 @@ const shown: Record<Availability, { group: number; text: string }> = {
 
 /** The rule of `private.confirm_if_available`: only «puedo» in this team, with
  *  no absence, for the published date. */
-function confirmsOnAssign(state: Availability, facts: AssignFacts) {
-  if (state === "away") return false;
+function confirmsOnAssign(id: string, facts: AssignFacts) {
+  if (facts.away.has(id)) return false;
   if (!facts.answersRead) return undefined;
-  return state === "can" ? facts.sameDay : false;
+  return facts.canSaid.has(id) ? facts.sameDay : false;
 }
 
 export const confirmHint = (person: { confirms?: boolean }) =>
@@ -141,7 +141,7 @@ export function assignList(
       id,
       name,
       away,
-      confirms: confirmsOnAssign(state, facts),
+      confirms: confirmsOnAssign(id, facts),
       detail: [
         answer,
         !away && last && `Última vez: ${shortDay(last)}`,
