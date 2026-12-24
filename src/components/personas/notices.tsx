@@ -1,4 +1,6 @@
 const ERRORS: Record<string, string> = {
+  cambio:
+    "Los cargos de esta persona cambiaron mientras tenías la ficha abierta. No se guardó nada: revisá cómo quedaron y volvé a intentar.",
   derivado:
     "Ese permiso viene del cargo de la persona en el equipo. Cambialo en su ficha, no acá.",
   confirmar: "Confirmá el cambio para continuar.",
