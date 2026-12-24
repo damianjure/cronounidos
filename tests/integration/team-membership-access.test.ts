@@ -131,6 +131,12 @@ describe("adding to a team", () => {
 
   it("never lowers a role the account already has", async () => {
     await w.save(U.plain, null, [{ team: youth, level: "responsible" }]);
+    // Leading the team already lists the person (23/12/2026); take them off so
+    // adding them again is what is tested.
+    expect(await inTeam(youth, P.plain)).toBe(true);
+    await w.db.exec(
+      `delete from public.team_memberships where team_id='${youth}' and person_id='${P.plain}'`,
+    );
     await add(U.admin, youth, P.plain);
     expect(await level(U.plain, youth)).toBe("responsible");
   });
