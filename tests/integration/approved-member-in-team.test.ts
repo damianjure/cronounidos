@@ -10,7 +10,8 @@ const id = (n: number) =>
   `94000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const org = id(100),
   music = id(200),
-  sound = id(201);
+  sound = id(201),
+  program = id(202);
 async function as(user: number | null, sql: string) {
   await db.exec(
     `set role ${user === null ? "anon" : "authenticated"};select set_config('request.jwt.claim.sub','${user === null ? "" : id(user)}',false)`,
@@ -69,18 +70,11 @@ describe("an approved Integrante is in the team list", () => {
     await as(1, save([member(music), member(sound)], id(50)));
     expect(await teamsOf()).toEqual(["Luces", "Música"]);
   });
-  it("never adds an archived team, an inactive person or a Responsable", async () => {
+  it("never adds an archived team or an inactive person", async () => {
     await db.exec(
       `insert into public.people(id,org_id,first_name,last_name) values('${id(51)}','${org}','Nadia','Ficticia')`,
     );
-    await as(
-      1,
-      save([{ team: music, level: "responsible" }, member(sound)], id(51)),
-    );
-    expect(await teamsOf()).toEqual(["Luces"]);
-    await db.exec(
-      `delete from public.team_memberships; update public.teams set active=false where id='${sound}'`,
-    );
+    await db.exec(`update public.teams set active=false where id='${sound}'`);
     await as(1, save([member(sound)], id(51)));
     expect(await teamsOf()).toEqual([]);
     await db.exec(
@@ -88,6 +82,25 @@ describe("an approved Integrante is in the team list", () => {
     );
     await as(1, save([member(music)], id(51)));
     expect(await teamsOf()).toEqual([]);
+  });
+  // Decision 23/12/2026: whoever leads a team also serves in it.
+  it("a Responsable is in the list of the team they lead, Programa included", async () => {
+    await db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${id(54)}','${org}','Nadia','Ficticia');
+       insert into public.teams(id,org_id,name,area_key) values('${program}','${org}','Programa','program') on conflict do nothing`,
+    );
+    const leads = (team: string) => ({ team, level: "responsible" });
+    await as(1, save([leads(music), leads(program)], id(54)));
+    expect(await teamsOf()).toEqual(["Música", "Programa"]);
+  });
+  it("whoever starts leading a team they were not listed in is added", async () => {
+    await db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${id(55)}','${org}','Nadia','Ficticia')`,
+    );
+    await as(1, save([member(music)], id(55)));
+    await db.exec(`delete from public.team_memberships;
+      update public.area_roles set level='responsible' where user_id='${id(2)}'`);
+    expect(await teamsOf()).toEqual(["Música"]);
   });
   it("linking and moving to another team in one save leaves only the new one", async () => {
     await db.exec(
