@@ -37,8 +37,12 @@ test("un error del servidor en Nueva reunión conserva todos los valores", async
   // Nueva reunión ya no ofrece la zona horaria: viaja como campo oculto. Se
   // fuerza un valor inválido (como lo haría una petición manipulada) para
   // ejercer el error del servidor.
+  // Se cambia al enviar: si una consulta del día vuelve antes, React repinta el
+  // formulario y repone el valor del campo.
   await page.locator('input[name="timezone"]').evaluate((el) => {
-    (el as HTMLInputElement).value = "INVALID";
+    (el as HTMLInputElement).form!.addEventListener("formdata", (event) =>
+      event.formData.set("timezone", "INVALID"),
+    );
   });
   await page
     .getByRole("button", { name: "Crear borrador", exact: true })

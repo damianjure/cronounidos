@@ -1619,6 +1619,7 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 2 de [PLAN-BAJAR
 - **Repetida:** se avisa y «Es otra persona» la crea igual.
 - La fila «Sin cuenta» suma «Invitar» y sus funciones para quien gestiona el equipo. Reemplaza «sin acciones» (03/12/2026).
 - Cargan personas nuevas el Responsable del equipo y Admin; en Coordinación, solo Admin. Las facultades siguen aparte: exigen una cuenta.
+- **Repetida en otro equipo y sin cuenta (24/12/2026):** el aviso va a mostrar solo a la persona que coincide, con su equipo y «Sumar a {equipo}»; nunca la lista de otros equipos. Requiere migración: queda en Pendientes.
 
 ## Setlist: equipo del día propuesto y primera voz a la vista — 24/12/2026
 
@@ -1629,6 +1630,7 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 3 de [PLAN-BAJAR
 - **Quién lidera** se toca entre las personas elegidas y no se adivina: los nombres de los puestos los inventa cada equipo. Para que lidere alguien que no está, primero se lo marca en el equipo.
 - **Quién ve la propuesta:** quien ya puede leer los puestos (Responsable de Música, Admin y los integrantes con «Asignar puestos»). Un integrante común arma el setlist igual, sin propuesta. Mostrársela requiere una migración de lectura: queda para después.
 - **Voces:** la primera ya está a la vista; vacía, no se guarda ni frena el tono. «+ Otra voz» suma hasta tres.
+- **Integrantes comunes de Música (24/12/2026):** siguen sin ver la propuesta; se decide con lo que digan los testers.
 
 ## Reunión en blanco: fecha, hora y equipos propuestos — 24/12/2026
 

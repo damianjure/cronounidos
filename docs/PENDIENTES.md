@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (24/12/2026):** 369 abiertos: 2 en «Ahora», 2 por decidir, 236 de código, 56 para probar en celular o cuenta real, 71 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (24/12/2026):** 370 abiertos: 2 en «Ahora», 1 por decidir, 237 de código, 56 para probar en celular o cuenta real, 72 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -14,8 +14,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
-- [ ] «Agregar persona»: si la persona ya está cargada en otro equipo y no tiene cuenta, el Responsable ve el aviso de repetida pero no puede sumarla desde ahí. Resolverlo implica mostrarle personas de otros equipos: es un cambio de permisos. (menos toques, tandas 1 y 2, 23/12/2026)
+- [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
 
 Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
 
@@ -124,8 +123,9 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Dos canales de tiempo real para lo mismo en el modo en vivo: unificarlos; es complejidad y riesgo de que diverjan. (revisión de código, 16/12/2026)
 - [ ] Telemetría del vivo: ya se envían `realtime_fallback` y `realtime_recovered` (`src/components/live/use-live-sync.ts`) y se listan en Administración › Diagnóstico; faltan los fallos de la lectura periódica y confirmar que ahí se ven datos suficientes. (revisión de código, 16/12/2026)
 
-### Personas, equipos y permisos (33)
+### Personas, equipos y permisos (34)
 
+- [ ] «Agregar persona»: si la persona ya está cargada en otro equipo y no tiene cuenta, el aviso de repetida muestra solo a esa persona, con su equipo y «Sumar a {equipo}»; nunca la lista de otros equipos. Decidido el 24/12/2026. Requiere migración: va en una tanda aparte. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Una cuenta aprobada sin equipo ve «Todavía no estás en ningún equipo» en Mi cuenta y no puede pedir uno (`cuenta/page.tsx`). (auditoría general, 22/12/2026)
 - [ ] Auditoría de E12 (12/11/2026, subagente de solo lectura): `redeem_member_link` sin distinct (20261120090000:60-70); carrera por correo sin test. (h:45) (primera carga 12/11/2026, §1)
 - [ ] El control de cruce no ve borradores ajenos si quien dispara la carga no planifica (borrar una ausencia, publicar un ensayo movido): puede cargar o confirmar a alguien ocupado en un borrador. `respond_availability` ya se comportaba así. (revisión de permisos de la tanda 2, 12/12/2026)
@@ -384,6 +384,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ## Pruebas y deuda técnica
 
+- [ ] E2E «Sprint 3: puestos, reemplazos…» (`tests/e2e-auth/flows.spec.ts`): se corta a los 3 minutos esperando «Confirmar» en «Asignaciones en Puestos». También fallaba el 24/12/2026 en otra rama, antes de juntar esta; actualizar el recorrido a la pantalla actual. (menos toques, 24/12/2026)
 - [ ] «Agregar persona»: provocar en la app una falla a mitad del alta (funciones o invitación) y tocar «Reintentar»; hoy solo lo cubren tests. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Hojas que quedan abiertas: test de navegador para «Atrás» justo mientras la pantalla se actualiza; hoy la cuenta de pasos tiene test, ese caso no. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Personas y los catálogos del editor leen tablas enteras sin tope (`personas/page.tsx`, `lib/editor/server.ts`): con el corte de 1000 filas de la base desaparecerían personas de los selectores sin error. Comprobar el valor de producción. (auditoría general, 22/12/2026)
