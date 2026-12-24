@@ -46,7 +46,7 @@ const RANK: Record<AnswerStatus, number> = {
   confirmed: 3,
 };
 
-export type Face = {
+type Face = {
   personId: string;
   name: string;
   status: AnswerStatus;
