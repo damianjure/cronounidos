@@ -99,18 +99,22 @@ export function MeetingCard({
   // carries its own buttons under its name, so it is clear what is answered.
   // A past meeting (reached by a link) can no longer be answered: informative.
   const past = meeting.date < argentinaDate();
-  const cardActions = !past && !several;
+  // A post of a team they left is not theirs to answer.
+  const answerable = past
+    ? []
+    : meeting.own.filter((row) => !leftWithTeam(row));
+  const cardActions = answerable.length > 0 && !several;
   const hasHistory = meeting.own.some((row) => row.history.length > 0);
   const split = splitRows(meeting.own);
   // Only one form of the lead card is solid: the first one still waiting.
   const solidRow =
-    meeting.own.find((row) => isWaiting(row.status)) ?? meeting.own[0];
+    answerable.find((row) => isWaiting(row.status)) ?? answerable[0];
   // One assignment reads in the header; several keep one heading each.
   const only = several ? null : meeting.own[0];
   const day = shortDayLabel(meeting.date).slice(-5);
   const helper = [
     status === "unsure" && !past && UNSURE_NOTE,
-    note && !past && DECLINE_NOTE,
+    note && answerable.length > 0 && DECLINE_NOTE,
   ]
     .filter(Boolean)
     .join(" ");
@@ -165,7 +169,7 @@ export function MeetingCard({
                 />
               </div>
               {rowDetail(row)}
-              {!past && (
+              {answerable.includes(row) && (
                 <ResponseForm
                   meetingId={meeting.meetingId}
                   personId={ownPersonId}

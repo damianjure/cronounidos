@@ -230,107 +230,113 @@ export async function AccessBlock({
           {profile?.email || "Correo no disponible"}
         </p>
       )}
-      <form id={accessForm} action={saveMemberAccess}>
-        <input type="hidden" name="orgId" value={orgId} />
-        <input type="hidden" name="userId" value={userId} />
-        <input
-          type="hidden"
-          name="expected"
-          value={JSON.stringify(
-            Object.fromEntries(
-              (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
-            ),
-          )}
-        />
-        {!unified && personSelect}
-        {unified ? (
-          (areaRoles.data ?? [])
-            .filter((r) => !archivedRoles.some((t) => t.id === r.team_id))
-            .map((r) => (
-              <input
-                key={r.team_id}
-                type="hidden"
-                name={`area:${r.team_id}`}
-                value={r.level}
-              />
-            ))
-        ) : (
-          <>
-            <h3>Nivel en cada equipo</h3>
-            <ul className="member-list">
-              {activeTeams.map((t) => (
-                <li key={t.id}>
-                  <RoleSelect
-                    name={`area:${t.id}`}
-                    label={t.name}
-                    emptyLabel="Sin rol en este equipo"
-                    defaultValue={levelOf(t.id)}
-                    options={selectableLevels().map((l) => ({
-                      value: l,
-                      label: levelChoiceLabel(l),
-                      description: describeRole(levelRoleKey(l, t.area_key)),
-                    }))}
-                  />
-                </li>
-              ))}
-            </ul>
-            {archivedRoles.length > 0 && (
-              <p className="muted">
-                Cargos en equipos archivados (se conservan al guardar):{" "}
-                {archivedRoles
-                  .map(
-                    (t) =>
-                      `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
-                  )
-                  .join(", ")}
-                .
-              </p>
-            )}
-          </>
-        )}
-        {archivedRoles.map((t) => (
+      {status === "suspended" ? (
+        <p className="muted">
+          Para cambiar sus roles, primero reaprobá el acceso.
+        </p>
+      ) : (
+        <form id={accessForm} action={saveMemberAccess}>
+          <input type="hidden" name="orgId" value={orgId} />
+          <input type="hidden" name="userId" value={userId} />
           <input
-            key={t.id}
             type="hidden"
-            name={`area:${t.id}`}
-            value={t.level}
+            name="expected"
+            value={JSON.stringify(
+              Object.fromEntries(
+                (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
+              ),
+            )}
           />
-        ))}
-        {unified ? (
+          {!unified && personSelect}
+          {unified ? (
+            (areaRoles.data ?? [])
+              .filter((r) => !archivedRoles.some((t) => t.id === r.team_id))
+              .map((r) => (
+                <input
+                  key={r.team_id}
+                  type="hidden"
+                  name={`area:${r.team_id}`}
+                  value={r.level}
+                />
+              ))
+          ) : (
+            <>
+              <h3>Nivel en cada equipo</h3>
+              <ul className="member-list">
+                {activeTeams.map((t) => (
+                  <li key={t.id}>
+                    <RoleSelect
+                      name={`area:${t.id}`}
+                      label={t.name}
+                      emptyLabel="Sin rol en este equipo"
+                      defaultValue={levelOf(t.id)}
+                      options={selectableLevels().map((l) => ({
+                        value: l,
+                        label: levelChoiceLabel(l),
+                        description: describeRole(levelRoleKey(l, t.area_key)),
+                      }))}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {archivedRoles.length > 0 && (
+                <p className="muted">
+                  Cargos en equipos archivados (se conservan al guardar):{" "}
+                  {archivedRoles
+                    .map(
+                      (t) =>
+                        `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
+                    )
+                    .join(", ")}
+                  .
+                </p>
+              )}
+            </>
+          )}
+          {archivedRoles.map((t) => (
+            <input
+              key={t.id}
+              type="hidden"
+              name={`area:${t.id}`}
+              value={t.level}
+            />
+          ))}
+          {unified ? (
+            <label className="check-row">
+              <input
+                type="checkbox"
+                name="special"
+                value="admin"
+                defaultChecked={currentSpecial === "admin"}
+              />
+              Admin
+            </label>
+          ) : (
+            <RoleSelect
+              name="special"
+              label="Rol especial"
+              emptyLabel={specialRoleLabel(null)}
+              defaultValue={currentSpecial ?? ""}
+              options={assignableSpecialRoles.map((r) => ({
+                value: r,
+                label: specialRoleLabel(r),
+                description: describeRole("admin"),
+              }))}
+            />
+          )}
           <label className="check-row">
             <input
               type="checkbox"
-              name="special"
-              value="admin"
-              defaultChecked={currentSpecial === "admin"}
+              name="pastor"
+              defaultChecked={Boolean(pastor.data)}
             />
-            Admin
+            Pastor
           </label>
-        ) : (
-          <RoleSelect
-            name="special"
-            label="Rol especial"
-            emptyLabel={specialRoleLabel(null)}
-            defaultValue={currentSpecial ?? ""}
-            options={assignableSpecialRoles.map((r) => ({
-              value: r,
-              label: specialRoleLabel(r),
-              description: describeRole("admin"),
-            }))}
-          />
-        )}
-        <label className="check-row">
-          <input
-            type="checkbox"
-            name="pastor"
-            defaultChecked={Boolean(pastor.data)}
-          />
-          Pastor
-        </label>
-        <SubmitButton>
-          {pending ? "Aprobar y guardar" : "Guardar acceso"}
-        </SubmitButton>
-      </form>
+          <SubmitButton>
+            {pending ? "Aprobar y guardar" : "Guardar acceso"}
+          </SubmitButton>
+        </form>
+      )}
       {userId !== viewerId && status === "approved" && (
         <ConfirmForm
           action={suspendMember}
@@ -355,7 +361,7 @@ export async function AccessBlock({
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="role" value="member" />
           <input type="hidden" name="ret" value={ret} />
-          <SubmitButton variant="outline">Reaprobar acceso</SubmitButton>
+          <SubmitButton>Reaprobar acceso</SubmitButton>
           <p className="muted">No recupera puestos ya cubiertos.</p>
         </form>
       )}
