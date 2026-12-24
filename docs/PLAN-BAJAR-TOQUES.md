@@ -44,7 +44,7 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 - La actividad se elige una vez, queda a la vista y se recuerda en ese setlist. La primera vez **no se propone ninguna**: hoy se propone la primera, «Previa», y la canción no se ve en Programa (hallazgo H20).
 - Guardar una letra desde el setlist vuelve al setlist, a la misma canción.
 
-**Construida el 23/12/2026.** Medido en la app local a 360 px: abrir, agregar 3 canciones, cargar 1 nueva con letra y cerrar son **7 toques; antes, 17** (contados en el código). El resto del recorrido no cambió, así que el total da 30. Falta registrar la pantalla en `DESIGN-PANTALLAS.md` y `STATUS.md` al juntar las ramas; el texto es el de `DECISIONS.md`.
+**Construida el 23/12/2026.** Medido en la app local a 360 px: abrir, agregar 3 canciones, cargar 1 nueva con letra y cerrar son **7 toques; antes, 17** (contados en el código). El resto del recorrido no cambió, así que el total da 30. Al juntar con la rama `claude/sleepy-almeida-1b217f`, tachar en `PENDIENTES.md` «Agregar una canción al setlist propone la actividad «Previa»…», que quedó resuelto acá.
 
 ```text
 ┌──────────────────────────────────┐
@@ -123,7 +123,7 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 
 Caso: un Responsable suma a alguien a su equipo, con una función e invitación.
 
-**Construida el 23/12/2026.** Medido en la app local a 360 px: **7 toques; antes, 16** (contados en el código). Falta registrar la pantalla en `DESIGN-PANTALLAS.md` (la sección «Personas del equipo» todavía describe el menú de tres opciones) y en `STATUS.md` al juntar las ramas; el texto es el de `DECISIONS.md`. Con esto queda resuelto el pendiente «Podés invitarla ahora» de Equipo en `PENDIENTES.md`.
+**Construida el 23/12/2026.** Medido en la app local a 360 px: **7 toques; antes, 16** (contados en el código). Al juntar con esa misma rama, volver a probar «Agregar una persona por correo sale bien y muestra «Ya está en este equipo»…»: la pantalla que lo mostraba se reemplazó; si no se repite, tacharlo.
 
 | Paso de hoy | Toques | Campos | Qué es |
 | --- | --- | --- | --- |

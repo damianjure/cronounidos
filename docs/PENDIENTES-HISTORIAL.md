@@ -1842,3 +1842,8 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 ## Movido el 22/12/2026 desde PENDIENTES.md (correo frenado por el proveedor)
 
 - [x] Alta · Un rechazo del proveedor por clave vencida o falta de crédito (401, 402, 403) deja el correo descartado para siempre (`src/lib/feedback/email.ts`): tratarlo como reintentable o frenar la cola. (auditoría general, 22/12/2026) Hecho el 22/12/2026 en la rama `fix/correos-rechazo-proveedor`: el correo sin intentos previos vuelve a la cola, las tres colas se frenan con una prueba cada 15 minutos y Admin lo ve en Inicio y en Diagnóstico.
+
+## Movido el 23/12/2026 desde PENDIENTES.md (menos toques, tandas 1 y 2)
+
+- [x] «Equipo (`/mi-area/equipo`)»: después de «Agregar al equipo» desde «Invitar por correo» sigue «Podés invitarla ahora» aunque ya se invitó (arreglo del 05/12/2026). (Prueba de funcionamiento por rol, 04/12/2026) Hecho el 23/12/2026 en la rama `claude/sweet-jennings-5adc7d`: el alta y la invitación son un solo guardado y el mensaje dice las dos cosas.
+- [x] Baja · Setlist: el buscador de «Agregar canción» es blanco y sin ejemplo y los demás campos son grises; «Escribí el título…» y las etiquetas en letra más chica; «Salir del repertorio» no dice qué hace. (verificación con celular 09/12/2026) Hecho el 23/12/2026 en la rama `claude/sweet-jennings-5adc7d`: la hoja nueva usa el mismo campo que las demás, sin «Escribí el título…»; «Salir del repertorio» ya no existe en la app.
