@@ -106,6 +106,10 @@ let listeners: {
 let entries: unknown[];
 let at: number;
 let queued: number[];
+// Where each traversal headed, and whether the screen before is another
+// document still loading (no popstate reaches this page).
+let targets: number[];
+let slowPrevious: boolean;
 let overlay: boolean;
 let back = false;
 let dialog: unknown;
@@ -232,6 +236,8 @@ beforeEach(() => {
   entries = ["previous", { __NA: true }];
   at = 1;
   queued = [];
+  targets = [];
+  slowPrevious = false;
   overlay = false;
   back = false;
   dialog = null;
@@ -434,6 +440,8 @@ async function land() {
   while (queued.length) {
     const to = at + queued.shift()!;
     if (to < 0 || to >= entries.length) continue;
+    targets.push(to);
+    if (slowPrevious && to === 0) continue;
     at = to;
     for (const listener of [...listeners.popstate]) listener({});
     await vi.advanceTimersByTimeAsync(0);
@@ -569,6 +577,42 @@ describe("atrás con cambios sin guardar", () => {
     expect(rt.pushes).toEqual(["/reuniones/1"]);
     // Back on the entry the editor was opened on: nothing piled above it.
     expect(at).toBe(1);
+  });
+
+  it("si el enlace no llega a navegar, atrás vuelve a preguntar", async () => {
+    await startEditor(true);
+    const pressed = pressClick(clickOn(new FakeAnchor(OTHER)));
+    await leave();
+    await pressed;
+    // The screen is still here: the navigation never happened.
+    await vi.advanceTimersByTimeAsync(3000);
+    await land();
+    await pressBack();
+
+    expect(root().open).toBe(true);
+  });
+
+  it("si la pantalla anterior tarda, no se lanza otro salto que compita", async () => {
+    await startEditor(true);
+    await pressBack();
+    slowPrevious = true;
+    await leave();
+
+    // The last traversal is the one that leaves; nothing overrides it.
+    expect(targets.at(-1)).toBe(0);
+  });
+
+  it("sin pantalla anterior, después de «Salir» el aviso sigue armado", async () => {
+    entries = [{ __NA: true }];
+    at = 0;
+    await startEditor(true);
+    await pressBack();
+    await leave();
+    await vi.advanceTimersByTimeAsync(3000);
+    await land();
+    await pressBack();
+
+    expect(root().open).toBe(true);
   });
 
   it("sin pedirlo, las otras pantallas no tocan el historial", async () => {

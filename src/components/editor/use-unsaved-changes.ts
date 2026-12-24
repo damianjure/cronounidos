@@ -41,6 +41,9 @@ function pushGuard() {
   window.history.pushState(stampSeq(guard, {}), "", location.href);
 }
 
+/** How long a navigation gets before the screen counts as not left. */
+const STILL_HERE_MS = 2000;
+
 /** Resolves when the traversal lands, or after a while if there is none. */
 function travel(delta: number) {
   return new Promise<boolean>((resolve) => {
@@ -93,6 +96,7 @@ export function useUnsavedChanges(
   const moving = useRef(false);
   // The person already chose to leave: the browser must not ask again.
   const leaving = useRef(false);
+  const rearm = useRef(0);
 
   // Keeps the history in step with `wanted`: one guard entry while there is
   // something to lose, none once it is saved.
@@ -110,6 +114,20 @@ export function useUnsavedChanges(
       });
     }
   }, []);
+
+  // The navigation may not happen (it failed, it was cancelled, there is
+  // nothing before the screen) or may still be loading: leave the history alone
+  // for a while and, if the screen is still here, guard it again.
+  const guardLater = useCallback(() => {
+    moving.current = true;
+    window.clearTimeout(rearm.current);
+    rearm.current = window.setTimeout(() => {
+      moving.current = false;
+      leaving.current = false;
+      sync();
+    }, STILL_HERE_MS);
+  }, [sync]);
+  useEffect(() => () => window.clearTimeout(rearm.current), []);
 
   // After every render: saving, or closing a sheet, changes what is on top.
   useEffect(() => {
@@ -144,10 +162,12 @@ export function useUnsavedChanges(
         if (!leave) return;
         moving.current = true;
         leaving.current = true;
-        // Under the guard and under the screen itself. With nothing before it
-        // the jump does not happen: at least drop the guard.
-        if (!(await travel(-2))) await travel(-1);
-        armed.current = false;
+        // One step at a time: off the guard, and off the screen only once that
+        // landed, so two jumps never compete.
+        const offGuard = await travel(-1);
+        const left = offGuard && (await travel(-1));
+        armed.current = !offGuard;
+        if (!left) return guardLater();
         wanted.current = false;
         moving.current = false;
         leaving.current = false;
@@ -155,7 +175,7 @@ export function useUnsavedChanges(
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [guardsBack, ask, sync]);
+  }, [guardsBack, ask, sync, guardLater]);
   useEffect(() => {
     if (!unsaved) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
@@ -204,6 +224,7 @@ export function useUnsavedChanges(
         moving.current = true;
         await travel(-1);
         armed.current = false;
+        guardLater();
       }
       if (target.origin === location.origin)
         router.push(routePath(target.pathname) + target.search + target.hash);
@@ -215,6 +236,6 @@ export function useUnsavedChanges(
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", beforeNavigate, true);
     };
-  }, [unsaved, ask, router]);
+  }, [unsaved, ask, router, guardLater]);
   return dialog;
 }
