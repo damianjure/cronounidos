@@ -26,13 +26,13 @@ import { TeamAvailability } from "@/components/team/team-availability";
 import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
 import { REPEATED_BASE_MESSAGE } from "@/lib/repeated-meeting-base";
 import { formationErrors } from "@/lib/formation-messages";
-import { KeepForm } from "@/components/keep-form";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
 import { DayPicker } from "@/components/availability/day-picker";
 import { ConfirmForm } from "@/components/confirm-form";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
+import { NewTeamSheet } from "@/components/directory/new-team-sheet";
 import { AddPersonSheet } from "@/components/team/add-person-sheet";
 import { InvitePersonForm } from "@/components/team/invite-person-form";
 import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
@@ -52,7 +52,6 @@ import {
 } from "@/lib/invitations";
 import {
   authorizeProgramTeam,
-  createProgramTeam,
   removeAreaMember,
   saveTeamMeetingBase,
   setTeamMeetingBaseArchived,
@@ -786,24 +785,6 @@ export default async function AreaTeam({
           },
         ]
       : []),
-    ...(canCreateTeams
-      ? [
-          {
-            id: "crear",
-            label: "Crear un equipo",
-            title: "Crear un equipo",
-            content: (
-              <KeepForm action={createProgramTeam} className="editor-fields">
-                <label className="field">
-                  Nombre del equipo
-                  <input name="name" required maxLength={60} />
-                </label>
-                <SubmitButton>Crear equipo</SubmitButton>
-              </KeepForm>
-            ),
-          },
-        ]
-      : []),
   ];
   return (
     <>
@@ -907,7 +888,7 @@ export default async function AreaTeam({
           {isResponsible && (
             <TeamReadyList teamId={area.teamId} meetings={readyMeetings} />
           )}
-          {(management.length > 0 || pendingProposal) && (
+          {(management.length > 0 || pendingProposal || canCreateTeams) && (
             <section className="panel" aria-labelledby="manage-title">
               <h2 id="manage-title">Gestión del equipo</h2>
               {pendingProposal && t.canNameResponsible && (
@@ -930,7 +911,8 @@ export default async function AreaTeam({
                   </form>
                 </div>
               )}
-              <PersonSheetRows rows={management} />
+              {management.length > 0 && <PersonSheetRows rows={management} />}
+              {canCreateTeams && <NewTeamSheet home="equipo" canRoles />}
             </section>
           )}
         </>

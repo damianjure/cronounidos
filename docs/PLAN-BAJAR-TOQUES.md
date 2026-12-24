@@ -1,6 +1,6 @@
 # Plan para bajar los toques de las tareas largas
 
-**Estado (24/12/2026): tandas 1 a 4 aprobadas y construidas, sin publicar. Tanda 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
+**Estado (24/12/2026): las cinco tandas están aprobadas y construidas, sin publicar.**
 
 ## Resumen
 
@@ -225,6 +225,8 @@ Se mantienen las tres preguntas ya decididas. Cambia lo que viene puesto: la pr�
 - **Permisos:** no cambian. Sin reunión anterior visible, todo llega vacío como hoy.
 
 ## Tanda 5 · Equipo nuevo
+
+**Construida el 24/12/2026.** Medido en la app local a 360 px: **8 toques** con dos roles y dos personas (antes 14, contados en el código).
 
 | Paso de hoy (Admin) | Toques | Campos | Qué es |
 | --- | --- | --- | --- |

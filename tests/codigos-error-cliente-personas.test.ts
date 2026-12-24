@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${url}`);
   },
 }));
-import { createProgramTeam } from "@/app/(interno)/mi-area/actions";
+import { createTeam } from "@/app/(interno)/personas/new-team-actions";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
 import {
   cancelTeamPersonRequest,
@@ -49,12 +49,19 @@ beforeEach(() => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: u(9),
-    client: { rpc: m.rpc },
+    client: {
+      rpc: m.rpc,
+      // createTeam: no repeated name, and the table refuses like the function.
+      from: () => ({
+        select: () => ({ eq: async () => ({ data: [], error: null }) }),
+        insert: () => ({ select: () => ({ single: () => m.rpc() }) }),
+      }),
+    },
   });
 });
 
 type Case = [string, DbErrorKey, () => Promise<unknown>, RegExp];
-const create = () => createProgramTeam(form({ name: "Equipo nuevo" }));
+const create = () => createTeam({ name: "Equipo nuevo", roles: [] });
 const ready = () =>
   markTeamReady(form({ team, meeting, confirmed: "1", back: "equipo" }));
 const ask = () =>
@@ -67,13 +74,8 @@ const resolve = () =>
   resolveTeamPersonRequest({}, form({ request, decision: "accept", note: "" }));
 
 const cases: Case[] = [
-  ["createProgramTeam", "invalidName", create, /reservado/],
-  [
-    "createProgramTeam",
-    "forbidden",
-    create,
-    /No tenés permiso para este cambio/,
-  ],
+  ["createTeam", "invalidName", create, /reservado/],
+  ["createTeam", "forbidden", create, /No tenés permiso para este cambio/],
   ["markTeamReady", "meetingClosed", ready, /error=cerrada/],
   ["markTeamReady", "forbidden", ready, /error=permiso/],
   ["requestTeamPerson", "teamWithoutResponsible", ask, /no tiene Responsable/],

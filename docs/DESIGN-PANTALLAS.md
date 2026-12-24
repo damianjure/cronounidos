@@ -1403,6 +1403,13 @@ Aprobado por el propietario sobre los bocetos A a E de [ux-por-rol](wireframes/u
 - Disponibilidad: el origen de las fechas de «Consultar fechas» son pastillas y «Para qué función» va plegado. Desde el 14/12/2026 el orden de la pantalla es el de «Tanda 1 de la auditoría UX» (Parte 6).
 - «Quitar como Responsable» pregunta antes («¿Quitar a … como Responsable?», «Quitar»); la persona queda en el equipo como Integrante y el aviso lo dice (aprobado el 05/12).
 
+### Equipo nuevo (Personas y equipos › Equipos, y Equipo › Gestión) — 24/12/2026
+
+- Botón secundario «+ Equipo nuevo». Hoja con «Nombre», «Roles (opcional)» como pastillas con ✕ y «+ Otro rol», botón principal «Crear y sumar personas» y, como texto, «Crear sin personas». Un rol escrito sin agregar también se guarda.
+- Al crear, la misma hoja pasa a «Sumar a {equipo}»: «Buscar», casillas y «Agregar N personas» fijo abajo. Al terminar o cerrar se abre el equipo.
+- «Agregar integrantes», en un equipo que ya existe, usa la misma lista y el mismo botón fijo.
+- Avisos: «Ya hay un equipo con ese nombre.», «El equipo quedó creado. Faltó guardar los roles.».
+
 ### Mi área, hoy «Equipo» (`/mi-area`) — revisada entera el 02/12/2026
 
 Pantalla revisada de arriba a abajo contra el Estándar de pantalla (antes solo tenía la base compartida): una sola frase bajo el título («Ves todos los equipos porque sos Admin.»), «Tu próximo paso» sin repetir el progreso que ya muestra «Estado del equipo», pastillas «Necesaria», «Opcional», «Pendiente» y el estado del equipo en gris (el único acento es «Vencida», en rojo), tarea vacía sin explicación, textos largos de «Editar» y «Cancelar tarea» en un pliegue «Cómo funciona», «Indicaciones por bloque» sin la frase explicativa, título de reunión a 8 de su primera tarjeta y botón «Guardar» alineado con su campo. Medida a 360 px en claro y oscuro: sin desborde y contraste AA sin fallas.

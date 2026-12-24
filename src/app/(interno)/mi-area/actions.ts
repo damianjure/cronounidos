@@ -1,6 +1,5 @@
 "use server";
 import { redirect, RedirectType } from "next/navigation";
-import { isDbError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { isConfirmed } from "@/lib/confirmed";
 import { z } from "zod";
@@ -413,33 +412,6 @@ export async function saveMemberFaculties(form: FormData) {
   }
   revalidatePath("/mi-area/equipo");
   redirect(`${base}&ok=facultades`);
-}
-
-const teamName = z.object({ name: z.string().trim().min(1).max(60) });
-function teamProblem(error?: { code?: string; message?: string } | null) {
-  // 23505 es el unique_violation nativo de Postgres: no viene de DB_ERRORS.
-  if (error?.code === "23505") return "Ya hay un equipo con ese nombre.";
-  if (isDbError(error, "invalidName"))
-    return "Ese nombre está reservado. Elegí otro.";
-  if (isDbError(error, "forbidden"))
-    return "No tenés permiso para este cambio.";
-  return "No se pudo crear el equipo. Reintentá.";
-}
-
-/** Programa (or Admin) creates a team; the database marks it as Programa-run. */
-export async function createProgramTeam(form: FormData) {
-  const parsed = teamName.safeParse({ name: form.get("name") ?? "" });
-  if (!parsed.success) return { message: "Escribí un nombre." };
-  const a = await requireAccess();
-  if (a.state !== "approved") redirect("/ingresar");
-  const { data, error } = await a.client.rpc("create_team", {
-    p_org: a.orgId,
-    p_name: parsed.data.name,
-  });
-  const id = z.uuid().safeParse(data);
-  if (error || !id.success) return { message: teamProblem(error) };
-  revalidatePath("/mi-area/equipo");
-  redirect(`/mi-area/equipo?area=${id.data}&ok=equipo-creado`);
 }
 
 /** Names (`enabled=on`) or removes the Responsable of a team, or withdraws a

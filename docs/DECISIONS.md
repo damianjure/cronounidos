@@ -1704,3 +1704,13 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 4 de [PLAN-BAJAR
 - **Fechas:** quien asigna en el equipo ve las fechas en que el Responsable no puede, para no asignarlo mal.
 - **Funciones:** las del Responsable en su equipo, y su función principal, solo las cambian esa persona o Admin. Tampoco las cambia otro Responsable del mismo equipo ni el de Programa.
 - **Funciones de los demás:** las guarda quien asigna en el equipo, también el Responsable de Programa y un Integrante con «Asignar puestos» («Sí, que puedan guardar», 24/12/2026). Eso no les abre la lista del equipo.
+
+## Equipo nuevo de corrido — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 5 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «Equipo nuevo» es la misma hoja en Personas y equipos › Equipos y en Equipo › Gestión: nombre, roles opcionales y, después de crear, «Sumar a {equipo}». «Crear sin personas» abre el equipo directamente.
+- **Nombre repetido:** no se crea «música» ni «Musica» si existe «Música». Lo controla la app; la base sigue frenando solo el nombre idéntico.
+- **A mitad de camino:** el equipo se crea primero. Si fallan los roles, se dice qué faltó y «Reintentar» no crea otro. Cerrar la hoja con el equipo ya creado lo abre.
+- «Activo» sale del alta y sigue al editar.
+- La lista para sumar personas aparece solo si la base deja editar la lista de ese equipo.

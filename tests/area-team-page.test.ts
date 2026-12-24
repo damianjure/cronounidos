@@ -82,6 +82,7 @@ vi.mock("@/components/team/team-availability", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);
   },
