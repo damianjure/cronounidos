@@ -14,11 +14,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] **Alta con aprobación · decisiones y detalles** · El nombre rechazado queda en los avisos después de la purga de 90 días; el tope de 20 pendientes no es estricto ante envíos simultáneos. (construcción y revisión RLS, 12/12/2026)
-- [ ] Decidir: en «Cargar personas», avisar «ya está cargada» mientras se escribe (hoy se marca recién al «Revisar»). (pregunta del propietario, 13/12/2026)
-- [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: textos propuestos en el informe (sin decidir), más el aviso largo «Listo. Si nombraste a alguien…» de `/mi-area/equipo`. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Revertir `supabase/config.toml` al terminar la pasada: config.toml:158,196,205,208 con comentarios PASADA. Nota 29/11: la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. (h:597) (Preparación de la pasada sin celular, 18/11/2026)
-- [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
 
 ## Por construir o arreglar (código)
 
@@ -127,7 +123,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Dos canales de tiempo real para lo mismo en el modo en vivo: unificarlos; es complejidad y riesgo de que diverjan. (revisión de código, 16/12/2026)
 - [ ] Telemetría del vivo: ya se envían `realtime_fallback` y `realtime_recovered` (`src/components/live/use-live-sync.ts`) y se listan en Administración › Diagnóstico; faltan los fallos de la lectura periódica y confirmar que ahí se ven datos suficientes. (revisión de código, 16/12/2026)
 
-### Personas, equipos y permisos (33)
+### Personas, equipos y permisos (34)
 
 - [ ] Una cuenta aprobada sin equipo ve «Todavía no estás en ningún equipo» en Mi cuenta y no puede pedir uno (`cuenta/page.tsx`). (auditoría general, 22/12/2026)
 - [ ] Auditoría de E12 (12/11/2026, subagente de solo lectura): `redeem_member_link` sin distinct (20261120090000:60-70); carrera por correo sin test. (h:45) (primera carga 12/11/2026, §1)
@@ -167,6 +163,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`): la función se retiró el 20/12/2026 (ddb7b61; `src/lib/member-swap-proposals.ts` ya no existe), así que habría que construirla de nuevo; sus restos están en «Pruebas y deuda técnica». (Gestión de personas, pedido del propietario, 13/12/2026)
 - [ ] Todo Responsable figura en la lista de su equipo, también en Programa: sumarlo al tomar el rol y agregar a los que hoy faltan. Hoy solo se suman solos los Integrantes (`20270206100200`), y quien no está en la lista no puede ocupar un puesto. No cambia permisos. Lleva migración con cambio de datos: OK del propietario antes de aplicarla. (decisión del propietario, 23/12/2026)
 - [ ] «¿Vos también vas a servir?»: preguntarlo al Responsable cuando empieza a armar su equipo para una reunión, una vez por reunión y con opción de cambiarlo. Con «Sí» aparece entre los disponibles; con «No», no aparece ese día y sigue organizando. Hoy la consulta de disponibilidad saltea a quien pregunta (`20270218121800`). Va después del ítem anterior; mostrar boceto antes de construir. (decisión del propietario, 23/12/2026)
+- [ ] Administración › Reportes: la carga por persona cuenta reuniones, no asignaciones; un puesto y una parte del programa en la misma reunión valen 1. Ajustar también el texto que hoy dice «carga = asignaciones». (decisión del propietario, 23/12/2026)
 
 ### Música y canciones (14)
 
@@ -207,7 +204,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Calendario: entrada a «Reunión de equipo» para el Responsable de equipo, que hoy solo la tiene en Reuniones. En Inicio no se agrega. (decisión del propietario, 23/12/2026)
 - [ ] Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
 
-### Diseño, textos y pantallas (74)
+### Diseño, textos y pantallas (75)
 
 - [ ] Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)
 - [ ] `DESIGN.md` se contradice (espaciado 24/32/48 en una sección y 12/8/20 en otra; título de sección 18 y 20) y describe Avisos, Pedidos, Notas y Respuestas como pantallas: dejar un estándar corto y vigente y pasar el resto al historial. `CLAUDE.md` todavía dice «aire 16/8/32». (auditoría general, 22/12/2026)
@@ -283,6 +280,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · El título de las hojas mide 20/700 y el auditor pide 18/800; es del componente común. (auditor de diseño, 15/12/2026)
 - [ ] Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material. (Recorrido como usuario, 20/12/2026)
 - [ ] Baja · Marca propia (logo, ícono; el nombre ya es «Crono US», 21/12/2026): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026. (Análisis después de publicar, 07/12/2026)
+- [ ] Aplicar cuatro textos aprobados (DECISIONS › «Decisiones pendientes, tanda 5»): tres en Ajustes de reuniones (`cronograma/catalogos/page.tsx`, `block-type-form.tsx`) y uno en `/mi-area/equipo`. (decisión del propietario, 23/12/2026)
 
 ### Rendimiento y sensación nativa (5)
 

@@ -1633,3 +1633,16 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **«Quitar cifrado»:** no se agrega. «Deshacer» vuelve a lo anterior, y a vacío si era el primer cifrado; solo alcanza al último cambio.
 - **Historial:** se registra la eliminación de una canción (quién, cuándo y título). La nota de materiales de Multimedia no.
 - **Los Responsables también sirven** (idea del propietario; «Sí, así»): todo Responsable figura en la lista de su equipo, incluido Programa. Cuando empieza a armar su equipo para una reunión, la app le pregunta una vez «¿Vos también vas a servir?», y lo puede cambiar después. Se pregunta ahí y no al crear la reunión, porque quien la crea suele ser Coordinación. Completa la regla «quien pregunta no se pregunta a sí mismo» del 21/12/2026. Falta construirlo.
+
+### Decisiones pendientes, tanda 5 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir los textos y los reportes.
+
+- **Textos aprobados:**
+  - «Los datos enviados no son válidos.» pasa a decir qué falta: «Elegí al menos un día», «Escribí un nombre» o «Elegí una reunión».
+  - «Guardar nueva versión del tipo» pasa a «Guardar cambios».
+  - «Se reemplaza su contenido. Hasta 20.» pasa a «Se reemplazan las actividades de las reuniones elegidas. Hasta 20.»
+  - El aviso largo que empieza «Listo. Si nombraste a alguien» pasa a «Propuesta enviada. Falta que la persona acepte.»
+- **Cargar personas:** «ya está cargada» se sigue marcando al «Revisar», no mientras se escribe.
+- **Reportes, carga por persona:** se cuenta por reunión. Quien tiene un puesto y una parte del programa en la misma reunión suma 1.
+- **Pedidos de acceso:** se acepta por ahora que el nombre de una persona rechazada quede en los avisos internos después de la purga de 90 días, y que el tope de 20 pendientes no sea estricto ante envíos simultáneos.
