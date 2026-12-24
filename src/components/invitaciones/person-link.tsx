@@ -67,7 +67,8 @@ function TargetLink({
   });
   return (
     <>
-      <form action={action} className="stack-compact">
+      {/* The team list adds a top margin to every form; here the gap is 8. */}
+      <form action={action} className="stack-compact mt-0!">
         <input type="hidden" name="person" value={target.person} />
         <input type="hidden" name="team" value={target.team} />
         {/* Full width like «Mostrar QR»: the team list left-aligns its

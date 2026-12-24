@@ -622,7 +622,7 @@ export default async function AreaTeam({
               <details className="member-fold" name="team-member">
                 <summary>{who}</summary>
                 {!p.invited && (
-                  <div className="grid">
+                  <div className="flex flex-col gap-(--space-group)">
                     <InvitePersonForm
                       team={area.teamId}
                       person={p.id}
