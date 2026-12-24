@@ -31,7 +31,7 @@ Nada por decidir: los 45 puntos se revisaron y respondieron el 23/12/2026 ([DECI
 - [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
-### Recorrido final por rol, antes de los testers (23/12/2026) (25)
+### Recorrido final por rol, antes de los testers (23/12/2026) (24)
 
 Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces. Los seis más urgentes ya se arreglaron ese día.
 
@@ -60,7 +60,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] «Preguntar quién puede» manda a «Responder por otras personas», que no existe si no hay asignaciones (`team-availability.tsx`).
 - [ ] Un pedido recibido no dice quién lo manda.
 - [ ] Agenda pública sin el título de la reunión ni la iglesia.
-- [ ] La misma reunión dice «2 de 16 confirmaron» en la lista y «5 de 12 puestos confirmados» en Personas.
+- [x] ~~La misma reunión dice «2 de 16 confirmaron» en la lista y «5 de 12 puestos confirmados» en Personas.~~ Hecho el 24/12/2026: la lista cuenta puestos obligatorios, igual que Personas.
 - [ ] Coordinación no recibe un aviso cuando un Responsable deja un reemplazo de actividad en borrador: lo ve en Personas de la reunión.
 - [ ] El mismo rol se llama «Responsable · Programa», «Coordinador de reunión» y «Coordinación» según la pantalla.
 - [ ] Comprobar: quien está solo en una parte del programa no recibe aviso ni correo; a quien se vincula después de publicar no le llega «Te asignaron». (planteado por un juez, sin repetir)
@@ -68,7 +68,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
 - [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
-### Reunión y editor (31)
+### Reunión y editor (28)
 
 - [ ] Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] Editor: el autoguardado deshabilita los campos mientras guarda (`meeting-editor.tsx`, `fieldset disabled={busy}`); quien retoma la escritura justo ahí pierde el foco. Sin probar en navegador. (auditoría general, 22/12/2026)
@@ -99,9 +99,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] La vuelta «‹ Calendario» / «‹ Inicio» se pierde al pasar a otra pestaña de la reunión. (Cronograma y Calendario: revisión de flujo, 04/12/2026)
 - [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; «Equipo › Cambiar» muestra solo 6 reuniones. (repaso en celular, 14/12/2026)
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. (revisión de código, 14/12/2026)
-- [ ] Choques de horario: no contar el puesto de una persona contra una actividad suya de la misma reunión. Siguen avisando dos reuniones a la vez y dos actividades al mismo tiempo. Lleva migración (`private.staffing_pairs`), que también usan disponibilidad y carga: revisar las dos. (decisión del propietario, 23/12/2026)
-- [ ] Un solo número de confirmados: puestos obligatorios confirmados, igual en la lista de Reuniones, Personas y Respuestas. Hoy la lista cuenta personas (`cronograma-faces.tsx`). (decisión del propietario, 23/12/2026)
-- [ ] Ficha de una actividad: ocultar la lista para elegir personas cuando el equipo tiene puestos. Quien ya estaba cargado sigue a la vista como «De antes» y se puede quitar; elegir quién conduce no cambia (`src/components/editor/detail-panel.tsx`). (decisión del propietario, 23/12/2026)
 
 ### En vivo (17)
 
@@ -124,7 +121,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Dos canales de tiempo real para lo mismo en el modo en vivo: unificarlos; es complejidad y riesgo de que diverjan. (revisión de código, 16/12/2026)
 - [ ] Telemetría del vivo: ya se envían `realtime_fallback` y `realtime_recovered` (`src/components/live/use-live-sync.ts`) y se listan en Administración › Diagnóstico; faltan los fallos de la lectura periódica y confirmar que ahí se ven datos suficientes. (revisión de código, 16/12/2026)
 
-### Personas, equipos y permisos (34)
+### Personas, equipos y permisos (32)
 
 - [ ] Una cuenta aprobada sin equipo ve «Todavía no estás en ningún equipo» en Mi cuenta y no puede pedir uno (`cuenta/page.tsx`). (auditoría general, 22/12/2026)
 - [ ] Auditoría de E12 (12/11/2026, subagente de solo lectura): `redeem_member_link` sin distinct (20261120090000:60-70); carrera por correo sin test. (h:45) (primera carga 12/11/2026, §1)
@@ -159,14 +156,12 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
   - Repetido en otra sección: (distinguir homónimos). Ficha de persona: hecho el 03/12/2026 el bloque «Equipos» único y «Quitar del equipo». (h:454) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Baja · «Mi área (`/mi-area`)»: `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Baja · Retirar la redirección de `/disponibilidad/equipo`: sigue enlazado en actions.ts. Nota 29/11: sin urgencia; solo limpieza de una dirección vieja. (h:914) (Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo», 27/11/2026)
-- [ ] Alta en un solo paso: quien no tiene invitación pide acceso al guardar sus datos, y el botón lo dice. Con invitación, igual que hoy (se reclama antes de pedir). Cuidar que una cuenta suspendida o ya pendiente no vuelva a pedir. (decisión del propietario, 23/12/2026)
 - [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (Asignar por rol, T3, 19/12/2026)
 - [ ] Baja · Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`): la función se retiró el 20/12/2026 (ddb7b61; `src/lib/member-swap-proposals.ts` ya no existe), así que habría que construirla de nuevo; sus restos están en «Pruebas y deuda técnica». (Gestión de personas, pedido del propietario, 13/12/2026)
-- [ ] Todo Responsable figura en la lista de su equipo, también en Programa: sumarlo al tomar el rol y agregar a los que hoy faltan. Hoy solo se suman solos los Integrantes (`20270206100200`), y quien no está en la lista no puede ocupar un puesto. No cambia permisos. Lleva migración con cambio de datos: OK del propietario antes de aplicarla. (decisión del propietario, 23/12/2026)
 - [ ] «¿Vos también vas a servir?»: preguntarlo al Responsable cuando empieza a armar su equipo para una reunión, una vez por reunión y con opción de cambiarlo. Con «Sí» aparece entre los disponibles; con «No», no aparece ese día y sigue organizando. Hoy la consulta de disponibilidad saltea a quien pregunta (`20270218121800`). Va después del ítem anterior; mostrar boceto antes de construir. (decisión del propietario, 23/12/2026)
-- [ ] Administración › Reportes: la carga por persona cuenta reuniones, no asignaciones; un puesto y una parte del programa en la misma reunión valen 1. Ajustar también el texto que hoy dice «carga = asignaciones». (decisión del propietario, 23/12/2026)
+- [ ] Por decidir: al figurar el Responsable en la lista de su equipo, quien asigna ahí ve las fechas en que no puede (`team_absences`, `team_offered_days`) y puede asignarlo igual con una justificación (`justify_unavailable_assignment`). Decidir si queda así o se oculta. (Revisión de «Todo Responsable en la lista», 24/12/2026)
 
-### Música y canciones (14)
+### Música y canciones (12)
 
 - [ ] 12. Biblioteca de canciones (pedido del propietario): sugerencias al escribir el título hechas (`suggest_library_songs` en `songs-library.tsx`, 15/12/2026); los indicadores (BPM, letra, acordes) ya están en `src/components/songs/songs-library.tsx:419-428`; falta confirmarlos en pantalla. (h:370) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Canciones: conservar la búsqueda y la posición al volver de una ficha. (wireframes del plan externo, 13/12/2026)
@@ -181,10 +176,8 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · El cambio de etiqueta de una canción no queda en el registro de cambios. (revisión de permisos, 14/12/2026)
 - [ ] Baja · Saltos de dirección al guardar — canciones/actions.ts:22-57 y upload.ts. Nota 29/11: sin urgencia; las rutas viejas ya redirigen a Recursos. (h:930) (Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material, 27/11/2026)
 - [ ] Baja · Setlist: el buscador de «Agregar canción» es blanco y sin ejemplo y los demás campos son grises; «Escribí el título…» y las etiquetas en letra más chica; «Salir del repertorio» no dice qué hace. (verificación con celular 09/12/2026)
-- [ ] Hoja de la canción: si falla el guardado de la letra o del cifrado, dejarla abierta con lo escrito y el error a la vista. Hoy redirige a la lista y el texto se pierde (`canciones/actions.ts`, `recursos/canciones-actions.ts`). (decisión del propietario, 23/12/2026)
-- [ ] Historial: registrar la eliminación de una canción, con quién, cuándo y el título, sin copiar letra ni cifrado. Lleva migración. (decisión del propietario, 23/12/2026)
 
-### Inicio y avisos (18)
+### Inicio y avisos (15)
 
 - [ ] Bandeja › tarjeta de invitación: no muestra la hora de la reunión porque la tarjeta no recibe ese dato; sumarlo a la lectura. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] «Aún no lo sé» queda como pendiente en Inicio (es lo buscado, 13/12/2026); falta el contador en Entre equipos (estado de contenido por equipo y autor de la nota ya hechos, #306). (h:792) (Verificación contra el código, 20/11/2026)
@@ -198,14 +191,11 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Mi área (`/mi-area`)»: menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 - [ ] Conviene antes de los testers: Inicio durante el vivo sigue diciendo «Sin empezar» y «Completar equipos pendientes» (`src/components/inicio/meeting-cards.tsx`). (Recorrido como usuario, 20/12/2026)
-- [ ] «Escribinos por WhatsApp» en el menú «Más», para que los testers avisen un problema. Falta que el propietario diga a qué número. El resto de [REPORTES-DE-LA-APP](producto/REPORTES-DE-LA-APP.md) espera a ver cuánto se usa. (decisión del propietario, 23/12/2026)
+- [ ] «Escribinos por WhatsApp» en el menú «Más», para que los testers avisen un problema. Construido el 24/12/2026: aparece al cargar el número en `SUPPORT_WHATSAPP` (Vercel). Falta que el propietario diga a qué número. El resto de [REPORTES-DE-LA-APP](producto/REPORTES-DE-LA-APP.md) espera a ver cuánto se usa. (decisión del propietario, 23/12/2026)
 - [ ] Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
-- [ ] Menú «Más» y barra lateral: pasar «Equipo» del grupo «Reuniones» al grupo «Personas» (`menuGroups`, `src/lib/nav.ts`). (decisión del propietario, 23/12/2026)
-- [ ] Mi servicio: el cuadro «Te falta» lleva el borde de atención; la tarjeta «Ahora» de Inicio queda como está. (decisión del propietario, 23/12/2026)
-- [ ] Calendario: entrada a «Reunión de equipo» para el Responsable de equipo, que hoy solo la tiene en Reuniones. En Inicio no se agrega. (decisión del propietario, 23/12/2026)
 - [ ] Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
 
-### Diseño, textos y pantallas (75)
+### Diseño, textos y pantallas (74)
 
 - [ ] Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)
 - [ ] `DESIGN.md` se contradice (espaciado 24/32/48 en una sección y 12/8/20 en otra; título de sección 18 y 20) y describe Avisos, Pedidos, Notas y Respuestas como pantallas: dejar un estándar corto y vigente y pasar el resto al historial. `CLAUDE.md` todavía dice «aire 16/8/32». (auditoría general, 22/12/2026)
@@ -281,7 +271,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · El título de las hojas mide 20/700 y el auditor pide 18/800; es del componente común. (auditor de diseño, 15/12/2026)
 - [ ] Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material. (Recorrido como usuario, 20/12/2026)
 - [ ] Baja · Marca propia (logo, ícono; el nombre ya es «Crono US», 21/12/2026): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026. (Análisis después de publicar, 07/12/2026)
-- [ ] Aplicar cuatro textos aprobados (DECISIONS › «Decisiones pendientes, tanda 5»): tres en Ajustes de reuniones (`cronograma/catalogos/page.tsx`, `block-type-form.tsx`) y uno en `/mi-area/equipo`. (decisión del propietario, 23/12/2026)
 
 ### Rendimiento y sensación nativa (5)
 
@@ -458,7 +447,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre. (Asignar por rol, 19/12/2026)
 - [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo). (Asignar por rol, 19/12/2026)
 - [ ] Baja · Limpiar ramas locales, con OK del propietario: el 23/12/2026 había 108 ya fusionadas y 10 sin fusionar (una en uso). (revisión de decisiones pendientes, 23/12/2026)
-- [ ] Baja · `supabase/config.toml`: cambiar los comentarios PASADA, que dicen «revertir», por el motivo de los límites altos (la suite E2E local los necesita) y quitar las direcciones `/crono`; reiniciar la base local y correr los e2e de ingreso. (decisión del propietario, 23/12/2026)
+- [ ] Baja · `supabase/config.toml`: comentarios y direcciones `/crono` corregidos el 24/12/2026. Falta reiniciar la base local y correr los e2e de ingreso. (decisión del propietario, 23/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 

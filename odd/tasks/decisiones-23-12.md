@@ -23,17 +23,20 @@ Objetivo: construir las decisiones de `docs/DECISIONS.md › Decisiones pendient
 
 ## Tasks
 
-- [ ] T1 · S1 · inline
-- [ ] T2 · S2 · inline · riesgo: base de datos
-- [ ] T3 · S3 · inline
-- [ ] T4 · S4, S5 · inline
-- [ ] T5 · S6 · inline · riesgo: datos existentes (item 1)
-- [ ] T6 · S8, S9, S10, S15 · inline
-- [ ] T7 · S11 · inline
-- [ ] T8 · S12, S13 · inline
+- [x] T1 · S1 · inline · d20ebdb
+- [x] T2 · S2 · inline · riesgo: base de datos · 2b1ef08
+- [x] T3 · S3 · inline · a212c1f
+- [x] T4 · S4, S5 · inline · 1777e74, a212c1f
+- [x] T5 · S6 · inline · riesgo: datos existentes (item 1) · 06a8b66, 7114d55, bb31d8e, 512e8b9, y `20270218125300`
+- [x] T6 · S8, S9, S10, S15 · inline · a212c1f, ce0a313
+- [x] T7 · S11 · inline · d9b519c
+- [x] T8 · S12, S13 · inline · d9b519c, c44a6d6
 - [ ] T9 · S14, S16 · inline
 - [ ] T10 · S7 · solo boceto
 
 ## Log
 
 - **L1 (24/12/2026)**, propietario: «Arrancá con lo de antes de los testers además comitiá de todo responsable y todo lo que figura después después también una razón».
+- **24/12/2026 · Revisión independiente de las migraciones**: figurar en la lista ampliaba permisos (datos privados, ausencias y acceso al equipo después de quitar el rol). Corregido con la marca `by_lead_role` (`20270218124850`, antes de `20270218124900`).
+- **24/12/2026 · Segundo repaso**: bajar de Responsable, cambiar la persona vinculada y mover la fila marcada quedaron cerrados (`20270218125200`, `20270218125300`). Queda para decidir: por figurar en la lista, quien asigna ve las fechas en que el Responsable no puede y puede justificar asignarlo igual.
+- **24/12/2026 · Prueba en la app**: el aviso «¿Cerrar sin guardar?» no volvía después de un cifrado rechazado; corregido en `keep-form.tsx`.
