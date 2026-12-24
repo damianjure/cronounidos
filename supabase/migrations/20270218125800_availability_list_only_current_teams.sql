@@ -9,6 +9,7 @@ do $do$
 declare d text; anchor text := 'and r.date >= current_date';
 begin
   d := pg_get_functiondef('public.list_my_availability_requests()'::regprocedure);
+  if position('public.team_memberships tm' in d) > 0 then return; end if; -- already patched
   if (length(d) - length(replace(d, anchor, ''))) <> length(anchor) then
     raise exception 'list_my_availability_requests patch did not apply';
   end if;
