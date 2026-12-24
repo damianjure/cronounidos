@@ -1389,7 +1389,7 @@ Aprobado por el propietario sobre los bocetos A a E de [ux-por-rol](wireframes/u
 - **Qué reunión:** la del enlace; si no, la próxima en la que el equipo participa (equipos de la reunión o puestos) y, si ninguna, la próxima. La tarjeta lleva título, fecha y «N de M confirmados» con los colores de cobertura; quien falta confirmar no cuenta. «Cambiar» (44 px) pliega los selectores de equipo y reunión.
 - **Listas:** «Por resolver» (vacío o «no puede», con «Asignar» o «Reemplazar»), «Esperando respuesta» (pastilla «Por confirmar» o «Aún no sabe», con «Reemplazar») y «Confirmados» plegado. Asignar y reemplazar usan la hoja de «Asignar una persona» y vuelven acá con «{persona} quedó en {puesto}. Falta que confirme.» o «Queda confirmado.».
 - **Todo cubierto:** el Responsable ve «Marcar equipo listo».
-- **Debajo:** la preparación (estado, tareas, indicaciones) y, para el Responsable, «El equipo» con las filas «Personas» (dice cuántos pedidos esperan), «Disponibilidad» y «Formaciones».
+- **Debajo:** la preparación (estado, tareas, indicaciones) y, para el Responsable y Admin, «El equipo» con las filas «Personas» (al Responsable le dice cuántos pedidos esperan) y «Disponibilidad»; «Formaciones», solo para el Responsable.
 - Sin permiso para los puestos se ve la reunión sin las listas.
 
 ### Equipo › Personas, Formaciones y Disponibilidad (`/mi-area/equipo`) — 03/12/2026
