@@ -55,7 +55,7 @@ Origen de todos: prueba con los datos ficticios en 360 px simulados, versión `5
 - [ ] Asignar a alguien sin cuenta promete «se le avisa al asignar» (`positions-assign.tsx`).
 - [ ] Roles de un equipo: acepta «anfitrion» existiendo «Anfitrión»; los equipos ya lo rechazan.
 - [ ] Eliminar un rol en uso saca del equipo, lleva a Personas y muestra dos carteles; debería quedarse en Roles y sugerir desactivarlo.
-- [ ] Borrar una canción usada o agregar un enlace inválido en Material: el error queda fuera de la vista.
+- [ ] Borrar una canción usada: el error queda fuera de la vista. (El del enlace en Material se arregló el 24/12/2026.)
 - [ ] Baja · «Nueva nota»: el texto queda debajo de todos los equipos y personas para mencionar (unos 2600 px).
 - [ ] Baja · Una canción ya cargada responde «Canción agregada»; debería decir que ya estaba.
 - [ ] Baja · Quien no tiene equipo lee «Estás al día» en Inicio, sin decir qué falta.
