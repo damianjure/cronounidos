@@ -4,7 +4,7 @@
 import type { z } from "zod";
 import { tasksHref, type AttentionTask } from "@/lib/meeting-summary-attention";
 import { meetingPending } from "@/lib/staffing/pending";
-import type { staffing } from "@/lib/staffing/model";
+import { steppedAwayText, type staffing } from "@/lib/staffing/model";
 
 type Staffing = z.infer<typeof staffing>;
 
@@ -77,7 +77,7 @@ export function missingItems({
       detail: !who
         ? post.team
         : who.status === "unavailable"
-          ? `${post.team} · ${who.personName} no puede`
+          ? `${post.team} · ${steppedAwayText(who.personName, who.leftTeam)}`
           : `${post.team} · ${who.personName}`,
       critical: post.critical,
       href: item.href,

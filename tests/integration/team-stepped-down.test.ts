@@ -52,7 +52,7 @@ afterAll(async () => await db.close());
 it("the team's Responsable sees who stepped down and from which post", async () => {
   await asUser(1);
   expect(await stepped(meeting)).toEqual([
-    { personName: "Ana Ficticia", roleName: "Operador" },
+    { personName: "Ana Ficticia", roleName: "Operador", leftTeam: false },
   ]);
 });
 
@@ -98,7 +98,7 @@ it("someone who plans the whole organization reads it without being Responsable"
   );
   await asUser(2);
   expect(await stepped(meeting)).toEqual([
-    { personName: "Ana Ficticia", roleName: "Operador" },
+    { personName: "Ana Ficticia", roleName: "Operador", leftTeam: false },
   ]);
   await db.exec(
     `delete from public.permission_grants where subject_user_id='${id(2)}'`,
@@ -113,7 +113,7 @@ it("a team's private rehearsal tells nobody outside its audience, not even who p
     expect(await stepped(meeting)).toEqual([]);
     await asUser(1);
     expect(await stepped(meeting)).toEqual([
-      { personName: "Ana Ficticia", roleName: "Operador" },
+      { personName: "Ana Ficticia", roleName: "Operador", leftTeam: false },
     ]);
   } finally {
     await db.exec(`delete from public.permission_grants where subject_user_id='${id(2)}';

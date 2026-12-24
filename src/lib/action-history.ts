@@ -117,6 +117,8 @@ export function historyRpcArgs(orgId: string, f: HistoryFilters) {
 const words: Record<string, string> = {
   "assignments:created": "Se creó una asignación",
   "assignments:changed": "Cambió una asignación",
+  "assignments:removed_from_team":
+    "Se liberó el puesto de alguien que dejó el equipo",
   "assignments:replacement_proposed": "Se propuso un reemplazo",
   "removals:member_removed": "Se retiró a una persona del equipo",
   "faculties:enabled": "Se habilitó una facultad",
@@ -223,6 +225,8 @@ const sentences: Record<string, Sentence> = {
       ? `${who} cambió su asignación${inTeam(r)}`
       : `${who} cambió la asignación de ${r.subject}${inTeam(r)}`;
   },
+  "assignments:removed_from_team": (_who, r) =>
+    `Se liberó el puesto de ${r.subject}, que dejó el equipo${inTeam(r)}`,
   "assignments:replacement_proposed": (who, r) =>
     `${who} propuso un reemplazo de ${r.subject}${inTeam(r)}`,
   "removals:member_removed": (who, r) =>

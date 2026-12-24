@@ -1027,6 +1027,7 @@ Aprobado por el propietario sobre el boceto («construilo como en el boceto»). 
 - **«Equipos»:** un renglón por equipo: pastilla de su tono (16/600), qué falta y «n de m». Se abre en el lugar, con lo que falta primero; al final, «Quién lidera hoy», «Pedir a…» y «Agregar puestos». Con un solo equipo a la vista, viene abierto.
 - **«Más»:** «Ya respondieron», «Choques de horario», «Participantes y grupos», «Quién está libre» y «Cómo funciona», en filas cerradas que dicen su estado. Los reemplazos en vivo aparecen arriba solo si hay uno abierto o se llega desde En vivo.
 - **Hoja de la persona:** al tocar un nombre, una hoja con cada puesto y actividad, su estado, «Confirmar» / «No puede», «Reemplazar», «Dejar una nota» y «Más opciones» (cambiar la respuesta, ajustar el puesto, historiales). Una hoja abierta desde otra tiene «Volver».
+- **Puesto de quien salió del equipo (23/12/2026):** queda libre como un «no puede», pero se dice «Ana dejó el equipo», nunca «Ana no puede». En la hoja de la persona, la pastilla y el historial dicen «Dejó el equipo»; la propia persona lee «Ya no estás en el equipo».
 - **Al guardar no se pierde el lugar:** la hoja y los equipos abiertos siguen abiertos; si el puesto cambió de persona, su hoja se cierra. El error o el aviso se dicen dentro de la hoja, que tapa la pantalla.
 - **Fila compartida (`.place-rows`):** nombre 16/600, detalle 14 gris, estado o botón a la derecha, 60 px, línea fina entre filas. Un nombre largo baja de renglón; nunca ensancha la pantalla.
 

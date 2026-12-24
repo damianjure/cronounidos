@@ -1,3 +1,4 @@
+import { steppedAwayText } from "@/lib/staffing/model";
 import { SubmitButton } from "@/components/submit-button";
 import { ActionForm } from "@/components/action-form";
 import { OverflowMenu } from "@/components/overflow-menu";
@@ -303,7 +304,7 @@ function PostRow({
           !assignment
             ? "Sin asignar"
             : refused
-              ? `${assignment.personName} no puede`
+              ? steppedAwayText(assignment.personName, assignment.leftTeam)
               : assignment.personName,
           PRIORITY[post.priority],
         ]

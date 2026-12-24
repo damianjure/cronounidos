@@ -140,6 +140,13 @@ const reshapedLater = [
   "get_live_snapshot",
   // Simplificar por rol: el ensayo privado no se informa fuera de su público.
   "team_stepped_down",
+  // Dejar el equipo no es responder «No puedo»: función nueva y dos lecturas.
+  "left_with_team",
+  "get_block_staffing",
+  "remove_team_member",
+  "notify_unavailable_response",
+  "admin_report",
+  "action_history",
   // «Te toca» con la hora del turno: agrega una columna al retorno.
   "my_assignment_calendar",
   // Notas: quién la lee, última respuesta en la lista y equipo de cada candidato.

@@ -19,7 +19,7 @@ const payload = {
 };
 const notice = (
   kind: string,
-  extra: Record<string, string | number | string[]> = {},
+  extra: Record<string, string | number | boolean | string[]> = {},
 ) =>
   assignmentNoticeList.parse([
     {
@@ -150,6 +150,14 @@ it("reminders invite an answer; planning notices name the person and point to Pu
     detail:
       "Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
   });
+  expect(
+    noticeText(
+      notice("planner_unavailable_response", {
+        person: "Ana Ficticia",
+        leftTeam: true,
+      }),
+    ).title,
+  ).toBe("Ana Ficticia dejó el equipo");
   expect(
     noticeText(
       notice("planner_unavailability_conflict", { person: "Ana Ficticia" }),

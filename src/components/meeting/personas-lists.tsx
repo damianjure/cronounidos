@@ -1,3 +1,4 @@
+import { steppedAwayText } from "@/lib/staffing/model";
 import { SUMMARY_ROWS } from "@/lib/list-cuts";
 import { SubmitButton } from "@/components/submit-button";
 import { StatusPill } from "@/components/status-pill";
@@ -38,7 +39,7 @@ export function MissingList({
                 {[
                   place.teamName,
                   place.personName
-                    ? `${place.personName} no puede`
+                    ? steppedAwayText(place.personName, place.leftTeam)
                     : "sin asignar",
                   place.takenBy && `${place.takenBy} reemplaza, falta publicar`,
                   place.critical && "crítico",

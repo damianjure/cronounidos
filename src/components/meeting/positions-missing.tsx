@@ -1,3 +1,4 @@
+import { steppedAwayText } from "@/lib/staffing/model";
 import Link from "next/link";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
 import { PositionActions } from "@/components/editor/position-actions";
@@ -237,7 +238,10 @@ export async function PositionsMissing({
                     <strong>{name(p)}</strong>
                     <small>
                       {p.assignment
-                        ? `${p.assignment.personName} no puede`
+                        ? steppedAwayText(
+                            p.assignment.personName,
+                            p.assignment.leftTeam,
+                          )
                         : "Sin asignar"}
                     </small>
                   </span>
@@ -248,7 +252,7 @@ export async function PositionsMissing({
                 <li key={a.id}>
                   <span>
                     <strong>{a.roleName}</strong>
-                    <small>{a.personName} no puede</small>
+                    <small>{steppedAwayText(a.personName, a.leftTeam)}</small>
                   </span>
                   {!board?.view.closed && (
                     <Link

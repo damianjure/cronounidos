@@ -104,6 +104,31 @@ export const confirmationSnapshot = z.object({
 export type ConfirmationRow = z.infer<
   typeof confirmationSnapshot
 >["assignments"][number];
+// Taking someone out of a team frees their posts with the status «unavailable»
+// and writes both events at the same instant: the removal and the automatic
+// change. Only the removal is told; the person did not answer «no puede».
+const LEFT_TEAM = "removed_from_team";
+const removedAt = (row: Pick<ConfirmationRow, "history">) =>
+  new Set(row.history.filter((e) => e.event === LEFT_TEAM).map((e) => e.at));
+export const leftWithTeam = (
+  row: Pick<ConfirmationRow, "history" | "status" | "respondedAt">,
+) =>
+  row.status === "unavailable" &&
+  !!row.respondedAt &&
+  removedAt(row).has(row.respondedAt);
+export function toldHistory(row: Pick<ConfirmationRow, "history">) {
+  const removed = removedAt(row);
+  return row.history.filter((e) => e.event === LEFT_TEAM || !removed.has(e.at));
+}
+/** An event that is not an answer, in words. */
+export const eventLabel = (event: string, own = false) =>
+  event === LEFT_TEAM
+    ? own
+      ? "Ya no estás en el equipo"
+      : "Dejó el equipo"
+    : event === "removed_from_published_plan"
+      ? "Ya no está en el programa"
+      : "Cambio registrado";
 // E18 T14 (S12): the meeting post is confirmed once; specific activities are
 // answered one by one. Only when a person has both kinds does the top action
 // («Confirmo») cover the meeting posts alone. CONF-8: Confirmaciones and Inicio

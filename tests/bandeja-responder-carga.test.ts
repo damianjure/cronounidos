@@ -299,7 +299,10 @@ describe("loadBandeja", () => {
         };
       if (name === "team_stepped_down")
         return {
-          data: [{ personName: "Diego", roleName: "FOH" }],
+          data: [
+            { personName: "Diego", roleName: "FOH" },
+            { personName: "Ana", roleName: "FOH", leftTeam: true },
+          ],
           error: null,
         };
       return { data: [], error: null };
@@ -308,6 +311,7 @@ describe("loadBandeja", () => {
     expect(load.gaps).toHaveLength(1);
     expect(load.gaps[0]).toMatchObject({ meetingId: id(60), teamId: id(70) });
     expect(load.gaps[0].names).toEqual(["Diego"]);
+    expect(load.gaps[0].left).toEqual(["Ana"]);
     expect(calls("coverage_matrix")).toBe(1);
     expect(calls("team_stepped_down")).toBe(1);
   });

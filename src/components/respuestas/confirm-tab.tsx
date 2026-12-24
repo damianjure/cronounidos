@@ -9,14 +9,17 @@ import { argentinaDate } from "@/lib/schedule-list";
 import { RequestCard } from "@/components/request-card";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { ChipPill } from "@/components/status-pill";
-import { answerChip } from "@/lib/status-chip";
+import { answerChip, type Chip } from "@/lib/status-chip";
 import { SubmitButton } from "@/components/submit-button";
 import {
   MEETING_POST,
+  eventLabel,
   isWaiting,
+  leftWithTeam,
   ownConfirmationLabels,
   personStatus,
   splitRows,
+  toldHistory,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import type { ConfirmMeeting, LiveProposal } from "@/lib/respuestas";
@@ -40,6 +43,11 @@ const headerPost = (row: ConfirmationRow) =>
     ? [row.roleName, row.teamName].filter((part) => part !== null)
     : [row.activity];
 
+const LEFT_CHIP: Chip = {
+  tone: "neutral",
+  icon: "x",
+  label: "Ya no estás en el equipo",
+};
 /** The viewer's own state, said to them. */
 const ownChip = (status: ConfirmationRow["status"]) =>
   status === "unsure"
@@ -49,15 +57,13 @@ const ownChip = (status: ConfirmationRow["status"]) =>
 function RowHistory({ row }: { row: ConfirmationRow }) {
   return (
     <ol>
-      {row.history.map((event, index) => (
+      {toldHistory(row).map((event, index) => (
         <li key={`${event.at}-${index}`}>
           {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
           {" · "}
           {event.status
             ? ownConfirmationLabels[event.status]
-            : event.event === "removed_from_published_plan"
-              ? "Ya no está en el programa"
-              : "Cambio registrado"}
+            : eventLabel(event.event, true)}
           {event.previousStatus &&
             ` (antes: ${ownConfirmationLabels[event.previousStatus]})`}
           {event.status === "unavailable" &&
@@ -142,7 +148,9 @@ export function MeetingCard({
       {only ? (
         <>
           <p className="turn-state">
-            <ChipPill chip={ownChip(only.status)} />
+            <ChipPill
+              chip={leftWithTeam(only) ? LEFT_CHIP : ownChip(only.status)}
+            />
           </p>
           {rowDetail(only)}
         </>
@@ -152,7 +160,9 @@ export function MeetingCard({
             <li key={row.id}>
               <div className="request-row-head">
                 <h4>{postLabel(row)}</h4>
-                <ChipPill chip={answerChip(row.status)} />
+                <ChipPill
+                  chip={leftWithTeam(row) ? LEFT_CHIP : answerChip(row.status)}
+                />
               </div>
               {rowDetail(row)}
               {!past && (

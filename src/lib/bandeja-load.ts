@@ -109,6 +109,8 @@ type BandejaGap = {
   date: string;
   /** Who stepped down; the posts themselves when that read fails. */
   names: string[];
+  /** Who was taken out of the team: they never said «no puede». */
+  left?: string[];
 };
 type BandejaReturned = {
   meetingId: string;
@@ -480,13 +482,13 @@ export async function loadBandeja({
           const names = steppedDownRows.safeParse(
             gone.error ? null : gone.data,
           );
-          return {
-            ...hole,
-            names:
-              names.success && names.data.length
-                ? names.data.map((n) => n.personName)
-                : posts,
-          };
+          if (!names.success || !names.data.length)
+            return { ...hole, names: posts };
+          const pick = (left: boolean) =>
+            names.data
+              .filter((n) => !!n.leftTeam === left)
+              .map((n) => n.personName);
+          return { ...hole, names: pick(false), left: pick(true) };
         }),
       );
     }),
