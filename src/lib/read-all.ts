@@ -14,6 +14,10 @@ type Pageable = {
  * must tell every row apart. A failed page fails the whole read.
  *
  * `query` must build a new request on every call.
+ *
+ * Two limits, only for lists that reach the cap: an order written inside a
+ * database function is replaced by `tieBreakers`, and a row added or removed
+ * between two pages can be skipped or repeated until the next load.
  */
 export async function readAll<R extends Result>(
   query: () => PromiseLike<R>,

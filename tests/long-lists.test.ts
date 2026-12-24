@@ -24,6 +24,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 import People from "../src/app/(interno)/personas/page";
 import { loadCatalog } from "../src/lib/editor/server";
 import { loadPorAprobar } from "../src/lib/por-aprobar";
+import { loadParticipantsBoard } from "../src/lib/staffing/participants-board";
 import { readPersonPrivate } from "../src/lib/person-private";
 import { loadSongHistory } from "../src/components/songs/song-history";
 import { cappedClient } from "./capped-client";
@@ -169,6 +170,20 @@ describe("other long lists", () => {
     );
     const data = await loadPorAprobar(stub.client as never, "org", "me");
     expect(data.unlinked).toHaveLength(1005);
+  });
+
+  it("the participants board fails when a later page of people fails", async () => {
+    const { client } = cappedClient(
+      { people: many(1005, person) },
+      { rpc: () => [], failSecondPage: "people" },
+    );
+    await expect(
+      loadParticipantsBoard(
+        { client, orgId: "org" } as never,
+        "meeting",
+        async () => ({ revisionId: null }),
+      ),
+    ).rejects.toThrow("No se pudieron consultar las personas.");
   });
 
   it("birthdays and notes are whole", async () => {
