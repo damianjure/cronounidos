@@ -65,6 +65,8 @@ delete from public.permission_grants where org_id=${org} and (subject_user_id=an
 delete from public.memberships where org_id=${org} and user_id=any(${users});
 delete from public.profiles where org_id=${org} and user_id=any(${users});
 delete from public.first_steps_dismissals where user_id=any(${users});
+delete from private.mail_outbox where user_id=any(${users});
+delete from private.mail_preferences where user_id=any(${users});
 set local session_replication_role=origin;
 -- Deleting auth users fires ON DELETE CASCADE/SET NULL; refuse if any of those
 -- rows still belongs to a disposable user outside the fixture org.
