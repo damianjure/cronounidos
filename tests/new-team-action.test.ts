@@ -32,6 +32,7 @@ beforeEach(() => {
     add_team_members: ok(),
     "read teams": ok([{ name: "Música" }]),
     "read people": ok([{ id: ana, first_name: "Ana", last_name: "Prueba" }]),
+    "read roles": ok([]),
     "insert teams": ok({ id: team }),
     "insert roles": ok(),
   });
@@ -156,12 +157,56 @@ describe("createTeam", () => {
     expect(m.rpc).not.toHaveBeenCalledWith("create_team", expect.anything());
   });
 
-  it("roles that were saved but not confirmed count as saved", async () => {
-    replies["insert roles"] = bad("23505");
-    expect(
-      (await createTeam({ name: "Jóvenes", roles: ["Guía"], saved: team })).ok,
-    ).toBe(true);
+  it("a retry stores only the roles the first try did not", async () => {
+    replies["read roles"] = ok([{ name: "Guía" }]);
+    const again = { name: "Jóvenes", roles: ["guia", "Puerta"], saved: team };
+    expect((await createTeam(again)).ok).toBe(true);
+    expect(m.insert.mock.calls).toEqual([
+      ["roles", [{ org_id: org, team_id: team, name: "Puerta", active: true }]],
+    ]);
+    m.insert.mockClear();
+    expect((await createTeam({ ...again, roles: ["Guía"] })).ok).toBe(true);
+    expect(m.insert).not.toHaveBeenCalled();
+    replies["read roles"] = bad("XX000");
+    expect(await createTeam(again)).toMatchObject({ ok: false, saved: team });
   });
+
+  it("creates nothing when it could not check the names in use", async () => {
+    replies["read teams"] = bad("XX000");
+    expect(await createTeam({ name: "musica", roles: [] })).toEqual({
+      ok: false,
+      message: "No se pudo crear el equipo. Reintentá.",
+    });
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
+
+  it("limits the roles, not counting the empty one, and says so", async () => {
+    const roles = Array.from({ length: 30 }, (_, i) => `Rol ${i}`);
+    const send = (more: string) =>
+      createTeam({ name: "Jóvenes", roles: [...roles, more] });
+    expect((await send("")).ok).toBe(true);
+    expect(await send("Otro")).toEqual({
+      ok: false,
+      message: "Hasta 30 roles por vez.",
+    });
+  });
+
+  it.each(["can_edit_team_list", "read people"])(
+    "says the people are missing when «%s» fails, unless nobody is added",
+    async (read) => {
+      replies[read] = bad("XX000");
+      const input = { name: "Jóvenes", roles: [] };
+      expect(await createTeam(input)).toEqual({
+        ok: false,
+        message: "El equipo quedó creado. Faltó traer la lista de personas.",
+        saved: team,
+      });
+      expect(await createTeam({ ...input, people: false })).toMatchObject({
+        ok: true,
+        people: null,
+      });
+    },
+  );
 
   it("offers nobody to who cannot edit the list of the new team", async () => {
     replies.can_edit_team_list = ok(false);

@@ -74,6 +74,7 @@ export function NewTeamSheet({
         // A role typed and not added yet counts too.
         roles: [...roles, role],
         saved,
+        people: withPeople,
       }).catch(() => null);
       if (!result) return fail(UNCONFIRMED);
       if (!result.ok) {
@@ -82,7 +83,7 @@ export function NewTeamSheet({
       }
       setError("");
       setSaved(result.team.id);
-      if (withPeople && result.people) setPeople(result.people);
+      if (result.people) setPeople(result.people);
       else open(result.team.id);
     });
   const join = () =>

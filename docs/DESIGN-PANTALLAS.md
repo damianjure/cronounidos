@@ -1408,7 +1408,7 @@ Aprobado por el propietario sobre los bocetos A a E de [ux-por-rol](wireframes/u
 - Botón secundario «+ Equipo nuevo». Hoja con «Nombre», «Roles (opcional)» como pastillas con ✕ y «+ Otro rol», botón principal «Crear y sumar personas» y, como texto, «Crear sin personas». Un rol escrito sin agregar también se guarda.
 - Al crear, la misma hoja pasa a «Sumar a {equipo}»: «Buscar», casillas y «Agregar N personas» fijo abajo. Al terminar o cerrar se abre el equipo.
 - «Agregar integrantes», en un equipo que ya existe, usa la misma lista y el mismo botón fijo.
-- Avisos: «Ya hay un equipo con ese nombre.», «El equipo quedó creado. Faltó guardar los roles.».
+- Avisos: «Ya hay un equipo con ese nombre.», «El equipo quedó creado. Faltó guardar los roles.», «El equipo quedó creado. Faltó traer la lista de personas.», «Hasta 30 roles por vez.».
 
 ### Mi área, hoy «Equipo» (`/mi-area`) — revisada entera el 02/12/2026
 
