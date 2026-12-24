@@ -77,6 +77,16 @@ export async function saveSongLyrics(form: FormData) {
   });
   if (error) return { message: errorMessage(rpcErrorCode(error)) };
   revalidatePath("/canciones");
+  // From the setlist («Revisar y compartir») it goes back to that setlist.
+  const meeting = z.uuid().safeParse(form.get("meetingId"));
+  if (meeting.success) {
+    const setlist = `/repertorio/${meeting.data}`;
+    revalidatePath(setlist);
+    return redirect(
+      `${setlist}?ok=letra#resumen-alabanza`,
+      RedirectType.replace,
+    );
+  }
   return redirect(
     recursosHref("canciones", {
       ...lyricsKeep(form),

@@ -56,9 +56,6 @@ export function parseWorshipDay(value: unknown): WorshipDay {
   return worshipDay.parse(value);
 }
 
-/** El paso del equipo se puede dejar para después y no se vuelve a preguntar. */
-export const TEAM_LATER_HINT = "Es opcional: podés elegirlo después.";
-
 /** Qué quedó elegido: las personas en orden, quién lidera y si falta elegir. */
 export function teamOfDay(day: WorshipDay) {
   const leader = day.team.find((member) => member.leads)?.personId ?? null;
@@ -67,6 +64,34 @@ export function teamOfDay(day: WorshipDay) {
     leader,
     pending: day.team.length === 0,
   };
+}
+
+type PostedTeam = {
+  id: string;
+  positions: { assignment: { personId: string; status: string } | null }[];
+};
+/**
+ * «Equipo del día» proposed from the Música posts of the meeting (plan «bajar
+ * toques», tanda 3): whoever has one, confirmed or not, except «No puedo». It is
+ * only a proposal: nothing is written until «Guardar», and a saved team is never
+ * replaced. `staffing` is null for whoever cannot read the posts.
+ */
+export function proposedDayTeam(
+  day: WorshipDay,
+  staffing: { teams: PostedTeam[] } | null,
+  musicTeam: string | null,
+): string[] {
+  if (day.team.length) return [];
+  const posts =
+    staffing?.teams.find((team) => team.id === musicTeam)?.positions ?? [];
+  const going = posts.flatMap(({ assignment }) =>
+    assignment && assignment.status !== "unavailable"
+      ? [assignment.personId]
+      : [],
+  );
+  return [...new Set(going)]
+    .filter((id) => day.candidates.some((person) => person.personId === id))
+    .slice(0, MAX_DAY_TEAM);
 }
 
 /**
@@ -119,7 +144,7 @@ export function addVoice(voices: string[], personId: string): string[] {
 }
 
 /**
- * «+ voz»: opens one empty slot to pick a person in. Only one empty slot at a
+ * «+ Otra voz»: opens one empty slot to pick a person in. Only one empty slot at a
  * time and never past the maximum; `addVoice` still rejects empty ids for
  * saved data.
  */

@@ -194,7 +194,13 @@ export function ProfileForm({
     </p>
   );
   return (
-    <form action={action} ref={ref}>
+    <form
+      action={action}
+      ref={ref}
+      // React resets a form after its action: a refused save lost the text, and
+      // the next one saved the old values.
+      onReset={(event) => event.preventDefault()}
+    >
       <UnsavedFields
         title="¿Salir sin guardar tus datos?"
         description="Lo que cargaste se pierde si salís ahora."

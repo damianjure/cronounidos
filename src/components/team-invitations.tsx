@@ -1,17 +1,11 @@
 "use client";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { RequiredLabel } from "@/components/ui/required";
-import { useFormFeedback } from "@/components/form-feedback";
-import { ProgramInvitations } from "@/components/program-invitations";
-import { teamAccessOptions } from "@/lib/program-invites";
-import { findPersonMatches } from "@/lib/person-matches";
 import { InvitationActions } from "@/components/directory/access-forms";
 import { QrInvitation } from "@/components/invitaciones/qr-invitation";
 import {
   cancelTeamLink,
   createTeamLink,
-  createTeamPerson,
   retryTeamInvitation,
 } from "@/app/(interno)/mi-area/invitaciones-actions";
 import { cancelDirectoryInvitation } from "@/app/(interno)/administracion/inline-actions";
@@ -50,55 +44,6 @@ const notice = (state: FormResult) =>
       {state.message}
     </p>
   );
-
-/** «Invitar por correo»: someone on the team list, or a new person first. */
-export function InviteByEmail({
-  team,
-  teamName,
-  roster,
-  invitable = roster,
-}: {
-  team: string;
-  teamName: string;
-  roster: RosterPerson[];
-  /** Who has no account yet; `roster` still finds duplicates by name. */
-  invitable?: RosterPerson[];
-}) {
-  const [chosen, setChosen] = useState<{
-    id: string;
-    email?: string;
-  } | null>(null);
-  // Stays mounted once offered, to show the answer to the last invitation.
-  const [offered, setOffered] = useState(invitable.length > 0);
-  if (!offered && invitable.length > 0) setOffered(true);
-  return (
-    <>
-      {invitable.length === 0 && !offered ? (
-        <p className="muted">
-          {roster.length === 0
-            ? "Primero agregá a la persona."
-            : "Nadie del equipo queda sin cuenta o invitación."}
-        </p>
-      ) : (
-        <ProgramInvitations
-          key={`${chosen?.id ?? ""}|${chosen?.email ?? ""}`}
-          people={invitable}
-          options={teamAccessOptions({ id: team, name: teamName })}
-          selectedPerson={chosen?.id}
-          defaultEmail={chosen?.email}
-          bare
-        />
-      )}
-      <NewPerson
-        team={team}
-        roster={roster}
-        invitable={new Set(invitable.map((p) => p.id))}
-        listed={invitable.length > 0}
-        onPick={(p) => setChosen(p)}
-      />
-    </>
-  );
-}
 
 /** «Enlace o QR»: one person, no email needed. */
 export function InviteLink({
@@ -274,137 +219,5 @@ function CancelLinkForm({ id }: { id: string }) {
       </Button>
       {notice(state)}
     </form>
-  );
-}
-
-/** «¿No está en la lista?» (or, with no list, «Agregar a alguien nuevo»): adds a person to this team only; inviting is above. */
-function NewPerson({
-  team,
-  roster,
-  invitable,
-  listed,
-  onPick,
-}: {
-  team: string;
-  roster: RosterPerson[];
-  invitable: Set<string>;
-  /** Whether the invite list is on screen for the title to point at. */
-  listed: boolean;
-  onPick: (p: { id: string; email?: string }) => void;
-}) {
-  const id = useId();
-  const [state, action, pending] = useActionState(createTeamPerson, {
-    message: "",
-  });
-  const [values, setValues] = useState({ first: "", last: "", email: "" });
-  const { ref, attrs, error } = useFormFeedback(state);
-  // Saving refreshes the list: the person just added is not a repeated one.
-  const matches = findPersonMatches(
-    roster.map((p) => ({ ...p, email: null })),
-    { firstName: values.first, lastName: values.last, email: values.email },
-    state.personId,
-  );
-  const set =
-    (key: keyof typeof values) => (e: { target: { value: string } }) =>
-      setValues((v) => ({ ...v, [key]: e.target.value }));
-  return (
-    <details className="panel">
-      <summary>
-        {listed ? "¿No está en la lista?" : "Agregar a alguien nuevo"}
-      </summary>
-      <p className="muted">Primero se busca si ya existe.</p>
-      {matches.length > 0 && (
-        <div className="notice" role="status">
-          <p>Ya está en este equipo:</p>
-          <ul>
-            {matches.map((m) => (
-              <li key={m.id}>
-                {m.name}{" "}
-                {invitable.has(m.id) ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() =>
-                      onPick({ id: m.id, email: values.email || undefined })
-                    }
-                  >
-                    Usar esta persona
-                  </Button>
-                ) : (
-                  <span className="muted">Ya tiene cuenta</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <form ref={ref} action={action} className="editor-fields">
-        <input type="hidden" name="team" value={team} />
-        <div className="field">
-          <label htmlFor={`${id}-first`}>
-            <RequiredLabel>Nombre</RequiredLabel>
-          </label>
-          <input
-            id={`${id}-first`}
-            name="firstName"
-            required
-            maxLength={100}
-            value={values.first}
-            onChange={set("first")}
-            {...attrs("firstName")}
-          />
-          {error("firstName")}
-        </div>
-        <div className="field">
-          <label htmlFor={`${id}-last`}>
-            <RequiredLabel>Apellido</RequiredLabel>
-          </label>
-          <input
-            id={`${id}-last`}
-            name="lastName"
-            required
-            maxLength={100}
-            value={values.last}
-            onChange={set("last")}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor={`${id}-email`}>Correo (opcional)</label>
-          <input
-            id={`${id}-email`}
-            name="email"
-            type="email"
-            autoComplete="off"
-            enterKeyHint="send"
-            spellCheck={false}
-            maxLength={254}
-            value={values.email}
-            onChange={set("email")}
-          />
-          <p className="muted">Para buscar repetidos e invitar.</p>
-        </div>
-        {state.duplicate && !state.ok && (
-          <label className="field">
-            <input type="checkbox" name="allowDuplicate" /> Es otra persona:
-            crear de todos modos
-          </label>
-        )}
-        <Button type="submit" disabled={pending}>
-          {pending ? "Guardando…" : "Agregar al equipo"}
-        </Button>
-        {notice(state)}
-        {state.ok && state.personId && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() =>
-              onPick({ id: state.personId!, email: values.email || undefined })
-            }
-          >
-            Invitar a esta persona
-          </Button>
-        )}
-      </form>
-    </details>
   );
 }

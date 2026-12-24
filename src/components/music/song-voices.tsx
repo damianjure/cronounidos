@@ -4,7 +4,6 @@ import { SubmitButton } from "@/components/submit-button";
 import { saveSongToneVoices } from "@/app/(interno)/repertorio/[id]/actions";
 import { SONG_KEYS } from "@/lib/chords";
 import {
-  MAX_LEAD_VOICES,
   addVoiceSlot,
   voicesFull,
   type WorshipPerson,
@@ -39,9 +38,11 @@ export function SongVoices({
   currentKey: string | null;
 }) {
   const [voices, setVoices] = useState<string[]>(
-    leads.map((lead) => lead.personId),
+    // The first voice is already there to choose; empty, it is not saved.
+    leads.length ? leads.map((lead) => lead.personId) : [""],
   );
   const full = voicesFull(voices);
+  const waiting = voices.includes("");
   const nameOf = (id: string) =>
     options.find((person) => person.personId === id)?.name ??
     leads.find((lead) => lead.personId === id)?.name ??
@@ -109,7 +110,7 @@ export function SongVoices({
       {keyGroup}
       <fieldset className="song-group">
         <legend className="song-label">
-          Voces <span className="song-helper">de una a tres, opcional</span>
+          Voces <span className="song-helper">hasta tres, opcional</span>
         </legend>
         {voices.map((voice, index) => (
           <div className="song-voice-row" key={index}>
@@ -134,35 +135,38 @@ export function SongVoices({
                   ))}
               </select>
             </label>
+            {(voice || voices.length > 1) && (
+              <button
+                className="button button-outline"
+                type="button"
+                aria-label={`Quitar voz ${index + 1}`}
+                onClick={() =>
+                  setVoices((before) =>
+                    before.length > 1
+                      ? before.filter((_, at) => at !== index)
+                      : [""],
+                  )
+                }
+              >
+                Quitar voz
+              </button>
+            )}
+          </div>
+        ))}
+        {!full && (
+          <div className="song-voice-row song-voice-add">
             <button
               className="button button-outline"
               type="button"
-              aria-label={`Quitar voz ${index + 1}`}
-              onClick={() =>
-                setVoices((before) => before.filter((_, at) => at !== index))
-              }
+              disabled={waiting}
+              onClick={() => setVoices((before) => addVoiceSlot(before))}
             >
-              Quitar voz
+              + Otra voz
             </button>
           </div>
-        ))}
-        <div className="song-voice-row song-voice-add">
-          <button
-            className="button button-outline"
-            type="button"
-            disabled={full}
-            onClick={() => setVoices((before) => addVoiceSlot(before))}
-          >
-            + voz
-          </button>
-          <span className="muted">
-            {full
-              ? "Hasta tres voces por canción."
-              : `Podés sumar ${MAX_LEAD_VOICES - voices.length} más.`}
-          </span>
-        </div>
+        )}
       </fieldset>
-      <SubmitButton variant="outline" disabled={voices.some((v) => !v)}>
+      <SubmitButton variant="outline" disabled={waiting && voices.length > 1}>
         Guardar
       </SubmitButton>
     </form>

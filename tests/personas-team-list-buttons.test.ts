@@ -189,7 +189,7 @@ describe("/personas: equipos y roles siguen la regla de la base", () => {
     const list = renderToStaticMarkup(
       await People({ searchParams: Promise.resolve({ view: "equipos" }) }),
     );
-    expect(list).toContain("Agregar equipo");
+    expect(list).toContain("Equipo nuevo");
   });
 
   it("con alcance sobre el equipo: lo gestiona y agrega roles", async () => {

@@ -87,6 +87,9 @@ export default async function Schedule({
         ? Promise.resolve({ data: [] as never[], error: null })
         : query
             .order("date", { ascending: filters.view === "upcoming" })
+            .order("start_local_time", {
+              ascending: filters.view === "upcoming",
+            })
             .order("id")
             .range(start, start + pageSize),
       permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),

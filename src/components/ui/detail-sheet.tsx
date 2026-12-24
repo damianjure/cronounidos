@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, X } from "lucide-react";
 import {
+  keptMark,
   stampSeq,
   currentSeq,
   stepsToBase,
@@ -14,6 +15,8 @@ import {
 export function useDetailStack<T>(
   beforeBack?: () => boolean,
   onClosed?: () => void,
+  /** The sheet stays open after saving (see keptMark). */
+  stays = false,
 ) {
   const closed = useRef(onClosed);
   useEffect(() => {
@@ -71,6 +74,23 @@ export function useDetailStack<T>(
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, [owner]);
+  // After every render: a save may have just rewritten the entry. Deferred,
+  // because a render can land in the middle of a Back, when the browser is
+  // already on the entry below and `pop` has not run yet: marking it then
+  // would leave the sheet and the history one level apart.
+  useEffect(() => {
+    if (!stays) return;
+    const timer = setTimeout(() => {
+      if (travelling.current) return;
+      const kept = keptMark(history.state, {
+        owner,
+        depth: depthRef.current,
+        baseSeq: baseSeq.current,
+      });
+      if (kept) history.replaceState(kept, "", location.href);
+    });
+    return () => clearTimeout(timer);
+  });
   function push(frame: T) {
     if (travelling.current) return;
     const next = depthRef.current + 1;

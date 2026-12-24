@@ -85,10 +85,7 @@ export async function addMember(
   ).toBeVisible();
   if (await multi.isVisible()) {
     await multi.click();
-    const dialog = page.getByRole("dialog", {
-      name: "Agregar integrantes",
-      exact: true,
-    });
+    const dialog = page.getByRole("dialog", { name: /^Sumar a / });
     await dialog.getByRole("checkbox", { name, exact: true }).check();
     await dialog
       .getByRole("button", { name: "Agregar 1 persona", exact: true })

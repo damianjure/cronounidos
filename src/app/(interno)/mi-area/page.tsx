@@ -168,6 +168,7 @@ export default async function MyArea({
     .gte("date", today)
     .in("status", ["draft", "published"])
     .order("date")
+    .order("start_local_time")
     .order("id")
     .limit(6);
   // A failed read is an error, never an empty list.
@@ -388,7 +389,7 @@ export default async function MyArea({
           )}
         </>
       )}
-      {responsible && (
+      {(responsible || ctx?.admin) && (
         <>
           <h2 className="section-heading">El equipo</h2>
           <TapList label="El equipo">
@@ -406,11 +407,14 @@ export default async function MyArea({
               title="Disponibilidad"
               detail="Preguntar y ver quién puede"
             />
-            <TapRow
-              href={`${teamPages(area.id)}&tab=formaciones`}
-              title="Formaciones"
-              detail="Guardar grupos de siempre"
-            />
+            {/* Only the Responsable can keep them. */}
+            {responsible && (
+              <TapRow
+                href={`${teamPages(area.id)}&tab=formaciones`}
+                title="Formaciones"
+                detail="Guardar grupos de siempre"
+              />
+            )}
           </TapList>
         </>
       )}

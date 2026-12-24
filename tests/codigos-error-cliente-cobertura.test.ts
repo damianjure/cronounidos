@@ -20,7 +20,7 @@ import { respondResponsible } from "@/app/(interno)/responsible-proposal-actions
 import { removePersonFromTeam } from "@/app/(interno)/personas/[id]/actions";
 import { removeTeamMember } from "@/app/(interno)/personas/actions";
 import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
-import { createTeamPerson } from "@/app/(interno)/mi-area/invitaciones-actions";
+import { addTeamPerson } from "@/app/(interno)/mi-area/invitaciones-actions";
 import { consultFormation } from "@/app/(interno)/mi-area/equipo/actions";
 import { createPeople } from "@/app/(interno)/personas/cargar/actions";
 import { createTeamRehearsal } from "@/lib/rehearsal-actions";
@@ -134,14 +134,17 @@ const cases: Case[] = [
     /invitación en curso/,
   ],
   [
-    "createTeamPerson",
+    "addTeamPerson",
     "create_team_person",
     "duplicate",
     () =>
-      createTeamPerson(
-        { message: "" } as never,
-        form({ team, firstName: "Ana", lastName: "Ficticia" }),
-      ),
+      addTeamPerson({
+        team,
+        firstName: "Ana",
+        lastName: "Ficticia",
+        email: null,
+        roles: [],
+      }),
     /duplicate/,
   ],
   [

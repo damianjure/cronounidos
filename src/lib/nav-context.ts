@@ -70,6 +70,7 @@ const meetingRows = z.array(
     id: z.uuid(),
     date: z.string(),
     status: z.string(),
+    start_local_time: z.string().nullish(),
     timezone: z.string().nullable(),
   }),
 );
@@ -82,16 +83,54 @@ const localDate = (timeZone: string, now: Date) => {
   }
 };
 
-/** Anyone may follow a visible published meeting today, in its own timezone. */
-function liveMeeting(rows: unknown, now: Date): NavContext["live"] {
+const minutes = (time: string) =>
+  Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+/** How far the start is from now, before or after, in minutes. */
+const distance = (m: z.infer<typeof meetingRows>[number], now: Date) =>
+  Math.abs(
+    minutes(m.start_local_time ?? "00:00") -
+      minutes(
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: m.timezone ?? orgZone,
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(now),
+      ),
+  );
+
+/**
+ * Anyone may follow a visible published meeting today, in its own timezone.
+ * With several, the running one; if none runs, the closest by time.
+ */
+async function liveMeeting(
+  client: SupabaseClient,
+  rows: unknown,
+  now: Date,
+): Promise<NavContext["live"]> {
   const parsed = meetingRows.safeParse(rows);
   if (!parsed.success) return null;
-  const today = parsed.data.find(
+  const today = parsed.data.filter(
     (m) =>
       m.status === "published" &&
       m.date === localDate(m.timezone ?? orgZone, now),
   );
-  return today ? { meetingId: today.id } : null;
+  if (today.length < 2) return today[0] ? { meetingId: today[0].id } : null;
+  // Asked only on a day with several; a failed read leaves the closest one.
+  const { data } = await client
+    .from("meeting_live_state")
+    .select("meeting_id")
+    .eq("status", "running")
+    .in(
+      "meeting_id",
+      today.map((m) => m.id),
+    );
+  const running = new Set((data ?? []).map((row) => row.meeting_id));
+  const [first] = today.sort(
+    (a, b) =>
+      Number(running.has(b.id)) - Number(running.has(a.id)) ||
+      distance(a, now) - distance(b, now),
+  );
+  return { meetingId: first.id };
 }
 
 export type PermissionAsker = (
@@ -146,7 +185,7 @@ export async function loadNavContext(
     new Date(now.getTime() + offset * 86_400_000).toISOString().slice(0, 10);
   const meetingsBase = client
     .from("meeting_list")
-    .select("id,date,status,timezone");
+    .select("id,date,status,start_local_time,timezone");
   const meetingsQuery = (org ? meetingsBase.eq("org_id", org) : meetingsBase)
     .in("date", [utcDate(-1), utcDate(0), utcDate(1)])
     .eq("status", "published")
@@ -176,5 +215,5 @@ export async function loadNavContext(
   );
   if (!context) return null;
   if (meetings.error) return context;
-  return { ...context, live: liveMeeting(meetings.data, now) };
+  return { ...context, live: await liveMeeting(client, meetings.data, now) };
 }

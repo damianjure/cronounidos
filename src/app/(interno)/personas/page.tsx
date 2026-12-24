@@ -27,6 +27,7 @@ import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { ProgramInvitations } from "@/components/program-invitations";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
+import { NewTeamSheet } from "@/components/directory/new-team-sheet";
 import { PersonasNotices } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
 import { PedidosDeAlta } from "@/components/personas/pedidos-de-alta";
@@ -625,6 +626,7 @@ export default async function People({
                       {canList(team.id) && (
                         <AddMembers
                           teamId={team.id}
+                          teamName={team.name}
                           people={people.map((p) => ({
                             id: p.id,
                             name: `${p.first_name} ${p.last_name}`,
@@ -728,10 +730,7 @@ export default async function People({
             addPerson={null}
             addTeam={
               mayEditTeams ? (
-                <details>
-                  <summary>Agregar equipo</summary>
-                  <DirectoryForm kind="teams" />
-                </details>
+                <NewTeamSheet home="personas" canRoles={mayEditGeneralRoles} />
               ) : null
             }
             generalRoles={

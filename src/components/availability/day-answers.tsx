@@ -42,7 +42,7 @@ export function DayAnswers({
   last,
   days,
   answers,
-  told = [],
+  told = {},
   locked,
   trips,
   saved,
@@ -57,8 +57,8 @@ export function DayAnswers({
   last: string;
   days: string[];
   answers: Answers;
-  /** Days answered «puedo» to a question: said unless this list says «no». */
-  told?: string[];
+  /** Days answered to a question: said unless this list says otherwise. */
+  told?: Answers;
   locked: string[];
   /** Ranges saved as trips, `[from, to]`: their days cannot be answered. */
   trips: string[][];
@@ -89,8 +89,7 @@ export function DayAnswers({
   const answerOf = (d: string): DayAnswer | null =>
     inTrip(d)
       ? "no"
-      : ((d in draft ? draft[d] : answers[d]) ??
-        (told.includes(d) ? "yes" : null));
+      : ((d in draft ? draft[d] : answers[d]) ?? told[d] ?? null);
   const set = (list: string[], answer: DayAnswer | null) => {
     setHint("");
     setDraft((now) => ({
@@ -101,7 +100,10 @@ export function DayAnswers({
   const tripHint =
     "Ese día es parte de un viaje. Para cambiarlo, quitá el viaje.";
   const tap = (d: string) =>
-    inTrip(d) ? setHint(tripHint) : set([d], nextAnswer(answerOf(d)));
+    inTrip(d)
+      ? setHint(tripHint)
+      : // Clearing falls back to what was answered: from that «no», «puedo».
+        set([d], nextAnswer(answerOf(d)) ?? (told[d] === "no" ? "yes" : null));
   const addOther = () => {
     if (!other) return;
     if (other < from || other > last)
@@ -115,7 +117,7 @@ export function DayAnswers({
   const months = groupByMonth([...days, ...extras]);
   const changes = dayChanges(answers, draft, Object.keys(draft).filter(inTrip));
   const label = answersLabel(changes, mine);
-  const answered = Object.keys(answers).length + told.length > 0;
+  const answered = Object.keys(answers).length + Object.keys(told).length > 0;
   const leaveDialog = useUnsavedChanges(!!label && !pending, {
     title: "¿Salir sin avisar?",
     description: "Los días que marcaste se pierden si salís ahora.",
@@ -155,7 +157,7 @@ export function DayAnswers({
         <div className="panel day-answers-list">
           {months.map((group) => {
             const month = group[0].slice(0, 7);
-            const free = group.filter((d) => !inTrip(d) && !told.includes(d));
+            const free = group.filter((d) => !inTrip(d) && !(d in told));
             const every = free.every((d) => answerOf(d) === "yes");
             return (
               <div

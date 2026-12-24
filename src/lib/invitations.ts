@@ -1,4 +1,9 @@
 // Invitation states and the one-use member link, shared by the screens.
+import type { FormResult } from "./ux-forms";
+
+/** `existingAccount`: no email left, the access was added to that account. */
+export type InvitationResult = FormResult & { existingAccount?: boolean };
+
 export type InvitationState =
   "pending" | "accepted" | "rejected" | "expired" | "cancelled" | "draft";
 

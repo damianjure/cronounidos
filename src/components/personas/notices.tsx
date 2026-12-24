@@ -8,6 +8,7 @@ const ERRORS: Record<string, string> = {
 };
 
 const DONE: Record<string, string> = {
+  "equipo-creado": "Equipo creado.",
   rol: "Rol guardado.",
   sumada: "Persona sumada al equipo.",
   quitada: "Persona quitada del equipo.",

@@ -32,6 +32,8 @@ import {
   type LinkRow,
 } from "@/components/team-invitations";
 
+import { InvitePersonForm } from "@/components/team/invite-person-form";
+
 const T = "11111111-1111-4111-8111-111111111111";
 const read = (path: string) => readFileSync(path, "utf8");
 
@@ -93,4 +95,14 @@ it("an invitation that never left can be cancelled, not only retried", () => {
   expect(failed).toContain("Cancelar invitación");
   expect(list([row("draft")], [])).toContain("Cancelar invitación");
   expect(list([row("sending")], [])).not.toContain("Cancelar invitación");
+});
+
+it("invites someone of the team only as Integrante, and says so", () => {
+  const html = renderToStaticMarkup(
+    createElement(InvitePersonForm, { team: T, person: "p" }),
+  );
+  expect(html).toContain('name="person" value="p"');
+  expect(html).toContain(`name="access" value="collaborator:${T}"`);
+  expect(html).toContain("Entra como Integrante.");
+  expect(html).not.toContain("<select");
 });

@@ -198,6 +198,7 @@ export default async function Dashboard({
       .gte("date", listFilters({}).today)
       .in("status", ["draft", "published"])
       .order("date")
+      .order("start_local_time")
       .order("id")
       .limit(4),
     calendarRead,

@@ -163,6 +163,7 @@ it("an email that already has an account attaches the invitation to it and sends
   const result = await sendDirectoryInvitation(f.client, org, requestId);
   expect(result.ok).toBe(true);
   expect(result.message).toMatch(/ya tiene cuenta/i);
+  expect(result.existingAccount).toBe(true);
   expect(lookup).toHaveBeenCalledWith("auth_user_id_by_email", {
     p_email: "demo@example.invalid",
   });

@@ -20,6 +20,7 @@ import { openActivityPicker } from "../helpers/editor-add";
 const email = "e2e-admin@cronounidos.invalid";
 
 import { startBlankMeeting } from "./new-meeting";
+import { createTeamOnly } from "./new-team";
 // Nueva reunión rechaza dos reuniones con el mismo inicio (E13), así que cada
 // corrida y cada proyecto necesitan su propio día: fechas fijas chocaban.
 function freeDate(offset: number) {
@@ -91,17 +92,7 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
     .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Equipos", exact: true })
     .click();
-  const addTeam = page
-    .locator("details")
-    .filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
-  await addTeam.locator("summary").click();
-  await addTeam.locator('input[name="name"]').fill(teamName);
-  await addTeam.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
-
-  await page
-    .getByRole("link", { name: `Ver equipo ${teamName}`, exact: true })
-    .click();
+  await createTeamOnly(page, teamName);
   const team = page.getByRole("region", {
     name: `Equipo ${teamName}`,
     exact: true,
@@ -562,13 +553,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   const suffix = `${info.project.name}-${Date.now()}`;
   const teamName = `Equipo notas ${suffix}`;
   await page.goto("/personas?view=equipos");
-  const addTeam = page
-    .locator("details")
-    .filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
-  await addTeam.locator("summary").click();
-  await addTeam.locator('input[name="name"]').fill(teamName);
-  await addTeam.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
+  await createTeamOnly(page, teamName);
 
   await page
     .getByRole("navigation", { name: "Secciones de personas y equipos" })
