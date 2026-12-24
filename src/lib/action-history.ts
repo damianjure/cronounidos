@@ -160,6 +160,7 @@ const words: Record<string, string> = {
   "lyrics:lyrics_changed": "Se corrigió la letra de una canción",
   "lyrics:lyrics_undone": "Se deshizo una corrección de letra",
   "music:song_added": "Se agregó una canción a la biblioteca",
+  "music:song_deleted": "Se eliminó una canción de la biblioteca",
   "music:song_media_changed": "Se cambió el BPM o los enlaces de una canción",
   "music:song_details_changed":
     "Se cambió el título o el artista de una canción",
@@ -247,6 +248,8 @@ const sentences: Record<string, Sentence> = {
     `${who} deshizo la corrección de la letra de «${r.subject}»`,
   "music:song_added": (who, r) =>
     `${who} agregó «${r.subject}» a la biblioteca`,
+  "music:song_deleted": (who, r) =>
+    `${who} eliminó «${r.subject}» de la biblioteca`,
   "music:song_media_changed": (who, r) =>
     `${who} cambió el BPM o los enlaces de «${r.subject}»`,
   "music:song_details_changed": (who, r) =>
