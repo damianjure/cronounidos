@@ -346,6 +346,7 @@ describe("/bandeja", () => {
           title: "Culto",
           date: "2099-03-05",
           names: ["Diego"],
+          left: ["Ana", "Beto"],
         },
       ],
     });
@@ -355,7 +356,7 @@ describe("/bandeja", () => {
     expect(html).toContain("Lucía quiere entrar");
     expect(html).toContain("Nico quiere sumarse a Sonido");
     expect(html).toContain(`/mi-area/equipo?area=${id(63)}&amp;tab=personas`);
-    expect(html).toContain("Diego no puede");
+    expect(html).toContain("Diego no puede · Ana, Beto dejaron el equipo");
     expect(html).toContain(`href="/cronograma/${id(64)}/personas"`);
   });
 });

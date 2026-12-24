@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { staffing } from "./model";
+import { steppedAwayText, type staffing } from "./model";
 
 type Staffing = z.infer<typeof staffing>;
 
@@ -68,7 +68,7 @@ export function meetingPending(
         detail: !assignment
           ? `${kind} · sin asignar`
           : assignment.status === "unavailable"
-            ? `${kind} · ${assignment.personName} no puede`
+            ? `${kind} · ${steppedAwayText(assignment.personName, assignment.leftTeam)}`
             : `${kind} · ${assignment.personName} sin confirmar`,
         tone: position.priority === "critical" ? "bad" : "warn",
         action: assignment ? "Resolver" : "Asignar",

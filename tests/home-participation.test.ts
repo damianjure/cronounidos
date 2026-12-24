@@ -149,6 +149,12 @@ it("«Ana se bajó de Bajo»: nadie, uno, varios y recorte", () => {
   expect(steppedDownLine([])).toBeNull();
   expect(steppedDownLine([s(1)])).toBe("P1 se bajó de R1");
   expect(steppedDownLine([s(1), s(2)])).toBe("Se bajaron: P1 (R1), P2 (R2)");
+  // Taken out of the team: nobody says they stepped down.
+  const left = { ...s(1), leftTeam: true };
+  expect(steppedDownLine([left])).toBe("P1 dejó el equipo (R1)");
+  expect(steppedDownLine([left, s(2)])).toBe(
+    "Se bajaron: P1 (R1, dejó el equipo), P2 (R2)",
+  );
   expect(steppedDownLine([s(1), s(2), s(3), s(4), s(5)])).toBe(
     "Se bajaron: P1 (R1), P2 (R2), P3 (R3) y 2 más",
   );

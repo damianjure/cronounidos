@@ -93,7 +93,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 - [x] ~~Alta · Aprobar una cuenta «Sin vincular» cuando la persona ya está cargada sin correo crea una segunda persona y los puestos quedan en la primera (`ensure_my_person`).~~ Hecho el 23/12/2026: la ficha pregunta «¿Ya está en el directorio?» y no deja aprobar sin responder. Compara nombre completo o correo; un nombre escrito distinto no se detecta.
 - [ ] Quien entra por enlace o QR y ya estaba cargado sin correo queda con una segunda persona: `redeem_member_link` solo compara el correo y no pasa por la aprobación de Admin. (leído en el código, sin repetir en pantalla, 23/12/2026)
-- [ ] Alta · Quitar a alguien de un equipo guarda sus puestos futuros como «no puede»: Inicio, Historial y Reportes lo dicen como si lo hubiera respondido.
 - [x] ~~Alta · Equipo desactivado: después de guardar, la casilla «Activo» vuelve tildada y otro «Guardar» lo reactiva (`directory-form.tsx`).~~ Hecho el 23/12/2026. «Necesaria», en las tareas de un equipo, tenía la misma causa y también se corrigió.
 - [x] ~~Alta · Conflicto en el editor: dice «Recargá» y el único botón es «Reintentar», que vuelve a fallar (`src/lib/editor/model.ts`).~~ Hecho el 23/12/2026: el aviso trae «Recargar» y dice que lo cambiado ahí se pierde; «Reintentar» no aparece.
 - [x] ~~Alta · Días que puedo: los días marcados se pierden sin aviso al salir sin «Avisar»; y después de «Puedo» en Inicio el calendario dice «sin avisar».~~ Hecho el 23/12/2026: pregunta «¿Salir sin avisar?» y muestra como «puedo» lo respondido en Inicio o Bandeja.
@@ -121,7 +120,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] El mismo rol se llama «Responsable · Programa», «Coordinador de reunión» y «Coordinación» según la pantalla.
 - [ ] Comprobar: quien está solo en una parte del programa no recibe aviso ni correo; a quien se vincula después de publicar no le llega «Te asignaron». (planteado por un juez, sin repetir)
 - [ ] Carga de personas en escritorio dio 500 y 504 una vez con la Mac saturada: repetir.
-- [ ] Baja · Historial muestra «Asignaciones: removed_from_team».
 - [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
 - [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
@@ -330,6 +328,8 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 ### Correos y cuenta (15)
 
+- [ ] Media · El correo «Alguien se bajó» dice «no puede» también cuando la persona salió del equipo; el aviso de la app ya lo distingue. El envío rechaza campos nuevos: primero va el código y después la migración (origen: arreglos antes de testers, 23/12/2026).
+- [ ] Media · Quien salió de un equipo todavía ve «Confirmar» en sus puestos de ese equipo y las preguntas de días que le había mandado (origen: arreglos antes de testers, 23/12/2026).
 - [ ] Media · Administración › Diagnóstico muestra cuántos correos hay fallidos y en revisión, pero no cuáles (hoy, solo la consulta de `docs/EMAIL.md`): sumar la lista, sin direcciones, y cómo reenviar uno. (auditoría general, 22/12/2026; el conteo se sumó el 22/12/2026)
 - [ ] Baja · Correo frenado: si la prueba de los 15 minutos termina en duda, cada cola siguiente puede probar una vez en esa misma corrida (hasta 4 correos, dentro de los 5 habituales); dejarlo en uno exige que el proceso sepa que está frenado. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Baja · Inicio, aviso de correo frenado: «Ver diagnóstico» es un enlace dentro del texto, de menos de 44 px de alto; pasarlo a fila entera o botón, como pide el estándar para Inicio. (captura a 360 px, 22/12/2026)
