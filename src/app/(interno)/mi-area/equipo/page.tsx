@@ -60,6 +60,7 @@ import {
 } from "../actions";
 import { removeUnlinkedMember } from "./actions";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
@@ -279,12 +280,16 @@ export default async function AreaTeam({
       .select("person_id,people(first_name,last_name)")
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId),
-    a.client
-      .from("directory_access_requests")
-      .select(
-        "id,person_id,email,status,expires_at,area_levels,requested_role,people(first_name,last_name)",
-      )
-      .eq("org_id", a.orgId),
+    readAll(
+      () =>
+        a.client
+          .from("directory_access_requests")
+          .select(
+            "id,person_id,email,status,expires_at,area_levels,requested_role,people(first_name,last_name)",
+          )
+          .eq("org_id", a.orgId),
+      ["id"],
+    ),
     a.client
       .from("member_invite_links")
       .select("id,created_at,expires_at,cancelled_at,redeemed_at,reference")

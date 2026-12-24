@@ -6,6 +6,7 @@ import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { isDbError } from "@/lib/db-errors";
 import { normalizeDirectorySearch } from "@/lib/directory-presentation";
 import { teamMembersInput } from "@/lib/directory-input";
+import { readAll } from "@/lib/read-all";
 
 const REPEATED = "Ya hay un equipo con ese nombre.";
 const teamInput = z.object({
@@ -134,12 +135,16 @@ export async function createTeam(input: NewTeam): Promise<NewTeamResult> {
       lost,
     ),
     settle(
-      a.client
-        .from("people")
-        .select("id,first_name,last_name")
-        .eq("org_id", a.orgId)
-        .eq("active", true)
-        .order("first_name"),
+      readAll(
+        () =>
+          a.client
+            .from("people")
+            .select("id,first_name,last_name")
+            .eq("org_id", a.orgId)
+            .eq("active", true)
+            .order("first_name"),
+        ["id"],
+      ),
       lost,
     ),
   ]);

@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { BulkPeopleForm } from "@/components/directory/bulk-people-form";
 import { requireAccess } from "@/lib/auth";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 
 export const metadata = { title: "Cargar personas" };
 
@@ -31,10 +32,14 @@ export default async function BulkPeople() {
       .eq("org_id", a.orgId)
       .eq("active", true)
       .order("name"),
-    a.client
-      .from("people")
-      .select("id,first_name,last_name")
-      .eq("org_id", a.orgId),
+    readAll(
+      () =>
+        a.client
+          .from("people")
+          .select("id,first_name,last_name")
+          .eq("org_id", a.orgId),
+      ["id"],
+    ),
     a.client.rpc("directory_team_references", { p_org: a.orgId }),
   ]);
   if (!assign.data) notFound();

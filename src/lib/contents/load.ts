@@ -10,6 +10,7 @@ import {
   type RevisionRow,
   type SongRow,
 } from "./by-meeting";
+import { readAll } from "@/lib/read-all";
 
 type Client = Awaited<ReturnType<typeof editorContext>>["client"];
 const chunk = <T>(list: T[], size: number) =>
@@ -51,10 +52,14 @@ export async function loadContentsByMeeting(
   ] as MeetingRow[];
   const ids = meetings.map((m) => m.id);
   const revisions = ids.length
-    ? await client
-        .from("meeting_revisions")
-        .select("id,meeting_id,revision")
-        .in("meeting_id", ids)
+    ? await readAll(
+        () =>
+          client
+            .from("meeting_revisions")
+            .select("id,meeting_id,revision")
+            .in("meeting_id", ids),
+        ["id"],
+      )
     : { data: [], error: null };
   if (revisions.error) throw new Error("No se pudieron cargar las reuniones.");
   // Keep only the latest revision of each meeting before reading blocks.
@@ -65,10 +70,14 @@ export async function loadContentsByMeeting(
   }
   const revisionIds = [...latest.values()].map((r) => r.id);
   const blocks = revisionIds.length
-    ? await client
-        .from("meeting_blocks")
-        .select("id,revision_id,name")
-        .in("revision_id", revisionIds)
+    ? await readAll(
+        () =>
+          client
+            .from("meeting_blocks")
+            .select("id,revision_id,name")
+            .in("revision_id", revisionIds),
+        ["id"],
+      )
     : { data: [], error: null };
   if (blocks.error) throw new Error("No se pudieron cargar las reuniones.");
   const blockRows = (blocks.data ?? []) as BlockRow[];
@@ -96,13 +105,30 @@ export async function loadContentsByMeeting(
       links("resource_links", "block_id,resource_id"),
     ]);
   const [series, messages, resources, songs] = await Promise.all([
-    client.from("series").select("id,title").eq("org_id", orgId),
-    client.from("messages").select("id,title,slides_url").eq("org_id", orgId),
-    client
-      .from("resources")
-      .select("id,title,url,storage_path")
-      .eq("org_id", orgId),
-    client.from("songs").select("id,lyrics").eq("org_id", orgId),
+    readAll(
+      () => client.from("series").select("id,title").eq("org_id", orgId),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        client
+          .from("messages")
+          .select("id,title,slides_url")
+          .eq("org_id", orgId),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        client
+          .from("resources")
+          .select("id,title,url,storage_path")
+          .eq("org_id", orgId),
+      ["id"],
+    ),
+    readAll(
+      () => client.from("songs").select("id,lyrics").eq("org_id", orgId),
+      ["id"],
+    ),
   ]);
   if (series.error || messages.error || resources.error || songs.error)
     throw new Error("No se pudieron cargar las reuniones.");

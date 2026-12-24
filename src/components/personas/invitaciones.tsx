@@ -12,6 +12,7 @@ import {
   offerStatusesById,
   stateLabel,
 } from "@/lib/invitations";
+import { readAll } from "@/lib/read-all";
 
 const roleNames: Record<string, string> = {
   member: "Integrante",
@@ -42,21 +43,32 @@ export async function Invitaciones({
 }) {
   const [requestsResult, extrasResult, teamsResult, historyResult] =
     await Promise.all([
-      client
-        .from("directory_access_requests")
-        .select(
-          "id,person_id,email,requested_role,special_role,area_levels,team_id,status,user_id,people(first_name,last_name)",
-        )
-        .eq("org_id", orgId)
-        .order("id"),
+      readAll(
+        () =>
+          client
+            .from("directory_access_requests")
+            .select(
+              "id,person_id,email,requested_role,special_role,area_levels,team_id,status,user_id,people(first_name,last_name)",
+            )
+            .eq("org_id", orgId)
+            .order("id"),
+        ["id"],
+      ),
       // Expiry and how each invitation was decided. Decoration: a failed read
       // just hides these lines.
-      client
-        .from("directory_access_requests")
-        .select("id,approved_via,approved_at,expires_at")
-        .eq("org_id", orgId),
+      readAll(
+        () =>
+          client
+            .from("directory_access_requests")
+            .select("id,approved_via,approved_at,expires_at")
+            .eq("org_id", orgId),
+        ["id"],
+      ),
       client.from("teams").select("id,name").eq("org_id", orgId),
-      client.rpc("invitation_history", { p_org: orgId }),
+      readAll(
+        () => client.rpc("invitation_history", { p_org: orgId }),
+        ["request_id", "offer_id"],
+      ),
     ]);
   if (requestsResult.error)
     throw new Error(

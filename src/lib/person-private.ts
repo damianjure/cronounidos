@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { readAll } from "@/lib/read-all";
 
 const daysInMonth = (month: number, year: number | null) =>
   month === 2
@@ -56,11 +57,22 @@ export async function readPersonPrivate(
   const out = new Map<string, PersonPrivate>();
   try {
     const [birthdays, notes] = await Promise.all([
-      client
-        .from("person_birthdays")
-        .select("person_id,day,month,year")
-        .eq("org_id", orgId),
-      client.from("person_notes").select("person_id,note").eq("org_id", orgId),
+      readAll(
+        () =>
+          client
+            .from("person_birthdays")
+            .select("person_id,day,month,year")
+            .eq("org_id", orgId),
+        ["person_id"],
+      ),
+      readAll(
+        () =>
+          client
+            .from("person_notes")
+            .select("person_id,note")
+            .eq("org_id", orgId),
+        ["person_id"],
+      ),
     ]);
     if (birthdays.error || notes.error) return out;
     for (const row of birthdays.data ?? [])
