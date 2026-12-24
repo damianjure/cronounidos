@@ -1632,7 +1632,7 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **Error al guardar letra o cifrado:** la hoja de la canción queda abierta, con lo escrito y el error a la vista.
 - **«Quitar cifrado»:** no se agrega. «Deshacer» vuelve a lo anterior, y a vacío si era el primer cifrado; solo alcanza al último cambio.
 - **Historial:** se registra la eliminación de una canción (quién, cuándo y título). La nota de materiales de Multimedia no.
-- **Los Responsables también sirven** (idea del propietario; «Sí, así»): todo Responsable figura en la lista de su equipo, incluido Programa. Cuando empieza a armar su equipo para una reunión, la app le pregunta una vez «¿Vos también vas a servir?», y lo puede cambiar después. Se pregunta ahí y no al crear la reunión, porque quien la crea suele ser Coordinación. Completa la regla «quien pregunta no se pregunta a sí mismo» del 21/12/2026. Falta construirlo.
+- **Los Responsables también sirven** (idea del propietario; «Sí, así»): todo Responsable figura en la lista de su equipo, incluido Programa. Cuando empieza a armar su equipo para una reunión, la app le pregunta una vez «¿Vos también vas a servir?», y lo puede cambiar después. Se pregunta ahí y no al crear la reunión, porque quien la crea suele ser Coordinación. Completa la regla «quien pregunta no se pregunta a sí mismo» del 21/12/2026. Boceto aprobado y construido el 24/12/2026 (`20270218125400`): «Sí» vale como su propio «puedo» para esa reunión y el puesto queda confirmado, salvo que tenga una ausencia cargada; «No» lo saca de la lista para asignar y de la carga automática. Si la reunión cambia de fecha, o después contesta otra cosa para ese día, se le vuelve a preguntar.
 
 ### Decisiones pendientes, tanda 5 (23/12/2026)
 

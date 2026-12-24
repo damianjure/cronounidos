@@ -32,7 +32,7 @@ Objetivo: construir las decisiones de `docs/DECISIONS.md › Decisiones pendient
 - [x] T7 · S11 · inline · d9b519c
 - [x] T8 · S12, S13 · inline · d9b519c, c44a6d6
 - [x] T9 · S14, S16 · inline · b935aca, 7536a2a
-- [ ] T10 · S7 · solo boceto
+- [x] T10 · S7 · inline · riesgo: permisos (item 2) · boceto aprobado el 24/12/2026 · `20270218125400`
 
 ## Log
 
@@ -40,3 +40,4 @@ Objetivo: construir las decisiones de `docs/DECISIONS.md › Decisiones pendient
 - **24/12/2026 · Revisión independiente de las migraciones**: figurar en la lista ampliaba permisos (datos privados, ausencias y acceso al equipo después de quitar el rol). Corregido con la marca `by_lead_role` (`20270218124850`, antes de `20270218124900`).
 - **24/12/2026 · Segundo repaso**: bajar de Responsable, cambiar la persona vinculada y mover la fila marcada quedaron cerrados (`20270218125200`, `20270218125300`). Queda para decidir: por figurar en la lista, quien asigna ve las fechas en que el Responsable no puede y puede justificar asignarlo igual.
 - **24/12/2026 · Prueba en la app**: el aviso «¿Cerrar sin guardar?» no volvía después de un cifrado rechazado; corregido en `keep-form.tsx`.
+- **24/12/2026**, propietario, sobre el boceto de S7: «Aprobado». Construido y visto en la app a 360 px, claro y oscuro. La revisión encontró que un «no puedo» posterior no anulaba el «Sí» y que no valía para una fecha en borrador: corregido, con prueba.

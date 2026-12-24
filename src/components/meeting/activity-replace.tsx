@@ -42,7 +42,7 @@ export function ActivityReplace({
                 ? unscopedPeople
                 : view.teams
                     .filter((t) => t.id === a.teamId)
-                    .flatMap((t) => t.people)
+                    .flatMap(board.teamPeople)
               ).map((p) => [p.id, p]),
             ).values(),
           ]
