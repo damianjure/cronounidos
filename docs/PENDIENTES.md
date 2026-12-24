@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (24/12/2026):** 332 abiertos: 2 en «Ahora», 4 por decidir, 214 de código, 56 para probar en celular o cuenta real, 54 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (24/12/2026):** 331 abiertos: 2 en «Ahora», 4 por decidir, 212 de código, 57 para probar en celular o cuenta real, 54 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -96,12 +96,11 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
 - [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
-### Reunión y editor (25)
+### Reunión y editor (23)
 
 - [ ] Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] Editor: el autoguardado deshabilita los campos mientras guarda (`meeting-editor.tsx`, `fieldset disabled={busy}`); quien retoma la escritura justo ahí pierde el foco. Sin probar en navegador. (auditoría general, 22/12/2026)
 - [ ] Después de publicar se ofrece «Ver publicado» y «Compartir», no las respuestas (`published-next.tsx`): sumar «Ver quién confirmó» hacia Personas. (auditoría general, 22/12/2026)
-- [ ] H1: el atrás no protege el editor con cambios sin guardar: `use-unsaved-changes` solo escucha `beforeunload`, sin `popstate` (`use-editor-backup` ya está hecho). (h:572) (Auditoría de sensación nativa, 18/11/2026; antes también en «Auditoría de sensación nativa (H1 a H6)»)
 - [ ] Formularios sin aviso de cambios sin guardar: ya avisan meeting-editor, person-create-panel y, con `UnsavedFields`, change-password, team-request, song-chords, lyrics, profile, cross-team-request, `material/[id]` y `notas/[id]`; revisar cuáles faltan. (h:584) (Auditoría de sensación nativa, 18/11/2026)
 - [ ] El aviso de faltantes del editor puede repetir el nombre («PRUEBA Operador y PRUEBA Operador») y no se distingue cuál es cuál; mostrar también el equipo. (prueba en producción, 12/12/2026)
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: los campos propios de una actividad, en el editor: revisar si un campo escrito y no agregado también se pierde (origen: arreglo del 04/12/2026). (Prueba de funcionamiento por rol, 04/12/2026)
@@ -116,7 +115,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] «Mis reuniones» de Admin no incluye una reunión de equipo donde su equipo es solo invitado (salvo que tenga puesto). Origen: revisión de datos de `dbf0afe`. (Cronograma y Calendario: revisión de flujo, 04/12/2026)
 - [ ] Partes en la hoja para imprimir o compartir: no incluidas. (Pasada por el cronograma, 12/12/2026)
 - [ ] Etapa 3.1: la pestaña «Personas» del encabezado no aparece para quien solo confirma por terceros; sin verificar: `loadMeetingNav` existe (`meeting-nav.ts:39`). (h:434) (Pendientes de la pasada en Android, 14/11/2026)
-- [ ] Editor, copia local de lo no guardado: mientras está abierto el aviso de restaurar o el de «Otra persona guardó cambios» no se guardan copias nuevas, y «Restaurar» pisa lo editado después de abrir el aviso (`use-editor-backup.ts`). Falta también la prueba en navegador de ese recorrido. (Arreglos antes de seguir con el teléfono, 18/11/2026)
 - [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado». (La reunión y Puestos, 04/12/2026)
 - [ ] **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y los circulitos con dibujo de la línea del cronograma (a veces se superponen); flujo + textos + roles, hallazgos antes de tocar. «Subir» y «Bajar» ya existen en el menú «···» de la actividad (b2234e2, 17/12/2026); queda confirmar que sean lo que se pidió el 10/12/2026. (propietario, 09/12/2026, después de la pasada)
 - [ ] Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026. (Análisis después de publicar, 07/12/2026)
@@ -368,17 +366,16 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Probar en la app la variante «Cerrar sesión» de `/salida` (con sesión iniciada); hoy ningún enlace lleva a ella. (revisión de tres reglas, 12/12/2026)
 - [ ] Las tres migraciones (`…0700`, `…0800`, `…0900`) están aplicadas al Supabase real, pero no se probó en producción con cuentas reales: conviene que Coordinación y un Responsable lo prueben una vez. (Asignar por rol, 19/12/2026)
 
-### En paneles externos (Supabase, Brevo, Google) (2)
+### En paneles externos (Supabase, Brevo, Google) (3)
 
 - [ ] Confirmar en Brevo qué código devuelve cuando se acaba el crédito: la app frena la cola con 401, 402 y 403 sin haberlo visto en un caso real. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
+- [ ] Supabase real, «Max rows» (Project Settings › API): confirmar que es 1000. Con un valor menor, las listas largas seguirían cortadas sin aviso (`PAGE_SIZE` en `src/lib/read-all.ts`). (deuda técnica, 24/12/2026)
 
 ## Pruebas y deuda técnica
 
-- [ ] E2E «Sprint 3: puestos, reemplazos…» (`tests/e2e-auth/flows.spec.ts`): se corta a los 3 minutos esperando «Confirmar» en «Asignaciones en Puestos». También fallaba el 24/12/2026 en otra rama, antes de juntar esta; actualizar el recorrido a la pantalla actual. (menos toques, 24/12/2026)
 - [ ] «Agregar persona»: provocar en la app una falla a mitad del alta (funciones o invitación) y tocar «Reintentar»; hoy solo lo cubren tests. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Hojas que quedan abiertas: test de navegador para «Atrás» justo mientras la pantalla se actualiza; hoy la cuenta de pasos tiene test, ese caso no. (menos toques, tandas 1 y 2, 23/12/2026)
-- [ ] Personas y los catálogos del editor leen tablas enteras sin tope (`personas/page.tsx`, `lib/editor/server.ts`): con el corte de 1000 filas de la base desaparecerían personas de los selectores sin error. Comprobar el valor de producción. (auditoría general, 22/12/2026)
 - [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver». (Auditoría de pantallas, 02/12/2026)
 - [ ] E17, carreras reales: `tests/concurrency/real-postgres.test.ts` ya cubre vivo, tarea, canje, oferta, guardado del editor, aprobar contra cancelar un cambio, respuestas y la cesión del control (revisado 21/12/2026); falta «dos personas con “puedo” sobre un puesto». (h:122) (primera carga 12/11/2026, §3)
   - Repetido en otra sección: (Pruebas que faltan: carreras no cubiertas; recorrido en navegador pendiente) (h:140) (primera carga 12/11/2026, §3)
@@ -409,7 +406,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Etapa 4.1: cuatro avisos de la revisión: `meeting-teams.test.ts` prueba «Invalid team» pero no hay caso de 201 UUID (verificado 05/12/2026). (h:446) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Medir los textos también como Integrante, Responsable, Coordinación y Pastor. (Textos largos, 03/12/2026)
 - [ ] Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`: hecho para los 2 avisos del panel de detalle (salen dentro del panel si hay un diálogo abierto); falta verlo en navegador. Los demás avisos ya escriben dentro del diálogo. (h:583) (Auditoría de sensación nativa, 18/11/2026)
-- [ ] Baja · Spec `tests/e2e-auth/demo/editor-desktop.spec.ts:184` omitido sin condición: el `test.skip` incondicional está ahora en la línea 200 (verificado 21/12/2026). (h:448) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Baja · Cuatro casos de `editor-queue.spec.ts` fallan también sin los cambios de «Preguntar a N personas», según la subsesión; falta confirmarlo y corregirlos. (14/12/2026)
 - [ ] Baja · La copia sin conexión de la reunión no trae a los responsables ni las canciones compartidas para quien solo sirve. (Decisiones antes de los testers, 22/12/2026)
 - [ ] Baja · Falta probar el texto final de dos correos (segunda pregunta y cancelación con programas paralelos) y una oferta que falla al aceptar la invitación. Inicio hace una consulta en serie que podría ir en paralelo. (revisión de código, 14/12/2026)
@@ -424,12 +420,15 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Test E2E intermitente: `replacements.spec.ts:81` falló una vez de 187 en la corrida completa sobre `main` (móvil: esperaba «Pendiente» y la fila decía «Guardando…»); repetido solo, pasa en escritorio y móvil. Esperar a que termine «Guardando…» antes de comprobar. (E2E sobre `main`, 16/12/2026)
 - [ ] Partir `meeting-editor.tsx`, `inicio` y `mi-area` (archivos muy grandes; mantenimiento, sin riesgo inmediato). (revisión de código, 16/12/2026)
 - [ ] Baja · Tests lentos: `verify:push` tarda 7–10 min; `isolate: false` ahorraría ~23 s por corrida. (revisión de código, 16/12/2026)
-- [ ] Retirar los restos de la función de intercambios entre integrantes: `src/lib/member-swap-proposals.ts` se borró el 20/12/2026 (ddb7b61); quedan el `test.skip` de `tests/e2e-auth/swaps.spec.ts:26` y `swap_candidates` en la migración `20261022150100`. (#495, 16/12/2026)
+- [ ] Retirar los restos de la función de intercambios entre integrantes: `src/lib/member-swap-proposals.ts` se borró el 20/12/2026 (ddb7b61); `tests/e2e-auth/swaps.spec.ts`, el 24/12/2026; queda `swap_candidates` en la migración `20261022150100`. (#495, 16/12/2026)
 - [ ] 17 e2e quedaron omitidos en la corrida de los siete archivos que tocan asignar por rol; no se analizó por qué. (Asignar por rol, 19/12/2026)
 - [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre. (Asignar por rol, 19/12/2026)
 - [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo). (Asignar por rol, 19/12/2026)
 - [ ] Baja · Limpiar ramas locales, con OK del propietario: el 23/12/2026 había 108 ya fusionadas y 10 sin fusionar (una en uso). (revisión de decisiones pendientes, 23/12/2026)
 - [ ] Baja · `supabase/config.toml`: comentarios y direcciones `/crono` corregidos el 24/12/2026. Falta reiniciar la base local y correr los e2e de ingreso. (decisión del propietario, 23/12/2026)
+- [ ] Baja · Lecturas largas que no pasan por `readAll`: reuniones terminadas en feedback de Administración, `team_offered_days`, `team_cross_assignments`, la vista previa de «Nueva reunión» y las reuniones sin conexión. Además, ningún test comprueba contra la base que las columnas de desempate de cada lectura existan (revisadas a mano el 24/12/2026). (deuda técnica, 24/12/2026)
+- [ ] Baja · Una carpeta suelta dentro de `supabase/migrations` rompe las pruebas de integración: `migrated-db.ts` la lee como si fuera una migración. (deuda técnica, 24/12/2026)
+- [ ] Baja · Copias locales del editor: cinco copias de una reunión muy grande podrían llenar el almacenamiento del navegador, y la copia dejaría de guardarse sin aviso (`editor-backup.ts`). (deuda técnica, 24/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 
