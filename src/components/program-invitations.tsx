@@ -16,8 +16,6 @@ export function ProgramInvitations({
   intro = "Invitás a Pastor, a Responsables o a Integrantes, también de Coordinación.",
   open,
   selectedPerson,
-  defaultEmail,
-  bare,
 }: {
   people: { id: string; name: string }[];
   options: AccessOption[];
@@ -25,9 +23,6 @@ export function ProgramInvitations({
   intro?: string;
   open?: boolean;
   selectedPerson?: string;
-  defaultEmail?: string;
-  /** Inside a sheet: no disclosure or title of its own. */
-  bare?: boolean;
 }) {
   const id = useId();
   const [chosen, setChosen] = useState<string[]>(
@@ -38,28 +33,11 @@ export function ProgramInvitations({
   });
   const { ref, attrs, error } = useFormFeedback(state);
   const only = options.length === 1 ? options[0] : null;
-  // In a sheet, inviting the last person leaves nobody to pick: the answer to
-  // that invitation still has to be read.
-  if (bare && people.length === 0)
-    return (
-      <>
-        {state.message && (
-          <p
-            className={state.ok ? "form-message" : "form-message error"}
-            role={state.ok ? "status" : "alert"}
-          >
-            {state.message}
-          </p>
-        )}
-        <p className="muted">Nadie del equipo queda sin cuenta o invitación.</p>
-      </>
-    );
-  const body = (
-    <>
+  return (
+    <details className="panel" open={open}>
+      <summary>{title}</summary>
       <p className="muted">
-        {bare
-          ? `${only ? `Entra como ${only.label}. ` : ""}Que figure enviada no confirma que llegó.`
-          : `${intro} ${DELIVERY_NOTE}`}
+        {intro} {DELIVERY_NOTE}
       </p>
       <form ref={ref} action={action} className="editor-fields">
         <PillPicker
@@ -92,7 +70,7 @@ export function ProgramInvitations({
             </select>
           </label>
         )}
-        {only && !bare && <p className="muted">Acceso: {only.label}</p>}
+        {only && <p className="muted">Acceso: {only.label}</p>}
         <div className="field">
           <label htmlFor={`${id}-email`}>
             <RequiredLabel>Correo</RequiredLabel>
@@ -106,7 +84,6 @@ export function ProgramInvitations({
             spellCheck={false}
             required
             maxLength={254}
-            defaultValue={defaultEmail}
             {...attrs("email")}
           />
           {error("email")}
@@ -124,14 +101,6 @@ export function ProgramInvitations({
           </p>
         )}
       </form>
-    </>
-  );
-  return bare ? (
-    body
-  ) : (
-    <details className="panel" open={open}>
-      <summary>{title}</summary>
-      {body}
     </details>
   );
 }

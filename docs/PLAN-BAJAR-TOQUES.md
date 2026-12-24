@@ -1,6 +1,6 @@
 # Plan para bajar los toques de las tareas largas
 
-**Estado (23/12/2026): tanda 1 aprobada y construida, sin publicar. Tandas 2 a 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
+**Estado (23/12/2026): tandas 1 y 2 aprobadas y construidas, sin publicar. Tandas 3 a 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
 
 ## Resumen
 
@@ -122,6 +122,8 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 ## Tanda 2 · Persona nueva
 
 Caso: un Responsable suma a alguien a su equipo, con una función e invitación.
+
+**Construida el 23/12/2026.** Medido en la app local a 360 px: **7 toques; antes, 16** (contados en el código). Falta registrar la pantalla en `DESIGN-PANTALLAS.md` (la sección «Personas del equipo» todavía describe el menú de tres opciones) y en `STATUS.md` al juntar las ramas; el texto es el de `DECISIONS.md`. Con esto queda resuelto el pendiente «Podés invitarla ahora» de Equipo en `PENDIENTES.md`.
 
 | Paso de hoy | Toques | Campos | Qué es |
 | --- | --- | --- | --- |

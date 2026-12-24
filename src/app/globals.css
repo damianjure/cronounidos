@@ -3501,16 +3501,18 @@ main p > a:only-child {
   align-items: center;
   font-weight: var(--weight-strong);
 }
-/* Setlist: hoja «Agregar canciones». */
-.add-songs, .add-songs > form.stack { gap: var(--space-3); }
-.add-songs > * { margin: 0; }
-.add-songs > :empty { display: none; }
-.add-song-choice { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; }
-.add-song-results { list-style: none; margin: 0; padding: 0; }
-.add-song-results > li { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch); padding-block: var(--space-2); }
-.add-song-results > li + li { border-top: 1px solid var(--line); }
-.add-song-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.add-song-name > small { display: block; color: var(--muted); font-size: var(--text-sm); }
+/* Hojas que quedan abiertas para agregar: canciones y personas. */
+.add-sheet, .add-form.stack { gap: var(--space-3); }
+.add-sheet > * { margin: 0; }
+.add-sheet > :empty { display: none; }
+.add-form .field { width: 100%; }
+.add-form .team-pills { margin-bottom: 0; }
+.add-choice { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; }
+.add-results { list-style: none; margin: 0; padding: 0; }
+.add-results > li { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch); padding-block: var(--space-2); }
+.add-results > li + li { border-top: 1px solid var(--line); }
+.add-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.add-name > small { display: block; color: var(--muted); font-size: var(--text-sm); }
 /* Mi área: selector de área y de reunión en una línea. */
 .area-picker {
   display: flex;
@@ -7081,7 +7083,7 @@ details > form .button {
   margin: var(--space-4) 0;
   padding: 0;
 }
-.sheet-menu-trigger {
+.add-person-trigger {
   width: 100%;
   margin-top: var(--space-4);
 }

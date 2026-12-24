@@ -41,6 +41,28 @@ export function stepsToBase(
   return -depthFallback;
 }
 
+/**
+ * For a sheet that stays open after saving: the save refreshes the page and
+ * Next rewrites the entry without the sheet's mark. Returns the state with the
+ * mark of the level the sheet is on, or null when there is nothing to fix.
+ */
+export function keptMark(
+  state: SeqState,
+  { owner, depth, baseSeq }: { owner: string; depth: number; baseSeq: number },
+) {
+  if (!depth || topEntryOwner(state as HistoryMarker) === "dialog") return null;
+  const mark = state?.cronoDetail as
+    { owner?: string; depth?: number } | undefined;
+  const cronoSeq = baseSeq + depth;
+  if (
+    mark?.owner === owner &&
+    mark.depth === depth &&
+    currentSeq(state) === cronoSeq
+  )
+    return null;
+  return { ...state, cronoDetail: { owner, depth }, cronoSeq };
+}
+
 // ---- Dialog entry -------------------------------------------------------
 
 export type BackDismissState = {

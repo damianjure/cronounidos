@@ -33,11 +33,12 @@ import { SubmitButton } from "@/components/submit-button";
 import { DayPicker } from "@/components/availability/day-picker";
 import { ConfirmForm } from "@/components/confirm-form";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
-import { SheetMenu } from "@/components/ui/sheet-menu";
+import { AddPersonSheet } from "@/components/team/add-person-sheet";
+import { InvitePersonForm } from "@/components/team/invite-person-form";
+import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
+import { teamPeople } from "@/lib/team-people";
 import {
   InvitationList,
-  InviteByEmail,
-  InviteLink,
   type InvitationRow,
   type LinkRow,
   type RosterPerson,
@@ -55,7 +56,6 @@ import {
   removeAreaMember,
   saveTeamMeetingBase,
   setTeamMeetingBaseArchived,
-  saveAreaMember,
   saveMemberFaculties,
   setTeamResponsible,
 } from "../actions";
@@ -268,7 +268,14 @@ export default async function AreaTeam({
   // Invitations of this team. A failed read just leaves the panel empty: RLS
   // already limits each list to what this person may manage.
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
-  const [rosterRead, requestsRead, linksRead, offersRead] = await Promise.all([
+  const [
+    rosterRead,
+    requestsRead,
+    linksRead,
+    offersRead,
+    rolesRead,
+    functionsRead,
+  ] = await Promise.all([
     a.client
       .from("team_memberships")
       .select("person_id,people(first_name,last_name)")
@@ -291,6 +298,16 @@ export default async function AreaTeam({
     a.client
       .from("invitation_team_offers")
       .select("request_id,link_id,status")
+      .eq("org_id", a.orgId)
+      .eq("team_id", area.teamId),
+    a.client
+      .from("roles")
+      .select("id,team_id,name,active")
+      .eq("org_id", a.orgId)
+      .order("name"),
+    a.client
+      .from("team_member_roles")
+      .select("person_id,role_id")
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId),
   ]);
@@ -332,10 +349,10 @@ export default async function AreaTeam({
       .filter((r) => ["pending", "sending", "needs_review"].includes(r.status))
       .map((r) => r.person_id as string),
   );
-  const roster: RosterPerson[] = (rosterRead.data ?? [])
-    .filter((m) => !busy.has(m.person_id as string))
+  const teamList: RosterPerson[] = (rosterRead.data ?? [])
     .map((m) => ({ id: m.person_id as string, name: fullName(m.people) }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  const roster = teamList.filter((p) => !busy.has(p.id));
   // No email invitation for whoever already has an account: a member of this
   // team has nothing to receive, and an outside account is added directly by
   // whoever can. If the read fails, everyone stays listed.
@@ -347,20 +364,35 @@ export default async function AreaTeam({
       .filter((x) => x.is_member || t.canManageMembers)
       .map((x) => x.person_id),
   );
-  const invitable = roster.filter((p) => !withAccount.has(p.id));
   // Team people with no account are part of the team too: they are listed
   // without actions. If the account read fails, nobody is labelled.
   const hasAccount = new Set(
     ((accounts.data ?? []) as { person_id: string }[]).map((x) => x.person_id),
   );
-  const unlinked = (accounts.data ? (rosterRead.data ?? []) : [])
-    .filter((m) => !hasAccount.has(m.person_id as string))
-    .map((m) => ({
-      id: m.person_id as string,
-      name: fullName(m.people),
-      invited: busy.has(m.person_id as string),
-    }))
-    .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  const unlinked = (accounts.data ? teamList : [])
+    .filter((p) => !hasAccount.has(p.id))
+    .map((p) => ({ ...p, invited: busy.has(p.id) }));
+  const addable = teamPeople({
+    members: t.members,
+    candidates: t.canManageMembers ? t.candidates : [],
+    roster: teamList,
+    invited: busy,
+    withAccount,
+    hasAccount: accounts.data ? hasAccount : null,
+  });
+  // Functions of this team, or of every team.
+  const roles = (
+    (rolesRead.data ?? []) as {
+      id: string;
+      team_id: string | null;
+      name: string;
+      active: boolean;
+    }[]
+  ).filter((r) => r.team_id === null || r.team_id === area.teamId);
+  const functionsOf = (person: string) =>
+    (functionsRead.data ?? [])
+      .filter((f) => f.person_id === person)
+      .map((f) => f.role_id as string);
   const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
     id: l.id as string,
     state: memberLinkState(
@@ -569,8 +601,25 @@ export default async function AreaTeam({
             {t.canManageMembers ? (
               <details className="member-fold" name="team-member">
                 <summary>{who}</summary>
+                {!p.invited && (
+                  <InvitePersonForm
+                    team={area.teamId}
+                    person={p.id}
+                    secondary
+                  />
+                )}
+                {roles.length > 0 && !functionsRead.error && (
+                  <TeamFunctionsForm
+                    teamId={area.teamId}
+                    personId={p.id}
+                    roles={roles}
+                    selected={functionsOf(p.id)}
+                    secondary
+                  />
+                )}
                 <ConfirmForm
                   action={removeUnlinkedMember}
+                  className="member-remove"
                   confirm={{
                     title: `¿Quitar a ${p.name.split(" ")[0]} del equipo?`,
                     description: p.invited
@@ -598,53 +647,6 @@ export default async function AreaTeam({
   const memberRows = people > 12 ? <MemberSearch>{rows}</MemberSearch> : rows;
   const teamName = teamLabel(area);
   const hasResponsible = t.members.some((m) => m.level === "responsible");
-  const addOptions = [
-    ...(t.canManageMembers && t.candidates.length > 0
-      ? [
-          {
-            id: "cuenta",
-            label: "Ya tiene cuenta",
-            content: (
-              <form action={saveAreaMember} className="editor-fields">
-                <input type="hidden" name="team" value={area.teamId} />
-                <label className="field">
-                  Persona
-                  <select name="user" required defaultValue="">
-                    <option value="" disabled>
-                      Elegí una persona
-                    </option>
-                    {t.candidates.map((c) => (
-                      <option key={c.userId} value={c.userId}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <input type="hidden" name="level" value="collaborator" />
-                <SubmitButton>Sumar al equipo</SubmitButton>
-              </form>
-            ),
-          },
-        ]
-      : []),
-    {
-      id: "correo",
-      label: "Invitar por correo",
-      content: (
-        <InviteByEmail
-          team={area.teamId}
-          teamName={teamName}
-          roster={roster}
-          invitable={invitable}
-        />
-      ),
-    },
-    {
-      id: "enlace",
-      label: "Enlace o QR",
-      content: <InviteLink team={area.teamId} teamName={teamName} />,
-    },
-  ];
   const management = [
     ...(t.canNameResponsible
       ? [
@@ -892,7 +894,15 @@ export default async function AreaTeam({
               </dl>
             </details>
             {memberRows}
-            <SheetMenu label="Agregar persona" options={addOptions} />
+            <AddPersonSheet
+              team={area.teamId}
+              teamName={teamName}
+              people={addable}
+              roles={roles.filter((r) => r.active)}
+              canCreate={
+                t.canManageMembers && (!t.isProgramTeam || Boolean(ctx?.admin))
+              }
+            />
           </section>
           <InvitationList invitations={invitations} links={links} />
           {isResponsible && (

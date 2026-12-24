@@ -1608,3 +1608,14 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 1 de [PLAN-BAJAR
 - «Quitar» junto a una canción recién agregada en esa hoja no pregunta: todavía no tiene tono, voces ni nota de esta reunión. «Quitar canción» del setlist sigue preguntando.
 - Guardar una letra desde «Revisar y compartir» vuelve al setlist, no a Recursos.
 - Los enlaces de YouTube y Spotify siguen en la ficha de la canción (04/12/2026).
+
+## Persona nueva en una sola hoja — 23/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 2 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «Agregar persona» (Equipo › Personas) abre un solo buscador, en lugar del menú «Ya tiene cuenta» / «Invitar por correo» / «Enlace o QR». Cada resultado dice qué se puede hacer: «Sumar», «Invitar», «Invitación pendiente» o «Ya está en el equipo». Con hasta 12 personas para sumar o invitar se ven sin escribir. «Enlace o QR» queda al final.
+- **Persona nueva:** nombre, apellido, funciones e invitación en un solo guardado. «Invitarla por correo» llega **desmarcada**: mandar un correo siempre es una elección. El correo sirve para buscar repetidos e invitar, y no se guarda como contacto.
+- **Si algo falla a mitad de camino,** la persona queda cargada, se dice qué faltó y «Reintentar» hace solo eso: nunca se crea dos veces.
+- **Repetida:** se avisa y «Es otra persona» la crea igual.
+- La fila «Sin cuenta» suma «Invitar» y sus funciones para quien gestiona el equipo. Reemplaza «sin acciones» (03/12/2026).
+- Cargan personas nuevas el Responsable del equipo y Admin; en Coordinación, solo Admin. Las facultades siguen aparte: exigen una cuenta.

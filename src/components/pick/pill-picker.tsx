@@ -26,11 +26,11 @@ const plain = (text: string) =>
 
 // Coincide por el inicio de cualquier palabra: «ga» encuentra a Gabriela, no a
 // Quiroga.
-export function matchOptions(
-  options: PickOption[],
+export function matchOptions<T extends PickOption>(
+  options: T[],
   query: string,
   limit = SUGGESTIONS_MAX,
-): PickOption[] {
+): T[] {
   const words = plain(query.trim()).split(/\s+/).filter(Boolean);
   return options
     .filter((option) => {

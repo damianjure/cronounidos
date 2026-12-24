@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { Field } from "@/components/ui/field";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
-import { mine } from "@/components/ui/use-back-dismiss";
 import { SONG_KEYS } from "@/lib/chords";
 import { errorText } from "@/lib/music/errors";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
@@ -63,7 +62,7 @@ function Choice({
   const select = useRef<HTMLSelectElement>(null);
   if (!open)
     return (
-      <p className="add-song-choice">
+      <p className="add-choice">
         <span>
           {line}: <strong>{options.find(([v]) => v === value)?.[1]}</strong>
         </span>
@@ -119,7 +118,7 @@ export function AddSongsSheet({
   blocks: { blockKey: string; name: string }[];
   items: { songId: string; blockKey: string }[];
 }) {
-  const sheet = useDetailStack<"search" | "new">();
+  const sheet = useDetailStack<"search" | "new">(undefined, undefined, true);
   const formId = useId();
   const [pending, start] = useTransition();
   const [query, setQuery] = useState("");
@@ -139,19 +138,6 @@ export function AddSongsSheet({
   const latest = useRef("");
   const status = useRef<HTMLParagraphElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
-  // Each save refreshes the page, and Next then rewrites the history entry
-  // without the sheet's mark: Back would close everything at once. Put it back.
-  const mark = useRef<ReturnType<typeof mine>>({});
-  useEffect(() => {
-    if (!sheet.current || history.state?.cronoDialog) return;
-    if (history.state?.cronoDetail) mark.current = mine();
-    else
-      history.replaceState(
-        { ...history.state, ...mark.current },
-        "",
-        location.href,
-      );
-  });
 
   const blockKey = picked || proposedBlock(items, blocks);
   const inside = new Set(items.map((item) => item.songId));
@@ -288,7 +274,7 @@ export function AddSongsSheet({
             )
           }
         >
-          <div className="stack add-songs">
+          <div className="stack add-sheet">
             {said && (
               <p
                 ref={status}
@@ -302,7 +288,7 @@ export function AddSongsSheet({
             {isNew ? (
               <form
                 id={formId}
-                className="stack"
+                className="stack add-form"
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!pending) load();
@@ -382,10 +368,10 @@ export function AddSongsSheet({
                   </div>
                 )}
                 {fresh && found.length > 0 && (
-                  <ul className="add-song-results">
+                  <ul className="add-results">
                     {found.map((hit) => (
                       <li key={hit.id}>
-                        <span className="add-song-name">
+                        <span className="add-name">
                           <strong>{hit.title}</strong>
                           <small>
                             {hit.artist ?? "Sin artista"} ·{" "}

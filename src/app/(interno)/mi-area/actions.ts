@@ -368,26 +368,7 @@ export async function saveAreaIndication(form: FormData) {
 const member = z.object({
   team: z.uuid(),
   user: z.uuid(),
-  level: z.enum(["collaborator"]),
 });
-export async function saveAreaMember(form: FormData) {
-  const parsed = member.safeParse({
-    team: form.get("team"),
-    user: form.get("user"),
-    level: form.get("level") ?? undefined,
-  });
-  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
-  const client = await context();
-  const { error } = await client.rpc("save_area_member", {
-    p_team: parsed.data.team,
-    p_user: parsed.data.user,
-    p_level: parsed.data.level,
-  });
-  const base = `/mi-area/equipo?area=${parsed.data.team}`;
-  if (error) redirect(`${base}&error=equipo`);
-  revalidatePath("/mi-area/equipo");
-  redirect(`${base}&ok=equipo`);
-}
 
 const facultiesInput = z.object({ team: z.uuid(), user: z.uuid() });
 /** One on/off per faculty of the team; the database decides who may set them. */
@@ -507,7 +488,7 @@ export async function authorizeProgramTeam(form: FormData) {
 }
 
 export async function removeAreaMember(form: FormData) {
-  const parsed = member.omit({ level: true }).safeParse({
+  const parsed = member.safeParse({
     team: form.get("team"),
     user: form.get("user"),
   });
