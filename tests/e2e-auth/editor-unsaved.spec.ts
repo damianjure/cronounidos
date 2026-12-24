@@ -136,6 +136,23 @@ const savedStatus = (page: Page) =>
   page.locator(".editor-save-status").filter({ hasText: /^Guardado$/ });
 const question = (page: Page) =>
   page.getByRole("alertdialog", { name: leaveQuestion });
+const copies = (page: Page, id: string) =>
+  page.evaluate(
+    (meeting) =>
+      Object.keys(localStorage)
+        .filter(
+          (key) =>
+            key.startsWith("crono:editor-backup:") && key.includes(meeting),
+        )
+        .map(
+          (key) =>
+            JSON.parse(localStorage.getItem(key)!).snapshot.metadata
+              .title as string,
+        )
+        .sort(),
+    id,
+  );
+
 test("atrás con cambios sin guardar pregunta, y guardado alcanza con un atrás", async ({
   page,
 }, testInfo) => {
@@ -181,4 +198,62 @@ test("atrás con cambios sin guardar pregunta, y guardado alcanza con un atrás"
   await page.goBack();
   await expect(page).toHaveURL(/\/cronograma$/);
   await expect(question(page)).toHaveCount(0);
+});
+
+test("la copia anterior y lo nuevo conviven, y restaurar pregunta antes de pisar", async ({
+  page,
+}, testInfo) => {
+  const { id, storedTitle } = await createMeeting("Copia E2E ficticia");
+  await login(page);
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.goto(`/cronograma/${id}`);
+
+  // A first session leaves changes behind: the save never gets through.
+  await holdSaves(page, id);
+  await retitle(page, "Copia vieja");
+  await expect
+    .poll(() => copies(page, id), { timeout: 15_000 })
+    .toEqual(["Copia vieja"]);
+  await page.reload();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  const offer = page.getByText(
+    "Recuperamos cambios sin guardar de tu última sesión.",
+  );
+  await expect(offer).toBeVisible();
+
+  // New edits while the offer is open get their own copy.
+  const release = await holdSaves(page, id);
+  await retitle(page, "Cambio nuevo");
+  await expect
+    .poll(() => copies(page, id), { timeout: 15_000 })
+    .toEqual(["Cambio nuevo", "Copia vieja"]);
+  await release();
+
+  // Saving them keeps the older copy on offer.
+  await expect.poll(storedTitle, { timeout: 15_000 }).toBe("Cambio nuevo");
+  await expect(offer).toBeVisible();
+  await expect.poll(() => copies(page, id)).toEqual(["Copia vieja"]);
+  await offer.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath("offer.png") });
+
+  // Restoring over newer work asks first.
+  const restore = page.getByRole("button", { name: "Restaurar", exact: true });
+  await restore.click();
+  const confirm = page.getByRole("alertdialog", {
+    name: "¿Restaurar la copia?",
+  });
+  await expect(confirm).toContainText(
+    "Lo que cambiaste acá se pierde al restaurar.",
+  );
+  await page.screenshot({ path: testInfo.outputPath("restore-question.png") });
+  await confirm.getByRole("button", { name: "Seguir editando" }).click();
+  await expect(titleField(page)).toHaveValue("Cambio nuevo");
+  await restore.click();
+  await confirm.getByRole("button", { name: "Restaurar" }).click();
+  await expect(titleField(page)).toHaveValue("Copia vieja");
+  await expect(offer).toHaveCount(0);
+  // The older copy saves on top of the newer version, person included.
+  await expect.poll(storedTitle, { timeout: 15_000 }).toBe("Copia vieja");
+  await expect(page.locator(".notice.error")).toHaveCount(0);
+  await expect.poll(() => copies(page, id)).toEqual([]);
 });
