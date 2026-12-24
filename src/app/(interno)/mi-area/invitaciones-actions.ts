@@ -77,6 +77,47 @@ export async function createTeamLink(
   };
 }
 
+/** «Enlace para esta persona»: one use, tied to a record without account. */
+export async function createPersonLink(
+  _previous: LinkResult,
+  form: FormData,
+): Promise<LinkResult> {
+  void _previous;
+  const ids = personLinkIds.safeParse({
+    team: form.get("team"),
+    person: form.get("person"),
+  });
+  if (!ids.success) return { message: "Revisá el equipo y la persona." };
+  const base = appBaseUrl(process.env.APP_URL);
+  if (!base)
+    return {
+      message:
+        "Falta configurar la dirección de la aplicación: no se creó el enlace.",
+    };
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const created = await settle(
+    a.client.rpc("create_person_link", {
+      p_org: a.orgId,
+      p_person: ids.data.person,
+      p_team: ids.data.team,
+      p_purpose: "link",
+    }),
+    { data: null, error: { message: "" } },
+  );
+  const data = created.data as { token?: unknown } | null;
+  if (created.error || typeof data?.token !== "string")
+    return { message: "No podés crear un enlace para esta persona." };
+  revalidatePath("/mi-area/equipo");
+  revalidatePath("/personas/[id]", "page");
+  return {
+    ok: true,
+    message:
+      "Enlace creado. Se muestra una sola vez: copialo ahora. Sirve solo para esta persona y vence en 30 días.",
+    url: memberLinkUrl(base, data.token),
+  };
+}
+
 export async function cancelTeamLink(
   _previous: FormResult,
   form: FormData,
@@ -93,6 +134,7 @@ export async function cancelTeamLink(
   if (result.error || result.data !== true)
     return { message: "No se pudo cancelar: el enlace ya cambió de estado." };
   revalidatePath("/mi-area/equipo");
+  revalidatePath("/personas/[id]", "page");
   return { ok: true, message: "Enlace cancelado. Ya no sirve." };
 }
 
@@ -136,6 +178,11 @@ export async function createQrLink(
   const team = z.uuid().safeParse(form.get("team"));
   const level = parseQrLevel(form.get("level"));
   if (!team.success || !level) return { message: "Revisá el equipo y el rol." };
+  // With a record it is that person's link drawn as a code: always Integrante.
+  const person = form.get("person")
+    ? z.uuid().safeParse(form.get("person"))
+    : null;
+  if (person && !person.success) return { message: "Revisá la persona." };
   const base = appBaseUrl(process.env.APP_URL);
   if (!base)
     return {
@@ -145,11 +192,18 @@ export async function createQrLink(
   const a = await requireApprovedAccess();
   if (!a) return { message: "Volvé a ingresar." };
   const created = await settle(
-    a.client.rpc("create_qr_link", {
-      p_org: a.orgId,
-      p_team: team.data,
-      p_level: level,
-    }),
+    person
+      ? a.client.rpc("create_person_link", {
+          p_org: a.orgId,
+          p_person: person.data,
+          p_team: team.data,
+          p_purpose: "qr",
+        })
+      : a.client.rpc("create_qr_link", {
+          p_org: a.orgId,
+          p_team: team.data,
+          p_level: level,
+        }),
     { data: null, error: { message: "" } },
   );
   const data = created.data as { id?: unknown; token?: unknown } | null;
@@ -164,7 +218,7 @@ export async function createQrLink(
     message: QR_READY_NOTE,
     url: memberLinkUrl(base, data.token),
     linkId: data.id,
-    level,
+    level: person ? "collaborator" : level,
   };
 }
 
@@ -188,6 +242,8 @@ export async function closeQrLink(
   );
   return { ok: true, message: "" };
 }
+
+const personLinkIds = z.object({ team: z.uuid(), person: z.uuid() });
 
 const personInput = z.object({
   team: z.uuid(),

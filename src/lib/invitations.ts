@@ -96,6 +96,18 @@ const joinMessages: Record<string, string> = {
   // F1-18: la persona ya tiene una oferta pendiente de ese equipo.
   offer_pending:
     "Ya hay una oferta pendiente para esta persona: respondela en Inicio. El enlace no se usó.",
+  // DECISIONS 24/12/2026 · enlace para una persona puntual.
+  person_taken:
+    "Esa ficha ya tiene una cuenta. Si es tuya, ingresá con ella; si no, avisá a quien te invitó.",
+  person_inactive: "Esa ficha está desactivada. Avisá a quien te invitó.",
+  account_linked:
+    "Tu cuenta ya está vinculada a una ficha. El enlace no se usó.",
+  email_other_person:
+    "Tu correo ya figura en otra ficha. El enlace no se usó: avisá a quien te invitó.",
+  person_invited:
+    "Esa ficha tiene una invitación por correo pendiente. El enlace no se usó: entrá con esa invitación o pedí que la cancelen.",
+  person_scope:
+    "Esa ficha ahora está en más de un equipo. El enlace no se usó: pedí uno nuevo a Admin.",
 };
 export function linkJoinMessage(reason: string | undefined) {
   return (

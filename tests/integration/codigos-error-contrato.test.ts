@@ -305,6 +305,15 @@ const reshapedLater = [
   // propuesta» tiene su propia función.
   "save_member_access_guarded",
   "withdraw_team_responsible_proposal",
+  // Enlace para una persona: cuatro funciones nuevas, y el canje general y la
+  // vista previa ahora distinguen la fila de persona.
+  "may_link_person",
+  "person_record_reserved",
+  "person_link_targets",
+  "create_person_link",
+  "redeem_person_link",
+  "redeem_member_link",
+  "peek_member_link",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

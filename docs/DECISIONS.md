@@ -1714,3 +1714,14 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 5 de [PLAN-BAJAR
 - **A mitad de camino:** el equipo se crea primero. Si fallan los roles, se dice qué faltó y «Reintentar» no crea otro. Cerrar la hoja con el equipo ya creado lo abre.
 - «Activo» sale del alta y sigue al editar.
 - La lista para sumar personas aparece solo si la base deja editar la lista de ese equipo.
+
+## Enlace para una persona puntual — 24/12/2026
+
+**Aprobado por el propietario** («Sí, hacelo», a «¿Hago el enlace para una persona puntual?»). Surge de que entrar por el enlace o el QR general duplica a quien ya está en el directorio sin cuenta y sin correo cargado.
+
+- **Qué:** en alguien «Sin cuenta», «Enlace para esta persona» y su QR (lista del equipo y ficha). Quien entra lee «Vas a entrar como <nombre>», confirma con «Sí, soy yo» y queda vinculado a esa ficha, con sus puestos.
+- **Quién:** Admin, para cualquier ficha. Un Responsable, solo si la persona está en su equipo y en ningún otro. Se comprueba al crearlo y al canjearlo.
+- **Límites:** un solo uso; vence a los 30 días (QR: 10 minutos) y se anula como los enlaces de hoy. Da lo mismo que el enlace general: entra como Integrante del equipo del enlace.
+- **Se rechaza sin gastar el enlace** si la ficha ya tiene cuenta o está desactivada, si la cuenta que entra ya está vinculada o si su correo figura en otra ficha. Nunca se vincula por nombre; el enlace general no cambia.
+- **Antes de ingresar** no se muestra ningún dato de la persona.
+- **Sin equipo:** para una ficha que no está en ningún equipo, Admin elige en cuál entra.
