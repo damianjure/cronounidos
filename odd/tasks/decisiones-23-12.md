@@ -31,7 +31,7 @@ Objetivo: construir las decisiones de `docs/DECISIONS.md › Decisiones pendient
 - [x] T6 · S8, S9, S10, S15 · inline · a212c1f, ce0a313
 - [x] T7 · S11 · inline · d9b519c
 - [x] T8 · S12, S13 · inline · d9b519c, c44a6d6
-- [ ] T9 · S14, S16 · inline
+- [x] T9 · S14, S16 · inline · b935aca, 7536a2a
 - [ ] T10 · S7 · solo boceto
 
 ## Log
