@@ -205,7 +205,9 @@ test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento re
     name: "Arrastrar Prueba de sonido",
     exact: true,
   });
-  await rows.nth(1).scrollIntoViewIfNeeded();
+  // Keep both rows away from the viewport edges: near the bottom the drag
+  // auto-scrolls the page and the card ends up past its target.
+  await rows.first().evaluate((row) => row.scrollIntoView({ block: "center" }));
   const from = (await handle.boundingBox())!;
   const to = (await rows.nth(1).boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -344,7 +346,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(free).toContainText("Sin actividad");
   // It counts like any activity: 65 + 5 minutes.
   await expect(page.locator(".editor-metadata > summary")).toContainText(
-    "70 min",
+    "1 h 10 min",
   );
   await expect(page.locator(".editor-metadata > summary")).toContainText(
     "11:10",
