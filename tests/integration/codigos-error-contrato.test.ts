@@ -298,6 +298,9 @@ const reshapedLater = [
   "can_set_team_functions",
   "set_person_team_functions",
   "set_primary_function",
+  // Equipo del día sin líder; a quien salió de un equipo ya no se le pregunta.
+  "save_worship_day_team",
+  "list_my_availability_requests",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

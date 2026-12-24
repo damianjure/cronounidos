@@ -123,6 +123,21 @@ describe("el equipo del día: opcional y sin permiso nuevo", () => {
     expect((await day(U.musicResp)).team).toEqual([]);
   });
 
+  // «Quién lidera» es opcional en la pantalla: sin elegir a nadie se guarda igual.
+  it("sin líder guarda a todos y nadie queda marcado", async () => {
+    await saveTeam(U.musicResp, [memberA, memberB], memberA);
+    await saveTeam(U.musicResp, [memberB, memberC], null);
+    expect(await stored()).toEqual([
+      { person_id: memberB, position: 0, leads: false },
+      { person_id: memberC, position: 1, leads: false },
+    ]);
+    expect((await day(U.musicResp)).team.map((p) => p.leads)).toEqual([
+      false,
+      false,
+    ]);
+    await saveTeam(U.musicResp, [], null);
+  });
+
   it("el líder tiene que ser del equipo y solo puede haber uno", async () => {
     await saveTeam(U.musicResp, [memberA], memberA);
     await expect(saveTeam(U.musicResp, [memberA], memberB)).rejects.toThrow(
