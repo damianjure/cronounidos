@@ -52,6 +52,7 @@ const board = (canAssign?: boolean) =>
     blockPeople: [],
     assignGroups: () => [],
     nobodyAsked: () => true,
+    ownService: () => undefined,
     unchecked: () => false,
   }) as unknown as PositionsBoard;
 const render = (canAssign?: boolean) =>

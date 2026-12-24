@@ -119,7 +119,7 @@ export function BlockTypeForm({
         </p>
       )}
       <SubmitButton pendingText="Guardando…">
-        {initial ? "Guardar nueva versión del tipo" : "Crear tipo"}
+        {initial ? "Guardar cambios" : "Crear tipo"}
       </SubmitButton>
     </KeepForm>
   );

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { PATH_HEADER, signInUrl } from "@/lib/session-expired";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MessageCircle } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
 import { LinkProgress } from "@/components/link-progress";
 import { SubmitButton } from "@/components/submit-button";
@@ -13,6 +13,7 @@ import { loadMoreCounts, roleLine, type MoreCounts } from "@/lib/more-counts";
 import { loadNavContext } from "@/lib/nav-context";
 import { menuGroups, navigationFor } from "@/lib/nav";
 import { navIcons as icons } from "@/components/nav-icons";
+import { supportWhatsappHref } from "@/lib/support-whatsapp";
 import { permissionAsker } from "@/lib/permission-rpc";
 export const metadata = { title: "Más" };
 
@@ -78,6 +79,7 @@ export default async function More() {
     }
   }
   const role = roleLine(context);
+  const support = access.state === "approved" ? supportWhatsappHref() : null;
   return (
     <>
       <div className="page-heading">
@@ -128,6 +130,28 @@ export default async function More() {
           </section>
         );
       })}
+      {support && (
+        <section className="more-in-sidebar">
+          <h2 className="more-group-title">Ayuda</h2>
+          <TapList label="Ayuda">
+            <li className="tap-row">
+              <a href={support} target="_blank" rel="noreferrer">
+                <span className="tap-row-icon">
+                  <MessageCircle size={18} aria-hidden="true" />
+                </span>
+                <span className="tap-row-text">
+                  <strong>Escribinos por WhatsApp</strong>
+                </span>
+                <ChevronRight
+                  size={18}
+                  aria-hidden="true"
+                  className="tap-row-arrow"
+                />
+              </a>
+            </li>
+          </TapList>
+        </section>
+      )}
       {access.state === "approved" && (
         <LogoutForm className="more-signout">
           <SubmitButton variant="ghost" className="more-signout-button">

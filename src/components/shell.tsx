@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { usesPageStandard } from "@/lib/pantalla-estandar";
-import { Clock } from "lucide-react";
+import { Clock, MessageCircle } from "lucide-react";
 import { NavMenuIcon } from "@/components/ui-icons";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
@@ -58,9 +58,12 @@ function useVolver() {
 export function Shell({
   children,
   initialNav,
+  supportHref = null,
 }: {
   children: React.ReactNode;
   initialNav?: InitialNav;
+  /** The support chat; null hides it (no number configured). */
+  supportHref?: string | null;
 }) {
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
@@ -171,6 +174,14 @@ export function Shell({
                 </div>
               );
             })}
+            {supportHref && (
+              <div className="sidebar-group">
+                <a href={supportHref} target="_blank" rel="noreferrer">
+                  <MessageCircle size={18} aria-hidden="true" />
+                  Escribinos por WhatsApp
+                </a>
+              </div>
+            )}
           </nav>
         </aside>
       )}

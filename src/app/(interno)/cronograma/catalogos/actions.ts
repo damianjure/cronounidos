@@ -272,8 +272,9 @@ export async function replaceTemplateDefinition(form: FormData) {
   const id = idSchema.safeParse(form.get("id"));
   const meetingId = idSchema.safeParse(form.get("meetingId"));
   const version = versionSchema.safeParse(form.get("version"));
-  if (!id.success || !meetingId.success || !version.success)
+  if (!id.success || !version.success)
     redirect("/cronograma/catalogos?error=datos");
+  if (!meetingId.success) redirect("/cronograma/catalogos?error=sin-reunion");
   const { data: source, error: sourceError } = await a.client.rpc(
     "get_editor_snapshot",
     { p_meeting: meetingId.data },

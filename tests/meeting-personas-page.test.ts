@@ -1032,3 +1032,33 @@ describe("Quién está libre", () => {
     expect(await draw()).not.toContain("Quién está libre");
   });
 });
+
+describe("«¿Vos también vas a servir?»", () => {
+  const drawn = async (serves: boolean | null, ask = true, closed = false) => {
+    m.rpc = answers({
+      get_meeting_staffing: ok(staffingView(closed)),
+      meeting_lead_service: ok([
+        { team_id: musica, person_id: uid(150), serves, ask, day: base.day },
+      ]),
+    });
+    return draw();
+  };
+
+  it("se pregunta dentro del equipo propio, y contestada se puede cambiar", async () => {
+    const asked = await drawn(null);
+    expect(asked.match(/¿Vos también vas a servir\?/g)).toHaveLength(1);
+    expect(asked).toContain("Es solo para esta reunión.");
+    expect(asked).not.toContain(">Cambiar</button>");
+    const yes = await drawn(true);
+    expect(yes).toContain("Vas a servir");
+    expect(yes).toMatch(/name="serves" value="no"\/><button>Cambiar/);
+    const no = await drawn(false);
+    expect(no).toContain("No vas a servir, solo organizás");
+    expect(no).toMatch(/name="serves" value="si"\/><button>Cambiar/);
+  });
+
+  it("no se pregunta por otra persona ni con la reunión cerrada", async () => {
+    expect(await drawn(null, false)).not.toContain("vas a servir");
+    expect(await drawn(null, true, true)).not.toContain("vas a servir");
+  });
+});

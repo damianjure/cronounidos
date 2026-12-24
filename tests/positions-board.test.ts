@@ -43,6 +43,7 @@ function board({
   day = DAY,
   declined = ok([]),
   positions = [],
+  service = ok([]),
 }: {
   availability?: Record<string, Read>;
   offered?: Record<string, Read>;
@@ -52,6 +53,8 @@ function board({
   /** The «No puedo» answers given to posts of this meeting. */
   declined?: Read;
   positions?: unknown[];
+  /** «¿Vos también vas a servir?» */
+  service?: Read;
 }) {
   const query = (result: Read, whenDeclined = result) => {
     const chain: Record<string, unknown> = {
@@ -82,6 +85,7 @@ function board({
         });
       if (name === "team_availability")
         return availability[args.p_team] ?? ok([]);
+      if (name === "meeting_lead_service") return service;
       if (name === "team_offered_days") return offered[args.p_team] ?? ok([]);
       return ok([]);
     },
@@ -293,5 +297,67 @@ describe("sin permiso por código o por texto", () => {
       },
     });
     expect(value.unchecked(MUSIC)).toBe(true);
+  });
+});
+
+describe("«¿Vos también vas a servir?»", () => {
+  const lead = (serves: boolean | null, ask = true, day = DAY) =>
+    ok([{ team_id: MUSIC, person_id: ANA, serves, ask, day }]);
+
+  it("el «Sí» para la reunión vale más que un «no puedo» anterior, y solo para su fecha", async () => {
+    const availability = { [MUSIC]: answer("cannot") };
+    expect(
+      rows(await board({ service: lead(true), availability }), MUSIC),
+    ).toEqual([["Pueden", "Dijo que puede"]]);
+    expect(
+      rows(
+        await board({ service: lead(true, true, "2099-10-27"), availability }),
+        MUSIC,
+      ),
+    ).toEqual([["No pueden", "Dijo que no puede"]]);
+  });
+
+  it("el «No» oculta también donde la pantalla mira otra fecha de la reunión", async () => {
+    const value = await board({ service: lead(false, true, "2099-10-27") });
+    expect(value.assignGroups(MUSIC, uuid(8))).toEqual([]);
+  });
+
+  it("«Sí»: figura entre quienes pueden, como «(vos)», solo en ese equipo", async () => {
+    const value = await board({ service: lead(true) });
+    const [group] = value.assignGroups(MUSIC, uuid(8));
+    expect(group.people[0]).toMatchObject({
+      name: "Ana Ficticia (vos)",
+      confirms: true,
+    });
+    expect(group.people[0].detail).toContain("Dijo que puede");
+    expect(rows(value, MEDIA)).toEqual([["Equipo", "0 veces este mes"]]);
+  });
+
+  it("«No»: no se ofrece en ese equipo, ni en la ficha de la actividad", async () => {
+    const value = await board({
+      service: lead(false),
+      availability: { [MUSIC]: answer("can") },
+    });
+    expect(value.assignGroups(MUSIC, uuid(8))).toEqual([]);
+    expect(value.pickerTeams()[0].groups).toEqual([]);
+    expect(value.assignGroups(MEDIA, uuid(8))).toHaveLength(1);
+  });
+
+  it("sin contestar no cambia la lista; lo de otra persona no se pregunta", async () => {
+    const value = await board({ service: lead(null) });
+    expect(rows(value, MUSIC)).toEqual([["Equipo", "0 veces este mes"]]);
+    expect(value.ownService(MUSIC)).toMatchObject({ serves: null });
+    expect(value.ownService(MEDIA)).toBeUndefined();
+    expect(
+      (await board({ service: lead(null, false) })).ownService(MUSIC),
+    ).toBeUndefined();
+  });
+
+  it("una ausencia cargada gana sobre el «Sí», y una lectura fallida no oculta a nadie", async () => {
+    const away = [{ person_id: ANA, starts_on: DAY, ends_on: DAY }];
+    expect(rows(await board({ service: lead(true), away }), MUSIC)).toEqual([
+      ["Equipo", "Cargó una ausencia"],
+    ]);
+    expect(rows(await board({ service: broken }), MUSIC)).toHaveLength(1);
   });
 });

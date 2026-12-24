@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   nav: vi.fn(),
   editor: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({
   accessContext: m.access,
   enforceProfileGate: vi.fn(),

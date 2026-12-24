@@ -47,6 +47,8 @@ it("shows coverage with a percentage and load per person for the chosen period",
   expect(html).toContain("<caption>Cobertura por equipo</caption>");
   expect(html).toContain("<td>Media</td><td>4</td><td>3</td><td>75%</td>");
   expect(html).toContain("<td>Ana Ficticia</td><td>5</td><td>1</td>");
+  expect(html).toContain('<th scope="col">Reuniones</th>');
+  expect(html).toContain("5 participaciones, 1 respondió");
 });
 it("answers the shared 404 without loading report data when unprivileged", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });

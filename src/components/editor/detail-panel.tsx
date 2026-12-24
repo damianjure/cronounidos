@@ -180,6 +180,9 @@ export function DetailPanel({
   const listKey = `${active?.clientKey}:${active?.teamId ?? ""}`;
   const team =
     chosenTeam?.key === listKey ? chosenTeam.id : (active?.teamId ?? "");
+  // A team with posts of its own fills them in Personas: the list of people is
+  // not offered here, only the way to choose who leads (owner, 23/12/2026).
+  const ownPosts = (teamPosts[active?.teamId ?? ""]?.lines.length ?? 0) > 0;
   // Rows taken out with a tap, to give them back as they were.
   const removed = useRef(new Map<string, EditorBlock["responsibles"]>());
   async function toggle(personId: string) {
@@ -219,6 +222,45 @@ export function DetailPanel({
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const minutesId = useId();
   const noteOpen = !!active && (!!active.notes || noteFor === active.clientKey);
+  const picker = active && (
+    <ResponsiblePicker
+      key={listKey}
+      people={catalog.people}
+      data={pickerData}
+      teams={catalog.teams}
+      teamId={team}
+      onTeam={(id) => setChosenTeam({ key: listKey, id })}
+      day={snapshot.metadata.date}
+      unavailable={unavailable}
+      selected={new Set(active.responsibles.map((r) => r.personId))}
+      canCreatePerson={canCreatePerson}
+      disabled={busy}
+      onToggle={(id) => void toggle(id)}
+      onGuest={(name) => {
+        const added = addGuest(active.guests, name, "");
+        if (added.ok) edit({ guests: added.guests });
+        else
+          setError(
+            added.reason === "full"
+              ? "Una actividad admite hasta 20 invitados."
+              : "Ese invitado ya está en la actividad.",
+          );
+      }}
+      onCreatePerson={async (firstName, lastName) => {
+        const created = await createPerson(firstName, lastName, team || null);
+        if (!created) return false;
+        edit({
+          responsibles: toggleResponsible(
+            active.responsibles,
+            created.personId,
+            team,
+          ).responsibles,
+        });
+        announce(`${created.name} quedó en el directorio y como responsable.`);
+        return true;
+      }}
+    />
+  );
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
       {active ? (
@@ -671,51 +713,14 @@ export function DetailPanel({
                       </div>
                     ),
                   )}
-                  <ResponsiblePicker
-                    key={listKey}
-                    people={catalog.people}
-                    data={pickerData}
-                    teams={catalog.teams}
-                    teamId={team}
-                    onTeam={(id) => setChosenTeam({ key: listKey, id })}
-                    day={snapshot.metadata.date}
-                    unavailable={unavailable}
-                    selected={
-                      new Set(active.responsibles.map((r) => r.personId))
-                    }
-                    canCreatePerson={canCreatePerson}
-                    disabled={busy}
-                    onToggle={(id) => void toggle(id)}
-                    onGuest={(name) => {
-                      const added = addGuest(active.guests, name, "");
-                      if (added.ok) edit({ guests: added.guests });
-                      else
-                        setError(
-                          added.reason === "full"
-                            ? "Una actividad admite hasta 20 invitados."
-                            : "Ese invitado ya está en la actividad.",
-                        );
-                    }}
-                    onCreatePerson={async (firstName, lastName) => {
-                      const created = await createPerson(
-                        firstName,
-                        lastName,
-                        team || null,
-                      );
-                      if (!created) return false;
-                      edit({
-                        responsibles: toggleResponsible(
-                          active.responsibles,
-                          created.personId,
-                          team,
-                        ).responsibles,
-                      });
-                      announce(
-                        `${created.name} quedó en el directorio y como responsable.`,
-                      );
-                      return true;
-                    }}
-                  />
+                  {ownPosts ? (
+                    <details className="conduct-picker">
+                      <summary>Elegir quién conduce</summary>
+                      {picker}
+                    </details>
+                  ) : (
+                    picker
+                  )}
                   {active.responsibles.length > 0 && (
                     <p className="assign-group-title responsible-chosen">
                       Elegidas

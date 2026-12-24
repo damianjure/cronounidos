@@ -349,6 +349,28 @@ export async function replaceBlockPerson(
 }
 
 /** Responsable de participación del equipo en esta reunión (E17 T11). Vacío lo deja sin elegir. */
+/** «¿Vos también vas a servir?», answered by the Responsable for themselves. */
+export async function setLeadService(form: FormData) {
+  const value = z
+    .object({
+      meetingId: z.uuid(),
+      teamId: z.uuid(),
+      serves: z.enum(["si", "no"]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!value.success) return await invalid(form, "datos");
+  const p = value.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("set_meeting_lead_service", {
+    p_meeting: p.meetingId,
+    p_team: p.teamId,
+    p_serves: p.serves === "si",
+  });
+  if (error && isDbError(error, "alreadyAssigned"))
+    return await invalid(form, "lugar");
+  await finish(form, p.meetingId, error);
+}
 export async function setParticipationLead(form: FormData) {
   const value = z
     .object({

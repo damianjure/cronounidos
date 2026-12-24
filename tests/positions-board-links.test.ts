@@ -75,6 +75,7 @@ function board({
     blockPeople,
     assignGroups: () => [],
     nobodyAsked: () => false,
+    ownService: () => undefined,
     unchecked: () => false,
   } as unknown as PositionsBoard;
 }

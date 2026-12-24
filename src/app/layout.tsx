@@ -5,6 +5,7 @@ import { Nunito_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
 import { loadInitialNav } from "@/lib/nav-initial-server";
+import { supportWhatsappHref } from "@/lib/support-whatsapp";
 import "./globals.css";
 // Self-hosted at build time: same type on Apple, Android and Windows, with no
 // runtime request to a third party (keeps the CSP and privacy unchanged).
@@ -63,7 +64,14 @@ export default async function Layout({
       </head>
       <body>
         <Providers>
-          <Shell initialNav={initialNav}>{children}</Shell>
+          <Shell
+            initialNav={initialNav}
+            supportHref={
+              initialNav?.access === "approved" ? supportWhatsappHref() : null
+            }
+          >
+            {children}
+          </Shell>
         </Providers>
       </body>
     </html>
