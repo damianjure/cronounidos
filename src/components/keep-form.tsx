@@ -43,7 +43,8 @@ export function KeepForm({
   );
   // Refused: what was typed is still unsaved, so the leave warning comes back.
   useEffect(() => {
-    if (state.message) ref.current?.dispatchEvent(new Event("input"));
+    if (state.message)
+      ref.current?.dispatchEvent(new Event("input", { bubbles: true }));
   }, [state, ref]);
   return (
     <form
