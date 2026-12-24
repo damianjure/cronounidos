@@ -3,6 +3,7 @@ import { removeTeamMember } from "@/app/(interno)/personas/actions";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
 import { removeFromTeamNote } from "@/lib/remove-from-team";
+import { FUNCTIONS_LOCKED_NOTE } from "@/lib/team-permissions";
 import { TeamFunctionsForm } from "./team-functions-form";
 
 /**
@@ -20,6 +21,7 @@ export function TeamMemberManage({
   selected,
   canAssign,
   canList,
+  functionsLocked = false,
   proposed = false,
   responsibleControl,
 }: {
@@ -30,13 +32,18 @@ export function TeamMemberManage({
   selected: string[];
   canAssign: boolean;
   canList: boolean;
+  /** The person leads this team and the viewer may not change their functions. */
+  functionsLocked?: boolean;
   /** A pending «ser Responsable» proposal, cancelled with the removal. */
   proposed?: boolean;
   responsibleControl: ReactNode;
 }) {
   return (
     <>
-      {canAssign && (
+      {canAssign && functionsLocked && (
+        <p className="muted">{FUNCTIONS_LOCKED_NOTE}</p>
+      )}
+      {canAssign && !functionsLocked && (
         <TeamFunctionsForm
           teamId={teamId}
           personId={personId}

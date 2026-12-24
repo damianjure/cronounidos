@@ -21,7 +21,7 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   m.from.mockImplementation(() => {
     const chain: Record<string, unknown> = {};
-    chain.select = chain.eq = () => chain;
+    chain.select = chain.eq = chain.maybeSingle = () => chain;
     chain.order = () => Promise.resolve({ data: [], error: null });
     chain.then = (resolve: (value: unknown) => unknown) =>
       Promise.resolve({ data: [], error: null }).then(resolve);

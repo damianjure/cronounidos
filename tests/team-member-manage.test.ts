@@ -16,7 +16,11 @@ vi.mock("@/lib/auth", () => ({ requireAccess: vi.fn() }));
 
 import { TeamMemberManage } from "@/components/directory/team-member-manage";
 
-const render = (canAssign: boolean, canList: boolean) =>
+const render = (
+  canAssign: boolean,
+  canList: boolean,
+  functionsLocked = false,
+) =>
   renderToStaticMarkup(
     createElement(TeamMemberManage, {
       teamId: "11111111-1111-4111-8111-000000000001",
@@ -26,6 +30,7 @@ const render = (canAssign: boolean, canList: boolean) =>
       selected: [],
       canAssign,
       canList,
+      functionsLocked,
       responsibleControl: createElement("p", null, "CONTROL-RESPONSABLE"),
     }),
   );
@@ -48,4 +53,15 @@ it("poder editar la nómina sin «asignar» (p. ej. «Manejar integrantes»): qu
   expect(html).toContain("Quitar del equipo");
   expect(html).not.toContain("Guitarra");
   expect(html).toContain("CONTROL-RESPONSABLE");
+});
+
+it("a un Responsable no se le ofrecen las funciones: dice quién las cambia", () => {
+  const html = render(true, true, true);
+  expect(html).not.toContain("Guitarra");
+  expect(html).toContain(
+    "Solo esta persona o Admin puede cambiar sus funciones.",
+  );
+  expect(html).toContain("Quitar del equipo");
+  // Quien igual no las podía cambiar no necesita la aclaración.
+  expect(render(false, true, true)).not.toContain("Solo esta persona o Admin");
 });

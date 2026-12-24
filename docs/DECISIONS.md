@@ -1652,3 +1652,10 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 **Respondida por el propietario** («Sí, fijos»).
 
 - **Límites de la base local:** los valores altos de `supabase/config.toml` quedan fijos, porque las pruebas automáticas dependen de ellos. Las direcciones `/crono` se quitan. Solo vale en la máquina local; producción no usa ese archivo.
+
+### Funciones de un Responsable (24/12/2026)
+
+**Respondida por el propietario** («Sí, hacelo así»). Surge de que todo Responsable figura en la lista de su equipo.
+
+- **Fechas:** quien asigna en el equipo ve las fechas en que el Responsable no puede, para no asignarlo mal.
+- **Funciones:** las del Responsable en su equipo, y su función principal, solo las cambian esa persona o Admin. Tampoco las cambia otro Responsable del mismo equipo ni el de Programa.
