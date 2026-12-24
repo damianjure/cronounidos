@@ -182,7 +182,7 @@ export function NewMeetingForm({
   // Where the proposal comes from, said only while it is still untouched.
   const proposed = path === "blank" ? blank : null;
   const proposedWhen =
-    proposed && values.startLocalTime === proposed.startLocalTime
+    proposed && values.date && values.startLocalTime === proposed.startLocalTime
       ? values.date === proposed.date
         ? "Próxima fecha libre"
         : values.date === defaultDate

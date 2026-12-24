@@ -8,6 +8,9 @@ export async function startBlankMeeting(page: Page, date: string) {
   await page.locator('input[name="date"]').fill(date);
   await page.locator('input[name="startLocalTime"]').fill("10:00");
   await page.getByRole("button", { name: "Siguiente" }).click();
+  await page
+    .getByRole("heading", { name: "¿Qué equipos participan?" })
+    .waitFor();
   const clear = page.getByRole("button", { name: "Desmarcar todos" });
   if (await clear.isVisible()) await clear.click();
 }
