@@ -18,19 +18,10 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Decidir: en «Cargar personas», avisar «ya está cargada» mientras se escribe (hoy se marca recién al «Revisar»). (pregunta del propietario, 13/12/2026)
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: textos propuestos en el informe (sin decidir), más el aviso largo «Listo. Si nombraste a alguien…» de `/mi-area/equipo`. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Revertir `supabase/config.toml` al terminar la pasada: config.toml:158,196,205,208 con comentarios PASADA. Nota 29/11: la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. (h:597) (Preparación de la pasada sin celular, 18/11/2026)
-- [ ] «Ficha de persona › Equipos»: cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Registro de lo que hoy no se cubre: la eliminación de la canción y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. (registro y deshacer, 10/12/2026)
 - [ ] Baja · En la hoja, un error al guardar letra o cifrado cierra la hoja y muestra el aviso en la lista (igual que antes, cuando se cerraba la ficha). Ver si conviene dejarla abierta. (hoja de la canción, 15/12/2026)
 - [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». (ficha de canción, 14/12/2026)
 - [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
-
-### Asignar por rol: lo que quedó afuera (19/12/2026)
-
-**Esperan una decisión del propietario (19/12/2026, cierre de asignar por rol):**
-
-- [ ] **«De antes» y la lista de personas de la ficha.** «De antes» ya reemplaza a «Asignación existente» cuando el equipo tiene puestos (boceto aprobado, 18/12/2026). Queda: ¿la lista de personas se oculta cuando el equipo tiene puestos (hoy se mantiene)? Sin tu respuesta no se toca. (T5) (antes también en «Asignar por rol: lo que quedó afuera»)
-- [ ] **Colaborador de Programa y pedir puestos.** Hoy no pasa `can_edit_roles_in` y no ve «Pedir a {equipo}». Si debe poder, es cambio de permisos: migración, revisión de `rls-reviewer` y tanda aparte. (T2) (antes también en «Asignar por rol: lo que quedó afuera»)
-- [ ] **Opción C: ligar un puesto a una actividad.** Es cambio de esquema y no se hace salvo que lo pidas; «en esta reunión» ya cubre el uso actual. (T5) (antes también en «Asignar por rol: lo que quedó afuera»)
 
 ## Por construir o arreglar (código)
 
@@ -83,7 +74,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
 - [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
-### Reunión y editor (30)
+### Reunión y editor (31)
 
 - [ ] Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] Editor: el autoguardado deshabilita los campos mientras guarda (`meeting-editor.tsx`, `fieldset disabled={busy}`); quien retoma la escritura justo ahí pierde el foco. Sin probar en navegador. (auditoría general, 22/12/2026)
@@ -116,6 +107,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. (revisión de código, 14/12/2026)
 - [ ] Choques de horario: no contar el puesto de una persona contra una actividad suya de la misma reunión. Siguen avisando dos reuniones a la vez y dos actividades al mismo tiempo. Lleva migración (`private.staffing_pairs`), que también usan disponibilidad y carga: revisar las dos. (decisión del propietario, 23/12/2026)
 - [ ] Un solo número de confirmados: puestos obligatorios confirmados, igual en la lista de Reuniones, Personas y Respuestas. Hoy la lista cuenta personas (`cronograma-faces.tsx`). (decisión del propietario, 23/12/2026)
+- [ ] Ficha de una actividad: ocultar la lista para elegir personas cuando el equipo tiene puestos. Quien ya estaba cargado sigue a la vista como «De antes» y se puede quitar; elegir quién conduce no cambia (`src/components/editor/detail-panel.tsx`). (decisión del propietario, 23/12/2026)
 
 ### En vivo (17)
 

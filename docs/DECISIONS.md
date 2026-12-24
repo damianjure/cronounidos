@@ -1615,3 +1615,12 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **Borde de atención:** lo lleva «Te falta» de Mi servicio. La tarjeta «Ahora» de Inicio no, porque ya es la más destacada de la pantalla.
 - **«Reunión de equipo» del Responsable:** se suma una entrada en Calendario; en Inicio no.
 - **Inicio de quien ve el equipo y la reunión:** las dos tarjetas quedan separadas. Se revisa con lo que digan los testers.
+
+### Decisiones pendientes, tanda 3 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir la primera.
+
+- **Elegir personas en la ficha de una actividad:** si el equipo tiene puestos, la lista no se muestra. Quien ya estaba cargado sigue a la vista como «De antes» y se puede quitar. Elegir quién conduce no cambia.
+- **Integrante de Programa:** no pide puestos a otros equipos. No cambian los permisos.
+- **Ligar un puesto a una actividad:** no se hace. Se vuelve a mirar si lo piden los testers.
+- **Cuentas con lista y acceso desparejos:** se emparejan caso por caso, con el sí del propietario en cada uno.
