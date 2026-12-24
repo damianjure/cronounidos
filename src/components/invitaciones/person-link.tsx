@@ -70,7 +70,14 @@ function TargetLink({
       <form action={action} className="stack-compact">
         <input type="hidden" name="person" value={target.person} />
         <input type="hidden" name="team" value={target.team} />
-        <Button type="submit" variant="outline" disabled={pending}>
+        {/* Full width like «Mostrar QR»: the team list left-aligns its
+            forms and made this one narrower. */}
+        <Button
+          type="submit"
+          variant="outline"
+          className="w-full"
+          disabled={pending}
+        >
           {pending ? "Creando…" : "Enlace para esta persona"}
         </Button>
       </form>
