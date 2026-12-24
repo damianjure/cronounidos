@@ -429,6 +429,21 @@ export async function setTeamResponsible(form: FormData) {
   if (!naming && !retiring && !isConfirmed(form))
     redirect(`${base}&error=confirmar`);
   const client = await context();
+  if (retiring) {
+    // Its own function: it can only cancel a pending proposal, never demote
+    // someone who accepted while this screen was open.
+    const { data, error } = await client.rpc(
+      "withdraw_team_responsible_proposal",
+      { p_team: parsed.data.team, p_user: parsed.data.user },
+    );
+    if (error) redirect(`${base}&error=equipo`);
+    revalidatePath("/mi-area/equipo");
+    redirect(
+      data === "withdrawn"
+        ? `${base}&ok=propuesta-retirada`
+        : `${base}&error=${data === "accepted" ? "ya-acepto" : "sin-propuesta"}`,
+    );
+  }
   const { error } = await client.rpc("set_team_responsible", {
     p_team: parsed.data.team,
     p_user: parsed.data.user,
@@ -436,11 +451,7 @@ export async function setTeamResponsible(form: FormData) {
   });
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
-  const done = retiring
-    ? "propuesta-retirada"
-    : naming
-      ? "responsable"
-      : "sin-responsable";
+  const done = naming ? "responsable" : "sin-responsable";
   redirect(`${base}&ok=${done}`);
 }
 

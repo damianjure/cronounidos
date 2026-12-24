@@ -304,6 +304,7 @@ const reshapedLater = [
   // Guardar un cargo comprueba también el rol especial, y «Retirar la
   // propuesta» tiene su propia función.
   "save_member_access_guarded",
+  "withdraw_team_responsible_proposal",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

@@ -229,6 +229,7 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y exige que la persona sea integrante de ESE equipo (si no, `Invalid account`, igual que sin cuenta) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, pero con una regla más estricta para esta entrada: Administración siempre; Programa solo en un equipo que no tiene Responsable (`private.can_name_from_sheet`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
 
+`withdraw_team_responsible_proposal(p_team, p_user)` (migración `20270218130000`) es lo que usa «Retirar la propuesta»: solo cancela una propuesta pendiente y devuelve `withdrawn`, `accepted` (la persona ya es Responsable; no cambia nada) o `gone`. Misma autoridad que `set_team_responsible`, que queda para nombrar y «Quitar como Responsable».
 
 ### Reemplazo en el historial de Puestos
 
