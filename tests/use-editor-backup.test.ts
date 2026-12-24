@@ -319,6 +319,22 @@ describe("hook de la copia local del editor", () => {
     expect(storedTitles()).toEqual(["Editado"]);
   });
 
+  it("con las cinco copias esperando respuesta, lo nuevo no pisa ninguna", () => {
+    ["A", "B", "C", "D", "E"].forEach((title, slot) =>
+      data.set(
+        backupKey(USER, MEETING, slot),
+        serializeBackup(titled(title), snapshot(), now) as string,
+      ),
+    );
+    start();
+    typeNew();
+    expect(storedTitles()).toEqual(["A", "B", "C", "D", "E"]);
+    expect(result.offered?.metadata.title).toBe("A");
+    // Choosing one frees its place, and what is being edited takes it.
+    result.discard();
+    expect(storedTitles()).toEqual(["B", "C", "D", "E", "Nuevo"]);
+  });
+
   it("cerrar sesión borra todas las copias", () => {
     store(USER, edited(), snapshot());
     start();

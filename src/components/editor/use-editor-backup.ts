@@ -32,6 +32,8 @@ const SLOTS = Array.from({ length: BACKUP_SLOTS }, (_, slot) => slot);
  * - While a copy waits for the person, new edits are copied to another slot, so
  *   neither one replaces the other. The older one survives the person's own
  *   saves, and both are offered, one after the other, if the page is closed.
+ *   With every slot waiting for the person, new edits are not copied until one
+ *   is chosen: no waiting copy is ever overwritten.
  * - Copies are kept per person: `userId` is part of the key. A copy whose base
  *   is no longer the server's (somebody else saved) is reported as `stale`
  *   instead of being dropped; it stays until the person discards it.
@@ -72,8 +74,8 @@ export function useEditorBackup({
   const pendingRef = useRef(pending);
   // The last server state the pending copies are compared with.
   const serverRef = useRef(initial);
-  // Slot of the copy of what is being edited now.
-  const own = useRef(0);
+  // Slot of the copy of what is being edited now; none while all of them wait.
+  const own = useRef<number | null>(null);
   const backupActive = useRef(false);
 
   const show = useCallback((next: Pending) => {
@@ -84,6 +86,18 @@ export function useEditorBackup({
   /** Puts the oldest slot that needs the person on screen. */
   const showNext = useCallback(() => {
     const storage = browserBackupStorage();
+    if (own.current === null) {
+      // Empty, broken or identical to the server: nothing to lose there.
+      const free = SLOTS.find((slot) => {
+        const raw = readRawBackup(storage, owner, meetingId, slot);
+        const { action } = decideBackup(raw, serverRef.current);
+        return action === "none" || action === "clear";
+      });
+      if (free !== undefined) {
+        clearBackup(storage, owner, meetingId, free);
+        own.current = free;
+      }
+    }
     for (const slot of SLOTS) {
       if (slot === own.current) continue;
       const decision = decideBackup(
@@ -101,17 +115,9 @@ export function useEditorBackup({
 
   useEffect(() => {
     if (!enabled) return;
-    const storage = browserBackupStorage();
     // Copies from before they were isolated by person are never offered.
-    clearLegacyBackup(storage, meetingId);
-    // Empty, broken or identical to the server: nothing to lose there.
-    const free = SLOTS.find((slot) => {
-      const raw = readRawBackup(storage, owner, meetingId, slot);
-      const { action } = decideBackup(raw, serverRef.current);
-      return action === "none" || action === "clear";
-    });
-    own.current = free ?? BACKUP_SLOTS - 1;
-    if (free !== undefined) clearBackup(storage, owner, meetingId, free);
+    clearLegacyBackup(browserBackupStorage(), meetingId);
+    own.current = null;
     showNext();
   }, [enabled, owner, meetingId, showNext]);
 
@@ -145,6 +151,7 @@ export function useEditorBackup({
 
   useEffect(() => {
     if (!enabled || pending.phase === "checking") return;
+    if (own.current === null) return;
     const storage = browserBackupStorage();
     if (!dirty) {
       // Saved (autosave, manual save or publish) or discarded.
@@ -168,7 +175,8 @@ export function useEditorBackup({
     }
   }, [
     enabled,
-    pending.phase,
+    // The whole notice, not its phase: choosing a copy may free a slot.
+    pending,
     dirty,
     busy,
     suspended,
@@ -201,7 +209,7 @@ export function useEditorBackup({
         own.current,
       );
       backupActive.current = true;
-      clearBackup(storage, owner, meetingId, replaced);
+      if (replaced !== null) clearBackup(storage, owner, meetingId, replaced);
       onRestore(current.snapshot);
       showNext();
     },
