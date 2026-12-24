@@ -197,41 +197,6 @@ test("fin planificado identifica el cambio de día", async ({ page }) => {
   );
 });
 
-// Needs the guest header ("Ingresar" link); /demo/* now requires a session,
-// so this case cannot run here. Covered by unit tests of the guest shell.
-test.skip("el enlace público muestra espera sin introducir un boundary de streaming", async ({
-  page,
-}) => {
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route("**/ingresar**", async (route) => {
-    await gate;
-    await route.continue();
-  });
-  try {
-    await page.reload();
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Ingresar", exact: true })
-      .click();
-    await expect(
-      page.getByRole("status", { name: "Cargando página", exact: true }),
-    ).toBeVisible();
-    release();
-    await expect(page).toHaveURL(/\/ingresar$/);
-    await expect(
-      page.getByRole("heading", { name: "Entrá a tu equipo", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("status", { name: "Cargando página", exact: true }),
-    ).toHaveCount(0);
-  } finally {
-    release();
-  }
-});
-
 test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento reducido", async ({
   page,
 }) => {
