@@ -400,13 +400,34 @@ it("another date puts everyone back to not asked", async () => {
 });
 
 it("availability stops listing a day where the person already holds a place", async () => {
+  // Only members are asked.
   await db.exec(
-    `insert into private.availability_requests(org_id,team_id,person_id,date) values('${org}','${media}','${ana}','2099-01-11'),('${org}','${media}','${ana}','2099-01-18')`,
+    `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${media}','${ana}') on conflict do nothing;
+     insert into private.availability_requests(org_id,team_id,person_id,date) values('${org}','${media}','${ana}','2099-01-11'),('${org}','${media}','${ana}','2099-01-18')`,
   );
   await as(anaUser);
   expect(
     await rows("select date::text from public.list_my_availability_requests()"),
   ).toEqual([{ date: "2099-01-18" }]);
+});
+
+it("availability stops asking for a team the person left, and asks again if they return", async () => {
+  const listed = async () => {
+    await as(anaUser);
+    return rows(
+      "select date::text from public.list_my_availability_requests() where date='2099-01-18'",
+    );
+  };
+  expect(await listed()).toHaveLength(1);
+  const [member] = await rows<{ r: string }>(
+    `with gone as (delete from public.team_memberships where team_id='${media}' and person_id='${ana}' returning *)
+     select row_to_json(gone)::text r from gone`,
+  );
+  expect(await listed()).toEqual([]);
+  await db.exec(
+    `insert into public.team_memberships select * from json_populate_record(null::public.team_memberships,'${member.r}')`,
+  );
+  expect(await listed()).toHaveLength(1);
 });
 
 it("cancelling a meeting with parallel programmes mails each person once", async () => {
