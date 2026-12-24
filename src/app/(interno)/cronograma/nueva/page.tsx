@@ -17,7 +17,7 @@ import {
   NewMeetingForm,
   NewRehearsalForm,
 } from "@/components/editor/new-meeting-form";
-import { latestPerMeeting } from "@/lib/new-meeting";
+import { latestPerMeeting, proposedBlank } from "@/lib/new-meeting";
 export const metadata = { title: "Nueva reunión" };
 
 type Params = { date?: string; tipo?: string; volver?: string };
@@ -155,6 +155,31 @@ export default async function NewMeeting({
     id: String(t.id),
     name: String(t.name),
   }));
+  // «En blanco» starts from the last meeting: its next free date, its time and
+  // its teams. Without knowing which days are taken, nothing is proposed.
+  const proposal =
+    pastRows.error || aheadRows.error
+      ? null
+      : proposedBlank(
+          previous[0],
+          [...(pastRows.data ?? []), ...(aheadRows.data ?? [])].map((m) =>
+            String(m.date),
+          ),
+          today,
+        );
+  const invited = proposal
+    ? await a.client
+        .from("meeting_teams")
+        .select("team_id")
+        .eq("meeting_id", previous[0].id)
+    : null;
+  const lastTeams = new Set(
+    (invited?.error ? [] : (invited?.data ?? [])).map((t) => String(t.team_id)),
+  );
+  const blank = proposal && {
+    ...proposal,
+    teamIds: teams.filter((t) => lastTeams.has(t.id)).map((t) => t.id),
+  };
   // Someone who edits meetings and also leads a team picks one form at a time.
   const both = rehearsalTeams.length > 0;
   const forTeam = both && tipo === "equipo";
@@ -215,6 +240,7 @@ export default async function NewMeeting({
       bases={bases}
       basesFailed={Boolean(baseRows.error)}
       previous={previous}
+      blank={blank}
       teams={teams}
       teamsFailed={Boolean(teamRows.error)}
     />

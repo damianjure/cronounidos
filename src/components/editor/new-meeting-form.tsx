@@ -39,6 +39,8 @@ import { argentinaDate } from "@/lib/schedule-list";
 import { weekdayDateLabel } from "@/lib/date-label";
 import {
   nextFreeDate,
+  WEEKDAY_SHORT,
+  type BlankProposal,
   proposedBaseDate,
   proposedCopyDate,
   type PreviousMeeting,
@@ -72,7 +74,6 @@ type Path = "copy" | "base" | "template" | "blank";
 type Step = "source" | "when" | "teams";
 
 const DEFAULT_START = "10:00";
-const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const EXAMPLE_ACTIVITIES = EXAMPLE_TEMPLATE.activities.split("\n").length;
 
 export function NewMeetingForm({
@@ -83,6 +84,7 @@ export function NewMeetingForm({
   bases = [],
   basesFailed = false,
   previous = [],
+  blank = null,
   teams = [],
   teamsFailed = false,
   header,
@@ -99,6 +101,8 @@ export function NewMeetingForm({
   basesFailed?: boolean;
   /** The latest of each meeting, for «Copiar la anterior». */
   previous?: PreviousMeeting[];
+  /** What «En blanco» brings from the last meeting. */
+  blank?: BlankProposal | null;
   teams?: { id: string; name: string }[];
   teamsFailed?: boolean;
   /** The page's «‹ back» and title; the back link gives way to «‹ Atrás». */
@@ -175,6 +179,20 @@ export function NewMeetingForm({
   }, [step, formRef]);
   const copying = path === "copy";
   const total = copying ? 2 : 3;
+  // Where the proposal comes from, said only while it is still untouched.
+  const proposed = path === "blank" ? blank : null;
+  const proposedWhen =
+    proposed && values.startLocalTime === proposed.startLocalTime
+      ? values.date === proposed.date
+        ? "Próxima fecha libre"
+        : values.date === defaultDate
+          ? "Hora"
+          : null
+      : null;
+  const proposedTeams =
+    !!proposed?.teamIds.length &&
+    proposed.teamIds.length === teamIds.length &&
+    proposed.teamIds.every((id) => teamIds.includes(id));
   const source = previous.find((m) => m.id === values.copySource);
   const base = bases.find((b) => b.id === values.baseId);
   const outsidePattern =
@@ -290,6 +308,7 @@ export function NewMeetingForm({
     setPicked(key);
     const today = argentinaDate(new Date());
     const usual = next === "base" ? bases.find((b) => b.id === id) : undefined;
+    const proposal = next === "blank" ? blank : null;
     const from =
       next === "copy" ? previous.find((m) => m.id === id) : undefined;
     setValues((v) => ({
@@ -303,10 +322,13 @@ export function NewMeetingForm({
           ? proposedBaseDate(usual.weekdays, today)
           : from
             ? proposedCopyDate(from.date, today)
-            : ""),
+            : (proposal?.date ?? "")),
       // Another starting point never keeps the previous one's time.
       startLocalTime:
-        usual?.startLocalTime ?? from?.startLocalTime ?? DEFAULT_START,
+        usual?.startLocalTime ??
+        from?.startLocalTime ??
+        proposal?.startLocalTime ??
+        DEFAULT_START,
       meetingTypeId: types.some((t) => t.id === usual?.meetingTypeId)
         ? (usual?.meetingTypeId ?? "")
         : "",
@@ -319,7 +341,9 @@ export function NewMeetingForm({
       repeatUntil: "",
     }));
     setTeamIds(
-      (usual?.teamIds ?? []).filter((t) => teams.some((x) => x.id === t)),
+      (usual?.teamIds ?? proposal?.teamIds ?? []).filter((t) =>
+        teams.some((x) => x.id === t),
+      ),
     );
   }
   /** «Siguiente»: an invalid field must be fixed before moving on. */
@@ -498,7 +522,7 @@ export function NewMeetingForm({
                 </Link>
               </div>
             )}
-            {card("blank", "En blanco", "Sin nada cargado")}
+            {card("blank", "En blanco", "Sin actividades ni puestos")}
             {bases.length === 0 && !basesFailed && usualCard}
           </div>
 
@@ -507,6 +531,11 @@ export function NewMeetingForm({
             {copying && source && (
               <p className="muted">
                 De «{source.title}» · {weekdayDateLabel(source.date)}
+              </p>
+            )}
+            {proposed && proposedWhen && (
+              <p className="muted">
+                {proposedWhen}, según «{proposed.from}» ({proposed.when}).
               </p>
             )}
             <div className="panel field-grid">
@@ -631,6 +660,9 @@ export function NewMeetingForm({
           {!copying && (
             <div className="new-step" hidden={step !== "teams"}>
               {question("¿Qué equipos participan?")}
+              {proposedTeams && (
+                <p className="muted">Los de «{proposed?.from}».</p>
+              )}
               <div className="field">
                 {teams.length > 0 ? (
                   <PillPicker
@@ -663,6 +695,16 @@ export function NewMeetingForm({
                 )}
                 {fieldError("teamIds")}
               </div>
+              {proposed && teamIds.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => setTeamIds([])}
+                >
+                  Desmarcar todos
+                </Button>
+              )}
               <div className="panel field-grid">
                 {titleField}
                 <details

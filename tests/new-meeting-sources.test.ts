@@ -24,6 +24,7 @@ vi.mock("@/lib/rehearsal-actions", () => ({ createTeamRehearsal: vi.fn() }));
 import { createMeeting } from "@/app/(interno)/cronograma/actions";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 import {
+  proposedBlank,
   latestPerMeeting,
   proposedBaseDate,
   proposedCopyDate,
@@ -277,5 +278,40 @@ describe("leaving the «¿Cuándo?» step", () => {
         form({ date: field(true), startLocalTime: field(true) }),
       ),
     ).toBe(true);
+  });
+});
+
+describe("«En blanco» proposes from the last meeting (24/12/2026)", () => {
+  const last = {
+    id: "m",
+    title: "Culto de ejemplo",
+    date: "2026-12-20",
+    startLocalTime: "18:30",
+    baseId: null,
+  };
+
+  it("takes the next same weekday and its time, never the title", () => {
+    expect(proposedBlank(last, [last.date], "2026-12-24")).toEqual({
+      from: "Culto de ejemplo",
+      when: "dom 18:30",
+      date: "2026-12-27",
+      startLocalTime: "18:30",
+    });
+  });
+
+  it("skips the days that already have a meeting", () => {
+    expect(
+      proposedBlank(last, ["2026-12-27", "2027-01-03"], "2026-12-24")?.date,
+    ).toBe("2027-01-10");
+  });
+
+  it("a long past meeting never proposes a day already gone", () => {
+    expect(
+      proposedBlank({ ...last, date: "2026-11-01" }, [], "2026-12-24")?.date,
+    ).toBe("2026-12-27");
+  });
+
+  it("without a previous meeting there is nothing to propose", () => {
+    expect(proposedBlank(undefined, [], "2026-12-24")).toBeNull();
   });
 });

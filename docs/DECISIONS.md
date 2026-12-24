@@ -1629,3 +1629,13 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 3 de [PLAN-BAJAR
 - **Quién lidera** se toca entre las personas elegidas y no se adivina: los nombres de los puestos los inventa cada equipo. Para que lidere alguien que no está, primero se lo marca en el equipo.
 - **Quién ve la propuesta:** quien ya puede leer los puestos (Responsable de Música, Admin y los integrantes con «Asignar puestos»). Un integrante común arma el setlist igual, sin propuesta. Mostrársela requiere una migración de lectura: queda para después.
 - **Voces:** la primera ya está a la vista; vacía, no se guarda ni frena el tono. «+ Otra voz» suma hasta tres.
+
+## Reunión en blanco: fecha, hora y equipos propuestos — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 4 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Ajusta lo decidido el 25/11/2026: siguen las tres preguntas, cambia lo que viene puesto. Sin migraciones ni permisos nuevos.
+
+- **De dónde sale:** de la última reunión general que ya pasó o es de hoy; si no hay ninguna, de la próxima. No cuentan las canceladas ni las de equipo. La pantalla la nombra.
+- **Fecha y hora:** el mismo día de la semana y la misma hora, en la próxima fecha sin reunión. Si se entra desde un día del calendario, se respeta ese día y solo se propone la hora.
+- **Equipos:** los de esa reunión que siguen activos, marcados; «Desmarcar todos» los saca. Si no tenía, no se marca ninguno.
+- **El título nunca se propone:** nadie crea una reunión con el nombre de otra sin darse cuenta.
+- **Si no se pueden leer las fechas ocupadas**, no se propone nada: llega como antes.

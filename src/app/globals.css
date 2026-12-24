@@ -8140,6 +8140,7 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .new-meeting .new-step[hidden], .source-list[hidden] { display: none; }
 .new-meeting .new-step h2 { margin: 0; }
 .new-meeting .step-count { margin: 0; }
+.new-meeting .new-step > .panel, .new-meeting .new-step .team-pills { margin: var(--space-1) 0; }
 .new-meeting .source-card { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); }
 .source-pick, .source-list button { width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .source-pick { display: grid; padding: 0; }

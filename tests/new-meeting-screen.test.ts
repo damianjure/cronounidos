@@ -1,6 +1,6 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   canEdit: vi.fn(),
@@ -235,4 +235,101 @@ it("with no active teams says where to create one, in a link that opens apart", 
   );
   expect(withTeam).not.toContain("Todavía no hay equipos activos");
   expect(withTeam).not.toContain("Crear un equipo");
+});
+
+describe("what «En blanco» receives", () => {
+  const meeting = (id: string, title: string, date: string) => ({
+    id,
+    title,
+    date,
+    start_local_time: "10:00:00",
+    base_id: null,
+  });
+  /** One answer per table; the meetings are read past first, then ahead. */
+  const reads = (
+    past: { data: unknown; error: unknown },
+    ahead: { data: unknown; error: unknown },
+    invited: { data: unknown; error: unknown },
+  ) => {
+    const asked: string[] = [];
+    m.editor.mockResolvedValue({
+      orgId: "o",
+      client: {
+        from: (table: string) => {
+          const chain = query();
+          let answer: unknown = { data: [], error: null };
+          if (table === "teams")
+            answer = {
+              data: [
+                { id: "mus", name: "Música" },
+                { id: "son", name: "Sonido" },
+              ],
+              error: null,
+            };
+          if (table === "meeting_teams") {
+            answer = invited;
+            chain.eq = (_: string, value: string) => {
+              asked.push(value);
+              return chain;
+            };
+          }
+          if (table === "meetings") {
+            chain.lte = () => ((answer = past), chain);
+            chain.gt = () => ((answer = ahead), chain);
+          }
+          chain.then = (done: (v: unknown) => unknown) => done(answer);
+          return chain;
+        },
+      },
+    });
+    return asked;
+  };
+  const blank = async () => {
+    const screen = await NewMeeting({ searchParams: Promise.resolve({}) });
+    return (screen.props as { blank: Record<string, unknown> | null }).blank;
+  };
+  const ok = (data: unknown) => ({ data, error: null });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-12-24T15:00:00Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("the next free date and the active teams of the last meeting", async () => {
+    const asked = reads(
+      ok([meeting("last", "Culto de ejemplo", "2026-12-20")]),
+      ok([meeting("next", "Otro", "2026-12-27")]),
+      ok([{ team_id: "mus" }, { team_id: "ya-no-activo" }]),
+    );
+    expect(await blank()).toMatchObject({
+      from: "Culto de ejemplo",
+      date: "2027-01-03",
+      teamIds: ["mus"],
+    });
+    expect(asked).toContain("last");
+  });
+
+  it("a failed read of the teams still proposes the date", async () => {
+    reads(ok([meeting("last", "Culto de ejemplo", "2026-12-20")]), ok([]), {
+      data: null,
+      error: { message: "x" },
+    });
+    expect(await blank()).toMatchObject({ date: "2026-12-27", teamIds: [] });
+  });
+
+  it("proposes nothing when the taken days could not be read", async () => {
+    reads(
+      ok([meeting("last", "Culto de ejemplo", "2026-12-20")]),
+      { data: null, error: { message: "x" } },
+      ok([]),
+    );
+    expect(await blank()).toBeNull();
+  });
+
+  it("proposes nothing without a previous meeting", async () => {
+    reads(ok([]), ok([]), ok([]));
+    expect(await blank()).toBeNull();
+  });
 });

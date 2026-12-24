@@ -1,6 +1,6 @@
 # Plan para bajar los toques de las tareas largas
 
-**Estado (24/12/2026): tandas 1 a 3 aprobadas y construidas, sin publicar. Tandas 4 y 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
+**Estado (24/12/2026): tandas 1 a 4 aprobadas y construidas, sin publicar. Tanda 5: propuesta, sin aprobar.** Cada pantalla se construye recién con su boceto aprobado.
 
 ## Resumen
 
@@ -183,6 +183,8 @@ Sin la casilla, el correo no se pide y el botón dice «Agregar al equipo».
 - **Permisos:** solo Responsable y Admin crean personas. Quien solo tiene «Manejar integrantes» no ve «Cargar nueva». En el equipo Coordinación, solo Admin.
 
 ## Tanda 4 · Reunión en blanco
+
+**Construida el 24/12/2026.** Medido en la app local a 360 px: **4 toques** aceptando todo, más el título (antes 10, contados en el código). «Quitar» del boceto quedó como «Desmarcar todos».
 
 | Paso de hoy | Toques | Campos | Qué es |
 | --- | --- | --- | --- |

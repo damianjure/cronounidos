@@ -1133,6 +1133,7 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-4-armar](wir
 
 - **Nueva reunión:** una pregunta por pantalla («¿Desde dónde arrancás?», «¿Cuándo?», «¿Qué equipos participan?»), con «Paso n de total» arriba y «‹ Atrás» desde el segundo paso, que no borra lo elegido.
 - **Partidas:** tarjetas «Copiar la anterior», «Reunión habitual» (abierta si hay), «Plantilla» y «En blanco»; las que no tienen nada para elegir no aparecen.
+- **En blanco, con propuesta (24/12/2026, aprobado por el propietario sobre boceto):** la tarjeta dice «Sin actividades ni puestos». «¿Cuándo?» llega con fecha y hora y, bajo la pregunta, «Próxima fecha libre, según «…» (dom 10:00).»; desde un día del calendario, «Hora, según «…» (dom 10:00).». «¿Qué equipos participan?» llega con los equipos marcados y «Los de «…».». Cada texto se va al cambiar lo propuesto. «Desmarcar todos» (contorno) se ve mientras haya alguno marcado. En los tres pasos, 12 entre bloques y 8 entre textos.
 - **Copiar:** dos pasos; fecha, hora, título y «Qué se copia», como «Duplicar»; botón «Crear borrador» (13/12/2026).
 - **Ajustes de reuniones:** la habitual suma «Título de la reunión», «Tipo», «Plantilla» y «Equipos», opcionales.
 - **Personas:** «Equipos de esta reunión» y «Otros equipos»; sin equipos elegidos, una sola lista «Equipos».
