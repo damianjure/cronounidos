@@ -142,7 +142,8 @@ export function AddSongsSheet({
   const blockKey = picked || proposedBlock(items, blocks);
   const inside = new Set(items.map((item) => item.songId));
   const text = query.trim();
-  const fresh = Array.isArray(found) && asked === text;
+  // Nothing written is not a search without results.
+  const fresh = text !== "" && Array.isArray(found) && asked === text;
 
   const search = (value: string, wait = SEARCH_MS) => {
     clearTimeout(timer.current);

@@ -1,6 +1,6 @@
 # Plan para bajar los toques de las tareas largas
 
-**Estado (24/12/2026): las cinco tandas están aprobadas y construidas, sin publicar.**
+**Estado (24/12/2026): las cinco tandas están aprobadas y construidas, sin publicar.** Los «antes» contados en el código no se comparan bien con los «ahora» medidos: vale la tabla «Medido desde Inicio».
 
 ## Resumen
 
@@ -12,7 +12,16 @@
 | 4 | Reunión en blanco con propuestas | 10 → 4 a 6 | ocasional | bajo, sin migración |
 | 5 | Equipo nuevo de corrido | 14 → 8 | rara | medio, sin migración |
 
-**Todos los «después» son estimados.** Recomiendo empezar por la 1: se usa todas las semanas y las tandas 1 y 3 juntas ahorran unos 18 toques por reunión.
+**Medido desde Inicio (24/12/2026, celular emulado a 360 px, base local):**
+
+| Tarea | Antes | Ahora |
+| --- | --- | --- |
+| Setlist completo, eligiendo el equipo del día a mano | 43 | 28 |
+| Persona nueva | 16 | 8 |
+| Equipo nuevo | 15 | 9 |
+| Reunión en blanco | 7 | 7, sin tener que elegir la fecha |
+
+**En la tabla del resumen, todos los «después» son estimados.** Recomiendo empezar por la 1: se usa todas las semanas y las tandas 1 y 3 juntas ahorran unos 18 toques por reunión.
 
 ### Cómo se contó
 
@@ -94,7 +103,7 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 
 ### Tanda 3 · Equipo del día y voces (30 → 22, estimado)
 
-**Construida el 24/12/2026.** Medido en la app local a 360 px: el equipo del día se guarda en **2 toques** (3 si se marca quién lidera; antes 6, contados en el código) y cada voz, en **2** (antes 3). Con cuatro canciones, el recorrido queda en 22 sumando lo medido y lo que no cambió.
+**Construida el 24/12/2026.** Medido en la app local a 360 px: el equipo del día se guarda en **3 toques** marcando quién lidera (antes 6, contados en el código) y en **2** sin marcarlo. Sin líder fallaba siempre, también antes de esta tanda: lo arregla la migración `20270218125700`, que va en su propio PR y cada voz, en **2** (antes 3). Con cuatro canciones, el recorrido queda en 22 sumando lo medido y lo que no cambió.
 
 - Equipo del día llega **propuesto** con quienes tienen puesto de Música en la reunión. No se guarda hasta tocar «Guardar equipo del día» (6 → 2).
 - En la hoja de la canción, la primera voz ya muestra su selector; «+ voz» queda para la segunda y la tercera (12 → 8).
