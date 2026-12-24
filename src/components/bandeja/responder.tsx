@@ -219,7 +219,13 @@ function Card({
       return gap
         ? row(
             `/cronograma/${gap.meetingId}/personas`,
-            `${gap.names.join(", ")} no puede`,
+            [
+              gap.names.length && `${gap.names.join(", ")} no puede`,
+              gap.left?.length &&
+                `${gap.left.join(", ")} ${gap.left.length > 1 ? "dejaron" : "dejó"} el equipo`,
+            ]
+              .filter(Boolean)
+              .join(" · "),
             `${gap.teamName} · ${gap.title} · Reemplazar`,
             gap.date,
           )

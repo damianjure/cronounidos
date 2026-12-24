@@ -1,6 +1,7 @@
 import {
   MEETING_POST,
   isWaiting,
+  leftWithTeam,
   personStatus,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
@@ -18,6 +19,8 @@ export type Place = {
   roleName: string;
   teamName: string | null;
   status: ConfirmationRow["status"];
+  /** Taken out of the team: the place is open, nobody said «no puede». */
+  leftTeam?: boolean;
   critical: boolean;
   note: string | null;
   /** Set when this person may answer for them. */
@@ -25,6 +28,8 @@ export type Place = {
   /** Set when this person sees the staffing: what «Reemplazar» works on. */
   post?: { team: Team; position: Post };
   block?: PositionsBoard["blockPeople"][number];
+  /** Who replaces them in the draft; it counts once published. */
+  takenBy?: string;
 };
 export type PersonPlaces = { id: string; name: string; places: Place[] };
 
@@ -64,6 +69,7 @@ export function peoplePlaces(
         roleName: position.role,
         teamName: team.name,
         status: a.status,
+        leftTeam: a.leftTeam,
         critical: position.priority === "critical",
         note: a.note ?? null,
         row: rows.get(a.id),
@@ -80,12 +86,18 @@ export function peoplePlaces(
       roleName: block.roleName,
       teamName: teamNames.get(block.teamId ?? "") ?? row?.teamName ?? null,
       status: block.status,
+      leftTeam: block.leftTeam ?? (!!row && leftWithTeam(row)),
       critical: false,
       note: block.note ?? row?.note ?? null,
       row,
       block,
     });
   }
+  const takenBy = new Map(
+    (board?.blockPeople ?? []).flatMap((block) =>
+      (block.replaces ?? []).map((old) => [old.id, block.personName] as const),
+    ),
+  );
   for (const row of answers) {
     const post = row.activity === MEETING_POST;
     const roleName = row.roleName ?? row.teamName ?? "Sin rol";
@@ -96,9 +108,11 @@ export function peoplePlaces(
       roleName,
       teamName: row.teamName,
       status: row.status,
+      leftTeam: leftWithTeam(row),
       critical: false,
       note: row.note ?? null,
       row,
+      takenBy: takenBy.get(row.id),
     });
   }
   return [...people.values()];
@@ -135,7 +149,7 @@ export function placesLine(person: PersonPlaces) {
     place.status === "confirmed"
       ? `${place.title} ✓`
       : place.status === "unavailable"
-        ? `${place.title} (no puede)`
+        ? `${place.title} (${place.leftTeam ? "dejó el equipo" : "no puede"})`
         : place.title,
   );
   if (!acts.length) return parts.join(" · ");
@@ -159,6 +173,9 @@ export type Missing = {
   critical: boolean;
   personId?: string;
   personName?: string;
+  leftTeam?: boolean;
+  /** Already replaced in the draft: only publishing is left. */
+  takenBy?: string;
   post?: Place["post"];
   block?: Place["block"];
 };
@@ -193,6 +210,8 @@ export function missingPlaces(
         critical: place.critical,
         personId: person.id,
         personName: person.name,
+        leftTeam: place.leftTeam,
+        takenBy: place.takenBy,
         post: place.post,
         block: place.block,
       })),

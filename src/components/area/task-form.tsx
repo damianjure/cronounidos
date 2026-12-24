@@ -48,7 +48,14 @@ export function TaskForm({
       setPeople([...people, personId]);
   };
   return (
-    <form action={action} ref={ref} className="auth-form">
+    <form
+      action={action}
+      ref={ref}
+      className="auth-form"
+      // React resets a form after its action: a rejected save would tick
+      // «Necesaria» back on.
+      onReset={(event) => event.preventDefault()}
+    >
       <input type="hidden" name="meeting" value={meeting} />
       <input type="hidden" name="team" value={team} />
       {(task || state.savedId) && (

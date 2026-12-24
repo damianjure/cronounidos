@@ -140,6 +140,13 @@ const reshapedLater = [
   "get_live_snapshot",
   // Simplificar por rol: el ensayo privado no se informa fuera de su público.
   "team_stepped_down",
+  // Dejar el equipo no es responder «No puedo»: función nueva y dos lecturas.
+  "left_with_team",
+  "get_block_staffing",
+  "remove_team_member",
+  "notify_unavailable_response",
+  "admin_report",
+  "action_history",
   // «Te toca» con la hora del turno: agrega una columna al retorno.
   "my_assignment_calendar",
   // Notas: quién la lee, última respuesta en la lista y equipo de cada candidato.
@@ -262,6 +269,35 @@ const reshapedLater = [
   "mail_provider_blocked",
   "mail_provider_accepted",
   "mail_provider_status",
+  // «Lo mío» con el puesto de toda la reunión y las partes; a quién reemplaza
+  // cada persona de una actividad mientras falta publicar.
+  "get_agenda_relevance",
+  "get_block_staffing",
+  // Decisiones del 23/12: choques, Responsables en la lista, Historial de
+  // canciones y «¿Vos también vas a servir?».
+  "staffing_pairs",
+  "mark_lead_row",
+  "keep_lead_mark",
+  "lead_row_follows_role",
+  "lead_row_follows_link",
+  "drop_stale_lead_rows",
+  "can_read_person_private",
+  "can_manage_person",
+  "sync_member_team_list",
+  "team_list_follows_role",
+  "log_song_deleted",
+  "lead_serves",
+  "serves_in_team",
+  "meeting_lead_service",
+  "set_meeting_lead_service",
+  "confirm_if_available",
+  "load_position",
+  "reset_confirmations_on_date_change",
+  "ask_states",
+  // Las funciones de un Responsable: solo esa persona o Administración.
+  "can_set_team_functions",
+  "set_person_team_functions",
+  "set_primary_function",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

@@ -6,7 +6,10 @@ const m = vi.hoisted(() => ({
   confirms: [] as { title: string; destructive?: boolean }[],
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: vi.fn() }));
 vi.mock("@/components/confirm-form", () => ({

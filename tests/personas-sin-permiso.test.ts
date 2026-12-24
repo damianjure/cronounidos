@@ -43,7 +43,7 @@ function mount(opts: {
       },
       from: () => {
         const c: Record<string, unknown> = {};
-        c.select = c.eq = c.order = c.in = c.neq = () => c;
+        c.select = c.eq = c.order = c.in = c.neq = c.maybeSingle = () => c;
         c.then = (ok: (v: unknown) => unknown) =>
           Promise.resolve(
             opts.tablesFail

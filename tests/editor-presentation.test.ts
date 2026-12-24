@@ -258,6 +258,18 @@ it("a failed save: «No se guardó» in red and «Reintentar»", () => {
   });
   expect(state.failureLabel).toBe("No se guardó");
 });
+it("somebody else saved first: no «Reintentar», which can only fail again", () => {
+  const state = editorSaveState({
+    published: true,
+    unpublishedChanges: false,
+    busy: false,
+    dirty: true,
+    saveFailed: true,
+    conflict: true,
+  });
+  expect(state.save).toEqual({ kind: "status", label: "No se guardó" });
+  expect(state.failureLabel).toBe("No se guardó");
+});
 it("unconfirmed save keeps the manual «Guardar ahora»", () => {
   const state = editorSaveState({
     published: true,

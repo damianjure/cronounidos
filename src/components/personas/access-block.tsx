@@ -11,6 +11,8 @@ import {
   type SpecialRole,
 } from "@/lib/area-roles";
 import { RoleSelect } from "./role-select";
+import { PersonLinkField } from "./person-link-field";
+import { findPersonMatches } from "@/lib/person-matches";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import {
@@ -27,9 +29,51 @@ import { fichaPath } from "@/lib/personas-tabs";
 
 type Profile = {
   display_name: string;
+  first_name: string | null;
+  last_name: string | null;
   email: string | null;
   person_id: string | null;
 } | null;
+
+/** Directory people without an account that look like this unlinked one. */
+async function peopleLike(
+  client: SupabaseClient,
+  orgId: string,
+  profile: Profile,
+  people: { id: string; first_name: string; last_name: string }[],
+) {
+  const [contacts, linked] = await Promise.all([
+    client
+      .from("person_contacts")
+      .select("person_id,email")
+      .eq("org_id", orgId),
+    client.from("profiles").select("person_id").eq("org_id", orgId),
+  ]);
+  if (contacts.error || linked.error)
+    throw new Error("No se pudo cargar la ficha.");
+  const emails = new Map(
+    (contacts.data ?? []).map((c) => [c.person_id, c.email as string | null]),
+  );
+  const taken = new Set((linked.data ?? []).map((p) => p.person_id));
+  // Same name ensure_my_person would give the new person; «Nueva cuenta» is
+  // the profile's placeholder, not a name.
+  const shown = profile?.display_name?.trim() ?? "";
+  const first =
+    profile?.first_name?.trim() || (shown === "Nueva cuenta" ? "" : shown);
+  const last = profile?.first_name?.trim()
+    ? (profile.last_name?.trim() ?? "")
+    : "";
+  return findPersonMatches(
+    people
+      .filter((p) => !taken.has(p.id))
+      .map((p) => ({
+        id: p.id,
+        name: `${p.first_name} ${p.last_name}`,
+        email: emails.get(p.id) ?? null,
+      })),
+    { firstName: first, lastName: last, email: profile?.email ?? "" },
+  );
+}
 
 // The «Acceso» block of the ficha (Admin only): approve and set the level in
 // each team, special role, suspend, and, folded under «Avanzado», the fine
@@ -55,7 +99,9 @@ export async function AccessBlock({
     await Promise.all([
       client
         .from("memberships")
-        .select("status,profiles(display_name,email,person_id)")
+        .select(
+          "status,profiles(display_name,first_name,last_name,email,person_id)",
+        )
         .eq("org_id", orgId)
         .eq("user_id", userId)
         .maybeSingle(),
@@ -147,22 +193,21 @@ export async function AccessBlock({
   // approval form.
   const unified = status === "approved" && Boolean(profile?.person_id);
   const accessForm = `access-${userId}`;
+  const matches = profile?.person_id
+    ? []
+    : await peopleLike(client, orgId, profile, people.data ?? []);
   const personSelect = (
-    <label className="field">
-      Persona del directorio
-      <select
-        name="personId"
-        form={accessForm}
-        defaultValue={profile?.person_id ?? ""}
-      >
-        <option value="">Sin vincular</option>
-        {people.data?.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.first_name} {p.last_name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <PersonLinkField
+      // A saved link re-renders this page: start again from the stored value.
+      key={profile?.person_id ?? ""}
+      form={accessForm}
+      people={(people.data ?? []).map((p) => ({
+        id: p.id,
+        name: `${p.first_name} ${p.last_name}`,
+      }))}
+      current={profile?.person_id ?? ""}
+      matches={matches}
+    />
   );
   return (
     <section className="panel personas-block" aria-label="Acceso">
@@ -185,107 +230,113 @@ export async function AccessBlock({
           {profile?.email || "Correo no disponible"}
         </p>
       )}
-      <form id={accessForm} action={saveMemberAccess}>
-        <input type="hidden" name="orgId" value={orgId} />
-        <input type="hidden" name="userId" value={userId} />
-        <input
-          type="hidden"
-          name="expected"
-          value={JSON.stringify(
-            Object.fromEntries(
-              (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
-            ),
-          )}
-        />
-        {!unified && personSelect}
-        {unified ? (
-          (areaRoles.data ?? [])
-            .filter((r) => !archivedRoles.some((t) => t.id === r.team_id))
-            .map((r) => (
-              <input
-                key={r.team_id}
-                type="hidden"
-                name={`area:${r.team_id}`}
-                value={r.level}
-              />
-            ))
-        ) : (
-          <>
-            <h3>Nivel en cada equipo</h3>
-            <ul className="member-list">
-              {activeTeams.map((t) => (
-                <li key={t.id}>
-                  <RoleSelect
-                    name={`area:${t.id}`}
-                    label={t.name}
-                    emptyLabel="Sin rol en este equipo"
-                    defaultValue={levelOf(t.id)}
-                    options={selectableLevels().map((l) => ({
-                      value: l,
-                      label: levelChoiceLabel(l),
-                      description: describeRole(levelRoleKey(l, t.area_key)),
-                    }))}
-                  />
-                </li>
-              ))}
-            </ul>
-            {archivedRoles.length > 0 && (
-              <p className="muted">
-                Cargos en equipos archivados (se conservan al guardar):{" "}
-                {archivedRoles
-                  .map(
-                    (t) =>
-                      `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
-                  )
-                  .join(", ")}
-                .
-              </p>
-            )}
-          </>
-        )}
-        {archivedRoles.map((t) => (
+      {status === "suspended" ? (
+        <p className="muted">
+          Para cambiar sus roles, primero reaprobá el acceso.
+        </p>
+      ) : (
+        <form id={accessForm} action={saveMemberAccess}>
+          <input type="hidden" name="orgId" value={orgId} />
+          <input type="hidden" name="userId" value={userId} />
           <input
-            key={t.id}
             type="hidden"
-            name={`area:${t.id}`}
-            value={t.level}
+            name="expected"
+            value={JSON.stringify(
+              Object.fromEntries(
+                (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
+              ),
+            )}
           />
-        ))}
-        {unified ? (
+          {!unified && personSelect}
+          {unified ? (
+            (areaRoles.data ?? [])
+              .filter((r) => !archivedRoles.some((t) => t.id === r.team_id))
+              .map((r) => (
+                <input
+                  key={r.team_id}
+                  type="hidden"
+                  name={`area:${r.team_id}`}
+                  value={r.level}
+                />
+              ))
+          ) : (
+            <>
+              <h3>Nivel en cada equipo</h3>
+              <ul className="member-list">
+                {activeTeams.map((t) => (
+                  <li key={t.id}>
+                    <RoleSelect
+                      name={`area:${t.id}`}
+                      label={t.name}
+                      emptyLabel="Sin rol en este equipo"
+                      defaultValue={levelOf(t.id)}
+                      options={selectableLevels().map((l) => ({
+                        value: l,
+                        label: levelChoiceLabel(l),
+                        description: describeRole(levelRoleKey(l, t.area_key)),
+                      }))}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {archivedRoles.length > 0 && (
+                <p className="muted">
+                  Cargos en equipos archivados (se conservan al guardar):{" "}
+                  {archivedRoles
+                    .map(
+                      (t) =>
+                        `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
+                    )
+                    .join(", ")}
+                  .
+                </p>
+              )}
+            </>
+          )}
+          {archivedRoles.map((t) => (
+            <input
+              key={t.id}
+              type="hidden"
+              name={`area:${t.id}`}
+              value={t.level}
+            />
+          ))}
+          {unified ? (
+            <label className="check-row">
+              <input
+                type="checkbox"
+                name="special"
+                value="admin"
+                defaultChecked={currentSpecial === "admin"}
+              />
+              Admin
+            </label>
+          ) : (
+            <RoleSelect
+              name="special"
+              label="Rol especial"
+              emptyLabel={specialRoleLabel(null)}
+              defaultValue={currentSpecial ?? ""}
+              options={assignableSpecialRoles.map((r) => ({
+                value: r,
+                label: specialRoleLabel(r),
+                description: describeRole("admin"),
+              }))}
+            />
+          )}
           <label className="check-row">
             <input
               type="checkbox"
-              name="special"
-              value="admin"
-              defaultChecked={currentSpecial === "admin"}
+              name="pastor"
+              defaultChecked={Boolean(pastor.data)}
             />
-            Admin
+            Pastor
           </label>
-        ) : (
-          <RoleSelect
-            name="special"
-            label="Rol especial"
-            emptyLabel={specialRoleLabel(null)}
-            defaultValue={currentSpecial ?? ""}
-            options={assignableSpecialRoles.map((r) => ({
-              value: r,
-              label: specialRoleLabel(r),
-              description: describeRole("admin"),
-            }))}
-          />
-        )}
-        <label className="check-row">
-          <input
-            type="checkbox"
-            name="pastor"
-            defaultChecked={Boolean(pastor.data)}
-          />
-          Pastor
-        </label>
-        <SubmitButton>
-          {pending ? "Aprobar y guardar" : "Guardar acceso"}
-        </SubmitButton>
-      </form>
+          <SubmitButton>
+            {pending ? "Aprobar y guardar" : "Guardar acceso"}
+          </SubmitButton>
+        </form>
+      )}
       {userId !== viewerId && status === "approved" && (
         <ConfirmForm
           action={suspendMember}
@@ -310,7 +361,7 @@ export async function AccessBlock({
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="role" value="member" />
           <input type="hidden" name="ret" value={ret} />
-          <SubmitButton variant="outline">Reaprobar acceso</SubmitButton>
+          <SubmitButton>Reaprobar acceso</SubmitButton>
           <p className="muted">No recupera puestos ya cubiertos.</p>
         </form>
       )}

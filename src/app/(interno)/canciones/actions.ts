@@ -3,7 +3,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { rpcErrorCode } from "@/lib/music/errors";
+import { errorMessage, errorText, rpcErrorCode } from "@/lib/music/errors";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 import { fichaKeep } from "@/components/songs/ficha";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
@@ -60,16 +60,14 @@ function lyricsKeep(form: FormData) {
   return keep;
 }
 // Only Música and Multimedia save lyrics: the database function enforces it and
-// the correction reaches every meeting that uses the song.
+// the correction reaches every meeting that uses the song. A refusal answers
+// with its text, so the sheet stays open with what was typed.
 export async function saveSongLyrics(form: FormData) {
   const p = lyricsInput.safeParse({
     songId: form.get("songId"),
     lyrics: form.get("lyrics"),
   });
-  // From the setlist («Revisar y compartir») it goes back to that setlist.
-  const meeting = z.uuid().safeParse(form.get("meetingId"));
-  const from = meeting.success ? `/repertorio/${meeting.data}` : "/canciones";
-  if (!p.success) return redirect(`${from}?error=letra`, RedirectType.replace);
+  if (!p.success) return { message: errorText.letra };
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("save_song_lyrics", {
@@ -77,15 +75,17 @@ export async function saveSongLyrics(form: FormData) {
     p_song: p.data.songId,
     p_lyrics: p.data.lyrics,
   });
-  if (error)
+  if (error) return { message: errorMessage(rpcErrorCode(error)) };
+  revalidatePath("/canciones");
+  // From the setlist («Revisar y compartir») it goes back to that setlist.
+  const meeting = z.uuid().safeParse(form.get("meetingId"));
+  if (meeting.success) {
+    const setlist = `/repertorio/${meeting.data}`;
+    revalidatePath(setlist);
     return redirect(
-      `${from}?error=${rpcErrorCode(error)}`,
+      `${setlist}?ok=letra#resumen-alabanza`,
       RedirectType.replace,
     );
-  revalidatePath("/canciones");
-  if (meeting.success) {
-    revalidatePath(from);
-    return redirect(`${from}?ok=letra#resumen-alabanza`, RedirectType.replace);
   }
   return redirect(
     recursosHref("canciones", {

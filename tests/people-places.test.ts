@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { ConfirmationRow } from "@/lib/confirmations/model";
+import {
+  leftWithTeam,
+  toldHistory,
+  type ConfirmationRow,
+} from "@/lib/confirmations/model";
+import { missingItems } from "@/lib/meeting-missing";
 import {
   missingPlaces,
   peoplePlaces,
@@ -137,4 +142,69 @@ it("missingPlaces: empty and refused posts, numbered only when the role repeats"
     ["Sonido", undefined],
     ["Voz #1", "Ana"],
   ]);
+});
+
+it("an activity replaced in the draft names who takes it and that it is not published", () => {
+  const b = board(
+    [],
+    [
+      {
+        ...activity("new", "Lucas", "pending"),
+        replaces: [{ id: "old", personName: "Tomás" }],
+      },
+    ],
+  );
+  const refused = [answer("old", "Tomás", "unavailable", "Alabanza")];
+  expect(missingPlaces(b, peoplePlaces(b, refused))[0]).toMatchObject({
+    personName: "Tomás",
+    takenBy: "Lucas",
+  });
+  // Without a draft replacement nothing is claimed.
+  const plain = missingPlaces(board([]), peoplePlaces(board([]), refused));
+  expect(plain[0].takenBy).toBeUndefined();
+});
+
+describe("dejar el equipo no es «no puede»", () => {
+  const at = "2026-12-20T10:00:00+00:00";
+  const freed = {
+    ...answer("a", "Ana", "unavailable", "Lectura"),
+    respondedAt: at,
+    history: [
+      { event: "created", at: "2026-12-01T10:00:00+00:00", status: null },
+      { event: "changed", at, status: "unavailable" },
+      { event: "removed_from_team", at, status: null },
+    ],
+  } as unknown as ConfirmationRow;
+
+  it("el historial cuenta la salida y no el cambio automático", () => {
+    expect(leftWithTeam(freed)).toBe(true);
+    expect(toldHistory(freed).map((e) => e.event)).toEqual([
+      "created",
+      "removed_from_team",
+    ]);
+  });
+
+  it("una respuesta posterior vuelve a ser de la persona", () => {
+    const later = { ...freed, respondedAt: "2026-12-21T10:00:00+00:00" };
+    expect(leftWithTeam(later)).toBe(false);
+  });
+
+  it("el puesto liberado dice que dejó el equipo", () => {
+    const open = post("p", "Voz", "Ana", "unavailable");
+    const view = board([
+      { ...open, assignment: { ...open.assignment, leftTeam: true } } as never,
+    ]);
+    const [person] = peoplePlaces(view, []);
+    expect(placesLine(person)).toBe("Voz (dejó el equipo)");
+    expect(missingPlaces(view, [person])[0].leftTeam).toBe(true);
+    expect(
+      missingItems({
+        meetingId: "m",
+        view: view.view,
+        tasks: [],
+        today: "2026-12-23",
+        volver: "inicio",
+      } as never)[0].detail,
+    ).toBe("Música · Ana dejó el equipo");
+  });
 });

@@ -4,8 +4,10 @@ import { SubmitButton } from "@/components/submit-button";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import {
   confirmationLabels,
+  eventLabel,
   expectedRows,
   isWaiting,
+  toldHistory,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { dateTimeLabel } from "@/lib/date-label";
@@ -27,15 +29,21 @@ const TONE = {
 export function PlacePill({
   status,
   ask,
+  leftTeam,
 }: {
   status: Place["status"];
+  leftTeam?: boolean;
   /** «Sin preguntar», «Esperando respuesta»… while it waits. */
   ask?: string;
 }) {
   return (
     <span className="st" data-tone={TONE[status]}>
       {status === "confirmed" && <span aria-hidden="true">✓ </span>}
-      {isWaiting(status) && ask ? ask : confirmationLabels[status]}
+      {leftTeam
+        ? "Dejó el equipo"
+        : isWaiting(status) && ask
+          ? ask
+          : confirmationLabels[status]}
     </span>
   );
 }
@@ -71,15 +79,13 @@ function History({ row }: { row: ConfirmationRow }) {
     <details>
       <summary>Historial de respuestas</summary>
       <ol>
-        {row.history.map((event, index) => (
+        {toldHistory(row).map((event, index) => (
           <li key={`${event.at}-${index}`}>
             {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
             {" · "}
             {event.status
               ? confirmationLabels[event.status]
-              : event.event === "removed_from_published_plan"
-                ? "Ya no está en el programa"
-                : "Cambio registrado"}
+              : eventLabel(event.event)}
             {event.previousStatus &&
               ` (antes: ${confirmationLabels[event.previousStatus]})`}
             {event.status === "unavailable" &&
@@ -187,10 +193,27 @@ export function PersonSheet({
                     {place.critical && " · Crítico"}
                   </p>
                 </div>
-                <PlacePill status={place.status} ask={asking?.get(place.id)} />
+                <PlacePill
+                  status={place.status}
+                  ask={asking?.get(place.id)}
+                  leftTeam={place.leftTeam}
+                />
               </div>
               {place.status === "unavailable" && row?.declineReason && (
                 <p className="muted">Motivo: {row.declineReason}</p>
+              )}
+              {place.takenBy && (
+                <p className="muted">
+                  {place.takenBy} reemplaza a {person.name} en el borrador. Vale
+                  cuando Coordinación publique los cambios.
+                </p>
+              )}
+              {!!place.block?.replaces?.length && (
+                <p className="muted">
+                  Reemplaza a{" "}
+                  {place.block.replaces.map((old) => old.personName).join(", ")}{" "}
+                  cuando Coordinación publique los cambios.
+                </p>
               )}
               {place.note && (
                 <p className="muted">Nota para la persona: {place.note}</p>

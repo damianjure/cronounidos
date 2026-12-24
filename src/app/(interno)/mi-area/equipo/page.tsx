@@ -69,8 +69,7 @@ const messages: Record<string, string> = {
   facultades: "Facultades guardadas.",
   "sin-cambios": "No cambiaste ninguna facultad.",
   "equipo-creado": "Equipo creado.",
-  responsable:
-    "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
+  responsable: "Propuesta enviada. Falta que la persona acepte.",
   "propuesta-retirada": "Propuesta retirada. El equipo sigue como estaba.",
   "sin-responsable":
     "Ya no es Responsable. Sigue en el equipo como Integrante.",

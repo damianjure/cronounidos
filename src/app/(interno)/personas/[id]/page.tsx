@@ -4,7 +4,11 @@ import { EmptyState } from "@/components/empty-state";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { teamListPermissions, teamPermissions } from "@/lib/team-permissions";
+import {
+  functionsLocked,
+  teamListPermissions,
+  teamPermissions,
+} from "@/lib/team-permissions";
 import { ContactForm } from "@/components/directory/contact-form";
 import { DirectoryForm } from "@/components/directory/directory-form";
 import { DeleteForm } from "@/components/directory/delete-form";
@@ -226,6 +230,34 @@ export default async function Ficha({
   );
   const canEditList = (teamId: string) =>
     Boolean(listPermissions.find((entry) => entry.id === teamId)?.list);
+  // Who leads which team, for the functions only that person or Administración
+  // change. Administración needs neither read.
+  const [referencesResult, ownResult] = canAdmin
+    ? [null, null]
+    : await Promise.all([
+        a.client.rpc("directory_team_references", { p_org: a.orgId }),
+        a.client
+          .from("profiles")
+          .select("person_id")
+          .eq("org_id", a.orgId)
+          .eq("user_id", a.user.id)
+          .maybeSingle(),
+      ]);
+  if (referencesResult?.error || ownResult?.error)
+    throw new Error("No se pudo cargar la ficha.");
+  const leads = new Set(
+    ((referencesResult?.data ?? []) as { person_id: string; label: string }[])
+      .filter((r) => r.person_id === person.id)
+      .map((r) => r.label),
+  );
+  const locked = (teamId: string) =>
+    functionsLocked({
+      isResponsible: leads.has(
+        `Responsable · ${teams.find((t) => t.id === teamId)?.name}`,
+      ),
+      isSelf: ownResult?.data?.person_id === person.id,
+      canAdmin,
+    });
   // The account of this person (Admin only): never read for anyone else.
   let account: { userId: string; status: string; approved: boolean } | null =
     null;
@@ -365,6 +397,7 @@ export default async function Ficha({
         functions={functions}
         canAssign={canAssign}
         canEditList={canEditList}
+        functionsLocked={locked}
         proposedIn={(teamId) => proposals.has(proposalKey(teamId, person.id))}
         account={teamAccount}
       />

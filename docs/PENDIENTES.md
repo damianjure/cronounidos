@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (24/12/2026):** 371 abiertos: 2 en «Ahora», 46 por decidir, 202 de código, 53 para probar en celular o cuenta real, 66 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (24/12/2026):** 369 abiertos: 2 en «Ahora», 2 por decidir, 236 de código, 56 para probar en celular o cuenta real, 71 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -16,68 +16,12 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
 - [ ] «Agregar persona»: si la persona ya está cargada en otro equipo y no tiene cuenta, el Responsable ve el aviso de repetida pero no puede sumarla desde ahí. Resolverlo implica mostrarle personas de otros equipos: es un cambio de permisos. (menos toques, tandas 1 y 2, 23/12/2026)
-- [ ] Elegir el proveedor de WhatsApp para los avisos; el resto del plan ya está decidido ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
-- [ ] Alta de una persona: unir «Guardar y continuar» y «Solicitar acceso» en un solo paso. Hoy son dos; el título ya no dice «Estamos revisando tu cuenta» antes de pedir (22/12/2026). Decidir, porque crea la solicitud sin que la persona la pida y cruza con las invitaciones. (auditoría general, 22/12/2026)
-- [ ] «Más» de Admin y Coordinación: «Equipo» queda solo bajo el grupo «Reuniones»; decidir si pasa a «Personas». (auditoría general, 22/12/2026)
-- [ ] **Alta con aprobación · decisiones y detalles** · El nombre rechazado queda en los avisos después de la purga de 90 días; el tope de 20 pendientes no es estricto ante envíos simultáneos. (construcción y revisión RLS, 12/12/2026)
-- [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `archivo/auditoria-pantallas/01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar. (Auditoría de pantallas, 02/12/2026)
-- [ ] Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención; regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos. (propietario, 10/12/2026)
-- [ ] Decidir: en «Cargar personas», avisar «ya está cargada» mientras se escribe (hoy se marca recién al «Revisar»). (pregunta del propietario, 13/12/2026)
-- [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: textos propuestos en el informe (sin decidir). (Prueba de funcionamiento por rol, 04/12/2026)
-- [ ] Revertir `supabase/config.toml` al terminar la pasada: config.toml:158,196,205,208 con comentarios PASADA. Nota 29/11: la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. (h:597) (Preparación de la pasada sin celular, 18/11/2026)
-- [ ] Confirmar las 19 rutas «a confirmar»: el plan mantiene marcas a confirmar. (h:235) (primera carga 12/11/2026, §7)
-- [ ] Verificar si es intencional que Coordinación vea «No encontramos esta reunión» en Puestos y Participantes. (Correcciones de la auditoría de pantallas)
-- [ ] «Ficha de persona › Equipos»: cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan. (Prueba de funcionamiento por rol, 04/12/2026)
-- [ ] Aprobación de cuentas pendientes y cuentas sin persona: siguen con la lista de equipos «Sin rol». Decidir si usan «Agregar equipo». (Ficha de persona unificada, 03/12/2026)
-- [ ] Ordenar dónde se muestra la cobertura (Puestos, Personas, equipos): plan en `docs/PLAN-COBERTURA.md` (empezar por «Dónde quedamos»). Al 21/12/2026 la Lista de Reuniones ya está limpia (18/12) y el aviso de baja y la tarjeta de cobertura del Inicio del Responsable ya existían (comprobado el 21/12/2026); quedan sin aprobar unir en Inicio la tarjeta del equipo con la lista «Falta» cuando alguien ve las dos, unir las matrices (publicado en #567 el 21/12/2026) y la limpieza dentro de la reunión. (revisión de Reuniones, 15/12/2026; puesto al día 21/12/2026)
-- [ ] «Equipo (`/mi-area/equipo`)»: pantalla y textos del informe (sin decidir). (Prueba de funcionamiento por rol, 04/12/2026)
-- [ ] **F7** · Limpieza local: el 12/12/2026 se borraron con OK 23 worktrees y 22 ramas locales ya fusionadas o vacías, y después 8 ramas con PR fusionado (#297, #298, #314, #369, #379, #380, #382, #383) y el worktree `docs/handoff-12-12`. Falta decidir qué hacer con el grupo C (ramas con commits sin PR fusionado) y los worktrees con cambios sin commit; la lista está en `docs/HANDOFF-faltafinal-12-12.md`. (faltafinal 11/12)
-- [ ] Boceto y tabla de textos sin aprobar; repetidos y nombres (§2) sin tocar. (Inicio y Avisos: lo que quedó de la revisión, 04/12/2026)
-- [ ] Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`): la función se retiró el 20/12/2026 (ddb7b61; `src/lib/member-swap-proposals.ts` ya no existe), así que habría que construirla de nuevo; sus restos están en «Pruebas y deuda técnica». (Gestión de personas, pedido del propietario, 13/12/2026)
-- [ ] «Mi área (`/mi-area`)»: programas paralelos: en una reunión hija sin publicar, quien no tiene `plan` (p. ej. el líder de Música) deja de abrir tareas, notas y compartir; confirmar que es lo buscado. (Prueba de funcionamiento por rol, 04/12/2026)
-- [ ] Ramas viejas, revisadas el 13/12: `feat/escritorio-flujo` trae tablas de escritorio de cronograma y contenidos sin publicar (decidir si se rehacen); `docs/revision-celular` son capturas y notas; las de permisos y `fix/personas-create-rls-error` quedaron reemplazadas; `fix/editor-hallazgos-3-11` entró por #424. Falta borrar las que ya no sirven, con OK del propietario. (10/12)
-- [ ] Registro de lo que hoy no se cubre: la eliminación de la canción y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. (registro y deshacer, 10/12/2026)
-- [ ] El Responsable de equipo no tiene entrada a «Nueva reunión» desde Calendario ni Inicio, solo desde Cronograma: decidir si se agrega. (Textos largos, 03/12/2026)
-- [ ] Título de la tarjeta destacada: mide 20 px (nivel de tarjeta) y §3 pedía 28; sin cambiar, a decidir. (Inicio y Avisos, 04/12/2026)
-- [ ] Baja · En la hoja, un error al guardar letra o cifrado cierra la hoja y muestra el aviso en la lista (igual que antes, cuando se cerraba la ficha). Ver si conviene dejarla abierta. (hoja de la canción, 15/12/2026)
-- [ ] Baja · Marca propia (logo, ícono; el nombre ya es «Crono US», 21/12/2026): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026. (Análisis después de publicar, 07/12/2026)
-- [ ] Baja · No se hicieron las Mezclas no elegidas: no construidas (h:890) (UI en el celular: lo elegido el 24/11/2026)
-- [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». (ficha de canción, 14/12/2026)
-- [ ] Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. Plan pantalla por pantalla en `docs/PLAN-FLUIDEZ.md` (tandas 1 y 2 publicadas, tanda 3 de animaciones construida; falta mirar esqueletos y fundidos en un celular real). (prueba de fluidez, 15/12/2026)
-- [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
-- [ ] Reportar un problema o sugerir una mejora desde la app: decidir el alcance antes de construir. Propuesta en [REPORTES-DE-LA-APP.md](producto/REPORTES-DE-LA-APP.md). _(origen: propuesta del 14/12/2026, rescatada de la carpeta principal)_
 
-### Asignar por rol: lo que quedó afuera (19/12/2026)
-
-- [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (T3)
-
-**Esperan una decisión del propietario (19/12/2026, cierre de asignar por rol):**
-
-- [ ] **«De antes» y la lista de personas de la ficha.** ¿«De antes» reemplaza a «Asignación existente» en la ficha de una actividad? ¿La lista de personas se oculta cuando el equipo tiene puestos (hoy se mantiene)? Sin tu respuesta no se toca. (T5) (antes también en «Asignar por rol: lo que quedó afuera»)
-- [ ] **Colaborador de Programa y pedir puestos.** Hoy no pasa `can_edit_roles_in` y no ve «Pedir a {equipo}». Si debe poder, es cambio de permisos: migración, revisión de `rls-reviewer` y tanda aparte. (T2) (antes también en «Asignar por rol: lo que quedó afuera»)
-- [ ] **Opción C: ligar un puesto a una actividad.** Es cambio de esquema y no se hace salvo que lo pidas; «en esta reunión» ya cubre el uso actual. (T5) (antes también en «Asignar por rol: lo que quedó afuera»)
-
-**Sin comprobar (no es decisión, falta correrlo):**
-
-- [ ] 17 e2e quedaron omitidos en la corrida de los siete archivos que tocan asignar por rol; no se analizó por qué.
-- [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre.
-- [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo).
-- [ ] Las tres migraciones (`…0700`, `…0800`, `…0900`) están aplicadas al Supabase real, pero no se probó en producción con cuentas reales: conviene que Coordinación y un Responsable lo prueben una vez.
-
-### Recorrido como usuario y lector de pantalla (20/12/2026)
-
-- [ ] La misma reunión muestra números distintos: «11 de 13» en la lista, «11 de 14» en Personas y «34 de 42» en Respuestas (cuentan cosas distintas).
-- [ ] Responder: ocho tarjetas ya contestadas con tres botones grandes cada una, aunque dice «Estás al día».
-- [ ] Inicio durante el vivo sigue diciendo «Sin empezar» y «Completar equipos pendientes».
-- [ ] «Choques de horario» marca 38 por revisar en la reunión de prueba: demasiado ruido para que sirva.
-- [ ] Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material.
-- [ ] Los pedidos de puesto anteriores al 20/12/2026 que ya están cubiertos siguen en «Esperando»: se cierran respondiéndolos a mano.
-- [ ] Probar con VoiceOver o TalkBack reales los anuncios del vivo, el foco y «Cargando la agenda»: solo se comprobó en el navegador. (Recorrido como usuario, 20/12/2026; primera carga 12/11/2026) _(3 ítems unidos el 22/12/2026)_
+Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
 
 ## Por construir o arreglar (código)
 
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
-- [ ] «Lo mío» dice «No tenés actividades asignadas» a quien tiene un puesto. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Los pedidos se leen en primera persona («Pedí 1 puesto…») también para quien los resuelve. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «Se avisará a N personas» al publicar no dice a quiénes. Desde el 21/12/2026 nombra también a los Responsables de equipo y, al terminar, dice a cuántos se avisó; falta la lista de nombres. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Al crear una reunión, «Ejemplo “Culto dominical”» lleva a crear una plantilla y desvía: ofrecer primero «Copiar una reunión», que ahorra la mayoría de los toques. (recorrido de la copia «Simplificar por rol», 20/12/2026)
@@ -89,6 +33,43 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Textos distintos para lo mismo: «Aún no lo sé» en Inicio y «Aún no sé» en la reunión; «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+
+### Recorrido final por rol, antes de los testers (23/12/2026) (23)
+
+Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces. Los seis más urgentes ya se arreglaron ese día.
+
+- [x] ~~Alta · Aprobar una cuenta «Sin vincular» cuando la persona ya está cargada sin correo crea una segunda persona y los puestos quedan en la primera (`ensure_my_person`).~~ Hecho el 23/12/2026: la ficha pregunta «¿Ya está en el directorio?» y no deja aprobar sin responder. Compara nombre completo o correo; un nombre escrito distinto no se detecta.
+- [ ] Quien entra por enlace o QR y ya estaba cargado sin correo queda con una segunda persona: `redeem_member_link` solo compara el correo y no pasa por la aprobación de Admin. (leído en el código, sin repetir en pantalla, 23/12/2026)
+- [x] ~~Alta · Equipo desactivado: después de guardar, la casilla «Activo» vuelve tildada y otro «Guardar» lo reactiva (`directory-form.tsx`).~~ Hecho el 23/12/2026. «Necesaria», en las tareas de un equipo, tenía la misma causa y también se corrigió.
+- [x] ~~Alta · Conflicto en el editor: dice «Recargá» y el único botón es «Reintentar», que vuelve a fallar (`src/lib/editor/model.ts`).~~ Hecho el 23/12/2026: el aviso trae «Recargar» y dice que lo cambiado ahí se pierde; «Reintentar» no aparece.
+- [x] ~~Alta · Días que puedo: los días marcados se pierden sin aviso al salir sin «Avisar»; y después de «Puedo» en Inicio el calendario dice «sin avisar».~~ Hecho el 23/12/2026: pregunta «¿Salir sin avisar?» y muestra como «puedo» lo respondido en Inicio o Bandeja.
+- [ ] Disponibilidad de otra persona (`/disponibilidad?persona=`): lo que respondió «Puedo» en Inicio o Bandeja sigue saliendo «sin avisar»; la base solo le dice a cada uno lo suyo y haría falta una migración. (leído en el código, 23/12/2026)
+- [ ] Una canción con letra guardada y nunca usada no se puede borrar: «está en uso».
+- [ ] Un Integrante de Música ve en el setlist la pantalla de armado con «Compartir setlist» como botón principal, y no tiene el enlace para escuchar.
+- [ ] Setlist de Sonido y Stream: solo «Lo ves desde la carga», sin canciones ni explicación.
+- [x] ~~Agregar una canción al setlist propone la actividad «Previa»; ahí no aparece en el Programa y no se puede mover.~~ Hecho el 23/12/2026: la primera vez se elige y después propone la última usada.
+- [ ] Asignar: la hoja no avisa si la persona ya sirve en otro equipo en la misma reunión. (Lo de marcar a quien ya dijo «No puedo» a un puesto se hizo el 23/12/2026.)
+- [ ] Baja · Quien dijo «Puedo» para el día y después «No puedo» a un puesto queda confirmado solo si lo vuelven a asignar en ese equipo: la base mira solo la respuesta del día (`confirm_if_available`). (leído en el código, arreglos antes de testers, 23/12/2026)
+- [x] ~~«Hacer responsable» no dice que mandó una propuesta; el botón queda igual.~~ Hecho el 23/12/2026: avisa «Propuesta enviada» y, mientras espera, la ficha dice «Falta que la acepte» en lugar del botón.
+- [x] ~~Agregar una persona por correo sale bien y muestra «Ya está en este equipo», como si fallara.~~ Hecho el 23/12/2026: quien se acaba de agregar ya no cuenta como repetido.
+- [x] ~~Suspendida: «Guardar acceso» es el botón principal y siempre falla; el que sirve es «Reaprobar acceso».~~ Hecho el 23/12/2026: queda solo «Reaprobar acceso», como botón principal.
+- [ ] Admin no tiene en pantalla cómo llegar a «Enlace o QR» de un equipo.
+- [ ] Se puede crear el equipo «música» existiendo «Música».
+- [ ] Inicio del Responsable: dice «Faltan…» y «Completar puestos» con los puestos asignados sin confirmar.
+- [ ] El puesto propio pendiente de un Responsable no sale en «Ahora» si no es de la reunión inmediata.
+- [ ] Al cambiar la fecha, la tarjeta de la Bandeja vuelve a «Pendiente» sin decir antes y ahora; Inicio sí lo dice.
+- [ ] «Cambiar respuesta» abre la Bandeja arriba, con otra reunión a la vista; la buscada queda unos 1300 px abajo.
+- [ ] Los diálogos «¿Confirmás que vas?» y «¿Confirmás que no podés?» no nombran reunión, fecha ni puesto.
+- [ ] «Preguntar quién puede» manda a «Responder por otras personas», que no existe si no hay asignaciones (`team-availability.tsx`).
+- [ ] Un pedido recibido no dice quién lo manda.
+- [ ] Agenda pública sin el título de la reunión ni la iglesia.
+- [x] ~~La misma reunión dice «2 de 16 confirmaron» en la lista y «5 de 12 puestos confirmados» en Personas.~~ Hecho el 24/12/2026: la lista cuenta puestos obligatorios, igual que Personas.
+- [ ] Coordinación no recibe un aviso cuando un Responsable deja un reemplazo de actividad en borrador: lo ve en Personas de la reunión.
+- [ ] El mismo rol se llama «Responsable · Programa», «Coordinador de reunión» y «Coordinación» según la pantalla.
+- [ ] Comprobar: quien está solo en una parte del programa no recibe aviso ni correo; a quien se vincula después de publicar no le llega «Te asignaron». (planteado por un juez, sin repetir)
+- [ ] Carga de personas en escritorio dio 500 y 504 una vez con la Mac saturada: repetir.
+- [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
+- [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
 ### Reunión y editor (28)
 
@@ -143,7 +124,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Dos canales de tiempo real para lo mismo en el modo en vivo: unificarlos; es complejidad y riesgo de que diverjan. (revisión de código, 16/12/2026)
 - [ ] Telemetría del vivo: ya se envían `realtime_fallback` y `realtime_recovered` (`src/components/live/use-live-sync.ts`) y se listan en Administración › Diagnóstico; faltan los fallos de la lectura periódica y confirmar que ahí se ven datos suficientes. (revisión de código, 16/12/2026)
 
-### Personas, equipos y permisos (28)
+### Personas, equipos y permisos (33)
 
 - [ ] Una cuenta aprobada sin equipo ve «Todavía no estás en ningún equipo» en Mi cuenta y no puede pedir uno (`cuenta/page.tsx`). (auditoría general, 22/12/2026)
 - [ ] Auditoría de E12 (12/11/2026, subagente de solo lectura): `redeem_member_link` sin distinct (20261120090000:60-70); carrera por correo sin test. (h:45) (primera carga 12/11/2026, §1)
@@ -178,6 +159,13 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
   - Repetido en otra sección: (distinguir homónimos). Ficha de persona: hecho el 03/12/2026 el bloque «Equipos» único y «Quitar del equipo». (h:454) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Baja · «Mi área (`/mi-area`)»: `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Baja · Retirar la redirección de `/disponibilidad/equipo`: sigue enlazado en actions.ts. Nota 29/11: sin urgencia; solo limpieza de una dirección vieja. (h:914) (Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo», 27/11/2026)
+- [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (Asignar por rol, T3, 19/12/2026)
+- [ ] Baja · Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`): la función se retiró el 20/12/2026 (ddb7b61; `src/lib/member-swap-proposals.ts` ya no existe), así que habría que construirla de nuevo; sus restos están en «Pruebas y deuda técnica». (Gestión de personas, pedido del propietario, 13/12/2026)
+- [x] ~~Decidir si quien asigna en un equipo ve las fechas en que su Responsable no puede y si puede cambiarle las funciones.~~ Decidido el 24/12/2026: ve las fechas; las funciones solo las cambia esa persona o Admin (migración `20270218125500`).
+- [x] ~~«Guardar funciones» falla siempre para el Responsable de Programa en otro equipo y para un Integrante con «Asignar».~~ Decidido y hecho el 24/12/2026: pueden guardarlas (migración `20270218125600`). (Prueba de «Funciones de un Responsable», 24/12/2026)
+- [ ] Baja · En un equipo archivado, quien asigna ve las casillas de funciones del Responsable y guardarlas falla: la lista de Responsables solo cuenta equipos activos. No mostrarlas en equipos archivados. (Revisión de «Funciones de un Responsable», 24/12/2026)
+- [ ] Media · Un Responsable que baja a Integrante sigue marcado (`by_lead_role`): el nuevo Responsable no ve su teléfono ni puede cargarle ausencias, y volver a agregarlo falla por repetido (`add_team_members`). Hoy se arregla si Administración vuelve a guardar su acceso. Falta que agregarlo quite la marca y ofrecerlo en pantalla. (Revisión de permisos, 24/12/2026)
+- [ ] Baja · Si un Responsable estaba suspendido o su equipo inactivo al aplicar `20270218124900`, no entra en la lista al reactivarse. Falta sincronizar al reactivar la cuenta o el equipo. (Revisión de permisos, 24/12/2026)
 
 ### Música y canciones (11)
 
@@ -194,7 +182,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · El cambio de etiqueta de una canción no queda en el registro de cambios. (revisión de permisos, 14/12/2026)
 - [ ] Baja · Saltos de dirección al guardar — canciones/actions.ts:22-57 y upload.ts. Nota 29/11: sin urgencia; las rutas viejas ya redirigen a Recursos. (h:930) (Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material, 27/11/2026)
 
-### Inicio y avisos (11)
+### Inicio y avisos (15)
 
 - [ ] Bandeja › tarjeta de invitación: no muestra la hora de la reunión porque la tarjeta no recibe ese dato; sumarlo a la lectura. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] «Aún no lo sé» queda como pendiente en Inicio (es lo buscado, 13/12/2026); falta el contador en Entre equipos (estado de contenido por equipo y autor de la nota ya hechos, #306). (h:792) (Verificación contra el código, 20/11/2026)
@@ -207,9 +195,15 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Tanda 5: «Terminar después» usa la misma marca que «Ocultar» de «Primeros pasos»: a Coordinación también le oculta ese pliegue. (construcción de la tanda 5, 13/12/2026)
 - [ ] Baja · «Mi área (`/mi-area`)»: menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
+- [ ] Conviene antes de los testers: Inicio durante el vivo sigue diciendo «Sin empezar» y «Completar equipos pendientes» (`src/components/inicio/meeting-cards.tsx`). (Recorrido como usuario, 20/12/2026)
+- [ ] «Escribinos por WhatsApp» en el menú «Más», para que los testers avisen un problema. Construido el 24/12/2026: aparece al cargar el número en `SUPPORT_WHATSAPP` (Vercel). Falta que el propietario diga a qué número. El resto de [REPORTES-DE-LA-APP](producto/REPORTES-DE-LA-APP.md) espera a ver cuánto se usa. (decisión del propietario, 23/12/2026)
+- [ ] Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
+- [ ] Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
 
-### Diseño, textos y pantallas (74)
+### Diseño, textos y pantallas (75)
 
+- [ ] Hojas de dos niveles que siguen abiertas después de guardar (las demás que usan `useDetailStack`: ficha y alta de persona, filas del equipo, editor, agenda): revisar si la X deja de cerrar tras varios guardados, como pasaba en Setlist y «Agregar persona»; ahí se corrigió con la opción `stays`. (menos toques, tandas 1 y 2, 23/12/2026)
+- [ ] Baja · Hoja de una canción del Setlist: hueco de más entre «Guardar», «Letra» y «Nota interna» (cerca de 32 px a la vista; medir). (menos toques, tanda 3, 24/12/2026)
 - [ ] Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)
 - [ ] `DESIGN.md` se contradice (espaciado 24/32/48 en una sección y 12/8/20 en otra; título de sección 18 y 20) y describe Avisos, Pedidos, Notas y Respuestas como pantallas: dejar un estándar corto y vigente y pasar el resto al historial. `CLAUDE.md` todavía dice «aire 16/8/32». (auditoría general, 22/12/2026)
 - [ ] Regla de botones (4), lo que falta: pasar al componente `Button` los 96 botones armados con clases, y usar los tokens en vez de radios, capas y `44px` escritos a mano. El alto ya es 44 px en toda la app desde el 22/12/2026. «Cargar varias» de Personas sigue en una fila propia bajo el título. (reglas únicas de interfaz, 22/12/2026)
@@ -281,8 +275,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Visual o de texto: en Responder la fecha se parte en 4 líneas con «Aún no lo sé»; «Por aprobar» y su número cortados en Personas. (repaso en celular, 14/12/2026)
 - [ ] Baja · Textos a revisar en Disponibilidad: el párrafo de «Consultar a esta formación» pasa los 100 caracteres, y el aviso nuevo los pasa con nombres de función largos. (tanda 1, 14/12/2026)
 - [ ] Baja · El título de las hojas mide 20/700 y el auditor pide 18/800; es del componente común. (auditor de diseño, 15/12/2026)
-- [ ] Hojas de dos niveles que siguen abiertas después de guardar (las demás que usan `useDetailStack`: ficha y alta de persona, filas del equipo, editor, agenda): revisar si la X deja de cerrar tras varios guardados, como pasaba en Setlist y «Agregar persona»; ahí se corrigió con la opción `stays`. (menos toques, tandas 1 y 2, 23/12/2026)
-- [ ] Baja · Hoja de una canción del Setlist: hueco de más entre «Guardar», «Letra» y «Nota interna» (cerca de 32 px a la vista; medir). (menos toques, tanda 3, 24/12/2026)
+- [ ] Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material. (Recorrido como usuario, 20/12/2026)
+- [ ] Baja · Marca propia (logo, ícono; el nombre ya es «Crono US», 21/12/2026): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026. (Análisis después de publicar, 07/12/2026)
 
 ### Rendimiento y sensación nativa (5)
 
@@ -293,8 +287,10 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] ~300 KB comprimidos de JS por página; Supabase (53 KB) y zod (27 KB) entran en todas. Zod se usa en muchos componentes del navegador, así que sacarlo no es un cambio chico. (Revisión del escritorio, 07/12/2026)
   - Diagnóstico del 16/12/2026 (medido en local, CPU ×4, 9 Mbps/70 ms): 324–396 KB en la primera visita; base 224 KB (zod ≈27, sonner ≈10, tailwind-merge ≈9); ~72 KB son chunks lazy de Supabase tras hidratar. En pantallas normales el JS casi no mueve el LCP (con y sin JS, dentro del ruido): bajar KB rinde poco. Sin probar: rol «consulta»/Pastor y `program_managed`.
 
-### Correos y cuenta (15)
+### Correos y cuenta (17)
 
+- [ ] Media · El correo «Alguien se bajó» dice «no puede» también cuando la persona salió del equipo; el aviso de la app ya lo distingue. El envío rechaza campos nuevos: primero va el código y después la migración (origen: arreglos antes de testers, 23/12/2026).
+- [ ] Media · Quien salió de un equipo todavía ve las preguntas de días que ese equipo le había mandado; «Confirmar» en sus puestos ya no aparece desde el 23/12/2026 (origen: arreglos antes de testers, 23/12/2026).
 - [ ] Media · Administración › Diagnóstico muestra cuántos correos hay fallidos y en revisión, pero no cuáles (hoy, solo la consulta de `docs/EMAIL.md`): sumar la lista, sin direcciones, y cómo reenviar uno. (auditoría general, 22/12/2026; el conteo se sumó el 22/12/2026)
 - [ ] Baja · Correo frenado: si la prueba de los 15 minutos termina en duda, cada cola siguiente puede probar una vez en esa misma corrida (hasta 4 correos, dentro de los 5 habituales); dejarlo en uno exige que el proceso sepa que está frenado. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Baja · Inicio, aviso de correo frenado: «Ver diagnóstico» es un enlace dentro del texto, de menos de 44 px de alto; pasarlo a fila entera o botón, como pide el estándar para Inicio. (captura a 360 px, 22/12/2026)
@@ -315,9 +311,9 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
+### En el Android (Samsung S23) (29)
 
-### En el Android (Samsung S23) (28)
-
+- [ ] «Agregar canciones», equipo del día y voces (Setlist) y «Agregar persona» (Equipo): varios guardados seguidos, «Atrás» del teléfono y la X, con el teclado abierto; e invitar a un correo real. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Lo del 22/12/2026: responsables y canciones en el detalle de una actividad, la pregunta por la fecha nueva de un ensayo (Inicio y Bandeja) y «Equipos invitados». Solo se midió a 360 px en la computadora. (Decisiones antes de los testers, 22/12/2026)
 - [ ] A7: requiere celular. A7b y A7c ya pasaron; queda la barra de Puestos del editor, el error de validación de «Nueva reunión» y «mensaje + predicador». (h:505) (Pasada en Android físico del 16/11/2026)
 - [ ] Acordeón del bloque abierto frente al arrastre de filas (parte 1, pantalla 5): comprobar que reordenar siga siendo posible. (UI en el celular: lo elegido el 24/11/2026)
@@ -345,7 +341,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Ver Cierre en el celular real. (Después de la revisión de Cierre, 07/12/2026)
 - [ ] Ver en pantalla real: Formaciones y «Equipo listo»; Recursos, Música y Material; y «Alabanza» armada desde Música. (Etapas 6.1 y 7.1 a 7.3 de la Crono reordenada y pedido del propietario, 27/11/2026) _(3 ítems unidos el 22/12/2026)_
 - [ ] Control del vivo sin red: sin prueba. (primera carga 12/11/2026, §4)
-- [ ] «Agregar canciones», equipo del día y voces (Setlist) y «Agregar persona» (Equipo): varios guardados seguidos, «Atrás» del teléfono y la X, con el teclado abierto; e invitar a un correo real. (menos toques, tandas 1 y 2, 23/12/2026)
+- [ ] Mirar esqueletos y fundidos de la tanda de fluidez ([PLAN-FLUIDEZ](PLAN-FLUIDEZ.md)). (prueba de fluidez, 15/12/2026)
 
 ### En un iPhone (3)
 
@@ -353,15 +349,16 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] H3: falta `viewportFit: "cover"` en src/app/layout.tsx mientras `env(safe-area-inset-*)` se usa en 10+ sitios. Nota 29/11: no conviene sin un iPhone real (hay que ajustar el área segura de arriba). (h:574) (Auditoría de sensación nativa, 18/11/2026)
 - [ ] Calendario: probar la suscripción con Google real y en iPhone. (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 
-### Lector de pantalla, TalkBack y letra grande (5)
+### Lector de pantalla, TalkBack y letra grande (6)
 
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir. (Equipo simplificado, 03/12/2026)
 - [ ] Sin red, confirmar una respuesta tiraba toda la pantalla a «No pudimos cargar esta página» y «Reintentar» recuperaba al tercer toque (B10): hecho 09/12/2026 en `fix/errores-celular-09-12`. Falta: letra grande del sistema no agranda la página (B10, a verificar). (revisión con celular 09/12/2026, [informe](https://github.com/damianjure/Crono-Docu/blob/main/informes/revision-celular-2026-12-09/INFORME.md))
 - [ ] Segunda pasada corta: TalkBack, letra grande y rotación reales, aceptación de invitación, feedback tras 10 min, instalación y sin red en iOS (`https` local), suplente y vista escenario del vivo. (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Etapa 3.2: «Te toca» vuelve a Respuestas: probablemente resuelto (hoy `disponibilidad/actions.ts` y `respuestas/confirm-tab.tsx` manejan `volver=personas`, `aqui` y `respuestas`). Falta verlo en pantalla a 375 px, en oscuro y con letra grande. (h:435) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Baja · R-23 · Personas con aviso · sev. 1: solo comprobable con lector de pantalla o navegador; el nodo viene de `loading-region.tsx` y `page-skeleton.tsx`. (h:313) (Defectos del recorrido en navegador, 13/11/2026)
+- [ ] Probar con VoiceOver o TalkBack reales los anuncios del vivo, el foco y «Cargando la agenda»: solo se comprobó en el navegador. (Recorrido como usuario, 20/12/2026; primera carga 12/11/2026) _(3 ítems unidos el 22/12/2026)_
 
-### En producción o con cuenta real (15)
+### En producción o con cuenta real (16)
 
 - [ ] Probar una invitación por correo real de punta a punta en `/registro` (la plantilla quedó pegada en el Supabase real el 21/12/2026). (Pasada F1, 18/11/2026)
 - [ ] Probar en producción el alta con aprobación (#410) de punta a punta: que un Responsable (no admin) pida una persona y Administración la apruebe y la rechace. El 12/12/2026 ya se comprobó sin guardar nada: ingreso, vista de lectura (responsables y canciones) y editor sobre un borrador; no había pedidos pendientes. (cierre y prueba en producción, 12/12/2026)
@@ -378,6 +375,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Recorrido general en producción con cuentas reales, sin registrar todavía: ingreso con Google, correo, tareas programadas (`pg_cron`), app instalada, segunda cuenta, sin red y volumen real de datos. (primera carga 12/11/2026, recorrido por rol 18/11/2026 y UI en el celular 24/11/2026) _(7 ítems unidos el 22/12/2026)_
 - [ ] Verificación de E12 que falta (repaso del 12/11/2026 sobre la rama `integ/v2-e12-e13`): T4 y directorio vacío solo comprobables en navegador/cuentas reales. (primera carga 12/11/2026, §1)
 - [ ] Probar en la app la variante «Cerrar sesión» de `/salida` (con sesión iniciada); hoy ningún enlace lleva a ella. (revisión de tres reglas, 12/12/2026)
+- [ ] Las tres migraciones (`…0700`, `…0800`, `…0900`) están aplicadas al Supabase real, pero no se probó en producción con cuentas reales: conviene que Coordinación y un Responsable lo prueben una vez. (Asignar por rol, 19/12/2026)
 
 ### En paneles externos (Supabase, Brevo, Google) (2)
 
@@ -386,6 +384,8 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ## Pruebas y deuda técnica
 
+- [ ] «Agregar persona»: provocar en la app una falla a mitad del alta (funciones o invitación) y tocar «Reintentar»; hoy solo lo cubren tests. (menos toques, tandas 1 y 2, 23/12/2026)
+- [ ] Hojas que quedan abiertas: test de navegador para «Atrás» justo mientras la pantalla se actualiza; hoy la cuenta de pasos tiene test, ese caso no. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Personas y los catálogos del editor leen tablas enteras sin tope (`personas/page.tsx`, `lib/editor/server.ts`): con el corte de 1000 filas de la base desaparecerían personas de los selectores sin error. Comprobar el valor de producción. (auditoría general, 22/12/2026)
 - [ ] Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin. (Sin verificar, 03/12/2026)
 - [ ] Auditoría de diseño antes de empujar y desplegar: revisión antes del push. (Puerta antes del push y del deploy, 19/11/2026)
@@ -452,8 +452,11 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Partir `meeting-editor.tsx`, `inicio` y `mi-area` (archivos muy grandes; mantenimiento, sin riesgo inmediato). (revisión de código, 16/12/2026)
 - [ ] Baja · Tests lentos: `verify:push` tarda 7–10 min; `isolate: false` ahorraría ~23 s por corrida. (revisión de código, 16/12/2026)
 - [ ] Retirar los restos de la función de intercambios entre integrantes: `src/lib/member-swap-proposals.ts` se borró el 20/12/2026 (ddb7b61); quedan el `test.skip` de `tests/e2e-auth/swaps.spec.ts:26` y `swap_candidates` en la migración `20261022150100`. (#495, 16/12/2026)
-- [ ] «Agregar persona»: provocar en la app una falla a mitad del alta (funciones o invitación) y tocar «Reintentar»; hoy solo lo cubren tests. (menos toques, tandas 1 y 2, 23/12/2026)
-- [ ] Hojas que quedan abiertas: test de navegador para «Atrás» justo mientras la pantalla se actualiza; hoy la cuenta de pasos tiene test, ese caso no. (menos toques, tandas 1 y 2, 23/12/2026)
+- [ ] 17 e2e quedaron omitidos en la corrida de los siete archivos que tocan asignar por rol; no se analizó por qué. (Asignar por rol, 19/12/2026)
+- [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre. (Asignar por rol, 19/12/2026)
+- [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo). (Asignar por rol, 19/12/2026)
+- [ ] Baja · Limpiar ramas locales, con OK del propietario: el 23/12/2026 había 108 ya fusionadas y 10 sin fusionar (una en uso). (revisión de decisiones pendientes, 23/12/2026)
+- [ ] Baja · `supabase/config.toml`: comentarios y direcciones `/crono` corregidos el 24/12/2026. Falta reiniciar la base local y correr los e2e de ingreso. (decisión del propietario, 23/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 

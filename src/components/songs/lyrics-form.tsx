@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
 import { saveSongLyrics } from "@/app/(interno)/canciones/actions";
+import { KeepForm } from "@/components/keep-form";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 // Time the on-screen keyboard needs to finish opening before the layout is
@@ -26,7 +27,7 @@ export function LyricsForm({
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   return (
-    <form ref={formRef} action={saveSongLyrics} className="stack">
+    <KeepForm formRef={formRef} action={saveSongLyrics} className="stack">
       <UnsavedFields
         title="¿Salir sin guardar la letra?"
         description="Lo que escribiste se pierde si salís ahora."
@@ -64,6 +65,6 @@ export function LyricsForm({
         reuniones.
       </p>
       <SubmitButton>{label}</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

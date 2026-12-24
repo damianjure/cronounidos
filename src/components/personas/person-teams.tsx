@@ -17,6 +17,7 @@ import {
   selectableLevels,
   type AreaLevel,
 } from "@/lib/area-roles";
+import { FUNCTIONS_LOCKED_NOTE } from "@/lib/team-permissions";
 import { RoleSelect } from "./role-select";
 
 export type PersonAccount = {
@@ -42,6 +43,7 @@ export function PersonTeams({
   functions,
   canAssign,
   canEditList,
+  functionsLocked = () => false,
   proposedIn = () => false,
   account,
 }: {
@@ -59,6 +61,8 @@ export function PersonTeams({
   canAssign: (teamId: string) => boolean;
   /** `can_edit_team_list`: adds and removes the person from the team list. */
   canEditList: (teamId: string) => boolean;
+  /** The person leads that team and the viewer may not change their functions. */
+  functionsLocked?: (teamId: string) => boolean;
   /** A pending «ser Responsable» proposal, cancelled with the removal. */
   proposedIn?: (teamId: string) => boolean;
   /** Null when there is no account or the viewer is not Admin. */
@@ -158,7 +162,10 @@ export function PersonTeams({
                   {roleFields(team, level, inTeam)}
                 </form>
               ))}
-            {manage && inTeam && (
+            {manage && inTeam && functionsLocked(team.id) && (
+              <p className="muted">{FUNCTIONS_LOCKED_NOTE}</p>
+            )}
+            {manage && inTeam && !functionsLocked(team.id) && (
               <TeamFunctionsForm
                 secondary={editRole}
                 teamId={team.id}

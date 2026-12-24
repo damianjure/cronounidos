@@ -1,3 +1,4 @@
+import { steppedAwayText } from "@/lib/staffing/model";
 import Link from "next/link";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
 import { PositionActions } from "@/components/editor/position-actions";
@@ -59,9 +60,14 @@ export async function PositionsMissing({
   const dropped = (board?.blockPeople ?? []).filter(
     (a) => a.teamId === teamId && a.status === "unavailable",
   );
+  // Replaced in the draft: the published version still names who cannot.
+  const proposed = (board?.blockPeople ?? []).filter(
+    (a) => a.teamId === teamId && !!a.replaces?.length,
+  );
   const covered =
     !!card &&
     dropped.length === 0 &&
+    proposed.length === 0 &&
     card.coverage.total > 0 &&
     card.coverage.confirmed === card.coverage.total;
   const readyState =
@@ -219,7 +225,9 @@ export async function PositionsMissing({
           </details>
         )}
       </section>
-      {(!!card?.unresolved.length || dropped.length > 0) && (
+      {(!!card?.unresolved.length ||
+        dropped.length > 0 ||
+        proposed.length > 0) && (
         <>
           <h2 className="section-heading">Por resolver</h2>
           <section className="panel">
@@ -230,7 +238,10 @@ export async function PositionsMissing({
                     <strong>{name(p)}</strong>
                     <small>
                       {p.assignment
-                        ? `${p.assignment.personName} no puede`
+                        ? steppedAwayText(
+                            p.assignment.personName,
+                            p.assignment.leftTeam,
+                          )
                         : "Sin asignar"}
                     </small>
                   </span>
@@ -241,7 +252,7 @@ export async function PositionsMissing({
                 <li key={a.id}>
                   <span>
                     <strong>{a.roleName}</strong>
-                    <small>{a.personName} no puede</small>
+                    <small>{steppedAwayText(a.personName, a.leftTeam)}</small>
                   </span>
                   {!board?.view.closed && (
                     <Link
@@ -251,6 +262,24 @@ export async function PositionsMissing({
                       Reemplazar
                     </Link>
                   )}
+                </li>
+              ))}
+              {proposed.map((a) => (
+                <li key={a.id}>
+                  <span>
+                    <strong>{a.roleName}</strong>
+                    <small>
+                      {a.personName} reemplaza a{" "}
+                      {a.replaces?.map((old) => old.personName).join(", ")} ·
+                      falta que Coordinación publique
+                    </small>
+                  </span>
+                  <Link
+                    className="button button-outline"
+                    href={`/cronograma/${meeting.id}/personas?actividad=${a.id}#respuestas`}
+                  >
+                    Ver
+                  </Link>
                 </li>
               ))}
             </ul>

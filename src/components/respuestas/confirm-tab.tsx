@@ -9,13 +9,17 @@ import { argentinaDate } from "@/lib/schedule-list";
 import { RequestCard } from "@/components/request-card";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { ChipPill } from "@/components/status-pill";
-import { answerChip } from "@/lib/status-chip";
+import { answerChip, type Chip } from "@/lib/status-chip";
 import { SubmitButton } from "@/components/submit-button";
 import {
   MEETING_POST,
+  eventLabel,
+  isWaiting,
+  leftWithTeam,
   ownConfirmationLabels,
   personStatus,
   splitRows,
+  toldHistory,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import type { ConfirmMeeting, LiveProposal } from "@/lib/respuestas";
@@ -39,6 +43,11 @@ const headerPost = (row: ConfirmationRow) =>
     ? [row.roleName, row.teamName].filter((part) => part !== null)
     : [row.activity];
 
+const LEFT_CHIP: Chip = {
+  tone: "neutral",
+  icon: "x",
+  label: "Ya no estás en el equipo",
+};
 /** The viewer's own state, said to them. */
 const ownChip = (status: ConfirmationRow["status"]) =>
   status === "unsure"
@@ -48,15 +57,13 @@ const ownChip = (status: ConfirmationRow["status"]) =>
 function RowHistory({ row }: { row: ConfirmationRow }) {
   return (
     <ol>
-      {row.history.map((event, index) => (
+      {toldHistory(row).map((event, index) => (
         <li key={`${event.at}-${index}`}>
           {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
           {" · "}
           {event.status
             ? ownConfirmationLabels[event.status]
-            : event.event === "removed_from_published_plan"
-              ? "Ya no está en el programa"
-              : "Cambio registrado"}
+            : eventLabel(event.event, true)}
           {event.previousStatus &&
             ` (antes: ${ownConfirmationLabels[event.previousStatus]})`}
           {event.status === "unavailable" &&
@@ -88,28 +95,32 @@ export function MeetingCard({
   const status = personStatus(meeting.own);
   const person = { personId: ownPersonId, name: ownName, rows: meeting.own };
   const several = meeting.own.length > 1;
-  // One assignment, or the meeting post of a split card: the card-level answer
-  // covers it. Otherwise each post carries its own three buttons.
+  // One assignment: the card-level answer covers it. With several, each one
+  // carries its own buttons under its name, so it is clear what is answered.
   // A past meeting (reached by a link) can no longer be answered: informative.
   const past = meeting.date < argentinaDate();
-  const cardActions = !past && (!several || splitRows(meeting.own));
+  // A post of a team they left is not theirs to answer.
+  const answerable = past
+    ? []
+    : meeting.own.filter((row) => !leftWithTeam(row));
+  const cardActions = answerable.length > 0 && !several;
   const hasHistory = meeting.own.some((row) => row.history.length > 0);
-  // Posts answered one by one: only the first form of the lead card is solid.
-  const rowForms = meeting.own.filter(
-    (row) => !(splitRows(meeting.own) && row.activity === MEETING_POST),
-  );
+  const split = splitRows(meeting.own);
+  // Only one form of the lead card is solid: the first one still waiting.
+  const solidRow =
+    answerable.find((row) => isWaiting(row.status)) ?? answerable[0];
   // One assignment reads in the header; several keep one heading each.
   const only = several ? null : meeting.own[0];
   const day = shortDayLabel(meeting.date).slice(-5);
   const helper = [
     status === "unsure" && !past && UNSURE_NOTE,
-    note && !past && DECLINE_NOTE,
+    note && answerable.length > 0 && DECLINE_NOTE,
   ]
     .filter(Boolean)
     .join(" ");
   const rowDetail = (row: ConfirmationRow) => (
     <>
-      {row.activity !== MEETING_POST && hasPost(row) && (
+      {(row.activity !== MEETING_POST || split) && hasPost(row) && (
         <p className="muted">{row.activity}</p>
       )}
       {row.note && (
@@ -141,7 +152,9 @@ export function MeetingCard({
       {only ? (
         <>
           <p className="turn-state">
-            <ChipPill chip={ownChip(only.status)} />
+            <ChipPill
+              chip={leftWithTeam(only) ? LEFT_CHIP : ownChip(only.status)}
+            />
           </p>
           {rowDetail(only)}
         </>
@@ -151,21 +164,22 @@ export function MeetingCard({
             <li key={row.id}>
               <div className="request-row-head">
                 <h4>{postLabel(row)}</h4>
-                <ChipPill chip={answerChip(row.status)} />
+                <ChipPill
+                  chip={leftWithTeam(row) ? LEFT_CHIP : answerChip(row.status)}
+                />
               </div>
               {rowDetail(row)}
-              {!past &&
-                !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
-                  <ResponseForm
-                    meetingId={meeting.meetingId}
-                    personId={ownPersonId}
-                    rows={[row]}
-                    volver="respuestas"
-                    noticeId={noticeId}
-                    compact
-                    primary={lead && !cardActions && row === rowForms[0]}
-                  />
-                )}
+              {answerable.includes(row) && (
+                <ResponseForm
+                  meetingId={meeting.meetingId}
+                  personId={ownPersonId}
+                  rows={[row]}
+                  volver="respuestas"
+                  noticeId={noticeId}
+                  compact
+                  primary={lead && row === solidRow}
+                />
+              )}
             </li>
           ))}
         </ul>

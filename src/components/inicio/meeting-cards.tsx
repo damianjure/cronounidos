@@ -37,9 +37,6 @@ export function NextMeetingCard({
   const focused = pendingTeamsHref && totalAreas > 0 && !card.live;
   const published = card.live || meeting.status !== "draft";
   const coverage = `Equipos listos ${readyAreas} de ${totalAreas}`;
-  const buttonClass = card.live
-    ? "button button-outline"
-    : "button button-primary";
   // Live: whoever edits opens the console, everyone else follows it.
   const href = card.live
     ? canEdit
@@ -82,7 +79,8 @@ export function NextMeetingCard({
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
-      {totalAreas > 0 && (
+      {/* During the live meeting the preparation is over: nothing to complete. */}
+      {totalAreas > 0 && !card.live && (
         <>
           <p className="home-next-areas">
             <span>{coverage}</span>
@@ -99,7 +97,7 @@ export function NextMeetingCard({
             <span style={{ width: `${(readyAreas / totalAreas) * 100}%` }} />
           </div>
           {pendingTeamsHref && (
-            <Link className={buttonClass} href={pendingTeamsHref}>
+            <Link className="button button-primary" href={pendingTeamsHref}>
               Completar equipos pendientes
             </Link>
           )}

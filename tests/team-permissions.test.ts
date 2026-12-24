@@ -73,7 +73,7 @@ it("teamListPermissions: un error de la base cierra en vez de abrir", async () =
 // veía «Quitar del equipo» en la fila de un Responsable y la base lo rechaza
 // («Responsible»). El botón nuevo no se ofrece donde el rechazo es seguro; quien
 // ya lo tenía por «asignar» del equipo lo conserva.
-import { canRemoveFromRoster } from "@/lib/team-permissions";
+import { canRemoveFromRoster, functionsLocked } from "@/lib/team-permissions";
 const who = (o: Partial<Parameters<typeof canRemoveFromRoster>[0]>) =>
   canRemoveFromRoster({
     canList: true,
@@ -94,4 +94,12 @@ it("canRemoveFromRoster: quien ya tenía el botón por «asignar» o por Adminis
 });
 it("canRemoveFromRoster: sin poder editar la nómina nunca", () => {
   expect(who({ canList: false, canAssign: true, canAdmin: true })).toBe(false);
+});
+
+it("functionsLocked: las funciones de un Responsable, solo esa persona o Administración", () => {
+  const base = { isResponsible: true, canAdmin: false, isSelf: false };
+  expect(functionsLocked(base)).toBe(true);
+  expect(functionsLocked({ ...base, canAdmin: true })).toBe(false);
+  expect(functionsLocked({ ...base, isSelf: true })).toBe(false);
+  expect(functionsLocked({ ...base, isResponsible: false })).toBe(false);
 });

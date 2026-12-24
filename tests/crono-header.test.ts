@@ -66,6 +66,8 @@ type World = {
     string,
     { personId: string; name: string; status: string }[] | "error"
   >;
+  /** The posts of every meeting; by default `POSTS`. */
+  posts?: Post[] | "error";
 };
 type Call = {
   table: string;
@@ -94,6 +96,20 @@ function confirmationPayload(
     })),
   };
 }
+
+type Post = {
+  priority: "critical" | "required" | "optional";
+  status: "pending" | "confirmed" | "unavailable" | "unsure" | null;
+  teamName?: string;
+};
+// Four required posts (one with nobody) and an optional one, which never counts.
+const POSTS: Post[] = [
+  { priority: "critical", status: "confirmed" },
+  { priority: "required", status: "pending" },
+  { priority: "required", status: "unavailable" },
+  { priority: "required", status: null },
+  { priority: "optional", status: "confirmed" },
+];
 
 function setup(world: World) {
   const calls: Call[] = [];
@@ -160,6 +176,26 @@ function setup(world: World) {
               error: null,
             },
       );
+    if (name === "coverage_matrix") {
+      const posts = world.posts ?? POSTS;
+      return Promise.resolve(
+        posts === "error"
+          ? { data: null, error: { message: "boom" } }
+          : {
+              data: world.rows.flatMap(({ id }) =>
+                posts.map((post) => ({
+                  meetingId: id,
+                  teamId: P1,
+                  roleId: P2,
+                  roleName: "Voz",
+                  teamName: "Música",
+                  ...post,
+                })),
+              ),
+              error: null,
+            },
+      );
+    }
     if (name === "get_meeting_confirmations") {
       const found = world.confirmations?.[args?.p_meeting ?? ""];
       if (!found || found === "error")
@@ -391,9 +427,9 @@ describe("caras en la tarjeta", () => {
     expect(rpcCalls).toContain("get_meeting_confirmations");
     // One count line, a bar and the teams that wait as chips; the people open
     // only when a team is touched.
-    expect(html).toContain("<strong>1 de 3</strong>");
+    expect(html).toContain("<strong>1 de 4</strong>");
     expect(html).toContain('role="progressbar"');
-    expect(html).toContain("1 de 3 confirmaron");
+    expect(html).toContain("1 de 4 puestos confirmados");
     expect(html).not.toContain("Ana Pérez");
     // The state is told in text, so there is no legend of dot colors.
     expect(html).not.toContain("Qué significa cada punto");
@@ -422,6 +458,20 @@ describe("caras en la tarjeta", () => {
     expect(html).toContain("Segunda");
     expect(html).not.toContain("0/0");
     expect(html.match(/class="team-summary"/g)).toHaveLength(1);
+  });
+
+  it("sin la lectura de puestos, o sin puestos requeridos, no inventa una cuenta", async () => {
+    for (const posts of ["error" as const, []]) {
+      setup({
+        canEdit: true,
+        rows: [row()],
+        confirmations: { [A]: people },
+        posts,
+      });
+      const html = await render();
+      expect(html).toContain("Reunión general");
+      expect(html).not.toContain('class="team-summary"');
+    }
   });
 
   it("no hay caras en el historial ni en reuniones canceladas", async () => {
@@ -453,18 +503,32 @@ describe("piezas puras", () => {
       "/cronograma?view=upcoming&scope=mine",
     );
   });
-  it("faceSummary: una cara por persona con su peor respuesta, lo pendiente primero; vacío es null", () => {
-    expect(faceSummary([])).toBeNull();
+  it("faceSummary cuenta puestos requeridos, como Personas, y no personas", () => {
     const rows = [
       { personId: P1, personName: "Ana", status: "confirmed" as const },
       { personId: P1, personName: "Ana", status: "pending" as const },
       { personId: P2, personName: "Beto", status: "confirmed" as const },
       { personId: P3, personName: "Cora", status: "unavailable" as const },
-    ];
-    const summary = faceSummary(rows)!;
-    expect(summary.total).toBe(3);
-    expect(summary.confirmed).toBe(1);
-    expect(summary.people.map((p) => p.name)).toEqual(["Ana", "Cora", "Beto"]);
+    ].map((r) => ({ ...r, teamName: "Música" }));
+    expect(faceSummary(rows, [])).toBeNull();
+    const posts = POSTS.map((post) => ({ teamName: "Música", ...post }));
+    const summary = faceSummary(rows, [
+      ...posts,
+      { teamName: "Sonido", priority: "required", status: "confirmed" },
+    ])!;
+    expect(summary).toMatchObject({ confirmed: 2, total: 5, unavailable: 1 });
+    expect(
+      summary.teams.map((t) => [t.name, t.confirmed, t.total, t.vacant]),
+    ).toEqual([
+      ["Música", 1, 4, 1],
+      ["Sonido", 1, 1, 0],
+    ]);
+    // Each person once, with the answer that still waits, who waits first.
+    expect(summary.teams[0].people.map((p) => p.name)).toEqual([
+      "Ana",
+      "Cora",
+      "Beto",
+    ]);
   });
 
   it("lleva la ruta de la foto de cada persona, la que la compartió, a su equipo", () => {
@@ -484,7 +548,9 @@ describe("piezas puras", () => {
         avatarPath: null,
       },
     ];
-    const team = faceSummary(rows)!.teams[0];
+    const team = faceSummary(rows, [
+      { teamName: "Música", priority: "required", status: "pending" },
+    ])!.teams[0];
     expect(team.people.find((p) => p.name === "Ana")?.photoPath).toBe(
       `${P1}/avatar.jpg`,
     );
@@ -508,7 +574,9 @@ describe("piezas puras", () => {
         canEditNote: false,
       },
     ];
-    const people = faceSummary(rows)!.teams[0].people;
+    const people = faceSummary(rows, [
+      { teamName: "Música", priority: "required", status: "pending" },
+    ])!.teams[0].people;
     expect(people.find((p) => p.name === "Ana")?.canReplace).toBe(true);
     expect(people.find((p) => p.name === "Beto")?.canReplace).toBe(false);
   });

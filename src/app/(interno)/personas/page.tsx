@@ -3,6 +3,7 @@ import { UserPlus } from "lucide-react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import {
   canRemoveFromRoster,
+  functionsLocked,
   teamListPermissions,
   teamPermissions,
 } from "@/lib/team-permissions";
@@ -99,6 +100,7 @@ export default async function People({
     contactsPermission,
     referencesResult,
     allowed,
+    ownProfile,
     params,
   ] = await Promise.all([
     a.client
@@ -150,6 +152,12 @@ export default async function People({
     }),
     a.client.rpc("directory_team_references", { p_org: a.orgId }),
     a.client.rpc("can_view_people", { p_org: a.orgId }),
+    a.client
+      .from("profiles")
+      .select("person_id")
+      .eq("org_id", a.orgId)
+      .eq("user_id", a.user.id)
+      .maybeSingle(),
     searchParams,
   ]);
   if (
@@ -162,6 +170,7 @@ export default async function People({
     editResult.error ||
     adminResult.error ||
     contactsPermission.error ||
+    ownProfile.error ||
     // directory_team_references raises Forbidden for whoever cannot see people:
     // that is «no access» (the unified 404 below), not a failed load.
     (allowed.data && referencesResult.error)
@@ -546,6 +555,9 @@ export default async function People({
                                 teamName={team.name}
                                 isResponsible={isResponsible}
                                 hasAccount={naming.accounts.has(person.id)}
+                                proposed={proposals.has(
+                                  proposalKey(team.id, person.id),
+                                )}
                               />
                             ) : null;
                             return [
@@ -585,6 +597,13 @@ export default async function People({
                                         canAssign: can(team.id, "assign"),
                                         canAdmin,
                                         isResponsible,
+                                      })}
+                                      functionsLocked={functionsLocked({
+                                        isResponsible,
+                                        isSelf:
+                                          ownProfile.data?.person_id ===
+                                          person.id,
+                                        canAdmin,
                                       })}
                                       proposed={proposals.has(
                                         proposalKey(team.id, person.id),

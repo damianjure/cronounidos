@@ -82,6 +82,23 @@ describe("tanda 1 · registro de Música", () => {
     expect(await count("music:song_added")).toBe(before);
   });
 
+  it("records who deleted a song and its title, never its text", async () => {
+    await db.exec(`select set_config('request.jwt.claim.sub','',false);
+      insert into public.songs(id,org_id,title,lyrics) values
+      ('${id(902)}','${org}','Para borrar','${secret}')`);
+    const remove = (who: number) =>
+      as(db, who, `delete from public.songs where id='${id(902)}'`);
+    // Nobody without the delete rule removes it, so nothing is recorded.
+    await remove(U.musicCollab);
+    expect(await count("music:song_deleted")).toBe(0);
+    await remove(U.admin);
+    const r = (await history(U.admin)).find((x) => x.kind === "song_deleted")!;
+    expect(r.actorId).toBe(id(U.admin));
+    expect(r.subject).toBe("Para borrar");
+    expect(r.detail).toEqual({});
+    expect(JSON.stringify(await history(U.admin))).not.toContain(secret);
+  });
+
   it("records the media edit only when something changed", async () => {
     const edit = (bpm: number) =>
       as(
@@ -455,5 +472,17 @@ describe("tanda 1 · el registro nunca frena un guardado válido", () => {
       `select bpm from public.songs where id='${song2}'`,
     );
     expect(bpm.rows[0].bpm).toBe(88);
+  });
+});
+
+// Last on purpose: it saves a repertoire of its own.
+describe("eliminar una canción en uso", () => {
+  it("a refused delete leaves no trace in the history", async () => {
+    const before = await count("music:song_deleted");
+    await rep(U.musicCollab, song2);
+    await expect(
+      as(db, U.admin, `delete from public.songs where id='${song2}'`),
+    ).rejects.toThrow(/foreign key/);
+    expect(await count("music:song_deleted")).toBe(before);
   });
 });

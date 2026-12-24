@@ -1639,3 +1639,66 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 4 de [PLAN-BAJAR
 - **Equipos:** los de esa reunión que siguen activos, marcados; «Desmarcar todos» los saca. Si no tenía, no se marca ninguno.
 - **El título nunca se propone:** nadie crea una reunión con el nombre de otra sin darse cuenta.
 - **Si no se pueden leer las fechas ocupadas**, no se propone nada: llega como antes.
+
+### Decisiones pendientes, tanda 1 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construirlas; el trabajo está en [PENDIENTES.md](PENDIENTES.md).
+
+- **Alta en un solo paso:** al guardar sus datos, quien no tiene invitación pide acceso en el mismo toque, y el botón lo dice. Quien tiene invitación sigue como hoy.
+- **Choques de horario:** el puesto de una persona y una actividad suya dentro de la misma reunión no son un choque. Siguen avisando dos reuniones a la vez y dos actividades al mismo tiempo.
+- **Un solo número de confirmados:** se cuentan puestos obligatorios confirmados, igual en todas las pantallas que muestran el avance de una reunión.
+- **Avisar un problema:** para los testers, solo «Escribinos por WhatsApp» en el menú; falta el número. El sistema de reportes completo espera a ver cuánto se usa.
+
+### Decisiones pendientes, tanda 2 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir las tres primeras.
+
+- **«Equipo» en el menú:** va en el grupo «Personas», no en «Reuniones».
+- **Borde de atención:** lo lleva «Te falta» de Mi servicio. La tarjeta «Ahora» de Inicio no, porque ya es la más destacada de la pantalla.
+- **«Reunión de equipo» del Responsable:** se suma una entrada en Calendario; en Inicio no.
+- **Inicio de quien ve el equipo y la reunión:** las dos tarjetas quedan separadas. Se revisa con lo que digan los testers.
+
+### Decisiones pendientes, tanda 3 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir la primera.
+
+- **Elegir personas en la ficha de una actividad:** si el equipo tiene puestos, la lista no se muestra. Quien ya estaba cargado sigue a la vista como «De antes» y se puede quitar. Elegir quién conduce no cambia.
+- **Integrante de Programa:** no pide puestos a otros equipos. No cambian los permisos.
+- **Ligar un puesto a una actividad:** no se hace. Se vuelve a mirar si lo piden los testers.
+- **Cuentas con lista y acceso desparejos:** se emparejan caso por caso, con el sí del propietario en cada uno.
+
+### Decisiones pendientes, tanda 4 (23/12/2026)
+
+**Respondidas por el propietario** («los otros tres te doy el ok»). Falta construir la primera y la tercera.
+
+- **Error al guardar letra o cifrado:** la hoja de la canción queda abierta, con lo escrito y el error a la vista.
+- **«Quitar cifrado»:** no se agrega. «Deshacer» vuelve a lo anterior, y a vacío si era el primer cifrado; solo alcanza al último cambio.
+- **Historial:** se registra la eliminación de una canción (quién, cuándo y título). La nota de materiales de Multimedia no.
+- **Los Responsables también sirven** (idea del propietario; «Sí, así»): todo Responsable figura en la lista de su equipo, incluido Programa. Cuando empieza a armar su equipo para una reunión, la app le pregunta una vez «¿Vos también vas a servir?», y lo puede cambiar después. Se pregunta ahí y no al crear la reunión, porque quien la crea suele ser Coordinación. Completa la regla «quien pregunta no se pregunta a sí mismo» del 21/12/2026. Boceto aprobado y construido el 24/12/2026 (`20270218125400`): «Sí» vale como su propio «puedo» para esa reunión y el puesto queda confirmado, salvo que tenga una ausencia cargada; «No» lo saca de la lista para asignar y de la carga automática. Si la reunión cambia de fecha, o después contesta otra cosa para ese día, se le vuelve a preguntar.
+
+### Decisiones pendientes, tanda 5 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir los textos y los reportes.
+
+- **Textos aprobados:**
+  - «Los datos enviados no son válidos.» pasa a decir qué falta: «Elegí al menos un día», «Escribí un nombre» o «Elegí una reunión».
+  - «Guardar nueva versión del tipo» pasa a «Guardar cambios».
+  - «Se reemplaza su contenido. Hasta 20.» pasa a «Se reemplazan las actividades de las reuniones elegidas. Hasta 20.»
+  - El aviso largo que empieza «Listo. Si nombraste a alguien» pasa a «Propuesta enviada. Falta que la persona acepte.»
+- **Cargar personas:** «ya está cargada» se sigue marcando al «Revisar», no mientras se escribe.
+- **Reportes, carga por persona:** se cuenta por reunión. Quien tiene un puesto y una parte del programa en la misma reunión suma 1.
+- **Pedidos de acceso:** se acepta por ahora que el nombre de una persona rechazada quede en los avisos internos después de la purga de 90 días, y que el tope de 20 pendientes no sea estricto ante envíos simultáneos.
+
+### Decisiones pendientes, tanda 6 (23/12/2026)
+
+**Respondida por el propietario** («Sí, fijos»).
+
+- **Límites de la base local:** los valores altos de `supabase/config.toml` quedan fijos, porque las pruebas automáticas dependen de ellos. Las direcciones `/crono` se quitan. Solo vale en la máquina local; producción no usa ese archivo.
+
+### Funciones de un Responsable (24/12/2026)
+
+**Respondida por el propietario** («Sí, hacelo así»). Surge de que todo Responsable figura en la lista de su equipo.
+
+- **Fechas:** quien asigna en el equipo ve las fechas en que el Responsable no puede, para no asignarlo mal.
+- **Funciones:** las del Responsable en su equipo, y su función principal, solo las cambian esa persona o Admin. Tampoco las cambia otro Responsable del mismo equipo ni el de Programa.
+- **Funciones de los demás:** las guarda quien asigna en el equipo, también el Responsable de Programa y un Integrante con «Asignar puestos» («Sí, que puedan guardar», 24/12/2026). Eso no les abre la lista del equipo.

@@ -50,7 +50,7 @@ function figures(report: Report): Figure[] {
         },
     {
       state: "none",
-      text: `${assignments} ${assignments === 1 ? "asignación" : "asignaciones"}, ${declined} ${declined === 1 ? "respondió" : "respondieron"} «No puedo»`,
+      text: `${assignments} ${assignments === 1 ? "participación" : "participaciones"}, ${declined} ${declined === 1 ? "respondió" : "respondieron"} «No puedo»`,
     },
   ];
 }
@@ -161,7 +161,7 @@ export default async function Reports({
               <thead>
                 <tr>
                   <th scope="col">Persona</th>
-                  <th scope="col">Asignaciones</th>
+                  <th scope="col">Reuniones</th>
                   <th scope="col">Respondió «No puede»</th>
                 </tr>
               </thead>
@@ -179,6 +179,10 @@ export default async function Reports({
             {!report.people.length && (
               <p className="muted">Nadie tuvo asignaciones en el período.</p>
             )}
+            <p className="muted">
+              Cada reunión cuenta una vez por persona, aunque tenga más de una
+              tarea.
+            </p>
           </details>
         </>
       )}

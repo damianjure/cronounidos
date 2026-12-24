@@ -1,7 +1,7 @@
 import type { requireAccess } from "@/lib/auth";
 import { isDbError } from "@/lib/db-errors";
 import { unavailableOn } from "@/lib/availability/model";
-import { isWaiting } from "@/lib/confirmations/model";
+import { isWaiting, saidNoTo } from "@/lib/confirmations/model";
 import { assignList, availabilityOf, servedSummary } from "./assign-list";
 import { coverageProgress, type MatrixRow } from "./coverage";
 import { blockStaffing, conflicts, staffing } from "./model";
@@ -24,6 +24,10 @@ type ParticipationLead = {
   canSet: boolean;
   candidates: { id: string; name: string }[];
 };
+type DeclinedPost = Parameters<typeof saidNoTo>[0] & {
+  person_id: string;
+  meeting_required_positions: { team_id: string };
+};
 type LiveReplacement = {
   id: string;
   team_id: string;
@@ -35,6 +39,16 @@ type LiveReplacement = {
   proposed_person_id: string | null;
   manual: boolean;
   requested_at: string;
+};
+
+type Person = { id: string; name: string };
+type LeadService = {
+  team_id: string;
+  person_id: string;
+  /** Null until it is answered for the meeting's day. */
+  serves: boolean | null;
+  ask: boolean;
+  day: string;
 };
 
 /**
@@ -65,6 +79,8 @@ export async function loadPositionsBoard(
     leadResult,
     linkStatus,
     replacementsResult,
+    declinedResult,
+    leadServiceResult,
   ] = await Promise.all([
     access.client.rpc("get_staffing_conflicts", { p_meeting: id }),
     access.client.rpc("get_block_staffing", { p_meeting: id }),
@@ -82,6 +98,18 @@ export async function loadPositionsBoard(
       .eq("meeting_id", id)
       .in("status", ["needed", "proposed", "accepted"])
       .order("requested_at"),
+    // Every «No puedo» to a post of this meeting, also the ones already covered
+    // by somebody else (the read policy filters by team).
+    access.client
+      .from("assignments")
+      .select(
+        "person_id,responded_at,meeting_required_positions!inner(team_id),assignment_events(event,at)",
+      )
+      .eq("meeting_id", id)
+      .eq("status", "unavailable"),
+    // «¿Vos también vas a servir?». An addition: if it fails nobody is asked
+    // and nobody is hidden.
+    access.client.rpc("meeting_lead_service", { p_meeting: id }),
   ]);
   if (conflictResult.error)
     throw new Error("No se pudieron verificar los solapamientos.");
@@ -104,6 +132,25 @@ export async function loadPositionsBoard(
   const staffNames = new Map(
     view.teams.flatMap((t) => t.people.map((x) => [x.id, x.name] as const)),
   );
+  const leadService = Array.isArray(leadServiceResult.data)
+    ? (leadServiceResult.data as LeadService[])
+    : [];
+  // «Sí» is for the meeting's own day: it says nothing about another date (the
+  // copy preview reads the source meeting for the new one).
+  const serving = (teamId: string) =>
+    leadService
+      .filter((l) => l.team_id === teamId && l.serves && l.day === day)
+      .map((l) => l.person_id);
+  // A Responsable who only organizes this meeting is not offered to be picked.
+  // Their own row says so: «Carla (vos)».
+  const teamPeople = (team: { id: string; people: Person[] }): Person[] =>
+    team.people.flatMap((p) => {
+      const lead = leadService.find(
+        (l) => l.team_id === team.id && l.person_id === p.id,
+      );
+      if (lead?.serves === false) return [];
+      return lead?.ask ? { ...p, name: `${p.name} (vos)` } : p;
+    });
   const positionLabel = new Map(
     view.teams.flatMap((t) =>
       t.positions.map((x) => [x.id, `${x.role} ${x.index}`] as const),
@@ -118,7 +165,26 @@ export async function loadPositionsBoard(
   // Teams whose answers the database was asked for and returned.
   const answeredTeams = new Set<string>();
   // A reading that broke (not a «Forbidden»): the sheet says so and retries.
-  const uncheckedTeams = new Set<string>();
+  const uncheckedTeams = new Set<string>(
+    declinedResult.error ? view.teams.map((t) => t.id) : [],
+  );
+  // Who said «No puedo» to a post of this meeting and holds no other one. As
+  // every answer, it counts only in the team it was given to.
+  const holding = new Set(
+    view.teams
+      .flatMap((t) => t.positions)
+      .flatMap((p) =>
+        p.assignment && p.assignment.status !== "unavailable"
+          ? [p.assignment.personId]
+          : [],
+      ),
+  );
+  const declined = ((declinedResult.data ?? []) as unknown as DeclinedPost[])
+    .filter((row) => saidNoTo(row) && !holding.has(row.person_id))
+    .map((row) => ({
+      teamId: row.meeting_required_positions.team_id,
+      personId: row.person_id,
+    }));
   const askedByTeam = new Map<string, boolean | null>();
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
@@ -221,10 +287,17 @@ export async function loadPositionsBoard(
   // The database only returns answers from today on.
   const pastDay = Boolean(day && day < new Date().toISOString().slice(0, 10));
   const teamFacts = (teamId: string) => ({
-    canSaid: canByTeam.get(teamId) ?? new Set<string>(),
+    canSaid: new Set([...(canByTeam.get(teamId) ?? []), ...serving(teamId)]),
     offered: offeredByTeam.get(teamId) ?? new Set<string>(),
-    cannot: cannotByTeam.get(teamId) ?? new Set<string>(),
-    unsure: unsureByTeam.get(teamId) ?? new Set<string>(),
+    cannot: new Set([
+      ...(cannotByTeam.get(teamId) ?? []),
+      ...declined
+        .filter((row) => row.teamId === teamId)
+        .map((row) => row.personId),
+    ]).difference(new Set(serving(teamId))),
+    unsure: (unsureByTeam.get(teamId) ?? new Set<string>()).difference(
+      new Set(serving(teamId)),
+    ),
     away: unavailable,
   });
   let unscopedPeople: { id: string; name: string }[] = [];
@@ -289,6 +362,10 @@ export async function loadPositionsBoard(
     unscopedPeople,
     coverage,
     pendingLeaders,
+    teamPeople,
+    /** The caller's own question for a team; undefined when it is not asked. */
+    ownService: (teamId: string) =>
+      leadService.find((l) => l.team_id === teamId && l.ask),
     /** The assignment sheet of one post: the team without its current holder. */
     assignGroups: (teamId: string, positionId: string) => {
       const team = view.teams.find((t) => t.id === teamId);
@@ -305,7 +382,7 @@ export async function loadPositionsBoard(
         ]);
       }
       return assignList(
-        team.people.filter((p) => p.id !== position?.assignment?.personId),
+        teamPeople(team).filter((p) => p.id !== position?.assignment?.personId),
         {
           ...teamFacts(teamId),
           asked: askedByTeam.get(teamId) ?? false,
@@ -322,7 +399,7 @@ export async function loadPositionsBoard(
       view.teams.map((t) => ({
         id: t.id,
         unchecked: uncheckedTeams.has(t.id),
-        groups: assignList(t.people, listFacts(t.id)),
+        groups: assignList(teamPeople(t), listFacts(t.id)),
       })),
     /** True only when the reading worked and nobody was asked for the day. */
     nobodyAsked: (teamId: string) => askedByTeam.get(teamId) === false,

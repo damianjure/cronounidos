@@ -45,3 +45,8 @@ it("reports a person once, preferring the email reason", () => {
     }),
   ).toEqual([{ id: "a", name: "Ana Ficticia", reason: "email" }]);
 });
+it("skips whoever the form just added, and still finds the others", () => {
+  const input = { firstName: "Ana", lastName: "Ficticia", email: "" };
+  expect(findPersonMatches(people, input, "a")).toEqual([]);
+  expect(findPersonMatches(people, input, "b").map((m) => m.id)).toEqual(["a"]);
+});

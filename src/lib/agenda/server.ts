@@ -153,6 +153,8 @@ const agendaFactRows = z.array(
     blockKey: z.string(),
     mine: z.boolean(),
     teamIds: z.array(z.string()),
+    // Optional: a database that predates the migration does not send it.
+    wholeMeeting: z.boolean().optional(),
   }),
 );
 export async function loadAgenda(id: string): Promise<Agenda> {
@@ -253,6 +255,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       teamIds: memberships.data.map((row) => row.team_id as string),
     };
   }
+  let wholeMeeting = false;
   const facts = new Map<string, AgendaFacts>();
   // The relevance function refuses drafts to whoever does not plan, while a
   // team does see the draft of its own meeting: there is no «mine» to show.
@@ -261,8 +264,10 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   if (viewer && relevance) {
     if (relevance.error)
       throw new Error("No se pudo calcular qué actividades son tuyas.");
-    for (const row of agendaFactRows.parse(relevance.data))
+    for (const row of agendaFactRows.parse(relevance.data)) {
       facts.set(row.blockKey, { mine: row.mine, teamIds: row.teamIds });
+      if (row.wholeMeeting) wholeMeeting = true;
+    }
   }
   const clock = blockClock(r.scheduled_start, r.timezone);
   // A program that cannot read the parts still shows its activities.
@@ -481,5 +486,6 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     canShare: Boolean(share.data),
     blocks: projected,
     viewer,
+    wholeMeeting,
   };
 }

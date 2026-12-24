@@ -44,7 +44,7 @@ Caso de referencia: equipo del día de 4 personas, 3 canciones de la biblioteca,
 - La actividad se elige una vez, queda a la vista y se recuerda en ese setlist. La primera vez **no se propone ninguna**: hoy se propone la primera, «Previa», y la canción no se ve en Programa (hallazgo H20).
 - Guardar una letra desde el setlist vuelve al setlist, a la misma canción.
 
-**Construida el 23/12/2026.** Medido en la app local a 360 px: abrir, agregar 3 canciones, cargar 1 nueva con letra y cerrar son **7 toques; antes, 17** (contados en el código). El resto del recorrido no cambió, así que el total da 30. Al juntar con la rama `claude/sleepy-almeida-1b217f`, tachar en `PENDIENTES.md` «Agregar una canción al setlist propone la actividad «Previa»…», que quedó resuelto acá.
+**Construida el 23/12/2026.** Medido en la app local a 360 px: abrir, agregar 3 canciones, cargar 1 nueva con letra y cerrar son **7 toques; antes, 17** (contados en el código). El resto del recorrido no cambió, así que el total da 30.
 
 ```text
 ┌──────────────────────────────────┐

@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
   RedirectType: { replace: "replace" },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+import { errorText } from "../src/lib/music/errors";
 import { saveSongLyrics } from "../src/app/(interno)/canciones/actions";
 
 const SONG = "40000000-0000-4000-8000-000000000001";
@@ -57,9 +58,10 @@ it("brings the search and page back so the ficha reopens, dropping «Sin letra»
 it.each([["   "], ["a".repeat(20001)]])(
   "rejects empty or over-long lyrics without calling the database",
   async (text) => {
-    await expect(saveSongLyrics(form(text))).rejects.toThrow(
-      "redirect:/canciones?error=letra",
-    );
+    await expect(saveSongLyrics(form(text))).resolves.toEqual({
+      message: errorText.letra,
+    });
+    expect(m.redirect).not.toHaveBeenCalled();
     expect(m.rpc).not.toHaveBeenCalled();
   },
 );
@@ -72,9 +74,10 @@ it("accepts exactly 20000 characters", async () => {
 
 it("maps a refusal from a non-music writer to «permiso»", async () => {
   m.rpc.mockResolvedValue({ error: { code: "42501", message: "Forbidden" } });
-  await expect(saveSongLyrics(form("Letra"))).rejects.toThrow(
-    "redirect:/canciones?error=permiso",
-  );
+  await expect(saveSongLyrics(form("Letra"))).resolves.toEqual({
+    message: errorText.permiso,
+  });
+  expect(m.redirect).not.toHaveBeenCalled();
 });
 
 it("replaces the entry, so closing the sheet returns to the list", async () => {
@@ -86,16 +89,16 @@ it("replaces the entry, so closing the sheet returns to the list", async () => {
 });
 
 const MEETING = "11111111-1111-4111-8111-111111111111";
-it("saved from the setlist, it goes back to the setlist, also when refused", async () => {
+it("saved from the setlist, it goes back there; refused, the form keeps what was written", async () => {
   const f = form("Verso");
   f.set("meetingId", MEETING);
   await expect(saveSongLyrics(f)).rejects.toThrow(
     `redirect:/repertorio/${MEETING}?ok=letra#resumen-alabanza`,
   );
   m.rpc.mockResolvedValue({ error: { code: "42501", message: "Forbidden" } });
-  await expect(saveSongLyrics(f)).rejects.toThrow(
-    `redirect:/repertorio/${MEETING}?error=permiso`,
-  );
+  await expect(saveSongLyrics(f)).resolves.toEqual({
+    message: errorText.permiso,
+  });
 });
 
 it("ignores a meeting that is not an id", async () => {

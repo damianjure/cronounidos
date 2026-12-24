@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 import { withCode } from "./helpers/db-error-variants";
+import { errorText } from "@/lib/music/errors";
 import { saveSongChords } from "@/app/(interno)/recursos/canciones-actions";
 
 const song = "22222222-2222-4222-8222-222222222222";
@@ -51,14 +52,14 @@ it("guarda el cifrado con su tono y vuelve a la pestaña Acordes de esa canción
 it("un tono que no existe no llega a la base", async () => {
   await expect(
     saveSongChords(form({ songId: song, chords: chart, key: "H" })),
-  ).rejects.toThrow("/canciones?error=tono");
+  ).resolves.toEqual({ message: errorText.tono });
   expect(m.rpc).not.toHaveBeenCalled();
 });
 
 it("un cifrado vacío se rechaza antes de guardar", async () => {
   await expect(
     saveSongChords(form({ songId: song, chords: "   ", key: "C" })),
-  ).rejects.toThrow("/canciones?error=cifrado");
+  ).resolves.toEqual({ message: errorText.cifrado });
   expect(m.rpc).not.toHaveBeenCalled();
 });
 
@@ -72,7 +73,7 @@ it("traduce el rechazo de la base: formato del cifrado, tono y permiso", async (
     m.rpc.mockResolvedValue({ error: withCode(message) });
     await expect(
       saveSongChords(form({ songId: song, chords: chart, key: "C" })),
-    ).rejects.toThrow(`/canciones?error=${code}`);
+    ).resolves.toEqual({ message: errorText[code] });
   }
 });
 

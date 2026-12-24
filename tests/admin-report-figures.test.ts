@@ -47,7 +47,7 @@ it("opens with figures: coverage and assignments, before the tables", async () =
   expect(html).toContain(
     "Cobertura: 60% (6 de 10 puestos requeridos confirmados)",
   );
-  expect(html).toContain("8 asignaciones, 1 respondió «No puedo»");
+  expect(html).toContain("8 participaciones, 1 respondió «No puedo»");
   expect(html).toContain('data-state="warn"');
 });
 
@@ -55,7 +55,7 @@ it("with no required positions it does not invent a percentage", async () => {
   mount({ teams: [], people: [] });
   const html = await render();
   expect(html).toContain("Cobertura: sin puestos requeridos en el período");
-  expect(html).toContain("0 asignaciones");
+  expect(html).toContain("0 participaciones");
   expect(html).toContain('data-state="none"');
 });
 

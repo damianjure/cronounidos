@@ -5670,6 +5670,16 @@ a.directory-person-link,
 .member-list:has(.item-head) > li:last-child {
   padding-bottom: 0;
 }
+/* Bandeja › Responder: several posts of one meeting, each with its buttons. */
+.bandeja-turn .member-list > li {
+  padding-block: var(--space-3);
+}
+.bandeja-turn .member-list > li:first-child {
+  padding-top: 0;
+}
+.bandeja-turn .member-list > li:last-child {
+  padding-bottom: 0;
+}
 
 .confirm-dialog ul {
   margin: 0;
@@ -5741,6 +5751,12 @@ a.directory-person-link,
 /* Under the title the header already leaves its 12. */
 .page-heading + .personas-block { margin-top: 0; }
 .personas-block h3 { margin-top: var(--space-4); }
+.personas-block > .muted + form { margin-top: var(--space-4); }
+/* «¿Ya está en el directorio?» under the account's person. */
+.personas-block .person-twins { margin: var(--space-2) 0 0; padding: var(--space-3); }
+.personas-block .person-twins h3 { margin: 0; }
+.personas-block .person-twins li { padding: var(--space-2) 0; border: 0; }
+.personas-block .person-twins li > .button { display: flex; margin-top: var(--space-2); }
 .personas-advanced { margin-top: var(--space-4); }
 .personas-advanced > summary { min-height: 44px; display: flex; align-items: center; }
 
@@ -6099,6 +6115,8 @@ a.directory-person-link,
 .notice-item.unread,
 .main.estandar .notice-item.unread,
 .note-cards .note-card[data-unread],
+.panel[data-attention],
+.main.estandar .panel[data-attention],
 .request-item[data-attention] {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -8294,6 +8312,10 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .creation-rows li:last-child { border-bottom: 0; }
 .creation-rows li > span { display: grid; min-width: 0; }
 .creation-rows small { font-size: var(--text-sm); color: var(--muted); }
+/* A notice under the card keeps the 16 px between blocks. */
+.missing-card ~ .notice {
+  margin-top: var(--space-4);
+}
 .missing-card > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
 .missing-card > .tap-list { margin: 0; padding: 0; border: 0; background: none; }
 .creation-preview { display: grid; gap: var(--space-2); }
@@ -8828,6 +8850,13 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .place-list details { margin: 0; }
 .team-fold .team-lead { justify-items: stretch; }
 .main .team-fold .coordination-note { margin-top: 0; }
+/* «¿Vos también vas a servir?»: the question on two equal buttons; answered, one line. */
+.lead-service { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+.lead-service > p { grid-column: 1 / -1; display: grid; }
+.lead-service > p:has(+ form:last-child) { grid-column: 1; }
+.lead-service:has(> p + form:last-child) { grid-template-columns: 1fr auto; padding: 0; border: 0; }
+.lead-service .button-text { padding-inline-end: 0; }
+.lead-service .button { width: 100%; min-height: var(--size-touch); }
 
 /* Tabs and filters: three looks (DESIGN.md › Estándar de pantalla, rule 3).
    .section-tabs replaces everything below, .view-tabs changes the view of one

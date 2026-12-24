@@ -1,8 +1,11 @@
 import { expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), teams: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/rehearsal-meeting", () => ({
+  loadMyResponsibleTeams: m.teams,
+}));
 import Calendar from "../src/app/(interno)/calendario/page";
 
 it("mantiene el selector y el mes cuando el calendario está prohibido", async () => {
@@ -32,3 +35,34 @@ it("mantiene el selector y el mes cuando el calendario está prohibido", async (
     "calendar_overview",
   ]);
 });
+
+it.each([
+  ["leads a team without planning", false, [{ id: "t", name: "Sonido" }], true],
+  ["leads no team", false, [], false],
+  ["plans every meeting", true, [{ id: "t", name: "Sonido" }], false],
+])(
+  "«Reunión de equipo» for whoever %s: %s",
+  async (_name, plans, teams, shown) => {
+    m.teams.mockResolvedValue(teams);
+    m.rpc.mockImplementation((name: string) =>
+      Promise.resolve({
+        data:
+          name === "calendar_overview"
+            ? { meetings: [], upcoming: [] }
+            : name === "can_edit_meetings"
+              ? plans
+              : null,
+        error: null,
+      }),
+    );
+    m.access.mockResolvedValue({
+      state: "approved",
+      orgId: "org",
+      client: { rpc: m.rpc },
+    });
+    const html = renderToStaticMarkup(
+      await Calendar({ searchParams: Promise.resolve({ month: "2029-11" }) }),
+    );
+    expect(html.includes("Reunión de equipo")).toBe(shown);
+  },
+);

@@ -84,7 +84,11 @@ export default async function MiServicio({
         ))}
       </nav>
       {active.key === "disponibilidad" && !!pending && (
-        <section className="panel" aria-labelledby="service-pending-title">
+        <section
+          className="panel"
+          data-attention
+          aria-labelledby="service-pending-title"
+        >
           <h2 id="service-pending-title">Te falta</h2>
           <p>
             <Link href={queriesHref}>

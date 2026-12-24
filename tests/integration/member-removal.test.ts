@@ -201,3 +201,115 @@ describe("retirar a un Integrante", () => {
     expect((await asg(id(652))).status).toBe("confirmed");
   });
 });
+
+// 23/12/2026: the freed post was told as the person's own «no puede».
+describe("dejar el equipo no es responder «No puedo»", () => {
+  const admin = async <T>(sql: string) =>
+    (await w.as(U.admin, sql)).rows[0] as T;
+  type Post = {
+    id: string;
+    assignment: { status: string; leftTeam?: boolean } | null;
+    history: { leftTeam?: boolean }[];
+  };
+  const post = async (position: string) => {
+    const { r } = await admin<{ r: { teams: { positions: Post[] }[] } }>(
+      `select public.get_meeting_staffing('${ids.futureMeeting}') as r`,
+    );
+    return r.teams.flatMap((t) => t.positions).find((p) => p.id === position)!;
+  };
+
+  it("el puesto sigue libre y dice que la persona dejó el equipo", async () => {
+    const freed = await post(ids.posFuture);
+    expect(freed.assignment).toMatchObject({
+      status: "unavailable",
+      leftTeam: true,
+    });
+    expect(freed.history[0].leftTeam).toBe(true);
+    expect((await post(ids.posSound)).assignment?.leftTeam).toBe(false);
+  });
+
+  it("Historial cuenta la salida y no un «no puede»", async () => {
+    const { r } = await admin<{
+      r: { rows: { kind: string; detail: { status?: string } }[] };
+    }>(`select public.action_history('${org}',null,'assignments') as r`);
+    const kinds = r.rows.map((row) => `${row.kind}:${row.detail.status ?? ""}`);
+    expect(kinds).toContain("removed_from_team:");
+    expect(kinds).not.toContain("changed:unavailable");
+  });
+
+  it("el aviso a quien cubre el puesto dice que dejó el equipo", async () => {
+    const told = await w.db.query<{ left: string | null }>(
+      `select payload_json->>'leftTeam' as left from public.assignment_notifications where kind='planner_unavailable_response' and assignment_id='${ids.asgFuture}'`,
+    );
+    expect(told.rows.length).toBeGreaterThan(0);
+    expect(told.rows.every((n) => n.left === "true")).toBe(true);
+  });
+
+  it("nadie llama directo a la función interna", async () => {
+    for (const who of [U.admin, null])
+      await expect(
+        w.as(who, `select private.left_with_team('${ids.asgFuture}')`),
+      ).rejects.toThrow(/permission denied/);
+  });
+
+  it("Reportes no lo cuenta; un «no puedo» de verdad, sí", async () => {
+    await w.db.exec(
+      `insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
+         values('${id(660)}','${org}','${ids.futureMeeting}',1,'${id(U.admin)}',now()+interval '5 days','Futura',current_date+5,'10:00',now());
+       update public.meetings set published_revision_id='${id(660)}',status='published' where id='${ids.futureMeeting}'`,
+    );
+    const people = async () =>
+      (
+        await admin<{ r: { people: { person: string; declined: number }[] } }>(
+          `select public.admin_report('${org}',current_date,current_date+30) as r`,
+        )
+      ).r.people;
+    const ana = async () =>
+      (await people()).find((p) => p.person === "Ana Ficticia")?.declined ?? 0;
+    expect(await ana()).toBe(0);
+    await w.db.exec(
+      `update public.assignments set status='pending' where id='${ids.asgFuture}';
+       update public.assignments set status='unavailable', responded_at=clock_timestamp()+interval '1 second' where id='${ids.asgFuture}'`,
+    );
+    expect(await ana()).toBe(1);
+    expect((await post(ids.posFuture)).assignment?.leftTeam).toBe(false);
+  });
+
+  it("cubrir después el puesto no trae de vuelta el «no puede»", async () => {
+    const person = id(670);
+    const position = id(671);
+    const old = id(672);
+    const taker = id(673);
+    await w.db.exec(`
+      insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Caro','Ficticia');
+      insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${person}');
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values
+        ('${position}','${org}','${ids.futureMeeting}','${w.teams.music}','${ids.role}','required',9);
+      insert into public.assignments(id,org_id,meeting_id,position_id,person_id,team_id,status) values
+        ('${old}','${org}','${ids.futureMeeting}','${position}','${person}','${w.teams.music}','confirmed');`);
+    await remove(U.admin, w.teams.music, person);
+    const { r: gone } = await admin<{ r: { leftTeam: boolean }[] }>(
+      `select public.team_stepped_down('${org}','${w.teams.music}','${ids.futureMeeting}') as r`,
+    );
+    expect(gone.some((g) => g.leftTeam)).toBe(true);
+    await w.db.exec(`
+      insert into public.assignments(id,org_id,meeting_id,position_id,person_id,team_id,status) values
+        ('${taker}','${org}','${ids.futureMeeting}','${position}','${ids.other}','${w.teams.music}','pending');
+      update public.assignments set replaced_by_id='${taker}' where id='${old}'`);
+    const audit = await w.db.query(
+      `select 1 from public.assignment_events where assignment_id='${old}' and event='changed' and details_json->>'status'='unavailable'`,
+    );
+    // The table keeps both; Historial tells neither.
+    expect(audit.rows).toHaveLength(2);
+    const { r } = await admin<{
+      r: { total: number; rows: { kind: string; subject: string }[] };
+    }>(`select public.action_history('${org}',null,'assignments') as r`);
+    expect(
+      r.rows
+        .filter((row) => row.subject === "Caro Ficticia")
+        .map((row) => row.kind)
+        .sort(),
+    ).toEqual(["created", "removed_from_team"]);
+    expect(r.total).toBe(r.rows.length);
+  });
+});
