@@ -1195,29 +1195,35 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           name: `Asignaciones en ${metadata.title}`,
         });
         await expect(card).toBeVisible();
-        // E18 T14: el puesto de la reunión se confirma una sola vez desde la
-        // fila de la tarjeta y cada actividad específica se responde aparte.
-        await card
-          .locator(":scope > .request-actions")
-          .getByRole("button", { name: "Confirmar", exact: true })
-          .click();
-        await tab
-          .getByRole("button", { name: "Sí, confirmo", exact: true })
-          .click();
-        await expect(tab.getByRole("status")).toContainText(
-          "Respuestas guardadas.",
-        );
-        await card
-          .getByRole("listitem")
-          .filter({ hasText: "Actividad de prueba" })
-          .getByRole("button", { name: "Confirmar", exact: true })
-          .click();
-        await tab
-          .getByRole("button", { name: "Sí, confirmo", exact: true })
-          .click();
-        await expect(tab.getByRole("status")).toContainText(
-          "Respuestas guardadas.",
-        );
+        // E18 T14: the meeting post and each activity are answered on their
+        // own row; with two rows the card has no answer button of its own.
+        const rowOf = (activity: string) =>
+          card.getByRole("listitem").filter({ hasText: activity });
+        const confirmRow = async (activity: string) => {
+          await rowOf(activity)
+            .getByRole("button", { name: "Confirmar", exact: true })
+            .click();
+          await tab
+            .getByRole("button", { name: "Sí, confirmo", exact: true })
+            .click();
+          await expect(tab.getByRole("status")).toContainText(
+            "Respuestas guardadas.",
+          );
+          await expect(
+            rowOf(activity).getByRole("button", {
+              name: "Estado actual: Confirmado",
+            }),
+          ).toBeVisible();
+        };
+        await confirmRow("Puesto de la reunión");
+        // Confirming the post must not answer the activity.
+        await expect(
+          rowOf("Actividad de prueba").getByRole("button", {
+            name: "Confirmar",
+            exact: true,
+          }),
+        ).toBeVisible();
+        await confirmRow("Actividad de prueba");
         // Las dos filas quedan confirmadas y la tarjeta pasa a «Ya respondidas».
         await expect(
           card.getByRole("button", { name: "Estado actual: Confirmado" }),

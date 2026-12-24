@@ -15,10 +15,14 @@ const BACKUP_SCHEMA = 1;
 // up, so the backup never competes with the rest of localStorage's quota.
 export const BACKUP_MAX_CHARS = 400_000;
 
-// One copy per person and meeting: on a shared browser another account never
-// sees (or restores) somebody else's unsaved draft.
-export function backupKey(userId: string, meetingId: string) {
-  return `${BACKUP_KEY_PREFIX}${userId}:${meetingId}`;
+// Copies per person and meeting: on a shared browser another account never
+// sees (or restores) somebody else's unsaved draft. Slot 0 is the usual copy;
+// the others only fill while an older copy still waits for the person to choose.
+export const BACKUP_SLOTS = 5;
+
+export function backupKey(userId: string, meetingId: string, slot = 0) {
+  const key = `${BACKUP_KEY_PREFIX}${userId}:${meetingId}`;
+  return slot ? `${key}:${slot}` : key;
 }
 
 /** Key used before copies were isolated by person: never read, only deleted. */
@@ -150,10 +154,11 @@ export function writeBackup(
   snapshot: EditorSnapshot,
   base: EditorSnapshot,
   now: Date = new Date(),
+  slot = 0,
 ) {
   if (!storage) return;
   try {
-    const key = backupKey(userId, snapshot.meetingId);
+    const key = backupKey(userId, snapshot.meetingId, slot);
     const raw = serializeBackup(snapshot, base, now);
     if (raw === null) storage.removeItem(key);
     else storage.setItem(key, raw);
@@ -167,10 +172,11 @@ export function clearBackup(
   storage: BackupStorage | null,
   userId: string,
   meetingId: string,
+  slot = 0,
 ) {
   if (!storage) return;
   try {
-    storage.removeItem(backupKey(userId, meetingId));
+    storage.removeItem(backupKey(userId, meetingId, slot));
   } catch {
     // See writeBackup.
   }
@@ -220,4 +226,53 @@ export function decideBackup(
   if (canonical(stored.snapshot) === canonical(server))
     return { action: "clear" };
   return { action: "offer", snapshot: stored.snapshot };
+}
+
+/** Never throws: the raw stored copy of a slot, or null. */
+export function readRawBackup(
+  storage: BackupStorage | null,
+  userId: string,
+  meetingId: string,
+  slot = 0,
+) {
+  try {
+    return storage?.getItem(backupKey(userId, meetingId, slot)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A pending copy moved onto what the person has saved since it was offered, so
+ * restoring it can still be saved. Blocks and assignments that are still there
+ * take their current ids (matched by client key); the rest are saved as new.
+ */
+export function rebaseSnapshot(
+  copy: EditorSnapshot,
+  current: EditorSnapshot,
+): EditorSnapshot {
+  const blocks = new Map(current.blocks.map((b) => [b.clientKey, b]));
+  return {
+    ...copy,
+    version: current.version,
+    revisionId: current.revisionId,
+    publishedRevisionId: current.publishedRevisionId,
+    blocks: copy.blocks.map((block) => {
+      const saved = blocks.get(block.clientKey);
+      return {
+        ...block,
+        id: saved?.id ?? null,
+        responsibles: block.responsibles.map((person) => ({
+          ...person,
+          assignmentId:
+            saved?.responsibles.find(
+              (other) =>
+                other.personId === person.personId &&
+                other.teamId === person.teamId &&
+                other.roleId === person.roleId,
+            )?.assignmentId ?? null,
+        })),
+      };
+    }),
+  };
 }

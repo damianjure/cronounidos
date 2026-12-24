@@ -284,7 +284,7 @@ export function MeetingEditor({
     () => JSON.stringify(snapshot) !== JSON.stringify(lastSaved),
     [snapshot, lastSaved],
   );
-  const leaveDialog = useUnsavedChanges(dirty || busy);
+  const leaveDialog = useUnsavedChanges(dirty || busy, {}, { back: dirty });
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
     60;
@@ -359,6 +359,20 @@ export function MeetingEditor({
       );
     },
   });
+  // Restoring replaces what is on screen: ask first if it changed meanwhile.
+  async function restoreBackup() {
+    if (
+      (dirty || lastSaved.version !== initial.version) &&
+      !(await confirm({
+        title: "¿Restaurar la copia?",
+        description: "Lo que cambiaste acá se pierde al restaurar.",
+        confirmLabel: "Restaurar",
+        cancelLabel: "Seguir editando",
+      }))
+    )
+      return;
+    backup.restore();
+  }
   // Opened straight from the list: closing or saving goes back to the list, not
   // to the read-only summary (that one is only for edits started from it).
   function openEdit(key: string, tab: DetailTab = "datos") {
@@ -1370,7 +1384,7 @@ export function MeetingEditor({
           <div className="notice" role="status">
             <p>Recuperamos cambios sin guardar de tu última sesión.</p>
             <div className="meeting-row-actions">
-              <Button onClick={backup.restore}>Restaurar</Button>
+              <Button onClick={() => void restoreBackup()}>Restaurar</Button>
               <Button variant="outline" onClick={backup.discard}>
                 Descartar
               </Button>
@@ -1620,7 +1634,7 @@ export function MeetingEditor({
         <div className="notice" role="status">
           <p>Recuperamos cambios sin guardar de tu última sesión.</p>
           <div className="meeting-row-actions">
-            <Button onClick={backup.restore}>Restaurar</Button>
+            <Button onClick={() => void restoreBackup()}>Restaurar</Button>
             <Button variant="outline" onClick={backup.discard}>
               Descartar
             </Button>

@@ -26,6 +26,7 @@ import {
   saveMemberAccess,
 } from "@/app/(interno)/administracion/personas/actions";
 import { fichaPath } from "@/lib/personas-tabs";
+import { readAll } from "@/lib/read-all";
 
 type Profile = {
   display_name: string;
@@ -105,11 +106,15 @@ export async function AccessBlock({
         .eq("org_id", orgId)
         .eq("user_id", userId)
         .maybeSingle(),
-      client
-        .from("people")
-        .select("id,first_name,last_name")
-        .eq("org_id", orgId)
-        .order("last_name"),
+      readAll(
+        () =>
+          client
+            .from("people")
+            .select("id,first_name,last_name")
+            .eq("org_id", orgId)
+            .order("last_name"),
+        ["id"],
+      ),
       // All teams: archived ones are not selectable, but roles held in them
       // must travel with the form (see archivedRoles).
       client

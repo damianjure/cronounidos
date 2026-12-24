@@ -47,6 +47,7 @@ import { teamPostsView } from "@/lib/editor/team-posts";
 import { slidesMarks as slidesMarksSchema } from "@/lib/music/repertoire";
 import { MeetingMissing } from "@/components/meeting/meeting-missing";
 import { Consultation } from "./ver/consultation";
+import { readAll } from "@/lib/read-all";
 
 export type EditorQuery = {
   block?: string;
@@ -199,10 +200,14 @@ export async function EditorContent({
     loadMeetingNav(id),
     // Future marked days only; RLS limits rows to people this session can assign.
     approved
-      ? approved.client
-          .from("person_unavailability")
-          .select("person_id,starts_on,ends_on")
-          .gte("ends_on", argentinaDate())
+      ? readAll(
+          () =>
+            approved.client
+              .from("person_unavailability")
+              .select("person_id,starts_on,ends_on")
+              .gte("ends_on", argentinaDate()),
+          ["id"],
+        )
       : { data: [], error: null },
     // «Crear persona» is offered only to who can already create people.
     approved

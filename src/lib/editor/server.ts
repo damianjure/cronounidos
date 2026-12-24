@@ -11,6 +11,7 @@ import { z } from "zod";
 import { isDbError } from "@/lib/db-errors";
 import { reviewSchema, type MeetingReview } from "./review";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 export class EditorPermissionDeniedError extends Error {
   readonly reason =
     "Crear y editar reuniones es para Admin y el equipo de Coordinación.";
@@ -140,13 +141,16 @@ export async function loadCatalog(): Promise<Catalog> {
   ] as const;
   const results = await Promise.all(
     specs.map(async ([table, columns]) => {
-      let query = a.client.from(table).select(columns).eq("org_id", a.orgId);
-      if (
-        ["teams", "people", "roles", "songs", "announcements"].includes(table)
-      )
-        query = query.eq("active", true);
-      if (table === "series") query = query.is("archived_at", null);
-      const { data, error } = await query;
+      const build = () => {
+        let query = a.client.from(table).select(columns).eq("org_id", a.orgId);
+        if (
+          ["teams", "people", "roles", "songs", "announcements"].includes(table)
+        )
+          query = query.eq("active", true);
+        if (table === "series") query = query.is("archived_at", null);
+        return query;
+      };
+      const { data, error } = await readAll(build, ["id"]);
       if (error) throw new Error(`No se pudo cargar el catálogo ${table}.`);
       return (data ?? []) as unknown as Record<string, unknown>[];
     }),
@@ -160,11 +164,15 @@ export async function loadCatalog(): Promise<Catalog> {
     blockTypes = items(3),
     resources = items(7);
   // Reusable block templates: optional, never blocks the editor if missing.
-  const templates = await a.client
-    .from("block_templates")
-    .select("id,name,definition_json")
-    .eq("org_id", a.orgId)
-    .order("name");
+  const templates = await readAll(
+    () =>
+      a.client
+        .from("block_templates")
+        .select("id,name,definition_json")
+        .eq("org_id", a.orgId)
+        .order("name"),
+    ["id"],
+  );
   const blockTemplates = (templates.error ? [] : (templates.data ?? [])).map(
     (r) => ({
       id: String(r.id),

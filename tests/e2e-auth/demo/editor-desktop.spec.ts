@@ -197,41 +197,6 @@ test("fin planificado identifica el cambio de día", async ({ page }) => {
   );
 });
 
-// Needs the guest header ("Ingresar" link); /demo/* now requires a session,
-// so this case cannot run here. Covered by unit tests of the guest shell.
-test.skip("el enlace público muestra espera sin introducir un boundary de streaming", async ({
-  page,
-}) => {
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route("**/ingresar**", async (route) => {
-    await gate;
-    await route.continue();
-  });
-  try {
-    await page.reload();
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Ingresar", exact: true })
-      .click();
-    await expect(
-      page.getByRole("status", { name: "Cargando página", exact: true }),
-    ).toBeVisible();
-    release();
-    await expect(page).toHaveURL(/\/ingresar$/);
-    await expect(
-      page.getByRole("heading", { name: "Entrá a tu equipo", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("status", { name: "Cargando página", exact: true }),
-    ).toHaveCount(0);
-  } finally {
-    release();
-  }
-});
-
 test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento reducido", async ({
   page,
 }) => {
@@ -240,7 +205,9 @@ test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento re
     name: "Arrastrar Prueba de sonido",
     exact: true,
   });
-  await rows.nth(1).scrollIntoViewIfNeeded();
+  // Keep both rows away from the viewport edges: near the bottom the drag
+  // auto-scrolls the page and the card ends up past its target.
+  await rows.first().evaluate((row) => row.scrollIntoView({ block: "center" }));
   const from = (await handle.boundingBox())!;
   const to = (await rows.nth(1).boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -379,7 +346,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(free).toContainText("Sin actividad");
   // It counts like any activity: 65 + 5 minutes.
   await expect(page.locator(".editor-metadata > summary")).toContainText(
-    "70 min",
+    "1 h 10 min",
   );
   await expect(page.locator(".editor-metadata > summary")).toContainText(
     "11:10",
