@@ -32,7 +32,7 @@ export default async function CompleteProfile({
   const { data } = await client
     .from("profiles")
     .select(
-      "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at",
+      "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at,person_id",
     )
     .eq("user_id", access.user.id)
     .maybeSingle();
@@ -60,6 +60,18 @@ export default async function CompleteProfile({
     access,
     (await cookies()).get(LINK_COOKIE)?.value,
   );
+  // Whoever came in through «Enlace para esta persona» already has a record with
+  // their name: offer it instead of asking for it again.
+  const record =
+    !again && data.person_id
+      ? (
+          await client
+            .from("people")
+            .select("first_name,last_name")
+            .eq("id", data.person_id)
+            .maybeSingle()
+        ).data
+      : null;
   const photo = (await avatarUrls(client, [data.avatar_path])).get(
     data.avatar_path ?? "",
   );
@@ -78,7 +90,7 @@ export default async function CompleteProfile({
       </p>
       <ProfileForm
         email={access.user.email ?? null}
-        prefill={profilePrefill(data, provider)}
+        prefill={profilePrefill(data, provider, record)}
         provider={provider}
         avatarUrl={photo ?? null}
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}

@@ -1,12 +1,20 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-const m = vi.hoisted(() => ({ access: vi.fn(), profile: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  profile: vi.fn(),
+  record: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
 vi.mock("@/lib/supabase/server", () => ({
   serverClient: async () => ({
-    from: () => ({
-      select: () => ({ eq: () => ({ maybeSingle: m.profile }) }),
+    from: (table: string) => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: table === "people" ? m.record : m.profile,
+        }),
+      }),
     }),
   }),
 }));
@@ -16,7 +24,13 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${to}`);
   },
 }));
-vi.mock("@/components/profile-form", () => ({ ProfileForm: () => null }));
+vi.mock("@/components/profile-form", () => ({
+  ProfileForm: ({
+    prefill,
+  }: {
+    prefill: { values: { firstName: string; lastName: string } };
+  }) => `[${prefill.values.firstName}|${prefill.values.lastName}]`,
+}));
 vi.mock("@/components/team-choice", () => ({ TeamChoice: () => null }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 import Profile, { dynamic } from "@/app/completar-perfil/page";
@@ -39,6 +53,27 @@ it.each(["email", "google"])(
     expect(html).not.toContain("Admin la revisa aparte");
   },
 );
+// A person who came in through «Enlace para esta persona» already has a record
+// with their name: the form offers it instead of asking again.
+it("prefills the name of the linked record", async () => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    user: { id: "u", app_metadata: {} },
+  });
+  m.profile.mockResolvedValue({
+    data: {
+      profile_completed_at: null,
+      display_name: "Nueva cuenta",
+      person_id: "p",
+    },
+  });
+  m.record.mockResolvedValue({
+    data: { first_name: "Juan", last_name: "Ficticio" },
+  });
+  expect(
+    renderToStaticMarkup(await Profile({ searchParams: Promise.resolve({}) })),
+  ).toContain("[Juan|Ficticio]");
+});
 it("still explains approval to a pending account, in one line", async () => {
   m.access.mockResolvedValue({ state: "pending", user: { id: "u" } });
   expect(
