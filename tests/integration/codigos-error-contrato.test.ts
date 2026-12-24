@@ -301,6 +301,9 @@ const reshapedLater = [
   // Equipo del día sin líder; a quien salió de un equipo ya no se le pregunta.
   "save_worship_day_team",
   "list_my_availability_requests",
+  // Guardar un cargo comprueba también el rol especial, y «Retirar la
+  // propuesta» tiene su propia función.
+  "save_member_access_guarded",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

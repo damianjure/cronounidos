@@ -93,6 +93,25 @@ it("con `expected` usa la versión comprobada y avisa si los cargos cambiaron (A
     `redirect:/personas/${user}?cuenta=1&error=cambio`,
   );
 });
+it.each([
+  ["admin", "admin"],
+  ["", null],
+])(
+  "sends the special role the form was built from (%s), so a later change is refused",
+  async (sent, expectedSpecial) => {
+    const expected = JSON.stringify({ [team]: "collaborator" });
+    await expect(
+      saveMemberAccess(form({ expected, expectedSpecial: sent })),
+    ).rejects.toThrow("ok=ficha");
+    expect(m.rpc).toHaveBeenCalledWith(
+      "save_member_access_guarded",
+      expect.objectContaining({
+        p_expected: { [team]: "collaborator" },
+        p_expected_special: expectedSpecial,
+      }),
+    );
+  },
+);
 it("los cargos de equipos archivados que la ficha reenvía llegan intactos al guardado (ADM-1/ADM-15)", async () => {
   const archived = "00000000-0000-4000-8000-000000000009";
   await expect(

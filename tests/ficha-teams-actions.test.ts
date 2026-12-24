@@ -87,11 +87,12 @@ beforeEach(() => {
 
 it("sets one team's role and keeps the other roles", async () => {
   await expect(setPersonTeamRole(form())).rejects.toThrow(`${ficha}?ok=rol`);
-  expect(m.rpc).toHaveBeenCalledWith("save_member_access_checked", {
+  expect(m.rpc).toHaveBeenCalledWith("save_member_access_guarded", {
     p_org: org,
     p_user: user,
     p_person: null,
     p_special: null,
+    p_expected_special: null,
     p_pastor: null,
     p_expected: { [other]: "collaborator" },
     p_areas: [
@@ -105,6 +106,16 @@ it("keeps the special role the account already has", async () => {
   m.rows.special_roles = { role: "admin" };
   await expect(setPersonTeamRole(form())).rejects.toThrow("ok=rol");
   expect(m.rpc.mock.calls[0][1].p_special).toBe("admin");
+  // Sent back as "what was read", so a removal in between refuses the save.
+  expect(m.rpc.mock.calls[0][1].p_expected_special).toBe("admin");
+});
+
+it("says the roles changed when Admin was removed while saving", async () => {
+  m.rows.special_roles = { role: "admin" };
+  m.rpc.mockResolvedValue({
+    error: { code: "CU527", message: "Roles changed" },
+  });
+  await expect(setPersonTeamRole(form())).rejects.toThrow("error=cambio");
 });
 
 it("never approves a pending account by giving it a role", async () => {
@@ -131,7 +142,7 @@ it("adds through the database function and then raises the role", async () => {
     "add_team_members",
     { p_org: org, p_team: team, p_people: [person] },
   ]);
-  expect(m.rpc.mock.calls[1][0]).toBe("save_member_access_checked");
+  expect(m.rpc.mock.calls[1][0]).toBe("save_member_access_guarded");
   expect(m.rpc.mock.calls[1][1].p_expected).toEqual({
     [other]: "collaborator",
     [team]: "collaborator",
@@ -169,7 +180,7 @@ it("takes the role away without leaving the team, once confirmed", async () => {
     setPersonTeamRole(form({ ...fields, confirmed: "1" })),
   ).rejects.toThrow("ok=rol");
   expect(m.rpc).toHaveBeenCalledWith(
-    "save_member_access_checked",
+    "save_member_access_guarded",
     expect.objectContaining({ p_areas: [] }),
   );
 });

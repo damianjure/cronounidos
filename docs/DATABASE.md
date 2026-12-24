@@ -19,6 +19,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `area_roles(org_id, user_id, team_id, level, granted_by, updated_at)` — U1, migración `20261028091000_area_roles` (aplicada al Supabase remoto; ledger de producción verificado en solo lectura el 03/11/2026). `level`: `responsible`, `collaborator` o `viewer`. PK `(org_id,user_id,team_id)`; FK a `memberships` y `teams`. Un área es un `team`.
 - `special_roles(org_id, user_id, role, granted_by, updated_at)` — un rol especial opcional por cuenta: `production`, `consulta` o `admin`.
 - Ambas tablas: RLS con lectura propia o `administer`; sin escritura directa para `anon`/`authenticated`. Se escriben solo con `save_member_access(org, user, person, special, areas jsonb)` (SECURITY DEFINER, exige `administer`, atómica: vincula persona, aprueba si estaba pendiente, reemplaza roles y resincroniza). Rechaza equipo/persona de otra organización, niveles inválidos, áreas duplicadas, cuentas suspendidas y que un Admin se quite su propio rol Admin.
+- `save_member_access_guarded` (migración `20270218125900`) es `save_member_access_checked` más el rol especial que vio quien guarda: si Admin se dio o se quitó mientras tanto, rechaza con `Roles changed` en vez de pisarlo. La usan la ficha de acceso y el bloque «Equipos».
 - **Mapeo histórico rol → `permission_action`** (anterior al slice 5 de Programa; para el modelo posterior ver las secciones de roles-programa y [DECISIONS.md](DECISIONS.md)):
 
 | Rol                 | Grants derivados                                                                                                                       |
@@ -227,6 +228,7 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 ### Hacer responsable desde la hoja del integrante
 
 `set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y exige que la persona sea integrante de ESE equipo (si no, `Invalid account`, igual que sin cuenta) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, pero con una regla más estricta para esta entrada: Administración siempre; Programa solo en un equipo que no tiene Responsable (`private.can_name_from_sheet`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
+
 
 ### Reemplazo en el historial de Puestos
 
