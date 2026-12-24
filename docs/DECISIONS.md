@@ -1606,3 +1606,12 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **Choques de horario:** el puesto de una persona y una actividad suya dentro de la misma reunión no son un choque. Siguen avisando dos reuniones a la vez y dos actividades al mismo tiempo.
 - **Un solo número de confirmados:** se cuentan puestos obligatorios confirmados, igual en todas las pantallas que muestran el avance de una reunión.
 - **Avisar un problema:** para los testers, solo «Escribinos por WhatsApp» en el menú; falta el número. El sistema de reportes completo espera a ver cuánto se usa.
+
+### Decisiones pendientes, tanda 2 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir las tres primeras.
+
+- **«Equipo» en el menú:** va en el grupo «Personas», no en «Reuniones».
+- **Borde de atención:** lo lleva «Te falta» de Mi servicio. La tarjeta «Ahora» de Inicio no, porque ya es la más destacada de la pantalla.
+- **«Reunión de equipo» del Responsable:** se suma una entrada en Calendario; en Inicio no.
+- **Inicio de quien ve el equipo y la reunión:** las dos tarjetas quedan separadas. Se revisa con lo que digan los testers.

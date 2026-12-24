@@ -14,16 +14,12 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] «Más» de Admin y Coordinación: «Equipo» queda solo bajo el grupo «Reuniones»; decidir si pasa a «Personas». (auditoría general, 22/12/2026)
 - [ ] **Alta con aprobación · decisiones y detalles** · El nombre rechazado queda en los avisos después de la purga de 90 días; el tope de 20 pendientes no es estricto ante envíos simultáneos. (construcción y revisión RLS, 12/12/2026)
-- [ ] Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención; regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos. (propietario, 10/12/2026)
 - [ ] Decidir: en «Cargar personas», avisar «ya está cargada» mientras se escribe (hoy se marca recién al «Revisar»). (pregunta del propietario, 13/12/2026)
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: textos propuestos en el informe (sin decidir), más el aviso largo «Listo. Si nombraste a alguien…» de `/mi-area/equipo`. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Revertir `supabase/config.toml` al terminar la pasada: config.toml:158,196,205,208 con comentarios PASADA. Nota 29/11: la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. (h:597) (Preparación de la pasada sin celular, 18/11/2026)
 - [ ] «Ficha de persona › Equipos»: cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan. (Prueba de funcionamiento por rol, 04/12/2026)
-- [ ] Ordenar dónde se muestra la cobertura (Puestos, Personas, equipos): plan en `docs/PLAN-COBERTURA.md` (empezar por «Dónde quedamos»). Al 21/12/2026 la Lista de Reuniones ya está limpia (18/12) y el aviso de baja y la tarjeta de cobertura del Inicio del Responsable ya existían (comprobado el 21/12/2026); quedan sin aprobar unir en Inicio la tarjeta del equipo con la lista «Falta» cuando alguien ve las dos, unir las matrices (publicado en #567 el 21/12/2026) y la limpieza dentro de la reunión. (revisión de Reuniones, 15/12/2026; puesto al día 21/12/2026)
 - [ ] Registro de lo que hoy no se cubre: la eliminación de la canción y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. (registro y deshacer, 10/12/2026)
-- [ ] El Responsable de equipo no tiene entrada a «Nueva reunión» desde Calendario ni Inicio, solo desde Cronograma: decidir si se agrega. (Textos largos, 03/12/2026)
 - [ ] Baja · En la hoja, un error al guardar letra o cifrado cierra la hoja y muestra el aviso en la lista (igual que antes, cuando se cerraba la ficha). Ver si conviene dejarla abierta. (hoja de la canción, 15/12/2026)
 - [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». (ficha de canción, 14/12/2026)
 - [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
@@ -197,7 +193,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · Saltos de dirección al guardar — canciones/actions.ts:22-57 y upload.ts. Nota 29/11: sin urgencia; las rutas viejas ya redirigen a Recursos. (h:930) (Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material, 27/11/2026)
 - [ ] Baja · Setlist: el buscador de «Agregar canción» es blanco y sin ejemplo y los demás campos son grises; «Escribí el título…» y las etiquetas en letra más chica; «Salir del repertorio» no dice qué hace. (verificación con celular 09/12/2026)
 
-### Inicio y avisos (14)
+### Inicio y avisos (18)
 
 - [ ] Bandeja › tarjeta de invitación: no muestra la hora de la reunión porque la tarjeta no recibe ese dato; sumarlo a la lectura. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] «Aún no lo sé» queda como pendiente en Inicio (es lo buscado, 13/12/2026); falta el contador en Entre equipos (estado de contenido por equipo y autor de la nota ya hechos, #306). (h:792) (Verificación contra el código, 20/11/2026)
@@ -213,6 +209,10 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Conviene antes de los testers: Inicio durante el vivo sigue diciendo «Sin empezar» y «Completar equipos pendientes» (`src/components/inicio/meeting-cards.tsx`). (Recorrido como usuario, 20/12/2026)
 - [ ] «Escribinos por WhatsApp» en el menú «Más», para que los testers avisen un problema. Falta que el propietario diga a qué número. El resto de [REPORTES-DE-LA-APP](producto/REPORTES-DE-LA-APP.md) espera a ver cuánto se usa. (decisión del propietario, 23/12/2026)
 - [ ] Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
+- [ ] Menú «Más» y barra lateral: pasar «Equipo» del grupo «Reuniones» al grupo «Personas» (`menuGroups`, `src/lib/nav.ts`). (decisión del propietario, 23/12/2026)
+- [ ] Mi servicio: el cuadro «Te falta» lleva el borde de atención; la tarjeta «Ahora» de Inicio queda como está. (decisión del propietario, 23/12/2026)
+- [ ] Calendario: entrada a «Reunión de equipo» para el Responsable de equipo, que hoy solo la tiene en Reuniones. En Inicio no se agrega. (decisión del propietario, 23/12/2026)
+- [ ] Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
 
 ### Diseño, textos y pantallas (74)
 
