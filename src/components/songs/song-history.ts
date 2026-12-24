@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { readAll } from "@/lib/read-all";
 
 /**
  * «Ficha de canción, tramo 1» (DECISIONS 25/11/2026): el historial son las
@@ -85,13 +86,17 @@ export async function loadSongHistory(
 ) {
   if (!ids.length) return new Map<string, SongHistoryEntry[]>();
   try {
-    const { data, error } = await client
-      .from("block_songs")
-      .select(
-        "song_id,meeting_blocks(meeting_revisions(meeting_id,local_date,published_at,meetings(title,date)))",
-      )
-      .eq("org_id", orgId)
-      .in("song_id", ids);
+    const { data, error } = await readAll(
+      () =>
+        client
+          .from("block_songs")
+          .select(
+            "song_id,meeting_blocks(meeting_revisions(meeting_id,local_date,published_at,meetings(title,date)))",
+          )
+          .eq("org_id", orgId)
+          .in("song_id", ids),
+      ["id"],
+    );
     if (error) return new Map<string, SongHistoryEntry[]>();
     return songHistory(data);
   } catch {

@@ -51,6 +51,7 @@ import {
 import { SubmitButton } from "@/components/submit-button";
 import { addTeamMember, setTeamResponsibleForPerson } from "./actions";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 
 type Person = {
   id: string;
@@ -104,29 +105,49 @@ export default async function People({
     ownProfile,
     params,
   ] = await Promise.all([
-    a.client
-      .from("team_member_roles")
-      .select("team_id,person_id,role_id")
-      .eq("org_id", a.orgId),
-    a.client
-      .from("people")
-      .select("id,first_name,last_name,active")
-      .eq("org_id", a.orgId)
-      .order("first_name"),
-    a.client
-      .from("teams")
-      .select("id,name,active,area_key,program_managed")
-      .eq("org_id", a.orgId)
-      .order("name"),
-    a.client
-      .from("roles")
-      .select("id,team_id,name,active")
-      .eq("org_id", a.orgId)
-      .order("name"),
-    a.client
-      .from("team_memberships")
-      .select("id,team_id,person_id")
-      .eq("org_id", a.orgId),
+    readAll(
+      () =>
+        a.client
+          .from("team_member_roles")
+          .select("team_id,person_id,role_id")
+          .eq("org_id", a.orgId),
+      ["team_id", "person_id", "role_id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("people")
+          .select("id,first_name,last_name,active")
+          .eq("org_id", a.orgId)
+          .order("first_name"),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("teams")
+          .select("id,name,active,area_key,program_managed")
+          .eq("org_id", a.orgId)
+          .order("name"),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("roles")
+          .select("id,team_id,name,active")
+          .eq("org_id", a.orgId)
+          .order("name"),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("team_memberships")
+          .select("id,team_id,person_id")
+          .eq("org_id", a.orgId),
+      ["id"],
+    ),
     permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "assign",
@@ -142,10 +163,14 @@ export default async function People({
       p_permission: "administer",
       p_team: null,
     }),
-    a.client
-      .from("person_contacts")
-      .select("person_id,email,phone")
-      .eq("org_id", a.orgId),
+    readAll(
+      () =>
+        a.client
+          .from("person_contacts")
+          .select("person_id,email,phone")
+          .eq("org_id", a.orgId),
+      ["person_id"],
+    ),
     permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "manage_contacts",
@@ -232,10 +257,14 @@ export default async function People({
       ),
       loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
       canAdmin
-        ? a.client
-            .from("memberships")
-            .select("status,profiles(person_id,approved_at)")
-            .eq("org_id", a.orgId)
+        ? readAll(
+            () =>
+              a.client
+                .from("memberships")
+                .select("status,profiles(person_id,approved_at)")
+                .eq("org_id", a.orgId),
+            ["id"],
+          )
         : null,
       a.client.rpc("can_edit_roles_in", { p_org: a.orgId, p_team: null }),
     ]);

@@ -24,6 +24,7 @@ import {
 } from "@/app/(interno)/disponibilidad/actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Coordinación los verá al asignar.",
   quitado: "Días quitados.",
@@ -128,11 +129,15 @@ export async function AvailabilityView({
     });
     const isAdmin = !admin.error && !!admin.data;
     const directory = isAdmin
-      ? await access.client
-          .from("people")
-          .select("id,first_name,last_name")
-          .eq("org_id", access.orgId)
-          .order("first_name")
+      ? await readAll(
+          () =>
+            access.client
+              .from("people")
+              .select("id,first_name,last_name")
+              .eq("org_id", access.orgId)
+              .order("first_name"),
+          ["id"],
+        )
       : null;
     const directoryEmpty =
       !!directory && !directory.error && (directory.data?.length ?? 0) === 0;

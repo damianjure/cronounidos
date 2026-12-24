@@ -2,6 +2,7 @@ import { isDbError } from "@/lib/db-errors";
 import { programTimes } from "@/lib/rehearsal";
 import { groupRows, participantRows } from "@/lib/program/participants";
 import type { ApprovedAccess } from "./board";
+import { readAll } from "@/lib/read-all";
 
 function forbidden(error: { code?: string; message: string }) {
   return isDbError(error, "forbidden");
@@ -65,12 +66,16 @@ export async function loadParticipantsBoard<
   const groups = groupRows.parse(groupsResult.data);
   const people =
     (
-      await access.client
-        .from("people")
-        .select("id,first_name,last_name")
-        .eq("org_id", access.orgId)
-        .eq("active", true)
-        .order("first_name")
+      await readAll(
+        () =>
+          access.client
+            .from("people")
+            .select("id,first_name,last_name")
+            .eq("org_id", access.orgId)
+            .eq("active", true)
+            .order("first_name"),
+        ["id"],
+      )
     ).data ?? [];
   return { rows, blocks, groups, people, meeting };
 }
