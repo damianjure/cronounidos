@@ -136,6 +136,20 @@ describe("listing the Responsables changes no permission", () => {
     expect(await inTeam(U.soundCollab, sound)).toBe(false);
   });
 
+  it("stepping down does not list a Responsable who was not there", async () => {
+    const { sound } = w.teams;
+    await save(U.soundCollab, sound, "responsible");
+    await w.db.exec(
+      `delete from public.team_memberships where person_id='${person(U.soundCollab)}'`,
+    );
+    await w.as(
+      U.admin,
+      `select public.set_team_responsible('${sound}','${id(U.soundCollab)}',false)`,
+    );
+    expect(await listed(U.soundCollab)).toEqual([]);
+    await save(U.soundCollab, sound, null);
+  });
+
   it("changing the linked person takes the row of the previous one", async () => {
     const { sound } = w.teams;
     const link = (to: string | null) =>
