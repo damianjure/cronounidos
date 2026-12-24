@@ -45,7 +45,14 @@ const inTeam = async (user: number, team: string) =>
 beforeAll(async () => {
   w = await World.create(0, "20270218124850");
   const { music, program } = w.teams;
-  for (const u of [U.musicResp, U.other, U.musicCollab, U.programResp, U.plain])
+  for (const u of [
+    U.musicResp,
+    U.other,
+    U.musicCollab,
+    U.programResp,
+    U.plain,
+    U.soundCollab,
+  ])
     await w.db.exec(
       `insert into public.people(id,org_id,first_name,last_name) values('${person(u)}','${org}','F${u}','Ficticia');
        update public.profiles set person_id='${person(u)}',org_id='${org}' where user_id='${id(u)}'`,
@@ -112,5 +119,47 @@ describe("listing the Responsables changes no permission", () => {
     expect(await listed(U.plain)).toEqual([{ name: "Sonido", lead: true }]);
     await save(U.plain, w.teams.sound, "collaborator");
     expect(await listed(U.plain)).toEqual([{ name: "Sonido", lead: false }]);
+  });
+
+  it("stepping down and then leaving opens nothing to anybody", async () => {
+    const { sound } = w.teams;
+    await save(U.soundCollab, sound, "responsible");
+    await w.as(
+      U.admin,
+      `select public.set_team_responsible('${sound}','${id(U.soundCollab)}',false)`,
+    );
+    expect(await listed(U.soundCollab)).toEqual([
+      { name: "Sonido", lead: true },
+    ]);
+    await save(U.soundCollab, sound, null);
+    expect(await listed(U.soundCollab)).toEqual([]);
+    expect(await inTeam(U.soundCollab, sound)).toBe(false);
+  });
+
+  it("changing the linked person takes the row of the previous one", async () => {
+    const { sound } = w.teams;
+    const link = (to: string | null) =>
+      w.as(
+        U.admin,
+        `select public.link_member_person('${org}','${id(U.soundCollab)}',${to ? `'${to}'` : "null"})`,
+      );
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${person(90)}','${org}','F90','Ficticia')`,
+    );
+    await save(U.soundCollab, sound, "responsible");
+    await link(person(90));
+    expect(await listed(U.soundCollab)).toEqual([]);
+    expect(await listed(90)).toEqual([{ name: "Sonido", lead: true }]);
+    await link(null);
+    expect(await listed(90)).toEqual([]);
+  });
+
+  it("a row listed by role cannot be moved to somebody else", async () => {
+    await expect(
+      w.as(
+        U.other,
+        `update public.team_memberships set person_id='${person(U.plain)}' where person_id='${person(U.musicResp)}'`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
   });
 });
