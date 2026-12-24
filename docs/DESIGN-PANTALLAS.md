@@ -1375,6 +1375,8 @@ Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre un
 
 Aprobado el 05/12/2026: «estar en el equipo» y «tener acceso» van juntos. «Quitar del equipo» saca de la lista y también el acceso; sumar a alguien con cuenta le da acceso de Integrante (aquí y en Equipo). Un Responsable solo lo puede quitar quien puede sacarle el rol, y la pantalla lo dice. Cambiar el rol de un Responsable pregunta antes. Cada acción tiene su aviso («Rol guardado.», «Persona sumada al equipo.», «Persona quitada del equipo.», «No había cambios para guardar.»). La hoja de un equipo tiene un solo botón principal. Una confirmación abierta desde una hoja se dibuja **dentro** de la hoja.
 
+Decidido el 24/12/2026: las funciones de un Responsable solo las cambian esa persona o Admin. A quien solo asigna en el equipo, su hoja (acá y en Equipos) le muestra «Solo esta persona o Admin puede cambiar sus funciones.» en lugar de las casillas.
+
 
 ### Equipo: lo que falta (`/mi-area`) — 13/12/2026
 

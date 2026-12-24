@@ -294,6 +294,10 @@ const reshapedLater = [
   "load_position",
   "reset_confirmations_on_date_change",
   "ask_states",
+  // Las funciones de un Responsable: solo esa persona o Administración.
+  "can_set_team_functions",
+  "set_person_team_functions",
+  "set_primary_function",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

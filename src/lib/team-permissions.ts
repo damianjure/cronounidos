@@ -68,3 +68,19 @@ export function canRemoveFromRoster(access: {
     (!access.isResponsible || access.canAssign || access.canAdmin)
   );
 }
+
+/**
+ * A Responsable's functions in the team they lead are changed only by that
+ * person or by Administración (`private.can_set_team_functions`); whoever just
+ * assigns in the team is told so instead of getting a form that always fails.
+ */
+export function functionsLocked(access: {
+  isResponsible: boolean;
+  isSelf: boolean;
+  canAdmin: boolean;
+}) {
+  return access.isResponsible && !access.isSelf && !access.canAdmin;
+}
+
+export const FUNCTIONS_LOCKED_NOTE =
+  "Solo esta persona o Admin puede cambiar sus funciones.";
