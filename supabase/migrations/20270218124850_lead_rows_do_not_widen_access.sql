@@ -17,12 +17,12 @@
 -- the triggers, their functions and the column.
 
 alter table public.team_memberships
-  add column by_lead_role boolean not null default false;
+  add column if not exists by_lead_role boolean not null default false;
 comment on column public.team_memberships.by_lead_role is
   'Listed only because the person leads the team; gives nobody rights over them.';
 
 -- The value is the database's, whatever the caller sends.
-create function private.mark_lead_row() returns trigger
+create or replace function private.mark_lead_row() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   new.by_lead_role := exists (
@@ -33,12 +33,13 @@ begin
   return new;
 end $$;
 revoke all on function private.mark_lead_row() from public, anon, authenticated;
+drop trigger if exists mark_lead_row on public.team_memberships;
 create trigger mark_lead_row before insert on public.team_memberships
   for each row execute function private.mark_lead_row();
 
 -- Runs as the caller on purpose: an API update keeps the stored mark, and only
 -- the functions of this schema can change it.
-create function private.keep_lead_mark() returns trigger
+create or replace function private.keep_lead_mark() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if current_user in ('anon', 'authenticated') then
@@ -47,12 +48,13 @@ begin
   return new;
 end $$;
 revoke all on function private.keep_lead_mark() from public, anon;
+drop trigger if exists keep_lead_mark on public.team_memberships;
 create trigger keep_lead_mark before update on public.team_memberships
   for each row execute function private.keep_lead_mark();
 
 -- At the end of the transaction, because a save rewrites every role: only the
 -- final one counts.
-create function private.lead_row_follows_role() returns trigger
+create or replace function private.lead_row_follows_role() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
   r public.area_roles := case when tg_op = 'DELETE' then old else new end;
@@ -75,6 +77,7 @@ begin
   return null;
 end $$;
 revoke all on function private.lead_row_follows_role() from public, anon, authenticated;
+drop trigger if exists lead_row_follows_role on public.area_roles;
 create constraint trigger lead_row_follows_role after insert or update of level or delete on public.area_roles
   deferrable initially deferred
   for each row execute function private.lead_row_follows_role();

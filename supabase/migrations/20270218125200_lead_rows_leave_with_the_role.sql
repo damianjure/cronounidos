@@ -13,7 +13,7 @@
 -- drop_stale_lead_rows, lead_row_follows_link and its two triggers.
 
 -- Marked rows of one person in teams where no account linked to them has a role.
-create function private.drop_stale_lead_rows(p_org uuid, p_person uuid) returns void
+create or replace function private.drop_stale_lead_rows(p_org uuid, p_person uuid) returns void
 language sql security definer set search_path = '' as $$
   delete from public.team_memberships tm
    where tm.org_id = p_org and tm.person_id = p_person and tm.by_lead_role
@@ -45,17 +45,19 @@ begin
   return null;
 end $$;
 
-create function private.lead_row_follows_link() returns trigger
+create or replace function private.lead_row_follows_link() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   perform private.drop_stale_lead_rows(old.org_id, old.person_id);
   return null;
 end $$;
 revoke all on function private.lead_row_follows_link() from public, anon, authenticated;
+drop trigger if exists lead_row_follows_link on public.profiles;
 create constraint trigger lead_row_follows_link after update of person_id on public.profiles
   deferrable initially deferred
   for each row when (old.person_id is not null and new.person_id is distinct from old.person_id)
   execute function private.lead_row_follows_link();
+drop trigger if exists lead_row_follows_profile on public.profiles;
 create constraint trigger lead_row_follows_profile after delete on public.profiles
   deferrable initially deferred
   for each row when (old.person_id is not null)
