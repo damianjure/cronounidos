@@ -284,7 +284,7 @@ export function MeetingEditor({
     () => JSON.stringify(snapshot) !== JSON.stringify(lastSaved),
     [snapshot, lastSaved],
   );
-  const leaveDialog = useUnsavedChanges(dirty || busy);
+  const leaveDialog = useUnsavedChanges(dirty || busy, {}, { back: dirty });
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
     60;
