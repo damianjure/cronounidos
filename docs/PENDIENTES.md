@@ -91,7 +91,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces. Los seis más urgentes ya se arreglaron ese día.
 
-- [ ] Alta · Aprobar una cuenta «Sin vincular» cuando la persona ya está cargada sin correo crea una segunda persona y los puestos quedan en la primera (`ensure_my_person`; leído en el código, sin repetir en pantalla). Hasta arreglarlo, cargar el correo o vincular al aprobar.
+- [x] ~~Alta · Aprobar una cuenta «Sin vincular» cuando la persona ya está cargada sin correo crea una segunda persona y los puestos quedan en la primera (`ensure_my_person`).~~ Hecho el 23/12/2026: la ficha pregunta «¿Ya está en el directorio?» y no deja aprobar sin responder. Compara nombre completo o correo; un nombre escrito distinto no se detecta.
+- [ ] Quien entra por enlace o QR y ya estaba cargado sin correo queda con una segunda persona: `redeem_member_link` solo compara el correo y no pasa por la aprobación de Admin. (leído en el código, sin repetir en pantalla, 23/12/2026)
 - [ ] Alta · Quitar a alguien de un equipo guarda sus puestos futuros como «no puede»: Inicio, Historial y Reportes lo dicen como si lo hubiera respondido.
 - [ ] Alta · Equipo desactivado: después de guardar, la casilla «Activo» vuelve tildada y otro «Guardar» lo reactiva (`directory-form.tsx`).
 - [ ] Alta · Conflicto en el editor: dice «Recargá» y el único botón es «Reintentar», que vuelve a fallar (`src/lib/editor/model.ts`).

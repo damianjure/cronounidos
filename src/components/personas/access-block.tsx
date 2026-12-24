@@ -11,6 +11,8 @@ import {
   type SpecialRole,
 } from "@/lib/area-roles";
 import { RoleSelect } from "./role-select";
+import { PersonLinkField } from "./person-link-field";
+import { findPersonMatches } from "@/lib/person-matches";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import {
@@ -27,9 +29,51 @@ import { fichaPath } from "@/lib/personas-tabs";
 
 type Profile = {
   display_name: string;
+  first_name: string | null;
+  last_name: string | null;
   email: string | null;
   person_id: string | null;
 } | null;
+
+/** Directory people without an account that look like this unlinked one. */
+async function peopleLike(
+  client: SupabaseClient,
+  orgId: string,
+  profile: Profile,
+  people: { id: string; first_name: string; last_name: string }[],
+) {
+  const [contacts, linked] = await Promise.all([
+    client
+      .from("person_contacts")
+      .select("person_id,email")
+      .eq("org_id", orgId),
+    client.from("profiles").select("person_id").eq("org_id", orgId),
+  ]);
+  if (contacts.error || linked.error)
+    throw new Error("No se pudo cargar la ficha.");
+  const emails = new Map(
+    (contacts.data ?? []).map((c) => [c.person_id, c.email as string | null]),
+  );
+  const taken = new Set((linked.data ?? []).map((p) => p.person_id));
+  // Same name ensure_my_person would give the new person; «Nueva cuenta» is
+  // the profile's placeholder, not a name.
+  const shown = profile?.display_name?.trim() ?? "";
+  const first =
+    profile?.first_name?.trim() || (shown === "Nueva cuenta" ? "" : shown);
+  const last = profile?.first_name?.trim()
+    ? (profile.last_name?.trim() ?? "")
+    : "";
+  return findPersonMatches(
+    people
+      .filter((p) => !taken.has(p.id))
+      .map((p) => ({
+        id: p.id,
+        name: `${p.first_name} ${p.last_name}`,
+        email: emails.get(p.id) ?? null,
+      })),
+    { firstName: first, lastName: last, email: profile?.email ?? "" },
+  );
+}
 
 // The «Acceso» block of the ficha (Admin only): approve and set the level in
 // each team, special role, suspend, and, folded under «Avanzado», the fine
@@ -55,7 +99,9 @@ export async function AccessBlock({
     await Promise.all([
       client
         .from("memberships")
-        .select("status,profiles(display_name,email,person_id)")
+        .select(
+          "status,profiles(display_name,first_name,last_name,email,person_id)",
+        )
         .eq("org_id", orgId)
         .eq("user_id", userId)
         .maybeSingle(),
@@ -147,22 +193,21 @@ export async function AccessBlock({
   // approval form.
   const unified = status === "approved" && Boolean(profile?.person_id);
   const accessForm = `access-${userId}`;
+  const matches = profile?.person_id
+    ? []
+    : await peopleLike(client, orgId, profile, people.data ?? []);
   const personSelect = (
-    <label className="field">
-      Persona del directorio
-      <select
-        name="personId"
-        form={accessForm}
-        defaultValue={profile?.person_id ?? ""}
-      >
-        <option value="">Sin vincular</option>
-        {people.data?.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.first_name} {p.last_name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <PersonLinkField
+      // A saved link re-renders this page: start again from the stored value.
+      key={profile?.person_id ?? ""}
+      form={accessForm}
+      people={(people.data ?? []).map((p) => ({
+        id: p.id,
+        name: `${p.first_name} ${p.last_name}`,
+      }))}
+      current={profile?.person_id ?? ""}
+      matches={matches}
+    />
   );
   return (
     <section className="panel personas-block" aria-label="Acceso">
