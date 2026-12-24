@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   calls: [] as { name: string; args: Record<string, unknown> }[],
   fail: false,
   data: null as unknown,
+  teams: null as { teamId: string }[] | null,
   error: "",
   code: "",
   failFrom: Infinity,
@@ -30,6 +31,7 @@ beforeEach(() => {
   m.calls.length = 0;
   m.fail = false;
   m.data = null;
+  m.teams = null;
   m.error = "";
   m.code = "";
   m.failFrom = Infinity;
@@ -40,7 +42,7 @@ beforeEach(() => {
       rpc: (name: string, args: Record<string, unknown>) => {
         m.calls.push({ name, args });
         return Promise.resolve({
-          data: m.data,
+          data: name === "list_manageable_teams" ? m.teams : m.data,
           error: m.error
             ? {
                 code: m.code || withCode(m.error).code,
@@ -188,6 +190,22 @@ it.each([
     await expect(
       setTeamResponsible(form({ team, user, retire: "1" })),
     ).rejects.toThrow(`REDIRECT /mi-area/equipo?area=${team}&${flag}`);
+  },
+);
+
+// Programa stops managing a team once it has a Responsable: that team's screen
+// answers «No encontramos esta página», so the message goes to their own.
+it.each([
+  ["still manages", [team], `area=${team}&error=ya-acepto`],
+  ["no longer manages", [], "error=ya-acepto-fuera"],
+])(
+  "lands where the accepted answer can be read when the person %s the team",
+  async (_case, managed, query) => {
+    m.data = "accepted";
+    m.teams = managed.map((teamId) => ({ teamId }));
+    await expect(
+      setTeamResponsible(form({ team, user, retire: "1" })),
+    ).rejects.toThrow(`REDIRECT /mi-area/equipo?${query}`);
   },
 );
 

@@ -188,9 +188,11 @@ export default async function AreaTeam({
                         ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
                         : params.error === "ya-acepto"
                           ? "Ya aceptó ser Responsable: no se cambió nada. Para sacarle el cargo, usá «Quitar como Responsable»."
-                          : params.error === "sin-propuesta"
-                            ? "Esa propuesta ya no está pendiente. No se cambió nada."
-                            : "No se pudo completar el cambio.")}
+                          : params.error === "ya-acepto-fuera"
+                            ? "Ya aceptó ser Responsable: no se cambió nada. Ese equipo ya tiene Responsable y dejaste de gestionarlo; para cambiarlo, avisá a Admin."
+                            : params.error === "sin-propuesta"
+                              ? "Esa propuesta ya no está pendiente. No se cambió nada."
+                              : "No se pudo completar el cambio.")}
         </p>
       )}
     </>

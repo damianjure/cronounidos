@@ -414,6 +414,17 @@ export async function saveMemberFaculties(form: FormData) {
   redirect(`${base}&ok=facultades`);
 }
 
+/** False only when the list says so: a failed read keeps the team's screen. */
+async function stillManages(team: string) {
+  const a = await requireAccess();
+  if (a.state !== "approved") return true;
+  const listed = await a.client.rpc("list_manageable_teams", {
+    p_org: a.orgId,
+  });
+  const teams = listed.data as { teamId: string }[] | null;
+  return !Array.isArray(teams) || teams.some((t) => t.teamId === team);
+}
+
 /** Names (`enabled=on`) or removes the Responsable of a team, or withdraws a
  *  pending proposal (`retire=1`). Removing needs confirmation; the person stays
  *  on the team as a member. */
@@ -438,6 +449,10 @@ export async function setTeamResponsible(form: FormData) {
     );
     if (error) redirect(`${base}&error=equipo`);
     revalidatePath("/mi-area/equipo");
+    // Programa stops managing a team once it has a Responsable: that team's
+    // screen would be «not found» and the answer would be lost.
+    if (data === "accepted" && !(await stillManages(parsed.data.team)))
+      redirect("/mi-area/equipo?error=ya-acepto-fuera");
     redirect(
       data === "withdrawn"
         ? `${base}&ok=propuesta-retirada`
