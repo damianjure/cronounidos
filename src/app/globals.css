@@ -5739,6 +5739,12 @@ a.directory-person-link,
 /* Under the title the header already leaves its 12. */
 .page-heading + .personas-block { margin-top: 0; }
 .personas-block h3 { margin-top: var(--space-4); }
+.personas-block > .muted + form { margin-top: var(--space-4); }
+/* «¿Ya está en el directorio?» under the account's person. */
+.personas-block .person-twins { margin: var(--space-2) 0 0; padding: var(--space-3); }
+.personas-block .person-twins h3 { margin: 0; }
+.personas-block .person-twins li { padding: var(--space-2) 0; border: 0; }
+.personas-block .person-twins li > .button { display: flex; margin-top: var(--space-2); }
 .personas-advanced { margin-top: var(--space-4); }
 .personas-advanced > summary { min-height: 44px; display: flex; align-items: center; }
 

@@ -88,3 +88,63 @@ it("keeps every control of the form: names, options and save button", async () =
   expect(html).toContain("Sin rol en este equipo");
   expect(html).toContain("Guardar acceso");
 });
+
+const TWIN = "44444444-4444-4444-8444-444444444444";
+const OTHER = "55555555-5555-4555-8555-555555555555";
+const asPending = (over: Record<string, unknown> = {}) => {
+  rows.memberships = {
+    status: "pending",
+    profiles: {
+      display_name: "Lucía Pérez",
+      first_name: "Lucía",
+      last_name: "Pérez",
+      email: "l@x.test",
+      person_id: null,
+      ...over,
+    },
+  };
+  rows.people = [
+    { id: TWIN, first_name: "Lucia", last_name: "Perez" },
+    { id: OTHER, first_name: "Marta", last_name: "Ruiz" },
+  ];
+  rows.person_contacts = [];
+  rows.profiles = [];
+};
+
+it("offers the person with the same name before approving unlinked", async () => {
+  asPending();
+  const html = await render();
+  expect(html).toContain("¿Ya está en el directorio?");
+  expect(html).toContain("mismo nombre");
+  expect(html).toContain("Usar esta persona");
+  // Approving without linking needs the explicit answer, also without JS.
+  expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*required/);
+  expect(html).toContain("Es otra persona");
+});
+
+it("offers the person whose contact email is the account's", async () => {
+  asPending({ display_name: "Lu", first_name: "Lu", last_name: "" });
+  rows.person_contacts = [{ person_id: OTHER, email: "L@x.test" }];
+  const html = await render();
+  expect(html).toContain("mismo correo");
+  expect(html).not.toContain("mismo nombre");
+});
+
+it("stays quiet when nobody matches or the match already has an account", async () => {
+  asPending({
+    display_name: "Nueva cuenta",
+    first_name: null,
+    last_name: null,
+  });
+  expect(await render()).not.toContain("¿Ya está en el directorio?");
+  asPending();
+  rows.profiles = [{ person_id: TWIN }];
+  const html = await render();
+  expect(html).not.toContain("¿Ya está en el directorio?");
+  expect(html).not.toContain("Es otra persona");
+});
+
+it("stays quiet when the account is already linked", async () => {
+  asPending({ person_id: OTHER });
+  expect(await render()).not.toContain("¿Ya está en el directorio?");
+});
