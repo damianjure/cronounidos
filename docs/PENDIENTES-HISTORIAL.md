@@ -1842,3 +1842,7 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 ## Movido el 22/12/2026 desde PENDIENTES.md (correo frenado por el proveedor)
 
 - [x] Alta · Un rechazo del proveedor por clave vencida o falta de crédito (401, 402, 403) deja el correo descartado para siempre (`src/lib/feedback/email.ts`): tratarlo como reintentable o frenar la cola. (auditoría general, 22/12/2026) Hecho el 22/12/2026 en la rama `fix/correos-rechazo-proveedor`: el correo sin intentos previos vuelve a la cola, las tres colas se frenan con una prueba cada 15 minutos y Admin lo ve en Inicio y en Diagnóstico.
+
+## Movido el 23/12/2026 desde PENDIENTES.md (seis arreglos antes de los testers)
+
+- [x] «Lo mío» dice «No tenés actividades asignadas» a quien tiene un puesto. (jueces de la copia «Simplificar por rol», 20/12/2026) Hecho el 23/12/2026: con un puesto de toda la reunión muestra todas las actividades y lo dice; quien tiene una parte de una actividad ve esa actividad. Migración `20270218124500`.

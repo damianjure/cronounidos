@@ -112,6 +112,11 @@ export const blockStaffing = z.array(
     roleName: z.string(),
     status,
     note: z.string().nullable().optional(),
+    // Draft replacement not published yet: who the published version still
+    // names. Optional: a database that predates the migration does not send it.
+    replaces: z
+      .array(z.object({ id: z.uuid(), personName: z.string() }))
+      .optional(),
   }),
 );
 

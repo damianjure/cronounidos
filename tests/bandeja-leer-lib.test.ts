@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
+const nav = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/nav-context", () => ({ loadNavContext: nav }));
+const PRODUCER = { admin: true, programLevel: null, areas: [] };
 import {
   NOTICE_ROLE,
   loadLeerData,
@@ -221,5 +224,99 @@ describe("loadUnreadCount", () => {
       ),
     ])
       expect(await loadUnreadCount(broken.client, ORG, ME)).toBeNull();
+  });
+});
+
+describe("un «No puedo» nunca queda sin lugar", () => {
+  const TEAM = "70000000-0000-4000-8000-000000000001";
+  const read = async (
+    over: object,
+    canAssign = true,
+    ctx: object | null = PRODUCER,
+    parent: string | null = null,
+  ) => {
+    nav.mockResolvedValue(ctx);
+    const { client } = fakeClient(
+      {
+        assignment_notifications: {
+          data: [
+            notice(20, "planner_unavailable_response", {
+              assignment_id: ASSIGNMENT,
+            }),
+          ],
+        },
+        assignments: {
+          data: [
+            {
+              id: ASSIGNMENT,
+              status: "unavailable",
+              replaced_by_id: null,
+              meeting_id: MEETING,
+              meeting_required_positions: {
+                team_id: TEAM,
+                priority: "required",
+              },
+              ...over,
+            },
+          ],
+        },
+        meetings: {
+          data: [
+            {
+              id: MEETING,
+              status: "published",
+              date: "2099-01-04",
+              parent_meeting_id: parent,
+            },
+          ],
+        },
+      },
+      {
+        get_meeting_staffing: {
+          data: {
+            meetingId: MEETING,
+            title: "Culto",
+            version: 1,
+            closed: false,
+            teams: [
+              {
+                id: TEAM,
+                name: "Sonido",
+                configure: false,
+                canAssign,
+                roles: [],
+                people: [],
+                positions: [],
+              },
+            ],
+          },
+        },
+      },
+    );
+    return (await loadLeerData(client, ORG, ME)).notices.length;
+  };
+  it("un puesto que esta persona cubre está en Responder, no en Leer", async () => {
+    expect(await read({})).toBe(0);
+  });
+  it("una actividad, un puesto opcional o un equipo con Responsable quedan en Leer", async () => {
+    expect(await read({ meeting_required_positions: null })).toBe(1);
+    expect(
+      await read({
+        meeting_required_positions: { team_id: TEAM, priority: "optional" },
+      }),
+    ).toBe(1);
+    expect(await read({}, false)).toBe(1);
+  });
+  it("quien puede asignar pero no lo tiene en Responder lo ve en Leer", async () => {
+    const lead = (teamId: string) => ({
+      admin: false,
+      programLevel: null,
+      areas: [{ teamId, level: "responsible" }],
+    });
+    expect(await read({}, true, lead(TEAM))).toBe(0);
+    expect(await read({}, true, lead(MEETING))).toBe(1);
+    expect(await read({}, true, null)).toBe(1);
+    // Responder lists main meetings only.
+    expect(await read({}, true, PRODUCER, ORG)).toBe(1);
   });
 });

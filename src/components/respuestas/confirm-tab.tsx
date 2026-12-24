@@ -13,6 +13,7 @@ import { answerChip } from "@/lib/status-chip";
 import { SubmitButton } from "@/components/submit-button";
 import {
   MEETING_POST,
+  isWaiting,
   ownConfirmationLabels,
   personStatus,
   splitRows,
@@ -88,16 +89,16 @@ export function MeetingCard({
   const status = personStatus(meeting.own);
   const person = { personId: ownPersonId, name: ownName, rows: meeting.own };
   const several = meeting.own.length > 1;
-  // One assignment, or the meeting post of a split card: the card-level answer
-  // covers it. Otherwise each post carries its own three buttons.
+  // One assignment: the card-level answer covers it. With several, each one
+  // carries its own buttons under its name, so it is clear what is answered.
   // A past meeting (reached by a link) can no longer be answered: informative.
   const past = meeting.date < argentinaDate();
-  const cardActions = !past && (!several || splitRows(meeting.own));
+  const cardActions = !past && !several;
   const hasHistory = meeting.own.some((row) => row.history.length > 0);
-  // Posts answered one by one: only the first form of the lead card is solid.
-  const rowForms = meeting.own.filter(
-    (row) => !(splitRows(meeting.own) && row.activity === MEETING_POST),
-  );
+  const split = splitRows(meeting.own);
+  // Only one form of the lead card is solid: the first one still waiting.
+  const solidRow =
+    meeting.own.find((row) => isWaiting(row.status)) ?? meeting.own[0];
   // One assignment reads in the header; several keep one heading each.
   const only = several ? null : meeting.own[0];
   const day = shortDayLabel(meeting.date).slice(-5);
@@ -109,7 +110,7 @@ export function MeetingCard({
     .join(" ");
   const rowDetail = (row: ConfirmationRow) => (
     <>
-      {row.activity !== MEETING_POST && hasPost(row) && (
+      {(row.activity !== MEETING_POST || split) && hasPost(row) && (
         <p className="muted">{row.activity}</p>
       )}
       {row.note && (
@@ -154,18 +155,17 @@ export function MeetingCard({
                 <ChipPill chip={answerChip(row.status)} />
               </div>
               {rowDetail(row)}
-              {!past &&
-                !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
-                  <ResponseForm
-                    meetingId={meeting.meetingId}
-                    personId={ownPersonId}
-                    rows={[row]}
-                    volver="respuestas"
-                    noticeId={noticeId}
-                    compact
-                    primary={lead && !cardActions && row === rowForms[0]}
-                  />
-                )}
+              {!past && (
+                <ResponseForm
+                  meetingId={meeting.meetingId}
+                  personId={ownPersonId}
+                  rows={[row]}
+                  volver="respuestas"
+                  noticeId={noticeId}
+                  compact
+                  primary={lead && row === solidRow}
+                />
+              )}
             </li>
           ))}
         </ul>

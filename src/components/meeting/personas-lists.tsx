@@ -40,6 +40,7 @@ export function MissingList({
                   place.personName
                     ? `${place.personName} no puede`
                     : "sin asignar",
+                  place.takenBy && `${place.takenBy} reemplaza, falta publicar`,
                   place.critical && "crítico",
                 ]
                   .filter(Boolean)

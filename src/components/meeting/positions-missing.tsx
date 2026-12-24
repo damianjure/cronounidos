@@ -59,9 +59,14 @@ export async function PositionsMissing({
   const dropped = (board?.blockPeople ?? []).filter(
     (a) => a.teamId === teamId && a.status === "unavailable",
   );
+  // Replaced in the draft: the published version still names who cannot.
+  const proposed = (board?.blockPeople ?? []).filter(
+    (a) => a.teamId === teamId && !!a.replaces?.length,
+  );
   const covered =
     !!card &&
     dropped.length === 0 &&
+    proposed.length === 0 &&
     card.coverage.total > 0 &&
     card.coverage.confirmed === card.coverage.total;
   const readyState =
@@ -219,7 +224,9 @@ export async function PositionsMissing({
           </details>
         )}
       </section>
-      {(!!card?.unresolved.length || dropped.length > 0) && (
+      {(!!card?.unresolved.length ||
+        dropped.length > 0 ||
+        proposed.length > 0) && (
         <>
           <h2 className="section-heading">Por resolver</h2>
           <section className="panel">
@@ -251,6 +258,24 @@ export async function PositionsMissing({
                       Reemplazar
                     </Link>
                   )}
+                </li>
+              ))}
+              {proposed.map((a) => (
+                <li key={a.id}>
+                  <span>
+                    <strong>{a.roleName}</strong>
+                    <small>
+                      {a.personName} reemplaza a{" "}
+                      {a.replaces?.map((old) => old.personName).join(", ")} ·
+                      falta que Coordinación publique
+                    </small>
+                  </span>
+                  <Link
+                    className="button button-outline"
+                    href={`/cronograma/${meeting.id}/personas?actividad=${a.id}#respuestas`}
+                  >
+                    Ver
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -6,10 +6,12 @@ import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
 import { z } from "zod";
 import {
+  blockStaffing,
   configureRequest,
   conflicts,
   exceptionRequest,
   requestPositionRequest,
+  staffing,
   staffRequest,
   staffingMessages,
 } from "@/lib/staffing/model";
@@ -116,7 +118,18 @@ export async function staffPosition(
       return inForm("notaAsignacion");
     }
   }
-  if (error) return inForm(errorCode(error));
+  if (error)
+    return await refused(form, p.meetingId, error, async () => {
+      const read = await access.client.rpc("get_meeting_staffing", {
+        p_meeting: p.meetingId,
+      });
+      const view = staffing.safeParse(read.error ? null : read.data);
+      if (!view.success) return false;
+      const post = view.data.teams
+        .flatMap((team) => team.positions)
+        .find((position) => position.id === p.positionId);
+      return !post || (post.assignment?.id ?? null) !== p.expected;
+    });
   // Only a vacant post answers its request: replacing someone does not.
   if (!p.expected && p.roleName && p.teamName)
     await answerPositionRequest(
@@ -211,13 +224,31 @@ function revalidateStaffing(id: string) {
 const inForm = (code: string): FormResult => ({
   message: staffingMessages[code] ?? staffingMessages.guardar,
 });
+/**
+ * A refusal answered in the form. When somebody else saved first, the page is
+ * read again so the form carries the new version and the next try can work.
+ * If the place itself changed hands its sheet closes, so the page says why.
+ */
+async function refused(
+  form: FormData,
+  id: string,
+  error: DbErrorLike,
+  changedHands: () => Promise<boolean> = async () => false,
+): Promise<FormResult> {
+  const code = errorCode(error);
+  if (code !== "conflicto") return inForm(code);
+  revalidateStaffing(id);
+  if (await changedHands())
+    return redirect(withQuery(await staffingPage(form, id), "error=conflicto"));
+  return inForm(code);
+}
 async function finishInForm(
   form: FormData,
   id: string,
   error?: DbErrorLike | null,
   done = "ok=1",
 ): Promise<FormResult> {
-  if (error) return inForm(errorCode(error));
+  if (error) return await refused(form, id, error);
   revalidateStaffing(id);
   return redirect(withQuery(await staffingPage(form, id), done));
 }
@@ -304,7 +335,17 @@ export async function replaceBlockPerson(
     p_assignment: p.assignmentId,
     p_person: p.personId,
   });
-  return await finishInForm(form, p.meetingId, error);
+  if (error)
+    return await refused(form, p.meetingId, error, async () => {
+      const read = await access.client.rpc("get_block_staffing", {
+        p_meeting: p.meetingId,
+      });
+      const people = blockStaffing.safeParse(read.error ? null : read.data);
+      return (
+        people.success && !people.data.some((a) => a.id === p.assignmentId)
+      );
+    });
+  return await finishInForm(form, p.meetingId, undefined, "ok=borrador");
 }
 
 /** Responsable de participación del equipo en esta reunión (E17 T11). Vacío lo deja sin elegir. */

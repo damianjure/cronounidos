@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (22/12/2026):** 366 abiertos: 2 en «Ahora», 45 por decidir, 201 de código, 52 para probar en celular o cuenta real, 64 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (23/12/2026):** 396 abiertos: 2 en «Ahora», 45 por decidir, 231 de código, 52 para probar en celular o cuenta real, 64 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -75,7 +75,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por construir o arreglar (código)
 
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
-- [ ] «Lo mío» dice «No tenés actividades asignadas» a quien tiene un puesto. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Los pedidos se leen en primera persona («Pedí 1 puesto…») también para quien los resuelve. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «Se avisará a N personas» al publicar no dice a quiénes. Desde el 21/12/2026 nombra también a los Responsables de equipo y, al terminar, dice a cuántos se avisó; falta la lista de nombres. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Al crear una reunión, «Ejemplo “Culto dominical”» lleva a crear una plantilla y desvía: ofrecer primero «Copiar una reunión», que ahorra la mayoría de los toques. (recorrido de la copia «Simplificar por rol», 20/12/2026)
@@ -87,6 +86,42 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Textos distintos para lo mismo: «Aún no lo sé» en Inicio y «Aún no sé» en la reunión; «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+
+### Recorrido final por rol, antes de los testers (23/12/2026) (31)
+
+Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces. Los seis más urgentes ya se arreglaron ese día.
+
+- [ ] Alta · Aprobar una cuenta «Sin vincular» cuando la persona ya está cargada sin correo crea una segunda persona y los puestos quedan en la primera (`ensure_my_person`; leído en el código, sin repetir en pantalla). Hasta arreglarlo, cargar el correo o vincular al aprobar.
+- [ ] Alta · Quitar a alguien de un equipo guarda sus puestos futuros como «no puede»: Inicio, Historial y Reportes lo dicen como si lo hubiera respondido.
+- [ ] Alta · Equipo desactivado: después de guardar, la casilla «Activo» vuelve tildada y otro «Guardar» lo reactiva (`directory-form.tsx`).
+- [ ] Alta · Conflicto en el editor: dice «Recargá» y el único botón es «Reintentar», que vuelve a fallar (`src/lib/editor/model.ts`).
+- [ ] Alta · Días que puedo: los días marcados se pierden sin aviso al salir sin «Avisar»; y después de «Puedo» en Inicio el calendario dice «sin avisar».
+- [ ] Una canción con letra guardada y nunca usada no se puede borrar: «está en uso».
+- [ ] Un Integrante de Música ve en el setlist la pantalla de armado con «Compartir setlist» como botón principal, y no tiene el enlace para escuchar.
+- [ ] Setlist de Sonido y Stream: solo «Lo ves desde la carga», sin canciones ni explicación.
+- [ ] Agregar una canción al setlist propone la actividad «Previa»; ahí no aparece en el Programa y no se puede mover.
+- [ ] Asignar: la hoja no marca a quien ya dijo «No puedo» para esa reunión, y no avisa si la persona ya sirve en otro equipo en la misma reunión.
+- [ ] «Hacer responsable» no dice que mandó una propuesta; el botón queda igual.
+- [ ] Agregar una persona por correo sale bien y muestra «Ya está en este equipo», como si fallara.
+- [ ] Suspendida: «Guardar acceso» es el botón principal y siempre falla; el que sirve es «Reaprobar acceso».
+- [ ] Admin no tiene en pantalla cómo llegar a «Enlace o QR» de un equipo.
+- [ ] Se puede crear el equipo «música» existiendo «Música».
+- [ ] Inicio del Responsable: dice «Faltan…» y «Completar puestos» con los puestos asignados sin confirmar.
+- [ ] El puesto propio pendiente de un Responsable no sale en «Ahora» si no es de la reunión inmediata.
+- [ ] Al cambiar la fecha, la tarjeta de la Bandeja vuelve a «Pendiente» sin decir antes y ahora; Inicio sí lo dice.
+- [ ] «Cambiar respuesta» abre la Bandeja arriba, con otra reunión a la vista; la buscada queda unos 1300 px abajo.
+- [ ] Los diálogos «¿Confirmás que vas?» y «¿Confirmás que no podés?» no nombran reunión, fecha ni puesto.
+- [ ] «Preguntar quién puede» manda a «Responder por otras personas», que no existe si no hay asignaciones (`team-availability.tsx`).
+- [ ] Un pedido recibido no dice quién lo manda.
+- [ ] Agenda pública sin el título de la reunión ni la iglesia.
+- [ ] La misma reunión dice «2 de 16 confirmaron» en la lista y «5 de 12 puestos confirmados» en Personas.
+- [ ] Coordinación no recibe un aviso cuando un Responsable deja un reemplazo de actividad en borrador: lo ve en Personas de la reunión.
+- [ ] El mismo rol se llama «Responsable · Programa», «Coordinador de reunión» y «Coordinación» según la pantalla.
+- [ ] Comprobar: quien está solo en una parte del programa no recibe aviso ni correo; a quien se vincula después de publicar no le llega «Te asignaron». (planteado por un juez, sin repetir)
+- [ ] Carga de personas en escritorio dio 500 y 504 una vez con la Mac saturada: repetir.
+- [ ] Baja · Historial muestra «Asignaciones: removed_from_team».
+- [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
+- [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
 ### Reunión y editor (28)
 

@@ -138,3 +138,23 @@ it("missingPlaces: empty and refused posts, numbered only when the role repeats"
     ["Voz #1", "Ana"],
   ]);
 });
+
+it("an activity replaced in the draft names who takes it and that it is not published", () => {
+  const b = board(
+    [],
+    [
+      {
+        ...activity("new", "Lucas", "pending"),
+        replaces: [{ id: "old", personName: "Tomás" }],
+      },
+    ],
+  );
+  const refused = [answer("old", "Tomás", "unavailable", "Alabanza")];
+  expect(missingPlaces(b, peoplePlaces(b, refused))[0]).toMatchObject({
+    personName: "Tomás",
+    takenBy: "Lucas",
+  });
+  // Without a draft replacement nothing is claimed.
+  const plain = missingPlaces(board([]), peoplePlaces(board([]), refused));
+  expect(plain[0].takenBy).toBeUndefined();
+});

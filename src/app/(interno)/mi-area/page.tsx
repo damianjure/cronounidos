@@ -18,6 +18,7 @@ import { pendingReviewsSchema } from "@/lib/review-inbox";
 import { PendingReviews } from "@/components/area/pending-reviews";
 import { SubmitButton } from "@/components/submit-button";
 import { MeetingBack } from "@/components/meeting/meeting-back";
+import { staffingMessages } from "@/lib/staffing/model";
 import { PositionsMissing } from "@/components/meeting/positions-missing";
 import { TapList, TapRow } from "@/components/tap-row";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
@@ -281,9 +282,11 @@ export default async function MyArea({
               ? "Elegí a quién reasignar la tarea, o usá «Quitar de la tarea»."
               : params.error === "confirmar"
                 ? "Confirmá el cambio para continuar."
-                : Object.hasOwn(consultErrors, params.error)
-                  ? consultErrors[params.error]
-                  : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
+                : params.error === "conflicto"
+                  ? staffingMessages.conflicto
+                  : Object.hasOwn(consultErrors, params.error)
+                    ? consultErrors[params.error]
+                    : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
         </p>
       )}
       {inboxFailed && (
