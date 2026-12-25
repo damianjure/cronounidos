@@ -11,27 +11,18 @@ import { AlertTriangle, Eye, LogOut, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/access-denied";
 import { timeLabel } from "@/lib/date-label";
-import {
-  durationLabel,
-  minutesLabel,
-  type LiveSnapshot,
-} from "@/lib/live/model";
-import {
-  songLeadLabel,
-  timerCaption,
-  startOffsetLabel,
-  closingOffsetLabel,
-  substituteCandidates,
-  otherDayStartWarning,
-  prestartSummary,
-} from "@/lib/live/presentation";
-import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
+import { type LiveSnapshot } from "@/lib/live/model";
+import { otherDayStartWarning, prestartSummary } from "@/lib/live/presentation";
 import { canActAsController } from "@/lib/live/model";
 import { relayNotice, secondsLeftNow } from "@/lib/live/relay";
 import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { useLiveSync } from "./use-live-sync";
+import { LiveNowCard } from "./live-now-card";
+import { LiveNextCard } from "./live-next-card";
+import { LiveAfter } from "./live-after";
+import { LivePlan } from "./live-plan";
 import { useStageView } from "./use-stage-view";
 import { LiveStageView } from "./live-stage-view";
 import { liveView } from "./live-view";
@@ -52,12 +43,8 @@ import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
-import { LiveNotes } from "@/components/live/live-notes";
 import { useWakeLock } from "./use-wake-lock";
-import {
-  readLiveCandidates,
-  readSubstituteCandidates,
-} from "@/lib/live-actions";
+import { readLiveCandidates } from "@/lib/live-actions";
 export function LiveConsole({
   initial,
   initialReplacements = [],
@@ -209,21 +196,8 @@ export function LiveConsole({
     waiting,
     allDone,
     clock,
-    heading,
-    overtime,
-    timerText,
-    status,
-    nowTag,
-    rhythm,
-    progress,
     nextName,
-    nextTag,
-    nextWhen,
-    nextResponsible,
-    after,
     notes,
-    nextAll,
-    nextPeople,
     pendingAnswers,
     partNow,
   } = view;
@@ -284,67 +258,6 @@ export function LiveConsole({
     online,
     operate,
   });
-  const done = finished
-    ? []
-    : timing.blocks.filter((b) => b.status === "finished");
-  const rest = finished
-    ? timing.blocks
-    : timing.blocks.filter((b) => b.status !== "finished");
-  const row = (b: (typeof timing.blocks)[number]) => {
-    const role =
-      b.id === active?.id ? "now" : b.id === next?.id ? "next" : undefined;
-    return (
-      <li
-        key={b.id}
-        className="live-row"
-        data-focus={role}
-        aria-current={b.id === snapshot.activeBlockId ? "step" : undefined}
-      >
-        <h3>
-          {b.kind === "free" ? freeTimeLabel(b.name) : b.name}
-          {role && (
-            <span className="live-tag">
-              {role === "now" ? "Ahora" : nextTag}
-            </span>
-          )}
-        </h3>
-        <p>
-          {b.status === "running"
-            ? "En curso"
-            : b.status === "finished"
-              ? "Finalizada"
-              : finished
-                ? "No ejecutada"
-                : "Pendiente"}
-        </p>
-        <p>
-          Previsto: {clock(Date.parse(b.plannedStart))} —{" "}
-          {clock(Date.parse(b.plannedStart) + b.durationSeconds * 1000)}
-        </p>
-        <dl className="live-facts">
-          <dt>Real</dt>
-          <dd>
-            {b.actualStart
-              ? `${clock(Date.parse(b.actualStart))} – ${b.actualEnd ? clock(Date.parse(b.actualEnd)) : "en curso"}`
-              : finished
-                ? "No ejecutada"
-                : "No iniciada"}
-          </dd>
-          {b.actualStart && (
-            <>
-              <dt>Duración</dt>
-              <dd>{durationLabel(b.elapsedSeconds)}</dd>
-              <dt>Inicio respecto al plan</dt>
-              <dd>{startOffsetLabel(b.deviationSeconds)}</dd>
-            </>
-          )}
-        </dl>
-        {b.status === "pending" && !finished && (
-          <p>Inicio estimado: {clock(b.estimatedStart)}</p>
-        )}
-      </li>
-    );
-  };
   return (
     <>
       <LiveAnnouncer
@@ -611,322 +524,25 @@ export function LiveConsole({
             {/* Before the start, the first activity card is the hero: a separate
           «Lista para iniciar» card would only repeat its time. */}
             {!(waiting && next) && (
-              <section
-                className="panel live-card live-now"
-                data-stale={!online || undefined}
-                data-active={!!active || undefined}
-                data-overtime={overtime || undefined}
-                data-free={focus.free || undefined}
-                aria-label="Actividad en curso"
-              >
-                {active && (
-                  <div className="live-now-head">
-                    <p className="live-tag">{nowTag}</p>
-                  </div>
-                )}
-                <h2>{heading}</h2>
-                {allDone && !canStartClose && (
-                  <p className="muted" data-testid="live-all-done-note">
-                    Lo cierra el Coordinador de reunión o Admin.
-                  </p>
-                )}
-                {finished && snapshot.closedAt && (
-                  <>
-                    <dl className="live-facts">
-                      <dt>Cierre real</dt>
-                      <dd>{clock(Date.parse(snapshot.closedAt))}</dd>
-                      {snapshot.closedBy && (
-                        <>
-                          <dt>Cerró</dt>
-                          <dd>{snapshot.closedBy}</dd>
-                        </>
-                      )}
-                      <dt>Actividades</dt>
-                      <dd>
-                        {
-                          snapshot.blocks.filter(
-                            (b) => b.actualStart && b.kind !== "free",
-                          ).length
-                        }{" "}
-                        de{" "}
-                        {
-                          snapshot.blocks.filter((b) => b.kind !== "free")
-                            .length
-                        }{" "}
-                        ejecutadas
-                      </dd>
-                      <dt>Cierre respecto al plan</dt>
-                      <dd>
-                        {closingOffsetLabel(
-                          (Date.parse(snapshot.closedAt) -
-                            (snapshot.blocks.length
-                              ? Math.max(
-                                  ...snapshot.blocks.map(
-                                    (b) =>
-                                      Date.parse(b.plannedStart) +
-                                      b.durationSeconds * 1000,
-                                  ),
-                                )
-                              : Date.parse(snapshot.closedAt))) /
-                            1000,
-                        )}
-                      </dd>
-                    </dl>
-                    {/* On a phone neither «Reunión» nor the bottom bar is
-                        drawn here: without this the closing is four taps away. */}
-                    <Link
-                      className="button button-primary"
-                      href={`/cronograma/${snapshot.meetingId}/cierre`}
-                    >
-                      Ir al cierre
-                    </Link>
-                  </>
-                )}
-                {active && (
-                  <>
-                    {/* The operator reads what is left, not what has passed;
-                        data-long (hours shown) shrinks it to fit one line. */}
-                    <p
-                      className="live-timer"
-                      data-state={status?.state}
-                      data-long={timerText.split(":").length > 2 || undefined}
-                      aria-label={
-                        overtime ? "Tiempo excedido" : "Tiempo restante"
-                      }
-                    >
-                      {timerText}
-                    </p>
-                    {/* Each fact wraps as a unit so a label never strands from its value. */}
-                    <p className="live-timer-caption">
-                      {timerCaption({
-                        online,
-                        overtime,
-                        remainingSeconds: focus.remainingSeconds,
-                        overtimeSeconds: focus.overtimeSeconds,
-                        planSeconds: active.durationSeconds,
-                        elapsedSeconds: active.elapsedSeconds,
-                      })}
-                      {focus.resumesAt && (
-                        <>
-                          {" "}
-                          ·{" "}
-                          <span>se retoma a las {clock(focus.resumesAt)}</span>
-                        </>
-                      )}
-                    </p>
-                    {active.parts.length > 0 && (
-                      <p className="live-part" aria-label="Parte en curso">
-                        Parte{" "}
-                        {Math.max(
-                          1,
-                          active.parts.findIndex((p) => p.id === partNow?.id) +
-                            1,
-                        )}{" "}
-                        de {active.parts.length}
-                        {partNow ? ` · ${partNow.title}` : ""}
-                        {partNow?.personName ? ` · ${partNow.personName}` : ""}
-                      </p>
-                    )}
-                    {!snapshot.canOperate && <LiveNotes block={active} />}
-                    <div className="live-progress" aria-hidden="true">
-                      <span style={{ width: `${progress}%` }} />
-                    </div>
-                    {rhythm && (
-                      <p className="live-deviation" aria-label="Ritmo">
-                        {rhythm}
-                      </p>
-                    )}
-                  </>
-                )}
-              </section>
+              <LiveNowCard snapshot={snapshot} view={view} online={online} />
             )}
             {next && (
-              <section
-                className="panel live-card live-next"
-                data-prepare={focus.prepare || undefined}
-                data-big={!snapshot.canOperate || undefined}
-                data-hero={waiting || undefined}
-                aria-label="Próxima actividad"
-              >
-                {waiting && <p className="live-ready">Lista para iniciar</p>}
-                {waiting && canStartClose && (
-                  <label className="field">
-                    Suplente del control (opcional)
-                    <select
-                      value=""
-                      disabled={pending || !online}
-                      onFocus={() =>
-                        loadCandidates(readSubstituteCandidates, setSubstitutes)
-                      }
-                      onChange={(e) =>
-                        void chooseSubstitute(
-                          e.target.value === "none" ? "" : e.target.value,
-                        )
-                      }
-                    >
-                      <option value="">
-                        {relay?.substituteName ?? "Sin suplente"}
-                      </option>
-                      {relay?.substituteName && (
-                        <option value="none">Quitar suplente</option>
-                      )}
-                      {substituteCandidates(
-                        substitutes,
-                        relay?.substituteName,
-                      ).map((c) => (
-                        <option key={c.userId} value={c.userId}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                    {candidateError && (
-                      <span role="alert" className="muted">
-                        {candidateError}
-                      </span>
-                    )}
-                  </label>
-                )}
-                <p className="live-tag">
-                  {nextTag} · {nextWhen}
-                </p>
-                <h2>{nextName}</h2>
-                <p className="live-next-meta">
-                  {minutesLabel(next.durationSeconds)}
-                  {nextResponsible.length > 0 &&
-                    ` · Responsable: ${nextResponsible.join(", ")}`}
-                </p>
-                {nextSongs.length > 0 && (
-                  <ol className="live-songs" aria-label="Canciones">
-                    {nextSongs.map((song) => (
-                      <li key={song.key}>
-                        <span className="live-song-title">{song.title}</span>
-                        {songLeadLabel(song) && (
-                          <span className="live-song-lead">
-                            {songLeadLabel(song)}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {waiting && (
-                  <p
-                    className="live-planned-start"
-                    aria-label="Inicio previsto"
-                  >
-                    {clock(Date.parse(next.plannedStart))}
-                  </p>
-                )}
-                {nextPeople && (
-                  <div className="live-people">
-                    <h3>Quiénes intervienen</h3>
-                    {nextPeople.mode === "names" ? (
-                      nextPeople.people.length || next.guests.length ? (
-                        <ul>
-                          {next.guests.map((g, i) => (
-                            <li key={`guest-${i}`}>
-                              {guestLabel(g)} <small>(invitado)</small>
-                            </li>
-                          ))}
-                          {nextPeople.people.map((p, i) => (
-                            <li key={i}>{p}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="muted">Sin responsables asignados.</p>
-                      )
-                    ) : (
-                      <>
-                        <p className="live-teams">{nextPeople.teams}</p>
-                        <details>
-                          <summary>Ver los {nextPeople.total}</summary>
-                          <ul>
-                            {nextAll.map((p, i) => (
-                              <li key={i}>
-                                {p.name ?? "Persona asignada"}
-                                {p.role ? ` · ${p.role}` : ""}
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
-                      </>
-                    )}
-                  </div>
-                )}
-                {/* The parts below carry their own notes. */}
-                {!snapshot.canOperate && (
-                  <LiveNotes block={{ ...next, parts: [] }} />
-                )}
-                {next.parts.length > 0 && (
-                  <div className="live-parts">
-                    <h3>Partes</h3>
-                    <ol>
-                      {next.parts.map((p) => (
-                        <li key={p.id}>
-                          {p.title}{" "}
-                          <small>· {minutesLabel(p.durationSeconds)}</small>
-                          {p.personName ? (
-                            <small> · {p.personName}</small>
-                          ) : null}
-                          {p.note && <p className="live-note">{p.note}</p>}
-                          {Object.values(p.areaNotes).map((note, i) => (
-                            <p key={i} className="live-note">
-                              {note}
-                            </p>
-                          ))}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-                {next.files.map((file) => {
-                  const href = resourceHref(file.id, file.url, file.hasFile);
-                  return href ? (
-                    <a
-                      key={file.id}
-                      className="live-file"
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {file.title}
-                      <span className="muted"> · abre en otra pestaña</span>
-                    </a>
-                  ) : null;
-                })}
-              </section>
+              <LiveNextCard
+                snapshot={snapshot}
+                view={view}
+                next={next}
+                relay={relay}
+                pending={pending}
+                online={online}
+                loadCandidates={loadCandidates}
+                setSubstitutes={setSubstitutes}
+                substitutes={substitutes}
+                candidateError={candidateError}
+                chooseSubstitute={chooseSubstitute}
+                nextSongs={nextSongs}
+              />
             )}
-            {after.length > 0 && (
-              <details className="live-after-list" aria-label="Después">
-                <summary>
-                  Después · {after.length}{" "}
-                  {after.length === 1 ? "actividad" : "actividades"}
-                </summary>
-                <ol>
-                  {after.map((b) => (
-                    <li key={b.id}>
-                      <time>{clock(b.estimatedStart)}</time>
-                      <span>
-                        {b.kind === "free" ? freeTimeLabel(b.name) : b.name}
-                        <small> · {minutesLabel(b.durationSeconds)}</small>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </details>
-            )}
-            {focus.last && (
-              <section
-                className="panel live-card live-after"
-                aria-label="Después"
-              >
-                <h2>Después: cierre de la reunión</h2>
-                <p className="muted">
-                  Al finalizar esta actividad, cerrá la reunión desde «Más
-                  acciones».
-                </p>
-              </section>
-            )}
+            <LiveAfter view={view} />
           </div>
           {snapshot.stageMessage && (
             <p className="notice live-stage-message" role="status">
@@ -942,26 +558,11 @@ export function LiveConsole({
               canManageNow={snapshot.status === "running"}
             />
           )}
-          <section
-            className="panel live-plan"
-            aria-label="Ejecución de actividades"
-          >
-            <details open={!mobileLayout} className="live-plan-fold">
-              <summary>
-                <strong>Planificado vs. real</strong>
-              </summary>
-              <p className="muted">Versión operativa {snapshot.version}</p>
-              {done.length > 0 && (
-                <details>
-                  <summary>
-                    {done.length} finalizada{done.length === 1 ? "" : "s"}
-                  </summary>
-                  <ol className="member-list">{done.map(row)}</ol>
-                </details>
-              )}
-              <ol className="member-list">{rest.map(row)}</ol>
-            </details>
-          </section>
+          <LivePlan
+            snapshot={snapshot}
+            view={view}
+            mobileLayout={mobileLayout}
+          />
         </div>
       </div>
       <LyricsUpdatedSignal

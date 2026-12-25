@@ -187,9 +187,8 @@ describe("who plans receives every team's indications", () => {
 });
 
 describe("full screen", () => {
-  const src = readFileSync("src/components/live/live-console.tsx", "utf8");
   it("shows the running activity's notes to who does not operate", () => {
-    const now = src.slice(0, src.indexOf('aria-label="Próxima actividad"'));
+    const now = readFileSync("src/components/live/live-now-card.tsx", "utf8");
     expect(now).toContain("!snapshot.canOperate && <LiveNotes block={active}");
   });
   it("keeps the stage view note for operators only", () => {
