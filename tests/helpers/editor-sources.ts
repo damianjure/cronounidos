@@ -9,6 +9,9 @@ export const EDITOR_FILES = [
   "src/components/editor/use-editor-persistence.ts",
   "src/components/editor/use-block-reorder.ts",
   "src/components/editor/editor-header.tsx",
+  "src/components/editor/block-detail-sheet.tsx",
+  "src/components/editor/use-edit-sheet.ts",
+  "src/components/editor/use-catalog-additions.ts",
 ];
 
 export const readEditorSource = () =>

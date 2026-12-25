@@ -22,7 +22,7 @@ import {
 import { useWorshipView } from "@/lib/worship/context";
 import { worshipForBlock } from "@/lib/worship/view";
 import type { TeamPosts } from "@/lib/editor/team-posts";
-import { DetailPanel, type DetailTab } from "./detail-panel";
+import type { DetailTab } from "./detail-panel";
 import { ChevronRight, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
@@ -34,12 +34,9 @@ import {
   loadPublishPreview,
   loadPublishedBlocks,
   duplicateMeeting,
-  quickCreatePerson,
-  createBlockLink,
 } from "@/app/(interno)/cronograma/actions";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
-import { saveCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
-import { submitMessage, type MessageInput, type Preacher } from "./new-message";
+import type { Preacher } from "./new-message";
 import {
   freeBlock,
   headerBlock,
@@ -65,7 +62,6 @@ import {
   withPartsDuration,
 } from "@/lib/program/parts";
 import { blockFromTemplate } from "@/lib/editor/templates";
-import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import {
   comparisonRetry,
@@ -81,12 +77,14 @@ import {
   useSilentAutosave,
 } from "./use-editor-persistence";
 import { useBlockReorder } from "./use-block-reorder";
+import { BlockDetailSheet } from "./block-detail-sheet";
+import { useCatalogAdditions } from "./use-catalog-additions";
+import { useEditSheet } from "./use-edit-sheet";
 import { EditorHeader, EditorSecondaryActions } from "./editor-header";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
 import type { MeetingReview } from "@/lib/editor/review";
 import {
-  editorDetailSubtitle,
   editorHeadingSummary,
   editorSaveState,
   publishAction,
@@ -99,7 +97,6 @@ import {
   AgendaDetails,
   type AgendaFrame,
 } from "@/components/agenda/agenda-view";
-import { editorAgenda } from "@/lib/agenda/model";
 import { MoveIcon } from "@/components/ui-icons";
 
 export function MeetingEditor({
@@ -172,29 +169,11 @@ export function MeetingEditor({
   publicAgenda?: boolean | null;
 }) {
   const mobile = useMobileLayout();
-  // People created from the editor join the catalog without a reload.
-  const [createdPeople, setCreatedPeople] = useState<CatalogItem[]>([]);
   // Index of the guest being turned into a directory person.
   const [converting, setConverting] = useState<number | null>(null);
-  // Links pasted into a block join the catalog without a reload.
-  const [createdLinks, setCreatedLinks] = useState<Catalog["resources"]>([]);
-  // Messages created in an activity join the catalog the same way.
-  const [createdMessages, setCreatedMessages] = useState<Catalog["messages"]>(
-    [],
-  );
-  const catalog = useMemo(
-    () => ({
-      ...baseCatalog,
-      people: [...baseCatalog.people, ...createdPeople],
-      resources: [...baseCatalog.resources, ...createdLinks],
-      messages: [...baseCatalog.messages, ...createdMessages],
-    }),
-    [baseCatalog, createdPeople, createdLinks, createdMessages],
-  );
   const [confirmDialog, confirm] = useConfirm();
   const [reasonDialog, askReason] = useReasonPrompt();
   const details = useDetailStack<AgendaFrame>();
-  const editBefore = useRef<EditorSnapshot | null>(null);
   const [snapshot, setSnapshot] = useState(initial);
   const [selected, setSelected] = useState(
     initial.blocks.find((b) => b.clientKey === initialBlock)?.clientKey ??
@@ -207,7 +186,7 @@ export function MeetingEditor({
     dirty,
     busy,
     setBusy,
-    pending,
+    pending: pendingRef,
     autosave,
     message,
     setMessage,
@@ -234,6 +213,8 @@ export function MeetingEditor({
     demo,
     practice,
   });
+  const { catalog, createLink, createMessage, createPerson } =
+    useCatalogAdditions({ baseCatalog, demo, preacher, setError });
   const [publishing, setPublishing] = useState(false);
   const duplicateSheet = useRef<HTMLDialogElement>(null);
   const templateSheet = useRef<HTMLDialogElement>(null);
@@ -257,14 +238,6 @@ export function MeetingEditor({
     keyboardCancel,
   } = useBlockReorder({ snapshot, requestMove });
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
-  const active = snapshot.blocks.find((b) => b.clientKey === selected);
-  const activeFree = active ? isFreeBlock(active) : false;
-  const activeHeader = active ? isHeaderBlock(active) : false;
-  // Free time and section headers carry no activity details.
-  const activeLean = activeFree || activeHeader;
-  const currentType = catalog.blockTypes.find(
-    (t) => t.id === active?.blockTypeId,
-  );
   const leaveDialog = useUnsavedChanges(dirty || busy, {}, { back: dirty });
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
@@ -286,29 +259,19 @@ export function MeetingEditor({
         day: "2-digit",
       }).format(new Date(end))
     : "";
-  const returnToBlock = useRef<string | null>(null);
-  const editStack = useDetailStack<string>(
-    () => {
-      if (busy) return false;
-      if (
-        editBefore.current &&
-        JSON.stringify(snapshot) !== JSON.stringify(editBefore.current)
-      ) {
-        if (!window.confirm("¿Descartar los cambios de esta actividad?"))
-          return false;
-        setSnapshot(editBefore.current);
-      }
-      return true;
-    },
-    () => {
-      const block = editorAgenda(editBefore.current ?? snapshot, catalog).find(
-        (b) => b.id === returnToBlock.current,
-      );
-      if (block) details.push({ kind: "block", block });
-    },
-  );
+  const sheet = useEditSheet({
+    snapshot,
+    setSnapshot,
+    catalog,
+    busy,
+    details,
+    selectBlock,
+    persist,
+    move,
+  });
+  const { openEdit } = sheet;
   // Also not while the «Editar actividad» sheet or the publish dialog is open.
-  const suspended = editStack.current !== null || publishing;
+  const suspended = sheet.suspends || publishing;
   useSilentAutosave(autosave, {
     snapshot,
     dirty,
@@ -352,144 +315,21 @@ export function MeetingEditor({
       return;
     backup.restore();
   }
-  // Opened straight from the list: closing or saving goes back to the list, not
-  // to the read-only summary (that one is only for edits started from it).
-  function openEdit(key: string, tab: DetailTab = "datos") {
-    returnToBlock.current = null;
-    selectBlock(key, tab);
-    editBefore.current = structuredClone(snapshot);
-    editStack.push(key);
-  }
-  function closeEdit() {
-    editStack.close(() => {
-      const block = editorAgenda(editBefore.current ?? snapshot, catalog).find(
-        (b) => b.id === returnToBlock.current,
-      );
-      if (block) details.push({ kind: "block", block });
-    });
-  }
   function selectBlock(key: string, tab: DetailTab = "datos") {
     setSelected(key);
     setDetailTab(tab);
     setConverting(null);
   }
-  // EDIT-5: a retry of the same person after a network failure reuses the same
-  // requestId, so the server's idempotency prevents creating them twice.
-  const createRequest = useRef<{ key: string; id: string } | null>(null);
   // One id per copy: asking again for the same one after a lost answer opens
   // the copy already made. A finished copy forgets it.
   const copyRequest = useRef<{ key: string; id: string } | null>(null);
-  function createRequestId(
-    firstName: string,
-    lastName: string,
-    teamId: string | null,
-  ) {
-    const key = `${firstName}\u0000${lastName}\u0000${teamId ?? ""}`;
-    if (createRequest.current?.key !== key)
-      createRequest.current = { key, id: crypto.randomUUID() };
-    return createRequest.current.id;
-  }
-  async function createLink(input: {
-    url: string;
-    title: string;
-    note: string;
-  }) {
-    const created = demo
-      ? {
-          ok: true as const,
-          id: crypto.randomUUID(),
-          name: input.title,
-          url: input.url,
-        }
-      : await createBlockLink(input).catch(() => ({
-          ok: false as const,
-          message:
-            "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
-        }));
-    if (!created.ok) return { message: created.message };
-    setCreatedLinks((list) => [
-      ...list,
-      {
-        id: created.id,
-        name: created.name,
-        url: created.url,
-        storagePath: null,
-      },
-    ]);
-    return { id: created.id, name: created.name, url: created.url };
-  }
-  async function createMessage(
-    input: MessageInput,
-    savedId: string | undefined,
-  ) {
-    const result = await submitMessage(
-      input,
-      preacher,
-      demo ? undefined : savedId,
-      demo
-        ? async () => ({
-            ok: true,
-            message: "",
-            savedId: crypto.randomUUID(),
-          })
-        : (form) =>
-            saveCatalogItem({ message: "" }, form).catch(() => ({
-              message:
-                "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
-              savedId,
-            })),
-    );
-    if ("added" in result)
-      setCreatedMessages((list) => [
-        ...list,
-        { id: result.added.id, name: result.added.name },
-      ]);
-    return result;
-  }
-  // Directory add from the editor; the new person joins the catalog.
-  async function createPerson(
-    firstName: string,
-    lastName: string,
-    teamId: string | null,
-  ) {
-    const created = demo
-      ? {
-          ok: true as const,
-          personId: crypto.randomUUID(),
-          name: `${firstName} ${lastName}`,
-        }
-      : await quickCreatePerson({
-          requestId: createRequestId(firstName, lastName, teamId),
-          firstName,
-          lastName,
-          teamId,
-        }).catch(() => ({
-          ok: false as const,
-          message:
-            "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
-        }));
-    if (created.ok) createRequest.current = null;
-    if (!created.ok) {
-      setError(created.message);
-      return null;
-    }
-    setCreatedPeople((list) => [
-      ...list,
-      { id: created.personId, name: created.name },
-    ]);
-    return created;
-  }
   function addBlock(block: EditorBlock, index?: number) {
     setSnapshot((current) => ({
       ...current,
       blocks: insertBlockAt(current.blocks, block, index),
     }));
     selectBlock(block.clientKey);
-    if (mobile) {
-      editBefore.current = structuredClone(snapshot);
-      returnToBlock.current = null;
-      editStack.push(block.clientKey);
-    }
+    if (mobile) sheet.openAdded(block.clientKey);
     toast(
       isFreeBlock(block)
         ? "Tiempo libre agregado al borrador. Guardá para conservarlo."
@@ -510,11 +350,7 @@ export function MeetingEditor({
         ? (blocks[Math.min(index, blocks.length - 1)]?.clientKey ?? "")
         : current,
     );
-    // The sheet was editing the block that just went: close it, no discard prompt.
-    if (editStack.current === key) {
-      editBefore.current = null;
-      editStack.close();
-    }
+    sheet.closeIfEditing(key);
     toast(`${removed.name} se quitó del borrador.`, {
       action: {
         label: "Deshacer",
@@ -702,17 +538,6 @@ export function MeetingEditor({
     sheetAbove && !isHeaderBlock(sheetAbove) && !isFreeBlock(sheetAbove)
       ? sheetAbove
       : null;
-  const editSub = (
-    index: number,
-    patch: Partial<EditorBlock["subactivities"][number]>,
-  ) => {
-    if (!active) return;
-    edit({
-      subactivities: active.subactivities.map((sub, current) =>
-        current === index ? { ...sub, ...patch } : sub,
-      ),
-    });
-  };
   const unavailable = unavailableOn(unavailability, snapshot.metadata.date);
   const headingSummary = editorHeadingSummary({
     title: snapshot.metadata.title,
@@ -793,13 +618,13 @@ export function MeetingEditor({
     startLocalTime: string;
     options: CopyOptions;
   }) {
-    if (pending.current) return "Esperá a que termine de guardar.";
+    if (pendingRef.current) return "Esperá a que termine de guardar.";
     const change = {
       title: copy.title,
       date: copy.date,
       startLocalTime: copy.startLocalTime,
     };
-    pending.current = true;
+    pendingRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -833,7 +658,7 @@ export function MeetingEditor({
     } catch (err) {
       return err instanceof Error ? err.message : "No se pudo duplicar.";
     } finally {
-      pending.current = false;
+      pendingRef.current = false;
       setBusy(false);
     }
   }
@@ -1469,91 +1294,45 @@ export function MeetingEditor({
             </dl>
           </details>
         </section>
-        <EditorDetail
+        <BlockDetailSheet
           mobile={mobile}
-          open={Boolean(editStack.current)}
-          busy={busy}
+          open={sheet.open}
           error={error}
-          title={active?.name || "Editar actividad"}
-          subtitle={
-            active && !activeLean
-              ? editorDetailSubtitle(
-                  active.name,
-                  currentType?.name,
-                  editorAgenda(snapshot, catalog).find(
-                    (b) => b.id === active.clientKey,
-                  )?.start,
-                  active.durationSeconds,
-                )
-              : undefined
+          onClose={sheet.closeEdit}
+          onSave={sheet.saveEdit}
+          selected={selected}
+          askReason={askReason}
+          busy={busy}
+          canCreatePerson={canCreatePerson}
+          catalog={catalog}
+          confirm={confirm}
+          converting={converting}
+          createPerson={createPerson}
+          createLink={createLink}
+          createMessage={createMessage}
+          demo={demo}
+          detailTab={detailTab}
+          edit={edit}
+          onMove={sheet.moveFromSheet}
+          pickerData={pickerData}
+          preacher={preacher}
+          teamPosts={teamPosts}
+          slides={
+            slidesShare && {
+              ...slidesShare,
+              savedKeys: lastSaved.blocks.map((b) => b.clientKey),
+            }
           }
-          onClose={closeEdit}
-          onSave={async () => {
-            // Before = now: a failed save keeps what was typed in the sheet (EDIT-3).
-            if (await persist(snapshot, snapshot)) {
-              editBefore.current = null;
-              editStack.close(() => {
-                const block = editorAgenda(snapshot, catalog).find(
-                  (b) => b.id === returnToBlock.current,
-                );
-                if (block) details.push({ kind: "block", block });
-              });
-            }
-          }}
-        >
-          <DetailPanel
-            active={active}
-            activeFree={activeFree}
-            activeHeader={activeHeader}
-            activeLean={activeLean}
-            askReason={askReason}
-            busy={busy}
-            canCreatePerson={canCreatePerson}
-            catalog={catalog}
-            confirm={confirm}
-            converting={converting}
-            createPerson={createPerson}
-            createLink={createLink}
-            createMessage={createMessage}
-            currentType={currentType}
-            demo={demo}
-            detailTab={detailTab}
-            edit={edit}
-            editSub={editSub}
-            onMove={(key, offset) => {
-              // The move saves the sheet's draft too, so «Cancelar» must not
-              // roll the list back to the order from before it was opened.
-              editBefore.current = null;
-              void move(key, offset);
-            }}
-            pickerData={pickerData}
-            preacher={preacher}
-            teamPosts={teamPosts}
-            slides={
-              slidesShare && {
-                ...slidesShare,
-                savedKeys: lastSaved.blocks.map((b) => b.clientKey),
-              }
-            }
-            requestDelete={requestDelete}
-            selectBlock={selectBlock}
-            setConverting={setConverting}
-            setDetailTab={setDetailTab}
-            setError={setError}
-            setSnapshot={setSnapshot}
-            snapshot={snapshot}
-            unavailable={unavailable}
-          />
-        </EditorDetail>
-        <AgendaDetails
-          stack={details}
-          onEdit={(key) => {
-            selectBlock(key);
-            editBefore.current = structuredClone(snapshot);
-            returnToBlock.current = key;
-            editStack.push(key);
-          }}
+          requestDelete={requestDelete}
+          selectBlock={selectBlock}
+          setConverting={setConverting}
+          setDetailTab={setDetailTab}
+          setError={setError}
+          setSnapshot={setSnapshot}
+          snapshot={snapshot}
+          unavailable={unavailable}
         />
+        <AgendaDetails stack={details} onEdit={sheet.editFromSummary} />
       </div>
       {mobile && demoNotice}
       {mobile && metadataPanel}

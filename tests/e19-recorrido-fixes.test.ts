@@ -150,8 +150,12 @@ it("borrar la actividad abierta en el panel móvil cierra el panel", () => {
     /function removeWithUndo\(key: string\) \{[\s\S]*?\n {2}\}\n/,
   )?.[0];
   expect(fn).toBeDefined();
-  expect(fn).toMatch(/editStack\.current === key/);
-  expect(fn).toMatch(/editBefore\.current = null;\s*editStack\.close\(\)/);
+  expect(fn).toMatch(/sheet\.closeIfEditing\(key\)/);
+  const close = editor.match(
+    /function closeIfEditing\(key: string\) \{[\s\S]*?\n {2}\}\n/,
+  )?.[0];
+  expect(close).toMatch(/editStack\.current !== key\) return;/);
+  expect(close).toMatch(/editBefore\.current = null;\s*editStack\.close\(\)/);
 });
 
 // R-4 · The «…» menu is one popover with three items alike.
