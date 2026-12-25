@@ -1,5 +1,4 @@
 "use client";
-import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DuplicateSheet } from "./duplicate-sheet";
@@ -8,12 +7,10 @@ import { worshipForBlock } from "@/lib/worship/view";
 import type { TeamPosts } from "@/lib/editor/team-posts";
 import type { DetailTab } from "./detail-panel";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/submit-button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
 import type { PickerData } from "@/lib/staffing/responsible-list";
 import { unavailableOn } from "@/lib/availability/model";
-import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
 import type { Preacher } from "./new-message";
 import {
   plannedTimes,
@@ -36,6 +33,7 @@ import { EditorMetadata } from "./editor-metadata";
 import { useBlockActions } from "./use-block-actions";
 import { EditorTimeline } from "./editor-timeline";
 import { useAddBlockDialogs } from "./use-add-block-dialogs";
+import { TemplateSheet } from "./template-sheet";
 import { RehearsalEditor } from "./rehearsal-editor";
 import {
   EditorErrorNotice,
@@ -53,7 +51,6 @@ import {
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
-import { SheetDialog } from "@/components/account-sheet";
 import {
   AgendaDetails,
   type AgendaFrame,
@@ -552,34 +549,11 @@ export function MeetingEditor({
       {mobile && demoNotice}
       {mobile && metadataPanel}
       {!demo && (
-        <SheetDialog
-          id="plantilla"
-          title="Guardar como plantilla"
+        <TemplateSheet
           dialogRef={templateSheet}
-        >
-          <form action={saveTemplate} className="field-grid">
-            <RequiredLegend />
-            <input type="hidden" name="meetingId" value={snapshot.meetingId} />
-            <input type="hidden" name="version" value={snapshot.version} />
-            <label className="field">
-              <RequiredLabel>Nombre de la plantilla</RequiredLabel>
-              <input
-                name="name"
-                defaultValue={snapshot.metadata.title}
-                minLength={2}
-                maxLength={120}
-                required
-              />
-            </label>
-            <SubmitButton
-              disabled={busy || dirty}
-              variant="outline"
-              pendingText="Guardando…"
-            >
-              Guardar como plantilla
-            </SubmitButton>
-          </form>
-        </SheetDialog>
+          snapshot={snapshot}
+          disabled={busy || dirty}
+        />
       )}
       <DuplicateSheet
         dialogRef={duplicateSheet}
