@@ -81,6 +81,7 @@ import {
   useSilentAutosave,
 } from "./use-editor-persistence";
 import { useBlockReorder } from "./use-block-reorder";
+import { EditorHeader, EditorSecondaryActions } from "./editor-header";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
 import type { MeetingReview } from "@/lib/editor/review";
@@ -89,7 +90,6 @@ import {
   editorHeadingSummary,
   editorSaveState,
   publishAction,
-  PUBLISH_BLOCKED_REASON,
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
@@ -100,7 +100,6 @@ import {
   type AgendaFrame,
 } from "@/components/agenda/agenda-view";
 import { editorAgenda } from "@/lib/agenda/model";
-import { OverflowMenu } from "@/components/overflow-menu";
 import { MoveIcon } from "@/components/ui-icons";
 
 export function MeetingEditor({
@@ -745,51 +744,11 @@ export function MeetingEditor({
     conflict,
     autosave: !demo,
   });
-  // Where the draft saves itself the state is said as text; the button only
-  // stays for the demo, an unconfirmed save and «Reintentar».
-  const saveControl =
-    saveState.save.kind === "status" ? (
-      <span
-        className="editor-save-status"
-        data-failed={saveState.failureLabel ? "" : undefined}
-        role="status"
-        aria-live="polite"
-      >
-        {saveState.save.label}
-      </span>
-    ) : (
-      <>
-        {saveState.failureLabel && (
-          <span className="editor-save-status" data-failed="" role="alert">
-            {saveState.failureLabel}
-          </span>
-        )}
-        <Button
-          disabled={saveState.save.disabled}
-          // On phones «Publicar» is the only filled button.
-          variant={
-            !mobile && (dirty || saveState.save.failed) ? "default" : "outline"
-          }
-          onClick={() => void persist(snapshot)}
-        >
-          {saveState.save.label}
-        </Button>
-      </>
-    );
-  const saveNote = saveState.note && (
-    <span className="editor-save-status">{saveState.note}</span>
-  );
   const publish = publishAction({
     canPublish,
     busy,
     blockCount: snapshot.blocks.length,
   });
-  // Shown in both layouts when the session cannot publish.
-  const publishNote = publish.note && (
-    <p className="editor-publication-note" role="note">
-      {publish.note}
-    </p>
-  );
   // With an unconfirmed save or somebody else's version, reloading is the way to see what is stored.
   const errorNotice = error && (
     <div className="notice error" role="alert">
@@ -1004,37 +963,13 @@ export function MeetingEditor({
       void persist(current, current, true);
   }
   const secondaryActions = (
-    <>
-      {shareAction}
-      {!demo && (
-        <Link
-          className="button button-ghost"
-          href={`/cronograma/${snapshot.meetingId}/ver`}
-        >
-          Ver sin editar
-        </Link>
-      )}
-      <Button
-        variant="ghost"
-        onClick={(event) => {
-          event.currentTarget.closest("details")?.removeAttribute("open");
-          duplicateSheet.current?.showModal();
-        }}
-      >
-        Duplicar reunión
-      </Button>
-      {!demo && (
-        <Button
-          variant="ghost"
-          onClick={(event) => {
-            event.currentTarget.closest("details")?.removeAttribute("open");
-            templateSheet.current?.showModal();
-          }}
-        >
-          Guardar como plantilla
-        </Button>
-      )}
-    </>
+    <EditorSecondaryActions
+      shareAction={shareAction}
+      demo={demo}
+      meetingId={snapshot.meetingId}
+      duplicateSheet={duplicateSheet}
+      templateSheet={templateSheet}
+    />
   );
   // «Modo práctica» says it under the title, through `statusLine`.
   const demoNotice = demo && !practice && (
@@ -1279,91 +1214,25 @@ export function MeetingEditor({
     );
   return (
     <>
-      {mobile ? (
-        <>
-          <div className="editor-mobile-heading">
-            <section
-              className="page-heading page-heading-detail editor-mobile-actions"
-              aria-label="Acciones del cronograma"
-            >
-              {backLink}
-              <div className="page-heading-actions">
-                {canPublish && (
-                  <Button
-                    disabled={publish.disabled}
-                    variant={saveState.publishPrimary ? "default" : "outline"}
-                    aria-describedby={
-                      snapshot.blocks.length ? undefined : "publish-reason"
-                    }
-                    onClick={() => void requestPublish()}
-                  >
-                    {demo ? "Simular publicación" : "Publicar"}
-                  </Button>
-                )}
-                <OverflowMenu panelClassName="secondary-content">
-                  {secondaryActions}
-                </OverflowMenu>
-              </div>
-            </section>
-            {headerNotes}
-            <h1>{snapshot.metadata.title}</h1>
-            <div className="editor-mobile-state">
-              <span className="editor-mobile-schedule">
-                {headingSummary.schedule}
-              </span>
-              <span aria-live="polite">
-                <MeetingStatePill {...saveState.publication} />
-              </span>
-              {saveNote}
-              {saveControl}
-            </div>
-            {canPublish && !snapshot.blocks.length && (
-              <p id="publish-reason" className="editor-publish-reason">
-                {PUBLISH_BLOCKED_REASON}
-              </p>
-            )}
-            {publishNote}
-            {reviewNode}
-          </div>
-          {publishedNext}
-          {tabs}
-          {statusLine}
-        </>
-      ) : (
-        <>
-          {backLink}
-          {headerNotes}
-          {tabs}
-          <div className="page-heading editor-heading">
-            <div>
-              <h1>{snapshot.metadata.title}</h1>
-              <div className="editor-save-line" aria-live="polite">
-                <MeetingStatePill {...saveState.publication} />
-                {saveNote}
-              </div>
-              {publishNote}
-              {reviewNode}
-            </div>
-            <div className="editor-toolbar">
-              {saveControl}
-              {canPublish && (
-                <Button
-                  disabled={publish.disabled}
-                  variant={saveState.publishPrimary ? "default" : "outline"}
-                  onClick={() => void requestPublish()}
-                >
-                  {demo ? "Simular publicación" : "Publicar"}
-                </Button>
-              )}
-              <OverflowMenu panelClassName="secondary-content">
-                {secondaryActions}
-              </OverflowMenu>
-            </div>
-          </div>
-          {publishedNext}
-          {statusLine}
-        </>
-      )}
+      <EditorHeader
+        mobile={mobile}
+        snapshot={snapshot}
+        headingSummary={headingSummary}
+        demo={demo}
+        dirty={dirty}
+        canPublish={canPublish}
+        saveState={saveState}
+        publish={publish}
+        backLink={backLink}
+        headerNotes={headerNotes}
+        tabs={tabs}
+        statusLine={statusLine}
+        reviewNode={reviewNode}
+        publishedNext={publishedNext}
+        secondaryActions={secondaryActions}
+        persist={persist}
+        requestPublish={requestPublish}
+      />
       {mobile && initialBlock && (
         <Button variant="outline" onClick={() => openEdit(selected)}>
           Editar actividad seleccionada

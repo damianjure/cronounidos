@@ -8,6 +8,7 @@ export const EDITOR_FILES = [
   "src/components/editor/meeting-editor.tsx",
   "src/components/editor/use-editor-persistence.ts",
   "src/components/editor/use-block-reorder.ts",
+  "src/components/editor/editor-header.tsx",
 ];
 
 export const readEditorSource = () =>
