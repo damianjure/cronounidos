@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 import { AccessDenied } from "@/components/access-denied";
 import { timeLabel } from "@/lib/date-label";
-import { browserClient } from "@/lib/supabase/browser";
 import {
   timerStatus,
   durationLabel,
@@ -37,17 +36,14 @@ import {
   prestartSummary,
 } from "@/lib/live/presentation";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
-import {
-  canActAsController,
-  liveRelay,
-  LIVE_HEARTBEAT_MS,
-} from "@/lib/live/model";
-import { relayNotice, secondsLeftNow, startHeartbeat } from "@/lib/live/relay";
+import { canActAsController } from "@/lib/live/model";
+import { relayNotice, secondsLeftNow } from "@/lib/live/relay";
 import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { useLiveSync } from "./use-live-sync";
+import { useLiveRelaySignals } from "./use-live-relay-signals";
 import { runLiveAction } from "@/lib/live/run-action";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
@@ -263,64 +259,14 @@ export function LiveConsole({
     if (pending || !online || !userId) return;
     await act(() => handOverLive(initial.meetingId, userId));
   }
-  const running = snapshot?.status === "running";
-  const iControl = Boolean(control?.isMe);
-  const canOperate = Boolean(snapshot?.canOperate);
-  // Señal de vida: solo la consola que controla, mientras el vivo corre.
-  useEffect(() => {
-    if (!running || !iControl || !canOperate) return;
-    return startHeartbeat({
-      intervalMs: LIVE_HEARTBEAT_MS,
-      canSend: () => navigator.onLine,
-      send: async () => {
-        const { data, error } = await (supabase.current ??=
-          browserClient()).rpc("live_heartbeat", {
-          p_meeting: initial.meetingId,
-        });
-        if (error) throw new Error(error.code ?? "network");
-        const parsed = liveRelay.safeParse(data);
-        return parsed.success ? parsed.data : null;
-      },
-      onResult: (next) => {
-        if (mounted.current) applyRelay(next);
-      },
-    });
-  }, [
-    running,
-    iControl,
-    canOperate,
-    initial.meetingId,
+  useLiveRelaySignals({
+    meetingId: initial.meetingId,
+    snapshot,
+    control,
     applyRelay,
     mounted,
     supabase,
-  ]);
-  // Quien no controla mira el estado cada pocos segundos para enterarse del
-  // corte sin esperar a la consulta general.
-  useEffect(() => {
-    if (!running || iControl || !canOperate) return;
-    const timer = setInterval(async () => {
-      if (document.visibilityState !== "visible" || !navigator.onLine) return;
-      try {
-        const { data, error } = await (supabase.current ??=
-          browserClient()).rpc("get_live_relay", {
-          p_meeting: initial.meetingId,
-        });
-        const parsed = error ? null : liveRelay.safeParse(data);
-        if (parsed?.success && mounted.current) applyRelay(parsed.data);
-      } catch {
-        // La consulta general ya maneja la falta de red.
-      }
-    }, LIVE_HEARTBEAT_MS);
-    return () => clearInterval(timer);
-  }, [
-    running,
-    iControl,
-    canOperate,
-    initial.meetingId,
-    applyRelay,
-    mounted,
-    supabase,
-  ]);
+  });
   async function chooseSubstitute(userId: string) {
     if (pending || !online) return;
     await act(() => setLiveSubstitute(initial.meetingId, userId || null));
