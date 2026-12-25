@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { swipeReveal } from "@/lib/editor/swipe";
+import { readEditorSource } from "./helpers/editor-sources";
 
 it("a clear leftward horizontal swipe reveals «Eliminar»", () => {
   expect(swipeReveal(-80, 5)).toBe("reveal");
@@ -26,10 +27,7 @@ it("the gesture only reveals: the row keeps drag handle, move menu and a «Elimi
 it("the activity menu also offers «Eliminar», through the same confirmation", () => {
   // EDIT-14: el menú vive en detail-panel.tsx; el diálogo, en el raíz.
   const panel = readFileSync("src/components/editor/detail-panel.tsx", "utf8");
-  const editor = readFileSync(
-    "src/components/editor/meeting-editor.tsx",
-    "utf8",
-  );
+  const editor = readEditorSource();
   expect(panel).toContain("requestDelete(active.clientKey)");
   expect(editor).toContain('confirmLabel: "Eliminar"');
   expect(editor).toContain("Agregar aquí");

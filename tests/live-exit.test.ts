@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("the shell marks the live console and the bottom navigation hides there", () => {
   const shell = readFileSync("src/components/shell.tsx", "utf8");
@@ -14,7 +15,7 @@ it("fixed bars in the live console no longer reserve room for the hidden navigat
 });
 
 it("the console has its own labelled exit that works on a phone", () => {
-  const live = readFileSync("src/components/live/live-console.tsx", "utf8");
+  const live = readFileSync("src/components/live/live-header.tsx", "utf8");
   expect(live).toMatch(
     /<Link[^>]*className="button button-outline live-exit"[^>]*href="\/inicio"[^>]*>[^]*?Salir/,
   );

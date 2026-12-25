@@ -1,10 +1,11 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import postcss from "postcss";
+import { readAppCss } from "./helpers/app-css";
 
 // Unit tests never compile the stylesheet, so a broken merge of globals.css
 // (an unclosed block, a rule without its body) only showed up in `next build`.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 it("globals.css parses as valid CSS", () => {
   expect(() => postcss.parse(css)).not.toThrow();
 });
@@ -27,4 +28,14 @@ it("no rule is nested inside another rule (a lost closing brace)", () => {
       );
   });
   expect(nested).toEqual([]);
+});
+it("every part of src/app/styles/ is imported once by globals.css, in order", () => {
+  // A part nobody imports builds fine and its rules silently disappear.
+  const imported = [
+    ...readFileSync("src/app/globals.css", "utf8").matchAll(
+      /^@import "\.\/styles\/([^"]+)";$/gm,
+    ),
+  ].map((m) => m[1]);
+  expect(imported).toEqual(readdirSync("src/app/styles").sort());
+  expect(css).not.toContain('@import "./styles/');
 });

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Audit 2026-11-03 (M2): «Eliminar» and «Cancelar reunión» looked like «Editar»,
 // and the main approval action was a borderless ghost button.
@@ -10,7 +11,7 @@ describe("destructive actions", () => {
     expect(read("src/components/ui/button.tsx")).toContain(
       'danger: "button-danger"',
     );
-    const css = read("src/app/globals.css");
+    const css = readAppCss();
     const rule = css.match(/\.button-danger \{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("border-color: var(--danger)");
     expect(rule).toContain("color: var(--danger)");

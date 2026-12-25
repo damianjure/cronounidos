@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Desktop audit 2026-11-03 (A1): the fixed sidebar had no scroll, so the last
 // menu items were unreachable on screens shorter than ~1000px.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) =>
   css.match(
     new RegExp(

@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
@@ -6,6 +5,7 @@ import { SortableBlock } from "@/components/editor/sortable-block";
 import { blockSchema } from "@/lib/editor/model";
 import { PUBLISH_BLOCKED_REASON } from "@/lib/editor/presentation";
 import { cssValue } from "./helpers/css-rules";
+import { readEditorSource } from "./helpers/editor-sources";
 
 const squash = (v?: string) => v?.replace(/\s+/g, " ").trim();
 const row = ".shell .editor-timeline .editor-block";
@@ -61,10 +61,7 @@ it("the bottom nav is 67px (two label lines) and the live bar sits on top of it"
 
 // A4 + B2: the move hint moved into «Cómo funciona» (12/12/2026).
 it("the editor explains moving in «Cómo funciona», not in a line above the list", () => {
-  const component = readFileSync(
-    "src/components/editor/meeting-editor.tsx",
-    "utf8",
-  );
+  const component = readEditorSource();
   expect(component).not.toMatch(/editor-hint/);
   expect(component).toMatch(/<summary>Cómo funciona<\/summary>/);
   expect(component).toMatch(/Arrastrá la manija/);

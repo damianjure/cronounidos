@@ -53,12 +53,14 @@ import Catalogos from "../src/app/(interno)/cronograma/catalogos/page";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 import { BlockPicker } from "@/components/editor/block-picker";
 import { PredefinedBlockMenu } from "@/components/editor/parts-editor";
+import { readAppCss } from "./helpers/app-css";
+import { readEditorSource } from "./helpers/editor-sources";
 
 // EDIT-14: el editor se reparte entre el raíz y el panel de detalle.
 const editor =
-  readFileSync("src/components/editor/meeting-editor.tsx", "utf8") +
+  readEditorSource() +
   readFileSync("src/components/editor/detail-panel.tsx", "utf8");
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 const table = (rows: unknown[]) => {
   const c: Record<string, unknown> = {};
@@ -149,8 +151,13 @@ it("borrar la actividad abierta en el panel móvil cierra el panel", () => {
     /function removeWithUndo\(key: string\) \{[\s\S]*?\n {2}\}\n/,
   )?.[0];
   expect(fn).toBeDefined();
-  expect(fn).toMatch(/editStack\.current === key/);
-  expect(fn).toMatch(/editBefore\.current = null;\s*editStack\.close\(\)/);
+  expect(fn).toMatch(/\bcloseIfEditing\(key\)/);
+  expect(editor).toContain("closeIfEditing: sheet.closeIfEditing,");
+  const close = editor.match(
+    /function closeIfEditing\(key: string\) \{[\s\S]*?\n {2}\}\n/,
+  )?.[0];
+  expect(close).toMatch(/editStack\.current !== key\) return;/);
+  expect(close).toMatch(/editBefore\.current = null;\s*editStack\.close\(\)/);
 });
 
 // R-4 · The «…» menu is one popover with three items alike.

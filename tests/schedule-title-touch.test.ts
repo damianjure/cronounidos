@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 it("meeting title links in the schedule list are 44px tall on phones", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   const m = css.match(
     /@media \(max-width: 767px\) \{\s*\.schedule-row-main h3 a \{([^}]*)\}/,
   );

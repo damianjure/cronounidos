@@ -21,9 +21,10 @@ vi.mock("@/components/submit-button", async () => {
 import { AssignmentCard } from "@/components/inicio/assignment-card";
 import { emphasisKicker } from "@/lib/home-emphasis";
 import type { ParticipationMeeting } from "@/lib/home-participation";
+import { readAppCss } from "./helpers/app-css";
 
 // Visual improvements, stage E3: Inicio (option 1 with rule 11).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   return at < 0 ? "" : css.slice(at, css.indexOf("}", at));

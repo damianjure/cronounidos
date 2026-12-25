@@ -1,6 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
-import { readFileSync } from "node:fs";
 
 const m = vi.hoisted(() => ({
   access: vi.fn(),
@@ -39,6 +38,7 @@ vi.mock("@/components/submit-button", async () => {
 });
 vi.mock("@/components/area/task-form", () => ({ TaskForm: () => null }));
 import MyArea from "../src/app/(interno)/mi-area/page";
+import { readAppCss } from "./helpers/app-css";
 
 const uid = (n: number) =>
   `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -259,7 +259,7 @@ it("whoever sets the state sees it once, in a soft segmented control", async () 
     /<button data-variant="outline" aria-pressed="true">Pendiente</,
   );
   expect(html).not.toContain('data-variant="default"');
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(
     /\.area-state \.area-state-choice > button\[aria-pressed="true"\] \{ background: var\(--wash\); color: var\(--accent\);/,
   );

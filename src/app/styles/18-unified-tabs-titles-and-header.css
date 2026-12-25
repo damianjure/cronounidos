@@ -1,0 +1,164 @@
+/* Reunión › Personas (22/12/2026, propietario): lo que falta, quién no respondió y los equipos, un
+   renglón por cada uno. Las tres listas comparten la fila: nombre 16/600, detalle 14 y a la derecha el
+   estado o el botón. Tocar el nombre abre la hoja de esa persona. */
+.vista-personas-reunion .people-total { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.people-total-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.vista-personas-reunion h2.reunion-kicker:has(> small) { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.vista-personas-reunion h2.reunion-kicker > small { flex: none; font-weight: var(--weight-regular); color: var(--muted); }
+.main .vista-personas-reunion .fold-list { margin-top: 0; padding-inline: var(--space-3); }
+.place-rows { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.main .vista-personas-reunion .fold-list.place-rows { padding-inline: var(--space-3); }
+.place-rows > li { display: flex; align-items: center; gap: var(--space-2); min-height: 60px; scroll-margin-top: calc(var(--space-7) + var(--space-5)); }
+.place-rows > li + li, .place-more { border-top: 1px solid var(--line); }
+.place-text { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.place-text > strong { font-size: var(--text-md); }
+.place-text > small { color: var(--muted); }
+.place-rows .button, .place-rows .st { flex: none; white-space: nowrap; }
+.place-open { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 0; min-height: 60px; padding: var(--space-2) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.place-open::after, .sheet-row::after { content: ""; flex: none; width: 8px; height: 8px; margin-inline: var(--space-1); border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
+/* Beside «Reemplazar» the name still opens the person, without a second arrow. */
+.place-open:not(:last-child)::after { content: none; }
+.place-more > summary { justify-content: center; min-height: 44px; color: var(--accent); font-weight: var(--weight-strong); cursor: pointer; }
+.place-more[open] > summary { display: none; }
+.main .vista-personas-reunion .fold-row > summary { row-gap: 0; min-height: 60px; }
+.main .team-fold > summary { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 60px; }
+.main .team-fold > summary::after { grid-column: 3; grid-row: 1; }
+.vista-personas-reunion .team-fold > summary .st { white-space: nowrap; }
+.team-fold .team-tone-pill { justify-self: start; margin-inline-start: calc(-1 * var(--space-compact)); padding: 0 var(--space-3); font-size: var(--text-md); line-height: var(--leading-pill); }
+.team-fold .place-text { gap: var(--space-compact); }
+.main .vista-personas-reunion .fold-row > .fold-body { grid-template-columns: minmax(0, 1fr); }
+.vista-personas-reunion .fold-row :is(.button, select) { max-width: 100%; min-width: 0; }
+.team-fold :is(.request-posts, .team-lead) .button { white-space: normal; overflow-wrap: anywhere; }
+.main .team-fold > .fold-body { gap: 0; }
+.main .team-fold > .fold-body > :is(p, .coordination-note, .request-posts) { margin-bottom: var(--space-2); }
+.main .team-fold > .fold-body p { margin: 0; }
+.main .team-fold > .fold-body :is(details, .team-lead > p) { margin: 0; }
+.main .team-fold > .fold-body > :is(details, .team-lead) { border-top: 1px solid var(--line); }
+.main .team-fold > .fold-body > .team-lead > :is(p, details > summary) { display: flex; align-items: center; min-height: 60px; }
+.main .team-fold > .fold-body > details > summary { min-height: 44px; font-weight: var(--weight-strong); cursor: pointer; }
+.team-empty { margin: 0; padding-block: var(--space-3); }
+.fold-row + .team-empty, .team-empty + .fold-row { border-top: 1px solid var(--line); }
+/* The person's sheet: one block per place, each with its own state and answer. */
+.person-sheet, .place-list, .place-list > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.place-list { list-style: none; margin: 0; padding: 0; gap: var(--space-3); }
+.place-list > li { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.place-list h3, .place-list p, .place-list form { margin: 0; }
+.place-list h3 { font-size: var(--text-md); font-weight: var(--weight-strong); }
+.place-list .muted { font-size: var(--text-sm); }
+.place-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.place-head > div { min-width: 0; overflow-wrap: anywhere; }
+.place-head > .st { flex: none; }
+.place-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.person-sheet .button { width: 100%; min-height: 44px; }
+.sheet-row, .place-list details > summary { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--text-md); text-align: start; cursor: pointer; }
+.sheet-row::after { margin-left: auto; }
+.place-list details { margin: 0; }
+.team-fold .team-lead { justify-items: stretch; }
+.main .team-fold .coordination-note { margin-top: 0; }
+/* «¿Vos también vas a servir?»: the question on two equal buttons; answered, one line. */
+.lead-service { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+.lead-service > p { grid-column: 1 / -1; display: grid; }
+.lead-service > p:has(+ form:last-child) { grid-column: 1; }
+.lead-service:has(> p + form:last-child) { grid-template-columns: 1fr auto; padding: 0; border: 0; }
+.lead-service .button-text { padding-inline-end: 0; }
+.lead-service .button { width: 100%; min-height: var(--size-touch); }
+
+/* Tabs and filters: three looks (DESIGN.md › Estándar de pantalla, rule 3).
+   .section-tabs replaces everything below, .view-tabs changes the view of one
+   list, .filter-pills narrows it. A link to another page is a list row. */
+:is(.section-tabs, .view-tabs, .filter-pills) { display: flex; gap: var(--space-1); max-width: 100%; overflow-x: auto; scrollbar-width: none; margin-block: var(--space-4); }
+.section-tabs { padding: var(--space-1); background: var(--wash); border-radius: var(--radius); }
+.view-tabs { gap: 0; }
+.filter-pills { gap: var(--space-2); }
+:is(.section-tabs, .view-tabs, .filter-pills) > :is(a, button) { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--size-touch); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: inherit; font-weight: var(--weight-strong); white-space: nowrap; text-decoration: none; cursor: pointer; touch-action: manipulation; transition-property: color, background-color, scale; transition-duration: var(--duration-press); transition-timing-function: var(--ease-out); }
+.section-tabs > :is(a, button) { flex: 1 0 auto; }
+/* The dot takes the label colour, so it shows on the selected tab too. */
+.section-tabs .notice-dot { background: currentColor; }
+/* The one-line subtitle that follows a tab strip keeps 8 px to the content. */
+.main > .section-tabs + .muted { margin-bottom: var(--space-2); }
+.filter-pills > :is(a, button) { padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.filter-pills > :is(a, button) > :is(span, strong) { font-weight: var(--weight-strong); }
+:is(.section-tabs, .view-tabs, .filter-pills) > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) { border-color: transparent; background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
+.filter-pills-wrap { flex-wrap: wrap; }
+@media (min-width: 720px) {
+  .section-tabs-compact { width: fit-content; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.section-tabs, .view-tabs, .filter-pills) > :is(a, button) { transition: none; }
+}
+/* Rows with an arrow inside a card: lines, never a card within a card. */
+.card-links > .tap-list { margin: var(--space-2) 0 0; padding: 0; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+
+/* ── Unified titles (DESIGN.md «Estándar de pantalla», rules 5 and 7, 22/12/2026) ──
+   One scale by what the title is: a section over the background (18/800), the
+   first title of a card (16/700) and an item (16/600). Screen titles, the
+   emphasis card, small labels and the live screens keep their own rules.
+   Status pills are `.st` and cards take 12 px, both defined at their source. */
+:where(.main:not(:has([data-force-dark]))) h2 {
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
+}
+:where(.main:not(:has([data-force-dark]))) h3 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+:where(.main:not(:has([data-force-dark])) :is(.panel, .home-next, .account-card, .account-cover)) h2,
+:where(dialog, .confirm-dialog, .team-request-dialog, .detail-sheet) h2,
+.panel .section-title > h2,
+.panel > h3:first-child,
+.panel > :first-child > h3:first-child,
+.account-card > h3:first-child,
+.home-step h3,
+.home-card-head h3,
+.request-card-head h3,
+.invitation-card h3,
+.directory-team-card > h3 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+/* A sheet names itself like a section; a short confirmation stays at 16/700. */
+.detail-sheet-header h2 {
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
+}
+/* The empty state speaks like a section. */
+.empty-state > h2,
+.empty h2,
+.empty h3,
+.panel.empty > h3:first-child {
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
+}
+
+/* ===== Page header and «···» menu (rules 1 and 2, 22/12/2026) =====
+   DESIGN.md «Estándar de pantalla». One header: a single row with the title (or
+   «‹ destino») at the left and up to three actions at the right, «···» last; on
+   a detail screen the title goes below. The live header keeps its own. */
+.page-heading:not(.live-heading) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); }
+.page-heading:not(.live-heading) > :first-child { min-width: 0; }
+.page-heading-actions { grid-column: 2; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.page-heading.page-heading-detail > .back-link { grid-area: 1 / 1; justify-self: start; margin: 0; }
+.page-heading.page-heading-detail > .page-heading-actions { grid-area: 1 / 2; }
+.page-heading.page-heading-detail > .page-heading-title { grid-area: 2 / 1 / auto / -1; min-width: 0; }
+.page-heading.editor-mobile-actions { margin: 0; }
+.page-heading > .directory-add:has(details[open]) { grid-column: 1 / -1; }
+.page-heading > .button, .page-heading-actions > .button, .page-heading > .directory-add > button { flex: none; min-height: var(--size-touch); border-radius: var(--radius-sm); }
+
+/* One mechanism for an action whose word does not fit beside the title: below
+   30rem a button that marks its word with `.action-word` shows only its icon.
+   The word stays for screen readers and the type never shrinks. */
+@media (max-width: 30rem) {
+  .page-heading .action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .page-heading .button:has(.action-word) { position: relative; width: var(--size-touch); padding-inline: 0; justify-content: center; }
+}
+.shell[data-preview="mobile"] .page-heading .action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shell[data-preview="mobile"] .page-heading .button:has(.action-word) { position: relative; width: var(--size-touch); padding-inline: 0; justify-content: center; }
+
+/* «···»: 44 × 44, radius 8, bordered like any button; in a list row the border
+   goes and the size stays. */
+.overflow-menu.more-menu > summary { width: var(--size-touch); height: var(--size-touch); border: 1px solid var(--control); border-radius: var(--radius-sm); background: var(--panel); color: var(--text); }
+.overflow-menu.more-menu.overflow-menu-bare > summary { border-color: transparent; background: transparent; color: var(--muted); }
+.overflow-menu.more-menu.overflow-menu-bare > summary:hover, .overflow-menu.more-menu.overflow-menu-bare[open] > summary { background: var(--wash); }
+.overflow-menu-panel a, .overflow-menu-panel button { gap: var(--space-2); }
+.overflow-menu-panel.secondary-content { width: min(320px, calc(100vw - var(--space-6))); gap: var(--space-1); z-index: var(--z-menu); }
+.overflow-menu-panel.secondary-content form { display: grid; gap: var(--space-3); padding: var(--space-3); border-top: 1px solid var(--line); }

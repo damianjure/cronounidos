@@ -2,7 +2,6 @@
 // timeline. Each row is as tall as its content (the height by minutes was
 // removed on 23/12/2026), a bar says how much is «Armado» (owner: «A», activities with a responsible),
 // and the Todo · Mi equipo · Lo mío filter uses the chip style.
-import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
 import { createElement } from "react";
@@ -29,6 +28,7 @@ vi.mock("../src/app/(interno)/cronograma/[id]/ver/actions", () => ({
 import { ScopedAgenda } from "../src/components/agenda/scoped-agenda";
 import { AgendaView } from "../src/components/agenda/agenda-view";
 import { agendaReadiness, blockEditHref } from "../src/lib/agenda/model";
+import { readAppCss } from "./helpers/app-css";
 
 const person = { id: "p1", name: "Ana" };
 const block = (id: string, extra: object = {}) =>
@@ -52,7 +52,7 @@ const text = async (el: ReturnType<typeof createElement>) => {
   const { prelude } = await prerender(el);
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 describe("E4 · option 3, «Editar actividad» keeps the block and the origin", () => {
   it("adds the block with & when the link already carries ?volver=", () => {

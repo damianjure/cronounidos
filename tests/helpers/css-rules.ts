@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import postcss from "postcss";
+import { readAppCss } from "./app-css";
 
-const root = postcss.parse(readFileSync("src/app/globals.css", "utf8"));
+const root = postcss.parse(readAppCss());
 
 /**
  * Last value of `prop` for a rule whose selector list contains `selector`,

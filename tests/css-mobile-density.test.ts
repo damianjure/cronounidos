@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 const phone = /max-width:\s*700px/;
 
@@ -69,7 +69,7 @@ it("the header row wraps instead of cutting «Publicar» at large text", () => {
   expect(cssValue(".page-heading-actions", "grid-column")).toBe("2");
 });
 it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
-  expect(readFileSync("src/app/globals.css", "utf8")).toMatch(
+  expect(readAppCss()).toMatch(
     /\.filter-pills\) > :is\(a, button\) \{[^}]*white-space: nowrap/,
   );
 });

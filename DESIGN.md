@@ -266,7 +266,7 @@ Chequeo automático de las reglas medibles: `node scripts/auditar-diseno.mjs [--
 
 ## Patrones de pantalla
 
-Clases compartidas de `src/app/globals.css`. Para cambiar cómo se ve un patrón en toda la app se cambia la clase, no cada pantalla. `tests/design-patterns.test.ts` comprueba que todas existan.
+Clases compartidas de la hoja de estilos (`src/app/globals.css` y sus partes en `src/app/styles/`). Para cambiar cómo se ve un patrón en toda la app se cambia la clase, no cada pantalla. `tests/design-patterns.test.ts` comprueba que todas existan.
 
 | Patrón | Clase |
 |---|---|
