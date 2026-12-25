@@ -66,6 +66,11 @@ import { useEditSheet } from "./use-edit-sheet";
 import { usePublishFlow } from "./use-publish-flow";
 import { useDuplicateMeeting } from "./use-duplicate-meeting";
 import { EditorMetadata } from "./editor-metadata";
+import {
+  EditorErrorNotice,
+  BackupOfferNotice,
+  BackupStaleNotice,
+} from "./editor-notices";
 import { EditorHeader, EditorSecondaryActions } from "./editor-header";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
@@ -562,19 +567,13 @@ export function MeetingEditor({
     busy,
     blockCount: snapshot.blocks.length,
   });
-  // With an unconfirmed save or somebody else's version, reloading is the way to see what is stored.
-  const errorNotice = error && (
-    <div className="notice error" role="alert">
-      <p>{error}</p>
-      {conflict && dirty && <p>Lo que cambiaste acá se pierde al recargar.</p>}
-      {(unconfirmed || conflict) && (
-        <div className="meeting-row-actions">
-          <Button variant="outline" onClick={() => window.location.reload()}>
-            {conflict ? "Recargar" : "Recargar para comprobar"}
-          </Button>
-        </div>
-      )}
-    </div>
+  const errorNotice = (
+    <EditorErrorNotice
+      error={error}
+      conflict={conflict}
+      dirty={dirty}
+      unconfirmed={unconfirmed}
+    />
   );
   const reviewNode = !demo && (
     <ReviewPanel
@@ -683,15 +682,10 @@ export function MeetingEditor({
           </div>
         </div>
         {backup.offered && (
-          <div className="notice" role="status">
-            <p>Recuperamos cambios sin guardar de tu última sesión.</p>
-            <div className="meeting-row-actions">
-              <Button onClick={() => void restoreBackup()}>Restaurar</Button>
-              <Button variant="outline" onClick={backup.discard}>
-                Descartar
-              </Button>
-            </div>
-          </div>
+          <BackupOfferNotice
+            onRestore={restoreBackup}
+            onDiscard={backup.discard}
+          />
         )}
         {errorNotice}
         {message && (
@@ -867,26 +861,12 @@ export function MeetingEditor({
       />
       {!mobile && demoNotice}
       {backup.offered && (
-        <div className="notice" role="status">
-          <p>Recuperamos cambios sin guardar de tu última sesión.</p>
-          <div className="meeting-row-actions">
-            <Button onClick={() => void restoreBackup()}>Restaurar</Button>
-            <Button variant="outline" onClick={backup.discard}>
-              Descartar
-            </Button>
-          </div>
-        </div>
+        <BackupOfferNotice
+          onRestore={restoreBackup}
+          onDiscard={backup.discard}
+        />
       )}
-      {backup.stale && (
-        <div className="notice" role="status">
-          <p>Otra persona guardó cambios; tu copia no se puede restaurar.</p>
-          <div className="meeting-row-actions">
-            <Button variant="outline" onClick={backup.discard}>
-              Descartar
-            </Button>
-          </div>
-        </div>
-      )}
+      {backup.stale && <BackupStaleNotice onDiscard={backup.discard} />}
       {errorNotice}
       {message && (
         <p className="notice" role="status">

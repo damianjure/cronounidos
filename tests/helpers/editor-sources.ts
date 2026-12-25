@@ -15,6 +15,7 @@ export const EDITOR_FILES = [
   "src/components/editor/use-publish-flow.tsx",
   "src/components/editor/use-duplicate-meeting.ts",
   "src/components/editor/editor-metadata.tsx",
+  "src/components/editor/editor-notices.tsx",
 ];
 
 export const readEditorSource = () =>
