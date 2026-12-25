@@ -92,7 +92,7 @@ export function usePublishFlow({
     }
     const retry = comparisonRetry(published);
     if (retry) {
-      if (await confirm(retry)) void askPublish();
+      if (await confirm(retry)) await askPublish();
       return;
     }
     let changesTable: React.ReactNode = undefined;

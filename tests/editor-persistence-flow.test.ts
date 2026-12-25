@@ -273,6 +273,34 @@ describe("the silent autosave", () => {
     expect(env.actions.saveMeeting).not.toHaveBeenCalled();
   });
 
+  it("keeps waiting after retrying the comparison, and publishes that draft", async () => {
+    accept();
+    env.actions.loadPublishPreview.mockResolvedValue({
+      ok: false,
+      message: "forbidden",
+    });
+    env.actions.loadPublishedBlocks
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValue({ ok: true, blocks: [], date: null });
+    let answer: (publish: boolean) => void = () => {};
+    env.confirm
+      .mockResolvedValueOnce(true)
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const screen = await open();
+    await retitle(screen, "Con cambios");
+    await screen.fire(screen.buttons("Publicar")[0], "onClick");
+    expect(env.confirm).toHaveBeenCalledTimes(2);
+    expect(env.backup.args?.suspended).toBe(true);
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
+    expect(env.actions.saveMeeting).not.toHaveBeenCalled();
+    answer(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(env.actions.saveMeeting).toHaveBeenCalledTimes(1);
+    expect(env.actions.saveMeeting.mock.calls[0][1]).toBe(true);
+    expect(sent(0).version).toBe(snapshot.version);
+    expect(env.backup.args?.suspended).toBe(false);
+  });
+
   it("never runs in the demo", async () => {
     const screen = await open({ demo: true });
     await retitle(screen, "Demo");
