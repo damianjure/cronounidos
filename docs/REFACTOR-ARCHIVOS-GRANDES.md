@@ -12,7 +12,7 @@ Plan de trabajo, no cambios hechos. Medido el 03/11/2026, después de aplicar Pr
 
 Por qué importa: todo cambio del editor, del modo en vivo o de estilos cae en los mismos tres archivos, lo que vuelve las revisiones difíciles y los conflictos probables. El CSS ya rompió el build una vez al fusionar a mano (ver [el historial](STATUS-HISTORIAL.md)).
 
-Dato que ordena el trabajo: **ningún test lee los dos componentes como texto**, solo los importan, así que partirlos no rompe pruebas por sí mismo. Pero tampoco hay pruebas unitarias de su comportamiento: lo cubren los E2E.
+Dato que ordena el trabajo (03/11/2026): ningún test leía los dos componentes como texto. **Dejó de ser cierto:** el 24/12/2026 había más de una decena; los del editor pasan por `tests/helpers/editor-sources.ts`. Pero tampoco hay pruebas unitarias de su comportamiento: lo cubren los E2E.
 
 ## Reglas
 
@@ -34,6 +34,8 @@ Dato que ordena el trabajo: **ningún test lee los dos componentes como texto**,
 
 ## 2. `LiveConsole`
 
+**Hecho el 24/12/2026.** `live-console.tsx` pasó de 1786 a 438 líneas; lo demás quedó en hooks y componentes de `src/components/live/`, todos por debajo de 240. No se creó `useLiveSnapshot`: `useLiveSync` ya hacía ese trabajo. No bajó de 400 porque lo que queda es conectar las piezas. Antes y después: 57 de 60 capturas idénticas y las otras tres con hasta 7 píxeles distintos; los mismos E2E pasan y fallan; la latencia de quien mira fue de 429 y 439 ms (p95). Plan original:
+
 Es lo más sensible: se usa durante la reunión. Antes y después, E2E del vivo y la medición de latencia (`playwright.latency.config.ts`).
 
 1. Lógica de tiempo y sincronización (sondeo, Realtime, desfases) a un hook `useLiveSnapshot`, con tests de temporizadores falsos.
@@ -43,6 +45,8 @@ Es lo más sensible: se usa durante la reunión. Antes y después, E2E del vivo 
 Meta: `LiveConsole` por debajo de unas 400 líneas.
 
 ## 3. `MeetingEditor`
+
+**Hecho el 24/12/2026.** `meeting-editor.tsx` pasó de 1988 a 495 líneas; ninguna parte nueva supera las 289. La cola de guardado está en `use-editor-persistence.ts`. Antes y después: el recorrido de crear, editar, reordenar, guardar y publicar deja los mismos datos, y las 73 capturas salieron idénticas en al menos una corrida (las diferencias, de un píxel de alto, van y vienen). Los paneles de la hoja de detalle siguen en `detail-panel.tsx` (1235 líneas). Plan original:
 
 1. Cola de guardado optimista y vuelta atrás (`persist`, movimientos en cola) a `useEditorPersistence`, con tests.
 2. Reordenar por teclado y arrastre (`keyboardDrag`, sensores de dnd-kit) a `useBlockReorder`.
