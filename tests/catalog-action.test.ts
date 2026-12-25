@@ -242,7 +242,7 @@ const seriesForm = () => {
 };
 it.each([
   ["Series name taken", "Ya existe otra serie con ese nombre."],
-  ["Series changed", "La serie cambió. Recargá la página y probá de nuevo."],
+  ["Series changed", "La serie cambió. Recargá la página y reintentá."],
 ])("a refused series rename says why (%s)", async (error, message) => {
   m.rpc.mockResolvedValue({ data: null, error: withCode(error) });
   expect(await saveCatalogItem({ message: "" }, seriesForm())).toMatchObject({

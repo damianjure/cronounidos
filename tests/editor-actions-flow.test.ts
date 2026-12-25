@@ -69,7 +69,7 @@ describe("publishing", () => {
       mailFrom8: false,
     });
     const screen = await open({ canShare: true, publicAgenda: false });
-    expect(screen.textContent()).not.toContain("Ver agenda pública publicada");
+    expect(screen.textContent()).not.toContain("Ver agenda pública");
     await click(screen, "Publicar");
     expect(env.confirm.mock.calls[0][0]).toMatchObject({
       title: "¿Publicar la reunión?",
@@ -88,7 +88,7 @@ describe("publishing", () => {
     });
     expect(env.toast.dismiss).toHaveBeenCalledWith("editor-save");
     expect(env.toast.success).not.toHaveBeenCalled();
-    expect(screen.textContent()).toContain("Ver agenda pública publicada");
+    expect(screen.textContent()).toContain("Ver agenda pública");
     expect(onPublished).not.toHaveBeenCalled();
   });
 
@@ -382,38 +382,62 @@ describe("the activity detail", () => {
     );
   });
 
-  it("keeps the save button honest and discards on Back", async () => {
+  /** Opens the first activity; `back()` replays the system Back. */
+  async function openSheet() {
     env.mobile = true;
-    const confirm = vi.fn(() => false);
-    vi.stubGlobal("window", { confirm });
+    const landed: { listener?: () => void } = {};
+    vi.stubGlobal("window", {
+      addEventListener: (_: string, listener: () => void) =>
+        (landed.listener = listener),
+    });
     const screen = await open({ demo: true });
     await screen.fire(rows(screen)[0], "onSelect");
-    expect(env.editGuard?.()).toBe(true);
+    return {
+      screen,
+      back: async () => {
+        landed.listener = undefined;
+        const allowed = env.editGuard?.();
+        const replay = landed.listener as (() => void) | undefined;
+        replay?.();
+        await screen.settle();
+        return allowed;
+      },
+    };
+  }
+
+  it("asks with the app's own dialog before Back discards", async () => {
+    const { screen, back } = await openSheet();
     (panel(screen).edit as (patch: object) => void)({ name: "Cambiada" });
     await screen.settle();
-    expect(env.editGuard?.()).toBe(false);
-    expect(confirm).toHaveBeenCalledWith(
-      "¿Descartar los cambios de esta actividad?",
-    );
-    confirm.mockReturnValue(true);
-    expect(env.editGuard?.()).toBe(true);
-    await screen.settle();
+    env.confirm.mockResolvedValue(false);
+    expect(await back()).toBe(false);
+    expect(env.confirm).toHaveBeenCalledWith({
+      title: "¿Cerrar sin guardar?",
+      description: "Lo que cambiaste se pierde.",
+      confirmLabel: "Cerrar sin guardar",
+      cancelLabel: "Seguir editando",
+    });
+    expect(names(screen)[0]).toBe("Cambiada");
+    env.confirm.mockResolvedValue(true);
+    expect(await back()).toBe(false);
     expect(names(screen)).toEqual(NAMES);
   });
 
+  it("Back closes at once when nothing changed", async () => {
+    const { back } = await openSheet();
+    expect(await back()).toBe(true);
+    expect(env.confirm).not.toHaveBeenCalled();
+  });
+
   it("moving from the sheet means «Cancelar» keeps the new order", async () => {
-    env.mobile = true;
-    const confirm = vi.fn(() => true);
-    vi.stubGlobal("window", { confirm });
-    const screen = await open({ demo: true });
-    await screen.fire(rows(screen)[0], "onSelect");
+    const { screen, back } = await openSheet();
     (panel(screen).onMove as (key: string, offset: number) => void)(
       snapshot.blocks[0].clientKey,
       1,
     );
     await screen.settle();
-    expect(env.editGuard?.()).toBe(true);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(await back()).toBe(true);
+    expect(env.confirm).not.toHaveBeenCalled();
     expect(names(screen)[1]).toBe(NAMES[0]);
   });
 

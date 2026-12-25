@@ -139,7 +139,7 @@ export default async function Account({
     [params.ok === "funcion", "Función principal guardada.", "status"],
     [
       params.error === "funcion",
-      "No se pudo guardar la función principal. Probá de nuevo.",
+      "No se pudo guardar la función principal. Reintentá.",
       "alert",
     ],
     [params.ok === "avisos", "Avisos guardados.", "status"],
@@ -259,8 +259,8 @@ export default async function Account({
           ))}
           {teamIds.length > 0 && (
             <p className="muted">
-              Al decir que estás disponible para una reunión, se te asigna al
-              puesto de tu función principal si ya existe.
+              Si decís que podés, te asignamos al puesto de tu función
+              principal.
             </p>
           )}
           <TeamChoice notice={params.equipos} />
@@ -291,7 +291,7 @@ export default async function Account({
                 <p role="status" className="form-message">
                   Por seguridad, para agregar una contraseña tenés que haber
                   entrado con Google hace pocos minutos. Cerrá sesión, volvé a
-                  entrar con Google y probá de nuevo.
+                  entrar con Google y reintentá.
                 </p>
                 <LogoutForm>
                   <SubmitButton variant="outline">Cerrar sesión</SubmitButton>

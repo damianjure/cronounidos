@@ -53,7 +53,7 @@ export async function regenerateCalendarLink(
     ok: true,
     kind: parsed.data.kind,
     message:
-      "Enlace generado. Se muestra una sola vez: copialo o agregalo ahora. El enlace anterior dejó de funcionar.",
+      "Enlace listo. Copialo ahora: se muestra una sola vez. El anterior ya no sirve.",
     url: feedUrl(base, data!.token as string),
   };
 }

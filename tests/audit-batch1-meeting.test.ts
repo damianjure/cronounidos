@@ -143,7 +143,7 @@ describe("why a setlist is locked", () => {
     expect(errorMessage("vivo")).toBe(
       "El vivo ya empezó: esto quedó bloqueado.",
     );
-    expect(errorMessage("otra")).toBe("Revisá los datos e intentá de nuevo.");
+    expect(errorMessage("otra")).toBe("Revisá los datos y reintentá.");
   });
 });
 

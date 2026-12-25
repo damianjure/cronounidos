@@ -31,15 +31,14 @@ describe("nextReachability", () => {
 
 describe("errorCopy", () => {
   it("says there is no connection when the phone is offline or the server is unreachable", () => {
-    const network =
-      "Sin conexión con el servidor. Probá de nuevo en un momento.";
+    const network = "Sin conexión con el servidor. Reintentá en un momento.";
     expect(errorCopy({ reachable: true, onLine: false })).toBe(network);
     expect(errorCopy({ reachable: false, onLine: true })).toBe(network);
     expect(errorCopy({ reachable: false, onLine: false })).toBe(network);
   });
   it("keeps the generic copy for every other error", () => {
     expect(errorCopy({ reachable: true, onLine: true })).toBe(
-      "Fue un problema nuestro. Probá de nuevo en unos segundos.",
+      "Fue un problema nuestro. Reintentá en unos segundos.",
     );
   });
 });

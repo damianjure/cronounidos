@@ -156,7 +156,7 @@ describe("R-12: respuesta a la propuesta de Responsable", () => {
       await import("@/lib/invitation-offers");
     const done = responsibleResultMessage("aceptada")!;
     expect(done.ok).toBe(true);
-    expect(done.text).toContain("ahora sos Responsable");
+    expect(done.text).toContain("Ya sos Responsable");
     expect(done.links.map((l) => l.href)).toEqual([
       "/bandeja?tab=leer",
       "/mi-area/equipo",

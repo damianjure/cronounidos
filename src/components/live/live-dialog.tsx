@@ -11,12 +11,16 @@ export function LiveDialog({
   title,
   description,
   onClose,
+  closeButton = true,
   children,
 }: {
   open: boolean;
   title: string;
-  description?: string;
+  /** A sentence, or a list when there are several facts. */
+  description?: ReactNode;
   onClose: () => void;
+  /** False when the dialog is a question with its own «Volver». */
+  closeButton?: boolean;
   children: ReactNode;
 }) {
   const { retire } = useBackDismiss(open, onClose);
@@ -32,13 +36,23 @@ export function LiveDialog({
         <Dialog.Content className="confirm-dialog live-dialog">
           <div className="live-dialog-head">
             <Dialog.Title>{title}</Dialog.Title>
-            <Dialog.Close asChild>
-              <button type="button" className="icon-button" aria-label="Cerrar">
-                <X size={20} aria-hidden="true" />
-              </button>
-            </Dialog.Close>
+            {closeButton && (
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Cerrar"
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </Dialog.Close>
+            )}
           </div>
-          {description ? (
+          {description && typeof description !== "string" ? (
+            <Dialog.Description asChild>
+              <div>{description}</div>
+            </Dialog.Description>
+          ) : description ? (
             <Dialog.Description>{description}</Dialog.Description>
           ) : (
             <Dialog.Description className="visually-hidden">

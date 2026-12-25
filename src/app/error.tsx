@@ -20,8 +20,7 @@ export default function ErrorPage({
     <section className="panel empty">
       <h1>No pudimos cargar esta página</h1>
       <p className="muted">
-        Revisá tu conexión y volvé a intentar. Si el problema continúa, avisá a
-        Admin.
+        Revisá tu conexión y reintentá. Si el problema continúa, avisá a Admin.
       </p>
       <Button onClick={reset}>Volver a intentar</Button>
     </section>

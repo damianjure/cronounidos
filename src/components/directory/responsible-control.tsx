@@ -36,13 +36,13 @@ export function ResponsibleControl({
       <ConfirmForm
         action={setTeamResponsibleForPerson}
         confirm={{
-          title: "¿Quitar como responsable?",
-          description: `Deja de ser responsable de ${teamName}. Sigue siendo integrante.`,
-          confirmLabel: "Quitar como responsable",
+          title: "¿Quitar como Responsable?",
+          description: `Deja de ser Responsable de ${teamName}. Sigue siendo integrante.`,
+          confirmLabel: "Quitar como Responsable",
         }}
       >
         {ids}
-        <SubmitButton variant="ghost">Quitar como responsable</SubmitButton>
+        <SubmitButton variant="ghost">Quitar como Responsable</SubmitButton>
       </ConfirmForm>
     );
   if (proposed)

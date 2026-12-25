@@ -91,7 +91,7 @@ export async function runReviewCall<T extends { ok: boolean }>(
   } catch {
     return {
       ok: false,
-      message: "No se pudo completar. Revisá tu conexión y probá de nuevo.",
+      message: "No se pudo completar. Revisá tu conexión y reintentá.",
     };
   } finally {
     setWorking(false);

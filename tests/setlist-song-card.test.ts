@@ -33,7 +33,6 @@ const render = (editable = true, options = people) =>
     h(SongVoices, {
       meetingId: meeting,
       songId: song,
-      title: "Camino abierto",
       leads: [{ personId: p1, name: "Ana Martínez" }],
       options,
       editable,
@@ -119,7 +118,7 @@ describe("Tono y Voces en un solo formulario", () => {
     const html = render(true, []);
     expect(html).toContain('name="key"');
     expect(html).not.toContain('name="voice"');
-    expect(html).toContain("Todavía no hay personas para elegir");
+    expect(html).toContain("Todavía no hay personas en Música");
   });
 
   it("quien no puede editar no ve el formulario", () => {

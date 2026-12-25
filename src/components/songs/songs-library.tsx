@@ -652,6 +652,7 @@ export async function SongsLibrary({
                       description:
                         "Se borra de la biblioteca y no se puede deshacer.",
                       confirmLabel: "Eliminar",
+                      destructive: true,
                     }}
                   >
                     <input type="hidden" name="kind" value="songs" />

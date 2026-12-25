@@ -128,9 +128,7 @@ export function useLiveCommands({
       await recheckConnection();
       await refresh();
       if (!navigator.onLine || !lastReadOk.current)
-        setRetryNote(
-          "Todavía no hay conexión. Probá de nuevo en unos segundos.",
-        );
+        setRetryNote("Todavía no hay conexión. Reintentá en unos segundos.");
     } finally {
       if (mounted.current) setRetrying(false);
     }

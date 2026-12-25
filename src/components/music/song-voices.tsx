@@ -21,7 +21,6 @@ import {
 export function SongVoices({
   meetingId,
   songId,
-  title,
   leads,
   options,
   editable,
@@ -30,7 +29,6 @@ export function SongVoices({
 }: {
   meetingId: string;
   songId: string;
-  title: string;
   leads: WorshipPerson[];
   options: WorshipPerson[];
   editable: boolean;
@@ -95,8 +93,7 @@ export function SongVoices({
         {hidden}
         {keyGroup}
         <p className="muted">
-          Todavía no hay personas para elegir: el equipo de Música se carga
-          desde Admin. La canción «{title}» queda igual.
+          Todavía no hay personas en Música. Las carga Admin.
         </p>
         <SubmitButton variant="outline">Guardar</SubmitButton>
       </SideForm>

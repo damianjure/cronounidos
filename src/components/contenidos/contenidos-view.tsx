@@ -393,6 +393,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                     description:
                       "Se borra de la biblioteca y no se puede deshacer.",
                     confirmLabel: "Eliminar",
+                    destructive: true,
                   }}
                 >
                   <input type="hidden" name="kind" value={kind} />

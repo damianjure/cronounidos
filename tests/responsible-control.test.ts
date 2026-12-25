@@ -36,7 +36,7 @@ it("sin cuenta activa el botón está apagado y dice por qué", () => {
 
 it("si ya es responsable ofrece quitar (con confirmación), nunca «Hacer responsable»", () => {
   const h = html({ isResponsible: true, hasAccount: true });
-  expect(h).toContain("Quitar como responsable");
+  expect(h).toContain("Quitar como Responsable");
   expect(h).not.toContain("Hacer responsable");
   expect(h).not.toContain('name="enabled" value="on"');
 });

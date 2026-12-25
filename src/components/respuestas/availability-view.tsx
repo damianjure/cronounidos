@@ -41,7 +41,7 @@ const errorMessages: Record<string, string> = {
   vincular: "No se pudo vincular la cuenta. Reintentá.",
   crear: "No se pudo crear tu persona. Reintentá.",
   crear_ambiguous:
-    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Pedile a Admin que la vincule.",
+    "Tu cuenta figura en más de una organización. Pedile a Admin que la vincule.",
   crear_suggestion:
     "Ya hay una persona con tu correo verificado en el directorio. Confirmá el vínculo sugerido en lugar de crear otra.",
   crear_not_approved:
@@ -178,8 +178,7 @@ export async function AvailabilityView({
           <section className="panel" aria-labelledby="create-self-title">
             <h2 id="create-self-title">Todavía no hay personas cargadas</h2>
             <p>
-              Creá tu persona en el directorio con tu nombre y tu cuenta queda
-              vinculada. No suma permisos ni te agrega a equipos.
+              Sumate al directorio con tu nombre. No te agrega a ningún equipo.
             </p>
             <form action={createOwnPerson}>
               <SubmitButton pendingText="Creando…">
@@ -385,7 +384,6 @@ export async function AvailabilityView({
                         ? "Quien arma la reunión ya no va a ver que no podés."
                         : "Quien arma la reunión ya no va a ver que no puede.",
                       confirmLabel: "Quitar",
-                      destructive: true,
                     }}
                   >
                     <input type="hidden" name="id" value={row.id} />

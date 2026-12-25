@@ -152,7 +152,8 @@ it("asks before removing a blocked day", async () => {
   expect(m.confirms).toEqual([
     expect.objectContaining({
       title: expect.stringContaining("¿Quitar"),
-      destructive: true,
     }),
   ]);
+  // A blocked day can be marked again: the button is not red (25/12/2026).
+  expect(m.confirms[0].destructive).toBeFalsy();
 });

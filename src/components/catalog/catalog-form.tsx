@@ -343,7 +343,7 @@ export function CatalogNotice() {
             ? `El recurso está en uso en ${where}. Cambiá primero sus vínculos en un borrador.`
             : "El recurso está en uso. Cambiá primero sus vínculos en un borrador."
           : error === "conflicto"
-            ? "El recurso cambió. Recargá la página antes de intentar de nuevo."
+            ? "El recurso cambió. Recargá la página y reintentá."
             : error === "confirmar"
               ? "Confirmá la eliminación para continuar."
               : error === "datos"

@@ -109,8 +109,8 @@ export default async function Reports({
       </form>
       {error || !report ? (
         <p className="notice error" role="alert">
-          No se pudo generar el reporte. Revisá que el período tenga hasta dos
-          años y que la fecha final no sea anterior a la inicial.
+          No se generó el reporte. Elegí hasta dos años y una fecha final
+          posterior a la inicial.
         </p>
       ) : (
         <>

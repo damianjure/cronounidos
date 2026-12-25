@@ -28,11 +28,7 @@ export function LyricsForm({
   const formRef = useRef<HTMLFormElement>(null);
   return (
     <KeepForm formRef={formRef} action={saveSongLyrics} className="stack">
-      <UnsavedFields
-        title="¿Salir sin guardar la letra?"
-        description="Lo que escribiste se pierde si salís ahora."
-        confirmLabel="Salir sin guardar"
-      />
+      <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
       <input type="hidden" name="songId" value={songId} />
       {meetingId && <input type="hidden" name="meetingId" value={meetingId} />}
       {Object.entries(keep).map(([k, v]) => (

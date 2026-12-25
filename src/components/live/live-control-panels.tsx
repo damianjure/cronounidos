@@ -185,13 +185,18 @@ export function LiveControlPanels({
           aria-label="Ya no tenés el control"
           data-testid="live-control-revoked"
         >
-          <p>
-            <strong>Ya no tenés el control.</strong>{" "}
-            {relay.controlRevokedReason === "confirmation"
-              ? "Dejaste de estar confirmado en esta reunión."
-              : "Se desactivó tu facultad de operar el vivo."}{" "}
-            Ya no podés avanzar las actividades desde esta pantalla.
-          </p>
+          {relay.controlRevokedReason === "confirmation" ? (
+            <p>
+              <strong>Ya no tenés el control.</strong> Dejaste de estar
+              confirmado en esta reunión. Ya no podés avanzar las actividades
+              desde esta pantalla.
+            </p>
+          ) : (
+            <p>
+              <strong>Ya no tenés el control:</strong> te quitaron el permiso
+              para operar el vivo.
+            </p>
+          )}
           <Button disabled={pending} onClick={() => void understoodLoss()}>
             Entendido
           </Button>

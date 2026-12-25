@@ -32,6 +32,6 @@ it("the add buttons wrap instead of leaving the panel", () => {
 
 it("the meeting data fold asks for a click on desktop", () => {
   expect(editor).toContain(
-    '{mobile ? "Tocá para cambiar" : "Clic para cambiar"}',
+    '{mobile ? "Título, fecha, hora, tipo y serie" : "Clic para cambiar"}',
   );
 });

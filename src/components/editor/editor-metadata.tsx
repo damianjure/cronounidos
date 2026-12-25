@@ -28,9 +28,10 @@ export function EditorMetadata({
   return (
     <details className="panel editor-metadata">
       <summary>
-        <strong>{schedule}</strong>
+        {/* On phones the heading already says when it is. */}
+        <strong>{mobile ? "Datos de la reunión" : schedule}</strong>
         <span className="muted">
-          {mobile ? "Tocá para cambiar" : "Clic para cambiar"}
+          {mobile ? "Título, fecha, hora, tipo y serie" : "Clic para cambiar"}
         </span>
       </summary>
       <fieldset disabled={busy} className="field-grid">

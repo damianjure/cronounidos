@@ -475,9 +475,8 @@ export default async function People({
           {invitePanel}
           {contactsResult.error && (
             <p className="notice error" role="alert">
-              No se pudieron cargar los contactos. El directorio sigue
-              disponible; no se pueden editar contactos hasta restablecer la
-              conexión y verificar la configuración.
+              No se pudieron cargar los contactos. Por ahora no se pueden
+              editar. Reintentá.
             </p>
           )}
           <DirectoryView

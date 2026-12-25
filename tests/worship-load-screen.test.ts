@@ -271,7 +271,6 @@ describe("las voces de cada canción", () => {
       h(SongVoices, {
         meetingId: meeting,
         songId: uid(20),
-        title: "Digno es el Cordero",
         leads,
         options: people,
         editable: true,
@@ -321,7 +320,6 @@ describe("las voces de cada canción", () => {
       h(SongVoices, {
         meetingId: meeting,
         songId: uid(20),
-        title: "Digno es el Cordero",
         leads: [],
         options: [],
         editable: true,
@@ -329,8 +327,9 @@ describe("las voces de cada canción", () => {
         currentKey: null,
       }),
     );
-    expect(html).toContain("Todavía no hay personas para elegir");
-    expect(html).toContain("Digno es el Cordero");
+    expect(html).toContain("Todavía no hay personas en Música");
+    // The song's own form is still there.
+    expect(html).toContain(uid(20));
     expect(html).not.toContain('name="voice"');
   });
 });

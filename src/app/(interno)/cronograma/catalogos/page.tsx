@@ -45,7 +45,7 @@ const messages: Record<string, string> = {
   "sin-reunion": "Elegí una reunión.",
   datos: "Los datos enviados no son válidos.",
   confirmar: "Confirmá el cambio para continuar.",
-  conflicto: "Otro cambio modificó este registro. Recargá e intentá de nuevo.",
+  conflicto: "Otro cambio modificó este registro. Recargá y reintentá.",
   guardar: "No se pudo guardar el cambio.",
   uso: "No se puede eliminar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
@@ -194,6 +194,7 @@ export default async function Catalogos({
             description:
               "Las actividades guardadas se cambian por las de la reunión elegida. No se puede deshacer.",
             confirmLabel: "Reemplazar",
+            destructive: true,
           }}
         >
           <input type="hidden" name="id" value={row.id} />
@@ -253,6 +254,7 @@ export default async function Catalogos({
             description:
               "No se puede deshacer. Las reuniones ya creadas con ella no cambian.",
             confirmLabel: "Eliminar plantilla",
+            destructive: true,
           }}
         >
           <input type="hidden" name="id" value={row.id} />
@@ -294,6 +296,7 @@ export default async function Catalogos({
               title: "¿Eliminar este tipo de reunión?",
               description: "No se puede deshacer.",
               confirmLabel: "Eliminar tipo",
+              destructive: true,
             }}
           >
             <input type="hidden" name="id" value={row.id} />
@@ -405,6 +408,7 @@ export default async function Catalogos({
                 description:
                   "No se puede deshacer. Las actividades que ya lo usan no cambian.",
                 confirmLabel: "Eliminar tipo",
+                destructive: true,
               }}
             >
               <input type="hidden" name="id" value={row.id} />
@@ -433,6 +437,7 @@ export default async function Catalogos({
             title: "¿Eliminar esta plantilla de actividad?",
             description: "No se puede deshacer.",
             confirmLabel: "Eliminar",
+            destructive: true,
           }}
         >
           <input type="hidden" name="id" value={row.id} />

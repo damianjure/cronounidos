@@ -148,7 +148,7 @@ export async function createPerson(
       message = sent.message;
     } else
       message =
-        "Persona guardada. No pudimos confirmar la solicitud de acceso; no vuelvas a crear la persona. Consultá Invitaciones.";
+        "Persona guardada. No sabemos si salió el pedido de acceso: miralo en Invitaciones.";
   }
   revalidatePath("/personas");
   return { ok: true, personId, requestId: invitationId, message };

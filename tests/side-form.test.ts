@@ -51,10 +51,10 @@ it.each(SCREENS)("%s cuida lo escrito en sus formularios", (file, actions) => {
 it("la hoja de la canción pregunta antes de cerrarse con algo sin guardar", () => {
   const sheet = readFileSync("src/components/music/song-row-sheet.tsx", "utf8");
   expect(sheet).toContain("form[data-typed]");
-  expect(sheet).toContain("onClose={() => void leave()}");
+  expect(sheet).toContain("onClose={() => void sheet.leave()}");
   // «Atrás» pasa por la misma pregunta que la X.
   expect(readFileSync("src/components/ui/detail-sheet.tsx", "utf8")).toContain(
     "own.showModal();",
   );
-  expect(sheet).toMatch(/useDetailStack<true>\(\(\) => \{\s+if \(mayClose/);
+  expect(sheet).toContain("useGuardedStack<true>(");
 });

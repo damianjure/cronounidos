@@ -3,7 +3,7 @@ import type { serverClient } from "@/lib/supabase/server";
 // Owner decision of 22/12/2026: every screen that takes someone with an account
 // off a team says the same thing before it happens.
 const REMOVE_FROM_TEAM =
-  "Pierde el acceso y los permisos que tenía en este equipo, y se quitan sus asignaciones futuras. Conserva su cuenta y sus otros equipos.";
+  "Pierde el acceso a este equipo y sus asignaciones futuras. Conserva su cuenta y sus otros equipos.";
 
 export function removeFromTeamNote({
   responsible = false,

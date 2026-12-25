@@ -52,10 +52,10 @@ export async function proxy(request: NextRequest) {
       error,
     } = await supabase.auth.getUser();
     if (authUnavailable(error) && !PUBLIC_PATHS.has(request.nextUrl.pathname))
-      return new NextResponse(
-        "No se pudo verificar la sesión. Intentá nuevamente.",
-        { status: 503, headers: { "Cache-Control": "private, no-store" } },
-      );
+      return new NextResponse("No se pudo verificar la sesión. Reintentá.", {
+        status: 503,
+        headers: { "Cache-Control": "private, no-store" },
+      });
     if (!authUnavailable(error)) session = user ? "valid" : "none";
     expired =
       !user &&

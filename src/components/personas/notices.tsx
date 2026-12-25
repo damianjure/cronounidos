@@ -1,16 +1,21 @@
+const MEMBERSHIP =
+  "No se borró la cuenta: no pudimos ver a qué equipos pertenece. Reintentá.";
+
 const ERRORS: Record<string, string> = {
+  membresia: MEMBERSHIP,
+  "membresia-huerfana": MEMBERSHIP,
   cambio:
-    "Los cargos de esta persona cambiaron mientras tenías la ficha abierta. No se guardó nada: revisá cómo quedaron y volvé a intentar.",
+    "No se guardó: los cargos cambiaron mientras tenías la ficha abierta. Revisalos y reintentá.",
   derivado:
     "Ese permiso viene del cargo de la persona en el equipo. Cambialo en su ficha, no acá.",
   limite:
-    "Ese equipo ya tiene 4 Responsables, el máximo. No se guardó nada: quitá uno y volvé a intentar.",
+    "Ese equipo ya tiene 4 Responsables, el máximo. No se guardó nada: quitá uno y reintentá.",
   ficha:
-    "No se guardó el acceso. Revisá que la cuenta siga aprobada y vinculada a esta ficha, y volvé a intentar.",
+    "No se guardó el acceso. Revisá que la cuenta siga aprobada y reintentá.",
   confirmar: "Confirmá el cambio para continuar.",
   responsable: "Es Responsable de este equipo: lo puede quitar un Admin.",
   "ultimo-admin":
-    "No se puede quitar el último permiso de Admin: dejá a otra persona aprobada como Admin y volvé a intentar.",
+    "Tiene que quedar al menos un Admin. Nombrá a otra persona primero.",
 };
 
 const DONE: Record<string, string> = {
@@ -38,14 +43,12 @@ export function PersonasNotices({
         <p role="alert" className="notice error">
           {ERRORS[error] ??
             "No se completó la operación. Revisá los datos y reintentá."}
-          {["membresia", "membresia-huerfana"].includes(error) &&
-            " No se pudo comprobar a qué equipos pertenece. Por seguridad no se borró la cuenta. Revisalo antes de reintentar."}
         </p>
       )}
       {ok === "eliminada" && (
         <p role="status" className="notice">
-          Cuenta eliminada. Se bloqueó el ingreso y se borraron los datos de
-          perfil; la persona, sus asignaciones y su historial se conservan.
+          Cuenta eliminada. Ya no puede entrar. La persona y su historial se
+          conservan.
         </p>
       )}
       {ok && ok !== "1" && ok !== "eliminada" && (

@@ -29,7 +29,7 @@ export async function resolveTeamRequest(
     if (error)
       return {
         error:
-          "No se pudo resolver la solicitud. Puede haber sido resuelta o ya no tenés permiso. Actualizá la página.",
+          "No se pudo responder. Puede que ya esté resuelta. Actualizá la página.",
       };
   } catch {
     return { error: "No se pudo resolver la solicitud. Reintentá." };

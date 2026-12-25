@@ -39,7 +39,7 @@ it("asks the database to request the team for the person, with the trimmed note,
     p_team: T,
     p_note: "Canta bien",
   });
-  expect(r.success).toMatch(/Responsable de ese equipo/);
+  expect(r.success).toMatch(/enviado al Responsable/);
   expect(r.success).not.toMatch(/ya está|tiene acceso/i);
   expect(m.revalidate).toHaveBeenCalledWith("/mi-area/equipo");
 });
@@ -73,6 +73,7 @@ it("a refusal keeps an actionable error", async () => {
   });
   const r = await requestTeamForPerson({}, form({ person: P, team: T }));
   expect(r.error).toBeTruthy();
+  expect(r.reasons).toHaveLength(4);
   expect(m.revalidate).not.toHaveBeenCalled();
 });
 it("renders the form with people, other teams and an optional note; nothing without people or teams", () => {

@@ -119,9 +119,7 @@ export function DayAnswers({
   const label = answersLabel(changes, mine);
   const answered = Object.keys(answers).length + Object.keys(told).length > 0;
   const leaveDialog = useUnsavedChanges(!!label && !pending, {
-    title: "¿Salir sin avisar?",
     description: "Los días que marcaste se pierden si salís ahora.",
-    confirmLabel: "Salir sin avisar",
   });
 
   return (
