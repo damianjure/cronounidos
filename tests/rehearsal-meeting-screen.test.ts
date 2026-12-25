@@ -93,7 +93,7 @@ describe("«Nueva reunión» ofrece la tarjeta del ensayo", () => {
   });
 
   it("la tarjeta pregunta cuándo y a quién invitar", () => {
-    const form = read("src/components/editor/new-meeting-form.tsx");
+    const form = read("src/components/editor/new-rehearsal-form.tsx");
     for (const question of ["¿Cuándo?", "¿A quién invitás?"])
       expect(form).toMatch(new RegExp(question.replace(/[¿?]/g, "\\$&")));
     expect(form).toMatch(/Reunión de mi equipo/);

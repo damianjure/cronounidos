@@ -55,15 +55,26 @@ vi.mock("next/navigation", () => ({
   unstable_rethrow: vi.fn(),
 }));
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
+import { NewMeetingOptions } from "@/components/editor/new-meeting-options";
+import { NewMeetingSource } from "@/components/editor/new-meeting-source";
+import { NewMeetingTeams } from "@/components/editor/new-meeting-teams";
 
 type Props = Record<string, unknown> & { children?: ReactNode };
 const isElement = (node: unknown): node is ReactElement<Props> =>
   !!node && typeof node === "object" && "props" in node;
+// The sections of the form live in their own files: they are read as part of it.
+const sections: unknown[] = [
+  NewMeetingOptions,
+  NewMeetingSource,
+  NewMeetingTeams,
+];
 const nodes = (node: ReactNode): ReactElement<Props>[] =>
   Array.isArray(node)
     ? node.flatMap(nodes)
     : isElement(node)
-      ? [node, ...nodes(node.props.children)]
+      ? sections.includes(node.type)
+        ? nodes((node.type as (props: Props) => ReactNode)(node.props))
+        : [node, ...nodes(node.props.children)]
       : [];
 const text = (node: ReactNode): string =>
   Array.isArray(node)

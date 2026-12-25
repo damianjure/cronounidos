@@ -2,44 +2,40 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
 import type { FormResult } from "@/lib/ux-forms";
-import { PillPicker } from "@/components/pick/pill-picker";
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useActionState,
-  useTransition,
-} from "react";
-import { unstable_rethrow, useRouter } from "next/navigation";
-import {
-  baseAnswerSummary,
-  createMeeting,
-  worshipDayOffer,
-} from "@/app/(interno)/cronograma/actions";
-import type { DayOffer } from "@/lib/worship/day";
-import { createTeamRehearsal } from "@/lib/rehearsal-actions";
+import { useEffect, useRef, useState, useActionState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { createMeeting } from "@/app/(interno)/cronograma/actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
-import { rehearsalTitle } from "@/lib/rehearsal";
 import {
   CreationCheck,
   SameDayNotice,
 } from "@/components/editor/creation-check";
 import { CopyParts } from "@/components/editor/copy-parts";
-import { CopySourceCard } from "@/components/editor/copy-source-sheet";
 import {
-  meetingsOnDay,
-  takenMeetingDates,
-  type DayMeeting,
-} from "@/app/(interno)/cronograma/nueva/preview-actions";
+  BaseAnswersNote,
+  useBaseAnswers,
+} from "@/components/editor/base-answers";
+import {
+  CreationProblem,
+  DayProgramNotice,
+  DuplicateChoice,
+  PastDueChoice,
+  WarningChoice,
+} from "@/components/editor/creation-notices";
+import { NewMeetingOptions } from "@/components/editor/new-meeting-options";
+import {
+  NewMeetingSource,
+  type Path,
+  type UsualMeeting,
+} from "@/components/editor/new-meeting-source";
+import { NewMeetingTeams } from "@/components/editor/new-meeting-teams";
+import { useMeetingDay } from "@/components/editor/use-meeting-day";
 import { defaultCopyOptions } from "@/lib/editor/model";
 import { argentinaDate } from "@/lib/schedule-list";
 import { weekdayDateLabel } from "@/lib/date-label";
 import {
-  nextFreeDate,
-  WEEKDAY_SHORT,
   type BlankProposal,
   proposedBaseDate,
   proposedCopyDate,
@@ -49,7 +45,8 @@ import {
   UNCONFIRMED_CREATION,
   type CreateAttempt,
 } from "@/lib/new-meeting";
-import { EXAMPLE_TEMPLATE } from "@/lib/editor/template-form";
+
+export { NewRehearsalForm } from "@/components/editor/new-rehearsal-form";
 
 /**
  * Los pasos que sigue la reunión que se crea (flujo del 25/11/2026, decidido):
@@ -59,22 +56,9 @@ import { EXAMPLE_TEMPLATE } from "@/lib/editor/template-form";
 const MEETING_STEPS = ["Programa", "Personas", "Publicar"] as const;
 export const MEETING_STEPS_LABEL = MEETING_STEPS.join(" · ");
 
-export type UsualMeeting = {
-  id: string;
-  name: string;
-  weekdays: number[];
-  startLocalTime: string;
-  title?: string | null;
-  meetingTypeId?: string | null;
-  templateId?: string | null;
-  teamIds?: string[];
-};
-
-type Path = "copy" | "base" | "template" | "blank";
 type Step = "source" | "when" | "teams";
 
 const DEFAULT_START = "10:00";
-const EXAMPLE_ACTIVITIES = EXAMPLE_TEMPLATE.activities.split("\n").length;
 
 export function NewMeetingForm({
   types,
@@ -199,99 +183,12 @@ export function NewMeetingForm({
     !!base &&
     !!values.date &&
     !base.weekdays.includes(new Date(`${values.date}T12:00:00Z`).getUTCDay());
-  // Alabanza (S7): lo que ya hay ese día se resuelve con la fecha que el
-  // formulario ya tiene, sin que haya que buscarlo: el borrador de Alabanza que
-  // Música dejó (para retomarlo) o el programa ya armado.
-  const [dayOffer, setDayOffer] = useState<DayOffer | null>(null);
-  useEffect(() => {
-    let current = true;
-    if (!values.date || copying) {
-      // Sin fecha no hay día que ofrecer: se limpia en el mismo ciclo que la
-      // lectura, no en el cuerpo del efecto.
-      void Promise.resolve().then(() => current && setDayOffer(null));
-    } else {
-      worshipDayOffer(values.date, values.meetingTypeId || null).then(
-        (result) => current && setDayOffer(result.ok ? result.offer : null),
-        () => current && setDayOffer(null),
-      );
-    }
-    return () => {
-      current = false;
-    };
-  }, [values.date, values.meetingTypeId, copying]);
-  // What the chosen day already has, said once under the date. For a copy it
-  // also looks for the next free day of the same weekday (decided 17/12/2026).
-  const [sameDay, setSameDay] = useState<{
-    date: string;
-    meetings: DayMeeting[];
-  } | null>(null);
-  const [freeDay, setFreeDay] = useState<{
-    date: string;
-    value: string | null;
-  } | null>(null);
-  const dayDate = step === "source" ? "" : values.date;
-  useEffect(() => {
-    if (!dayDate) return;
-    let current = true;
-    meetingsOnDay(dayDate).then(
-      (meetings) => current && setSameDay({ date: dayDate, meetings }),
-      () => current && setSameDay({ date: dayDate, meetings: [] }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [dayDate]);
-  const there = sameDay?.date === values.date ? sameDay.meetings : [];
-  const busyCopy = copying && there.length > 0;
-  useEffect(() => {
-    if (!busyCopy || !dayDate) return;
-    let current = true;
-    takenMeetingDates(dayDate).then(
-      (taken) =>
-        current &&
-        setFreeDay({
-          date: dayDate,
-          value: taken ? nextFreeDate(dayDate, taken) : null,
-        }),
-      () => current && setFreeDay({ date: dayDate, value: null }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [busyCopy, dayDate]);
-  const nextFree =
-    busyCopy && freeDay?.date === values.date ? freeDay.value : null;
-  // The day offer already names its meeting: it is not said twice.
-  const otherThere = there.filter((m) => m.id !== dayOffer?.meetingId);
-  // Answers asked from the base for the chosen date: only when complete and
-  // authorized; a failed load says so and offers to retry.
-  const [answers, setAnswers] = useState<
-    | { state: "idle" }
-    | { state: "loading" }
-    | { state: "failed" }
-    | { state: "none" }
-    | { state: "ready"; total: number; can: number; pending: number }
-  >({ state: "idle" });
-  const [reload, setReload] = useState(0);
-  useEffect(() => {
-    if (!values.baseId || !values.date) return;
-    let current = true;
-    void Promise.resolve().then(
-      () => current && setAnswers({ state: "loading" }),
-    );
-    baseAnswerSummary(values.baseId, values.date).then(
-      (r) => {
-        if (!current) return;
-        if (!r.ok) setAnswers({ state: "failed" });
-        else if (!r.summary) setAnswers({ state: "none" });
-        else setAnswers({ state: "ready", ...r.summary });
-      },
-      () => current && setAnswers({ state: "failed" }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [values.baseId, values.date, reload]);
+  const { dayOffer, nextFree, otherThere, there } = useMeetingDay({
+    copying,
+    step,
+    values,
+  });
+  const baseAnswers = useBaseAnswers(values);
   const input = (name: string) => ({
     ...attrs(name),
     disabled: pending,
@@ -363,68 +260,6 @@ export function NewMeetingForm({
       )}
       <h2 tabIndex={-1}>{text}</h2>
     </>
-  );
-  const card = (
-    kind: Path,
-    name: string,
-    hint: string,
-    items?: { id: string; name: string; hint?: string }[],
-  ) => (
-    <div className="panel source-card">
-      <button
-        type="button"
-        className="source-pick"
-        aria-expanded={items ? open === kind : undefined}
-        onClick={() =>
-          items ? setOpen(open === kind ? null : kind) : choose(kind)
-        }
-      >
-        <strong>{name}</strong>
-        <span className="muted">{hint}</span>
-      </button>
-      {items && (
-        <ul className="source-list" hidden={open !== kind}>
-          {items.map((item) => (
-            <li key={item.id}>
-              <button type="button" onClick={() => choose(kind, item.id)}>
-                <span>
-                  <strong>{item.name}</strong>
-                  {item.hint && <span className="muted">{item.hint}</span>}
-                </span>
-                <span aria-hidden="true" className="muted">
-                  ›
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-  const usualCard = basesFailed ? (
-    <UsualMeetingsFailed />
-  ) : bases.length ? (
-    card(
-      "base",
-      "Reunión habitual",
-      "Título, equipos y plantilla",
-      bases.map((b) => ({
-        id: b.id,
-        name: b.name,
-        hint: `${b.weekdays.map((d) => WEEKDAY_SHORT[d]).join(", ")} · ${b.startLocalTime}`,
-      })),
-    )
-  ) : (
-    <div className="panel source-card">
-      <strong>Reunión habitual</strong>
-      <span className="muted">No hay reuniones habituales cargadas.</span>
-      <Link
-        className="button button-outline"
-        href="/cronograma/catalogos?volver=nueva"
-      >
-        Crear una en Ajustes de reuniones
-      </Link>
-    </div>
   );
   const titleField = (
     <label className="field">
@@ -501,30 +336,18 @@ export function NewMeetingForm({
           {/* The only zone is Buenos Aires: sent as a fixed value. */}
           <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
 
-          <div className="new-step" hidden={step !== "source"}>
-            {question("¿Desde dónde arrancás?")}
-            {previous.length > 0 && (
-              <CopySourceCard
-                rows={previous}
-                onPick={(id) => choose("copy", id)}
-              />
-            )}
-            {(bases.length > 0 || basesFailed) && usualCard}
-            {templates.length > 0 &&
-              card("template", "Plantilla", "Actividades y puestos", templates)}
-            {templates.length === 0 && exampleHref && (
-              <div className="panel source-card">
-                <Link className="source-pick" href={exampleHref}>
-                  <strong>Ejemplo «{EXAMPLE_TEMPLATE.name}»</strong>
-                  <span className="muted">
-                    {EXAMPLE_ACTIVITIES} actividades y sus puestos
-                  </span>
-                </Link>
-              </div>
-            )}
-            {card("blank", "En blanco", "Sin actividades ni puestos")}
-            {bases.length === 0 && !basesFailed && usualCard}
-          </div>
+          <NewMeetingSource
+            bases={bases}
+            basesFailed={basesFailed}
+            choose={choose}
+            exampleHref={exampleHref}
+            heading={question("¿Desde dónde arrancás?")}
+            hidden={step !== "source"}
+            open={open}
+            previous={previous}
+            setOpen={setOpen}
+            templates={templates}
+          />
 
           <div className="new-step" hidden={step !== "when"}>
             {question(copying ? "Copiar reunión" : "¿Cuándo?")}
@@ -604,29 +427,7 @@ export function NewMeetingForm({
                   Esa fecha no es un día habitual de esta reunión.
                 </small>
               )}
-              {base && values.date && answers.state === "ready" && (
-                <small role="status">
-                  Se vincularán {answers.total} respuestas ({answers.can}{" "}
-                  disponibles, {answers.pending} sin responder).
-                </small>
-              )}
-              {base && values.date && answers.state === "none" && (
-                <small role="status">
-                  Al crear se suman quienes ya dijeron «puedo» ese día.
-                </small>
-              )}
-              {base && values.date && answers.state === "failed" && (
-                <small role="alert">
-                  No se pudieron cargar las respuestas.{" "}
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => setReload((n) => n + 1)}
-                  >
-                    Reintentar
-                  </button>
-                </small>
-              )}
+              {base && values.date && <BaseAnswersNote {...baseAnswers} />}
             </div>
             {/* El día ya tiene algo: retomarlo es abrir esa reunión, no crear otra. */}
             <DayProgramNotice offer={dayOffer} />
@@ -660,168 +461,34 @@ export function NewMeetingForm({
           {!copying && (
             <div className="new-step" hidden={step !== "teams"}>
               {question("¿Qué equipos participan?")}
-              {proposedTeams && (
-                <p className="muted">Los de «{proposed?.from}».</p>
-              )}
-              <div className="field">
-                {teams.length > 0 ? (
-                  <PillPicker
-                    legend="Equipos"
-                    legendClassName="sr-only"
-                    name="teamIds"
-                    options={teams}
-                    value={teamIds}
-                    onChange={setTeamIds}
-                    noMatch="Ningún equipo coincide."
-                    placeholder="Escribí un equipo"
-                    searchLabel="Sumar un equipo"
-                  />
-                ) : teamsFailed ? (
-                  <small role="alert">
-                    No se pudieron cargar los equipos. Recargá la página para
-                    elegirlos antes de crear la reunión.
-                  </small>
-                ) : (
-                  <small>
-                    Todavía no hay equipos activos. Creá el primero en Equipo.{" "}
-                    <Link
-                      href="/mi-area/equipo"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Crear un equipo
-                    </Link>
-                  </small>
-                )}
-                {fieldError("teamIds")}
-              </div>
-              {proposed && teamIds.length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => setTeamIds([])}
-                >
-                  Desmarcar todos
-                </Button>
-              )}
+              <NewMeetingTeams
+                fieldError={fieldError}
+                pending={pending}
+                proposed={proposed}
+                proposedTeams={proposedTeams}
+                setTeamIds={setTeamIds}
+                teamIds={teamIds}
+                teams={teams}
+                teamsFailed={teamsFailed}
+              />
               <div className="panel field-grid">
                 {titleField}
-                <details
-                  className="page-help"
-                  open={
-                    ["meetingTypeId", "templateId", "seriesName"].some(
-                      (k) => state.fieldErrors?.[k],
-                    ) || undefined
-                  }
-                >
-                  <summary>Más opciones</summary>
-                  <div className="field-grid">
-                    {/* A selector with only «Sin …» says nothing: it appears
-                        when there is something to choose (V2 E13 · S6). */}
-                    {[
-                      ["meetingTypeId", "Tipo", types],
-                      ["templateId", "Plantilla", templates],
-                    ]
-                      .filter(
-                        ([, , items]) => (items as CatalogItem[]).length > 0,
-                      )
-                      .map(([name, label, items]) => (
-                        <label className="field" key={name as string}>
-                          {label as string}
-                          <select
-                            aria-label={String(label)}
-                            name={name as string}
-                            {...input(String(name))}
-                          >
-                            <option value="">
-                              Sin {String(label).toLowerCase()}
-                            </option>
-                            {(items as CatalogItem[]).map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.name}
-                              </option>
-                            ))}
-                          </select>
-                          {fieldError(String(name))}
-                        </label>
-                      ))}
-                    {values.templateId && (
-                      <fieldset className="field">
-                        <legend>Indicaciones de la plantilla</legend>
-                        <label>
-                          <input
-                            type="radio"
-                            name="indications"
-                            value="copy"
-                            defaultChecked
-                            disabled={pending}
-                          />{" "}
-                          Copiarlas
-                        </label>
-                        <label>
-                          <input
-                            type="radio"
-                            name="indications"
-                            value="empty"
-                            disabled={pending}
-                          />{" "}
-                          Empezar vacías
-                        </label>
-                      </fieldset>
-                    )}
-                    <label className="field">
-                      Nombre de la serie (opcional)
-                      <input
-                        aria-label="Nombre de la serie"
-                        name="seriesName"
-                        list="series-names"
-                        maxLength={120}
-                        autoComplete="off"
-                        {...input("seriesName")}
-                        autoCapitalize="words"
-                      />
-                      <datalist id="series-names">
-                        {series.map((item) => (
-                          <option key={item.id} value={item.name} />
-                        ))}
-                      </datalist>
-                      {fieldError("seriesName")}
-                    </label>
-                  </div>
-                </details>
+                <NewMeetingOptions
+                  fieldError={fieldError}
+                  fieldErrors={state.fieldErrors}
+                  input={input}
+                  pending={pending}
+                  series={series}
+                  templateId={values.templateId}
+                  templates={templates}
+                  types={types}
+                />
               </div>
               {problem}
-              {state.fieldErrors?.pastDue && (
-                <fieldset className="field">
-                  <legend>Plazos de la plantilla que ya pasaron</legend>
-                  <label>
-                    <input
-                      type="radio"
-                      name="pastDue"
-                      value="none"
-                      defaultChecked
-                      disabled={pending}
-                    />{" "}
-                    Sin plazo
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      name="pastDue"
-                      value="date"
-                      disabled={pending}
-                    />{" "}
-                    Usar esta fecha límite para todas
-                  </label>
-                  <input
-                    type="date"
-                    name="pastDueDate"
-                    aria-label="Nueva fecha límite"
-                    disabled={pending}
-                  />
-                </fieldset>
-              )}
+              <PastDueChoice
+                fieldErrors={state.fieldErrors}
+                pending={pending}
+              />
               <DuplicateChoice
                 id={state.fieldErrors?.duplicate}
                 pending={pending}
@@ -851,308 +518,5 @@ export function NewMeetingForm({
         </details>
       </section>
     </>
-  );
-}
-
-/**
- * The refresh re-reads the page without remounting the form: what was already
- * chosen stays.
- */
-function UsualMeetingsFailed() {
-  const router = useRouter();
-  const [retrying, startRetry] = useTransition();
-  return (
-    <div className="panel source-card">
-      <strong>Reunión habitual</strong>
-      <span className="muted" role="alert">
-        No se pudieron cargar las reuniones habituales.
-      </span>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={retrying}
-        onClick={() => startRetry(() => router.refresh())}
-      >
-        Reintentar
-      </Button>
-    </div>
-  );
-}
-
-/**
- * Why nothing opened. «No se creó» is only said when it is certain (boceto J,
- * 13/12/2026).
- */
-export function CreationProblem({ state }: { state: FormResult }) {
-  if (!state.message) return null;
-  const retry = state.fieldErrors?.retry;
-  if (!retry)
-    return (
-      <p className="form-message error" role="alert" tabIndex={-1}>
-        {state.message}
-      </p>
-    );
-  return (
-    <div className="notice error" role="alert" tabIndex={-1}>
-      <strong>
-        {retry === "unconfirmed"
-          ? "No pudimos confirmar la reunión"
-          : "No se creó la reunión"}
-      </strong>
-      <p>{state.message}</p>
-    </div>
-  );
-}
-
-/** The usual meeting already has one that day: see it or create another. */
-function DuplicateChoice({ id, pending }: { id?: string; pending: boolean }) {
-  if (!id) return null;
-  return (
-    <fieldset className="field">
-      <legend>Posible reunión duplicada</legend>
-      <Link className="button button-outline" href={`/cronograma/${id}`}>
-        Ver reunión existente
-      </Link>
-      <Button
-        name="forceDuplicate"
-        value="yes"
-        variant="outline"
-        disabled={pending}
-      >
-        Crear otra reunión
-      </Button>
-      <Link className="button button-ghost" href="/cronograma">
-        Cancelar
-      </Link>
-      <small>Las respuestas ya vinculadas siguen con la primera reunión.</small>
-    </fieldset>
-  );
-}
-
-/** What «Crear igual» confirms, with a link to the meeting already there. */
-function WarningChoice({
-  fieldErrors,
-  pending,
-}: {
-  fieldErrors?: Record<string, string>;
-  pending: boolean;
-}) {
-  if (!fieldErrors?.overlap) return null;
-  return (
-    <div className="field">
-      {fieldErrors.see && (
-        <Link
-          className="button button-outline"
-          href={`/cronograma/${fieldErrors.see}`}
-        >
-          Ver
-        </Link>
-      )}
-      <label>
-        <input type="checkbox" name="ack" value="yes" disabled={pending} />{" "}
-        Crear igual
-      </label>
-    </div>
-  );
-}
-
-/**
- * Alabanza (S7) · el aviso del día en «Nueva reunión»: el borrador de Alabanza
- * que Música dejó (para retomarlo), el programa ya armado o el borrador de
- * Coordinación. Se abre en el editor de esa reunión, así que retomar es navegar
- * y no crear: el alta de abajo queda intacta para quien igual quiera una nueva.
- */
-export function DayProgramNotice({ offer }: { offer: DayOffer | null }) {
-  if (!offer) return null;
-  return (
-    <div className="notice" role="status" data-day-offer={offer.kind}>
-      <strong>{offer.heading}</strong>
-      <p>«{offer.title}»</p>
-      <Link className="button button-outline" href={offer.href}>
-        {offer.action}
-      </Link>
-      <small>{offer.hint}</small>
-    </div>
-  );
-}
-
-/**
- * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
- * Responsable crea la reunión de su equipo desde acá, sin el paso «¿Desde
- * dónde?» ni numeración (DECISIONS 04/12/2026). El ensayo es una reunión con `owner_team_id` (11/11) y
- * los equipos elegidos reciben la invitación de «Personas».
- */
-export function NewRehearsalForm({
-  teams,
-  invitable = [],
-  invitableFailed = false,
-  defaultDate,
-}: {
-  /** Teams the person leads: the owner of the meeting. */
-  teams: { id: string; name: string }[];
-  invitable?: { id: string; name: string }[];
-  invitableFailed?: boolean;
-  defaultDate?: string;
-}) {
-  const [state, action, pending] = useActionState(createTeamRehearsal, {
-    message: "",
-  });
-  const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
-  const [teamId, setTeamId] = useState(teams[0]?.id ?? "");
-  const others = invitable.filter((team) => team.id !== teamId);
-  const ownerName = teams.find((t) => t.id === teamId)?.name ?? "mi equipo";
-  const [title, setTitle] = useState(rehearsalTitle(ownerName));
-  const [invitees, setInvitees] = useState<string[]>([]);
-  const [date, setDate] = useState(defaultDate ?? "");
-  const [time, setTime] = useState("20:00");
-  // El nombre propuesto sigue al equipo mientras nadie lo escriba a mano.
-  function chooseTeam(id: string) {
-    const previous = rehearsalTitle(ownerName);
-    const nextName = teams.find((t) => t.id === id)?.name ?? "mi equipo";
-    setTeamId(id);
-    if (title === previous) setTitle(rehearsalTitle(nextName));
-    setInvitees((ids) => ids.filter((value) => value !== id));
-  }
-  return (
-    <section className="panel auth-form" aria-label="Reunión de mi equipo">
-      <p className="meta-line muted">Armá una reunión para tu equipo.</p>
-      <form
-        action={action}
-        ref={formRef}
-        // React resets the form after the action: the selects would fall back to
-        // «Sin…» on screen and the next submit would send them empty.
-        onReset={(e) => e.preventDefault()}
-      >
-        <RequiredLegend />
-        {teams.length > 1 ? (
-          <label className="field">
-            Equipo
-            <select
-              aria-label="Equipo"
-              name="teamId"
-              value={teamId}
-              disabled={pending}
-              {...attrs("teamId")}
-              onChange={(e) => chooseTeam(e.target.value)}
-            >
-              {teams.map((team) => (
-                <option key={team.id} value={team.id}>
-                  {team.name}
-                </option>
-              ))}
-            </select>
-            {fieldError("teamId")}
-          </label>
-        ) : (
-          <input type="hidden" name="teamId" value={teamId} />
-        )}
-        <fieldset className="field">
-          <legend>¿Cuándo?</legend>
-          <label className="field">
-            <RequiredLabel>Fecha</RequiredLabel>
-            <input
-              type="date"
-              {...attrs("date")}
-              name="date"
-              aria-label="Fecha"
-              aria-describedby="rehearsal-date-hint"
-              value={date}
-              disabled={pending}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
-            <span id="rehearsal-date-hint" className="muted">
-              Formato día/mes/año.
-            </span>
-            {fieldError("date")}
-          </label>
-          <label className="field">
-            <RequiredLabel>Hora de inicio</RequiredLabel>
-            <input
-              type="time"
-              name="startLocalTime"
-              aria-label="Hora de inicio"
-              value={time}
-              disabled={pending}
-              {...attrs("startLocalTime")}
-              onChange={(e) => setTime(e.target.value)}
-              required
-            />
-            {fieldError("startLocalTime")}
-          </label>
-        </fieldset>
-        <div className="field">
-          {!invitableFailed && others.length > 0 ? (
-            <>
-              <PillPicker
-                legend="¿A quién invitás?"
-                legendClassName=""
-                name="inviteTeamIds"
-                options={others}
-                value={invitees}
-                onChange={setInvitees}
-                noMatch="Ningún equipo coincide."
-                placeholder="Escribí un equipo"
-                searchLabel="Sumar un equipo"
-              />
-              <small>Cada equipo elegido recibe una invitación.</small>
-            </>
-          ) : (
-            <fieldset className="field">
-              <legend>¿A quién invitás?</legend>
-              {invitableFailed ? (
-                <small role="alert">
-                  No se pudieron cargar los equipos. Los podés invitar después,
-                  desde «Personas».
-                </small>
-              ) : (
-                <small>No hay otros equipos para invitar.</small>
-              )}
-            </fieldset>
-          )}
-          {fieldError("inviteTeamIds")}
-        </div>
-        <label className="field">
-          <RequiredLabel>Título</RequiredLabel>
-          <input
-            aria-label="Título"
-            name="title"
-            value={title}
-            disabled={pending}
-            {...attrs("title")}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            maxLength={200}
-          />
-          {fieldError("title")}
-        </label>
-        <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
-        {state.message && (
-          <p className="form-message error" role="alert" tabIndex={-1}>
-            {state.message}
-          </p>
-        )}
-        <WarningChoice fieldErrors={state.fieldErrors} pending={pending} />
-        <Button disabled={pending}>
-          {pending ? "Creando…" : "Crear reunión de equipo"}
-        </Button>
-      </form>
-      <details className="page-help">
-        <summary>Cómo funciona</summary>
-        <dl className="facts">
-          <dt>Quién la ve</dt>
-          <dd>
-            Tu equipo y los que acepten la invitación. No aparece en la agenda
-            pública.
-          </dd>
-          <dt>Invitaciones</dt>
-          <dd>
-            El Responsable de cada equipo la acepta o rechaza desde Inicio.
-          </dd>
-          <dt>Después de crearla</dt>
-          <dd>La editás en la reunión, en modo simple.</dd>
-        </dl>
-      </details>
-    </section>
   );
 }

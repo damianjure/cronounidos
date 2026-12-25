@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({}));
 vi.mock("@/lib/rehearsal-actions", () => ({}));
-import { CreationProblem } from "../src/components/editor/new-meeting-form";
+import { CreationProblem } from "../src/components/editor/creation-notices";
 import { stampAttempt } from "../src/lib/new-meeting";
 
 // UX 1b: one id per attempt, stable while nothing chosen changes.

@@ -44,3 +44,17 @@ export const DETAIL_PANEL_FILES = [
 ];
 
 export const readDetailPanelSource = () => readAll(DETAIL_PANEL_FILES);
+
+/** new-meeting-form.tsx and the files split out of it, read together as well. */
+const NEW_MEETING_FILES = [
+  "src/components/editor/new-meeting-form.tsx",
+  "src/components/editor/new-meeting-source.tsx",
+  "src/components/editor/new-meeting-teams.tsx",
+  "src/components/editor/new-meeting-options.tsx",
+  "src/components/editor/base-answers.tsx",
+  "src/components/editor/use-meeting-day.ts",
+  "src/components/editor/creation-notices.tsx",
+  "src/components/editor/new-rehearsal-form.tsx",
+];
+
+export const readNewMeetingSource = () => readAll(NEW_MEETING_FILES);
