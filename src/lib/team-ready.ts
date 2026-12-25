@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { areaPrepSchema, areaProgress } from "@/lib/area-prep";
 import type { ApprovedAccess } from "@/lib/staffing/board";
 
 const readyStates = ["ready", "building", "none"] as const;
@@ -65,6 +66,27 @@ export async function loadTeamReady(access: ApprovedAccess, meetingId: string) {
   if (error) return null;
   const parsed = teamReadyBoard.safeParse(data);
   return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Cuántas tareas necesarias del equipo faltan en la reunión, o por qué no se
+ * pudo leer. Con alguna sin hacer no se marca «Equipo listo» (DECISIONS 05/12/2026 y
+ * 09/12/2026).
+ */
+export async function loadMissingTasks(
+  access: ApprovedAccess,
+  meetingId: string,
+  teamId: string,
+) {
+  const { data, error } = await access.client.rpc("list_area_prep", {
+    p_meeting: meetingId,
+    p_team: teamId,
+  });
+  if (error) return { error };
+  const parsed = areaPrepSchema.safeParse(data);
+  if (!parsed.success) return { error: null };
+  const { required, done } = areaProgress(parsed.data.tasks);
+  return { missing: required - done };
 }
 
 /** Las reuniones por venir de un equipo, con su estado (pantalla del Responsable). */

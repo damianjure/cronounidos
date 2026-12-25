@@ -16,6 +16,8 @@ import {
 } from "@/lib/area-prep";
 import { pendingReviewsSchema } from "@/lib/review-inbox";
 import { PendingReviews } from "@/components/area/pending-reviews";
+import { TASKS_BLOCKED } from "@/app/(interno)/mi-area/equipo/ready-warning";
+import { SideForm } from "@/components/side-form";
 import { SubmitButton } from "@/components/submit-button";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { staffingMessages } from "@/lib/staffing/model";
@@ -80,6 +82,7 @@ const consultErrors: Record<string, string> = {
   fechas: "La fecha de la reunión ya pasó: no se puede consultar.",
   vacia: "Esa formación no tiene personas.",
   formacion: "Elegí una formación.",
+  tareas: TASKS_BLOCKED,
 };
 
 /**
@@ -1010,7 +1013,7 @@ async function Preparation({
           {canPropose && (
             <details>
               <summary>Proponer una tarea</summary>
-              <form action={proposeAreaTask} className="auth-form">
+              <SideForm action={proposeAreaTask} className="auth-form">
                 <input type="hidden" name="meeting" value={meeting} />
                 <input type="hidden" name="team" value={team} />
                 <label className="field">
@@ -1026,7 +1029,7 @@ async function Preparation({
                   <span>Necesaria</span>
                 </label>
                 <SubmitButton variant="outline">Enviar propuesta</SubmitButton>
-              </form>
+              </SideForm>
               <details className="page-help">
                 <summary>Cómo funciona</summary>
                 <p className="muted">
@@ -1087,7 +1090,10 @@ async function Preparation({
                       )}
                     </p>
                     {canManage ? (
-                      <form action={saveAreaIndication}>
+                      <SideForm
+                        action={saveAreaIndication}
+                        savedText={messages["ok=indicacion"]}
+                      >
                         <input type="hidden" name="meeting" value={meeting} />
                         <input type="hidden" name="team" value={team} />
                         <input
@@ -1109,7 +1115,7 @@ async function Preparation({
                           </small>
                         )}
                         <SubmitButton variant="outline">Guardar</SubmitButton>
-                      </form>
+                      </SideForm>
                     ) : (
                       <p>
                         <strong>Tu equipo:</strong>{" "}

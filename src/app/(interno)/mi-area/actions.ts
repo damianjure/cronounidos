@@ -14,6 +14,7 @@ import { facultyChanges } from "@/lib/member-faculties";
 import { meetingBaseInput } from "@/lib/meeting-base-input";
 import { isRepeatedBase } from "@/lib/repeated-meeting-base";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
+import { staysOnError, staysOnSave } from "@/lib/stay-form";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may do it; nothing here grants anything. A refusal ends as a redirect.
@@ -109,6 +110,8 @@ export async function saveAreaTask(
     };
   }
   revalidatePath("/mi-area");
+  // Something typed in another form of the screen: leaving would lose it.
+  if (staysOnSave(form)) return { message: "" };
   leave(back(meeting, team, "ok=tarea"));
 }
 
@@ -356,9 +359,13 @@ export async function saveAreaIndication(form: FormData) {
     p_team: where.data.team,
     p_body: body.data,
   });
-  if (error)
+  if (error) {
+    if (staysOnError(form))
+      return { message: "No se pudo guardar la indicación. Reintentá." };
     leave(back(where.data.meeting, where.data.team, "error=indicacion"));
+  }
   revalidatePath("/mi-area");
+  if (staysOnSave(form)) return;
   leave(
     `${back(where.data.meeting, where.data.team, "ok=indicacion")}&bloque=${block.data}#bloque-${block.data}`,
   );
@@ -385,8 +392,10 @@ export async function saveMemberFaculties(form: FormData) {
   if (
     typeof had === "string" &&
     sorted(had.split(",")) === sorted(form.getAll("faculty").map(String))
-  )
+  ) {
+    if (staysOnSave(form)) return;
     redirect(`${base}&ok=sin-cambios`);
+  }
   const changes = facultyChanges(
     form.getAll("faculty").map(String),
     form.get("program") === "1",
@@ -411,6 +420,7 @@ export async function saveMemberFaculties(form: FormData) {
     applied += 1;
   }
   revalidatePath("/mi-area/equipo");
+  if (staysOnSave(form)) return;
   redirect(`${base}&ok=facultades`);
 }
 

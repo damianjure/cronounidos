@@ -1,6 +1,7 @@
 import { steppedAwayText } from "@/lib/staffing/model";
 import Link from "next/link";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
+import { tasksBlock } from "@/app/(interno)/mi-area/equipo/ready-warning";
 import { PositionActions } from "@/components/editor/position-actions";
 import { UseFormation } from "@/components/formations/use-formation";
 import { StatusPill } from "@/components/status-pill";
@@ -13,7 +14,7 @@ import { loadCoordination } from "@/lib/staffing/coordination";
 import { canUseFormation, loadTeamFormations } from "@/lib/formations";
 import { overlapNotice } from "@/lib/staffing/personas-messages";
 import { teamBoard } from "@/lib/staffing/team-positions";
-import { loadTeamReady } from "@/lib/team-ready";
+import { loadMissingTasks, loadTeamReady } from "@/lib/team-ready";
 import { PositionAssign } from "./positions-assign";
 
 const plural = (n: number, one: string, many: string) =>
@@ -76,6 +77,11 @@ export async function PositionsMissing({
           (t) => t.teamId === teamId,
         )?.state
       : undefined;
+  // Necesaria tasks keep blocking (09/12/2026); the action checks it again.
+  const missingTasks =
+    readyState && readyState !== "ready"
+      ? ((await loadMissingTasks(access, meeting.id, teamId)).missing ?? 0)
+      : 0;
   // «Usar una formación»: only read when the button could show.
   const formations =
     responsible && card && !card.closed && card.unresolved.length > 0
@@ -332,13 +338,25 @@ export async function PositionsMissing({
             </StatusPill>
           </p>
         ) : (
-          <form action={markTeamReady} className="team-ready-form">
+          <form
+            action={markTeamReady}
+            className="team-ready-form stack-compact"
+          >
             <input type="hidden" name="team" value={teamId} />
             <input type="hidden" name="meeting" value={meeting.id} />
             <input type="hidden" name="back" value="equipo" />
-            <SubmitButton pendingText="Marcando…">
+            <SubmitButton
+              pendingText="Marcando…"
+              disabled={missingTasks > 0}
+              aria-describedby={missingTasks > 0 ? "team-blocked" : undefined}
+            >
               Marcar equipo listo
             </SubmitButton>
+            {missingTasks > 0 && (
+              <p className="muted" id="team-blocked">
+                {tasksBlock(missingTasks)}
+              </p>
+            )}
           </form>
         ))}
       {!!card?.confirmed.length && (

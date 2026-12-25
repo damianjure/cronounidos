@@ -147,7 +147,10 @@ beforeEach(() => {
   m.access.mockResolvedValue(approved);
   m.requireAccess.mockResolvedValue(approved);
   m.rpc.mockImplementation(async (name: string) =>
-    ok(name === "my_assignment_calendar" ? [mineRow] : []),
+    // Outside that meeting's audience: no Setlist to read.
+    name === "get_repertoire"
+      ? { data: null, error: { code: "42501" } }
+      : ok(name === "my_assignment_calendar" ? [mineRow] : []),
   );
   seed([1, 2]);
 });
@@ -166,10 +169,13 @@ it("returns a private, uncached, schema-valid snapshot without notes", async () 
   expect(snapshot.mine).toHaveLength(1);
   expect(text).not.toContain("Nota privada");
 });
-it("reads three meetings with three queries in all", async () => {
+it("reads three meetings with three queries in all and one Setlist each", async () => {
   seed([1, 2, 3]);
   expect(await read()).toHaveLength(3);
   expect(m.calls.sort()).toEqual([
+    "get_repertoire",
+    "get_repertoire",
+    "get_repertoire",
     "meeting_blocks",
     "meeting_list",
     "meeting_revisions",

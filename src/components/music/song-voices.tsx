@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { SideForm } from "@/components/side-form";
 import { SubmitButton } from "@/components/submit-button";
 import { saveSongToneVoices } from "@/app/(interno)/repertorio/[id]/actions";
 import { SONG_KEYS } from "@/lib/chords";
@@ -85,8 +86,9 @@ export function SongVoices({
 
   if (options.length === 0)
     return (
-      <form
+      <SideForm
         action={saveSongToneVoices}
+        savedText="Tono y voces guardados."
         className="song-setup"
         data-song-voices="true"
       >
@@ -97,12 +99,13 @@ export function SongVoices({
           desde Admin. La canción «{title}» queda igual.
         </p>
         <SubmitButton variant="outline">Guardar</SubmitButton>
-      </form>
+      </SideForm>
     );
 
   return (
-    <form
+    <SideForm
       action={saveSongToneVoices}
+      savedText="Tono y voces guardados."
       className="song-setup"
       data-song-voices="true"
     >
@@ -169,6 +172,6 @@ export function SongVoices({
       <SubmitButton variant="outline" disabled={waiting && voices.length > 1}>
         Guardar
       </SubmitButton>
-    </form>
+    </SideForm>
   );
 }

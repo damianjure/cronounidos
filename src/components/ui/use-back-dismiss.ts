@@ -11,6 +11,26 @@ type HistoryMarker = {
   cronoMenu?: boolean;
 } | null;
 
+/**
+ * The browser keeps an entry's state across a reload, but nothing is open on a
+ * page that just loaded. With the old marks a sheet opened from there did not
+ * close. Returns the state without them, or null when there is nothing to clear.
+ */
+export function withoutMarks(state: Record<string, unknown> | null) {
+  if (!state?.cronoDetail && !state?.cronoDialog && !state?.cronoMenu)
+    return null;
+  const rest = { ...state };
+  delete rest.cronoDetail;
+  delete rest.cronoDialog;
+  delete rest.cronoMenu;
+  return rest;
+}
+// On load, before anything can open: every mark comes from this module's users.
+if (typeof window !== "undefined") {
+  const clean = withoutMarks(window.history.state);
+  if (clean) window.history.replaceState(clean, "", window.location.href);
+}
+
 // ---- Entry counting -----------------------------------------------------
 
 type SeqState =

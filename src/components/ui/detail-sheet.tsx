@@ -281,7 +281,17 @@ export function DetailSheet({
       onCancel={(event) => {
         // React bubbles the «cancel» of a dialog opened inside this one.
         if (event.target !== event.currentTarget) return;
+        // Not cancelable: the browser closes it anyway and «close» follows.
+        if (!event.cancelable) return;
         event.preventDefault();
+        (onBack ?? onClose)();
+      }}
+      // Android closes a dialog on its own when Back is pressed again with no
+      // tap in between. The sheet decides when it closes: show it and ask it.
+      onClose={(event) => {
+        const own = dialog.current;
+        if (event.target !== own || own.open) return;
+        own.showModal();
         (onBack ?? onClose)();
       }}
     >

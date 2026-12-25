@@ -2,10 +2,12 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { PillPicker } from "@/components/pick/pill-picker";
+import { useTypedForm } from "@/components/side-form";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { saveAreaTask } from "@/app/(interno)/mi-area/actions";
 import { pastDueWarning, type AreaTask } from "@/lib/area-prep";
+import type { FormResult } from "@/lib/ux-forms";
 
 export type Candidate = { personId: string; name: string };
 
@@ -21,8 +23,6 @@ export function TaskForm({
   candidates: Candidate[];
   task?: AreaTask;
 }) {
-  const [state, action] = useActionState(saveAreaTask, { message: "" });
-  const { ref, attrs, error } = useFormFeedback(state);
   // Controlled, so a rejected save keeps what was typed (acta L1566).
   const [title, setTitle] = useState(task?.title ?? "");
   const [note, setNote] = useState(task?.note ?? "");
@@ -34,6 +34,29 @@ export function TaskForm({
   const [responsible, setResponsible] = useState(
     task?.assignees.find((a) => a.responsible)?.personId ?? "",
   );
+  const [saved, setSaved] = useState(false);
+  const other = useTypedForm(true);
+  const [state, action] = useActionState(
+    async (before: FormResult, form: FormData) => {
+      const result = await saveAreaTask(before, other.stay(form));
+      // Saved without leaving, because another form has something typed.
+      if (result && !result.message) {
+        other.clear();
+        setSaved(true);
+        if (!task) {
+          setTitle("");
+          setNote("");
+          setDue("");
+          setRequired(true);
+          setPeople([]);
+          setResponsible("");
+        }
+      }
+      return result;
+    },
+    { message: "" },
+  );
+  const { ref, attrs, error } = useFormFeedback(state);
   const options = candidates.map((p) => ({ id: p.personId, name: p.name }));
   const assign = (next: string[]) => {
     setPeople(next);
@@ -49,6 +72,7 @@ export function TaskForm({
   };
   return (
     <form
+      {...other.attrs}
       action={action}
       ref={ref}
       className="auth-form"
@@ -167,6 +191,12 @@ export function TaskForm({
       <SubmitButton variant={task ? "outline" : "default"}>
         {task ? "Guardar cambios" : "Agregar tarea"}
       </SubmitButton>
+      {saved && !other.typed && (
+        <p className="muted" role="status">
+          Tarea guardada.
+        </p>
+      )}
+      {other.dialog}
     </form>
   );
 }

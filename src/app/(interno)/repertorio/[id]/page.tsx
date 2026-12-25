@@ -1,4 +1,5 @@
 import { KeepForm } from "@/components/keep-form";
+import { SideForm } from "@/components/side-form";
 import Link from "next/link";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
@@ -444,42 +445,48 @@ async function MusicScreen({
                         <>
                           <details>
                             <summary>Nota interna</summary>
-                            <form action={saveSongPrivate} className="stack">
-                              <Hidden id={id} version={data.version} />
-                              <input
-                                type="hidden"
-                                name="songId"
-                                value={s.songId}
-                              />
-                              <p className="muted">
-                                Solo Música la ve y vale para todas las
-                                reuniones donde esté esta canción.
-                              </p>
-                              <label className="field">
-                                Nota interna
-                                <textarea
-                                  name="notes"
-                                  rows={3}
-                                  maxLength={5000}
-                                  defaultValue={s.notes ?? ""}
-                                />
-                              </label>
-                              <SubmitButton variant="outline">
-                                Guardar nota
-                              </SubmitButton>
-                            </form>
-                            <p>
-                              <Link
-                                className="button button-outline"
-                                href={recursosHref("canciones", {
-                                  q: s.title,
-                                  song: s.songId,
-                                  ficha: "acordes",
-                                })}
+                            <div className="stack-compact">
+                              <SideForm
+                                action={saveSongPrivate}
+                                savedText={okText.privado}
+                                className="stack"
                               >
-                                Editar acordes
-                              </Link>
-                            </p>
+                                <Hidden id={id} version={data.version} />
+                                <input
+                                  type="hidden"
+                                  name="songId"
+                                  value={s.songId}
+                                />
+                                <p className="muted">
+                                  Solo Música la ve y vale para todas las
+                                  reuniones donde esté esta canción.
+                                </p>
+                                <label className="field">
+                                  Nota interna
+                                  <textarea
+                                    name="notes"
+                                    rows={3}
+                                    maxLength={5000}
+                                    defaultValue={s.notes ?? ""}
+                                  />
+                                </label>
+                                <SubmitButton variant="outline">
+                                  Guardar nota
+                                </SubmitButton>
+                              </SideForm>
+                              <p>
+                                <Link
+                                  className="button button-outline"
+                                  href={recursosHref("canciones", {
+                                    q: s.title,
+                                    song: s.songId,
+                                    ficha: "acordes",
+                                  })}
+                                >
+                                  Editar acordes
+                                </Link>
+                              </p>
+                            </div>
                           </details>
                           <div className="song-sheet-actions">
                             {(["up", "down"] as const).map((dir) => (

@@ -10,6 +10,7 @@ import {
   topEntryOwner,
   type BackDismissState,
   keptMark,
+  withoutMarks,
 } from "@/components/ui/use-back-dismiss";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -272,5 +273,28 @@ describe("keptMark", () => {
     expect(keptMark(right, sheet(1))).toBeNull();
     expect(keptMark({ cronoDialog: { consumed: false } }, sheet(1))).toBeNull();
     expect(keptMark(next, sheet(0))).toBeNull();
+  });
+});
+
+// Seen on the Samsung: reload with a sheet or its question open, open the sheet
+// again and the X did nothing.
+describe("withoutMarks", () => {
+  it("clears what was open and keeps the rest of the entry", () => {
+    expect(
+      withoutMarks({
+        __NA: true,
+        cronoSeq: 2,
+        cronoGuard: true,
+        cronoDetail: { owner: "a", depth: 1 },
+        cronoDialog: { id: "b", consumed: false },
+        cronoMenu: true,
+      }),
+    ).toEqual({ __NA: true, cronoSeq: 2, cronoGuard: true });
+  });
+  it("leaves an entry without marks alone", () => {
+    expect([withoutMarks(null), withoutMarks({ __NA: true })]).toEqual([
+      null,
+      null,
+    ]);
   });
 });

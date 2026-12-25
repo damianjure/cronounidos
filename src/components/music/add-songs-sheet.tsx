@@ -137,6 +137,7 @@ export function AddSongsSheet({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef("");
   const status = useRef<HTMLParagraphElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const blockKey = picked || proposedBlock(items, blocks);
@@ -160,8 +161,14 @@ export function AddSongsSheet({
   };
   const say = (message: string, bad = false) => {
     setSaid({ text: message, bad });
-    // The tapped button is gone: keep the focus inside the sheet.
-    requestAnimationFrame(() => status.current?.focus());
+    requestAnimationFrame(() => {
+      // Still searching: the keyboard stays open and the next word replaces
+      // this one.
+      if (document.activeElement === searchField.current)
+        searchField.current?.select();
+      // The tapped button is gone: keep the focus inside the sheet.
+      else status.current?.focus();
+    });
   };
   const add = (
     title: string,
@@ -339,6 +346,7 @@ export function AddSongsSheet({
                 <label className="field">
                   Buscar por título
                   <input
+                    ref={searchField}
                     type="search"
                     enterKeyHint="search"
                     maxLength={200}
@@ -385,6 +393,8 @@ export function AddSongsSheet({
                             variant="outline"
                             aria-label={`Agregar ${hit.title}`}
                             disabled={pending}
+                            // The tap does not take the focus from the search.
+                            onMouseDown={(event) => event.preventDefault()}
                             onClick={() => add(hit.title, { songId: hit.id })}
                           >
                             Agregar
