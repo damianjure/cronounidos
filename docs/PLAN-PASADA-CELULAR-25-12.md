@@ -94,6 +94,8 @@ De los 29 puntos: **16 funcionan, 9 fallan, 3 quedaron en parte y 1 no se pudo p
 
 ### Las cinco fallas de prioridad alta
 
+Las cinco se arreglaron el 25/12/2026; el detalle está en [STATUS](STATUS.md).
+
 1. Sin conexión, la copia de la reunión muestra otras canciones y otros tonos que el Setlist.
 2. Publicar sin conexión no avisa nada.
 3. Guardar una parte de una pantalla borra lo escrito en otra (Setlist y Equipo).
