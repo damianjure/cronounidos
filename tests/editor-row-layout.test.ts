@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { readAppCss } from "./helpers/app-css";
+import { readEditorSource } from "./helpers/editor-sources";
 
 const css = readAppCss();
 const read = (path: string) => readFileSync(path, "utf8");
@@ -27,7 +28,7 @@ it("the add-activity group leaves air before the next card", () => {
 });
 
 it("the drag help draws the shared two-line move icon, not a typed glyph", () => {
-  const editor = read("src/components/editor/meeting-editor.tsx");
+  const editor = readEditorSource();
   expect(editor).toContain("drag-help-icon");
   expect(editor).toContain("MoveIcon");
 });
@@ -48,7 +49,7 @@ it("the row lists the sequential parts of a block, each tappable", () => {
 
 it("a part can be added from the row, with the block duration following the parts", () => {
   const row = read("src/components/editor/sortable-block.tsx");
-  const editor = read("src/components/editor/meeting-editor.tsx");
+  const editor = readEditorSource();
   expect(row).toContain('className="block-part-add"');
   expect(row).toContain("onAddPart");
   expect(editor).toContain("onAddPart={() => addPart(b.clientKey)}");
@@ -65,6 +66,6 @@ it("the team summary keeps two chips and the completed-teams toggle in the same 
 });
 
 it("the drag context has a fixed id so the server and client agree on its aria ids", () => {
-  const editor = read("src/components/editor/meeting-editor.tsx");
+  const editor = readEditorSource();
   expect(editor).toMatch(/<DndContext\s+id="editor-blocks"/);
 });

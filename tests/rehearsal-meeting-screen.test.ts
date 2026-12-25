@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readEditorSource } from "./helpers/editor-sources";
 
 // Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
 // ensayo dejó de tener pantallas propias y vive en la reunión. Estas pantallas
@@ -42,7 +43,7 @@ describe("el ensayo se abre en la pantalla de la reunión", () => {
   });
 
   it("el editor tiene el modo simple del Responsable", () => {
-    const component = read("src/components/editor/meeting-editor.tsx");
+    const component = readEditorSource();
     expect(component).toMatch(/simple\?: boolean;/);
     expect(component).toMatch(/if \(simple\)/);
     expect(component).not.toMatch(/Modo simple: actividades y minutos/);

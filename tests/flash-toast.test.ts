@@ -16,7 +16,7 @@ it("marks the message it announces, for tests and assistive checks", () => {
 // `!silent`, so a failed save or the silent autosave never announce success.
 it("announces published changes only after a confirmed, non-silent save", () => {
   const source = readFileSync(
-    "src/components/editor/meeting-editor.tsx",
+    "src/components/editor/use-editor-persistence.ts",
     "utf8",
   );
   const ok = source.indexOf("if (result.ok) {");
