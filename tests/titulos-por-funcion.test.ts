@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) => {
   const at = css.indexOf(`\n${selector}`);
   expect(at, selector).toBeGreaterThan(-1);

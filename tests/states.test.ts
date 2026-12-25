@@ -4,12 +4,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { EmptyState } from "@/components/empty-state";
 import { errorCopy } from "@/lib/connectivity";
+import { readAppCss } from "./helpers/app-css";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
   usePathname: () => "/inicio",
 }));
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("renders the empty state with title, hint and one action", () => {
   const html = renderToStaticMarkup(

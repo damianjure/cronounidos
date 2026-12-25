@@ -8,8 +8,9 @@ import {
   OFFLINE_ANSWER_MESSAGE,
   sendAnswer,
 } from "@/components/confirmations/answer-button";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) =>
   css.match(
     new RegExp(`${selector.replace(/[.]/g, "\\.")}\\s*\\{([^}]*)\\}`),

@@ -26,6 +26,7 @@ import { cssValue } from "./helpers/css-rules";
 import { createElement } from "react";
 import { CronogramaTeams } from "../src/components/meeting/cronograma-faces";
 import { faceSummary } from "../src/lib/cronograma-header";
+import { readAppCss } from "./helpers/app-css";
 
 type Row = {
   id: string;
@@ -420,7 +421,7 @@ it("«Mías» marcada es la lista de las propias, y volver a «Próximas» las s
   expect(nav(html)).toMatch(/href="\/cronograma\?view=upcoming"[^>]*>Próximas/);
 });
 it("el selector es un objetivo táctil de 44 px", () => {
-  expect(readFileSync("src/app/globals.css", "utf8")).toMatch(
+  expect(readAppCss()).toMatch(
     /:is\(\.section-tabs, \.view-tabs, \.filter-pills\) > :is\(a, button\) \{[^}]*min-height: var\(--size-touch\)/,
   );
 });

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 // Ola 1 corrections (critical review): CSS measured by rule, no DOM.
 
@@ -47,7 +48,7 @@ it("the block title column has min-width 0 and break-word (not anywhere)", () =>
 // 8. Preparar / En vivo / Cierre fit at 200 % without overflowing the panel.
 it("the meeting tabs can shrink and never overflow their container", () => {
   // The row scrolls instead of squeezing or overflowing its container.
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(
     /\.filter-pills\) \{[^}]*max-width: 100%;[^}]*overflow-x: auto/,
   );
@@ -56,7 +57,7 @@ it("the meeting tabs can shrink and never overflow their container", () => {
 
 // 9. The bordered ghost button is scoped to alert dialogs and a /mi-area class.
 it("the bordered ghost reaches only alertdialogs and .mi-area-ghost", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).not.toMatch(/member-list form \.button-ghost/);
   expect(css).not.toMatch(/(^|,\s*)dialog \.button-ghost/m);
   for (const sel of ['[role="alertdialog"] .button-ghost', ".mi-area-ghost"]) {

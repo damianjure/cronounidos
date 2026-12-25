@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Desktop audit 2026-11-03 (A2): secondary text and pills fell under 4.5:1.
 // These pairs are the real combinations the app renders as text.
@@ -78,10 +79,7 @@ describe("text contrast on the surfaces the app uses", () => {
     }
   }
   it("keeps the logo tagline readable without opacity", () => {
-    const css = readFileSync("src/app/globals.css", "utf8").replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
+    const css = readAppCss().replace(/\/\*[\s\S]*?\*\//g, "");
     const rule = css.match(/\.logo small \{[^}]*\}/)?.[0] ?? "";
     expect(rule).not.toMatch(/opacity/);
     expect(rule).toMatch(/color:\s*var\(--muted\)/);
@@ -91,10 +89,7 @@ describe("text contrast on the surfaces the app uses", () => {
   it.each(["button:disabled", '.button[aria-busy="true"]'])(
     "%s keeps its text readable without opacity",
     (selector) => {
-      const css = readFileSync("src/app/globals.css", "utf8").replace(
-        /\/\*[\s\S]*?\*\//g,
-        "",
-      );
+      const css = readAppCss().replace(/\/\*[\s\S]*?\*\//g, "");
       const start = css.indexOf(`\n${selector} {`);
       expect(start).toBeGreaterThan(-1);
       const rule = css.slice(start, css.indexOf("}", start));

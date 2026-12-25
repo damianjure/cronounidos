@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 const page = readFileSync("src/app/(interno)/repertorio/[id]/page.tsx", "utf8");
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("opens the songs in their sheet and folds the secondary forms", () => {
   // Songs are searched and created in the sheet, which stays open.

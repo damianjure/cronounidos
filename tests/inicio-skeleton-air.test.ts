@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 vi.mock("@/components/loading-watchdog", () => ({
   LoadingWatchdog: () => null,
@@ -18,7 +18,7 @@ it("marks the Inicio skeleton with its own spacing class", () => {
 });
 
 it("gives it 16 under the heading and 32 between groups", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toContain(".loading-region.skeleton-inicio { gap: 0; }");
   expect(css).toContain(
     ".loading-region.skeleton-inicio > .page-heading { margin-bottom: var(--space-4); }",

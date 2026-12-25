@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { moveAnnouncement } from "@/components/editor/block-move-menu";
+import { readAppCss } from "./helpers/app-css";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const css = read("src/app/globals.css");
+const css = readAppCss();
 const menu = () => read("src/components/editor/block-move-menu.tsx");
 const row = () => read("src/components/editor/sortable-block.tsx");
 

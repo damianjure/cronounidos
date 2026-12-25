@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -20,6 +19,7 @@ import {
   AvailabilityRow,
 } from "../src/components/respuestas/availability-row";
 import { MeetingCard } from "../src/components/respuestas/confirm-tab";
+import { readAppCss } from "./helpers/app-css";
 
 type Status = "pending" | "confirmed" | "unavailable" | "unsure";
 const id = (n: number) =>
@@ -93,9 +93,7 @@ describe("turn card", () => {
     expect(html).toContain(
       '<p class="tarjeta-note">«Confirmame antes del jueves.»<small class="muted">Carla Ficticia, Responsable · 18 dic</small></p>',
     );
-    const rule = readFileSync("src/app/globals.css", "utf8").match(
-      /\.tarjeta-note \{[^}]*\}/,
-    )![0];
+    const rule = readAppCss().match(/\.tarjeta-note \{[^}]*\}/)![0];
     expect(rule).toContain("background: var(--wash)");
     expect(rule).toContain("color: var(--text)");
     expect(rule).not.toContain("--primary-");

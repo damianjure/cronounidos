@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/app/(interno)/avisos/actions", () => ({
@@ -98,7 +98,7 @@ describe("Leer · grouped by day", () => {
   });
 
   it("writes only the unread titles in bold", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     expect(css).toContain(
       ".notice-group .tap-row-text > strong { font-weight: var(--weight-regular); }",
     );

@@ -10,10 +10,12 @@ import {
 import { editorSaveState } from "@/lib/editor/presentation";
 import { CATALOGUE_ROWS, SUMMARY_ROWS } from "@/lib/list-cuts";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
+import { readEditorSource } from "./helpers/editor-sources";
 
 vi.mock("server-only", () => ({}));
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 describe("«Publicada» has one form inside a meeting (rule 6)", () => {
   it("is a green pill, without a dot", () => {
@@ -119,8 +121,8 @@ describe("the state pill reaches the browser without server code", () => {
       "utf8",
     );
     expect(pill).not.toMatch(/^import /m);
-    expect(
-      readFileSync("src/components/editor/meeting-editor.tsx", "utf8"),
-    ).not.toContain("@/components/meeting/meeting-heading");
+    expect(readEditorSource()).not.toContain(
+      "@/components/meeting/meeting-heading",
+    );
   });
 });

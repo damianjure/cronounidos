@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("on wide screens the letter heading spans the whole row instead of taking the name's column", () => {
   const wide = css.slice(css.indexOf("@container (min-width: 660px)"));

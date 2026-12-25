@@ -5,11 +5,13 @@ import { expect, it, vi } from "vitest";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
+import { EDITOR_FILES } from "./helpers/editor-sources";
 
 vi.mock("server-only", () => ({}));
 
 // DESIGN.md › Estándar de pantalla, rules 1 (page header) and 2 («···»).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const block = css.slice(css.indexOf("Page header and «···» menu"));
 
 it("«···» is one component, named «Más acciones», 44 × 44 with radius 8 and a border", () => {
@@ -28,7 +30,7 @@ it("no screen writes its own «···» trigger", () => {
     "src/components/meeting/meeting-heading.tsx",
     "src/components/meeting/meeting-nav.tsx",
     "src/app/(interno)/cronograma/[id]/ver/consultation.tsx",
-    "src/components/editor/meeting-editor.tsx",
+    ...EDITOR_FILES,
     "src/components/editor/detail-panel.tsx",
   ])
     expect(readFileSync(path, "utf8"), path).not.toContain("<MenuIcon");

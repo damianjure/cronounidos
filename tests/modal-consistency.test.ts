@@ -10,7 +10,7 @@ it("every modal dialog declares aria-modal", () => {
   for (const file of [
     "src/components/ui/detail-sheet.tsx",
     "src/components/editor/block-picker.tsx",
-    "src/components/live/live-console.tsx",
+    "src/components/live/live-stage-view.tsx",
   ]) {
     expect(read(file), file).toContain('aria-modal="true"');
   }

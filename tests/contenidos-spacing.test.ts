@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Revisión general, tanda 3 (22/12/2026). Measured in the app at 360 px.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("Contenidos keeps 8 px between cards, not the 32 of a page stack", () => {
   expect(css).toMatch(

@@ -1,12 +1,9 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // F1-02: a class-level `display: grid` overrides the browser's `display: none`
 // for a closed native <dialog>, so the team-request dialog was always visible.
-const css = readFileSync("src/app/globals.css", "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
+const css = readAppCss().replace(/\/\*[\s\S]*?\*\//g, "");
 
 type Rule = { selector: string; display: string | null; order: number };
 

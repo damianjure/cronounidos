@@ -4,10 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { avatarTone } from "@/lib/avatar";
+import { readAppCss } from "./helpers/app-css";
 
 // Visual improvements, stage E1 (docs/PLAN-MEJORAS-VISUALES.md).
 const tokens = readFileSync("src/app/tokens.css", "utf8");
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 function block(scope: ":root" | ".dark") {
   const start = tokens.indexOf(scope === ":root" ? ":root," : ".dark {");
   return tokens.slice(start, tokens.indexOf("}", start));

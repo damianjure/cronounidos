@@ -1,0 +1,518 @@
+/* ---- Dirección H (V2): una tarjeta de énfasis por pantalla ---- */
+.home-step {
+  background: var(--emphasis-bg);
+  color: var(--emphasis-fg);
+  border-color: var(--emphasis-edge);
+  border-radius: 16px;
+  padding: var(--space-5) var(--space-4);
+}
+.home-step .home-next-kicker,
+.home-step .muted { color: var(--emphasis-muted); }
+.home-step a:not(.button) { color: var(--emphasis-fg); }
+.home-step .button,
+.home-step button:not(.button-outline) {
+  background: var(--emphasis-btn-bg);
+  color: var(--emphasis-btn-fg);
+  border-color: var(--emphasis-btn-bg);
+}
+.home-next {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+/* Inicio: when something is left to finish, the next meeting is the one
+   emphasis card and its action is the only solid button on the screen. */
+.home-next.home-next-focus {
+  background: var(--emphasis-bg);
+  color: var(--emphasis-fg);
+  border-color: var(--emphasis-edge);
+  border-radius: 16px;
+  padding: var(--space-5) var(--space-4);
+}
+.home-next-focus .home-next-kicker { color: var(--emphasis-muted); }
+.home-next-focus a:not(.button),
+.home-next-focus .home-todo a { color: var(--emphasis-fg); }
+.main .home-step a:not(.button):not(.live-bar),
+.main .home-next-focus a:not(.button):not(.live-bar) { color: var(--emphasis-fg); }
+.home-next-focus .st[data-tone="ok"],
+.home-next-focus .st[data-tone="neutral"] {
+  background: transparent;
+  color: var(--emphasis-fg);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.home-next-focus a.button,
+.home-next.home-next-focus a.button:not(.button-outline) {
+  background: var(--emphasis-btn-bg);
+  color: var(--emphasis-btn-fg);
+  border-color: var(--emphasis-btn-bg);
+}
+.home-next-focus .home-card-issues { border-top-color: var(--emphasis-muted); }
+.home-next-focus .home-todo li { border-top-color: color-mix(in srgb, var(--emphasis-fg) 25%, transparent); }
+.live-message-banner {
+  background: var(--emphasis-bg);
+  color: var(--emphasis-fg);
+  box-shadow: none;
+  position: static;
+}
+.live-message-banner-meta { color: var(--emphasis-muted); opacity: 1; }
+
+/* Estados con ícono y texto (vocabulario de la lámina 1). */
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--pill-padding);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+  max-width: 100%;
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
+  line-height: var(--leading-pill);
+}
+/* A pill carrying a whole phrase (a title, a list of names) may break. */
+.st-wrap {
+  white-space: normal;
+}
+/* Fine, informative only: green outline, no fill. Inset shadow keeps 24 px. */
+.main:has([data-force-dark]) .pill[data-tone="success"],
+.st[data-tone="ok"] {
+  background: transparent;
+  color: var(--coverage-green-fg);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.st[data-tone="warn"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+.st[data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
+.st[data-tone="neutral"] { background: var(--status-neutral-bg); color: var(--status-neutral-fg); }
+.live-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--emphasis-bg);
+  color: var(--emphasis-fg) !important;
+  text-decoration: none;
+}
+.live-bar > span:nth-child(2) { flex: 1; min-width: 0; }
+.live-bar small { display: block; color: var(--emphasis-muted); font-size: var(--text-xs); }
+.live-bar-pulse { width: 10px; height: 10px; border-radius: 99px; background: var(--emphasis-fg); flex: none; }
+.home-todo li { padding-block: var(--space-2); }
+
+/* ---- Cronograma como línea de tiempo (láminas 2A–2C) ---- */
+.agenda-list > li:not(.agenda-section) {
+  position: relative;
+  padding-left: var(--space-5);
+}
+.agenda-list > li:not(.agenda-section)::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.agenda-list > li:not(.agenda-section) > .agenda-row {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left-width: 1px;
+  border-radius: var(--radius);
+  margin: var(--space-1) 0;
+  padding: var(--space-3) var(--space-4);
+}
+.agenda-list > li:has(.agenda-tag) > .agenda-row {
+  background: var(--wash);
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.agenda-row time { color: var(--muted); font-weight: var(--weight-strong); }
+.agenda-list > li.agenda-folded {
+  min-height: 32px;
+  align-items: center;
+  border-left: 2px solid var(--line);
+  margin-left: var(--space-agenda-indent);
+  padding-left: var(--space-4);
+}
+.agenda-list > li.agenda-folded::before { content: none; }
+.agenda-tag { background: var(--accent); color: var(--primary-text); }
+
+/* ---- Consola En vivo (lámina 4): Ahora = énfasis; Sigue = tarjeta sobria ---- */
+.live-now[data-active]:not([data-overtime]) .live-timer { color: var(--emphasis-fg); }
+.live-now[data-active] .live-timer-caption { color: var(--emphasis-muted); }
+.live-now[data-active] .live-deviation { background: transparent; border-color: color-mix(in srgb, var(--emphasis-fg) 40%, transparent); color: var(--emphasis-fg); }
+.live-next { background: var(--panel); border-color: var(--line); }
+.live-next .live-tag { background: var(--status-neutral-bg); color: var(--status-neutral-fg); }
+.live-next[data-prepare], .live-next[data-hero] { border-color: var(--accent); border-width: 2px; }
+.live-next[data-hero]:not([data-prepare]) { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-bg); border-radius: 16px; }
+.live-next[data-hero]:not([data-prepare]) .live-tag { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
+.live-next[data-hero]:not([data-prepare]) :is(.muted, .live-next-meta, .live-planned-start, .live-people h3, .live-note h3) { color: var(--emphasis-muted); }
+.live-next[data-hero]:not([data-prepare]) .muted, .live-next[data-hero]:not([data-prepare]) .live-ready { color: var(--emphasis-muted); }
+.live-note { border-color: var(--line); }
+
+/* Inicio: fecha ancla y asuntos dentro de la tarjeta (láminas 1A/1B). */
+.date-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; height: 52px; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); line-height: var(--leading-display); }
+.date-tile > span { font-size: var(--text-xs); text-transform: uppercase; font-weight: var(--weight-bold); }
+.date-tile > strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+/* Piezas comunes de la UI en el celular (24/11/2026): fila tocable entera con
+   flecha y tarjeta de pedido. */
+.tap-list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.tap-row + .tap-row { border-top: 1px solid var(--line); }
+.tap-row > a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding-block: var(--space-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.tap-list > .tap-row > a { display: flex; }
+.tap-row-text { line-height: var(--leading-snug); display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.tap-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.tap-row-text > small { color: var(--muted); font-size: var(--text-sm); }
+.tap-row-arrow { flex: none; color: var(--muted); }
+.tap-row-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); }
+.request-card-head { display: flex; align-items: center; gap: var(--space-3); }
+.request-card-head > div { flex: 1; min-width: 0; }
+.request-card-head + * { margin-top: var(--space-3); }
+.request-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.request-row-head h4 { margin: 0; }
+/* Los tres botones en una fila: «Confirmar» principal y más ancho. */
+.request-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-block: var(--space-2); }
+.request-actions > form { display: contents; }
+.request-actions .button,
+.request-actions > details > summary { min-height: 44px; padding-inline: var(--space-2); }
+.request-actions > details { flex: 1 1 auto; }
+.request-actions > details > summary { font-size: var(--text-sm); white-space: nowrap; }
+.request-actions > details > summary::after { display: none; }
+.request-actions > details > summary { display: flex; align-items: center; justify-content: center; border: 1px solid var(--control); border-radius: var(--radius-sm); font-weight: var(--weight-strong); }
+.request-actions > details[open] { flex-basis: 100%; }
+.request-history { margin-top: var(--space-3); border-top: 1px solid var(--line); }
+.request-history > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--muted); }
+.request-card-head h3,
+.request-card-head p { margin: 0; }
+.home-card-head { display: flex; align-items: center; gap: var(--space-3); }
+.home-card-head h2 { margin: 0; }
+/* Title link of the next-meeting card: a 44px touch target (F9-11). */
+.home-card-head h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+/* /personas: person and team-member links are 44px tall (F9-11). */
+a.directory-person-link,
+.directory-team-member a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-meeting-item { display: flex; align-items: center; gap: var(--space-3); }
+.home-card-issues { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+.home-card-issues h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
+
+/* Línea de tiempo: nodo con ícono, pestañas segmentadas y notas dirigidas (2A–2C). */
+.agenda-node { position: absolute; left: -2px; top: 16px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--control); color: var(--muted); }
+.agenda-list > li { position: relative; }
+.agenda-list > li:has(.agenda-tag) .agenda-node { background: var(--accent); border-color: var(--accent); color: var(--primary-text); }
+.meeting-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.note-box { background: var(--wash); border-radius: var(--radius-sm); padding: var(--space-3); }
+.note-box p { margin: 0; }
+.note-box .note-to { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--muted); margin-bottom: var(--space-1); }
+.note-box .st { margin-bottom: var(--space-1); }
+.note-box .button-text { display: inline-flex; align-items: center; min-height: 44px; }
+.view-tasks summary .attention { display: inline-flex; vertical-align: -3px; margin-right: var(--space-1); color: var(--status-yellow); }
+
+.home-step-rule { border: 0; border-top: 1px solid color-mix(in srgb, var(--emphasis-fg) 25%, transparent); margin: var(--space-2) 0; width: 100%; }
+.home-step-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.home-step-actions > * { flex: 1; min-height: 44px; justify-content: center; }
+.home-step .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
+.home-step .st { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
+
+/* Relevo ofrecido y vivo sin controlador (láminas 4B/4C). */
+.live-alert { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); align-items: start; padding: var(--space-4); border-radius: var(--radius); }
+.live-alert > p { margin: 0; font-weight: var(--weight-strong); }
+.live-alert > button, .live-alert > .live-readonly { grid-column: 1 / -1; }
+.live-alert[data-tone="warn"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+.live-alert[data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
+.live-readonly { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
+.live-control-panel:has(.live-alert) { background: transparent; border: 0; padding: 0; }
+
+/* Invitar persona (láminas 5A/5B). */
+.invite-steps { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+.invite-steps li { display: flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-strong); }
+.invite-steps li > span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: var(--text-xs); border: 2px solid var(--control); color: var(--muted); }
+.invite-steps li[data-state="done"] > span { background: var(--status-green); border-color: var(--status-green); color: var(--panel); }
+.invite-steps li[data-state="now"] > span { border-color: var(--accent); color: var(--accent); }
+.invite-steps li[data-state="todo"] { color: var(--muted); font-weight: var(--weight-regular); }
+
+/* Ensayo privado e invitación recibida (láminas 6A/6B). */
+.rehearsal-private { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--muted); font-weight: var(--weight-strong); }
+.rehearsal-invite { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-bg); border-radius: 16px; }
+.rehearsal-invite .muted { color: var(--emphasis-muted); }
+.rehearsal-invite .button-primary { background: var(--emphasis-btn-bg); color: var(--emphasis-btn-fg); border-color: var(--emphasis-btn-bg); }
+.rehearsal-invite .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
+
+/* Lámina 7A: tabla «Qué cambia» dentro de la confirmación de publicar. */
+.publish-diff{width:100%;border-collapse:collapse;font-size:var(--text-sm);margin:var(--space-document-diff) 0}
+.publish-diff caption{text-align:left;font-weight: var(--weight-strong);padding-bottom:var(--space-document-diff-cell)}
+.publish-diff th,.publish-diff td{text-align:left;padding:var(--space-document-diff-cell) var(--space-document-diff-inline);border-bottom:1px solid var(--line)}
+.publish-diff th{color:var(--muted);font-weight:var(--weight-medium)}
+/* The publish dialog: what needs a look in text colour, the facts muted. */
+.confirm-blocks {
+  display: grid;
+  gap: var(--space-2);
+}
+.confirm-blocks p {
+  margin: 0;
+}
+.confirm-dialog .publish-review,
+.confirm-dialog .publish-review ul {
+  color: var(--text);
+}
+.confirm-dialog .publish-review ul {
+  list-style: disc;
+}
+
+/* R-7: the pending-interruption and resume panels sit above the fixed action
+   bar, so they keep room for it and their controls are plainly boxed. */
+.live-interruption,
+.live-resume {
+  display: grid;
+  gap: var(--space-3);
+  scroll-margin-bottom: calc(var(--bottom-nav-h) + var(--space-live-scroll-end));
+}
+.live-interruption-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* R-8: every row of «Más acciones» wears the same outlined control. */
+.live-more-content > details > summary {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+.live-more-content > button {
+  width: 100%;
+}
+
+
+/* E19: «Agregar aquí» between activities and swipe-to-delete. */
+.editor-insert-row {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+.editor-insert-row button {
+  /* The touch area is as wide as the row and exactly as tall as the gap
+     between two rows (32px), so it never covers a neighbour's duration or
+     «Mover» (hallazgo 1 of docs/auditoria-pantallas/cronograma-id.md). The
+     small dashed «+» dot is drawn through ::before. */
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.editor-insert-row button::before {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-pill);
+}
+/* The gap between rows comes from the insert row alone: the row's own
+   bottom margin (12 / 8 px depending on width) is cancelled here. */
+.shell .editor-timeline > li.editor-block {
+  margin-bottom: 0;
+}
+.shell .editor-timeline > li.editor-block:has(+ li.editor-block) {
+  margin-bottom: var(--space-2);
+}
+.editor-timeline[data-dragging] .editor-insert-row {
+  display: none;
+}
+.editor-insert-row button:hover,
+.editor-insert-row button:focus-visible {
+  color: var(--text);
+}
+.editor-insert-row button:hover::before,
+.editor-insert-row button:focus-visible::before {
+  border-color: var(--accent);
+}
+.editor-block {
+  touch-action: pan-y;
+}
+.editor-block .swipe-actions {
+  grid-area: auto;
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.editor-block .swipe-actions button {
+  min-height: 44px;
+  min-width: 88px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+.editor-block .swipe-actions .swipe-delete {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--panel);
+}
+
+
+/* ConfirmForm wraps its controls in a fieldset to disable them before
+   hydration; the box itself must not show. */
+.confirm-fieldset {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Phones: links and buttons that look like small chips keep a 44px touch area. */
+@media (max-width: 700px) {
+  a.st,
+  button.st {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* A long day label inside the selected-day panel wraps instead of spilling out. */
+.calendar-selected-day .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+/* Canciones: íconos de proveedor (apagados sin enlace) y letra desplegable. */
+.song-links { align-items: center; }
+.song-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); }
+.song-icon[data-off="true"] { opacity: 0.35; }
+.song-lyrics > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
+.lyrics-text { white-space: pre-wrap; border-left: 2px solid var(--line); padding: var(--space-1) var(--space-3); margin: var(--space-2) 0; color: var(--muted); }
+/* «Qué cambió»: added and removed lines marked with +/− and weight, not color. */
+/* One lyric under review: title, actions, what changed, confirm. 8 px between parts (Estándar de pantalla). */
+.review-row { display: grid; gap: var(--space-2); }
+.lyrics-diff { white-space: pre-wrap; margin: var(--space-2) 0; font: inherit; }
+.lyrics-diff > * { display: block; }
+.lyrics-diff ins { text-decoration: none; font-weight: var(--weight-strong); }
+.lyrics-diff ins::before { content: "+ "; }
+.lyrics-diff del::before { content: "− "; }
+
+/* Cobertura: pestañas y navegación del mes (una sola pantalla). */
+.coverage-month-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-3); }
+.coverage-month-nav .coverage-month { margin: 0; flex: 1; text-align: center; }
+.coverage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.coverage-summary strong { font-size: var(--text-coverage-total); }
+.coverage-summary-facts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.coverage-how { margin-block: var(--space-4); }
+.coverage-how summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+
+/* «Mi cuenta»: the password form folds away until asked for. */
+.account-details {
+  padding: var(--space-3) 0;
+}
+.account-details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+}
+.account-details[open] > summary {
+  margin-bottom: var(--space-3);
+}
+
+
+/* Inicio: only the next meeting gets a box; the rest of the screen is flat
+   sections separated by a line, so the eye has one place to start. */
+.panel.home-flat {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+/* Details: balanced card titles, the kicker as a quiet line instead of a
+   tracked uppercase eyebrow, and tabs that ease their color instead of snapping. */
+.home-next h2 { text-wrap: balance; }
+/* The kicker names the card for screen readers; sighted users get the title,
+   the date and the status chip, which already say the same thing. */
+.home-next-kicker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: calc(-1 * var(--space-hairline));
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* The hidden kicker is out of flow, so the title must not inherit its gap. */
+.home-next > .home-next-kicker + * { margin-top: 0; }
+
+/* Emphasis card: one solid button. A ghost action (Cancelar) stays quiet, the
+   "No puedo" is a button like «Confirmar». */
+.home-step .button.button-ghost {
+  background: transparent;
+  color: var(--emphasis-fg);
+  border-color: transparent;
+}
+/* «Confirmar» and «No puedo» are two buttons of the same size; asking to
+   confirm «No puedo» takes the whole row. */
+/* Answering a turn: «Confirmar» over «No puedo», full width, everywhere. */
+.main .answer-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); width: 100%; }
+.main .answer-stack > form:not(.answer-stack) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; }
+.main .answer-stack .button { width: 100%; min-height: 44px; justify-content: center; }
+.main .answer-stack > .overflow-menu { justify-self: end; }
+.main .avisos-requests { margin-block: var(--space-4); }
+.main .avisos-requests > h2 { margin: 0 0 var(--space-2); }
+.main .avisos-requests > .tap-list { margin: 0; }
+.main .invitation-offers form.answer-stack, .main .rehearsal-invite form.answer-stack { margin-top: var(--space-3); }
+
+/* A standalone action above a panel keeps a gap, so the two never touch. */
+.page-action { margin: 0 0 var(--space-4); }
+/* Touch browsers draw an empty date input as a blank box; say what it is. */
+@media (pointer: coarse) {
+  .field input[type="date"][data-empty] { position: relative; }
+  .field input[type="date"][data-empty]::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    inset-inline-start: var(--space-3);
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--muted);
+    pointer-events: none;
+  }
+}
+
+/* Overflow menus stay on the first row: an open «No puedo» form drops below
+   them instead of pushing the «···» button onto its own line. */
+.person-actions > .overflow-menu {
+  order: 1;
+}
+.person-actions > details[open] {
+  order: 2;
+}
+
+

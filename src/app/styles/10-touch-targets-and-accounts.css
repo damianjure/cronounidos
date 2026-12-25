@@ -1,0 +1,577 @@
+/* Remaining sub-44px disclosure and inline action targets. */
+.main summary,
+.predefined-block select,
+.live-more-content a,
+.live-more-content select,
+.live-prestart a {
+  min-height: 44px;
+}
+.live-more-content a {
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .calendar-meeting {
+    padding: 0 var(--space-1);
+    gap: var(--space-1);
+  }
+}
+/* Spacing polish: demo notice, its checkbox and the activity sheet actions. */
+.editor-demo-notice {
+  margin-top: var(--space-4);
+}
+.editor-demo-notice label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.detail-sheet-body > .muted:first-child {
+  margin-bottom: var(--space-4);
+}
+.editor-team-posts > .title-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+}
+.detail-sheet-body > .button {
+  margin-top: var(--space-4);
+}
+/* Text inputs keep the touch minimum outside .field too. */
+.main input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="color"], [type="file"]) {
+  min-height: 44px;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* Month cells: time on its own line, then two lines of name and one of
+     state. The type dot moves to the corner so the text gets the card's width. */
+  .calendar-day .calendar-meeting {
+    position: relative;
+    padding-block: var(--space-1);
+  }
+  .calendar-day .calendar-meeting .calendar-indicator {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    width: 8px;
+    height: 8px;
+  }
+  .calendar-day .calendar-meeting strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: var(--text-xs);
+  }
+  .calendar-day .calendar-meeting strong time {
+    display: block;
+  }
+  /* «2 reuniones» wraps between words, never inside one. */
+  .calendar-day summary {
+    overflow-wrap: normal;
+    word-break: normal;
+    font-size: var(--text-xs);
+  }
+  .calendar-day .calendar-meeting small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .calendar-day .calendar-meeting > span:last-child {
+    overflow-wrap: normal;
+    word-break: normal;
+    min-width: 0;
+    flex: 1;
+  }
+}
+/* Touch links and card links read as links too. */
+.touch-link,
+.main p > a:not([class]) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: var(--weight-strong);
+}
+.member-list h2 a,
+.member-list h3 a {
+  color: inherit;
+}
+@media (max-width: 767px) {
+  .schedule-row-main h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    /* The box stays 44 px to touch; the row only takes the line of text. */
+    margin-block: calc(-1 * var(--space-3));
+  }
+}
+.auth-google button {
+  gap: var(--space-2);
+}
+.google-mark {
+  flex: none;
+}
+
+/* Profile photo (first-entry data). Tokens only. */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--wash);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: var(--weight-bold);
+}
+/* Iniciales del menú de cuenta: no son texto del control (WCAG 2.5.3). */
+/* Tono por persona (07/12/2026): sin foto, cada cara tiene su color. */
+.avatar[data-tone="0"] { background: var(--avatar-0-bg); color: var(--avatar-0-fg); border-color: transparent; }
+.avatar[data-tone="1"] { background: var(--avatar-1-bg); color: var(--avatar-1-fg); border-color: transparent; }
+.avatar[data-tone="2"] { background: var(--avatar-2-bg); color: var(--avatar-2-fg); border-color: transparent; }
+.avatar[data-tone="3"] { background: var(--avatar-3-bg); color: var(--avatar-3-fg); border-color: transparent; }
+.avatar[data-tone="4"] { background: var(--avatar-4-bg); color: var(--avatar-4-fg); border-color: transparent; }
+.avatar[data-tone="5"] { background: var(--avatar-5-bg); color: var(--avatar-5-fg); border-color: transparent; }
+.avatar[data-initials]::before {
+  content: attr(data-initials);
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-sm {
+  width: 36px;
+  height: 36px;
+  font-size: var(--text-sm);
+}
+.avatar-md {
+  width: 56px;
+  height: 56px;
+  font-size: var(--text-md);
+}
+/* Desktop people rows are compact: the 56 px avatar alone filled the target height. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .directory-person .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--text-xs);
+  }
+}
+.avatar-lg {
+  width: 72px;
+  height: 72px;
+  font-size: var(--text-lg);
+}
+.photo-field {
+  display: grid;
+  gap: var(--space-3);
+}
+.photo-field-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.photo-field .check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.photo-field:has(input[type="file"]:focus-visible) label[for="profile-photo"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.profile-summary > div {
+  display: grid;
+  min-width: 0;
+}
+
+/* «Enviar a revisión» (roles-programa S6): minimal, tokens only. */
+.review-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.review-status,
+.review-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.review-status strong {
+  color: var(--text);
+}
+.auth-form .check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+
+
+/* Reportes: the two date fields share the row without overlapping. */
+.report-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.report-range > :first-child,
+.report-range > button {
+  grid-column: 1/-1;
+}
+.report-range .field {
+  min-width: 0;
+  margin: 0;
+}
+.report-range input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.diag-period {
+  align-items: flex-end;
+}
+.diag-period .field {
+  margin: 0;
+}
+
+/* Access audit: a readable public activity and evenly spaced pending actions. */
+.public-agenda .agenda-row { display: grid; grid-template-columns: 75px minmax(0, 1fr) auto; cursor: default; }
+.pending-account { display: grid; gap: var(--space-4); }
+.pending-account form { margin-top: 0; }
+/* The activity leads (16/600); time and length are secondary (14, muted) and
+   sit in aligned columns on every width. A free slot shows a range, so it
+   keeps the stacked layout on phones. */
+.public-agenda .agenda-row { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: baseline; }
+.public-agenda .agenda-row time,
+.public-agenda .agenda-row > .muted {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--muted);
+}
+.public-agenda .agenda-row > span:not(.muted) {
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+}
+@media (max-width: 767px) {
+  .public-agenda .agenda-row.is-free { grid-template-columns: 1fr auto; }
+  .public-agenda .agenda-row.is-free > span:not(.muted) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Audit C: keep explanatory copy available without pushing the work down. */
+.page-help { margin-block: var(--space-4); }
+.page-help > summary { min-height: 44px; padding-block: var(--space-2); color: var(--muted); }
+.page-help > p { margin-top: var(--space-2); }
+
+/* Execution facts wrap independently rather than mixing empty time slots. */
+.live-facts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--space-2) var(--space-3); margin-block:var(--space-3); }
+.live-facts dt { color:var(--muted); }
+.live-facts dd { margin:0; overflow-wrap:anywhere; }
+.live-control-panel, .live-control-offer, .live-control-lost { margin-block:0 var(--space-4); }
+.live-control-panel, .live-control-offer { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+.live-control-panel > :not(button), .live-control-offer > p { flex-basis:100%; margin:0; }
+.live-handover { flex-direction:column; align-items:stretch; max-width:28rem; }
+
+.position-actions { display:flex; align-items:center; gap:var(--space-2); }
+.position-actions > button { flex:1; }
+.position-actions .overflow-menu > summary { margin:0; }
+
+.live-awake { display:inline-flex; vertical-align:middle; margin-inline-start:var(--space-1); }
+
+
+.area-team-list { display:grid; gap:var(--space-2); list-style:none; padding:0; margin-block:var(--space-4); }
+.area-team-link { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:52px; padding:var(--space-3); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--text); text-decoration:none; }
+.area-team-link[aria-current="page"] { border-color:var(--accent); font-weight:var(--weight-bold); }
+/* More specific than the generic first-link-in-list compact rule. */
+.area-team-list li > a.area-team-link { display:flex; min-height:52px; }
+
+/* Phones: loose text links and secondary pills reach the 44px touch minimum. */
+@media (max-width: 700px) {
+  .forward-link,
+  .directory-summary-pending,
+  main li > a:first-child,
+  main > a:first-child,
+  .share-program-page > a:first-child,
+  main p > a:only-child {
+    min-height: 44px;
+  }
+  .directory-summary-pending {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Wide desktop: the selected day sits beside the month grid (the ≥1024px rule above stacks it). */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .calendar-month-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  }
+  .shell:not([data-preview="mobile"]) .calendar-month-layout .calendar-selected-day {
+    margin-top: var(--space-4);
+    padding-top: 0;
+    padding-left: var(--space-5);
+    border-top: 0;
+    border-left: 1px solid var(--control);
+  }
+}
+
+.segmented {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1);
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.segmented legend {
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.segmented label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 96px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-press) var(--ease-out),
+    color var(--duration-press) var(--ease-out);
+}
+.segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.segmented label:has(input:checked) {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-weight: var(--weight-strong);
+}
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.catalog-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.catalog-details {
+  flex: 1;
+  min-width: 0;
+}
+.catalog-details > summary {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: var(--weight-strong);
+}
+/* Only the name wraps; version and field count stay on one line so rows align. */
+.catalog-details > summary > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.catalog-details > summary > .st,
+.catalog-details > summary > .muted {
+  flex: none;
+  white-space: nowrap;
+}
+/* Live console: the bottom navigation is hidden so the action bar is the only
+   fixed bar; «Salir» in the heading is the way out. */
+.shell[data-live] {
+  --bottom-nav-h: 0px;
+}
+.shell[data-live] .bottom-nav {
+  display: none;
+}
+.live-exit {
+  gap: var(--space-2);
+}
+@media (max-width: 1023px) {
+  .live-heading {
+    padding-right: calc(var(--size-touch) + var(--size-live-exit-area) + var(--space-3));
+  }
+  .live-heading .editor-toolbar .button.live-exit {
+    width: auto;
+    padding: 0 var(--space-3);
+  }
+  /* Without min-width:0 the nowrap title keeps its full width and slides under
+     the buttons instead of ending in an ellipsis. */
+  .live-heading > div:first-child {
+    min-width: 0;
+  }
+}
+
+/* ==== Pase de alineación y ritmo vertical ====
+   «Vista Mobile» en la compu muestra una caja de 430px dentro de un navegador
+   ancho: los @media (max-width) del celular no se activan ahí. Se espejan
+   acá solo las reglas móviles que cambian espaciado, para que la vista previa
+   se vea igual que un celular real. */
+.shell[data-preview="mobile"] .main { padding-inline: var(--space-4); }
+.shell[data-preview="mobile"] .settings-row {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.shell[data-preview="mobile"] .member-list .member-row { display: block; }
+.shell[data-preview="mobile"] .main:has(.schedule-bar) > .panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.shell[data-preview="mobile"] .calendar-panel { padding: var(--space-2); }
+.shell[data-preview="mobile"] .calendar-grid { gap: var(--space-hairline); }
+.shell[data-preview="mobile"] .calendar-day { padding: 0; position: relative; min-height: 44px; }
+.shell[data-preview="mobile"] .calendar-day h3 { padding: 0; }
+.shell[data-preview="mobile"] .calendar-day h3 .calendar-day-select { width: calc(100% + 2px); margin-inline: calc(-1 * var(--space-hairline)); }
+.shell[data-preview="mobile"] .calendar-day > details,
+.shell[data-preview="mobile"] .calendar-day > .calendar-meeting { display: none; }
+.shell[data-preview="mobile"] .calendar-day-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-inset);
+  pointer-events: none;
+}
+.shell[data-preview="mobile"] .calendar-legend { display: none; }
+.shell[data-preview="mobile"] .calendar-legend-fold { display: block; margin: var(--space-2) 0; }
+.shell[data-preview="mobile"] .calendar-legend-fold summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.shell[data-preview="mobile"] .calendar-legend-fold ul { margin: var(--space-1) 0; padding-left: var(--space-4); }
+.shell[data-preview="mobile"] .calendar-day .calendar-add { position: absolute; width: 1px; height: 1px; min-height: 0; min-width: 0; overflow: hidden; clip-path: inset(50%); }
+.shell[data-preview="mobile"] .calendar-day .calendar-add:focus-visible { width: 44px; height: 44px; clip-path: none; background: var(--panel); z-index: 1; }
+
+/* Título con píldora o contador: centrados entre sí, no sobre la línea base. */
+h2:has(> .st),
+h3:has(> .st) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Listas: la última fila no cierra con línea ni relleno extra dentro de la tarjeta. */
+.member-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+/* Cuentas y permisos / Con acceso: acciones y detalle con un mismo ritmo. */
+.member-list li > p:has(> .button),
+.member-list li > .button,
+.member-list li > details { margin-top: var(--space-3); }
+
+/* Reuniones: el relleno de la tarjeta ya da el aire; la barra no suma otro. */
+.panel > .schedule-bar:first-child { margin-top: 0; }
+.schedule-bar .schedule-filters { align-items: center; }
+
+/* Invitaciones y accesos: párrafos y botón con aire parejo. */
+.directory-access {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.directory-access > h2,
+.directory-access > p { margin: 0; }
+
+/* Menú de cuenta: «Cerrar sesión» es un ítem más, separado por una línea. */
+.overflow-menu-panel a:hover,
+.overflow-menu-panel button:hover { background: var(--wash); border-radius: var(--radius-sm); }
+.overflow-menu-panel form {
+  margin: var(--space-1) 0 0;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
+}
+.overflow-menu-panel form .button {
+  width: 100%;
+  justify-content: flex-start;
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Calendario: mes y flechas en una sola fila. */
+.calendar-panel .section-title { align-items: center; flex-wrap: nowrap; }
+.calendar-panel .section-title h2 { margin: 0; min-width: 0; }
+.calendar-panel .section-title .editor-toolbar { flex-wrap: nowrap; gap: var(--space-2); flex: none; }
+
+/* Vacíos y tarjetas hermanas: separación entre bloques. */
+.main > .empty + .panel,
+.main > .panel + .empty,
+.main > .muted + .empty { margin-top: var(--space-2); }
+.main > .add-song + p { margin-top: var(--space-3); }
+.panel > h2 + .member-list > li:first-child,
+.panel > p + .member-list > li:first-child { padding-top: var(--space-3); }
+
+/* Campos en una fila con alturas distintas (p. ej. «Nota» con ayuda): cada uno
+   conserva etiqueta pegada a su control en lugar de repartir el sobrante. */
+.field { align-content: start; }
+.field-grid { align-items: start; }
+.meeting-tab-title {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.coverage-overview { display: grid; gap: var(--space-4); margin-block: var(--space-4); }
+.coverage-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); margin: 0; }
+.coverage-stats > div { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); }
+.coverage-stats dt { font-size: var(--text-sm); }
+.coverage-stats dd { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-bold); }
+.coverage-stats dd small { font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.coverage-stats > div[data-alert="true"] dd { color: var(--coverage-red-fg); }
+.coverage-attention { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.coverage-attention li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+
+/* Respuesta en el lugar de la tarjeta (07/12/2026, opción 15): tras responder
+   desde Inicio, una fila con la respuesta guardada y «Cambiar respuesta». */
+.answered-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--coverage-green-bg);
+  border-color: transparent;
+  color: var(--text);
+}
+.answered-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--status-green);
+  color: var(--panel);
+}
+.answered-text { flex: 1 1 12rem; font-weight: var(--weight-strong); }
+.answered-line a { display: inline-flex; align-items: center; min-height: 44px; font-weight: var(--weight-strong); color: var(--accent); }

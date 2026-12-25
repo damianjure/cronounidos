@@ -1,0 +1,539 @@
+/* Disponibilidad (Fase 6, pantalla 2): calendario donde se tocan los días. */
+
+/* Invitaciones a equipos (Fase 6, pantalla 5): tarjeta de pedido por equipo. */
+.invitation-offers > h2 { margin-bottom: var(--space-3); }
+.invitation-offers .request-cards { margin-bottom: var(--space-2); }
+.invitation-card form { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.invitation-card form .button { flex: 1 1 0; gap: var(--space-2); }
+.invitation-offers > .hint { font-size: var(--text-sm); }
+
+/* Tipos y plantillas (Fase 6, pantalla 6): una fila por plantilla con su resumen. */
+.catalog-details > summary.catalog-two-line > span { display: flex; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.catalog-details > summary.catalog-two-line small { font-size: var(--text-sm); font-weight: var(--weight-regular); }
+
+/* Tipos y plantillas (Fase 6, pantalla 6): una fila por plantilla con su resumen. */
+.catalog-details > summary.catalog-two-line > span { display: flex; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.catalog-details > summary.catalog-two-line small { font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.invitation-card h3 { font-size: var(--text-md); font-weight: var(--weight-strong); }
+
+/* Cierre de la reunión (Fase 6, pantalla 7): recap con el tiempo real como titular. */
+.meeting-recap { display: grid; gap: var(--space-4); margin-bottom: var(--space-4); }
+.recap-hero { text-align: center; padding: var(--space-5) var(--space-4); border-radius: var(--radius); background: var(--emphasis-bg); color: var(--emphasis-fg); }
+.recap-hero > p { margin: 0; font-size: var(--text-sm); color: var(--emphasis-muted); }
+.recap-hero > strong { display: block; font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: var(--leading-display); margin-block: var(--space-2); font-variant-numeric: tabular-nums; }
+.recap-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.recap-stats > div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
+.recap-stats dt { font-size: var(--text-sm); color: var(--muted); }
+.recap-stats dd { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.meeting-recap h2 { margin-bottom: var(--space-2); }
+.person-row .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.cierre-teams { margin-bottom: var(--space-4); gap: var(--space-2); }
+.cierre-teams .person-row > summary { width: 100%; }
+.cierre-feedback { gap: var(--space-2); }
+.cierre-feedback > .notice, .cierre-feedback > .page-help { margin: 0; }
+.recap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.recap-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.recap-list p { margin: var(--space-1) 0 0; }
+.recap-bar { display: flex; height: 8px; margin-top: var(--space-2); border-radius: var(--radius-pill); overflow: hidden; background: var(--line); }
+.recap-bar > span { display: block; background: var(--accent); }
+.recap-bar > span[data-over] { background: var(--coverage-yellow-fg); }
+.recap-notes li { display: flex; flex-direction: column; }
+
+/* Fase 7 · registro, ingreso y cuenta: pasos, ayudas y barra de acción. */
+.auth-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--text-sm); color: var(--muted); }
+.auth-pass { position: relative; display: block; }
+.auth-pass input { width: 100%; padding-right: var(--space-7); }
+.auth-eye { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.auth-forgot { font-size: var(--text-sm); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(var(--space-3) * -1); }
+.auth-form .auth-note { font-size: var(--text-sm); }
+.auth-sent { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.auth-sent .button { justify-self: stretch; }
+.auth-sent .auth-show { justify-self: center; min-height: 44px; }
+.auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.auth-show { padding: 0; min-height: 24px; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+.auth-form input[readonly] { background: var(--wash); }
+.auth-rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-weight: var(--weight-regular, 400); color: var(--muted); }
+.auth-rules li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.auth-rules li[data-ok] { color: var(--accent); }
+.auth-help { font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
+/* /actualizar-clave only: «Mostrar» and the help link reach 44 px. */
+.update-page .auth-help { display: inline-flex; align-items: center; min-height: 44px; }
+.auth-actions { display: grid; gap: var(--space-3); }
+.auth-actions.bar { position: sticky; bottom: 0; padding-block: var(--space-3); background: var(--panel); }
+.auth-form .form-message:focus { outline: none; }
+.auth-form .form-message a { text-decoration: underline; text-underline-offset: 3px; }
+.auth-logout { color: var(--danger); justify-self: center; }
+.profile-summary .auth-edit { margin-left: auto; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
+.auth-step { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--muted); }
+.auth-links .muted { text-decoration: none; }
+.auth-links .muted a { text-decoration: underline; text-underline-offset: 4px; }
+.auth-form form + .muted { margin-top: var(--space-4); }
+/* Inicio: under the «Después» title the teams fold sits right below it. */
+.inicio-group .panel.home-flat.home-areas {
+  padding-top: 0;
+}
+/* 3.3 · pestañas de Preparar con ícono */
+.reunion-sub a {
+  gap: var(--space-2);
+}
+.faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 4.2 · encabezado de Crono */
+.icon-button-round {
+  border-radius: var(--radius-pill);
+  border-color: transparent;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+}
+.live-heading .editor-toolbar {
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.crono-counters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-block: var(--space-2);
+}
+.crono-counters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+.crono-counters a[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.crono-card-faces {
+  margin-block: var(--space-1) 0;
+}
+
+/* Mi equipo › Puestos: initials, name and role, answer, then the action. */
+.team-positions li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.team-positions li > span:not(.avatar):not(.st) {
+  flex: 1 1 10rem;
+}
+
+/* Pilot (02/12/2026): typographic hierarchy on Preparar › Personas.
+   Detail text 13/20, titles at weight 600, pills 24 px, controls 44 px visible. */
+.vista-personas-reunion small,
+.vista-personas-reunion .muted,
+.vista-personas-reunion .required-legend,
+.vista-personas-reunion .field-label {
+  font-size: var(--text-xs);
+  line-height: var(--leading-pill);
+}
+.vista-personas-reunion h1,
+.vista-personas-reunion strong {
+  font-weight: var(--weight-strong);
+}
+/* Pilot (02/12/2026): one collapsible row per team on Preparar › Personas. */
+.vista-personas-reunion .team-accordion > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.vista-personas-reunion .team-accordion > summary h2 {
+  margin: 0;
+}
+
+/* Acortar pantallas (06/12/2026): the answer row of a person is shared by
+   Personas and Confirmaciones, so its look does not depend on the screen. */
+.person-row > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; cursor: pointer; }
+.person-row > summary .st { flex: none; white-space: nowrap; }
+.person-row > summary > div { min-width: 0; }
+.person-row > summary h3 { margin: 0; }
+.panel:has(> .person-row:not([open])) { padding-block: var(--space-1); }
+
+/* Acortar pantallas (06/12/2026): a folded row says its state in a pill that
+   never breaks in two; the name gives way instead. */
+.vista-personas-reunion .team-accordion > summary .st {
+  flex: none;
+  white-space: nowrap;
+}
+.vista-personas-reunion .team-accordion > summary > div {
+  min-width: 0;
+}
+
+/* Pilot (02/12/2026): spacing rhythm. 8 between cards of one group, 12 under a
+   group title, 32 between groups. */
+.vista-personas-reunion .reunion-kicker {
+  margin-top: var(--space-group);
+  margin-bottom: var(--space-2);
+}
+
+/* Option B (10/12/2026): cards 12 inside, 8 apart, like the page standard. */
+.vista-personas-reunion .panel:where(:not(.empty)) {
+  padding: var(--space-3);
+}
+
+.vista-personas-reunion .people-summary {
+  margin-block: var(--space-2);
+  padding: var(--space-3);
+}
+
+/* Audit 07/12/2026 (owner): «Estado por equipo», «Puestos por equipo» and
+   «Respuestas» are section titles here, so 20/700 like any h2, not 14 px kickers. */
+.main .vista-personas-reunion h2.reunion-kicker {
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-compact);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
+.vista-personas-reunion .panel + .panel {
+  margin-top: var(--space-2);
+}
+
+/* Pilot (02/12/2026): a closed team row is just the 44px touch row. */
+.vista-personas-reunion .panel:has(> .team-accordion:not([open])) {
+  padding-block: var(--space-1);
+}
+
+/* Programa › Contenido por equipo (02/12/2026): one 44px row per team. */
+.team-content-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.team-content-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.team-content-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+
+/* `main li > a:first-child` (32px) is more specific than the class alone: this
+   one keeps the row at the 44px touch target. */
+.team-content-list .team-content-link {
+  min-height: 44px;
+}
+
+.team-content-link > span:first-child {
+  flex: 1;
+}
+
+/* A group title inside a card keeps no extra top margin; the help row is one
+   44px line, not a 60px block. */
+.vista-personas-reunion .panel > .reunion-kicker {
+  margin-top: 0;
+}
+
+.vista-personas-reunion .page-help {
+  margin-block: var(--space-2);
+}
+
+.vista-personas-reunion .page-help > summary {
+  padding-block: 0;
+}
+
+/* Pilot (02/12/2026): same hierarchy and rhythm on Inicio. */
+.vista-inicio h1,
+.vista-inicio strong {
+  font-weight: var(--weight-strong);
+}
+
+
+.vista-inicio .member-list li {
+  padding-block: var(--space-3);
+}
+
+.vista-inicio .inicio-group + .inicio-group {
+  margin-top: var(--space-group);
+}
+
+.vista-inicio .home-meeting-item {
+  padding-block: var(--space-1);
+}
+
+/* Inicio hierarchy (02/12/2026): header option A, clear title steps, cards
+   that separate from the page background. Color only through tokens. */
+.vista-inicio .page-heading {
+  margin-bottom: var(--space-3);
+}
+
+.vista-inicio .page-heading .inicio-greeting {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.vista-inicio h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+
+/* Rule 11 (E3, 07/12/2026): section titles 20/800 in sentence case, with the
+   count or action on the right. */
+.vista-inicio .inicio-group-title {
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-compact);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+.vista-inicio .inicio-group-title .title-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: calc(-1 * var(--space-3));
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+/* Option 1 (E3): the emphasis card says when, what you do and where to go. */
+.vista-inicio .emphasis-card h2,
+.vista-inicio .inicio-respond > h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-compact);
+}
+/* Option 1 shows the label the other cards keep for screen readers only:
+   the one uppercase line on the screen (rule 11). */
+.vista-inicio .emphasis-card > .home-next-kicker {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  color: var(--emphasis-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.emphasis-when {
+  margin: 0;
+  color: var(--emphasis-muted);
+  font-variant-numeric: tabular-nums;
+}
+.emphasis-turn {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid color-mix(in srgb, var(--emphasis-fg) 25%, transparent);
+}
+.emphasis-turn > span {
+  color: var(--emphasis-muted);
+  font-size: var(--text-xs);
+}
+/* «Para hacer» rows lead with a 10 px dot: how urgent, not what kind. */
+.todo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.todo-dot[data-tone="warn"] { background: var(--coverage-yellow-fg); }
+.todo-dot[data-tone="bad"] { background: var(--coverage-red-fg); }
+.todo-dot[data-tone="ok"] { background: var(--coverage-green-fg); }
+/* Coordinación and Admin: each «Para hacer» row says how many it holds. */
+.todo-count { display: inline-grid; place-items: center; min-width: var(--space-6); height: var(--space-6); flex: none; border-radius: var(--radius-pill); background: var(--wash); color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.vista-inicio .inicio-group-title .muted { font-weight: var(--weight-regular); }
+.inicio-subtitle { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--muted); }
+.fecha-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.fecha-row > .button { flex: none; min-height: 44px; }
+.emphasis-turn > strong {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+/* The emphasis card keeps its own title size. */
+.vista-inicio .home-next-focus :is(h2, h3) {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-compact);
+}
+
+.vista-inicio .panel,
+.vista-inicio .home-next {
+  border-color: color-mix(in srgb, var(--control) 45%, var(--line));
+}
+
+
+/* Inicio: compact welcome card and «Para vos» rows (02/12/2026). */
+.vista-inicio .home-step {
+  padding: var(--space-3);
+}
+
+.vista-inicio .home-step > * + * {
+  margin-top: var(--space-2);
+}
+
+.vista-inicio .home-step .welcome-areas {
+  margin-block: 0;
+}
+
+.vista-inicio .home-step form {
+  margin-top: var(--space-3);
+}
+
+.vista-inicio .tap-row > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  row-gap: 0;
+  align-items: center;
+}
+
+.vista-inicio .tap-row > a > :not(.tap-row-text):not(.tap-row-arrow):not(:first-child) {
+  margin-top: var(--space-1);
+}
+
+.vista-inicio .tap-row > a > .tap-row-text {
+  grid-column: 2;
+}
+
+/* Without a lead the text starts at the edge instead of after an empty column. */
+.vista-inicio .tap-row > a > .tap-row-text:first-child {
+  grid-column: 1 / span 2;
+}
+
+.vista-inicio .tap-row > a > .tap-row-icon,
+.vista-inicio .tap-row > a > :first-child:not(.tap-row-text) {
+  grid-row: 1 / span 2;
+}
+
+.vista-inicio .tap-row > a > .tap-row-arrow {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.vista-inicio .tap-row > a > :not(.tap-row-text):not(.tap-row-arrow):not(:first-child) {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+}
+
+/* Inicio: the request list sits inside the Ahora card, not as a card in a card. */
+.vista-inicio .inicio-respond {
+  padding: var(--space-4);
+}
+
+.vista-inicio .inicio-respond .tap-list {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.vista-inicio .inicio-respond .tap-row:first-child > a {
+  padding-top: 0;
+}
+
+.vista-inicio .inicio-respond > :empty {
+  display: none;
+}
+
+/* Inicio «Después»: each fold is a card like «Para vos», with compact rows. */
+.vista-inicio .inicio-group .panel.home-flat {
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--control) 45%, var(--line));
+  border-radius: var(--radius);
+  padding-inline: var(--space-3);
+}
+
+.vista-inicio .inicio-group .panel.home-flat + .panel.home-flat {
+  margin-top: var(--space-2);
+}
+
+.vista-inicio .home-fold details[open] {
+  padding-bottom: var(--space-2);
+}
+
+.vista-inicio .home-fold details[open] > summary {
+  margin-bottom: 0;
+}
+
+.vista-inicio .home-fold .member-list li {
+  padding-block: var(--space-2);
+}
+
+.vista-inicio .home-fold .member-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.vista-inicio .home-fold .home-meeting-item .touch-link {
+  min-height: 0;
+}
+
+.vista-inicio > .tap-list {
+  margin-top: var(--space-group);
+  margin-bottom: 0;
+  border-color: color-mix(in srgb, var(--control) 45%, var(--line));
+}
+
+.vista-inicio .tap-row > a {
+  align-content: center;
+}
+
+.vista-inicio .home-fold .home-meeting-item p {
+  margin: 0;
+}
+
+.vista-inicio .inicio-respond .tap-row:last-child > a {
+  padding-bottom: 0;
+}
+
+/* A row without a state chip has one line of grid: nothing to span. */
+.vista-inicio .tap-list .tap-row > a:not(:has(> :nth-child(4))) > :is(*, :first-child, .tap-row-arrow) {
+  grid-row: 1;
+}
+
+.vista-inicio .inicio-group > .tap-list,
+.vista-inicio .inicio-group > section > .tap-list + .tap-list {
+  margin-top: var(--space-2);
+}
+
+/* Inicio welcome / all-clear card: its title is a real title, spacing is even. */
+.vista-inicio .home-step h3 {
+  line-height: var(--leading-compact);
+}
+
+.vista-inicio .home-step .setup-steps {
+  margin-top: 0;
+}
+
+.vista-inicio .inicio-group > p.muted {
+  margin: var(--space-2) 0 0;
+}
+

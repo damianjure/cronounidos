@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 
@@ -22,6 +21,7 @@ vi.mock("@/components/submit-button", async () => {
 });
 import { SwapCard } from "@/components/bandeja/cambio";
 import { assignmentNoticeList } from "@/lib/notifications/model";
+import { readAppCss } from "./helpers/app-css";
 
 // Ported from tests/avisos-botones.test.ts: the swap the planner decides is a
 // card of «Responder» now, with its two answers and the text buttons.
@@ -60,7 +60,7 @@ it("«Ver reunión» sits in a row of text buttons", () => {
 });
 
 it("the row's links are not underlined", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(
     /\.notice-links \.touch-link\s*\{[^}]*text-decoration:\s*none/,
   );

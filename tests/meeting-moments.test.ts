@@ -498,6 +498,6 @@ it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compart
 });
 
 it("el vivo vuelve a la reunión", () => {
-  const live = readFileSync("src/components/live/live-console.tsx", "utf8");
+  const live = readFileSync("src/components/live/live-header.tsx", "utf8");
   expect(live).toContain("href={`/cronograma/${snapshot.meetingId}/en-vivo`}");
 });

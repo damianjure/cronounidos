@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { durationLabel } from "@/lib/reports";
+import { readAppCss } from "./helpers/app-css";
 
 it("an hour or more is said in hours, never «100 min»", () => {
   expect(durationLabel(0)).toBe("0 min");
@@ -16,7 +16,7 @@ it("long spans read as hours and days instead of raw minutes", () => {
 });
 
 it("catalog rows keep version and field count on one line", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(/\.catalog-details > summary \{[^}]*flex-wrap: nowrap/);
   expect(css).toMatch(
     /\.catalog-details > summary > \.muted \{[^}]*white-space: nowrap/,

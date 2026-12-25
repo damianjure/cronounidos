@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+const css = readAppCss();
 
 // Owner report: opening the ⋮ menu next to «Crear» in the /cronograma heading
 // pushed it onto its own full-width row. The panel is absolutely positioned,

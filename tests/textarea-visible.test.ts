@@ -1,10 +1,7 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
+const css = readAppCss().replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("textarea baseline", () => {
   it("gives every bare textarea a visible border and background", () => {
