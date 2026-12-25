@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { isConfirmed } from "@/lib/confirmed";
-import { loadTeamReadyMeetings } from "@/lib/team-ready";
+import { loadMissingTasks, loadTeamReadyMeetings } from "@/lib/team-ready";
 import { collectDates, requestForm } from "@/lib/availability/dates";
 import {
   MAX_FORMATION_MEMBERS,
@@ -177,6 +177,21 @@ export async function markTeamReady(form: FormData) {
     form.get("back") === "equipo"
       ? `/mi-area?area=${team.data}&meeting=${meeting.data}&${key}=${code}`
       : back(team.data, "personas", key, code);
+  const refused = (error: Parameters<typeof isDbError>[0]) =>
+    redirect(
+      answer(
+        "error",
+        isDbError(error, "meetingClosed")
+          ? "cerrada"
+          : isDbError(error, "forbidden")
+            ? "permiso"
+            : "guardar",
+      ),
+    );
+  // Necesaria tasks always block, also after the warning about positions.
+  const tasks = await loadMissingTasks(access, meeting.data, team.data);
+  if (tasks.missing === undefined) return refused(tasks.error);
+  if (tasks.missing > 0) return redirect(answer("error", "tareas"));
   // An incomplete team may still be marked, but only after the warning: the
   // missing count comes from the base, never from the client.
   if (!isConfirmed(form)) {
@@ -189,18 +204,7 @@ export async function markTeamReady(form: FormData) {
     p_meeting: meeting.data,
     p_team: team.data,
   });
-  if (error) {
-    return redirect(
-      answer(
-        "error",
-        isDbError(error, "meetingClosed")
-          ? "cerrada"
-          : isDbError(error, "forbidden")
-            ? "permiso"
-            : "guardar",
-      ),
-    );
-  }
+  if (error) return refused(error);
   refresh(team.data);
   revalidatePath(`/cronograma/${meeting.data}/personas`);
   revalidatePath(`/cronograma/${meeting.data}/personas`);

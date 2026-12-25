@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({
   board: vi.fn(),
   ready: vi.fn(),
+  missingTasks: vi.fn(async () => ({ missing: 0 })),
   coordination: vi.fn(),
 }));
 vi.mock("@/lib/staffing/board", () => ({ loadPositionsBoard: m.board }));
@@ -15,15 +16,23 @@ vi.mock("@/lib/formations", async (original) => ({
   ...(await original<typeof import("@/lib/formations")>()),
   loadTeamFormations: async () => null,
 }));
-vi.mock("@/lib/team-ready", () => ({ loadTeamReady: m.ready }));
+vi.mock("@/lib/team-ready", () => ({
+  loadTeamReady: m.ready,
+  loadMissingTasks: m.missingTasks,
+}));
 vi.mock("@/app/(interno)/mi-area/equipo/actions", () => ({
   markTeamReady: vi.fn(),
 }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
-    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
-      React.createElement("button", null, children),
+    SubmitButton: ({
+      children,
+      disabled,
+    }: {
+      children: import("react").ReactNode;
+      disabled?: boolean;
+    }) => React.createElement("button", { disabled }, children),
   };
 });
 // The sheet only mounts on tap: draw what it would hold.
@@ -266,6 +275,16 @@ describe("PositionsMissing", () => {
     expect(html).not.toContain("Falta responder");
     expect(html).toContain("Marcar equipo listo");
     expect(html).toContain('name="back" value="equipo"');
+  });
+  it("with a necesaria task undone, the button waits and says why", async () => {
+    m.board.mockResolvedValue(loaded(view(done)));
+    m.ready.mockResolvedValue([{ teamId: team, state: "building" }]);
+    m.missingTasks.mockResolvedValueOnce({ missing: 1 });
+    const html = await draw();
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Marcar equipo listo/);
+    expect(html).toContain(
+      "Para marcar el equipo listo falta 1 tarea necesaria.",
+    );
   });
   it("already ready, or not the Responsable: no button", async () => {
     m.board.mockResolvedValue(loaded(view(done)));

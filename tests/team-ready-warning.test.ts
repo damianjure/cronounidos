@@ -15,7 +15,10 @@ vi.mock("next/navigation", () => ({
   },
 }));
 import { markTeamReady } from "../src/app/(interno)/mi-area/equipo/actions";
-import { missingWarning } from "../src/app/(interno)/mi-area/equipo/ready-warning";
+import {
+  missingWarning,
+  tasksBlock,
+} from "../src/app/(interno)/mi-area/equipo/ready-warning";
 
 const team = "70000000-0000-4000-8000-000000000001";
 const meeting = "70000000-0000-4000-8000-000000000009";
@@ -26,24 +29,48 @@ const form = (confirmed: boolean) => {
   if (confirmed) f.set("confirmed", "1");
   return f;
 };
-const withTeam = (confirmedCount: number, required: number) =>
+const task = (required: boolean, done: boolean) => ({
+  id: "70000000-0000-4000-8000-000000000002",
+  title: "Tarea ficticia",
+  note: null,
+  required,
+  done,
+  doneAt: null,
+  doneByProduction: false,
+  canClose: true,
+  assignees: [],
+});
+const prep = (tasks: ReturnType<typeof task>[]) => ({
+  meetingId: meeting,
+  teamId: team,
+  state: "pending",
+  canManage: true,
+  tasks,
+});
+const withTeam = (
+  confirmedCount: number,
+  required: number,
+  tasks: ReturnType<typeof task>[] = [],
+) =>
   m.rpc.mockImplementation(async (name: string) =>
-    name === "team_ready_meetings"
-      ? {
-          data: [
-            {
-              meetingId: meeting,
-              title: "Reunión",
-              date: "2026-12-12",
-              time: null,
-              state: "building",
-              confirmed: confirmedCount,
-              required,
-            },
-          ],
-          error: null,
-        }
-      : { data: null, error: null },
+    name === "list_area_prep"
+      ? { data: prep(tasks), error: null }
+      : name === "team_ready_meetings"
+        ? {
+            data: [
+              {
+                meetingId: meeting,
+                title: "Reunión",
+                date: "2026-12-12",
+                time: null,
+                state: "building",
+                confirmed: confirmedCount,
+                required,
+              },
+            ],
+            error: null,
+          }
+        : { data: null, error: null },
   );
 const marks = () => m.rpc.mock.calls.filter(([n]) => n === "mark_team_ready");
 
@@ -65,6 +92,38 @@ it("marks a complete team without confirmation", async () => {
   withTeam(2, 2);
   await expect(markTeamReady(form(false))).rejects.toThrow("ok=listo");
   expect(marks()).toHaveLength(1);
+});
+
+// Pasada en el celular (25/12/2026): se aceptaba con una tarea necesaria sin
+// hacer, contra lo decidido el 05/12 y el 09/12/2026.
+it("refuses a team with a necesaria task undone, even confirmed", async () => {
+  withTeam(2, 2, [task(true, false), task(true, true)]);
+  for (const confirmed of [false, true])
+    await expect(markTeamReady(form(confirmed))).rejects.toThrow(
+      "error=tareas",
+    );
+  expect(marks()).toHaveLength(0);
+});
+
+it("an optional task undone does not block", async () => {
+  withTeam(2, 2, [task(false, false), task(true, true)]);
+  await expect(markTeamReady(form(false))).rejects.toThrow("ok=listo");
+  expect(marks()).toHaveLength(1);
+});
+
+it("without knowing the tasks, it marks nothing", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { code: "57014" } });
+  await expect(markTeamReady(form(true))).rejects.toThrow("error=guardar");
+  expect(marks()).toHaveLength(0);
+});
+
+it("says what is missing, in singular and plural", () => {
+  expect(tasksBlock(1)).toBe(
+    "Para marcar el equipo listo falta 1 tarea necesaria.",
+  );
+  expect(tasksBlock(2)).toBe(
+    "Para marcar el equipo listo faltan 2 tareas necesarias.",
+  );
 });
 
 it("words the warning in singular and plural", () => {
