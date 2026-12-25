@@ -5,16 +5,7 @@ import Link from "next/link";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import {
-  DndContext,
-  type Modifier,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  closestCenter,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -89,6 +80,7 @@ import {
   useEditorPersistence,
   useSilentAutosave,
 } from "./use-editor-persistence";
+import { useBlockReorder } from "./use-block-reorder";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
 import type { MeetingReview } from "@/lib/editor/review";
@@ -110,8 +102,6 @@ import {
 import { editorAgenda } from "@/lib/agenda/model";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { MoveIcon } from "@/components/ui-icons";
-// dnd-kit modifier: keep only the vertical movement of the dragged card.
-const lockVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
 export function MeetingEditor({
   initial,
@@ -245,8 +235,6 @@ export function MeetingEditor({
     demo,
     practice,
   });
-  const [dragOverId, setDragOverId] = useState<string | null>(null);
-  const [dragging, setDragging] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const duplicateSheet = useRef<HTMLDialogElement>(null);
   const templateSheet = useRef<HTMLDialogElement>(null);
@@ -260,18 +248,15 @@ export function MeetingEditor({
   } | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const router = useRouter();
-  const [keyboardDrag, setKeyboardDrag] = useState<{
-    key: string;
-    target: number;
-  } | null>(null);
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 7 } }),
-    // The handle has touch-action: none, so it never scrolls: a short distance
-    // starts the drag without the wait a delay would add.
-    useSensor(TouchSensor, {
-      activationConstraint: { distance: 4 },
-    }),
-  );
+  const {
+    dndProps,
+    dragging,
+    keyboardDrag,
+    dragOverId,
+    keyboardToggle,
+    keyboardMove,
+    keyboardCancel,
+  } = useBlockReorder({ snapshot, requestMove });
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
   const active = snapshot.blocks.find((b) => b.clientKey === selected);
   const activeFree = active ? isFreeBlock(active) : false;
@@ -729,43 +714,6 @@ export function MeetingEditor({
       ),
     });
   };
-  function keyboardToggle(key: string) {
-    if (keyboardDrag?.key === key) {
-      const before = snapshot.blocks.findIndex(
-        (block) => block.clientKey === key,
-      );
-      const target = keyboardDrag.target;
-      setKeyboardDrag(null);
-      if (before !== target) requestMove(key, target);
-      return;
-    }
-    const index = snapshot.blocks.findIndex((block) => block.clientKey === key);
-    if (index >= 0) setKeyboardDrag({ key, target: index });
-  }
-  function keyboardMove(key: string, offset: number) {
-    setKeyboardDrag((current) =>
-      current?.key === key
-        ? {
-            key,
-            target: Math.max(
-              0,
-              Math.min(snapshot.blocks.length - 1, current.target + offset),
-            ),
-          }
-        : current,
-    );
-  }
-  function dragEnd(event: DragEndEvent) {
-    setDragOverId(null);
-    setDragging(false);
-    if (!event.over || event.active.id === event.over.id) return;
-    const target = snapshot.blocks.findIndex(
-      (b) => b.clientKey === event.over?.id,
-    );
-    if (target < 0) return;
-    requestMove(String(event.active.id), target);
-  }
-
   const unavailable = unavailableOn(unavailability, snapshot.metadata.date);
   const headingSummary = editorHeadingSummary({
     title: snapshot.metadata.title,
@@ -1519,42 +1467,7 @@ export function MeetingEditor({
               ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`
               : ""}
           </p>
-          <DndContext
-            id="editor-blocks"
-            sensors={sensors}
-            accessibility={{
-              screenReaderInstructions: {
-                draggable:
-                  "Para mover una actividad, presioná Espacio, usá las flechas y confirmá con Espacio. Escape cancela.",
-              },
-              announcements: {
-                onDragStart: ({ active }) =>
-                  `Moviendo ${snapshot.blocks.find((block) => block.clientKey === active.id)?.name ?? "actividad"}.`,
-                onDragOver: ({ over }) =>
-                  over
-                    ? `Destino: posición ${snapshot.blocks.findIndex((block) => block.clientKey === over.id) + 1} de ${snapshot.blocks.length}.`
-                    : "Fuera de la lista.",
-                onDragEnd: ({ active, over }) =>
-                  over
-                    ? `${snapshot.blocks.find((block) => block.clientKey === active.id)?.name ?? "Actividad"} soltada en posición ${snapshot.blocks.findIndex((block) => block.clientKey === over.id) + 1}.`
-                    : "Movimiento cancelado.",
-                onDragCancel: () => "Movimiento cancelado.",
-              },
-            }}
-            collisionDetection={closestCenter}
-            // The list only reorders vertically: pin the card to that axis so
-            // it does not slide sideways under the finger.
-            modifiers={[lockVerticalAxis]}
-            onDragStart={() => setDragging(true)}
-            onDragOver={(event) =>
-              setDragOverId(event.over ? String(event.over.id) : null)
-            }
-            onDragCancel={() => {
-              setDragOverId(null);
-              setDragging(false);
-            }}
-            onDragEnd={dragEnd}
-          >
+          <DndContext id="editor-blocks" {...dndProps}>
             <SortableContext
               items={snapshot.blocks.map((b) => b.clientKey)}
               strategy={verticalListSortingStrategy}
@@ -1616,7 +1529,7 @@ export function MeetingEditor({
                       onKeyboardMove={(offset) =>
                         keyboardMove(b.clientKey, offset)
                       }
-                      onKeyboardCancel={() => setKeyboardDrag(null)}
+                      onKeyboardCancel={keyboardCancel}
                       onSelect={() => {
                         if (mobile) openEdit(b.clientKey);
                         else selectBlock(b.clientKey);

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 export const EDITOR_FILES = [
   "src/components/editor/meeting-editor.tsx",
   "src/components/editor/use-editor-persistence.ts",
+  "src/components/editor/use-block-reorder.ts",
 ];
 
 export const readEditorSource = () =>
