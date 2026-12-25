@@ -1,26 +1,13 @@
 "use client";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
-import { Fragment, useMemo, useRef, useState } from "react";
-import { DndContext } from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { EmptyState } from "@/components/empty-state";
+import { useRef, useState } from "react";
 import { AddSheet } from "./add-sheet";
 import { DuplicateSheet } from "./duplicate-sheet";
-import { QuickAdd } from "./quick-add";
-import {
-  blocksToComplete,
-  missingResponsiblesLabel,
-  sectionTotals,
-} from "@/lib/editor/completion";
 import { useWorshipView } from "@/lib/worship/context";
 import { worshipForBlock } from "@/lib/worship/view";
 import type { TeamPosts } from "@/lib/editor/team-posts";
 import type { DetailTab } from "./detail-panel";
-import { ChevronRight, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -39,7 +26,6 @@ import {
   type EditorSnapshot,
   emptyBlock,
 } from "@/lib/editor/model";
-import { SortableBlock } from "./sortable-block";
 import { predefinedBlock } from "@/lib/program/parts";
 import { blockFromTemplate } from "@/lib/editor/templates";
 import { BlockPicker } from "./block-picker";
@@ -57,6 +43,7 @@ import { usePublishFlow } from "./use-publish-flow";
 import { useDuplicateMeeting } from "./use-duplicate-meeting";
 import { EditorMetadata } from "./editor-metadata";
 import { useBlockActions } from "./use-block-actions";
+import { EditorTimeline } from "./editor-timeline";
 import { RehearsalEditor } from "./rehearsal-editor";
 import {
   EditorErrorNotice,
@@ -79,7 +66,6 @@ import {
   AgendaDetails,
   type AgendaFrame,
 } from "@/components/agenda/agenda-view";
-import { MoveIcon } from "@/components/ui-icons";
 
 export function MeetingEditor({
   initial,
@@ -218,15 +204,7 @@ export function MeetingEditor({
   const [insertAt, setInsertAt] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
-  const {
-    dndProps,
-    dragging,
-    keyboardDrag,
-    dragOverId,
-    keyboardToggle,
-    keyboardMove,
-    keyboardCancel,
-  } = useBlockReorder({ snapshot, requestMove });
+  const reorder = useBlockReorder({ snapshot, requestMove });
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
   const leaveDialog = useUnsavedChanges(dirty || busy, {}, { back: dirty });
   const totalMinutes =
@@ -310,18 +288,7 @@ export function MeetingEditor({
     setDetailTab(tab);
     setConverting(null);
   }
-  const {
-    partsToken,
-    addBlock,
-    removeWithUndo,
-    requestDelete,
-    edit,
-    editBlock,
-    setSongLead,
-    addPart,
-    addParallel,
-    addQuick,
-  } = useBlockActions({
+  const actions = useBlockActions({
     snapshot,
     setSnapshot,
     selected,
@@ -333,33 +300,18 @@ export function MeetingEditor({
     openAdded: sheet.openAdded,
     closeIfEditing: sheet.closeIfEditing,
   });
+  const {
+    addBlock,
+    removeWithUndo,
+    requestDelete,
+    edit,
+    editBlock,
+    addPart,
+    addParallel,
+  } = actions;
   const openSheet = (at: number | null) => {
     setInsertAt(at);
     setSheetOpen(true);
-  };
-  // Section totals under each header and the activities still without somebody
-  // in charge («Faltan N responsables»).
-  const sectionTotalsByKey = useMemo(
-    () => sectionTotals(snapshot.blocks),
-    [snapshot.blocks],
-  );
-  const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship);
-  const missingLabel = missingResponsiblesLabel(toComplete.length);
-  const [completeStep, setCompleteStep] = useState(0);
-  const goToComplete = () => {
-    const target = toComplete[completeStep % toComplete.length];
-    if (!target) return;
-    setCompleteStep((n) => n + 1);
-    const row = document.querySelector<HTMLElement>(
-      `[data-drag-key="${target.clientKey}"]`,
-    );
-    row?.scrollIntoView({ block: "center" });
-    // Straight to «Personas»: that is where who is in charge gets chosen.
-    pickPeople(target.clientKey);
-  };
-  const pickPeople = (key: string) => {
-    if (mobile) openEdit(key, "personas");
-    else selectBlock(key, "personas");
   };
   const sheetAbove =
     insertAt === null
@@ -604,158 +556,22 @@ export function MeetingEditor({
       )}
       {!mobile && metadataPanel}
       <div className="editor-layout">
-        <section className="panel timeline-panel">
-          <div className="section-title">
-            <h2>Actividades</h2>
-            <div className="editor-add-actions desktop-editor-control">
-              <Button
-                type="button"
-                disabled={busy}
-                onClick={() => openSheet(null)}
-              >
-                <Plus size={18} />
-                Agregar
-              </Button>
-            </div>
-          </div>
-          <p className="visually-hidden" aria-live="polite" aria-atomic="true">
-            {keyboardDrag
-              ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`
-              : ""}
-          </p>
-          <DndContext id="editor-blocks" {...dndProps}>
-            <SortableContext
-              items={snapshot.blocks.map((b) => b.clientKey)}
-              strategy={verticalListSortingStrategy}
-            >
-              {toComplete.length > 0 && (
-                <button
-                  type="button"
-                  className="editor-to-complete"
-                  onClick={goToComplete}
-                >
-                  <span>{missingLabel}</span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-              )}
-              <ol
-                className="editor-timeline"
-                data-dragging={dragging || undefined}
-                data-drag-over={
-                  keyboardDrag
-                    ? snapshot.blocks[keyboardDrag.target]?.clientKey
-                    : (dragOverId ?? undefined)
-                }
-              >
-                {snapshot.blocks.map((b, index) => (
-                  <Fragment key={b.clientKey}>
-                    <SortableBlock
-                      block={b}
-                      onDelete={() => requestDelete(b.clientKey)}
-                      typeName={
-                        catalog.blockTypes.find(
-                          (type) => type.id === b.blockTypeId,
-                        )?.name
-                      }
-                      people={catalog.people}
-                      songs={catalog.songs}
-                      onSongLead={(songId, personId) =>
-                        setSongLead(b.clientKey, songId, personId)
-                      }
-                      onAddPart={() => addPart(b.clientKey)}
-                      sectionTotal={sectionTotalsByKey.get(b.clientKey)}
-                      onDuration={(seconds) =>
-                        editBlock(b.clientKey, { durationSeconds: seconds })
-                      }
-                      partsOpenToken={
-                        partsToken?.key === b.clientKey ? partsToken.n : 0
-                      }
-                      time={times[index]}
-                      index={index}
-                      count={snapshot.blocks.length}
-                      selected={selected === b.clientKey}
-                      busy={busy}
-                      keyboardActive={keyboardDrag?.key === b.clientKey}
-                      keyboardTarget={
-                        keyboardDrag
-                          ? keyboardDrag.target === index
-                          : dragOverId === b.clientKey
-                      }
-                      onKeyboardToggle={() => keyboardToggle(b.clientKey)}
-                      onKeyboardMove={(offset) =>
-                        keyboardMove(b.clientKey, offset)
-                      }
-                      onKeyboardCancel={keyboardCancel}
-                      onSelect={() => {
-                        if (mobile) openEdit(b.clientKey);
-                        else selectBlock(b.clientKey);
-                      }}
-                      onPickPeople={() => pickPeople(b.clientKey)}
-                      onMove={(offset) => void move(b.clientKey, offset)}
-                    />
-                    {index < snapshot.blocks.length - 1 && (
-                      <li className="editor-insert-row">
-                        <button
-                          type="button"
-                          disabled={busy}
-                          aria-label={`Agregar después de ${b.name}`}
-                          onClick={() => openSheet(index + 1)}
-                        >
-                          <Plus size={16} aria-hidden="true" />
-                          <span className="visually-hidden">Agregar aquí</span>
-                        </button>
-                      </li>
-                    )}
-                  </Fragment>
-                ))}
-              </ol>
-            </SortableContext>
-          </DndContext>
-          {mobile && snapshot.blocks.length > 0 && (
-            <p className="editor-end-forecast">
-              <Clock size={18} aria-hidden="true" />
-              {headingSummary.endForecast}
-            </p>
-          )}
-          {(() => {
-            // Under the message when the list is empty, at its foot otherwise.
-            const addBlocks = (
-              <div className="editor-add">
-                <QuickAdd
-                  types={catalog.blockTypes}
-                  busy={busy}
-                  onAdd={addQuick}
-                  onMore={() => openSheet(null)}
-                />
-              </div>
-            );
-            return snapshot.blocks.length ? (
-              addBlocks
-            ) : (
-              <EmptyState
-                title="Todavía no hay actividades"
-                hint="Agregá la primera de la reunión."
-                action={addBlocks}
-              />
-            );
-          })()}
-          <details className="page-help">
-            <summary>Cómo funciona</summary>
-            <dl className="facts">
-              <dt>Mover</dt>
-              <dd>
-                Arrastrá la manija{" "}
-                <MoveIcon size={16} className="drag-help-icon" />, o con teclado
-                Espacio y flechas. Tocar una actividad abre el detalle.
-              </dd>
-              <dt>Borrador</dt>
-              <dd>
-                Lo que guardás queda en borrador; la reunión publicada no cambia
-                hasta que se publique.
-              </dd>
-            </dl>
-          </details>
-        </section>
+        <EditorTimeline
+          mobile={mobile}
+          busy={busy}
+          snapshot={snapshot}
+          catalog={catalog}
+          times={times}
+          selected={selected}
+          reorder={reorder}
+          actions={actions}
+          coveredByWorship={coveredByWorship}
+          openEdit={openEdit}
+          selectBlock={selectBlock}
+          move={move}
+          openSheet={openSheet}
+          endForecast={headingSummary.endForecast}
+        />
         <BlockDetailSheet
           mobile={mobile}
           open={sheet.open}
