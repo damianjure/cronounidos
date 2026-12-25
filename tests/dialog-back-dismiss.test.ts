@@ -338,15 +338,17 @@ describe("the entry of a menu closed by a tap outside", () => {
     vi.advanceTimersByTime(1000);
     expect(history.back).not.toHaveBeenCalled();
   });
-  it("goes back at once with Escape, also inside a sheet", () => {
+  // Later, it would drop the answer of a save sent from the dialog it opened.
+  it("goes back at once with no touch under way, also inside a sheet", () => {
     const { history, menu } = setup({ cronoDetail: { owner: "s", depth: 1 } });
     menu.retire();
-    vi.advanceTimersByTime(100);
     expect(history.back).toHaveBeenCalledTimes(1);
   });
   it("does nothing if a menu is open again", () => {
     const { history, menu, reopen } = setup();
+    menu.down();
     menu.retire();
+    menu.up();
     reopen();
     vi.advanceTimersByTime(1000);
     expect(history.back).not.toHaveBeenCalled();

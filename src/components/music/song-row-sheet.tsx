@@ -39,9 +39,9 @@ export function SongRowSheet({
     { description: "Lo que cambiaste de esta canción se pierde." },
   );
   const params = useSearchParams();
-  const forceRef = useRef(sheet.force);
+  const forceRef = useRef(sheet.close);
   useEffect(() => {
-    forceRef.current = sheet.force;
+    forceRef.current = sheet.close;
   });
   useEffect(() => {
     if (params.get("ok") || params.get("error")) forceRef.current();

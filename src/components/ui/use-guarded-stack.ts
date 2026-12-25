@@ -31,14 +31,14 @@ export function useGuardedStack<T>(
   // Already decided to close: saved, or chose to lose what was typed.
   const decided = useRef(false);
   const asking = useRef(false);
-  const closeRef = useRef<() => void>(undefined);
-  const force = () => {
+  const closeRef = useRef<(after?: () => void) => void>(undefined);
+  const close = (after?: () => void) => {
     decided.current = true;
-    closeRef.current?.();
+    closeRef.current?.(after);
   };
   const leave = async () => {
     if (busy) return;
-    if (decided.current || !unsaved()) return force();
+    if (decided.current || !unsaved()) return close();
     if (asking.current) {
       // Back over the question: it goes, the sheet stays.
       if (topEntryOwner(history.state) === "dialog") history.back();
@@ -54,12 +54,14 @@ export function useGuardedStack<T>(
     asking.current = false;
     if (!lose) return;
     onDiscard?.();
-    force();
+    close();
   };
   const stack = useDetailStack<T>(
     () => {
+      // First: a save closes the sheet before React renders «not busy, saved».
+      if (decided.current) return true;
       if (busy) return false;
-      if (decided.current || !unsaved()) return true;
+      if (!unsaved()) return true;
       // Back already left the sheet's entry: ask once the stack is back on it.
       window.addEventListener("popstate", () => void leave(), { once: true });
       return false;
@@ -80,8 +82,8 @@ export function useGuardedStack<T>(
     openRoot: fresh(stack.openRoot),
     /** Closes, asking first if something would be lost. */
     leave,
-    /** Closes without asking. */
-    force,
+    /** Closes without asking: saved, or nothing left to lose. */
+    close,
     dialog,
   };
 }
