@@ -5,16 +5,19 @@ import {
 } from "@/lib/live/replacements";
 import { LiveReplacements } from "./live-replacements";
 import { useState } from "react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/access-denied";
 import { type LiveSnapshot } from "@/lib/live/model";
-import { otherDayStartWarning, prestartSummary } from "@/lib/live/presentation";
+import { otherDayStartWarning } from "@/lib/live/presentation";
 import { canActAsController } from "@/lib/live/model";
 import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { useLiveSync } from "./use-live-sync";
+import { LiveProgramChanges } from "./live-program-changes";
+import { LiveResume } from "./live-resume";
+import { LiveActionBar } from "./live-action-bar";
+import { LiveDialogs, type LiveDialogName } from "./live-dialogs";
 import { LiveHeader } from "./live-header";
 import { LiveControlPanels } from "./live-control-panels";
 import { LiveNowCard } from "./live-now-card";
@@ -30,15 +33,9 @@ import { useLiveCandidates } from "./use-live-candidates";
 import { useLiveRelaySignals } from "./use-live-relay-signals";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { InterruptionPanel } from "./interruption-panel";
-import { LiveMessageComposer } from "./live-message-composer";
-import { LiveActionsMenu } from "./live-actions-menu";
-import { LiveDialog } from "./live-dialog";
-import { HandoverPicker } from "./handover-picker";
-import { LiveCloseConfirm } from "./live-close-confirm";
-import { LiveStartConfirm } from "./live-start-confirm";
 import { useBlockSongs } from "./use-block-songs";
 import { useWorshipSongs } from "./use-worship-songs";
-import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
+import { liveMenu, type LiveMenuAction } from "@/lib/live/menu";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
 import { useWakeLock } from "./use-wake-lock";
@@ -52,8 +49,8 @@ export function LiveConsole({
   initialReplacements?: LiveReplacementSummary[];
   answersHref?: string;
 }) {
-  // Reading, clock, Realtime and reconnection live in useLiveSync; this
-  // component keeps the screen and the commands.
+  // Reading, clock, Realtime and reconnection live in useLiveSync, the commands
+  // in useLiveCommands; this component wires them and lays out the screen.
   const {
     snapshot,
     now,
@@ -131,9 +128,7 @@ export function LiveConsole({
     "finish" | "interrupt"
   >("interrupt");
   // Dialog opened from the ⋮ menu (one at a time).
-  const [dialog, setDialog] = useState<
-    "message" | "note" | "handover" | "interrupt" | "close" | null
-  >(null);
+  const [dialog, setDialog] = useState<LiveDialogName>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
   const { stage, setStage, stageDialog, stageTrigger, closeStage } =
     useStageView();
@@ -193,7 +188,6 @@ export function LiveConsole({
     waiting,
     allDone,
     nextName,
-    notes,
     partNow,
   } = view;
   const startWarning =
@@ -346,65 +340,13 @@ export function LiveConsole({
         active={snapshot.status === "running"}
       />
       {changes.show && snapshot.canOperate && (
-        <section
-          className="notice live-pending-changes"
-          aria-label="Cambios del programa"
-          data-testid="live-pending-changes"
-        >
-          <p role="status">
-            <strong>{changes.notice}.</strong>
-            {pendingChanges?.sentByName
-              ? ` Los envió ${pendingChanges.sentByName}.`
-              : ""}
-          </p>
-          <details>
-            <summary>Revisar los cambios</summary>
-            <ul>
-              {changes.lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            {changes.currentQuestion === "changed" && (
-              <p>
-                Hay cambios en la actividad en curso. Podés dejarla como está
-                ejecutándose o aplicarle los cambios también.
-              </p>
-            )}
-            {changes.currentQuestion === "removed" && (
-              <p>
-                Los cambios quitan la actividad en curso. Si los aplicás, esa
-                actividad termina ahora y queda sin actividad en curso.
-              </p>
-            )}
-            {changes.canApply ? (
-              <>
-                {changes.currentQuestion !== "removed" && (
-                  <Button
-                    disabled={pending || !online}
-                    onClick={() => void applyChanges(false)}
-                  >
-                    {changes.currentQuestion === "changed"
-                      ? "Aplicar sin tocar la actividad en curso"
-                      : "Aplicar cambios"}
-                  </Button>
-                )}{" "}
-                {changes.currentQuestion !== "none" && (
-                  <Button
-                    variant="outline"
-                    disabled={pending || !online}
-                    onClick={() => void applyChanges(true)}
-                  >
-                    {changes.currentQuestion === "removed"
-                      ? "Aplicar y quitar la actividad en curso"
-                      : "Aplicar también a la actividad en curso"}
-                  </Button>
-                )}
-              </>
-            ) : (
-              <p className="muted">{changes.blocked}</p>
-            )}
-          </details>
-        </section>
+        <LiveProgramChanges
+          changes={changes}
+          pendingChanges={pendingChanges}
+          pending={pending}
+          online={online}
+          applyChanges={applyChanges}
+        />
       )}
       {interrupted.kind === "interrupted" &&
         (snapshot.canOperate || snapshot.canLead) && (
@@ -416,112 +358,19 @@ export function LiveConsole({
       {interrupted.kind === "interrupted" &&
         snapshot.canLead &&
         resumeOptions && (
-          <section
-            className="notice live-resume"
-            aria-label="Reanudar la jornada"
-            data-testid="live-resume"
-          >
-            <p>
-              <strong>Reanudar la jornada.</strong> Elegí cómo sigue. La
-              interrupción no cuenta como tiempo de ejecución.
-            </p>
-            <label className="field">
-              Cómo sigue
-              <select
-                value={resumeChoice}
-                onChange={(e) => {
-                  setResumeChoice(e.target.value);
-                  setResumeMinutes("");
-                }}
-              >
-                <option value="">Elegir…</option>
-                {resumeOptions.interrupted && (
-                  <option value={resumeOptions.interrupted.id}>
-                    Continuar «{resumeOptions.interrupted.name}»
-                  </option>
-                )}
-                {resumeOptions.pending.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    Pasar a «{p.name}»
-                  </option>
-                ))}
-                {!resumeOptions.interrupted && (
-                  <option value="none">Sin actividad en curso</option>
-                )}
-              </select>
-            </label>
-            {resumeOptions.interrupted &&
-              resumeChoice === resumeOptions.interrupted.id && (
-                <label>
-                  Minutos restantes{" "}
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={Math.max(
-                      1,
-                      Math.ceil(
-                        resumeOptions.interrupted.remainingSeconds / 60,
-                      ),
-                    )}
-                    max={Math.floor(
-                      resumeOptions.interrupted.durationSeconds / 60,
-                    )}
-                    placeholder={String(
-                      Math.ceil(
-                        resumeOptions.interrupted.remainingSeconds / 60,
-                      ),
-                    )}
-                    value={resumeMinutes}
-                    onChange={(e) => setResumeMinutes(e.target.value)}
-                  />
-                  <span className="muted">
-                    {" "}
-                    Ya se ejecutaron{" "}
-                    {Math.floor(
-                      resumeOptions.interrupted.executedSeconds / 60,
-                    )}{" "}
-                    min de{" "}
-                    {Math.floor(resumeOptions.interrupted.durationSeconds / 60)}
-                    .
-                    {resumeOptions.interrupted.remainingSeconds === 0
-                      ? " Ya llegó al tiempo planificado: indicá el tiempo adicional."
-                      : ""}
-                  </span>
-                </label>
-              )}
-            <Button
-              disabled={
-                pending ||
-                !online ||
-                !resumeChoice ||
-                (resumeOptions.interrupted?.id === resumeChoice &&
-                  resumeOptions.interrupted.remainingSeconds === 0 &&
-                  resumeMinutes === "")
-              }
-              onClick={() => void resume()}
-            >
-              Reanudar la jornada
-            </Button>
-            <details>
-              <summary>Cerrar jornada</summary>
-              <p>No se podrá reanudar. Lo pendiente queda sin hacer.</p>
-              <label className="live-close-confirm">
-                <input
-                  type="checkbox"
-                  checked={closeDayAck}
-                  onChange={(e) => setCloseDayAck(e.target.checked)}
-                />{" "}
-                Entiendo que es definitivo
-              </label>
-              <Button
-                variant="outline"
-                disabled={pending || !online || !closeDayAck}
-                onClick={() => void closeDay()}
-              >
-                Cerrar jornada definitivamente
-              </Button>
-            </details>
-          </section>
+          <LiveResume
+            resumeOptions={resumeOptions}
+            resumeChoice={resumeChoice}
+            setResumeChoice={setResumeChoice}
+            resumeMinutes={resumeMinutes}
+            setResumeMinutes={setResumeMinutes}
+            closeDayAck={closeDayAck}
+            setCloseDayAck={setCloseDayAck}
+            pending={pending}
+            online={online}
+            resume={resume}
+            closeDay={closeDay}
+          />
         )}
       {interrupted.kind === "pending" &&
         (snapshot.canOperate || snapshot.canLead) && (
@@ -538,171 +387,40 @@ export function LiveConsole({
           {requestInterruption}
         </section>
       )}
-      {operating &&
-        snapshot.status === "running" &&
-        !canStartClose &&
-        !allDone && (
-          <p className="muted" data-testid="live-lead-note">
-            Solo el Coordinador de reunión o Admin puede cerrar la reunión.
-          </p>
-        )}
       {operating && (
-        <section className="live-actionbar" aria-label="Acciones en vivo">
-          {startWarning && (
-            <p className="live-start-warning" role="alert">
-              {startWarning}
-            </p>
-          )}
-          <LiveActionsMenu
-            everyone={menu.everyone}
-            leaders={menu.leaders}
-            more={menu.more}
-            disabled={(action) =>
-              action === "message" || action === "note"
-                ? action === "message" && !online
-                : !online || pending || (action === "finish_block" && !active)
-            }
-            onSelect={chooseMenuAction}
-          />
-          {allDone && canStartClose && (
-            <details
-              onToggle={(e) => {
-                if (!e.currentTarget.open)
-                  setCloseFoldRound((round) => round + 1);
-              }}
-            >
-              <summary className="button button-primary">
-                Cerrar reunión
-              </summary>
-              <LiveCloseConfirm
-                key={closeFoldRound}
-                disabled={pending || !online}
-                onConfirm={() => void operate("close")}
-              />
-            </details>
-          )}
-          {snapshot.status === "ready" && !canStartClose ? (
-            <p className="muted" data-testid="live-lead-note">
-              Solo el Coordinador de reunión o Admin puede iniciar la reunión.
-            </p>
-          ) : snapshot.status === "ready" && canTake === false ? (
-            <p role="status">
-              Para iniciar tenés que estar confirmado en esta reunión.{" "}
-              <Link href="/bandeja?tab=responder" className="link-action">
-                Ver mis pendientes
-              </Link>
-            </p>
-          ) : snapshot.status === "ready" ? (
-            confirmStart ? (
-              <LiveStartConfirm
-                summary={prestartSummary(snapshot.confirmations)}
-                answersHref={answersHref}
-                disabled={pending || !online || !snapshot.blocks.length}
-                onCancel={() => setConfirmStart(false)}
-                onConfirm={() => {
-                  setConfirmStart(false);
-                  void operate("start");
-                }}
-              />
-            ) : (
-              <Button
-                disabled={pending || !online || !snapshot.blocks.length}
-                onClick={() => setConfirmStart(true)}
-              >
-                Iniciar reunión
-              </Button>
-            )
-          ) : !online && advance ? (
-            <Button disabled>Esperando conexión…</Button>
-          ) : (
-            advance
-          )}
-        </section>
+        <LiveActionBar
+          snapshot={snapshot}
+          view={view}
+          menu={menu}
+          online={online}
+          pending={pending}
+          canTake={canTake}
+          startWarning={startWarning}
+          chooseMenuAction={chooseMenuAction}
+          closeFoldRound={closeFoldRound}
+          setCloseFoldRound={setCloseFoldRound}
+          confirmStart={confirmStart}
+          setConfirmStart={setConfirmStart}
+          operate={operate}
+          answersHref={answersHref}
+          advance={advance}
+        />
       )}
-      <LiveDialog
-        open={dialog === "message"}
-        title="Enviar mensaje"
-        onClose={() => setDialog(null)}
-      >
-        {operating && (
-          <LiveMessageComposer
-            meetingId={snapshot.meetingId}
-            teams={snapshot.messageTeams}
-            stageMessage={snapshot.stageMessage?.body ?? null}
-            disabled={!online}
-            onChange={() => void refresh()}
-          />
-        )}
-      </LiveDialog>
-      <LiveDialog
-        open={dialog === "note"}
-        title="Indicación de la actividad"
-        onClose={() => setDialog(null)}
-      >
-        {notes.length > 0 ? (
-          notes.map((note) => (
-            <div key={note.tag} className="live-note">
-              <h3>
-                {note.tag} · {note.name}
-              </h3>
-              <p>{note.text}</p>
-            </div>
-          ))
-        ) : (
-          <p className="muted">
-            Ni la actividad en curso ni la que sigue tienen indicación para en
-            vivo.
-          </p>
-        )}
-      </LiveDialog>
-      <LiveDialog
-        open={dialog === "handover"}
-        title="Ceder el control"
-        description="Lo seguís teniendo hasta que lo acepte."
-        onClose={() => setDialog(null)}
-      >
-        <HandoverPicker
-          candidates={candidates}
-          disabled={pending || !online}
-          error={candidateError}
-          onSend={(userId) => {
-            void handOver(userId);
-            setDialog(null);
-          }}
-          onCancel={() => setDialog(null)}
-        />
-      </LiveDialog>
-      <LiveDialog
-        open={dialog === "interrupt"}
-        title="Interrumpir jornada"
-        description="La jornada se detiene y se avisa a las personas asignadas. Se conservan las actividades realizadas y sus tiempos; las que no empezaron quedan como no realizadas. Si otra persona controla el vivo, primero se le pregunta si la actividad en curso terminó o se interrumpió."
-        onClose={() => setDialog(null)}
-      >
-        <Button
-          variant="outline"
-          disabled={pending || !online}
-          onClick={() => {
-            void interrupt("request");
-            setDialog(null);
-          }}
-        >
-          Pedir la interrupción
-        </Button>
-      </LiveDialog>
-      <LiveDialog
-        open={dialog === "close"}
-        title="Cerrar reunión"
-        description={closeWarning(active?.name ?? null)}
-        onClose={() => setDialog(null)}
-      >
-        <LiveCloseConfirm
-          disabled={pending || !online}
-          onConfirm={() => {
-            setDialog(null);
-            void operate("close");
-          }}
-        />
-      </LiveDialog>
+      <LiveDialogs
+        snapshot={snapshot}
+        view={view}
+        dialog={dialog}
+        setDialog={setDialog}
+        operating={operating}
+        online={online}
+        pending={pending}
+        refresh={refresh}
+        candidates={candidates}
+        candidateError={candidateError}
+        handOver={handOver}
+        interrupt={interrupt}
+        operate={operate}
+      />
       {stage && (
         <LiveStageView
           stageDialog={stageDialog}
