@@ -21,8 +21,8 @@ export function TeamReadyList({
     <section className="panel" aria-labelledby="team-ready-title">
       <h2 id="team-ready-title">Equipo listo</h2>
       <p className="muted">
-        Avisa a Coordinación. Si alguien se baja o se reabre una tarea, se
-        desmarca solo.
+        Avisa a Coordinación. Si alguien se baja o se reabre una tarea
+        necesaria, se desmarca solo.
       </p>
       {meetings.length === 0 ? (
         <p className="muted">No hay reuniones por venir con este equipo.</p>

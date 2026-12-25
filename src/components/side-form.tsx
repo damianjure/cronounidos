@@ -41,10 +41,10 @@ export function useTypedForm(inPlace: boolean) {
       event.stopImmediatePropagation();
       const submitter = event.submitter;
       const goOn = await confirm({
-        title: "¿Cerrar sin guardar?",
+        title: "¿Seguir sin guardar?",
         description:
-          "Lo que escribiste en otra parte de esta pantalla se pierde si cerrás.",
-        confirmLabel: "Cerrar sin guardar",
+          "Lo que escribiste en otra parte de esta pantalla se pierde.",
+        confirmLabel: "Seguir sin guardar",
         cancelLabel: "Seguir editando",
       });
       if (!goOn || !other.isConnected) return;

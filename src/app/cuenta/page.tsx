@@ -260,7 +260,7 @@ export default async function Account({
           {teamIds.length > 0 && (
             <p className="muted">
               Si decís que podés, te asignamos al puesto de tu función
-              principal.
+              principal, si está libre.
             </p>
           )}
           <TeamChoice notice={params.equipos} />

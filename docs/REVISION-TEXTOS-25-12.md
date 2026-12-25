@@ -66,3 +66,15 @@
 | 35 | El enlace deja de existir. Quien lo tuviera agregado dejará de recibir novedades. No se puede deshacer. | Quien lo usaba deja de recibir novedades. No se puede deshacer. |
 | 36 | Pierde el acceso y los permisos que tenía en este equipo, y se quitan sus asignaciones futuras. Conserva su cuenta y sus otros equipos. | Pierde el acceso a este equipo y sus asignaciones futuras. Conserva su cuenta y sus otros equipos. |
 | 37 | «Quitar», «Quitar como responsable», «responsable» en minúscula | Siempre «Quitar como Responsable» |
+
+### Ajustes aprobados después de la revisión (25/12/2026)
+
+Reemplazan lo aprobado arriba en los números que se indican.
+
+| N.º | Queda | Motivo |
+|---|---|---|
+| 3 | No se generó el reporte. Elegí un período de hasta dos años. | Un reporte de un solo día sí funciona. |
+| 23 | Si decís que podés, te asignamos al puesto de tu función principal, si está libre. | Con el puesto ocupado no asigna. |
+| 32 | Avisa a Coordinación. Si alguien se baja o se reabre una tarea necesaria, se desmarca solo. | Con las otras tareas no se desmarca. |
+| 33 | «¿Seguir sin guardar?» con «Seguir editando» y «Seguir sin guardar», solo al guardar una parte de la pantalla con otra sin guardar | Ahí no se cierra nada. |
+| — | No se pudo responder. Reintentá. (pedido entre equipos) | El otro error de la misma acción ya dice «responder». |

@@ -14,7 +14,7 @@ const source = files("src").map((file) => ({
   file,
   // Comments are not user-visible; JSX text wraps over lines.
   text: readFileSync(file, "utf8")
-    .replace(/\/\*[\s\S]*?\*\/|(?<![:"'`])\/\/.*$/gm, "")
+    .replace(/(?<![\w"'`])\/\*[\s\S]*?\*\/|(?<![:"'`])\/\/.*$/gm, "")
     .replace(/\s+/g, " "),
 }));
 
@@ -29,10 +29,13 @@ const offenders = (pattern: RegExp, allowed: string[] = []) =>
 
 it("una falla que se puede repetir dice «Reintentá.»", () => {
   expect(
-    offenders(/prob[aá] de nuevo|intent[aá] de nuevo|volv[eé] a intentar/i, [
-      // Not a retry: it waits for the next day.
-      "Probá de nuevo mañana si no hay novedades.",
-    ]),
+    offenders(
+      /prob[aá] de nuevo|intent[aá] de nuevo|volv[eé] a intentar|(?:prob|intent)[aá] nuevamente/i,
+      [
+        // Not a retry: it waits for the next day.
+        "Probá de nuevo mañana si no hay novedades.",
+      ],
+    ),
   ).toEqual([]);
 });
 
@@ -44,6 +47,8 @@ it("perder lo escrito siempre pregunta «¿Cerrar sin guardar?»", () => {
   expect(
     offenders(
       /¿Seguir sin guardar\?|¿Salir sin|¿Salir de la reunión\?|¿Descartar los cambios|¿Querés descartarlos\?/,
+      // Nothing closes there: another form of the same screen goes on.
+      ['title: "¿Seguir sin guardar?"'],
     ),
   ).toEqual([]);
 });

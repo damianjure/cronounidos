@@ -32,7 +32,7 @@ export async function resolveTeamRequest(
           "No se pudo responder. Puede que ya esté resuelta. Actualizá la página.",
       };
   } catch {
-    return { error: "No se pudo resolver la solicitud. Reintentá." };
+    return { error: "No se pudo responder. Reintentá." };
   }
   revalidatePath("/personas");
   revalidatePath("/mi-area/equipo");

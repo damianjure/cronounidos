@@ -10,7 +10,6 @@ it("says why a role save was refused when the roles changed meanwhile", () => {
   expect(html("cambio")).toContain(
     "No se guardó: los cargos cambiaron mientras tenías la ficha abierta.",
   );
-  expect(html("cambio")).toContain("No se guardó:");
 });
 
 it("says the team is full when a fifth Responsable is refused", () => {
