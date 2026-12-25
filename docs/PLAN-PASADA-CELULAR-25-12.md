@@ -2,7 +2,7 @@
 
 Recorre en el Samsung real los 29 puntos de [PENDIENTES › Por probar › En el Android](PENDIENTES.md) y lo publicado el 24 y el 25/12/2026. No es la revisión completa: esa sigue siendo [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) (12 a 15 horas, toda la app con todos los roles).
 
-**Estado: sin correr.** Falta conectar el teléfono.
+**Estado: corrida entera el 25/12/2026** en un Samsung S23, con la versión `ec85cc2`. El resultado está en la [sección 7](#7-resultado). No se arregló nada durante la pasada.
 
 ## 1. Cómo se prueba
 
@@ -48,3 +48,63 @@ Si no hay nadie, esos tres quedan como «no se pudo probar».
 ## 6. Fuera de alcance
 
 iPhone y Safari (3 puntos), TalkBack y lector de pantalla (6), producción y cuentas reales (16), paneles de Supabase, Brevo y Google (3), y el escritorio más allá de las sesiones de la Mac.
+
+## 7. Resultado
+
+De los 29 puntos: **16 funcionan, 9 fallan, 3 quedaron en parte y 1 no se pudo probar.** «Falla» quiere decir que al menos una cosa del punto salió mal; la nota dice cuál. Las fallas y su causa en el código están en [PENDIENTES › Pasada en el celular](PENDIENTES.md).
+
+| # | Punto | Resultado | Qué se vio |
+| --- | --- | --- | --- |
+| 1 | Agregar canciones, equipo del día, voces y «Agregar persona» | falla | Los guardados seguidos quedan y «Atrás» cierra primero el teclado y después la hoja. En Setlist el teclado se cierra tras cada canción. El correo real sigue en «cuenta real» |
+| 2 | Lo del 22/12/2026: detalle de actividad, fecha nueva de un ensayo, equipos invitados | funciona | La pregunta por la fecha sale en Inicio y Bandeja. «Equipos invitados» ofrece el equipo propio (baja) |
+| 3 | A7: barra de Puestos, error de «Nueva reunión», mensaje + predicador | falla | Puestos bien; el error es el globo de Chrome; «mensaje + predicador» sin probar |
+| 4 | Actividad abierta frente al arrastre de filas | funciona | Reordenó y quedó tras recargar, con arrastre por cable. Falta el pulgar |
+| 5 | «Atrás» con hojas de Mi cuenta y del integrante | funciona | Cierra las cinco hojas de Mi cuenta. En Equipo, el integrante no abre hojas propias |
+| 6 | Censo de modales, avisos y `?error=` | funciona | Los avisos vistos no tapan la barra. Un error queda detrás del pie fijo (media) |
+| 7 | Cuenta suspendida, «Pedir que revisen mi caso» | funciona | El segundo toque dice «Ya avisamos a Admin hoy» |
+| 8 | Datos sin conexión y cierres de sesión | funciona | Suspendida, eliminada y cambio de usuario: no quedan datos personales |
+| 9 | Desborde horizontal en el editor y la ficha | funciona | Sin desborde, también con títulos largos |
+| 10 | Ficha de canción: acordes y tono | falla | Transposición y modo oscuro bien; las secciones no se separan. Escritorio sin mirar |
+| 11 | E17, ofertas y nombramientos en el teléfono | funciona | Unirse por enlace, proponer, aceptar, retirar y quitar un Responsable |
+| 12 | Campo rápido del editor con el teclado | falla | No lo tapa ninguna barra, pero el teclado se cierra tras cada alta |
+| 13 | En vivo, Fase 4 | funciona | Las otras pantallas cambian en 0,3 a 0,4 s |
+| 14 | Alta del ensayo e invitaciones | funciona | Aceptar desde el equipo invitado, sin probar |
+| 15 | Hoja de la canción con el teclado | falla | «Guardar nota» borra tono y voz sin guardar |
+| 16 | Mi área en el celular real | funciona | Sin cortes a la vista |
+| 17 | Primer puesto, calendario de escritorio, permisos de Música y Multimedia | en parte | Primer puesto y permisos bien; el calendario de escritorio no aplica en el teléfono |
+| 18 | Que la app se pueda instalar | funciona | Chrome del teléfono no informa ningún impedimento. Falta aceptar el cartel |
+| 19 | QR de punta a punta | en parte | El código abre la invitación correcta en el teléfono; por enlace se llegó hasta el rol puesto. Falta la cámara |
+| 20 | Recorrido R2 a R9 | falla | Todo bien salvo «Equipo listo» |
+| 21 | Relevamiento de UI (capturas) | en parte | Hay capturas de lo recorrido, no de toda la app |
+| 22 | «Revisá tu correo», reenvío a los 60 s y `/recuperar` | funciona | Llegó el segundo correo y `/recuperar` con sesión lleva a Inicio |
+| 23 | Sin globo nativo | falla | El globo sale en casi todos los formularios y a veces queda tapado |
+| 24 | Altas, invitaciones, cesión y sin conexión | falla | Todo bien salvo la copia sin conexión, que muestra otras canciones |
+| 25 | «Me encargo», «Terminar», PDF, WhatsApp, Cobertura, «Ver las 13» | funciona | No se envió ningún mensaje |
+| 26 | Cierre en el celular real | funciona | La nota se guardó con el teclado real y sigue tras recargar |
+| 27 | Formaciones, «Equipo listo», Recursos, Música y «Alabanza» | falla | «Equipo listo» acepta una tarea necesaria sin hacer; el resto bien |
+| 28 | Control del vivo sin red | funciona | Avisa, no deja avanzar, la suplente toma a los 44 s y al volver no saltea ni repite |
+| 29 | Esqueletos y fundidos | no se pudo probar | Con capturas no se puede juzgar el parpadeo |
+
+### Lo publicado el 24 y el 25/12/2026
+
+- **Retirar una propuesta de Responsable ya aceptada:** funciona. Dice «Ya aceptó ser Responsable: no se cambió nada» y el cargo sigue igual en la base.
+- **Enlace para una persona del directorio:** funciona. Confirma el nombre y no deja una segunda ficha.
+- **«Atrás» con cambios sin guardar en el editor:** funciona. Pregunta antes de salir.
+- **«Reintentar» al publicar:** falla sin conexión en una reunión ya publicada; no aparece nada.
+
+### Las cinco fallas de prioridad alta
+
+1. Sin conexión, la copia de la reunión muestra otras canciones y otros tonos que el Setlist.
+2. Publicar sin conexión no avisa nada.
+3. Guardar una parte de una pantalla borra lo escrito en otra (Setlist y Equipo).
+4. El teclado se cierra después de cada actividad del campo rápido.
+5. «Marcar equipo listo» se acepta con una tarea necesaria sin hacer.
+
+### Comprobaciones aparte
+
+- **Cancelar «¿Querés descartarlos?»:** respondiendo que no, la hoja queda abierta con lo escrito. Se comprobó haciendo que la página responda que no; el botón «Cancelar» del cartel de Chrome no se tocó.
+- **Canción que parecía perderse:** no se pierde. El editor guarda solo a los 4 segundos y en ese momento ignora los toques.
+
+### Límites
+
+Las capturas quedaron en la computadora del propietario, fuera del repositorio. Los toques se hicieron por cable, no con el dedo. Una aceptación fuera de término (baja) se vio solo en la computadora. Al terminar se cerró la sesión del teléfono y se apagaron la app, la base local y la conexión por cable. No se cambió ningún ajuste del teléfono ni nada en producción.
