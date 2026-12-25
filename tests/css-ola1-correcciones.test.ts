@@ -65,7 +65,7 @@ it("the bordered ghost reaches only alertdialogs and .mi-area-ghost", () => {
     expect(cssValue(sel, "min-height"), sel).toBe("44px");
   }
   for (const file of [
-    "src/app/(interno)/mi-area/page.tsx",
+    "src/components/area/area-tasks.tsx",
     "src/app/(interno)/mi-area/equipo/page.tsx",
   ]) {
     const source = readFileSync(file, "utf8");

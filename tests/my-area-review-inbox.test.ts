@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   pending: { data: [] as unknown, error: null as unknown },
   prep: { data: null as unknown, error: null as unknown },
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
 vi.mock("@/components/submit-button", async () => {
