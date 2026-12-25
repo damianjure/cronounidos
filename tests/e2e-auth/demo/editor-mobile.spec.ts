@@ -19,7 +19,7 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".editor-heading")).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Dom 18/10 · 10:00–11:05 · 1 h 5 min",
+    "Dom 18/10 · 10:00–11:05",
   );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
   // Nothing to save yet: the save button reads «Guardado ✓».

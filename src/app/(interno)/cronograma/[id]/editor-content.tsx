@@ -20,6 +20,7 @@ import { loadMissing } from "@/lib/meeting-missing-read";
 import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { readSeries } from "@/lib/meeting-facts";
 import { loadMeetingContents, loadMeetingNav } from "@/lib/meeting-nav";
 import { ShareProgramLink } from "@/components/meeting/share-program-link";
 import { meetingOrigin } from "@/lib/meeting-origin";
@@ -219,7 +220,7 @@ export async function EditorContent({
       : false,
     approved ? readParallel(approved, id) : null,
     approved ? readLive(approved, id) : null,
-    approved ? readSeries(approved, id) : null,
+    approved ? readMeetingSeries(approved, id) : null,
     // Alabanza (S9, S10): la lectura acotada del día, una sola vez para toda la
     // tarjeta cerrada. Trae solo posición, título, si tiene letra, los enlaces y
     // las voces como ids; una lectura fallida deja la tarjeta como hoy.
@@ -296,14 +297,10 @@ export async function EditorContent({
               date={snapshot.metadata.date}
             />
           }
+          series={series}
+          live={liveStatus === "running"}
           headerNotes={
             <>
-              {series && (
-                <p className="muted meeting-series">
-                  Serie: {series.title}
-                  {series.number ? ` · N.º ${series.number}` : ""}
-                </p>
-              )}
               {query.creada === "1" && (
                 <FlashToast message="Borrador creado" duration={3000} />
               )}
@@ -477,25 +474,16 @@ async function readLive(access: Approved, id: string) {
   };
 }
 
-/**
- * E19 T8: name and number of the series, together, in the internal view only
- * (the public agenda shows neither: P13). A failed read just hides it.
- */
-async function readSeries(access: Approved, id: string) {
+/** The row of the meeting says which series it is in; the title is another read. */
+async function readMeetingSeries(access: Approved, id: string) {
   const row = await access.client
     .from("meetings")
     .select("series_id,series_number")
     .eq("id", id)
     .maybeSingle();
-  if (!row.data?.series_id) return null;
-  const title = (
-    await access.client
-      .from("series")
-      .select("title")
-      .eq("id", row.data.series_id)
-      .maybeSingle()
-  ).data?.title as string | undefined;
-  return title
-    ? { title, number: row.data.series_number as number | null }
-    : null;
+  return readSeries(
+    access.client,
+    row.data?.series_id,
+    row.data?.series_number ?? null,
+  );
 }

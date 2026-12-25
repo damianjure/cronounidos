@@ -26,6 +26,7 @@ import { readRecap } from "@/lib/cierre-recap";
 import { readCierreTeams } from "@/lib/cierre-teams";
 import { recapHeading } from "@/lib/live/recap";
 import { withLoadPermission } from "@/lib/load-outcome";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import {
   cierreStarted,
   loadMeetingNav,
@@ -68,6 +69,8 @@ export default async function Cierre({
   searchParams?: Promise<{ volver?: string }>;
 }) {
   const { id } = await params;
+  // Out now, read when the card is drawn: it adds no wait of its own.
+  const facts = loadMeetingFacts(id);
   const query = (await searchParams) ?? {};
   const volver = await meetingOrigin(id, query.volver);
   const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
@@ -83,6 +86,7 @@ export default async function Cierre({
         <MeetingHeading
           back={<MeetingBack id={id} volver={volver} date={nav.date} />}
           nav={nav}
+          facts={await facts}
           actions={<MeetingMore id={id} nav={nav} />}
         />
         <MeetingNav id={id} moment="cierre" volver={volver} bare />
@@ -160,6 +164,7 @@ export default async function Cierre({
       <MeetingHeading
         back={<MeetingBack id={id} volver={volver} date={nav.date} />}
         nav={nav}
+        facts={await facts}
         actions={<MeetingMore id={id} nav={nav} />}
       >
         {fullSummary?.closedBy && (

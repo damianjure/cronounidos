@@ -44,6 +44,7 @@ import { SheetHost } from "@/components/meeting/sheet-host";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
 import { withLoadPermission } from "@/lib/load-outcome";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import {
   hasPersonasScreen,
   loadConfirmationScope,
@@ -149,6 +150,8 @@ export default async function Personas({
   searchParams?: Promise<Query>;
 }) {
   const { id } = await params;
+  // Out now, read when the card is drawn: it adds no wait of its own.
+  const facts = loadMeetingFacts(id);
   const query: Query = (await searchParams) ?? {};
   // Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): la
   // invitación de equipos de un ensayo es una sección de «Personas», así que la
@@ -376,6 +379,7 @@ export default async function Personas({
         <MeetingHeading
           back={<MeetingBack id={id} volver={volver} date={nav.date} />}
           nav={nav}
+          facts={await facts}
           actions={<MeetingMore id={id} nav={nav} />}
         />
         <MeetingNav

@@ -57,8 +57,9 @@ it("the bottom nav keeps five equal columns and wraps labels to two lines", () =
 
 // T4-4: editor at 133 % / 200 % zoom (F8-03, F8-05).
 it("the editor title column can shrink and wraps only when a word cannot fit", () => {
-  expect(cssValue(".editor-mobile-heading", "grid-template-columns")).toBe(
-    "minmax(0, 1fr)",
+  // The card (25/12/2026): the tile keeps its width, the title gives in.
+  expect(readAppCss()).toContain(
+    ".meeting-card > .page-heading-title:has(> .date-tile) { grid-template-columns: auto minmax(0, 1fr); }",
   );
   expect(cssValue(".editor-mobile-heading h1", "min-width")).toBe("0");
   expect(cssValue(".editor-mobile-heading h1", "overflow-wrap")).toBe(

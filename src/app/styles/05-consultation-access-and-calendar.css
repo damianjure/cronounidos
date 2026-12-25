@@ -415,21 +415,13 @@ h3 {
 /* Editor mobile compacto: actividades en la primera pantalla y acciones fijas
    sobre la navegación inferior. Se activa con el layout móvil real (JS), igual
    que el resto de ramas móviles del editor. */
-.editor-mobile-heading {
-  display: grid;
-  /* The title column may shrink below its longest word at 133 %/200 % zoom. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
-}
 .editor-mobile-heading h1 {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--text-lg);
   line-height: var(--leading-compact);
 }
-.editor-mobile-schedule,
-.editor-mobile-heading p {
+.editor-mobile-schedule {
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
@@ -457,9 +449,6 @@ h3 {
   color: var(--text);
   font-size: var(--text-sm);
   line-height: var(--leading-ui);
-}
-.editor-mobile-heading .editor-mobile-schedule {
-  flex-basis: 100%;
 }
 .editor-mobile-heading .editor-save-status {
   flex: 0 0 auto;

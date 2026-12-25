@@ -110,6 +110,8 @@ export function editorHeadingSummary({
       ? ""
       : `${displayDate(date)} · `;
   return {
+    // For the phone card: the date goes in its tile.
+    end: totalMinutes > 0 ? `${endLabel}${otherDay}` : null,
     schedule:
       totalMinutes > 0
         ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${duration}`
@@ -146,6 +148,7 @@ export function editorSaveState({
   unconfirmed = false,
   conflict = false,
   autosave = true,
+  live = false,
 }: {
   published: boolean;
   unpublishedChanges: boolean;
@@ -157,6 +160,8 @@ export function editorSaveState({
   conflict?: boolean;
   // False in the demo, where shouldAutosave never runs.
   autosave?: boolean;
+  // The live of this meeting is running: every tab says «En curso».
+  live?: boolean;
 }) {
   const pending = !published || unpublishedChanges || dirty;
   const failure = saveFailureLabel(saveFailed, unconfirmed);
@@ -166,7 +171,7 @@ export function editorSaveState({
     ? { tone: "warn", label: "Borrador · sin publicar" }
     : unpublishedChanges
       ? { tone: "warn", label: "Cambios sin publicar" }
-      : { tone: "ok", label: "Publicada" };
+      : { tone: "ok", label: live ? "En curso" : "Publicada" };
   const save:
     | { kind: "status"; label: string }
     | { kind: "button"; label: string; disabled: boolean; failed?: boolean } =
@@ -197,8 +202,17 @@ export function editorSaveState({
           : dirty && !autosave && !failure
             ? "Cambios sin guardar"
             : null;
+  // The phone card has one pill: how the save goes takes it only while it
+  // matters; «Guardado» is not said (25/12/2026).
+  const pill: { tone: "ok" | "warn" | "neutral" | "bad"; label: string } =
+    conflict || (saveFailed && !unconfirmed)
+      ? { tone: "bad", label: "No se guardó" }
+      : save.kind === "status" && save.label === "Guardando…"
+        ? { tone: "neutral", label: save.label }
+        : publication;
   return {
     publication,
+    pill,
     save,
     note,
     // «No se guardó», shown red next to «Reintentar».

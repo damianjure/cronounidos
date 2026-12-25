@@ -55,7 +55,10 @@ for (const route of routes) {
         );
         const name = (e) => String(e.className || e.tagName).split(" ")[0];
         let want = null;
-        if (a.matches(TABS) || b.matches(TABS)) want = 16;
+        // The meeting card: its tabs are the base of the heading (25/12/2026).
+        if (a.matches(".meeting-card") && b.matches(".reunion-moments"))
+          want = 0;
+        else if (a.matches(TABS) || b.matches(TABS)) want = 16;
         else if (a.matches(".page-heading")) want = opensWithTabs(b) ? 16 : 12;
         else if (a.matches(CARD) && b.matches(CARD)) want = 8;
         out.push({ pair: `${name(a)} → ${name(b)}`, gap, want });

@@ -18,15 +18,13 @@ const draw = (props: Record<string, unknown> = {}) =>
       initial: snapshot,
       catalog,
       backLink: h("a", { href: "/cronograma" }, "Reuniones"),
-      headerNotes: h("p", null, "Serie: Raíces"),
+      series: { title: "Raíces", number: null },
       tabs: h("nav", { "aria-label": "Secciones de la reunión" }),
       ...props,
     }),
   );
 const header = (html: string) =>
-  html.match(
-    /<section class="page-heading page-heading-detail editor-mobile-actions"[\s\S]*?<\/section>/,
-  )![0];
+  html.match(/<div class="[^"]*editor-mobile-heading">[\s\S]*?<\/section>/)![0];
 
 it("puts the back link, «Publicar» and then «···» in one header row above the title", () => {
   const html = draw();
@@ -38,10 +36,10 @@ it("puts the back link, «Publicar» and then «···» in one header row above
   expect(row.indexOf("Publicar</button>")).toBeLessThan(
     row.indexOf('aria-label="Más acciones"'),
   );
-  expect(html.indexOf("editor-mobile-actions")).toBeLessThan(
-    html.indexOf("Serie: Raíces"),
+  expect(html.indexOf('aria-label="Más acciones"')).toBeLessThan(
+    html.indexOf("<h1"),
   );
-  expect(html.indexOf("Serie: Raíces")).toBeLessThan(html.indexOf("<h1"));
+  expect(html.indexOf("<h1")).toBeLessThan(html.indexOf("Raíces"));
 });
 
 it("has no fixed action bar, and «Publicar» is the only filled button", () => {
