@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (25/12/2026):** 339 abiertos: 4 en «Ahora», 4 por decidir, 237 de código, 36 para probar en celular o cuenta real, 56 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (25/12/2026):** 338 abiertos: 4 en «Ahora», 4 por decidir, 236 de código, 36 para probar en celular o cuenta real, 56 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -37,12 +37,11 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
 - [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. Además, su puesto pendiente no sale en «Ahora» si no es de la reunión inmediata (recorrido final, 23/12/2026). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
-### Pasada en el celular (25/12/2026) (21)
+### Pasada en el celular (25/12/2026) (20)
 
 Origen de todos: recorrido en el Samsung S23 con datos ficticios, versión `ec85cc2`. Resultado completo en [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado).
 
-- [ ] Setlist, hoja de una canción: cerrarla con la X o con «Atrás» descarta el tono y las voces elegidos sin preguntar (`song-row-sheet.tsx`). Guardar otra parte de la hoja ya no los borra (25/12/2026).
-- [ ] Baja · «Equipo listo»: no hay cómo deshacerlo y, si después se reabre una tarea necesaria, el equipo sigue «Listo». La regla de las tareas la controla la app; `mark_team_ready` en la base no la comprueba, y sumarla pide una migración.
+- [ ] Baja · «Equipo listo»: no hay cómo deshacerlo y, si después se reabre una tarea necesaria, el equipo sigue «Listo». La regla de las tareas la controla la app; `mark_team_ready` en la base no la comprueba, y sumarla pide una migración. **Decidido el 25/12/2026 (propietario):** si se reabre una tarea necesaria, vuelve solo a «Armando»; sin botón «Deshacer».
 - [ ] `/unirse` sin sesión: un enlace ya usado o inexistente dice «Te invitaron a unirte a un equipo» y recién avisa que no sirve después de crear la cuenta (`src/app/unirse/page.tsx:48`; `peek_member_link` pide sesión).
 - [ ] Buscador de personas de la actividad: ofrece cuentas suspendidas y eliminadas, y deja asignarlas (`src/lib/editor/server.ts:149` solo mira `people.active`). Además, dos personas con el mismo nombre se ven idénticas; también en «Nombrar Responsable».
 - [ ] Actividad › Más › «+ Nuevo mensaje»: el error por título vacío queda tapado por el pie fijo (`new-message.tsx`). Visto una vez.
