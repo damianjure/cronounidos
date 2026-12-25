@@ -14,6 +14,7 @@ export const EDITOR_FILES = [
   "src/components/editor/use-catalog-additions.ts",
   "src/components/editor/use-publish-flow.tsx",
   "src/components/editor/use-duplicate-meeting.ts",
+  "src/components/editor/editor-metadata.tsx",
 ];
 
 export const readEditorSource = () =>
