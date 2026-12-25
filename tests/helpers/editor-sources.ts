@@ -17,6 +17,7 @@ export const EDITOR_FILES = [
   "src/components/editor/editor-metadata.tsx",
   "src/components/editor/editor-notices.tsx",
   "src/components/editor/rehearsal-editor.tsx",
+  "src/components/editor/use-block-actions.tsx",
 ];
 
 export const readEditorSource = () =>

@@ -2,7 +2,6 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { Fragment, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { DndContext } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -28,7 +27,6 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
 import type { PickerData } from "@/lib/staffing/responsible-list";
 import { unavailableOn } from "@/lib/availability/model";
-import {} from "@/app/(interno)/cronograma/actions";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
 import type { Preacher } from "./new-message";
 import {
@@ -36,21 +34,13 @@ import {
   headerBlock,
   isFreeBlock,
   isHeaderBlock,
-  insertBlockAt,
-  removeBlock,
-  describeBlockContent,
   plannedTimes,
   type Catalog,
   type EditorSnapshot,
-  type EditorBlock,
   emptyBlock,
 } from "@/lib/editor/model";
 import { SortableBlock } from "./sortable-block";
-import {
-  predefinedBlock,
-  splitIntoParts,
-  withPartsDuration,
-} from "@/lib/program/parts";
+import { predefinedBlock } from "@/lib/program/parts";
 import { blockFromTemplate } from "@/lib/editor/templates";
 import { BlockPicker } from "./block-picker";
 import { useUnsavedChanges } from "./use-unsaved-changes";
@@ -66,6 +56,7 @@ import { useEditSheet } from "./use-edit-sheet";
 import { usePublishFlow } from "./use-publish-flow";
 import { useDuplicateMeeting } from "./use-duplicate-meeting";
 import { EditorMetadata } from "./editor-metadata";
+import { useBlockActions } from "./use-block-actions";
 import { RehearsalEditor } from "./rehearsal-editor";
 import {
   EditorErrorNotice,
@@ -226,10 +217,6 @@ export function MeetingEditor({
   // Position where the picker inserts (null = at the end).
   const [insertAt, setInsertAt] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [partsToken, setPartsToken] = useState<{
-    key: string;
-    n: number;
-  } | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const {
     dndProps,
@@ -323,178 +310,29 @@ export function MeetingEditor({
     setDetailTab(tab);
     setConverting(null);
   }
-  function addBlock(block: EditorBlock, index?: number) {
-    setSnapshot((current) => ({
-      ...current,
-      blocks: insertBlockAt(current.blocks, block, index),
-    }));
-    selectBlock(block.clientKey);
-    if (mobile) sheet.openAdded(block.clientKey);
-    toast(
-      isFreeBlock(block)
-        ? "Tiempo libre agregado al borrador. Guardá para conservarlo."
-        : isHeaderBlock(block)
-          ? "Encabezado agregado al borrador. Guardá para conservarlo."
-          : "Actividad agregada al borrador. Guardá para conservarlo.",
-    );
-  }
-  /** Removes a block from the draft with an undo toast. */
-  function removeWithUndo(key: string) {
-    const { blocks, removed, index } = removeBlock(snapshot.blocks, key);
-    if (!removed) return;
-    setSnapshot((s) => ({ ...s, blocks: removeBlock(s.blocks, key).blocks }));
-    // EDIT-9: keep the selection unless the removed block was the selected one;
-    // then move to its neighbour, not always to the first block.
-    setSelected((current) =>
-      current === key
-        ? (blocks[Math.min(index, blocks.length - 1)]?.clientKey ?? "")
-        : current,
-    );
-    sheet.closeIfEditing(key);
-    toast(`${removed.name} se quitó del borrador.`, {
-      action: {
-        label: "Deshacer",
-        onClick: () => {
-          setSnapshot((s) =>
-            s.blocks.some((b) => b.clientKey === removed.clientKey)
-              ? s
-              : { ...s, blocks: insertBlockAt(s.blocks, removed, index) },
-          );
-          setSelected(removed.clientKey);
-        },
-      },
-    });
-  }
-  /** An empty block goes straight away; one with content explains first. */
-  async function requestDelete(key: string) {
-    const block = snapshot.blocks.find((b) => b.clientKey === key);
-    if (!block) return;
-    const { empty, lines } = describeBlockContent(block);
-    if (empty) return removeWithUndo(key);
-    const ok = await confirm({
-      title: `¿Eliminar «${block.name}»?`,
-      description: "Se quita con lo que tiene. Podés deshacerlo.",
-      body: (
-        <ul>
-          {lines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      ),
-      confirmLabel: "Eliminar",
-      cancelLabel: "Cancelar",
-    });
-    if (ok) removeWithUndo(key);
-  }
-  const edit = (patch: Partial<EditorBlock>) => {
-    setSnapshot((s) => ({
-      ...s,
-      blocks: s.blocks.map((b) =>
-        b.clientKey === selected ? { ...b, ...patch } : b,
-      ),
-    }));
-    setMessage("");
-  };
-  // Modo simple (plan 4.3): edita una actividad concreta sin seleccionarla.
-  function editBlock(key: string, patch: Partial<EditorBlock>) {
-    setSnapshot((s) => ({
-      ...s,
-      blocks: s.blocks.map((b) =>
-        b.clientKey === key ? { ...b, ...patch } : b,
-      ),
-    }));
-    setMessage("");
-  }
-  // Lead voice per song, set from the open row without selecting the block.
-  const setSongLead = (
-    key: string,
-    songId: string,
-    personId: string | null,
-  ) => {
-    setSnapshot((s) => ({
-      ...s,
-      blocks: s.blocks.map((b) => {
-        if (b.clientKey !== key) return b;
-        const songLeads = { ...b.songLeads };
-        if (personId) songLeads[songId] = personId;
-        else delete songLeads[songId];
-        return { ...b, songLeads };
-      }),
-    }));
-    setMessage("");
-  };
-  // «Agregar parte» in the row: same default part as the detail editor, and the
-  // block duration follows the sum of its parts.
-  const addPart = (key: string) => {
-    setSnapshot((s) => ({
-      ...s,
-      blocks: s.blocks.map((b) => {
-        if (b.clientKey !== key || b.parts.length >= 30) return b;
-        // First part of an activity: same split as «Dividir en partes».
-        if (!b.parts.length) return withPartsDuration(splitIntoParts(b));
-        return withPartsDuration({
-          ...b,
-          parts: [
-            ...b.parts,
-            {
-              clientKey: crypto.randomUUID(),
-              title: `Parte ${b.parts.length + 1}`,
-              personId: null,
-              durationSeconds: 60,
-              note: "",
-              areaNotes: {},
-            },
-          ],
-        });
-      }),
-    }));
-    setPartsToken((t) => ({ key, n: (t?.n ?? 0) + 1 }));
-    setMessage("");
-  };
-  const addParallel = (key: string) => {
-    setSnapshot((s) => ({
-      ...s,
-      blocks: s.blocks.map((b) =>
-        b.clientKey !== key
-          ? b
-          : {
-              ...b,
-              subactivities: [
-                ...b.subactivities,
-                {
-                  clientKey: crypto.randomUUID(),
-                  title: "Nueva actividad paralela",
-                  teamId: null,
-                  personId: null,
-                  offsetSeconds: 0,
-                  durationSeconds: Math.min(60, b.durationSeconds),
-                  notes: "",
-                  fieldSchema: [],
-                  customFields: {},
-                },
-              ],
-            },
-      ),
-    }));
-    toast("Paralela agregada. Tocá la actividad para editarla.");
-    setMessage("");
-  };
-  // Quick field: the name becomes a row at the end, without opening its detail
-  // (first pass of the schedule: just names; times and people come after).
-  const addQuick = (
-    name: string,
-    type: Catalog["blockTypes"][number] | null,
-  ) => {
-    setSnapshot((s) => ({
-      ...s,
-      blocks: insertBlockAt(s.blocks, {
-        ...emptyBlock(name, type ?? undefined),
-        name,
-        durationSeconds: 300,
-      }),
-    }));
-    setMessage("");
-  };
+  const {
+    partsToken,
+    addBlock,
+    removeWithUndo,
+    requestDelete,
+    edit,
+    editBlock,
+    setSongLead,
+    addPart,
+    addParallel,
+    addQuick,
+  } = useBlockActions({
+    snapshot,
+    setSnapshot,
+    selected,
+    setSelected,
+    selectBlock,
+    setMessage,
+    confirm,
+    mobile,
+    openAdded: sheet.openAdded,
+    closeIfEditing: sheet.closeIfEditing,
+  });
   const openSheet = (at: number | null) => {
     setInsertAt(at);
     setSheetOpen(true);

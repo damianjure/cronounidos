@@ -150,7 +150,8 @@ it("borrar la actividad abierta en el panel móvil cierra el panel", () => {
     /function removeWithUndo\(key: string\) \{[\s\S]*?\n {2}\}\n/,
   )?.[0];
   expect(fn).toBeDefined();
-  expect(fn).toMatch(/sheet\.closeIfEditing\(key\)/);
+  expect(fn).toMatch(/\bcloseIfEditing\(key\)/);
+  expect(editor).toContain("closeIfEditing: sheet.closeIfEditing,");
   const close = editor.match(
     /function closeIfEditing\(key: string\) \{[\s\S]*?\n {2}\}\n/,
   )?.[0];
