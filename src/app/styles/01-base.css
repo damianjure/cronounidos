@@ -1,0 +1,471 @@
+@theme inline {
+  --font-sans: var(--font-ui);
+  --spacing: var(--space-1);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-border: var(--line);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+select {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+/* Baseline so a bare input or select is a visible box too. Zero specificity:
+   any component style still wins. */
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="image"], [type="reset"]),
+  select
+) {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  background-color: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+}
+/* Baseline so a bare <textarea> is always a visible box, in both themes. */
+textarea {
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+/* Primary buttons that cannot act: muted text on wash, dashed border, no
+   opacity (opacity broke contrast); the reason is written next to them. */
+.button-primary:disabled:not([aria-busy="true"]) {
+  color: var(--muted);
+  background: var(--wash);
+  border: 1px dashed var(--control);
+  opacity: 1;
+  cursor: not-allowed;
+}
+/* Disabled: muted text (6:1+ on panel, bg and wash), never opacity: halving
+   the text dropped outline buttons to 3.1:1 (axe color-contrast). */
+button:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+.button-danger:disabled {
+  background: var(--wash);
+  border-color: var(--control);
+}
+/* A busy button shows that it is working: spinner plus the pending text, at
+   full contrast (opacity .7 left the primary at 3.6:1). */
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+.button[aria-busy="true"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-right: var(--space-2);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 0.8s linear infinite;
+}
+@keyframes button-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-busy="true"]::before {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.6;
+  }
+}
+.offline-banner {
+  /* 16 px of air under the notice, on every screen (audit 10/12/2026). */
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--text);
+  color: var(--panel);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The accent is dark teal in the light theme; on the dark sidebar it needs the light color. */
+.sidebar :focus-visible {
+  outline-color: var(--on-sidebar);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+h1 {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+}
+@media (min-width: 768px) {
+  h1 {
+    font-size: var(--text-2xl);
+  }
+}
+h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+}
+svg {
+  flex-shrink: 0;
+}
+p {
+  max-width: 65ch;
+}
+.muted {
+  color: var(--muted);
+}
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: var(--z-top);
+  padding: var(--space-3);
+  background: var(--panel);
+}
+.skip-link:focus {
+  top: 10px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  /* DESIGN.md «Estándar de pantalla», rule 4: 44 px, 16/600. The block padding
+     only shows when a label wraps to two lines. */
+  min-height: var(--size-touch);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+  transition: scale var(--duration-press) var(--ease-out);
+}
+/* Live screens keep their own button box. */
+:where([data-force-dark]) .button {
+  padding: var(--space-3) var(--space-4);
+  font-size: inherit;
+}
+.button:active:not(:disabled) {
+  scale: var(--scale-press);
+}
+/* Other pressables get the same feedback: icon buttons and Más rows. */
+.icon-button,
+.more-links a {
+  transition: scale var(--duration-press) var(--ease-out);
+}
+.icon-button:active:not(:disabled):not(.drag-handle),
+.more-links a:active {
+  scale: var(--scale-press);
+}
+/* The app answers a tap with its own «apretado»; no grey flash from the system. */
+:where(a, button, summary, [role="button"], label) {
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.section-tabs, .view-tabs, .filter-pills) > a,
+.segmented label,
+.fold-form > summary {
+  transition: scale var(--duration-press) var(--ease-out);
+}
+:is(.section-tabs, .view-tabs, .filter-pills) > a:active,
+.segmented label:active,
+.fold-form > summary:active {
+  scale: var(--scale-press);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:active:not(:disabled),
+  .icon-button:active:not(:disabled),
+  .more-links a:active,
+  :is(.section-tabs, .view-tabs, .filter-pills) > a:active,
+  .segmented label:active,
+  .fold-form > summary:active {
+    scale: none;
+  }
+}
+/* Icon stroke follows the weight of its label: 1.5 beside regular text,
+   2 beside semibold labels and inside buttons. */
+.lucide {
+  stroke-width: var(--icon-stroke);
+}
+.button .lucide,
+.icon-button .lucide,
+.brand-mark .lucide,
+.forward-link .lucide,
+.setup-steps .lucide,
+.block-name-line .lucide,
+.home-next .lucide {
+  stroke-width: var(--icon-stroke-strong);
+}
+.button-primary {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+}
+.button-outline {
+  border-color: var(--control);
+  background: var(--panel);
+  color: var(--text);
+}
+.button-ghost {
+  background: transparent;
+  color: inherit;
+}
+/* Third level (07/12/2026): primary, secondary (outline) and text. Text
+   buttons are for «Ver más», «Volver» and «Cancelar» beside a real action. */
+.button-text {
+  background: transparent;
+  color: var(--accent);
+  padding-inline: var(--space-2);
+}
+/* A quiet button still reads as a button inside dialogs and /mi-area rows: a
+   thin border and the same height as its siblings (F4-07, F4-14). The global
+   .button-ghost above stays borderless. */
+[role="alertdialog"] .button-ghost,
+.mi-area-ghost {
+  border: 1px solid var(--line);
+  min-height: 44px;
+}
+/* Destructive actions look different from «Editar»: danger border and text. */
+.button-danger {
+  border-color: var(--danger);
+  background: var(--panel);
+  color: var(--danger);
+}
+.logo {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+  line-height: var(--leading-display);
+  font-weight: var(--weight-strong);
+  letter-spacing: -0.035em;
+}
+.logo small {
+  display: block;
+  font-size: var(--text-xs);
+  letter-spacing: 0;
+  font-weight: var(--weight-regular);
+  /* Color instead of opacity: 0.8 opacity dropped the tagline to 3.9:1. */
+  color: var(--muted);
+  margin-top: var(--space-1);
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  background: var(--brand-mark-bg);
+  color: var(--brand-mark-fg);
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius);
+}
+.shell {
+  min-height: 100dvh;
+}
+.sidebar {
+  display: none;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: var(--space-4) var(--space-5);
+  background: var(--panel);
+  gap: var(--space-3);
+}
+.topbar .logo small {
+  display: none;
+}
+.main {
+  padding: var(--space-5) var(--space-5) var(--space-main-bottom);
+  max-width: 1340px;
+  margin: auto;
+}
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.page-heading p {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+.panel > h2 {
+  margin-bottom: var(--space-2);
+}
+/* Sections inside one panel form: air before every heading but the first. */
+.panel > h2:not(:first-of-type) {
+  margin-top: var(--space-5);
+}
+/* One person per row: who works on it, and who closes it, side by side. */
+.person-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+/* Messages that get focus after a failed submit must not hide under the bar. */
+.form-message[role="alert"] {
+  scroll-margin-block: var(--space-7);
+}
+/* A short list of consequences, set apart from the text and the form around it. */
+.effects {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+/* Label / value pairs (e.g. the access summary): label above, value below. */
+.facts {
+  display: grid;
+  gap: var(--space-1);
+}
+.facts dt {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0 0 var(--space-3);
+}
+@media (max-width: 700px) {
+  .main {
+    padding-inline: var(--space-4);
+  }
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+/* Sibling sections directly under the page content breathe like .stack items. */
+.main > :is(.panel, .home-next) + :is(.panel, .home-next) {
+  margin-top: var(--space-2);
+}
+/* Standalone text links and checkbox rows: 44px touch target (iOS minimum). */
+.touch-link,
+.check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.stack {
+  display: grid;
+  gap: var(--space-6);
+}
+.grid {
+  display: grid;
+  gap: var(--space-5);
+}
+.intro {
+  padding: var(--space-6);
+  background: var(--sidebar);
+  color: var(--on-sidebar);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.intro p {
+  color: var(--on-sidebar-muted);
+}
+.intro a {
+  align-self: flex-start;
+  background: var(--intro-link-bg);
+  color: var(--intro-link-fg);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  background: var(--status-dot);
+  border-radius: 50%;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.empty {
+  padding: var(--space-6) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+.empty svg {
+  color: var(--muted);
+}
+.notice {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: var(--wash);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-5);
+}
+.notice p {
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+}

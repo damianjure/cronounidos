@@ -5,6 +5,7 @@ import {
   decideMenuPlacement,
   horizontalShift,
 } from "@/lib/menu-placement";
+import { readAppCss } from "./helpers/app-css";
 
 const base = {
   triggerTop: 100,
@@ -72,7 +73,7 @@ describe("decideMenuPlacement", () => {
 
 describe("wiring", () => {
   const dismiss = readFileSync("src/components/menu-dismiss.tsx", "utf8");
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
 
   it("MenuDismiss places overflow menus on toggle using the pure function", () => {
     expect(dismiss).toMatch(/from "@\/lib\/menu-placement"/);
@@ -154,7 +155,7 @@ describe("horizontalShift", () => {
 
 // Same audit: two more things widened the page when opened.
 describe("open disclosures stay inside the screen", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
 
   it("lets a long button inside a disclosure wrap", () => {
     expect(css).toMatch(

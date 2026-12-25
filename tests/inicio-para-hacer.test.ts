@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -38,6 +37,7 @@ vi.mock("@/components/submit-button", async () => {
 });
 import Dashboard from "../src/app/(interno)/inicio/page";
 import { bandejaList } from "../src/lib/bandeja";
+import { readAppCss } from "./helpers/app-css";
 
 const uid = (n: number) =>
   `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -230,7 +230,7 @@ describe("«Para hacer» for Coordinación and Admin", () => {
   });
 
   it("draws the count with tokens, next to the other Inicio rules", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     expect(css).toMatch(
       /\.todo-count \{[^}]*background: var\(--wash\);[^}]*color: var\(--accent\);/,
     );

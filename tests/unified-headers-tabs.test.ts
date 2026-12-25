@@ -8,11 +8,12 @@ vi.mock("@/app/(interno)/cronograma/[id]/actions", () => ({
   addParallelProgram: vi.fn(),
 }));
 import { ParallelPrograms } from "@/components/editor/parallel-programs";
+import { readAppCss } from "./helpers/app-css";
 
 // DESIGN.md «Estándar de pantalla»: sheet titles, header subtitle, tab text,
 // back links and card rhythm (decided 22/12/2026).
 const src = (path: string) => readFileSync(path, "utf8");
-const css = src("src/app/globals.css");
+const css = readAppCss();
 const app = "src/app/(interno)";
 
 describe("sheet titles", () => {

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("the shell marks the live console and the bottom navigation hides there", () => {
   const shell = readFileSync("src/components/shell.tsx", "utf8");

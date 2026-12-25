@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const read = (path: string) => readFileSync(path, "utf8");
 const rule = (selector: string) =>
   css.match(

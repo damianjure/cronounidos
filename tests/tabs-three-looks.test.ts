@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // DESIGN.md › Estándar de pantalla › «Pestañas y filtros»: the look follows what
 // the control does. Three looks, each built once.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const block = css.slice(css.indexOf("/* Tabs and filters: three looks"));
 
 const files = (dir: string): string[] =>

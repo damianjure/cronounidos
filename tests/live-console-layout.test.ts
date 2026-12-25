@@ -19,6 +19,7 @@ import { StageMessage } from "@/components/live/stage-message";
 import { liveSnapshot } from "@/lib/live/model";
 import { closeWarning } from "@/lib/live/menu";
 import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 const uid = (n: number) =>
   `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -409,7 +410,7 @@ it("keeps «Siguiente» in the sticky bar at the bottom, within thumb reach", ()
   expect(html.indexOf('aria-label="Acciones en vivo"')).toBeGreaterThan(
     html.indexOf('aria-label="Ejecución de actividades"'),
   );
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(
     /\.live-actionbar \{ position:sticky; bottom:calc\(var\(--bottom-nav-h\)/,
   );

@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SetlistHeader } from "@/components/music/setlist-header";
 import { WorshipSummary } from "@/components/music/worship-summary";
 import { noticeLink } from "@/lib/notifications/model";
+import { readAppCss } from "./helpers/app-css";
 
 // 09/12/2026 · «Repertorio» pasa a llamarse «Setlist» y la pantalla es una
 // subpantalla de la reunión: «‹ {reunión}», h1 «Setlist» con el ⋮, una línea
@@ -107,7 +108,7 @@ describe("«Revisar y compartir» sin canciones", () => {
 });
 
 describe("aire entre los grupos de «Revisar y compartir»", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   it("separa la aclaración y la playlist con 16 px", () => {
     expect(css).toMatch(
       /\[data-worship-summary\] > \* \+ \* \{ margin-top: var\(--space-4\); \}/,

@@ -1,15 +1,12 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Owner, 10/12/2026: whatever still needs a person (an unread note, a request
 // waiting for an answer, a notice to decide or unread) gets the whole card
 // outlined in the accent, 2 px (the 1 px border plus a 1 px inner ring so the
 // layout does not move), never a colored side bar. Read or answered cards go
 // back to the normal edge (DESIGN.md › Estado).
-const css = readFileSync("src/app/globals.css", "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
+const css = readAppCss().replace(/\/\*[\s\S]*?\*\//g, "");
 const blockFor = (selector: string) =>
   [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
     .filter((m) => m[1].split(",").some((s) => s.trim() === selector))

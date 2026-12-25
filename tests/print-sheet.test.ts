@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { readFileSync } from "node:fs";
 import { PrintSheet } from "@/components/agenda/print-sheet";
+import { readAppCss } from "./helpers/app-css";
 const blocks = [
   {
     id: "b1",
@@ -40,7 +40,7 @@ it("prints every activity with time, duration, teams and authorized content", ()
   expect(html).toContain("Entrar suave");
 });
 it("print styles hide the app chrome and show only the sheet", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   const print = css.slice(css.indexOf("@media print"));
   for (const selector of [".sidebar", ".topbar", ".bottom-nav", ".no-print"])
     expect(print).toContain(selector);

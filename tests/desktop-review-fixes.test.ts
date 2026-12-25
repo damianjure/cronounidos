@@ -4,8 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { CalendarMonth } from "@/components/calendar/calendar-month";
 import { monthRange } from "@/lib/calendar/model";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 // Everything under the block that groups the desktop review fixes.
 const desktop = css.slice(css.indexOf("/* Desktop review 08/12/2026"));
 const shell = String.raw`\.shell:not\(\[data-preview="mobile"\]\) `;

@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Audit 03/12/2026: a bare input or select (no `.field`) had no border at all.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("gives every bare input and select a visible box", () => {
   const base = css.match(

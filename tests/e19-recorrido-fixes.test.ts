@@ -53,12 +53,13 @@ import Catalogos from "../src/app/(interno)/cronograma/catalogos/page";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 import { BlockPicker } from "@/components/editor/block-picker";
 import { PredefinedBlockMenu } from "@/components/editor/parts-editor";
+import { readAppCss } from "./helpers/app-css";
 
 // EDIT-14: el editor se reparte entre el raíz y el panel de detalle.
 const editor =
   readFileSync("src/components/editor/meeting-editor.tsx", "utf8") +
   readFileSync("src/components/editor/detail-panel.tsx", "utf8");
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 const table = (rows: unknown[]) => {
   const c: Record<string, unknown> = {};

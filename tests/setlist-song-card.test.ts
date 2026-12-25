@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 import { SongVoices } from "@/components/music/song-voices";
 import { saveSongToneVoices } from "@/app/(interno)/repertorio/[id]/actions";
+import { readAppCss } from "./helpers/app-css";
 
 // Tarjeta de canción del Setlist (decidido 09/12/2026): título con ⋮, grupos
 // Tono / Voces / Cifrado con un mismo rótulo, campos de 44 px y un solo
@@ -262,7 +263,7 @@ describe("el guardado único", () => {
 });
 
 describe("el estilo de la tarjeta", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   const rule = (selector: string) => {
     const at = css.indexOf(`${selector} {`);
     expect(at, selector).toBeGreaterThanOrEqual(0);
@@ -282,9 +283,8 @@ describe("el estilo de la tarjeta", () => {
 
 // Measured on the phone 09/12/2026: «Equipo del día» touched the song list
 // (0 px); sections are 16 px apart (DESIGN.md › Estándar de pantalla).
-it("the song list keeps 16 px from the day team panel", async () => {
-  const { readFileSync } = await import("node:fs");
-  const css = readFileSync("src/app/globals.css", "utf8");
+it("the song list keeps 16 px from the day team panel", () => {
+  const css = readAppCss();
   expect(css).toMatch(
     /\.main\.estandar \.repertoire-cards\s*\{[^}]*margin-top:\s*var\(--space-4\)/,
   );
@@ -292,9 +292,8 @@ it("the song list keeps 16 px from the day team panel", async () => {
 
 // Measured on the phone 09/12/2026: a fieldset legend is not a grid item, so
 // «Voces» touched «+ voz» (0 px); it needs its own 8 px.
-it("the Voces legend keeps 8 px from its first row", async () => {
-  const { readFileSync } = await import("node:fs");
-  const css = readFileSync("src/app/globals.css", "utf8");
+it("the Voces legend keeps 8 px from its first row", () => {
+  const css = readAppCss();
   expect(css).toMatch(
     /\.song-group > legend\s*\{[^}]*margin-bottom:\s*var\(--space-2\)/,
   );

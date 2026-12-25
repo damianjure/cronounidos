@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dateTileParts } from "@/lib/date-tile";
 import { answerChip, coverageChip, dueChip } from "@/lib/status-chip";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 describe("date tile", () => {
   it("prints the month for the original tile and the weekday for «Dom 22»", () => {
@@ -71,6 +70,7 @@ describe("phone UI pieces", () => {
 });
 
 import { attentionDetail } from "@/lib/staffing/coverage";
+import { readAppCss } from "./helpers/app-css";
 
 describe("Cobertura › Puestos", () => {
   it("writes the line under a meeting in «Para atender»", () => {

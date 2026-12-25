@@ -4,9 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EmptyState } from "@/components/empty-state";
 import { SkeletonTapList } from "@/components/page-skeleton";
+import { readAppCss } from "./helpers/app-css";
 
 // Visual improvements, stage E2, option 14 (docs/PLAN-MEJORAS-VISUALES.md).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   return at < 0 ? "" : css.slice(at, css.indexOf("}", at));

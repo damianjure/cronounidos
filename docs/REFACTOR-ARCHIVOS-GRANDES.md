@@ -25,6 +25,8 @@ Dato que ordena el trabajo: **ningún test lee los dos componentes como texto**,
 
 ## 1. `globals.css` (primer paso, sin riesgo de comportamiento)
 
+**Hecho el 24/12/2026.** `globals.css` solo importa 18 partes de `src/app/styles/`, todas por debajo de 600 líneas. Son tramos contiguos de la hoja anterior, en el mismo orden: el número del nombre es el lugar en la cascada, y por eso una pantalla puede tener reglas en más de una parte. El CSS compilado quedó idéntico, comparado por hash. Los tests leen la hoja entera con `tests/helpers/app-css.ts`, y `tests/css-valid.test.ts` avisa si una parte queda sin importar. Una regla nueva va en la parte de su pantalla; si tiene que ganarle a otra, en esa misma parte o en una posterior. Plan original:
+
 - Partir la hoja en parciales dentro de `src/app/styles/`, importados con `@import` desde `globals.css` **en el mismo orden**, de modo que la cascada no cambia. Agrupar rangos contiguos por tema: base y tokens, botones y controles, formularios, editor, vivo y escenario, calendario y cobertura, administración y reportes, impresión.
 - Los ocho tests que leen la hoja pasan a leer los parciales mediante `tests/helpers/css-rules.ts`.
 - **Prueba de neutralidad:** el CSS compilado por `next build` antes y después tiene que ser idéntico, comparado por hash. Si no lo es, el paso no se fusiona.

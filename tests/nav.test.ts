@@ -9,6 +9,7 @@ import {
   ownsPath,
   type NavContext,
 } from "@/lib/nav";
+import { readAppCss } from "./helpers/app-css";
 
 const mock = vi.hoisted(() => ({
   context: null as NavContext | null,
@@ -352,7 +353,7 @@ it("bottom bar links carry their own accessible name and hide the label only on 
   expect(shell).toMatch(
     /name:\s*entry\.key === "bandeja" && badge \? badge\.label : entry\.label/,
   );
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(
     /@media \(max-width: 18em\), \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
   );

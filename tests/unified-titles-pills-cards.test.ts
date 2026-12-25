@@ -2,9 +2,10 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 // DESIGN.md «Estándar de pantalla», rules 5 to 7 (approved 22/12/2026).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const MAIN = ":where(.main:not(:has([data-force-dark])))";
 const CARD = `:where(.main:not(:has([data-force-dark])) :is(.panel, .home-next, .account-card, .account-cover)) h2`;
 

@@ -1,11 +1,11 @@
 import { resolveDesignTokens } from "./helpers/css-rules";
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
 import { CalendarMonth } from "@/components/calendar/calendar-month";
 import { MobileLayoutContext } from "@/components/use-mobile-layout";
 import { monthRange } from "@/lib/calendar/model";
+import { readAppCss } from "./helpers/app-css";
 
 const range = monthRange("2026-11");
 const render = (mobile: boolean) =>
@@ -21,7 +21,7 @@ const render = (mobile: boolean) =>
       }),
     ),
   );
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("the day is chosen from the grid only, on a phone and on desktop", () => {
   for (const mobile of [true, false]) {

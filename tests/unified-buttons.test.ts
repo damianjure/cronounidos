@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -41,9 +40,10 @@ import { ResponseCard } from "@/components/inicio/response-card";
 import { RehearsalInvites } from "@/components/rehearsal-invites";
 import { ResponsibleProposals } from "@/components/responsible-proposals";
 import { ProposalsPanel } from "@/components/respuestas/confirm-tab";
+import { readAppCss } from "./helpers/app-css";
 
 // DESIGN.md «Estándar de pantalla», rule 4 (approved 22/12/2026).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 describe("one button measure", () => {
   it.each([

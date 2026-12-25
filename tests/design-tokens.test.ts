@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { designTokens } from "@/lib/design-tokens";
+import { readAppCss } from "./helpers/app-css";
 
 // src/app/tokens.css is the design system's source of truth: colors live there
 // and everything else references them by name.
@@ -272,7 +273,7 @@ describe.each(Object.entries(palettes))(
   },
 );
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 it("defines spacing, text and status tokens for light and dark themes", () => {
   for (const token of [
     "--space-1",

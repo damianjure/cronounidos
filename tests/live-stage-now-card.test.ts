@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Owner request 10/12/2026: on the stage view «Ahora» sits in its own card
 // (panel surface, card edge, 16 px inside) so the first view is not a flat list.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) =>
   [...css.matchAll(new RegExp(`${selector}\\s*\\{([^}]*)\\}`, "g"))]
     .map((m) => m[1])

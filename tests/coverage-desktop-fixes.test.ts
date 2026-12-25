@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { navCrumbs, type NavItem } from "@/lib/nav";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const desktop = css.slice(css.indexOf("/* Desktop Puestos 08/12/2026"));
 const shell = String.raw`\.shell:not\(\[data-preview="mobile"\]\) `;
 const rule = (selector: string, declaration: string) =>

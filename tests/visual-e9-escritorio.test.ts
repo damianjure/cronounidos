@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // E9 · desktop: the emphasis card buttons keep their own width at 1024 px and
 // up; on a phone they still stack at full width (.main .answer-stack).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 describe("emphasis card buttons on desktop", () => {
   const block =

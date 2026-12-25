@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // The display mode is only known after hydration, so on desktop the month first
 // rendered as on a phone and then moved (CLS 0.17). The desktop layout follows
 // the same media query as the sidebar instead.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("the month and the selected day sit side by side from the first paint", () => {
   expect(css).not.toContain(

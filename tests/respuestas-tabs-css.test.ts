@@ -1,11 +1,11 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Recorrido 18/11/2026: a 375 px las tres pestañas de «Respuestas» con su número
 // no cabían. Medido otra vez el 22/12/2026: sin hueco entre pestañas, con 8 px a
 // cada lado (el relleno no toca el texto) y el número pegado, entran a 320 px aun
 // con dos cifras.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 it("las pestañas de Respuestas se compactan para entrar en un celular", () => {
   expect(css).toMatch(/\.view-tabs \{\s*gap:\s*0;/);
   expect(css).toMatch(

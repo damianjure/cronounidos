@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("field grids do not stretch inputs when a neighbour has a hint", () => {
   expect(css).toMatch(/\.field-grid \{[^}]*align-items: start;/);

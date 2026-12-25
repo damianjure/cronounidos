@@ -7,6 +7,7 @@ vi.mock("@/components/ui/use-back-dismiss", () => ({
   useBackDismiss: () => ({ retire: () => Promise.resolve() }),
 }));
 import { AnswerButton } from "@/components/confirmations/answer-button";
+import { readAppCss } from "./helpers/app-css";
 
 // Owner, 04/12/2026: «Confirmar» and «No puedo» both ask in a modal before
 // answering; it closes with Cancelar or by tapping outside.
@@ -51,14 +52,14 @@ it("asks by name, answers with one button and closes with Cancelar", () => {
   expect(source).toMatch(/variant="outline"[\s\S]{0,120}Cancelar/);
   expect(source).toContain("useBackDismiss");
   expect(source).not.toContain("Volver");
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(/\.answer-submit\s*\{[^}]*display: none/);
 });
 
 // Owner, 04/12/2026: confirmations show in the middle of the screen; only
 // sheets (cards) come up from the bottom.
 it("no confirmation dialog is moved to the bottom of a phone", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   const rules = css.match(/(?<![\w-])\.confirm-dialog\s*\{[^}]*\}/g) ?? [];
   expect(rules.length).toBeGreaterThan(0);
   for (const rule of rules) {

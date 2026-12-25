@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const desktop = css.slice(css.indexOf("/* Desktop editor 08/12/2026"));
 const editor = readFileSync("src/components/editor/meeting-editor.tsx", "utf8");
 const shell = String.raw`\.shell:not\(\[data-preview="mobile"\]\) `;

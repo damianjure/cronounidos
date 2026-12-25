@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Audit 2026-11-03 (M10): green meant both «done» and «waiting», and the
 // «no positions» coverage state (gray by rule) rendered green because the
 // default surface of this palette is a green wash.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const read = (path: string) => readFileSync(path, "utf8");
 const rule = (selector: string) =>
   css.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? "";

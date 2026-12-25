@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { UpcomingMeetings } from "../src/components/upcoming-meetings";
+import { readAppCss } from "./helpers/app-css";
 
 // E8 · option 16: the public agenda opens with a navy header (the emphasis
 // card) and shows the public program of the next meeting right away. It uses
@@ -58,7 +58,7 @@ it("keeps the full schedule one tap away as a text link", () => {
 });
 
 it("paints the header with the emphasis tokens", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toContain(
     ".upcoming-next { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-edge); }",
   );

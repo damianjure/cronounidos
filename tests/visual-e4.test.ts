@@ -15,6 +15,7 @@ import {
   visibleMoments,
   type MeetingNav,
 } from "@/lib/meeting-nav";
+import { readAppCss } from "./helpers/app-css";
 
 const id = "11111111-1111-4111-8111-111111111111";
 const today = "2026-12-07";
@@ -120,7 +121,7 @@ describe("E4 · one row of tabs", () => {
 });
 
 describe("E4 · filters as chips", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   it("filters use the chip style, not buttons", () => {
     expect(css).toMatch(/\.filter-chips a\[aria-current="page"\]/);
   });
@@ -128,7 +129,7 @@ describe("E4 · filters as chips", () => {
 
 describe("E4 · measured spacing", () => {
   it("«Te toca» sits 12 px under the meeting title", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     expect(css).toMatch(
       /\.main > \.page-heading:has\(\+ \.home-step\),\s*\.vista-personas-reunion > \.page-heading:has\(\+ \.home-step\) \{ margin-bottom: var\(--space-3\); \}/,
     );
@@ -137,7 +138,7 @@ describe("E4 · measured spacing", () => {
 
 describe("E4 · the row fits at 360 px", () => {
   it("tabs do not shrink and keep the narrow padding of the old moments row", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     expect(css).toContain(".section-tabs > :is(a, button) { flex: 1 0 auto; }");
   });
 });
@@ -189,7 +190,7 @@ describe("E4 · option 2, the meeting header", () => {
     }
   });
   it("title at 28/800 (owner, 12/12/2026: «28», replaces the 30 of 07/12/2026) and numbers that do not jump", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     const tokens = readFileSync("src/app/tokens.css", "utf8");
     expect(tokens).toMatch(/--text-title: 1\.75rem;/);
     expect(css).toMatch(

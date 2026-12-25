@@ -5,11 +5,12 @@ import { expect, it, vi } from "vitest";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 vi.mock("server-only", () => ({}));
 
 // DESIGN.md › Estándar de pantalla, rules 1 (page header) and 2 («···»).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const block = css.slice(css.indexOf("Page header and «···» menu"));
 
 it("«···» is one component, named «Más acciones», 44 × 44 with radius 8 and a border", () => {

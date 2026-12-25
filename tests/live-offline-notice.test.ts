@@ -11,6 +11,7 @@ vi.mock("@/lib/connectivity", async (original) => ({
 }));
 import { OfflineBanner } from "@/components/offline-banner";
 import { recheckConnection } from "@/lib/connectivity";
+import { readAppCss } from "./helpers/app-css";
 
 it("En vivo draws its own notice, so the global gray banner stays out of it", () => {
   path = "/en-vivo/abc";
@@ -28,7 +29,7 @@ it("«Reintentar conexión» re-asks the server on demand", () => {
   expect(source).toContain("Esperando conexión…");
 });
 it("the amber notice uses the shared warning tokens, not literal colors", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   const rule = css.match(/\.live-offline \{[^}]*\}/)![0];
   expect(rule).toContain("var(--coverage-yellow-bg)");
   expect(rule).not.toMatch(/#[0-9a-f]{3,8}|rgb\(/i);

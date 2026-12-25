@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const read = (path: string) => readFileSync(path, "utf8");
 
 // There is no DOM in this suite, so the layout is pinned on the source.
