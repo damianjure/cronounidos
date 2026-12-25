@@ -383,6 +383,138 @@ describe("el canje vuelve a comprobar y no gasta el enlace al rechazar", () => {
   });
 });
 
+/** The one offer left for that account. */
+const offerOf = async (n: number) =>
+  (
+    await rows<{ id: string; status: string }>(
+      `select id,status from public.invitation_team_offers where user_id='${id(n)}'`,
+    )
+  )[0];
+/** An account that belongs to an organization and is then deleted there. */
+async function deleteAccount(n: number, inOrg = org, by: number = U.admin) {
+  await w.db.exec(
+    `insert into public.memberships(org_id,user_id,status) values('${inOrg}','${id(n)}','approved')
+       on conflict (org_id,user_id) do update set status='approved'`,
+  );
+  await w.as(
+    by,
+    `select public.delete_member_account('${inOrg}','${id(n)}',true)`,
+  );
+}
+
+describe("la cuenta que no puede entrar", () => {
+  it("suspendida", async () => {
+    const n = await account();
+    await w.db.exec(
+      `insert into public.memberships(org_id,user_id,status) values('${org}','${id(n)}','suspended')`,
+    );
+    const link = await create(U.admin, await person([t.music]), t.music);
+    await refused(n, link, "suspended");
+  });
+
+  it("eliminada: con o sin ficha anterior, y en esta u otra organización", async () => {
+    const link = await create(U.admin, await person([t.music]), t.music);
+    const bare = await account();
+    await deleteAccount(bare);
+    await refused(bare, link, "account_deleted");
+
+    const mine = await person([t.music]);
+    const had = await account();
+    await redeem(had, (await create(U.admin, mine, t.music)).token);
+    await deleteAccount(had);
+    expect(await redeem(had, link.token)).toEqual({
+      joined: false,
+      reason: "account_deleted",
+    });
+
+    // Removed here, still a member of another organization.
+    const here = await account();
+    await w.db.exec(
+      `insert into public.memberships(org_id,user_id,status) values('${otherOrg}','${id(here)}','approved')`,
+    );
+    await deleteAccount(here);
+    await refused(here, link, "account_deleted");
+
+    const elsewhere = await account();
+    await deleteAccount(elsewhere, otherOrg, U.foreignAdmin);
+    await refused(elsewhere, link, "account_deleted");
+    expect(await spent(link.id)).toBe(false);
+    expect(
+      await rows(
+        `select 1 from public.memberships where org_id='${org}' and user_id='${id(elsewhere)}'`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("con el correo sin verificar", async () => {
+    const n = await account();
+    await w.db.exec(
+      `update auth.users set email_confirmed_at=null where id='${id(n)}'`,
+    );
+    const link = await create(U.admin, await person([t.music]), t.music);
+    await refused(n, link, "unverified");
+  });
+
+  it("con una oferta pendiente del mismo equipo", async () => {
+    const link = await create(U.admin, await person([t.music]), t.music);
+    const general = await one<Created>(
+      U.admin,
+      `public.create_member_link('${org}','${t.music}')`,
+    );
+    const n = await account();
+    await w.db.exec(
+      `insert into public.invitation_team_offers(org_id,link_id,person_id,user_id,team_id,level,expires_at,created_by)
+       values('${org}','${general.id}','${await person([])}','${id(n)}','${t.music}','collaborator',now()+interval '1 day','${id(U.admin)}')`,
+    );
+    expect(await redeem(n, link.token)).toEqual({
+      joined: false,
+      reason: "offer_pending",
+    });
+    expect(await spent(link.id)).toBe(false);
+    expect(await linkedTo(n)).toBeNull();
+  });
+});
+
+describe("lo que cambia después de crear el enlace", () => {
+  it("el equipo se archivó", async () => {
+    const link = await create(U.admin, await person([t.music]), t.music);
+    await w.db.exec(
+      `update public.teams set active=false where id='${t.music}'`,
+    );
+    try {
+      await refused(await account(), link, "invalid");
+    } finally {
+      await w.db.exec(
+        `update public.teams set active=true where id='${t.music}'`,
+      );
+    }
+  });
+
+  it("quien lo creó dejó de ser Admin", async () => {
+    await w.save(U.other, "admin");
+    const link = await create(U.other, await person([t.music]), t.music);
+    await w.save(U.other, null);
+    await refused(await account(), link, "inviter_revoked");
+  });
+
+  it("perdió el permiso entre el canje y la aceptación: no entra al equipo", async () => {
+    await w.save(U.soundResp, null, [{ team: t.sound, level: "responsible" }]);
+    const juan = await person([t.sound]);
+    const link = await create(U.soundResp, juan, t.sound);
+    const n = await account();
+    await redeem(n, link.token);
+    await w.save(U.soundResp, null, []);
+    const offer = await offerOf(n);
+    expect(
+      await one(n, `public.respond_invitation_offer('${offer.id}',true)`),
+    ).toEqual({ ok: false, reason: "inviter_revoked" });
+    expect(
+      await rows(`select 1 from public.area_roles where user_id='${id(n)}'`),
+    ).toEqual([]);
+    expect((await offerOf(n)).status).toBe("pending");
+  });
+});
+
 describe("el enlace general y el QR", () => {
   it("el canje general no toma un enlace de persona ni lo gasta", async () => {
     const link = await create(U.admin, await person([t.music]), t.music);

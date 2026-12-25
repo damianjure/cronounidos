@@ -88,6 +88,7 @@ const joinMessages: Record<string, string> = {
   inviter_revoked:
     "Quien te invitó ya no puede invitar a este equipo. Pedí un enlace nuevo.",
   suspended: "Tu cuenta está suspendida. Hablá con Admin.",
+  account_deleted: "Tu cuenta fue eliminada. Hablá con Admin.",
   identity_conflict:
     "Tu cuenta ya está vinculada a otra persona de otra organización. Hablá con Admin.",
   needs_name:

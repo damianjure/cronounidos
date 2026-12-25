@@ -125,6 +125,7 @@ it("each refusal of a person link has its own message", () => {
     "email_other_person",
     "person_scope",
     "person_invited",
+    "account_deleted",
   ])
     expect(linkJoinMessage(reason)).not.toBe(generic);
 });
