@@ -19,6 +19,7 @@ export const EDITOR_FILES = [
   "src/components/editor/rehearsal-editor.tsx",
   "src/components/editor/use-block-actions.tsx",
   "src/components/editor/editor-timeline.tsx",
+  "src/components/editor/use-add-block-dialogs.tsx",
 ];
 
 export const readEditorSource = () =>

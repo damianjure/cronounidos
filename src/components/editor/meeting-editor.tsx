@@ -2,7 +2,6 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { AddSheet } from "./add-sheet";
 import { DuplicateSheet } from "./duplicate-sheet";
 import { useWorshipView } from "@/lib/worship/context";
 import { worshipForBlock } from "@/lib/worship/view";
@@ -17,18 +16,10 @@ import { unavailableOn } from "@/lib/availability/model";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
 import type { Preacher } from "./new-message";
 import {
-  freeBlock,
-  headerBlock,
-  isFreeBlock,
-  isHeaderBlock,
   plannedTimes,
   type Catalog,
   type EditorSnapshot,
-  emptyBlock,
 } from "@/lib/editor/model";
-import { predefinedBlock } from "@/lib/program/parts";
-import { blockFromTemplate } from "@/lib/editor/templates";
-import { BlockPicker } from "./block-picker";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useEditorBackup } from "./use-editor-backup";
 import {
@@ -44,6 +35,7 @@ import { useDuplicateMeeting } from "./use-duplicate-meeting";
 import { EditorMetadata } from "./editor-metadata";
 import { useBlockActions } from "./use-block-actions";
 import { EditorTimeline } from "./editor-timeline";
+import { useAddBlockDialogs } from "./use-add-block-dialogs";
 import { RehearsalEditor } from "./rehearsal-editor";
 import {
   EditorErrorNotice,
@@ -199,10 +191,6 @@ export function MeetingEditor({
   });
   const duplicateSheet = useRef<HTMLDialogElement>(null);
   const templateSheet = useRef<HTMLDialogElement>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  // Position where the picker inserts (null = at the end).
-  const [insertAt, setInsertAt] = useState<number | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const reorder = useBlockReorder({ snapshot, requestMove });
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
@@ -309,18 +297,14 @@ export function MeetingEditor({
     addPart,
     addParallel,
   } = actions;
-  const openSheet = (at: number | null) => {
-    setInsertAt(at);
-    setSheetOpen(true);
-  };
-  const sheetAbove =
-    insertAt === null
-      ? snapshot.blocks[snapshot.blocks.length - 1]
-      : snapshot.blocks[insertAt - 1];
-  const sheetParent =
-    sheetAbove && !isHeaderBlock(sheetAbove) && !isFreeBlock(sheetAbove)
-      ? sheetAbove
-      : null;
+  const { picker, addSheet, openSheet } = useAddBlockDialogs({
+    snapshot,
+    catalog,
+    busy,
+    addBlock,
+    addPart,
+    addParallel,
+  });
   const unavailable = unavailableOn(unavailability, snapshot.metadata.date);
   const headingSummary = editorHeadingSummary({
     title: snapshot.metadata.title,
@@ -491,55 +475,8 @@ export function MeetingEditor({
           Editar actividad seleccionada
         </Button>
       )}
-      {pickerOpen && (
-        <BlockPicker
-          types={catalog.blockTypes}
-          onClose={() => {
-            setPickerOpen(false);
-            setInsertAt(null);
-          }}
-          onCreate={(typeId, name, seconds) => {
-            addBlock(
-              {
-                ...emptyBlock(
-                  name,
-                  catalog.blockTypes.find((type) => type.id === typeId),
-                ),
-                name,
-                durationSeconds: seconds,
-              },
-              insertAt ?? undefined,
-            );
-            setPickerOpen(false);
-            setInsertAt(null);
-          }}
-        />
-      )}
-      <AddSheet
-        open={sheetOpen}
-        parent={sheetParent ? { name: sheetParent.name } : null}
-        templates={catalog.blockTemplates ?? []}
-        busy={busy}
-        onClose={() => setSheetOpen(false)}
-        onPart={() => sheetParent && addPart(sheetParent.clientKey)}
-        onParallel={() => sheetParent && addParallel(sheetParent.clientKey)}
-        onType={() => setPickerOpen(true)}
-        onPredefined={(key) =>
-          addBlock(predefinedBlock(key), insertAt ?? undefined)
-        }
-        onTemplate={(templateId) => {
-          const template = catalog.blockTemplates?.find(
-            (t) => t.id === templateId,
-          );
-          if (template)
-            addBlock(
-              blockFromTemplate(template.definition),
-              insertAt ?? undefined,
-            );
-        }}
-        onFree={() => addBlock(freeBlock(), insertAt ?? undefined)}
-        onHeader={() => addBlock(headerBlock(), insertAt ?? undefined)}
-      />
+      {picker}
+      {addSheet}
       {!mobile && demoNotice}
       {backup.offered && (
         <BackupOfferNotice
