@@ -14,7 +14,7 @@ it("fixed bars in the live console no longer reserve room for the hidden navigat
 });
 
 it("the console has its own labelled exit that works on a phone", () => {
-  const live = readFileSync("src/components/live/live-console.tsx", "utf8");
+  const live = readFileSync("src/components/live/live-header.tsx", "utf8");
   expect(live).toMatch(
     /<Link[^>]*className="button button-outline live-exit"[^>]*href="\/inicio"[^>]*>[^]*?Salir/,
   );

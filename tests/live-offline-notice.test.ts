@@ -24,6 +24,7 @@ it("«Reintentar conexión» re-asks the server on demand", () => {
   expect(typeof recheckConnection).toBe("function");
   const source = [
     "src/components/live/live-console.tsx",
+    "src/components/live/live-header.tsx",
     "src/components/live/use-live-commands.ts",
   ]
     .map((file) => readFileSync(file, "utf8"))

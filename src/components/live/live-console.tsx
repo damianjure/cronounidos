@@ -4,21 +4,19 @@ import {
   type LiveReplacementSummary,
 } from "@/lib/live/replacements";
 import { LiveReplacements } from "./live-replacements";
-import { TakeControl } from "@/components/live/take-control";
 import { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Eye, LogOut, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/access-denied";
-import { timeLabel } from "@/lib/date-label";
 import { type LiveSnapshot } from "@/lib/live/model";
 import { otherDayStartWarning, prestartSummary } from "@/lib/live/presentation";
 import { canActAsController } from "@/lib/live/model";
-import { relayNotice, secondsLeftNow } from "@/lib/live/relay";
 import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { useLiveSync } from "./use-live-sync";
+import { LiveHeader } from "./live-header";
+import { LiveControlPanels } from "./live-control-panels";
 import { LiveNowCard } from "./live-now-card";
 import { LiveNextCard } from "./live-next-card";
 import { LiveAfter } from "./live-after";
@@ -188,17 +186,14 @@ export function LiveConsole({
   const view = liveView(snapshot, now);
   const {
     canStartClose,
-    timing,
     focus,
     active,
     next,
     finished,
     waiting,
     allDone,
-    clock,
     nextName,
     notes,
-    pendingAnswers,
     partNow,
   } = view;
   const startWarning =
@@ -236,10 +231,6 @@ export function LiveConsole({
     </details>
   );
   const watching = snapshot.canOperate && !finished && !holdsControl;
-  const lostNotice = relayNotice(
-    relay,
-    relay && relayReadAt ? now - relayReadAt : 0,
-  );
   const menu = liveMenu({
     canLead: snapshot.canLead,
     holdsControl: Boolean(control?.isMe),
@@ -268,256 +259,41 @@ export function LiveConsole({
           next: nextName ?? null,
         })}
       />
-      <div className="page-heading live-heading">
-        <div>
-          <h1>En vivo · {snapshot.title}</h1>
-          {!snapshot.canOperate && (
-            <p>
-              <span className="pill live-readonly">Solo ver</span>
-              <span className="visually-hidden">
-                Para operar se necesita permiso de operación en vivo.
-              </span>
-            </p>
-          )}
-          <div className="live-meta">
-            <p className="muted live-clock" data-waiting={waiting || undefined}>
-              <time>{timeLabel(now, snapshot.timezone)}</time> ·{" "}
-              {finished ? "cerró" : "termina"} {clock(timing.eta)}
-            </p>
-            <p
-              className="live-sync"
-              role="status"
-              data-state={!online ? "offline" : realtime ? "live" : "polling"}
-            >
-              <span className="live-sync-dot" aria-hidden="true" />
-              {!online
-                ? "Sin conexión"
-                : realtime
-                  ? "En línea"
-                  : "Actualización cada 10 s"}
-              {screenAwake && (
-                <span
-                  className="live-awake"
-                  role="img"
-                  aria-label="Pantalla siempre encendida"
-                  title="Pantalla siempre encendida"
-                >
-                  <Monitor size={14} aria-hidden="true" />
-                </span>
-              )}
-            </p>
-          </div>
-        </div>
-        <div className="editor-toolbar">
-          {!finished && !operating && (
-            <Button
-              ref={stageTrigger}
-              className="live-stage-open"
-              variant="outline"
-              onClick={() => setStage(true)}
-            >
-              <Monitor size={20} aria-hidden="true" />
-              <span className="live-stage-open-label">Vista escenario</span>
-            </Button>
-          )}
-          <Link
-            className="button button-outline live-toolbar-wide"
-            href={`/cronograma/${snapshot.meetingId}/en-vivo`}
-          >
-            Reunión
-          </Link>
-          <Link className="button button-outline live-exit" href="/inicio">
-            <LogOut size={20} aria-hidden="true" />
-            Salir
-          </Link>
-        </div>
-      </div>
-      {!online && (
-        <section
-          className="live-offline"
-          role="status"
-          aria-label="Sin conexión"
-          data-testid="live-offline"
-        >
-          <p>
-            <strong>
-              Sin conexión · lo que ves es de las{" "}
-              {timeLabel(lastSyncAt, snapshot.timezone)}.
-            </strong>{" "}
-            {snapshot.canOperate && !finished
-              ? "No podés avanzar hasta volver a conectarte."
-              : "Se actualiza sola cuando vuelva la conexión."}
-          </p>
-          <Button
-            variant="outline"
-            disabled={retrying}
-            onClick={() => void retryConnection()}
-          >
-            {retrying ? "Consultando…" : "Reintentar conexión"}
-          </Button>
-          {retryNote && <p role="status">{retryNote}</p>}
-        </section>
-      )}
-      {message && online && (
-        <p role="alert" className="notice error">
-          {message}
-        </p>
-      )}
-      {snapshot.status === "ready" && pendingAnswers > 0 && (
-        <p className="live-prestart">
-          <span>
-            Antes de empezar: {prestartSummary(snapshot.confirmations)}
-          </span>
-          <Link className="button button-outline" href={answersHref}>
-            Ver respuestas
-          </Link>
-        </p>
-      )}
-      {/* Who has the control goes before the program: an offer lasts 2 minutes. */}
-      {snapshot.canOperate &&
-        snapshot.status === "running" &&
-        // An offer to this person is answered alone, without «Tomar el control».
-        !(relay?.handover.pending && relay.handover.toMe) &&
-        (watching || (control && !control.hasController && !finished)) && (
-          <section
-            className="notice live-control-panel"
-            aria-label="Control del vivo"
-          >
-            {watching && lostNotice?.kind === "lost" ? (
-              <div className="live-alert" data-tone="warn">
-                <AlertTriangle size={20} aria-hidden="true" />
-                <p role="alert">
-                  {lostNotice.highlighted && <strong>Sos el suplente. </strong>}
-                  {lostNotice.text}
-                </p>
-                {lostNotice.offered && lostNotice.highlighted ? (
-                  <Button
-                    disabled={pending || !online}
-                    onClick={() => void changeControl("accept")}
-                  >
-                    Aceptar el control
-                  </Button>
-                ) : lostNotice.offered ? (
-                  <p className="muted" role="status">
-                    Se le ofreció el control a{" "}
-                    {lostNotice.substituteName ?? "la persona suplente"}
-                    {lostNotice.offerSecondsLeft !== null
-                      ? `. Si no responde, podés tomarlo en ${lostNotice.offerSecondsLeft} s.`
-                      : "."}
-                  </p>
-                ) : (
-                  <Button
-                    disabled={pending || !online}
-                    onClick={() => void changeControl("take")}
-                  >
-                    Tomar el control
-                  </Button>
-                )}
-                <p className="live-readonly">
-                  <Eye size={16} aria-hidden="true" />
-                  Solo ver hasta que aceptes el control
-                </p>
-              </div>
-            ) : watching ? (
-              <TakeControl
-                online={online}
-                pending={pending}
-                confirming={confirmTake}
-                controllerName={control?.controllerName ?? null}
-                error={controlError}
-                canTake={canTake}
-                onAsk={() => setConfirmTake(true)}
-                onCancel={() => setConfirmTake(false)}
-                onConfirm={() => void changeControl("take")}
-              />
-            ) : control && !control.hasController && !finished ? (
-              <div className="live-alert" data-tone="bad">
-                <AlertTriangle size={20} aria-hidden="true" />
-                <p role="alert">El vivo está sin controlador</p>
-                {controlError && <p role="alert">{controlError}</p>}
-                {canTake === false ? (
-                  <p className="muted" role="status">
-                    Para tomar el control tenés que estar confirmado en esta
-                    reunión.
-                  </p>
-                ) : (
-                  <Button
-                    disabled={pending || !online}
-                    onClick={() => void changeControl("take")}
-                  >
-                    Tomar el control
-                  </Button>
-                )}
-              </div>
-            ) : null}
-          </section>
-        )}
-      {snapshot.canOperate &&
-        snapshot.status === "running" &&
-        relay?.handover.pending &&
-        (relay.handover.toMe || relay.handover.byMe) && (
-          <section
-            className="notice live-control-offer"
-            aria-label="Cesión del control"
-            data-testid="live-handover-offer"
-          >
-            {relay.handover.toMe ? (
-              <>
-                <p role="status">
-                  <strong>Te ofrecen el control del vivo.</strong>
-                  {` Vence en ${secondsLeftNow(relay.handover.secondsLeft, relay && relayReadAt ? now - relayReadAt : 0)} s.`}
-                </p>
-                <Button
-                  disabled={pending || !online}
-                  onClick={() => void answerHandover("accept")}
-                >
-                  Aceptar el control
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={pending || !online}
-                  onClick={() => void answerHandover("decline")}
-                >
-                  Ahora no
-                </Button>
-              </>
-            ) : (
-              <>
-                <p role="status">
-                  Esperando que {relay.handover.toName ?? "la persona"} acepte
-                  el control. Seguís con el control hasta que lo haga.
-                  {` Vence en ${secondsLeftNow(relay.handover.secondsLeft, relay && relayReadAt ? now - relayReadAt : 0)} s.`}
-                </p>
-                <Button
-                  variant="outline"
-                  disabled={pending || !online}
-                  onClick={() => void answerHandover("decline")}
-                >
-                  Cancelar la cesión
-                </Button>
-              </>
-            )}
-          </section>
-        )}
-      {relay?.controlRevoked && (
-        <section
-          className="notice live-control-lost"
-          role="alertdialog"
-          aria-label="Ya no tenés el control"
-          data-testid="live-control-revoked"
-        >
-          <p>
-            <strong>Ya no tenés el control.</strong>{" "}
-            {relay.controlRevokedReason === "confirmation"
-              ? "Dejaste de estar confirmado en esta reunión."
-              : "Se desactivó tu facultad de operar el vivo."}{" "}
-            Ya no podés avanzar las actividades desde esta pantalla.
-          </p>
-          <Button disabled={pending} onClick={() => void understoodLoss()}>
-            Entendido
-          </Button>
-        </section>
-      )}
+      <LiveHeader
+        snapshot={snapshot}
+        view={view}
+        now={now}
+        online={online}
+        realtime={realtime}
+        screenAwake={screenAwake}
+        operating={operating}
+        stageTrigger={stageTrigger}
+        setStage={setStage}
+        lastSyncAt={lastSyncAt}
+        retrying={retrying}
+        retryConnection={retryConnection}
+        retryNote={retryNote}
+        message={message}
+        answersHref={answersHref}
+      />
+      <LiveControlPanels
+        snapshot={snapshot}
+        view={view}
+        now={now}
+        online={online}
+        pending={pending}
+        control={control}
+        relay={relay}
+        relayReadAt={relayReadAt}
+        watching={watching}
+        canTake={canTake}
+        confirmTake={confirmTake}
+        setConfirmTake={setConfirmTake}
+        controlError={controlError}
+        changeControl={changeControl}
+        answerHandover={answerHandover}
+        understoodLoss={understoodLoss}
+      />
       <div className="live-layout">
         <div className="live-primary">
           <div className="live-columns">
