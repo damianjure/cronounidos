@@ -12,7 +12,10 @@ vi.mock("server-only", () => ({}));
 
 // DESIGN.md › Estándar de pantalla, rules 1 (page header) and 2 («···»).
 const css = readAppCss();
-const block = css.slice(css.indexOf("Page header and «···» menu"));
+const block = css.slice(
+  css.indexOf("Page header and «···» menu"),
+  css.indexOf("The meeting's card"),
+);
 
 it("«···» is one component, named «Más acciones», 44 × 44 with radius 8 and a border", () => {
   const html = renderToStaticMarkup(h(OverflowMenu, null, "x"));
@@ -52,7 +55,7 @@ it("a detail header is one row (back, actions) with the title below", () => {
     }),
   );
   expect(html).toMatch(
-    /^<div class="page-heading page-heading-detail meeting-heading"><a class="back-link"[^>]*>Reuniones<\/a><div class="page-heading-actions">Editar<\/div><div class="page-heading-title"><h1>/,
+    /^<div class="page-heading page-heading-detail meeting-heading meeting-card"><a class="back-link"[^>]*>Reuniones<\/a><div class="page-heading-actions">Editar<\/div><div class="page-heading-title"><span class="date-tile"[\s\S]*?<h1>/,
   );
 });
 

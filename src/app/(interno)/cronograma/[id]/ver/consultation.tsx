@@ -11,6 +11,7 @@ import { loadAgenda } from "@/lib/agenda/server";
 import { programSpan } from "@/lib/agenda/model";
 import { originQuery } from "@/lib/back-to";
 import { MeetingBack } from "@/components/meeting/meeting-back";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import { canShareProgram, loadMeetingNav } from "@/lib/meeting-nav";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { requireAccess } from "@/lib/auth";
@@ -59,6 +60,7 @@ export async function Consultation({
   if (!z.uuid().safeParse(id).success) notFound();
   const volver = await meetingOrigin(id, query.volver);
   const origin = originQuery(volver);
+  const facts = loadMeetingFacts(id);
   const agenda = await loadAgenda(id);
   const access = await requireAccess();
   // CRONO-10: the two reads below do not depend on each other.
@@ -125,6 +127,7 @@ export async function Consultation({
           status: agenda.status,
           published: !agenda.draft,
         }}
+        facts={await facts}
         span={programSpan(agenda.blocks)}
         actions={
           <>

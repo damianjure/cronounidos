@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { MeetingStatePill } from "@/components/meeting/meeting-state-pill";
+import { MeetingTitle } from "@/components/meeting/meeting-title";
 import {
   PUBLISH_BLOCKED_REASON,
   type editorHeadingSummary,
@@ -11,6 +12,7 @@ import {
   type publishAction,
 } from "@/lib/editor/presentation";
 import type { EditorSnapshot } from "@/lib/editor/model";
+import { seriesLabel, type MeetingSeries } from "@/lib/meeting-title";
 
 /** «Más acciones» of the meeting: share, read-only view, copy and template. */
 export function EditorSecondaryActions({
@@ -75,6 +77,7 @@ export function EditorHeader({
   saveState,
   publish,
   backLink,
+  series,
   headerNotes,
   tabs,
   statusLine,
@@ -93,6 +96,7 @@ export function EditorHeader({
   saveState: ReturnType<typeof editorSaveState>;
   publish: ReturnType<typeof publishAction>;
   backLink?: ReactNode;
+  series?: MeetingSeries | null;
   headerNotes?: ReactNode;
   tabs?: ReactNode;
   statusLine?: ReactNode;
@@ -142,59 +146,100 @@ export function EditorHeader({
       {publish.note}
     </p>
   );
-  return mobile ? (
-    <>
-      <div className="editor-mobile-heading">
-        <section
-          className="page-heading page-heading-detail editor-mobile-actions"
-          aria-label="Acciones del cronograma"
-        >
+  if (mobile) {
+    // One pill says the state and how the save goes; who listens to the screen
+    // still hears every step.
+    const manualSave =
+      saveState.save.kind === "button" && !saveState.save.failed;
+    return (
+      <>
+        <div className="page-heading page-heading-detail meeting-heading meeting-card editor-mobile-heading">
           {backLink}
-          <div className="page-heading-actions">
-            {canPublish && (
+          <section
+            className="page-heading-actions"
+            aria-label="Acciones del cronograma"
+          >
+            {saveState.failureLabel ? (
               <Button
-                disabled={publish.disabled}
-                variant={saveState.publishPrimary ? "default" : "outline"}
-                aria-describedby={
-                  snapshot.blocks.length ? undefined : "publish-reason"
+                disabled={
+                  saveState.save.kind === "button" && saveState.save.disabled
                 }
-                onClick={() => void requestPublish()}
+                variant="outline"
+                onClick={() => void persist(snapshot)}
               >
-                {demo ? "Simular publicación" : "Publicar"}
+                Reintentar
               </Button>
+            ) : (
+              canPublish && (
+                <Button
+                  disabled={publish.disabled}
+                  variant={saveState.publishPrimary ? "default" : "outline"}
+                  aria-describedby={
+                    snapshot.blocks.length ? undefined : "publish-reason"
+                  }
+                  onClick={() => void requestPublish()}
+                >
+                  {demo ? "Simular publicación" : "Publicar"}
+                </Button>
+              )
             )}
             <OverflowMenu panelClassName="secondary-content">
               {secondaryActions}
             </OverflowMenu>
-          </div>
-        </section>
-        {headerNotes}
-        <h1>{snapshot.metadata.title}</h1>
-        <div className="editor-mobile-state">
-          <span className="editor-mobile-schedule">
-            {headingSummary.schedule}
-          </span>
-          <span aria-live="polite">
-            <MeetingStatePill {...saveState.publication} />
-          </span>
-          {saveNote}
-          {saveControl}
+          </section>
+          <MeetingTitle
+            full
+            title={snapshot.metadata.title}
+            date={snapshot.metadata.date}
+            time={snapshot.metadata.startLocalTime}
+            end={headingSummary.end}
+            series={seriesLabel(series ?? null)}
+            state={
+              <>
+                <MeetingStatePill {...saveState.pill} />
+                {manualSave ? (
+                  <>
+                    {saveNote}
+                    {saveControl}
+                  </>
+                ) : (
+                  <span
+                    className="editor-save-status visually-hidden"
+                    role={saveState.failureLabel ? "alert" : "status"}
+                    aria-live={saveState.failureLabel ? undefined : "polite"}
+                  >
+                    {saveState.failureLabel ?? saveState.save.label}
+                  </span>
+                )}
+              </>
+            }
+          />
         </div>
-        {canPublish && !snapshot.blocks.length && (
-          <p id="publish-reason" className="editor-publish-reason">
-            {PUBLISH_BLOCKED_REASON}
-          </p>
-        )}
-        {publishNote}
-        {reviewNode}
-      </div>
-      {publishedNext}
-      {tabs}
-      {statusLine}
-    </>
-  ) : (
+        {tabs}
+        <div className="editor-mobile-notes">
+          {headerNotes}
+          {canPublish && !snapshot.blocks.length && (
+            <p id="publish-reason" className="editor-publish-reason">
+              {PUBLISH_BLOCKED_REASON}
+            </p>
+          )}
+          {publishNote}
+          {reviewNode}
+          {publishedNext}
+        </div>
+        {statusLine}
+      </>
+    );
+  }
+  return (
     <>
       {backLink}
+      {series && (
+        <p className="muted meeting-series">
+          Serie: {series.title}
+          {series.number ? ` · N.º ${series.number}` : ""}
+        </p>
+      )}
       {headerNotes}
       {tabs}
       <div className="page-heading editor-heading">

@@ -40,6 +40,7 @@ import { EditorHeader, EditorSecondaryActions } from "./editor-header";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
 import type { MeetingReview } from "@/lib/editor/review";
+import type { MeetingSeries } from "@/lib/meeting-title";
 import { editorViewState } from "./editor-view-state";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
@@ -65,6 +66,8 @@ export function MeetingEditor({
   initialReview = null,
   tabs,
   backLink,
+  series = null,
+  live = false,
   headerNotes,
   shareAction,
   statusLine,
@@ -97,7 +100,11 @@ export function MeetingEditor({
   tabs?: React.ReactNode;
   /** «‹ Reuniones»: on phones it shares the row with «···» and «Publicar». */
   backLink?: React.ReactNode;
-  /** Series and one-off notices of the screen, under that row. */
+  /** The series of the meeting, internal view only. */
+  series?: MeetingSeries | null;
+  /** The live of this meeting is running: the state says «En curso». */
+  live?: boolean;
+  /** One-off notices of the screen; on phones, under the tabs. */
   headerNotes?: React.ReactNode;
   // «Compartir programa» inside «Más acciones», when the person can share.
   shareAction?: React.ReactNode;
@@ -265,6 +272,7 @@ export function MeetingEditor({
     mobile,
     demo,
     canPublish,
+    live,
   });
   const errorNotice = (
     <EditorErrorNotice
@@ -379,6 +387,7 @@ export function MeetingEditor({
         saveState={saveState}
         publish={publish}
         backLink={backLink}
+        series={series}
         headerNotes={headerNotes}
         tabs={tabs}
         statusLine={statusLine}

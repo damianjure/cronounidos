@@ -17,6 +17,7 @@ export function editorViewState({
   mobile,
   demo,
   canPublish,
+  live,
 }: {
   snapshot: EditorSnapshot;
   times: ReturnType<typeof plannedTimes>;
@@ -28,6 +29,7 @@ export function editorViewState({
   mobile: boolean;
   demo: boolean;
   canPublish: boolean;
+  live: boolean;
 }) {
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
@@ -78,6 +80,7 @@ export function editorViewState({
     unconfirmed,
     conflict,
     autosave: !demo,
+    live,
   });
   const publish = publishAction({
     canPublish,

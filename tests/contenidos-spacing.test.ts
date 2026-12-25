@@ -13,7 +13,6 @@ it("Contenidos keeps 8 px between cards, not the 32 of a page stack", () => {
 
 it("«···» sits beside the title, not alone in a line above the tabs", () => {
   for (const page of [
-    "src/app/(interno)/material/[id]/page.tsx",
     "src/app/(interno)/cronograma/[id]/equipos/[teamId]/page.tsx",
   ]) {
     const source = readFileSync(page, "utf8");
@@ -27,4 +26,8 @@ it("«···» sits beside the title, not alone in a line above the tabs", () =>
       page,
     ).toContain("share={false}");
   }
+  // Material uses the meeting's shared heading (25/12/2026).
+  expect(
+    readFileSync("src/app/(interno)/material/[id]/page.tsx", "utf8"),
+  ).toMatch(/<MeetingHeading[\s\S]*?actions=\{<MeetingMore/);
 });

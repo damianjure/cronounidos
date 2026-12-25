@@ -6,6 +6,7 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { externalService } from "@/lib/media-links";
 import { errorMessage } from "@/lib/music/errors";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import { loadMeetingNav } from "@/lib/meeting-nav";
 import {
   blockLinks,
@@ -24,7 +25,10 @@ import {
   markPrepared,
   removeLink,
 } from "./actions";
-import { MeetingMore } from "@/components/meeting/meeting-heading";
+import {
+  MeetingHeading,
+  MeetingMore,
+} from "@/components/meeting/meeting-heading";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { KeepForm } from "@/components/keep-form";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
@@ -51,30 +55,32 @@ export default async function Material({
 }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  const facts = loadMeetingFacts(id);
   const query = await searchParams;
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const found = await a.client.rpc("get_material", { p_meeting: id });
   const view = materialView.safeParse(found.data);
+  const back = (
+    <Link className="back-link" href="/recursos?tab=materiales">
+      <ChevronLeft size={18} aria-hidden="true" />
+      Materiales
+    </Link>
+  );
   if (found.error || !view.success)
     return (
       <>
-        <Link className="back-link" href="/recursos?tab=materiales">
-          <ChevronLeft size={18} aria-hidden="true" />
-          Materiales
-        </Link>
+        {back}
         <h1>Material</h1>
         <p className="notice">
           El material de Multimedia lo ven Multimedia, Coordinación y Admin.
         </p>
       </>
     );
-  // The meeting's name goes under the title; the header below already says the
-  // date. The read is cached per request, so the header does not repeat it. It
-  // also tells why a refused save is locked.
+  // The heading is the meeting's, like on its other tabs (25/12/2026). Its
+  // status also tells why a refused save is locked.
   const meeting = await loadMeetingNav(id);
-  const meetingName = meeting.kind === "loaded" ? meeting.data.title : "";
-  const status = meeting.kind === "loaded" ? meeting.data.status : undefined;
+  const nav = meeting.kind === "loaded" ? meeting.data : null;
   // MC-8: independent reads, one round.
   const [linksRaw, reviewsRaw, capsRaw, changesRaw, slidesRaw] =
     await Promise.all([
@@ -133,29 +139,25 @@ export default async function Material({
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
-      <div className="page-heading page-heading-detail meeting-heading">
-        <Link className="back-link" href="/recursos?tab=materiales">
-          <ChevronLeft size={18} aria-hidden="true" />
-          Materiales
-        </Link>
-        <div className="page-heading-title">
+      {nav ? (
+        <MeetingHeading
+          back={back}
+          nav={nav}
+          facts={await facts}
+          actions={<MeetingMore id={id} nav={nav} />}
+        />
+      ) : (
+        <>
+          {back}
           <h1>Material de Multimedia</h1>
-          {meetingName && (
-            <p className="muted material-meeting">{meetingName}</p>
-          )}
-        </div>
-        {meeting.kind === "loaded" && (
-          <div className="page-heading-actions">
-            <MeetingMore id={id} nav={meeting.data} />
-          </div>
-        )}
-      </div>
+        </>
+      )}
       <MeetingNav
         id={id}
         moment="preparar"
         sub="material"
         volver={query.volver}
-        share={false}
+        bare
       />
       {query.ok && okText[query.ok] && (
         <p className="notice" role="status">
@@ -164,7 +166,7 @@ export default async function Material({
       )}
       {query.error && (
         <p className="notice" role="alert">
-          {errorMessage(query.error, status)}
+          {errorMessage(query.error, nav?.status)}
         </p>
       )}
       {slidesFailed && (

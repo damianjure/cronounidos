@@ -140,7 +140,6 @@
 .page-heading.page-heading-detail > .back-link { grid-area: 1 / 1; justify-self: start; margin: 0; }
 .page-heading.page-heading-detail > .page-heading-actions { grid-area: 1 / 2; }
 .page-heading.page-heading-detail > .page-heading-title { grid-area: 2 / 1 / auto / -1; min-width: 0; }
-.page-heading.editor-mobile-actions { margin: 0; }
 .page-heading > .directory-add:has(details[open]) { grid-column: 1 / -1; }
 .page-heading > .button, .page-heading-actions > .button, .page-heading > .directory-add > button { flex: none; min-height: var(--size-touch); border-radius: var(--radius-sm); }
 

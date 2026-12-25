@@ -182,10 +182,6 @@
   font-weight: var(--weight-regular);
   color: var(--muted);
 }
-.editor-mobile-heading .editor-publication-note {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
-}
 .editor-end-forecast {
   display: flex;
   align-items: center;

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { shortDayLabel } from "@/lib/home-emphasis";
-import { minutesLabel } from "@/lib/live/model";
+import type { MeetingFacts } from "@/lib/meeting-facts";
 import { canShareProgram, type MeetingNav } from "@/lib/meeting-nav";
+import { clockAfter } from "@/lib/meeting-title";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { MeetingStatePill } from "@/components/meeting/meeting-state-pill";
+import { MeetingTitle } from "@/components/meeting/meeting-title";
 
 export { MeetingStatePill };
 
@@ -26,18 +27,21 @@ export function meetingState(nav: Heading): { label: string; tone: Tone } {
 }
 
 /**
- * Header of every screen of one meeting (E4, option 2): the title at 30/800,
- * «Dom 13/12 · 10:00» in tabular numbers with the state pill. With
- * `back` it is a detail header: back link and actions in one row, title below.
+ * Header of every screen of one meeting. With `back` it is a detail header:
+ * back link and actions in one row, the title below. On phones the title is the
+ * card of the meeting and the tabs after it are its base (25/12/2026).
  */
 export function MeetingHeading({
   nav,
+  facts,
   span,
   back,
   actions,
   children,
 }: {
   nav: Heading;
+  /** Length and series, from `loadMeetingFacts`; the phone card shows them. */
+  facts?: MeetingFacts;
   /** End and length of the program; only the published program sends them. */
   span?: { end: string; durationSeconds: number } | null;
   /** «‹ destino»: it takes the left of the header row. */
@@ -47,29 +51,23 @@ export function MeetingHeading({
   /** A line between the title and the date (for example, a rehearsal label). */
   children?: ReactNode;
 }) {
-  const state = meetingState(nav);
   return (
     <div
-      className={`page-heading${back ? " page-heading-detail" : ""} meeting-heading`}
+      className={`page-heading${back ? " page-heading-detail" : ""} meeting-heading meeting-card`}
     >
       {back}
       {actions && <div className="page-heading-actions">{actions}</div>}
-      <div className="page-heading-title">
-        <h1>{nav.title}</h1>
+      <MeetingTitle
+        title={nav.title}
+        date={nav.date}
+        time={nav.time}
+        end={span ? span.end : clockAfter(nav.time, facts?.durationSeconds)}
+        durationSeconds={span?.durationSeconds}
+        series={facts?.series}
+        state={<MeetingStatePill {...meetingState(nav)} />}
+      >
         {children}
-        <p className="meeting-meta">
-          {nav.date && (
-            <time dateTime={nav.date}>
-              {shortDayLabel(nav.date)}
-              {nav.time ? ` · ${nav.time}` : ""}
-              {nav.time && span
-                ? `–${span.end} · ${minutesLabel(span.durationSeconds).replaceAll(" ", "\u00a0")}`
-                : ""}
-            </time>
-          )}
-          <MeetingStatePill {...state} />
-        </p>
-      </div>
+      </MeetingTitle>
     </div>
   );
 }

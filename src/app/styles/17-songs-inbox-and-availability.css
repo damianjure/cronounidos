@@ -292,11 +292,8 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .song-list .song-summary { padding-block: var(--space-3); }
 .song-list .song-play, .song-list .song-add-form { top: 10px; }
 
-/* Material de Multimedia: nombre de la reunión bajo el título y fila de enlace
-   en una línea (plan UI/UX 17/12, pendiente de la tanda 6). */
-.material-meeting {
-  margin: var(--space-1) 0 0;
-}
+/* Material de Multimedia: fila de enlace en una línea (plan UI/UX 17/12,
+   pendiente de la tanda 6). */
 .link-list {
   min-width: 0;
   margin: 0;
@@ -331,7 +328,7 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 
 /* Guardado automático (18/12/2026): el texto de estado ocupa el lugar del
    botón «Guardar ahora»; «No se guardó» va en rojo junto a «Reintentar». */
-.editor-save-status {
+.editor-save-status:not(.visually-hidden) {
   display: inline-flex;
   align-items: center;
   flex: 1 1 auto;

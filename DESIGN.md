@@ -161,6 +161,17 @@ Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen, y cinco 
 - **Bajada:** como máximo una línea de detalle bajo el título. Si hay pestañas, van enseguida después; la ayuda («Cómo funciona») y los avisos van debajo de las pestañas, dentro de la sección a la que pertenecen. Así las pestañas quedan a la misma altura en todas las pantallas de un grupo.
 - **Volver:** texto en el acento con «‹» y el nombre del destino, 16/600, 44 px de alto, sin caja, arriba a la izquierda (`.back-link`).
 
+#### Cabecera de la reunión («Ficha», propietario, 25/12/2026)
+
+En el celular, el título de una reunión es una tarjeta, la misma en todas sus pestañas (`MeetingHeading` y el editor, sobre `MeetingTitle`):
+
+- A la izquierda, el recuadro de la fecha con el día, el número y el mes (`DateTile`, `month`). A la derecha, el nombre de la reunión, «10:00–12:17 · Raíces N.º 1» y el estado. La fecha no se repite en la línea; el lector de pantalla la sigue diciendo.
+- «‹ Volver», las acciones y «···» van sobre la tarjeta.
+- **Las pestañas son la base de la tarjeta**, sin aire en el medio: es la única excepción a los 16 px alrededor de una tira y a la pista rellena. La elegida lleva la letra en ciruela y una raya de 3 px.
+- Los avisos y «Te toca» van debajo de las pestañas.
+- Un dato que falta o que no se pudo leer (hora de fin, serie) no se muestra.
+- Desde 701 px sigue como antes: título y una línea con la fecha, la hora y el estado.
+
 ### 2. Menú «···»
 
 - Un solo componente: 44 × 44 px, radio 8, con borde, igual que cualquier otro botón.
@@ -173,7 +184,7 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 
 | Qué hace | Aspecto | Ejemplo |
 |---|---|---|
-| Cambia de sección: se reemplaza todo lo que se ve | Pista suave (`--wash`) con la elegida rellena en ciruela | Programa · Personas · Material |
+| Cambia de sección: se reemplaza todo lo que se ve | Pista suave (`--wash`) con la elegida rellena en ciruela; en la reunión, en el celular, la base de su tarjeta | Programa · Personas · Material |
 | Cambia la vista de una misma lista | Rellena en ciruela, sin pista | Responder · Leer · Enviado |
 | Filtra: achica la lista sin cambiar de lugar | Píldoras; la elegida, rellena | Próximas · Mías · Historial |
 
