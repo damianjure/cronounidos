@@ -1427,7 +1427,7 @@ Pantalla revisada de arriba a abajo contra el Estándar de pantalla (antes solo 
 - Guardar una indicación vuelve a su bloque, abierto, con el aviso adentro. Ninguna acción suma pasos al «Atrás».
 - Un formulario rechazado oculta el aviso de la acción anterior.
 - Un equipo no se marca «Lista» con tareas necesarias sin hacer: el botón queda atenuado y abajo dice «Para marcarlo «Lista» falta 1 tarea necesaria.» (o «faltan N tareas necesarias.»). Las opcionales, canceladas o eliminadas no frenan.
-- «Marcar equipo listo» sigue la misma regla (25/12/2026): con tareas necesarias sin hacer queda atenuado y abajo dice «Para marcar el equipo listo falta 1 tarea necesaria.» (o «faltan N tareas necesarias.»). Los puestos sin confirmar solo avisan, como antes.
+- «Marcar equipo listo» sigue la misma regla (25/12/2026): con tareas necesarias sin hacer queda atenuado y abajo dice «Para marcar el equipo listo falta 1 tarea necesaria.» (o «faltan N tareas necesarias.»). Los puestos sin confirmar solo avisan, como antes. Si después se reabre una tarea necesaria, vuelve solo a «Armando» y reaparece el botón.
 - Equipos del selector: los propios primero y después por el nombre que se ve.
 
 

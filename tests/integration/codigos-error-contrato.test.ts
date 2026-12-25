@@ -314,6 +314,11 @@ const reshapedLater = [
   "redeem_person_link",
   "redeem_member_link",
   "peek_member_link",
+  // «Equipo listo» comprueba las tareas necesarias.
+  "team_ready_state",
+  "mark_team_ready",
+  "set_area_state",
+  "set_area_task_done",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

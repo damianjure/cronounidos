@@ -1725,3 +1725,9 @@ Aprobado por el propietario con boceto y tabla de textos (tanda 5 de [PLAN-BAJAR
 - **Se rechaza sin gastar el enlace** si la ficha ya tiene cuenta o está desactivada, si la cuenta que entra ya está vinculada o si su correo figura en otra ficha. Nunca se vincula por nombre; el enlace general no cambia.
 - **Antes de ingresar** no se muestra ningún dato de la persona.
 - **Sin equipo:** para una ficha que no está en ningún equipo, Admin elige en cuál entra.
+
+## «Equipo listo» y las tareas necesarias — 25/12/2026
+Decidido por el propietario; completa lo del 25/11 y el 05/12/2026.
+- Si después de marcar «Equipo listo» se reabre una tarea necesaria, o se suma otra, el equipo vuelve solo a «Armando», igual que cuando alguien se baja. Al terminarla, el Responsable lo marca de nuevo y al Coordinador le llega otro aviso.
+- No hay botón «Deshacer».
+- La base también impide marcarlo con tareas necesarias sin hacer. Las opcionales, las propuestas y las canceladas no cuentan.

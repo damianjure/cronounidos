@@ -270,6 +270,7 @@ export const DB_ERRORS = {
     messages: ["Team has no Responsable"],
   },
   rolesChanged: { code: "CU527", messages: ["Roles changed"] },
+  pendingTasks: { code: "CU528", messages: ["Pending tasks"] },
 } as const;
 
 export type DbErrorKey = keyof typeof DB_ERRORS;

@@ -183,9 +183,11 @@ export async function markTeamReady(form: FormData) {
         "error",
         isDbError(error, "meetingClosed")
           ? "cerrada"
-          : isDbError(error, "forbidden")
-            ? "permiso"
-            : "guardar",
+          : isDbError(error, "pendingTasks")
+            ? "tareas"
+            : isDbError(error, "forbidden")
+              ? "permiso"
+              : "guardar",
       ),
     );
   // Necesaria tasks always block, also after the warning about positions.
