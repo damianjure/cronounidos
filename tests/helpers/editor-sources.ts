@@ -16,6 +16,7 @@ export const EDITOR_FILES = [
   "src/components/editor/use-duplicate-meeting.ts",
   "src/components/editor/editor-metadata.tsx",
   "src/components/editor/editor-notices.tsx",
+  "src/components/editor/rehearsal-editor.tsx",
 ];
 
 export const readEditorSource = () =>
