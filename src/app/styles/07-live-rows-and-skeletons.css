@@ -61,7 +61,9 @@
   /* Starts flush with the people line below; keeps air before the icon. */
   padding-inline: 0 var(--space-1);
   white-space: nowrap;
-  align-self: center;
+  /* On the first line of the title, also when it wraps (25/12/2026). */
+  align-self: start;
+  line-height: var(--size-touch);
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -82,6 +84,8 @@
 /* Long titles wrap up to two lines (full name in title); icon stays put. */
 .shell .editor-timeline .editor-block .block-name-line {
   align-items: flex-start;
+  /* One line fills the 44px touch area; two keep the same air at the edges. */
+  padding-block: calc(var(--space-2) + var(--space-compact));
   gap: var(--space-1);
   min-width: 0;
 }
@@ -134,6 +138,8 @@
 .shell .editor-timeline .editor-block .duration-field {
   grid-area: duration;
   flex-direction: row;
+  align-self: start;
+  min-height: 44px;
   justify-self: end;
   /* 12px from the card edge, like the card padding of the Estándar. */
   margin-inline-end: var(--space-2);
@@ -153,6 +159,9 @@
       "handle meta meta duration moves";
     /* Two 44px lines plus padding stay under the compact-row budget. */
     padding-block: var(--space-2);
+  }
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .duration-field {
+    align-self: center;
   }
   .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .block-move-menu {
     grid-area: moves;

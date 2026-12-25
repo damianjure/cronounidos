@@ -575,3 +575,17 @@ h3:has(> .st) {
 }
 .answered-text { flex: 1 1 12rem; font-weight: var(--weight-strong); }
 .answered-line a { display: inline-flex; align-items: center; min-height: 44px; font-weight: var(--weight-strong); color: var(--accent); }
+
+/* The toast's own buttons are 20 and 24 px tall: they look the same, but a tap
+   counts on the whole touch size around them. */
+[data-sonner-toast] [data-button] { position: relative; }
+[data-sonner-toast] :is([data-button], [data-close-button])::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: var(--size-touch);
+  height: var(--size-touch);
+  transform: translate(-50%, -50%);
+}

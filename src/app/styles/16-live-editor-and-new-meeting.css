@@ -140,6 +140,14 @@
   font-size: var(--text-sm);
   color: var(--muted);
 }
+/* Phone editor (25/12/2026): «N partes» and «N canciones» start under the time,
+   after the drag handle. */
+.shell:has(.editor-mobile-heading) .editor-block :is(.block-parts, .block-songs) > summary {
+  padding-inline: calc(var(--space-5) + var(--space-2)) var(--space-1);
+}
+.shell:has(.editor-mobile-heading) .panel.editor-metadata { padding-block: var(--space-2); margin-bottom: var(--space-2); }
+.shell:has(.editor-mobile-heading) .editor-metadata > summary { padding-block: 0; row-gap: var(--space-1); }
+.shell:has(.editor-mobile-heading) .public-agenda-link { padding-inline: 0; }
 .editor-block .block-parts ol {
   list-style: none;
   margin: 0;

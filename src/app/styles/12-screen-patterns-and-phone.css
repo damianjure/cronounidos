@@ -196,6 +196,10 @@
 
 /* Reunión por momento (paso 11): encabezado común, momentos y puertas. */
 .reunion-moments { margin-block: var(--space-3); }
+/* The four tabs fit whole at 360 px (25/12/2026). */
+@media (max-width: 700px) {
+  .reunion-moments .section-tabs > a { padding-inline: calc(var(--space-2) - var(--space-compact)); }
+}
 /* «Te toca» in the meeting: one row on a plain panel, answers open under it. */
 .main .te-toca-row { margin-block: 0 var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); font-size: var(--text-sm); }
 .main .te-toca-row > summary, .main .te-toca-closed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -288,6 +292,9 @@
 .parallel-programs > h2 { margin-bottom: 0; }
 .parallel-form { display: grid; gap: var(--space-2); }
 .parallel-form .field input { width: 100%; }
+/* The form waits behind «+ Agregar programa paralelo» (25/12/2026). */
+.parallel-add > summary { color: var(--accent); font-weight: var(--weight-strong); }
+.parallel-programs .parallel-add > summary::after { content: none; }
 /* Dentro de Preparar la línea de la pantalla ya dice la fecha: en el celular no se repite. */
 @media (max-width: 700px) {
   .reunion-moments[data-sub] .reunion-date { display: none; }
