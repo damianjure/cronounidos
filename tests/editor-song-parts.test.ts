@@ -101,7 +101,10 @@ describe("songParts in the snapshot", () => {
 });
 
 describe("editor › canción dentro de una parte (UI)", () => {
-  const detail = readFileSync("src/components/editor/detail-panel.tsx", "utf8");
+  const detail = readFileSync(
+    "src/components/editor/detail-songs-tab.tsx",
+    "utf8",
+  );
   const row = readFileSync("src/components/editor/sortable-block.tsx", "utf8");
 
   it("the detail asks in which part each song is played, only when the block has parts and songs", () => {

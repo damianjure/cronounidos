@@ -176,8 +176,8 @@ describe("la fila de preparación", () => {
       expect(preparationLink(key, MEETING)).toBeNull();
   });
   it("Equipo la dibuja y usa la hoja solo para el Responsable", () => {
-    const page = readFileSync("src/app/(interno)/mi-area/page.tsx", "utf8");
-    expect(page).toContain("preparationLink(");
+    const load = readFileSync("src/lib/area-page-load.ts", "utf8");
+    expect(load).toContain("preparationLink(");
     const missing = readFileSync(
       "src/components/meeting/positions-missing.tsx",
       "utf8",

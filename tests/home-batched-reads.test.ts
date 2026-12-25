@@ -3,7 +3,12 @@ import { expect, it } from "vitest";
 
 // CONF-10. Sin entorno DOM: se fija sobre el código fuente que las lecturas
 // independientes de Inicio salen en una sola ronda y no una tras otra.
-const src = readFileSync("src/app/(interno)/inicio/page.tsx", "utf8");
+const src = readFileSync("src/lib/home-load.ts", "utf8");
+// The rest of the screen: nothing there may wait for these reads either.
+const others = [
+  "src/app/(interno)/inicio/page.tsx",
+  "src/lib/home-view.ts",
+].map((path) => readFileSync(path, "utf8"));
 
 it("CONF-10: Inicio lee en dos rondas: lo que solo pide la sesión, y lo que necesita algo de la primera", () => {
   const one = src.indexOf("CONF-10 (round 1)");
@@ -37,7 +42,7 @@ it("CONF-10: Inicio lee en dos rondas: lo que solo pide la sesión, y lo que nec
   ])
     expect(round2).toContain(call);
   // Ya no quedan esperas sueltas de esas lecturas fuera de sus rondas.
-  const rest = src.slice(0, one) + src.slice(end2);
+  const rest = [src.slice(0, one), src.slice(end2), ...others].join("\n");
   for (const call of [
     'await access.client.rpc("my_open_tasks"',
     'await access.client.rpc("my_invitation_offers"',

@@ -55,6 +55,19 @@ Meta: `LiveConsole` por debajo de unas 400 líneas.
 
 No tocar guardado ni versiones sin los E2E autenticados. Meta: por debajo de unas 500 líneas.
 
+## 4. Inicio, Equipo, ficha de actividad y Nueva reunión
+
+**Hecho el 25/12/2026.** Sin cambios de comportamiento: las lecturas a la base conservan su orden y el estado de cada pantalla sigue en el componente principal.
+
+| Archivo | Antes | Ahora | Dónde quedó lo demás |
+| --- | --- | --- | --- |
+| `src/app/(interno)/inicio/page.tsx` | 1197 | 173 | `src/lib/home-load.ts`, `src/lib/home-view.ts` y `src/components/inicio/` |
+| `src/app/(interno)/mi-area/page.tsx` | 1145 | 237 | `src/lib/area-page-load.ts` y `src/components/area/` |
+| `src/components/editor/detail-panel.tsx` | 1235 | 273 | `detail-*.tsx` y `use-detail-responsibles.ts`, en la misma carpeta |
+| `src/components/editor/new-meeting-form.tsx` | 1158 | 522 | `new-meeting-*.tsx`, `new-rehearsal-form.tsx`, `base-answers.tsx`, `creation-notices.tsx` y `use-meeting-day.ts`, en la misma carpeta |
+
+Los tests que leen estos archivos como texto usan `tests/helpers/editor-sources.ts` o el archivo nuevo que corresponde.
+
 ## Criterio de salida
 
 Ningún archivo de `src/` por encima de unas 600 líneas, `npm run verify` y los E2E en verde, y ningún cambio visible para quien usa la aplicación.

@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { templateSaveState } from "@/lib/editor/template-save";
+import { readDetailPanelSource } from "./helpers/editor-sources";
 
-const PANEL = readFileSync("src/components/editor/detail-panel.tsx", "utf8");
+const PANEL = readDetailPanelSource();
 
 describe("templateSaveState", () => {
   it("idle -> saving on the first tap, which starts the call", () => {

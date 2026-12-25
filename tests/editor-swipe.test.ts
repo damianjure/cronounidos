@@ -25,8 +25,8 @@ it("the gesture only reveals: the row keeps drag handle, move menu and a «Elimi
   );
 });
 it("the activity menu also offers «Eliminar», through the same confirmation", () => {
-  // EDIT-14: el menú vive en detail-panel.tsx; el diálogo, en el raíz.
-  const panel = readFileSync("src/components/editor/detail-panel.tsx", "utf8");
+  // EDIT-14: el menú vive en detail-menu.tsx; el diálogo, en el raíz.
+  const panel = readFileSync("src/components/editor/detail-menu.tsx", "utf8");
   const editor = readEditorSource();
   expect(panel).toContain("requestDelete(active.clientKey)");
   expect(editor).toContain('confirmLabel: "Eliminar"');
