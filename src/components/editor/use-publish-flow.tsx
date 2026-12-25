@@ -9,6 +9,7 @@ import { blocksToComplete } from "@/lib/editor/completion";
 import { diffBlocks } from "@/lib/editor/block-diff";
 import {
   comparisonRetry,
+  connectionRetry,
   describePublish,
   publishConfirmLabel,
   publishTitle,
@@ -67,12 +68,18 @@ export function usePublishFlow({
       facts: ["Los cambios reemplazan la agenda que ven los lectores."],
     };
     // EDIT-13: both reads are independent, so they run together.
-    const [preview, published] = demo
-      ? [null, null]
+    // Without a connection both calls reject instead of answering.
+    const reads = demo
+      ? ([null, null] as const)
       : await Promise.all([
           loadPublishPreview(current.meetingId),
           loadPublishedBlocks(current.meetingId),
-        ]);
+        ]).catch(() => "unreachable" as const);
+    if (reads === "unreachable") {
+      if (await confirm(connectionRetry)) await askPublish();
+      return;
+    }
+    const [preview, published] = reads;
     const move =
       published?.ok &&
       published.date &&
