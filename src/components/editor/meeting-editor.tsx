@@ -18,7 +18,7 @@ import {
   type EditorSnapshot,
 } from "@/lib/editor/model";
 import { useUnsavedChanges } from "./use-unsaved-changes";
-import { useEditorBackup } from "./use-editor-backup";
+import { useLocalCopy } from "./use-local-copy";
 import {
   useEditorPersistence,
   useSilentAutosave,
@@ -35,11 +35,7 @@ import { EditorTimeline } from "./editor-timeline";
 import { useAddBlockDialogs } from "./use-add-block-dialogs";
 import { TemplateSheet } from "./template-sheet";
 import { RehearsalEditor } from "./rehearsal-editor";
-import {
-  EditorErrorNotice,
-  BackupOfferNotice,
-  BackupStaleNotice,
-} from "./editor-notices";
+import { EditorErrorNotice } from "./editor-notices";
 import { EditorHeader, EditorSecondaryActions } from "./editor-header";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
@@ -233,10 +229,8 @@ export function MeetingEditor({
     saveFailed,
     demo,
   });
-  // Local copy of what has not reached the server (sheet open, failed save),
-  // offered again if the page is reopened. Restoring only fills the editor.
-  const backup = useEditorBackup({
-    enabled: !demo,
+  const localCopy = useLocalCopy({
+    demo,
     userId,
     initial,
     snapshot,
@@ -245,29 +239,10 @@ export function MeetingEditor({
     busy,
     suspended,
     saveFailed,
-    onRestore: (restored) => {
-      setSnapshot(restored);
-      setSelected((current) =>
-        restored.blocks.some((b) => b.clientKey === current)
-          ? current
-          : (restored.blocks[0]?.clientKey ?? ""),
-      );
-    },
+    setSnapshot,
+    setSelected,
+    confirm,
   });
-  // Restoring replaces what is on screen: ask first if it changed meanwhile.
-  async function restoreBackup() {
-    if (
-      (dirty || lastSaved.version !== initial.version) &&
-      !(await confirm({
-        title: "¿Restaurar la copia?",
-        description: "Lo que cambiaste acá se pierde al restaurar.",
-        confirmLabel: "Restaurar",
-        cancelLabel: "Seguir editando",
-      }))
-    )
-      return;
-    backup.restore();
-  }
   function selectBlock(key: string, tab: DetailTab = "datos") {
     setSelected(key);
     setDetailTab(tab);
@@ -419,14 +394,7 @@ export function MeetingEditor({
         publish={publish}
         persist={persist}
         requestPublish={requestPublish}
-        backupNotice={
-          backup.offered && (
-            <BackupOfferNotice
-              onRestore={restoreBackup}
-              onDiscard={backup.discard}
-            />
-          )
-        }
+        backupNotice={localCopy.offeredNotice}
         errorNotice={errorNotice}
         message={message}
         metadataPanel={metadataPanel}
@@ -475,13 +443,8 @@ export function MeetingEditor({
       {picker}
       {addSheet}
       {!mobile && demoNotice}
-      {backup.offered && (
-        <BackupOfferNotice
-          onRestore={restoreBackup}
-          onDiscard={backup.discard}
-        />
-      )}
-      {backup.stale && <BackupStaleNotice onDiscard={backup.discard} />}
+      {localCopy.offeredNotice}
+      {localCopy.staleNotice}
       {errorNotice}
       {message && (
         <p className="notice" role="status">

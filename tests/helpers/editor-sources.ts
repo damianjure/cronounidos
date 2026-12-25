@@ -21,6 +21,7 @@ export const EDITOR_FILES = [
   "src/components/editor/editor-timeline.tsx",
   "src/components/editor/use-add-block-dialogs.tsx",
   "src/components/editor/template-sheet.tsx",
+  "src/components/editor/use-local-copy.tsx",
 ];
 
 export const readEditorSource = () =>
