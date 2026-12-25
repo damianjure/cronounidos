@@ -34,6 +34,11 @@ it("says «no podés» when the answer was unavailable", () => {
 it("Inicio draws it from the person's own meetings, only once answered", () => {
   const page = readFileSync("src/app/(interno)/inicio/page.tsx", "utf8");
   expect(page).toContain("respondido?: string");
-  expect(page).toMatch(/ownMeetings\.find\([\s\S]*?query\?\.respondido/);
-  expect(page).toContain("<AnsweredLine");
+  const view = readFileSync("src/lib/home-view.ts", "utf8");
+  expect(view).toMatch(/ownMeetings\.find\([\s\S]*?query\?\.respondido/);
+  const notices = readFileSync(
+    "src/components/inicio/home-notices.tsx",
+    "utf8",
+  );
+  expect(notices).toContain("<AnsweredLine");
 });
