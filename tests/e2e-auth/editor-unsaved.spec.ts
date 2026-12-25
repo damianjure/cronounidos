@@ -5,7 +5,7 @@ import { emptyBlock } from "../../src/lib/editor/model";
 // Unsaved work in the meeting editor, at a phone's width: the system Back asks
 // before leaving, and the local copy keeps working while a notice is open.
 const email = "e2e-admin@cronounidos.invalid";
-const leaveQuestion = "¿Salir de la reunión?";
+const leaveQuestion = "¿Cerrar sin guardar?";
 
 test.use({ viewport: { width: 360, height: 740 } });
 
@@ -182,9 +182,11 @@ test("atrás con cambios sin guardar pregunta, y guardado alcanza con un atrás"
   await expect(page).toHaveURL(new RegExp(`/cronograma/${id}$`));
   await expect(titleField(page)).toHaveValue("Sin guardar");
 
-  // It asks again the next time; «Salir» leaves.
+  // It asks again the next time; «Cerrar sin guardar» leaves.
   await page.goBack();
-  await question(page).getByRole("button", { name: "Salir" }).click();
+  await question(page)
+    .getByRole("button", { name: "Cerrar sin guardar" })
+    .click();
   await expect(page).toHaveURL(/\/cronograma$/);
   await release("drop");
 

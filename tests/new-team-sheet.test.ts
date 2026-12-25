@@ -33,6 +33,7 @@ const m = vi.hoisted(() => ({
   join: vi.fn(),
   push: vi.fn(),
   open: null as string | null,
+  unsaved: () => false as boolean,
 }));
 vi.mock("@/app/(interno)/personas/new-team-actions", () => ({
   createTeam: m.create,
@@ -41,16 +42,25 @@ vi.mock("@/app/(interno)/personas/new-team-actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: m.push }) }));
 // Only what the sheet asks of the stack: closing runs the given step, or the
 // one for a sheet closed by the person.
-vi.mock("@/components/ui/detail-sheet", () => ({
-  DetailSheet: () => null,
-  useDetailStack: (_: unknown, onClosed: () => void) => ({
-    current: m.open,
-    openRoot: (key: string) => (m.open = key),
-    close: (then?: () => void) => {
+vi.mock("@/components/ui/detail-sheet", () => ({ DetailSheet: () => null }));
+vi.mock("@/components/ui/use-guarded-stack", () => ({
+  useGuardedStack: (
+    unsaved: () => boolean,
+    { onClosed }: { onClosed: () => void },
+  ) => {
+    const close = (then?: () => void) => {
       m.open = null;
       (then ?? onClosed)();
-    },
-  }),
+    };
+    m.unsaved = unsaved;
+    return {
+      current: m.open,
+      openRoot: (key: string) => (m.open = key),
+      close,
+      leave: () => close(),
+      dialog: null,
+    };
+  },
 }));
 import { MemberChoices } from "@/components/directory/member-choices";
 import { NewTeamSheet } from "@/components/directory/new-team-sheet";
@@ -176,6 +186,18 @@ describe("«Equipo nuevo»", () => {
     await send();
     (sheet()!.onClose as () => void)();
     expect(m.push).toHaveBeenCalledWith(there);
+  });
+
+  it("asks before losing what was typed, not once the team exists", async () => {
+    const unsaved = () => (tree(), m.unsaved());
+    expect(unsaved()).toBe(true);
+    type(60, " ");
+    expect(unsaved()).toBe(false);
+    type(100, "Anfitrión");
+    expect(unsaved()).toBe(true);
+    type(60, "Recepción");
+    await send();
+    expect(unsaved()).toBe(false);
   });
 
   it("a lost connection keeps what was written", async () => {

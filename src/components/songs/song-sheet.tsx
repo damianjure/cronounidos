@@ -1,16 +1,11 @@
 "use client";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { mine, stampSeq } from "@/components/ui/use-back-dismiss";
+import { useDirtyForms } from "@/components/ui/use-dirty-forms";
 
 type Song = {
   id: string;
@@ -115,11 +110,8 @@ function OpenSheet({
 }) {
   const router = useRouter();
   const [dialog, confirm] = useConfirm();
-  // Formularios con algo escrito sin guardar.
-  const dirty = useRef(new Set<HTMLFormElement>());
   // Hay una entrada propia en el historial para que «atrás» no tire lo escrito.
   const pushed = useRef(false);
-  const unsaved = () => [...dirty.current].some((form) => form.isConnected);
   const guard = () => {
     if (pushed.current) return;
     pushed.current = true;
@@ -129,6 +121,8 @@ function OpenSheet({
       window.location.href,
     );
   };
+  // Formularios con algo escrito sin guardar.
+  const forms = useDirtyForms(guard);
   const leave = () => {
     if (cancel) {
       cancel();
@@ -137,7 +131,7 @@ function OpenSheet({
     }
     const extra = pushed.current ? 1 : 0;
     pushed.current = false;
-    dirty.current.clear();
+    forms.clear();
     if (sawList.current) window.history.go(-1 - extra);
     else router.replace(closeHref, { scroll: false });
   };
@@ -149,7 +143,7 @@ function OpenSheet({
       cancelLabel: "Seguir editando",
     });
   const close = async () => {
-    if (!unsaved() || (await ask())) leave();
+    if (!forms.unsaved() || (await ask())) leave();
   };
   const back = useRef<() => void>(() => {});
   useEffect(() => {
@@ -159,7 +153,7 @@ function OpenSheet({
       if ((window.history.state as { cronoDialog?: unknown })?.cronoDialog)
         return;
       pushed.current = false;
-      if (!unsaved()) return leave();
+      if (!forms.unsaved()) return leave();
       if (await ask()) leave();
       else guard();
     };
@@ -169,14 +163,6 @@ function OpenSheet({
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
-  const formOf = (event: FormEvent) =>
-    (event.target as HTMLElement).closest("form");
-  const typed = (event: FormEvent) => {
-    const form = formOf(event);
-    if (!form) return;
-    dirty.current.add(form);
-    guard();
-  };
   return (
     <>
       <DetailSheet
@@ -187,14 +173,9 @@ function OpenSheet({
       >
         <div
           className="song-open"
-          onInput={typed}
-          onChange={typed}
-          // No se toca el historial acá: un «atrás» a mitad del guardado cancela
-          // la respuesta. La entrada propia se descarta al cerrar.
-          onSubmit={(event) => {
-            const form = formOf(event);
-            if (form) dirty.current.delete(form);
-          }}
+          // No se toca el historial al enviar: un «atrás» a mitad del guardado
+          // cancela la respuesta. La entrada propia se descarta al cerrar.
+          {...forms.listeners}
         >
           {song.body}
         </div>

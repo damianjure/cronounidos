@@ -481,14 +481,15 @@ export function MeetingEditor({
       />
       {!demo && publicAgenda !== null && (publishedPublic ?? publicAgenda) && (
         <Link
-          className="button button-ghost"
+          className="button button-ghost public-agenda-link"
           href={`/reuniones/${snapshot.meetingId}`}
         >
-          Ver agenda pública publicada
+          Ver agenda pública
         </Link>
       )}
       {confirmDialog}
       {leaveDialog}
+      {sheet.dialog}
       {reasonDialog}
     </>
   );

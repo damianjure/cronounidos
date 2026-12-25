@@ -1,7 +1,9 @@
 "use client";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
-import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { DetailSheet } from "@/components/ui/detail-sheet";
+import { useDirtyForms } from "@/components/ui/use-dirty-forms";
+import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 
 export type SheetRow = {
   id: string;
@@ -24,7 +26,8 @@ export type SheetRow = {
  * short list and the form gets the whole screen.
  */
 export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
-  const sheet = useDetailStack<string>();
+  const forms = useDirtyForms();
+  const sheet = useGuardedStack<string>(forms.unsaved);
   const open = rows.find((row) => row.id === sheet.current && row.content);
   return (
     <>
@@ -71,10 +74,15 @@ export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
         })}
       </ul>
       {open && (
-        <DetailSheet title={open.title} onClose={() => sheet.close()}>
+        <DetailSheet
+          title={open.title}
+          onClose={() => void sheet.leave()}
+          listeners={forms.listeners}
+        >
           {open.content}
         </DetailSheet>
       )}
+      {sheet.dialog}
     </>
   );
 }

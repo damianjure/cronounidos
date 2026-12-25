@@ -249,12 +249,9 @@ describe("the silent autosave", () => {
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
     expect(env.actions.saveMeeting).not.toHaveBeenCalled();
     env.editGuard = undefined;
-    const confirmed = vi.fn(() => false);
-    vi.stubGlobal("window", { confirm: confirmed });
     await screen.fire(screen.one("EditorDetail"), "onSave");
     expect(env.actions.saveMeeting).toHaveBeenCalledTimes(1);
     expect(env.backup.args?.suspended).toBe(false);
-    vi.unstubAllGlobals();
   });
 
   it("waits while the publish dialog is open", async () => {

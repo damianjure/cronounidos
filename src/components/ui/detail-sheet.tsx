@@ -8,6 +8,7 @@ import {
   stepsToBase,
   topEntryOwner,
 } from "@/components/ui/use-back-dismiss";
+import type { useDirtyForms } from "@/components/ui/use-dirty-forms";
 
 // State stays in memory, not history/URL: private notes never enter browser history.
 // Each nested level adds a same-URL entry so browser Back (including native gestures)
@@ -152,6 +153,7 @@ export function DetailSheet({
   side = false,
   onBack,
   onClose,
+  listeners,
   children,
 }: {
   title: string;
@@ -165,6 +167,8 @@ export function DetailSheet({
   side?: boolean;
   onBack?: () => void;
   onClose: () => void;
+  /** Watches the forms inside (see useDirtyForms). */
+  listeners?: ReturnType<typeof useDirtyForms>["listeners"];
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -242,6 +246,7 @@ export function DetailSheet({
       </header>
       <div
         className="detail-sheet-body"
+        {...listeners}
         ref={scroll}
         onFocusCapture={(event) => {
           const index = Array.from(
