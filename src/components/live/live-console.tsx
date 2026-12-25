@@ -13,19 +13,12 @@ import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 import { AccessDenied } from "@/components/access-denied";
 import { timeLabel } from "@/lib/date-label";
 import {
-  timerStatus,
   durationLabel,
-  liveFocus,
-  liveTiming,
   minutesLabel,
-  blockPeople,
-  peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
 import {
-  rhythmLabel,
   songLeadLabel,
-  stageOffsetLabel,
   stageRhythmState,
   timerCaption,
   startOffsetLabel,
@@ -41,10 +34,12 @@ import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { useLiveSync } from "./use-live-sync";
+import { liveView } from "./live-view";
+import { advanceButton } from "./live-advance";
 import { useLiveCommands } from "./use-live-commands";
 import { useLiveCandidates } from "./use-live-candidates";
 import { useLiveRelaySignals } from "./use-live-relay-signals";
-import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
+import { partIndicator } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { StageControls } from "./stage-controls";
 import { StageMessage } from "./stage-message";
@@ -62,7 +57,6 @@ import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
 import { LiveNotes } from "@/components/live/live-notes";
 import { stageNextNote } from "@/lib/live/stage-note";
-import { responsibleNames } from "@/lib/live/songs";
 import { useWakeLock } from "./use-wake-lock";
 import {
   readLiveCandidates,
@@ -229,13 +223,36 @@ export function LiveConsole({
       </>
     );
   }
-  // A Responsable or Admin always can; a confirmed Integrante too (E15 T8).
-  const canStartClose = snapshot.canStartClose || snapshot.canLead;
-  const timing = liveTiming(snapshot, now);
-  const focus = liveFocus(snapshot, timing, now);
-  const { active, next } = focus;
-  const finished = snapshot.status === "finished";
-  const waiting = snapshot.status === "ready";
+  const view = liveView(snapshot, now);
+  const {
+    canStartClose,
+    timing,
+    focus,
+    active,
+    next,
+    finished,
+    waiting,
+    allDone,
+    clock,
+    heading,
+    overtime,
+    timerText,
+    status,
+    nowTag,
+    rhythm,
+    stageRhythm,
+    progress,
+    nextName,
+    nextTag,
+    nextWhen,
+    nextResponsible,
+    after,
+    notes,
+    nextAll,
+    nextPeople,
+    pendingAnswers,
+    partNow,
+  } = view;
   const startWarning =
     waiting && canStartClose && confirmStart
       ? otherDayStartWarning(
@@ -244,60 +261,6 @@ export function LiveConsole({
           snapshot.timezone,
         )
       : null;
-  const allDone =
-    snapshot.status === "running" &&
-    snapshot.blocks.length > 0 &&
-    snapshot.blocks.every((block) => block.status === "finished");
-  const clock = (instant: number) => timeLabel(instant, snapshot.timezone);
-  const heading = finished
-    ? "Reunión cerrada"
-    : active
-      ? focus.free
-        ? freeTimeLabel(active.name)
-        : active.name
-      : snapshot.status === "ready"
-        ? "Lista para iniciar"
-        : allDone
-          ? canStartClose
-            ? "Actividades finalizadas. Falta cerrar la reunión"
-            : "Actividades finalizadas. Falta que el Coordinador de reunión o Admin cierre la reunión"
-          : "En espera entre actividades";
-  const overtime = focus.overtimeSeconds > 0;
-  const timerText = overtime
-    ? `+${durationLabel(focus.overtimeSeconds)}`
-    : durationLabel(focus.remainingSeconds);
-  const status = timerStatus(focus);
-  const nowTag = focus.free ? "Libre" : "Ahora";
-  const rhythm = rhythmLabel(focus);
-  // Pasado N min keeps its own text; only the start offset has a short form.
-  const stageRhythm =
-    rhythm && focus.active && !focus.free && focus.overtimeSeconds <= 0
-      ? stageOffsetLabel(focus.active.deviationSeconds)
-      : null;
-  const progress = active
-    ? Math.min(
-        100,
-        (active.elapsedSeconds / Math.max(1, active.durationSeconds)) * 100,
-      )
-    : 0;
-  const nextName =
-    next && (next.kind === "free" ? freeTimeLabel(next.name) : next.name);
-  const nextTag = focus.first
-    ? "Primera actividad"
-    : focus.prepare
-      ? "Prepararse"
-      : "Sigue";
-  const nextWhen =
-    next &&
-    `${clock(waiting ? Date.parse(next.plannedStart) : next.estimatedStart)}${
-      !waiting && focus.delayedSeconds >= 60
-        ? ` · demorado ${minutesLabel(focus.delayedSeconds)}`
-        : focus.first || !active
-          ? ""
-          : focus.startsInSeconds < 1
-            ? " · ya"
-            : ` · en ${minutesLabel(focus.startsInSeconds)}`
-    }`;
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;
   const interrupted = interruptionView(
@@ -339,70 +302,14 @@ export function LiveConsole({
     stage: !finished,
   });
   const nextSongs = next ? (worshipSongs ?? blockSongs[next.id] ?? []) : [];
-  const nextResponsible = next ? responsibleNames(next.people) : [];
-  // After «Sigue»: what is still to come, apart and lighter.
-  const after = next
-    ? timing.blocks.filter((b) => b.status === "pending" && b.id !== next.id)
-    : [];
-  const notes = [
-    active?.liveNote && {
-      tag: "Ahora",
-      name: active.name,
-      text: active.liveNote,
-    },
-    next?.liveNote && { tag: "Sigue", name: next.name, text: next.liveNote },
-  ].filter(Boolean) as { tag: string; name: string; text: string }[];
-  const nextAll = next ? blockPeople(next) : [];
-  const nextPeople = next && peopleSummary(nextAll);
-  const pendingAnswers = snapshot.confirmations
-    ? snapshot.confirmations.unavailable + snapshot.confirmations.pending
-    : 0;
-  const step = nextStep(snapshot);
-  const partNow = runningPart(active ?? undefined);
-  // With nobody in control an unconfirmed Integrante would see «Finalizar y
-  // avanzar» and the server would refuse: canTake=false hides it (T4-c).
-  // On a narrow bar the word «Siguiente:» gives way to «»» (CSS only); the
-  // accessible name keeps the full text.
-  const nextLabel = (name: string) => (
-    <span className="live-next-label">
-      <span className="live-next-word" aria-hidden="true">
-        Siguiente:{" "}
-      </span>
-      <span className="live-next-mark" aria-hidden="true">
-        »{" "}
-      </span>
-      <span className="live-next-name" aria-hidden="true">
-        {name}
-      </span>
-    </span>
-  );
-  // The button's own name: an aria-label on the inner span is not reliably read.
-  const nextAria =
-    step.kind !== "part" && !(focus.free && nextName) && active && nextName
-      ? `Siguiente: ${nextName}`
-      : undefined;
-  const advance = snapshot.canOperate &&
-    snapshot.status === "running" &&
-    canTake !== false &&
-    !allDone && (
-      <Button
-        aria-label={nextAria}
-        disabled={pending || !online || (!active && !next)}
-        onClick={() =>
-          void operate(step.kind === "part" ? "next_part" : "next")
-        }
-      >
-        {step.kind === "part"
-          ? step.label
-          : focus.free && nextName
-            ? `Empezar ${nextName}`
-            : active
-              ? nextName
-                ? nextLabel(nextName)
-                : "Finalizar y avanzar"
-              : "Iniciar siguiente actividad"}
-      </Button>
-    );
+  const advance = advanceButton({
+    snapshot,
+    view,
+    canTake,
+    pending,
+    online,
+    operate,
+  });
   const done = finished
     ? []
     : timing.blocks.filter((b) => b.status === "finished");
