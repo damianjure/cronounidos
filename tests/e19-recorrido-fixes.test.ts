@@ -54,12 +54,13 @@ import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 import { BlockPicker } from "@/components/editor/block-picker";
 import { PredefinedBlockMenu } from "@/components/editor/parts-editor";
 import { readAppCss } from "./helpers/app-css";
-import { readEditorSource } from "./helpers/editor-sources";
+import {
+  readDetailPanelSource,
+  readEditorSource,
+} from "./helpers/editor-sources";
 
 // EDIT-14: el editor se reparte entre el raíz y el panel de detalle.
-const editor =
-  readEditorSource() +
-  readFileSync("src/components/editor/detail-panel.tsx", "utf8");
+const editor = readEditorSource() + readDetailPanelSource();
 const css = readAppCss();
 
 const table = (rows: unknown[]) => {

@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { DEFAULT_TIMEZONE } from "@/lib/editor/model";
-import { readEditorSource } from "./helpers/editor-sources";
+import {
+  readEditorSource,
+  readNewMeetingSource,
+} from "./helpers/editor-sources";
 
 const editor = readEditorSource();
-const form = readFileSync("src/components/editor/new-meeting-form.tsx", "utf8");
+const form = readNewMeetingSource();
 
 it("the timezone is Buenos Aires, a choice in the editor and a fixed default in Nueva reunión", () => {
   expect(DEFAULT_TIMEZONE).toBe("America/Argentina/Buenos_Aires");

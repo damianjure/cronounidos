@@ -8,7 +8,8 @@ import {
   type DayMeetingRow,
   type DayProgramRow,
 } from "@/lib/worship/day";
-import { DayProgramNotice } from "@/components/editor/new-meeting-form";
+import { DayProgramNotice } from "@/components/editor/creation-notices";
+import { readNewMeetingSource } from "./helpers/editor-sources";
 
 // Alabanza (S7) · «Si ese día no hay programa». Música deja un borrador con la
 // actividad Alabanza puesta y, cuando Coordinación arma ese día, la pantalla de
@@ -283,7 +284,7 @@ describe("la oferta se resuelve con la fecha del formulario y la puerta de siemp
   });
 
   it("el formulario pide la oferta con la fecha que ya tiene", () => {
-    const form = read("src/components/editor/new-meeting-form.tsx");
+    const form = readNewMeetingSource();
     expect(form).toMatch(/worshipDayOffer\(/);
     // Copying another meeting brings its own program: nothing is offered then.
     expect(form).toMatch(
