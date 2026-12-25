@@ -18,6 +18,10 @@ vi.mock("@/components/team-request-inbox", () => ({
 vi.mock("@/components/cross-team-request", () => ({
   CrossTeamRequest: () => null,
 }));
+// Pulls in a server action module; its own tests cover it.
+vi.mock("@/components/invitaciones/person-link", () => ({
+  PersonLink: () => null,
+}));
 vi.mock("@/components/team-invitations", () => ({
   InvitationList: () => null,
 }));

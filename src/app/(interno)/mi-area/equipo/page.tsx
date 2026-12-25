@@ -34,6 +34,10 @@ import { ConfirmForm } from "@/components/confirm-form";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
 import { NewTeamSheet } from "@/components/directory/new-team-sheet";
 import { AddPersonSheet } from "@/components/team/add-person-sheet";
+import {
+  PersonLink,
+  type PersonLinkTarget,
+} from "@/components/invitaciones/person-link";
 import { InvitePersonForm } from "@/components/team/invite-person-form";
 import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
 import { teamPeople } from "@/lib/team-people";
@@ -183,7 +187,13 @@ export default async function AreaTeam({
                       ? REPEATED_BASE_MESSAGE
                       : params.error === "facultades-parcial"
                         ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-                        : "No se pudo completar el cambio.")}
+                        : params.error === "ya-acepto"
+                          ? "Ya aceptó ser Responsable: no se cambió nada. Para sacarle el cargo, usá «Quitar como Responsable»."
+                          : params.error === "ya-acepto-fuera"
+                            ? "Ya aceptó ser Responsable: no se cambió nada. Ese equipo ya tiene Responsable y dejaste de gestionarlo; para cambiarlo, avisá a Admin."
+                            : params.error === "sin-propuesta"
+                              ? "Esa propuesta ya no está pendiente. No se cambió nada."
+                              : "No se pudo completar el cambio.")}
         </p>
       )}
     </>
@@ -375,6 +385,18 @@ export default async function AreaTeam({
   const unlinked = (accounts.data ? teamList : [])
     .filter((p) => !hasAccount.has(p.id))
     .map((p) => ({ ...p, invited: busy.has(p.id) }));
+  // «Enlace para esta persona»: the database says for whom. A failed read
+  // only hides the option.
+  const linkable = t.canManageMembers ? unlinked.filter((p) => !p.invited) : [];
+  const targetsRead = linkable.length
+    ? await a.client.rpc("person_link_targets", {
+        p_org: a.orgId,
+        p_people: linkable.map((p) => p.id),
+      })
+    : null;
+  const linkTargets = ((targetsRead?.data ?? []) as PersonLinkTarget[]).filter(
+    (x) => x.team === area.teamId,
+  );
   const addable = teamPeople({
     members: t.members,
     candidates: t.canManageMembers ? t.candidates : [],
@@ -605,11 +627,17 @@ export default async function AreaTeam({
               <details className="member-fold" name="team-member">
                 <summary>{who}</summary>
                 {!p.invited && (
-                  <InvitePersonForm
-                    team={area.teamId}
-                    person={p.id}
-                    secondary
-                  />
+                  <div className="flex flex-col gap-(--space-group)">
+                    <InvitePersonForm
+                      team={area.teamId}
+                      person={p.id}
+                      secondary
+                    />
+                    <PersonLink
+                      personName={p.name}
+                      targets={linkTargets.filter((x) => x.person === p.id)}
+                    />
+                  </div>
                 )}
                 {roles.length > 0 && !functionsRead.error && (
                   <TeamFunctionsForm

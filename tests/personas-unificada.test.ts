@@ -411,7 +411,10 @@ describe("the ficha", () => {
         rpc: async (name: string, args: { p_permission?: string }) => {
           if (name === "can_view_people")
             return { data: opts.view, error: null };
-          if (name === "directory_team_references")
+          if (
+            name === "directory_team_references" ||
+            name === "person_link_targets"
+          )
             return { data: [], error: null };
           if (name === "account_deletion_preview")
             return { data: { future_assignments: 0 }, error: null };

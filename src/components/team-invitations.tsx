@@ -1,7 +1,8 @@
 "use client";
-import { useActionState, useId, useState } from "react";
+import { useActionState, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { InvitationActions } from "@/components/directory/access-forms";
+import { LinkShare } from "@/components/invitaciones/link-share";
 import { QrInvitation } from "@/components/invitaciones/qr-invitation";
 import {
   cancelTeamLink,
@@ -10,7 +11,6 @@ import {
 } from "@/app/(interno)/mi-area/invitaciones-actions";
 import { cancelDirectoryInvitation } from "@/app/(interno)/administracion/inline-actions";
 import type { FormResult } from "@/lib/ux-forms";
-import { SHARE_NOTE, shareInvitation } from "@/lib/share";
 import {
   REFERENCE_MAX,
   stateLabel,
@@ -57,8 +57,6 @@ export function InviteLink({
   const [link, linkAction, linking] = useActionState(createTeamLink, {
     message: "",
   });
-  const [copied, setCopied] = useState(false);
-  const [shared, setShared] = useState<string | null>(null);
   return (
     <>
       <p className="muted">Para una sola persona. Vence en 30 días.</p>
@@ -80,46 +78,7 @@ export function InviteLink({
         areaKey={teamName === "Coordinación" ? "program" : null}
       />
       {notice(link)}
-      {link.url && (
-        <div className="field">
-          <label htmlFor={`${id}-url`}>Enlace (se muestra una vez)</label>
-          <input id={`${id}-url`} readOnly value={link.url} />
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() =>
-              navigator.clipboard
-                ?.writeText(link.url!)
-                .then(() => setCopied(true))
-                .catch(() => setCopied(false))
-            }
-          >
-            {copied ? "Copiado" : "Copiar enlace"}
-          </Button>{" "}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={async () => {
-              const r = await shareInvitation(link.url!, {
-                share:
-                  typeof navigator.share === "function"
-                    ? (d) => navigator.share(d)
-                    : undefined,
-                clipboard: navigator.clipboard,
-              });
-              setShared(r);
-            }}
-          >
-            Compartir
-          </Button>
-          <p className="muted" role="status">
-            {shared === "copied"
-              ? "Enlace copiado: pegalo donde quieras enviarlo. "
-              : ""}
-            {SHARE_NOTE}
-          </p>
-        </div>
-      )}
+      {link.url && <LinkShare key={link.url} url={link.url} />}
     </>
   );
 }

@@ -121,7 +121,9 @@ async function writeRole(
   else delete next[data.teamId];
   const areas = saveAccessInput.shape.areas.safeParse(next);
   if (!areas.success) back(data, "error=datos");
-  const { error } = await a.client.rpc("save_member_access_checked", {
+  // `special` was read just now and is only carried along: the database refuses
+  // the save if Admin was given or removed in between.
+  const { error } = await a.client.rpc("save_member_access_guarded", {
     p_org: a.orgId,
     p_user: data.userId,
     p_person: null,
@@ -129,6 +131,7 @@ async function writeRole(
     p_areas: areas.data,
     p_pastor: null,
     p_expected: expected,
+    p_expected_special: special,
   });
   if (error)
     back(

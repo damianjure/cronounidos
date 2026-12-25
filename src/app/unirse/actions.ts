@@ -7,7 +7,7 @@ import {
   LINK_COOKIE,
   isLinkToken,
 } from "@/lib/invitations";
-import { redeemLinkAndRedirect } from "./redeem";
+import { redeemLinkAndRedirect, redeemPersonAndRedirect } from "./redeem";
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -41,4 +41,11 @@ export async function joinTeam(form: FormData) {
   const token = form.get("token");
   if (!isLinkToken(token)) redirect("/unirse");
   await redeemLinkAndRedirect(token);
+}
+
+/** Confirmation of a link made for one person, after reading the name. */
+export async function joinAsPerson(form: FormData) {
+  const token = form.get("token");
+  if (!isLinkToken(token)) redirect("/unirse");
+  await redeemPersonAndRedirect(token);
 }

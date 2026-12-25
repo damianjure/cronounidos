@@ -18,6 +18,12 @@ import {
   type PersonAccount,
 } from "@/components/personas/person-teams";
 import { PersonasNotices } from "@/components/personas/notices";
+import {
+  PersonLink,
+  type PersonLinkTarget,
+} from "@/components/invitaciones/person-link";
+import { InvitationList, type LinkRow } from "@/components/team-invitations";
+import { memberLinkState } from "@/lib/invitations";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
 import { accountLabel } from "@/lib/directory-presentation";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
@@ -305,6 +311,36 @@ export default async function Ficha({
       ),
     };
   }
+  // «Enlace para esta persona» (Admin, record without account): who it may be
+  // made for, and the ones still open. A failed read only hides them.
+  const [targetsRead, personLinksRead] =
+    canAdmin && !account
+      ? await Promise.all([
+          a.client.rpc("person_link_targets", {
+            p_org: a.orgId,
+            p_people: [person.id],
+          }),
+          a.client
+            .from("member_invite_links")
+            .select(
+              "id,created_at,expires_at,cancelled_at,redeemed_at,reference",
+            )
+            .eq("org_id", a.orgId)
+            .eq("person_id", person.id)
+            .order("created_at", { ascending: false }),
+        ])
+      : [null, null];
+  const linkTargets = (targetsRead?.data ?? []) as PersonLinkTarget[];
+  const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
+  const openLinks: LinkRow[] = (personLinksRead?.data ?? [])
+    .map((l) => ({
+      id: l.id as string,
+      state: memberLinkState(l),
+      createdAt: day(l.created_at as string),
+      until: day(l.expires_at as string),
+      reference: l.reference as string | null,
+    }))
+    .filter((l) => l.state === "pending");
   const proposals = memberships.some((m) => canEditList(m.team_id))
     ? await loadPendingProposals(a.client, a.orgId)
     : new Set<string>();
@@ -418,8 +454,10 @@ export default async function Ficha({
               title="Sin cuenta vinculada"
               icon={<UserX size={26} />}
             />
+            <PersonLink personName={name} targets={linkTargets} />
           </section>
         ))}
+      <InvitationList invitations={[]} links={openLinks} />
       <SheetHelp account={canAdmin && Boolean(account)} />
     </>
   );

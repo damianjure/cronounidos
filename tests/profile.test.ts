@@ -100,6 +100,26 @@ describe("profilePrefill", () => {
     });
     expect(p.fromProvider).toEqual([]);
   });
+  it("offers the record's name without saying it came from Google", () => {
+    const p = profilePrefill(
+      { display_name: "Otra Cuenta", profile_completed_at: null },
+      "google",
+      { first_name: "Juan", last_name: "Ficticio" },
+    );
+    expect(p.values).toMatchObject({
+      firstName: "Juan",
+      lastName: "Ficticio",
+    });
+    expect(p.fromProvider).toEqual([]);
+  });
+  it("keeps the account's own name over the record's", () => {
+    const p = profilePrefill(
+      { first_name: "Juana", last_name: "Real", profile_completed_at: null },
+      "email",
+      { first_name: "Juan", last_name: "Ficticio" },
+    );
+    expect(p.values).toMatchObject({ firstName: "Juana", lastName: "Real" });
+  });
   it("email account with the placeholder name asks for everything, name first", () => {
     const p = profilePrefill(
       { display_name: "Nueva cuenta", profile_completed_at: null },

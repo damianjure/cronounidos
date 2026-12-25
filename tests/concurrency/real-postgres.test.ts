@@ -107,7 +107,7 @@ run("concurrencia sobre Postgres real", () => {
   afterAll(async () => {
     // Misma limpieza que el teardown E2E: borra todas las filas de la
     // organización y de las cuentas y verifica que no queden FK colgadas.
-    const users = [1, 2, 3, 4, 5, 10, 11, 12, 13, 14].map(uid);
+    const users = [1, 2, 3, 4, 5, 10, 11, 12, 13, 14, 15].map(uid);
     await ok(cleanupSql(org, users));
   });
 
@@ -593,4 +593,45 @@ run("concurrencia sobre Postgres real", () => {
       await ok(`select status from public.assignments where id='${x.asg}'`),
     ).toMatch(/^(confirmed|unavailable)$/);
   });
+
+  it("enlace de persona: otro equipo la suma mientras se canjea y no entra", async () => {
+    const juan = person(900);
+    const n = uid(15);
+    const app = `enlace-${tag}`;
+    await ok(`
+      insert into auth.users(id,email,email_confirmed_at) values('${n}','conc-${tag}-15@example.invalid',now());
+      insert into public.people(id,org_id,first_name,last_name) values('${juan}','${org}','Juan','Ficticio');
+      insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${programTeam}','${juan}');`);
+    const link = await rpc(
+      lead[0],
+      `public.create_person_link('${org}','${juan}','${programTeam}')`,
+    );
+    // The other team's insert stays uncommitted while the redemption starts:
+    // its first check cannot see it, and it then waits on the record's lock.
+    const adding = ok(
+      `set application_name='${app}'; begin; insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${mediaTeam}','${juan}'); select pg_sleep(5); commit;`,
+    );
+    await expect
+      .poll(
+        () =>
+          ok(
+            `select count(*) from pg_stat_activity where application_name='${app}' and wait_event='PgSleep'`,
+          ),
+        { timeout: 4000, interval: 100 },
+      )
+      .toBe("1");
+    const joined = await rpc(n, `public.redeem_person_link('${link.token}')`);
+    await adding;
+    expect(joined).toEqual({ joined: false, reason: "person_scope" });
+    expect(
+      await ok(
+        `select (redeemed_at is null)::text from public.member_invite_links where id='${link.id}'`,
+      ),
+    ).toBe("true");
+    expect(
+      await ok(
+        `select count(*) from public.profiles where person_id='${juan}'`,
+      ),
+    ).toBe("0");
+  }, 30_000);
 });

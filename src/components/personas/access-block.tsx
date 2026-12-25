@@ -240,7 +240,17 @@ export async function AccessBlock({
           Para cambiar sus roles, primero reaprobá el acceso.
         </p>
       ) : (
-        <form id={accessForm} action={saveMemberAccess}>
+        <form
+          // The tick and the selects keep their own state: after a refused save
+          // they would send the old choice with the new «expected» values.
+          key={JSON.stringify([
+            areaRoles.data,
+            currentSpecial,
+            Boolean(pastor.data),
+          ])}
+          id={accessForm}
+          action={saveMemberAccess}
+        >
           <input type="hidden" name="orgId" value={orgId} />
           <input type="hidden" name="userId" value={userId} />
           <input
@@ -251,6 +261,11 @@ export async function AccessBlock({
                 (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
               ),
             )}
+          />
+          <input
+            type="hidden"
+            name="expectedSpecial"
+            value={currentSpecial ?? ""}
           />
           {!unified && personSelect}
           {unified ? (

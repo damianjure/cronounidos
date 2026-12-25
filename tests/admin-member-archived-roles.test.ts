@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactElement } from "react";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -130,4 +131,59 @@ it("shows the delete form with its effects when the preview is readable", async 
   expect(html).toMatch(
     /Asignaciones futuras[^<]*:(<!-- -->)?\s*(<!-- -->)?<strong>2<\/strong>/,
   );
+});
+
+it("sends along the special role it was built from", async () => {
+  const before = rows.special_roles;
+  rows.special_roles = { role: "admin" };
+  const html = renderToStaticMarkup(
+    await AccessBlock({
+      client: { rpc: m.rpc, from: builder } as never,
+      orgId: "org",
+      viewerId: "99999999-9999-4999-8999-999999999999",
+      userId: USER,
+    }),
+  );
+  rows.special_roles = before;
+  expect(html).toContain('name="expectedSpecial" value="admin"');
+});
+
+// Ticks and selects keep their own state across a refused save («cambio»): the
+// form has to start again when what it was built from is no longer the same.
+it("starts the form again when the roles it was built from change", async () => {
+  const formKey = async () => {
+    const find = (node: unknown): string | null => {
+      if (Array.isArray(node)) {
+        for (const child of node) {
+          const key = find(child);
+          if (key !== null) return key;
+        }
+        return null;
+      }
+      if (!node || typeof node !== "object" || !("props" in node)) return null;
+      const element = node as ReactElement<{
+        id?: string;
+        children?: unknown;
+      }>;
+      if (element.type === "form" && element.props.id?.startsWith("access-"))
+        return String(element.key);
+      return find(element.props.children);
+    };
+    return find(
+      await AccessBlock({
+        client: { rpc: m.rpc, from: builder } as never,
+        orgId: "org",
+        viewerId: "99999999-9999-4999-8999-999999999999",
+        userId: USER,
+      }),
+    );
+  };
+  const before = rows.special_roles;
+  rows.special_roles = { role: "admin" };
+  const withAdmin = await formKey();
+  rows.special_roles = null;
+  const without = await formKey();
+  rows.special_roles = before;
+  expect(withAdmin).not.toBeNull();
+  expect(without).not.toBe(withAdmin);
 });

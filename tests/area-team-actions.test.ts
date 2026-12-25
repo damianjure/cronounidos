@@ -4,6 +4,8 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   calls: [] as { name: string; args: Record<string, unknown> }[],
   fail: false,
+  data: null as unknown,
+  teams: null as { teamId: string }[] | null,
   error: "",
   code: "",
   failFrom: Infinity,
@@ -28,6 +30,8 @@ const user = "40000000-0000-4000-8000-000000000003";
 beforeEach(() => {
   m.calls.length = 0;
   m.fail = false;
+  m.data = null;
+  m.teams = null;
   m.error = "";
   m.code = "";
   m.failFrom = Infinity;
@@ -38,7 +42,7 @@ beforeEach(() => {
       rpc: (name: string, args: Record<string, unknown>) => {
         m.calls.push({ name, args });
         return Promise.resolve({
-          data: null,
+          data: name === "list_manageable_teams" ? m.teams : m.data,
           error: m.error
             ? {
                 code: m.code || withCode(m.error).code,
@@ -164,10 +168,53 @@ it("does not remove a Responsable without confirmation", async () => {
 });
 
 it("withdraws a pending proposal without asking for confirmation", async () => {
+  m.data = "withdrawn";
   await expect(
     setTeamResponsible(form({ team, user, retire: "1" })),
   ).rejects.toThrow("ok=propuesta-retirada");
-  expect(m.calls.map((c) => c.args.p_enabled)).toEqual([false]);
+  expect(m.calls).toEqual([
+    {
+      name: "withdraw_team_responsible_proposal",
+      args: { p_team: team, p_user: user },
+    },
+  ]);
+});
+
+it.each([
+  ["accepted", "error=ya-acepto"],
+  ["gone", "error=sin-propuesta"],
+])(
+  "says nothing changed when the proposal was %s meanwhile",
+  async (result, flag) => {
+    m.data = result;
+    await expect(
+      setTeamResponsible(form({ team, user, retire: "1" })),
+    ).rejects.toThrow(`REDIRECT /mi-area/equipo?area=${team}&${flag}`);
+  },
+);
+
+// Programa stops managing a team once it has a Responsable: that team's screen
+// answers «No encontramos esta página», so the message goes to their own.
+it.each([
+  ["still manages", [team], `area=${team}&error=ya-acepto`],
+  ["no longer manages", [], "error=ya-acepto-fuera"],
+])(
+  "lands where the accepted answer can be read when the person %s the team",
+  async (_case, managed, query) => {
+    m.data = "accepted";
+    m.teams = managed.map((teamId) => ({ teamId }));
+    await expect(
+      setTeamResponsible(form({ team, user, retire: "1" })),
+    ).rejects.toThrow(`REDIRECT /mi-area/equipo?${query}`);
+  },
+);
+
+it("never reaches the removal function from «Retirar la propuesta»", async () => {
+  m.data = "withdrawn";
+  await expect(
+    setTeamResponsible(form({ team, user, retire: "1", confirmed: "1" })),
+  ).rejects.toThrow("ok=propuesta-retirada");
+  expect(m.calls.map((c) => c.name)).not.toContain("set_team_responsible");
 });
 
 it("authorizes a team for Programa and revokes it", async () => {

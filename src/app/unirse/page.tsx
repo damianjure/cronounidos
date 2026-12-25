@@ -5,7 +5,7 @@ import { LINK_COOKIE, isLinkToken, linkJoinMessage } from "@/lib/invitations";
 import { joinRoleLabel } from "@/lib/qr-invitation";
 import { SubmitButton } from "@/components/submit-button";
 import { serverClient } from "@/lib/supabase/server";
-import { dismissLink, joinTeam, rememberLink } from "./actions";
+import { dismissLink, joinAsPerson, joinTeam, rememberLink } from "./actions";
 
 // Session-dependent: never frozen at build time.
 export const dynamic = "force-dynamic";
@@ -77,19 +77,41 @@ export default async function Join({
     org?: string;
     level?: string;
     areaKey?: string | null;
+    /** Only on a link made for one person: the name of that record. */
+    person?: string;
   } | null;
   const state = peek.error ? "error" : (link?.state ?? "invalid");
   return (
     <section className="panel auth-form">
       <h1>Unirme a un equipo</h1>
       {params.r && (
-        <p role="alert" className="form-message error">
+        <p role="alert" className="form-message error mt-2!">
           {linkJoinMessage(params.r)}
         </p>
       )}
-      {state === "pending" ? (
+      {state === "pending" && link?.person ? (
         <>
-          <p>
+          <p className="mt-2!">
+            Vas a entrar como <strong>{link.person}</strong>, en el equipo{" "}
+            <strong>{link.team}</strong>
+            {link.org ? ` de ${link.org}` : ""} como{" "}
+            {joinRoleLabel(link.level, {
+              name: link.team ?? "",
+              areaKey: link.areaKey ?? null,
+            })}
+            . Este enlace sirve una sola vez.
+          </p>
+          <p className="muted mt-2!">
+            Si no sos vos, no sigas: pedí tu propio enlace.
+          </p>
+          <form action={joinAsPerson}>
+            <input type="hidden" name="token" value={token} />
+            <SubmitButton pendingText="Entrando…">Sí, soy yo</SubmitButton>
+          </form>
+        </>
+      ) : state === "pending" ? (
+        <>
+          <p className="mt-2!">
             Te invitaron a unirte al equipo <strong>{link?.team}</strong>
             {link?.org ? ` de ${link.org}` : ""} como{" "}
             {joinRoleLabel(link?.level, {
@@ -106,7 +128,7 @@ export default async function Join({
           </form>
         </>
       ) : (
-        <p className="muted">
+        <p className="muted mt-2!">
           {linkJoinMessage(state === "accepted" ? "used" : state)}
         </p>
       )}

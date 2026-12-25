@@ -27,12 +27,16 @@ export function QrInvitation({
   team,
   teamName,
   areaKey,
+  person,
 }: {
   team: string;
   teamName: string;
   areaKey?: string | null;
+  /** The code of one record's link: always Integrante, no role to choose. */
+  person?: { id: string; name: string };
 }) {
   const id = useId();
+  const personId = person?.id;
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const release = useRef<HTMLFormElement>(null);
@@ -53,7 +57,10 @@ export function QrInvitation({
   useEffect(() => {
     if (!open) return;
     let alive = true;
-    loadQrLevels(team).then((list) => {
+    const allowed: Promise<QrLevel[]> = personId
+      ? Promise.resolve(["collaborator"])
+      : loadQrLevels(team);
+    allowed.then((list) => {
       if (!alive) return;
       setLevels(list);
       setLevel((current) => current ?? list[0] ?? null);
@@ -61,7 +68,7 @@ export function QrInvitation({
     return () => {
       alive = false;
     };
-  }, [open, team]);
+  }, [open, team, personId]);
 
   // Cada apertura, y cada cambio de rol, genera un código nuevo: el anterior
   // deja de existir en la base.
@@ -112,7 +119,9 @@ export function QrInvitation({
           shut();
         }}
       >
-        <h2 id={`${id}-title`}>QR para sumar a alguien</h2>
+        <h2 id={`${id}-title`}>
+          {person ? `QR para ${person.name}` : "QR para sumar a alguien"}
+        </h2>
         <p>{QR_NOTE}</p>
         {levels && levels.length === 0 ? (
           <p>No podés generar un código en este equipo.</p>
@@ -147,6 +156,9 @@ export function QrInvitation({
             <form ref={form} action={action} hidden>
               <input type="hidden" name="team" value={team} />
               <input type="hidden" name="level" value={level ?? ""} />
+              {person && (
+                <input type="hidden" name="person" value={person.id} />
+              )}
             </form>
             <form ref={release} action={close} hidden>
               <input type="hidden" name="linkId" value={state.linkId ?? ""} />

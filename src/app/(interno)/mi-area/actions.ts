@@ -414,6 +414,17 @@ export async function saveMemberFaculties(form: FormData) {
   redirect(`${base}&ok=facultades`);
 }
 
+/** False only when the list says so: a failed read keeps the team's screen. */
+async function stillManages(team: string) {
+  const a = await requireAccess();
+  if (a.state !== "approved") return true;
+  const listed = await a.client.rpc("list_manageable_teams", {
+    p_org: a.orgId,
+  });
+  const teams = listed.data as { teamId: string }[] | null;
+  return !Array.isArray(teams) || teams.some((t) => t.teamId === team);
+}
+
 /** Names (`enabled=on`) or removes the Responsable of a team, or withdraws a
  *  pending proposal (`retire=1`). Removing needs confirmation; the person stays
  *  on the team as a member. */
@@ -429,6 +440,25 @@ export async function setTeamResponsible(form: FormData) {
   if (!naming && !retiring && !isConfirmed(form))
     redirect(`${base}&error=confirmar`);
   const client = await context();
+  if (retiring) {
+    // Its own function: it can only cancel a pending proposal, never demote
+    // someone who accepted while this screen was open.
+    const { data, error } = await client.rpc(
+      "withdraw_team_responsible_proposal",
+      { p_team: parsed.data.team, p_user: parsed.data.user },
+    );
+    if (error) redirect(`${base}&error=equipo`);
+    revalidatePath("/mi-area/equipo");
+    // Programa stops managing a team once it has a Responsable: that team's
+    // screen would be «not found» and the answer would be lost.
+    if (data === "accepted" && !(await stillManages(parsed.data.team)))
+      redirect("/mi-area/equipo?error=ya-acepto-fuera");
+    redirect(
+      data === "withdrawn"
+        ? `${base}&ok=propuesta-retirada`
+        : `${base}&error=${data === "accepted" ? "ya-acepto" : "sin-propuesta"}`,
+    );
+  }
   const { error } = await client.rpc("set_team_responsible", {
     p_team: parsed.data.team,
     p_user: parsed.data.user,
@@ -436,11 +466,7 @@ export async function setTeamResponsible(form: FormData) {
   });
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
-  const done = retiring
-    ? "propuesta-retirada"
-    : naming
-      ? "responsable"
-      : "sin-responsable";
+  const done = naming ? "responsable" : "sin-responsable";
   redirect(`${base}&ok=${done}`);
 }
 
