@@ -23,7 +23,14 @@ it("En vivo draws its own notice, so the global gray banner stays out of it", ()
 });
 it("«Reintentar conexión» re-asks the server on demand", () => {
   expect(typeof recheckConnection).toBe("function");
-  const source = readFileSync("src/components/live/live-console.tsx", "utf8");
+  const source = [
+    "src/components/live/live-console.tsx",
+    "src/components/live/live-header.tsx",
+    "src/components/live/live-action-bar.tsx",
+    "src/components/live/use-live-commands.ts",
+  ]
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
   expect(source).toContain("Reintentar conexión");
   expect(source).toContain("await recheckConnection();");
   expect(source).toContain("Esperando conexión…");

@@ -336,7 +336,7 @@ it("warns about pending activities at closing only when some are pending", () =>
 // The Integrante who runs the live but is not confirmed used to tap «Iniciar
 // reunión» and only then be refused, with the reason out of sight.
 it("asks whether the person may start and says why not instead of the button", () => {
-  const src = readFileSync("src/components/live/live-console.tsx", "utf8");
+  const src = readFileSync("src/components/live/live-action-bar.tsx", "utf8");
   // «¿Puedo tomar el control?» se pregunta en vivo y también antes de empezar:
   // lo decide get_live_state.
   const sql = readFileSync(

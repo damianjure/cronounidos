@@ -35,8 +35,8 @@ describe("stageNextNote", () => {
 });
 
 describe("stage view markup", () => {
-  const src = readFileSync("src/components/live/live-console.tsx", "utf8");
-  const stage = src.slice(src.indexOf("{stage && ("));
+  const src = readFileSync("src/components/live/live-stage-view.tsx", "utf8");
+  const stage = src.slice(src.indexOf("<dialog"));
   it("shows the note inside the «Sigue» card only", () => {
     const next = stage.slice(stage.indexOf('className="live-card live-next"'));
     expect(next).toContain("live-stage-next-note");

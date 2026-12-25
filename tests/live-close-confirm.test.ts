@@ -6,7 +6,13 @@ import { LiveCloseConfirm } from "@/components/live/live-close-confirm";
 
 // F16: the «I understand it is final» box must not survive leaving the dialog,
 // nor be shared between the two places that offer the closing.
-const console_ = readFileSync("src/components/live/live-console.tsx", "utf8");
+const console_ = [
+  "src/components/live/live-console.tsx",
+  "src/components/live/live-action-bar.tsx",
+  "src/components/live/live-dialogs.tsx",
+]
+  .map((file) => readFileSync(file, "utf8"))
+  .join("\n");
 
 it("starts unchecked with the closing button disabled", () => {
   const html = renderToStaticMarkup(
