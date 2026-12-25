@@ -13,10 +13,11 @@ body {
   font-weight: var(--weight-bold);
 }
 main { max-width: 48rem; margin: auto; padding: var(--space-5) var(--space-4); }
-h1 { font-size: var(--text-xl); line-height: var(--leading-tight); margin: var(--space-4) 0; }
-h2 { font-size: var(--text-lg); line-height: var(--leading-snug); margin: 0 0 var(--space-3); }
-h3 { font-size: var(--text-md); margin: var(--space-4) 0 var(--space-2); }
-p { margin: 0 0 var(--space-4); }
+h1 { font-size: var(--text-xl); line-height: var(--leading-tight); margin: var(--space-3) 0 var(--space-1); }
+h2 { font-size: var(--text-md); line-height: var(--leading-snug); margin: var(--space-group) 0 var(--space-2); }
+h3 { font-size: var(--text-lg); line-height: var(--leading-snug); margin: 0; }
+h4 { font-size: var(--text-md); margin: var(--space-4) 0 0; }
+p { margin: 0 0 var(--space-3); }
 .offline-label {
   display: inline-block;
   border: 1px solid var(--warning-line);
@@ -28,17 +29,22 @@ p { margin: 0 0 var(--space-4); }
   font-weight: var(--weight-strong);
 }
 .offline-intro { color: var(--muted); }
+.offline-small { font-size: var(--text-sm); }
+.offline-actions { margin: 0; }
+main { overflow-wrap: anywhere; }
 #offline-data > p, #offline-data section {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: var(--space-4);
-  margin: 0 0 var(--space-4);
-  overflow-wrap: anywhere;
+  padding: var(--space-3);
+  margin: 0 0 var(--space-2);
 }
+section > p { margin-bottom: var(--space-1); }
 ul { list-style: none; padding: 0; margin: 0; }
-li { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+li { display: grid; gap: var(--space-2); align-items: baseline; padding: var(--space-2-half) 0; border-bottom: 1px solid var(--line); }
 li:last-child { border-bottom: 0; padding-bottom: 0; }
+.offline-pair { grid-template-columns: minmax(0, 1fr) fit-content(45%); }
+.offline-block { grid-template-columns: var(--space-7) minmax(0, 1fr) auto; }
 .offline-retry {
   display: inline-flex;
   min-height: var(--size-touch);

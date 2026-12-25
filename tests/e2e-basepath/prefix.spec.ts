@@ -92,9 +92,10 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
   await expect(
     page.getByRole("heading", { name: "Estás sin conexión" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Volver a intentar" }),
-  ).toHaveAttribute("href", "");
+  await expect(page.getByRole("link", { name: "Reintentar" })).toHaveAttribute(
+    "href",
+    "",
+  );
   await context.setOffline(false);
   expect(errors).toEqual([]);
 });
