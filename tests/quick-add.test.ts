@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { QUICK_CHIPS, quickAddMatches } from "@/lib/editor/quick-add";
 
@@ -45,4 +46,13 @@ describe("quickAddMatches", () => {
     expect(chips).toEqual([]);
     expect(exact).toBeNull();
   });
+});
+
+// Pasada en el celular (25/12/2026): un campo deshabilitado pierde el foco y el
+// teclado se cerraba después de cada actividad.
+it("the field is never disabled while the previous activity is saved", () => {
+  const source = readFileSync("src/components/editor/quick-add.tsx", "utf8");
+  const field = source.slice(source.indexOf("<input"), source.indexOf("/>"));
+  expect(field).toContain("ref={input}");
+  expect(field).not.toContain("disabled");
 });
