@@ -28,6 +28,8 @@ import { REPEATED_BASE_MESSAGE } from "@/lib/repeated-meeting-base";
 import { formationErrors } from "@/lib/formation-messages";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
+import { TASKS_BLOCKED } from "./ready-warning";
+import { SideForm } from "@/components/side-form";
 import { SubmitButton } from "@/components/submit-button";
 import { DayPicker } from "@/components/availability/day-picker";
 import { ConfirmForm } from "@/components/confirm-form";
@@ -177,23 +179,25 @@ export default async function AreaTeam({
             formationErrors[params.error] ??
             (params.error === "confirmar"
               ? "Confirmá el cambio para continuar."
-              : params.error === "faltan"
-                ? "Hay puestos pendientes: tocá «Marcar listo» de nuevo y confirmá."
-                : params.error === "dias"
-                  ? "Revisá el nombre, los días y la hora de la reunión habitual."
-                  : params.error === "habitual"
-                    ? "No se pudo guardar la reunión habitual."
-                    : params.error === "repetida"
-                      ? REPEATED_BASE_MESSAGE
-                      : params.error === "facultades-parcial"
-                        ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-                        : params.error === "ya-acepto"
-                          ? "Ya aceptó ser Responsable: no se cambió nada. Para sacarle el cargo, usá «Quitar como Responsable»."
-                          : params.error === "ya-acepto-fuera"
-                            ? "Ya aceptó ser Responsable: no se cambió nada. Ese equipo ya tiene Responsable y dejaste de gestionarlo; para cambiarlo, avisá a Admin."
-                            : params.error === "sin-propuesta"
-                              ? "Esa propuesta ya no está pendiente. No se cambió nada."
-                              : "No se pudo completar el cambio.")}
+              : params.error === "tareas"
+                ? TASKS_BLOCKED
+                : params.error === "faltan"
+                  ? "Hay puestos pendientes: tocá «Marcar listo» de nuevo y confirmá."
+                  : params.error === "dias"
+                    ? "Revisá el nombre, los días y la hora de la reunión habitual."
+                    : params.error === "habitual"
+                      ? "No se pudo guardar la reunión habitual."
+                      : params.error === "repetida"
+                        ? REPEATED_BASE_MESSAGE
+                        : params.error === "facultades-parcial"
+                          ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                          : params.error === "ya-acepto"
+                            ? "Ya aceptó ser Responsable: no se cambió nada. Para sacarle el cargo, usá «Quitar como Responsable»."
+                            : params.error === "ya-acepto-fuera"
+                              ? "Ya aceptó ser Responsable: no se cambió nada. Ese equipo ya tiene Responsable y dejaste de gestionarlo; para cambiarlo, avisá a Admin."
+                              : params.error === "sin-propuesta"
+                                ? "Esa propuesta ya no está pendiente. No se cambió nada."
+                                : "No se pudo completar el cambio.")}
         </p>
       )}
     </>
@@ -521,7 +525,7 @@ export default async function AreaTeam({
                 <summary>{who}</summary>
                 {canAsk && m.personId && m.userId !== a.user.id && (
                   <div className="member-ask">
-                    <form action={requestAvailability}>
+                    <SideForm action={requestAvailability}>
                       <input type="hidden" name="teamId" value={area.teamId} />
                       <input type="hidden" name="person" value={m.personId} />
                       <fieldset>
@@ -532,12 +536,15 @@ export default async function AreaTeam({
                           label="Preguntar"
                         />
                       </fieldset>
-                    </form>
+                    </SideForm>
                   </div>
                 )}
                 {m.level === "collaborator" && (
                   <>
-                    <form action={saveMemberFaculties}>
+                    <SideForm
+                      action={saveMemberFaculties}
+                      savedText={messages.facultades}
+                    >
                       <input type="hidden" name="team" value={area.teamId} />
                       <input type="hidden" name="user" value={m.userId} />
                       <input
@@ -568,7 +575,7 @@ export default async function AreaTeam({
                         ))}
                       </fieldset>
                       <SubmitButton variant="outline">Guardar</SubmitButton>
-                    </form>
+                    </SideForm>
                     {t.canManageMembers && (
                       <ConfirmForm
                         action={removeAreaMember}

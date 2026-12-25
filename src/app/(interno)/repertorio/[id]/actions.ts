@@ -7,6 +7,7 @@ import { playlistUrl } from "@/lib/media-links";
 import { addBlockLink } from "@/lib/music/block-link";
 import { isSongKey } from "@/lib/chords";
 import { errorMessage, rpcErrorCode } from "@/lib/music/errors";
+import { staysOnError, staysOnSave } from "@/lib/stay-form";
 import { isConfirmed } from "@/lib/confirmed";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
 import {
@@ -27,6 +28,15 @@ import {
 const ids = z.object({ meetingId: z.uuid() });
 const back = (id: string, flag: "ok" | "error", value: string) =>
   redirect(`/repertorio/${id}?${flag}=${value}`);
+
+/** The song's sheet has several forms: a refusal, or a save with something
+ *  typed in another one, answers in the sheet instead of leaving it. */
+const refuse = (form: FormData, id: string, code: string) =>
+  staysOnError(form)
+    ? { message: errorMessage(code) }
+    : back(id, "error", code);
+const saved = (form: FormData, id: string, code: string) =>
+  staysOnSave(form) ? { message: "" } : back(id, "ok", code);
 
 async function context(form: FormData) {
   const parsed = ids.safeParse({ meetingId: form.get("meetingId") });
@@ -389,15 +399,15 @@ export async function saveSongPrivate(form: FormData) {
     songId: form.get("songId"),
     notes: form.get("notes") ?? "",
   });
-  if (!p.success) return back(meetingId, "error", "datos");
+  if (!p.success) return refuse(form, meetingId, "datos");
   const { error } = await access.client.rpc("save_song_note", {
     p_org: access.orgId,
     p_song: p.data.songId,
     p_notes: p.data.notes.trim() || null,
   });
-  if (error) return back(meetingId, "error", rpcErrorCode(error));
+  if (error) return refuse(form, meetingId, rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
-  return back(meetingId, "ok", "privado");
+  return saved(form, meetingId, "privado");
 }
 
 // Alabanza (S4) · la carga en Música tiene un orden: el equipo del día con quién
@@ -478,15 +488,15 @@ export async function saveSongVoices(form: FormData) {
 export async function saveSongToneVoices(form: FormData) {
   const d = await draft(form);
   const change = keyChange(d, form);
-  if ("error" in change) return back(d.meetingId, "error", change.error);
+  if ("error" in change) return refuse(form, d.meetingId, change.error);
   const voices = voicesFrom(form);
-  if (!voices.success) return back(d.meetingId, "error", "voces");
+  if (!voices.success) return refuse(form, d.meetingId, "voces");
   const songId = z.uuid().parse(form.get("songId"));
   const before = d.items.find((i) => i.songId === songId)?.key ?? null;
   const after = change.items.find((i) => i.songId === songId)?.key ?? null;
   if (before !== after) {
     const error = await save(d, change.items, d.playlist);
-    if (error) return back(d.meetingId, "error", rpcErrorCode(error));
+    if (error) return refuse(form, d.meetingId, rpcErrorCode(error));
   }
   const error = await writeVoices(
     d.access.client,
@@ -494,9 +504,9 @@ export async function saveSongToneVoices(form: FormData) {
     songId,
     voices.data,
   );
-  if (error) return back(d.meetingId, "error", rpcErrorCode(error));
+  if (error) return refuse(form, d.meetingId, rpcErrorCode(error));
   revalidatePath(`/repertorio/${d.meetingId}`);
-  return back(d.meetingId, "ok", "tono-voces");
+  return saved(form, d.meetingId, "tono-voces");
 }
 
 export async function saveWorshipNote(form: FormData) {
