@@ -389,11 +389,54 @@ describe("tareas necesarias", () => {
     expect(await state()).toBe("ready");
   });
 
-  it("no cuentan ni una cancelada ni la de otro equipo", async () => {
-    await db.exec(`insert into public.area_tasks(org_id,meeting_id,team_id,title,required,status)
-      values ('${org}','${meeting}','${sonido}','Cancelada',true,'cancelled'),
-             ('${org}','${meeting}','${alabanza}','De otro equipo',true,'active')`);
+  it("no cuentan una propuesta, una cancelada ni la de otro equipo", async () => {
+    await db.exec(`insert into public.area_tasks(org_id,meeting_id,team_id,title,required,status,proposed_by)
+      values ('${org}','${meeting}','${sonido}','Propuesta',true,'proposed','${id(anaUser)}'),
+             ('${org}','${meeting}','${sonido}','Cancelada',true,'cancelled',null),
+             ('${org}','${meeting}','${alabanza}','De otro equipo',true,'active',null)`);
     expect(await state()).toBe("ready");
+    // El estado y la marca las descartan por separado: la marca también pasa.
+    await expect(mark(respSonido)).resolves.toBeTruthy();
+    expect(await state()).toBe("ready");
+  });
+
+  it("«Lista» en Preparación rechaza igual, con el mismo código", async () => {
+    const ready = () =>
+      as(
+        respSonido,
+        `select public.set_area_state('${meeting}','${sonido}','ready')`,
+      );
+    const pending = await task("Cargar baterías", true);
+    await expect(ready()).rejects.toMatchObject({
+      code: "CU528",
+      message: "Pending tasks",
+    });
+    await done(pending, true);
+    await expect(ready()).resolves.toBeTruthy();
+    await mark(respSonido);
+    expect(await state()).toBe("ready");
+  });
+
+  it("aplicar la migración otra vez no cambia ninguna función", async () => {
+    const definitions = async () =>
+      (
+        await db.query<{ d: string }>(
+          `select pg_get_functiondef(f::regprocedure) d from unnest(array[
+             'private.team_ready_state(uuid,uuid)',
+             'public.mark_team_ready(uuid,uuid)',
+             'public.set_area_state(uuid,uuid,text)',
+             'public.set_area_task_done(uuid,boolean)']) f`,
+        )
+      ).rows;
+    const before = await definitions();
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20270218130300_equipo_listo_tareas.sql",
+        "utf8",
+      ),
+    );
+    expect(before).toHaveLength(4);
+    expect(await definitions()).toEqual(before);
   });
 });
 
