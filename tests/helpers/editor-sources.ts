@@ -22,6 +22,7 @@ export const EDITOR_FILES = [
   "src/components/editor/use-add-block-dialogs.tsx",
   "src/components/editor/template-sheet.tsx",
   "src/components/editor/use-local-copy.tsx",
+  "src/components/editor/editor-view-state.ts",
 ];
 
 export const readEditorSource = () =>
