@@ -445,9 +445,8 @@ export default async function Personas({
             {unlinked > 0 && !board.view.closed && (
               <div className="notice" role="status">
                 <p>
-                  Hay {unlinked} respuesta{unlinked === 1 ? "" : "s"} de
-                  disponibilidad de este día sin cargar en la reunión. Podés
-                  seguir trabajando; al publicar se te va a advertir.
+                  Hay {unlinked} respuesta{unlinked === 1 ? "" : "s"} de este
+                  día sin cargar. Te lo recordamos al publicar.
                 </p>
                 <form action={retryAvailabilityLink}>
                   <input name="meetingId" type="hidden" value={id} />
@@ -574,10 +573,8 @@ export default async function Personas({
                   state="Qué cambia al instante y qué no"
                 >
                   <p>
-                    Los puestos y su cobertura son operativos: se actualizan
-                    inmediatamente. No modifican las actividades publicadas.
-                    Cada reemplazo comienza pendiente y conserva el historial
-                    anterior.
+                    Los cambios de puestos se ven al instante, sin volver a
+                    publicar. Un reemplazo empieza como pendiente.
                   </p>
                   {rehearsal && rehearsalInvites && (
                     <p>

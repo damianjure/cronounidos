@@ -5,8 +5,7 @@ const GENERIC =
   "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
 const ERRORS: Record<string, string> = {
   // Confirming a turn (confirmErrors of the old «Respuestas»).
-  conflicto:
-    "Alguien cambió esta respuesta recién. Revisala y volvé a guardar.",
+  conflicto: "Alguien cambió esta respuesta recién. Revisala y reintentá.",
   motivo: "El motivo puede tener hasta 300 caracteres.",
   datos: GENERIC,
   guardar: GENERIC,

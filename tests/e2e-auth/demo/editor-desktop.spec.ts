@@ -116,7 +116,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   // El aviso de salida por enlace es el diálogo propio (antes `window.confirm`):
   // el clic se cancela y pregunta; «Seguir editando» deja todo como estaba.
   const leaveDialog = page.getByRole("alertdialog", {
-    name: "¿Salir de la reunión?",
+    name: "¿Cerrar sin guardar?",
   });
   const logo = page.locator("a.logo:visible").first();
   await logo.click();
@@ -151,10 +151,12 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   await expect(
     page.getByRole("button", { name: "+ Nota privada", exact: true }),
   ).toBeVisible();
-  // «Salir» sí navega fuera del editor cuando hay cambios sin guardar.
+  // «Cerrar sin guardar» sí navega fuera del editor cuando hay cambios sin guardar.
   await (await privateNote(page)).fill("Otra nota");
   await logo.click();
-  await leaveDialog.getByRole("button", { name: "Salir", exact: true }).click();
+  await leaveDialog
+    .getByRole("button", { name: "Cerrar sin guardar", exact: true })
+    .click();
   await expect(page).not.toHaveURL(/\/demo\/editor$/);
 });
 

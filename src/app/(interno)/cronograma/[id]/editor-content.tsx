@@ -316,7 +316,7 @@ export async function EditorContent({
               )}
               {query.guardada === "error" && (
                 <p className="notice error" role="alert">
-                  No se guardó la plantilla. Recargá y probá de nuevo.
+                  No se guardó la plantilla. Recargá y reintentá.
                 </p>
               )}
               {query.ensayo === "invitaciones" && (

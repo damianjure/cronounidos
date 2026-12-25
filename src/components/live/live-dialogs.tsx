@@ -103,20 +103,32 @@ export function LiveDialogs({
       </LiveDialog>
       <LiveDialog
         open={dialog === "interrupt"}
-        title="Interrumpir jornada"
-        description="La jornada se detiene y se avisa a las personas asignadas. Se conservan las actividades realizadas y sus tiempos; las que no empezaron quedan como no realizadas. Si otra persona controla el vivo, primero se le pregunta si la actividad en curso terminó o se interrumpió."
+        title="¿Interrumpir la jornada?"
+        description={
+          <ul>
+            <li>Se avisa a las personas asignadas.</li>
+            <li>Lo ya hecho se conserva con sus tiempos.</li>
+            <li>Lo que no empezó queda como no realizado.</li>
+            <li>Si otra persona controla el vivo, primero se le pregunta.</li>
+          </ul>
+        }
+        closeButton={false}
         onClose={() => setDialog(null)}
       >
-        <Button
-          variant="outline"
-          disabled={pending || !online}
-          onClick={() => {
-            void interrupt("request");
-            setDialog(null);
-          }}
-        >
-          Pedir la interrupción
-        </Button>
+        <div className="confirm-actions">
+          <Button variant="outline" onClick={() => setDialog(null)}>
+            Volver
+          </Button>
+          <Button
+            disabled={pending || !online}
+            onClick={() => {
+              void interrupt("request");
+              setDialog(null);
+            }}
+          >
+            Pedir la interrupción
+          </Button>
+        </div>
       </LiveDialog>
       <LiveDialog
         open={dialog === "close"}

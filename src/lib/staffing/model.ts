@@ -143,8 +143,7 @@ export const staffingMessages: Record<string, string> = {
     "El pedido de reemplazo cambió mientras lo mirabas. Revisá su estado actual.",
   envivo:
     "El reemplazo en vivo solo se puede pedir mientras la reunión está en curso.",
-  datos:
-    "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar.",
+  datos: "Faltan datos o no son válidos. Revisá el formulario y reintentá.",
   nota: "La nota no se guardó: puede tener hasta 300 caracteres y la escribe quien asigna para el equipo.",
   cerrada: "La reunión está cerrada: ya no se puede dejar una nota.",
   notaAsignacion:

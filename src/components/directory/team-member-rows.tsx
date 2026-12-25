@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
-import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { DetailSheet } from "@/components/ui/detail-sheet";
+import { useDirtyForms } from "@/components/ui/use-dirty-forms";
+import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 
 export type TeamMemberItem = {
   id: string;
@@ -24,7 +26,8 @@ export type TeamMemberItem = {
  * dropdown. Whoever cannot manage gets a link to the person's file instead.
  */
 export function TeamMemberRows({ items }: { items: TeamMemberItem[] }) {
-  const sheet = useDetailStack<string>();
+  const forms = useDirtyForms();
+  const sheet = useGuardedStack<string>(forms.unsaved);
   const open = items.find((i) => i.id === sheet.current);
   const group = (title: string, list: TeamMemberItem[]) =>
     list.length > 0 && (
@@ -82,7 +85,8 @@ export function TeamMemberRows({ items }: { items: TeamMemberItem[] }) {
         <DetailSheet
           title={open.name}
           subtitle={open.functions || "Sin función"}
-          onClose={() => sheet.close()}
+          onClose={() => void sheet.leave()}
+          listeners={forms.listeners}
         >
           <p>
             <Link href={`/personas/${open.personId}`}>Ver la ficha</Link>
@@ -90,6 +94,7 @@ export function TeamMemberRows({ items }: { items: TeamMemberItem[] }) {
           {open.manage}
         </DetailSheet>
       )}
+      {sheet.dialog}
     </>
   );
 }

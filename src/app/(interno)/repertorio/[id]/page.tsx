@@ -414,7 +414,6 @@ async function MusicScreen({
                       <SongVoices
                         meetingId={id}
                         songId={s.songId}
-                        title={s.title}
                         leads={leads[s.songId] ?? []}
                         options={voiceChoices(day, leads[s.songId] ?? [])}
                         editable={editable}
@@ -526,7 +525,6 @@ async function MusicScreen({
                                 title: "¿Quitar la canción del setlist?",
                                 description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
                                 confirmLabel: "Quitar canción",
-                                destructive: true,
                               }}
                             >
                               <Hidden id={id} version={data.version} />

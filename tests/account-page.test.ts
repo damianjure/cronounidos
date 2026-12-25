@@ -133,7 +133,7 @@ it("lists each team with its function select", async () => {
   const html = await render();
   expect(html).toContain("Cámara y video");
   expect(html).toMatch(/<option value="r1" selected[^>]*>Cámara 1/);
-  expect(html).toContain("Al decir que estás disponible");
+  expect(html).toContain("Si decís que podés");
   approved();
   expect(await render()).toContain("Todavía no estás en ningún equipo.");
 });

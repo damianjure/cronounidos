@@ -88,7 +88,7 @@ export async function saveAreaTask(
   if (error)
     return {
       message:
-        "No se pudo guardar la tarea. Revisá tus permisos o si cambió la reunión; lo que escribiste sigue acá.",
+        "No se guardó la tarea. Lo que escribiste sigue acá. Puede que la reunión haya cambiado.",
     };
   // The due date is its own call (the save RPC keeps its signature); it only
   // reschedules reminders when the date really changed.

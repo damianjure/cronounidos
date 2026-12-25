@@ -123,7 +123,7 @@ it("does not even ask for the inbox of a Colabora or a Solo ve", async () => {
 });
 
 it("reports a failed inbox query instead of showing it as empty", async () => {
-  const notice = "No se pudo cargar la bandeja de borradores por aprobar";
+  const notice = "No se pudieron cargar los borradores por aprobar";
   m.pending = { data: null, error: { message: "Forbidden" } };
   mount({ admin: true });
   let html = await render();

@@ -198,9 +198,11 @@ const confirmButton = () => {
   const props = findProps(
     dialog,
     (props) =>
-      props.children === "Salir" && typeof props.onClick === "function",
+      props.children === "Cerrar sin guardar" &&
+      typeof props.onClick === "function",
   );
-  if (!props) throw new Error("el diálogo no tiene el botón «Salir»");
+  if (!props)
+    throw new Error("el diálogo no tiene el botón «Cerrar sin guardar»");
   return props;
 };
 
@@ -310,14 +312,14 @@ describe("aviso al salir con cambios sin guardar", () => {
     expect(event.stopPropagation).toHaveBeenCalled();
     expect(root().open).toBe(true);
     const shown = texts(dialog);
-    expect(shown).toContain("¿Salir de la reunión?");
+    expect(shown).toContain("¿Cerrar sin guardar?");
     expect(shown).toContain("Hay cambios sin guardar o un guardado en curso.");
-    expect(shown).toContain("Salir");
+    expect(shown).toContain("Cerrar sin guardar");
     expect(shown).toContain("Seguir editando");
     expect(rt.pushes).toEqual([]);
   });
 
-  it("«Salir» navega al enlace que se tocó", async () => {
+  it("«Cerrar sin guardar» navega al enlace que se tocó", async () => {
     start(true);
     const event = clickOn(new FakeAnchor(`${OTHER}?d=2#paso`));
     const pressed = pressClick(event);
@@ -335,7 +337,7 @@ describe("aviso al salir con cambios sin guardar", () => {
     expect(rt.pushes).toEqual(["/reuniones/1?d=2#paso"]);
   });
 
-  it("«Salir» con la app bajo /crono no repite el prefijo: el router ya lo agrega", async () => {
+  it("«Cerrar sin guardar» con la app bajo /crono no repite el prefijo: el router ya lo agrega", async () => {
     vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
     start(true);
     const pressed = pressClick(
@@ -352,7 +354,7 @@ describe("aviso al salir con cambios sin guardar", () => {
     expect(rt.pushes).toEqual(["/inicio?d=2#paso"]);
   });
 
-  it("«Salir» en un enlace de otro dominio navega a su URL completa, no a una ruta de este sitio", async () => {
+  it("«Cerrar sin guardar» en un enlace de otro dominio navega a su URL completa, no a una ruta de este sitio", async () => {
     const assigned: string[] = [];
     vi.stubGlobal("location", {
       href: HERE,
@@ -490,7 +492,7 @@ describe("atrás con cambios sin guardar", () => {
 
     expect(root().open).toBe(true);
     const shown = texts(dialog);
-    expect(shown).toContain("¿Salir de la reunión?");
+    expect(shown).toContain("¿Cerrar sin guardar?");
     expect(shown).toContain("Seguir editando");
     expect(onPreviousScreen()).toBe(false);
   });
@@ -506,7 +508,7 @@ describe("atrás con cambios sin guardar", () => {
     expect(root().open).toBe(true);
   });
 
-  it("«Salir» vuelve a la pantalla anterior", async () => {
+  it("«Cerrar sin guardar» vuelve a la pantalla anterior", async () => {
     await startEditor(true);
     await pressBack();
     await leave();
@@ -602,7 +604,7 @@ describe("atrás con cambios sin guardar", () => {
     expect(targets.at(-1)).toBe(0);
   });
 
-  it("sin pantalla anterior, después de «Salir» el aviso sigue armado", async () => {
+  it("sin pantalla anterior, después de «Cerrar sin guardar» el aviso sigue armado", async () => {
     entries = [{ __NA: true }];
     at = 0;
     await startEditor(true);

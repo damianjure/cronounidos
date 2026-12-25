@@ -39,7 +39,7 @@ it("renders the error state as an alert with a retry button and no jargon", asyn
   // network copy is covered by tests/connectivity.test.ts.
   expect(html).toContain(errorCopy({ reachable: true, onLine: true }));
   expect(html).toContain(
-    "Fue un problema nuestro. Probá de nuevo en unos segundos.",
+    "Fue un problema nuestro. Reintentá en unos segundos.",
   );
   expect(html).toContain("Reintentar");
   expect(html).not.toMatch(/error 5\d\d|exception|stack|undefined/i);

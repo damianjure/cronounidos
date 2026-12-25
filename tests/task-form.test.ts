@@ -48,7 +48,7 @@ it("answers a rejected task with its message and no redirect, so the form keeps 
   expect(empty.fieldErrors?.title).toBeDefined();
   m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
   const refused = await saveAreaTask({ message: "" }, form());
-  expect(refused.message).toMatch(/No se pudo guardar la tarea/);
+  expect(refused.message).toMatch(/No se guardó la tarea/);
   expect(m.redirect).not.toHaveBeenCalled();
 });
 

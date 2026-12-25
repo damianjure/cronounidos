@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import { SavedNotice } from "@/components/confirmations/saved-notice";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { DetailSheet } from "@/components/ui/detail-sheet";
+import { useDirtyForms } from "@/components/ui/use-dirty-forms";
 
 export type Sheet = {
   title: string;
@@ -103,6 +105,22 @@ export function SheetHost({
     };
   }, [replaced]);
   const current = live.at(-1);
+  const [dialog, confirm] = useConfirm();
+  const forms = useDirtyForms();
+  const leave = async (next: string[]) => {
+    if (
+      forms.unsaved() &&
+      !(await confirm({
+        title: "¿Cerrar sin guardar?",
+        description: "Lo que cambiaste se pierde.",
+        confirmLabel: "Cerrar sin guardar",
+        cancelLabel: "Seguir editando",
+      }))
+    )
+      return;
+    forms.clear();
+    go(next);
+  };
   const go = (next: string[]) => {
     setDismissed(true);
     setStack(next);
@@ -116,8 +134,11 @@ export function SheetHost({
           title={sheets[current].title}
           subtitle={sheets[current].subtitle}
           label={sheets[current].label}
-          onBack={live.length > 1 ? () => go(live.slice(0, -1)) : undefined}
-          onClose={() => go([])}
+          onBack={
+            live.length > 1 ? () => void leave(live.slice(0, -1)) : undefined
+          }
+          onClose={() => void leave([])}
+          listeners={forms.listeners}
         >
           {result && !dismissed && (
             <ResultNotice key={seen.count} result={result} />
@@ -125,6 +146,7 @@ export function SheetHost({
           {sheets[current].body}
         </DetailSheet>
       )}
+      {dialog}
     </Open.Provider>
   );
 }

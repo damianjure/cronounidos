@@ -22,7 +22,7 @@ export function TeamReadyList({
       <h2 id="team-ready-title">Equipo listo</h2>
       <p className="muted">
         Avisa a Coordinación. Si alguien se baja o se reabre una tarea
-        necesaria, el equipo vuelve a «Armando».
+        necesaria, se desmarca solo.
       </p>
       {meetings.length === 0 ? (
         <p className="muted">No hay reuniones por venir con este equipo.</p>

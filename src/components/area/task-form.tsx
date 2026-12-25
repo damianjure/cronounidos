@@ -123,8 +123,7 @@ export function TaskForm({
           onChange={(e) => setDue(e.target.value)}
         />
         <span className="muted">
-          Vence a las 23:59 de ese día (hora de Buenos Aires). Se recuerda el
-          día anterior a las 17:00.
+          Vence ese día a las 23:59. Avisamos el día anterior a las 17:00.
         </span>
         {pastDueWarning(due) && (
           <span className="form-message error" role="status">

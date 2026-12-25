@@ -333,11 +333,7 @@ export default async function Material({
                     </strong>
                   </summary>
                   <KeepForm action={addNote} className="stack">
-                    <UnsavedFields
-                      title="¿Salir sin guardar la nota?"
-                      description="La nota no se guardó."
-                      confirmLabel="Salir sin guardar"
-                    />
+                    <UnsavedFields description="La nota no se guardó." />
                     <input type="hidden" name="meetingId" value={id} />
                     <input type="hidden" name="blockKey" value={b.blockKey} />
                     <label className="field">
@@ -363,11 +359,7 @@ export default async function Material({
                     <strong>Agregar enlace (Canva, Drive…)</strong>
                   </summary>
                   <KeepForm action={addLink} className="stack">
-                    <UnsavedFields
-                      title="¿Salir sin guardar el enlace?"
-                      description="El enlace no se guardó."
-                      confirmLabel="Salir sin guardar"
-                    />
+                    <UnsavedFields description="El enlace no se guardó." />
                     <input type="hidden" name="meetingId" value={id} />
                     <input type="hidden" name="blockKey" value={b.blockKey} />
                     <label className="field">

@@ -36,9 +36,12 @@ export function ParallelProgramForm({ parentId }: { parentId: string }) {
     start: "10:00",
   });
   return (
-    <form action={submit} className="parallel-form">
-      <input type="hidden" name="parentId" value={parentId} />
-      <ParallelFields state={state} />
-    </form>
+    <details className="parallel-add">
+      <summary>+ Agregar programa paralelo</summary>
+      <form action={submit} className="parallel-form">
+        <input type="hidden" name="parentId" value={parentId} />
+        <ParallelFields state={state} />
+      </form>
+    </details>
   );
 }

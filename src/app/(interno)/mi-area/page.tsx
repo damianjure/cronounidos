@@ -295,8 +295,7 @@ export default async function MyArea({
       )}
       {inboxFailed && (
         <p role="alert" className="notice error">
-          No se pudo cargar la bandeja de borradores por aprobar. Recargá la
-          página; si sigue igual, avisale a Admin.
+          No se pudieron cargar los borradores por aprobar. Reintentá.
         </p>
       )}
       <PendingReviews reviews={pendingReviews} />
@@ -850,6 +849,8 @@ async function Preparation({
                         description:
                           "Sale de la preparación y se avisa a quienes la tenían. Queda en el historial.",
                         confirmLabel: "Cancelar tarea",
+                        cancelLabel: "Volver",
+                        destructive: true,
                       }}
                     >
                       <h4>Cancelar tarea</h4>
@@ -874,6 +875,7 @@ async function Preparation({
                         description:
                           "Es para tareas creadas por error. Solo Admin puede restaurarla.",
                         confirmLabel: "Eliminar tarea",
+                        destructive: true,
                       }}
                     >
                       <h4>Eliminar tarea</h4>

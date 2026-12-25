@@ -67,7 +67,8 @@
 .creation-preview { display: grid; gap: var(--space-2); }
 .creation-preview > .creation-rows { margin: 0; }
 .same-day .panel .button { margin-top: var(--space-2); }
-.panel.missing-card { margin-bottom: var(--space-4); }
+.panel.missing-card { margin-bottom: var(--space-4); padding-block: var(--space-1); }
+.panel.missing-card[open] { padding-bottom: var(--space-3); }
 
 /* Modo práctica: 16 between sections, like the live control. */
 .practice-screen { display: grid; gap: var(--space-4); }

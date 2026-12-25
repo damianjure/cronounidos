@@ -121,7 +121,7 @@ export async function createTeamRehearsal(
     return {
       message: isDbError(error, "forbidden")
         ? "Solo el Responsable de un equipo crea sus reuniones."
-        : "No se pudo crear la reunión. Intentá de nuevo.",
+        : "No se pudo crear la reunión. Reintentá.",
     };
   let invited = 0;
   for (const team of invitees) {

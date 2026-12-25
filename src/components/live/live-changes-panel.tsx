@@ -72,8 +72,8 @@ export function LiveChangesPanel({
         </>
       ) : (
         <p className="muted">
-          La reunión ya empezó. Lo que guardes acá no cambia el vivo hasta que
-          lo envíes y quien controla lo aplique.
+          La reunión ya empezó. Tus cambios llegan al vivo cuando los envíes y
+          los acepte quien lo controla.
         </p>
       )}
       <p className="muted">

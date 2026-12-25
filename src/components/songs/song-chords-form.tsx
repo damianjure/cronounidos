@@ -32,11 +32,7 @@ export function SongChordsForm({
   const formRef = useRef<HTMLFormElement>(null);
   return (
     <KeepForm formRef={formRef} action={saveSongChords} className="stack">
-      <UnsavedFields
-        title="¿Salir sin guardar los acordes?"
-        description="Lo que escribiste se pierde si salís ahora."
-        confirmLabel="Salir sin guardar"
-      />
+      <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
       <input type="hidden" name="songId" value={songId} />
       {Object.entries(keep).map(([k, v]) => (
         <input key={k} type="hidden" name={`keep_${k}`} value={v} />

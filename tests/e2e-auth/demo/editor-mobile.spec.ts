@@ -19,7 +19,7 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".editor-heading")).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Dom 18/10 · 10:00–11:05 · 65 min",
+    "Dom 18/10 · 10:00–11:05 · 1 h 5 min",
   );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
   // Nothing to save yet: the save button reads «Guardado ✓».
@@ -46,8 +46,12 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
   const meta = await first.locator(".block-meta").boundingBox();
   const textStarts = await first.evaluate((row) =>
     [".planned-time", ".block-meta-line"].map((selector) => {
+      // The text itself: «Elegir» is a button whose touch area sticks out 8px.
+      const text = document
+        .createTreeWalker(row.querySelector(selector)!, NodeFilter.SHOW_TEXT)
+        .nextNode()!;
       const range = document.createRange();
-      range.selectNodeContents(row.querySelector(selector)!);
+      range.selectNodeContents(text);
       return range.getBoundingClientRect().x;
     }),
   );
@@ -70,7 +74,7 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
   await expect(page.locator(".editor-end-forecast")).toHaveText(
-    "Finalización prevista 11:05 · 65 min",
+    "Finalización prevista 11:05 · 1 h 5 min",
   );
   // Demo notice and meeting data move below the activities, in DOM order.
   const after = await page.evaluate(() => {

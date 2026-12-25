@@ -56,7 +56,7 @@ export const noteErrorText: Record<string, string> = {
   equipo: "Elegí al menos un equipo.",
   mencion: "Solo podés mencionar a personas de los equipos elegidos.",
   reunion: "Esa reunión no está disponible para vincular.",
-  datos: "Revisá el texto e intentá de nuevo.",
+  datos: "Revisá el texto y reintentá.",
   confirmar: "Confirmá la eliminación para continuar.",
 };
 export function noteErrorCode(error: DbErrorLike | null | undefined) {

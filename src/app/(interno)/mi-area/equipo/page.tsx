@@ -604,7 +604,7 @@ export default async function AreaTeam({
                       title: `¿Quitar a ${m.name.split(" ")[0]} como Responsable?`,
                       description:
                         "Sigue en el equipo como Integrante y deja de gestionarlo.",
-                      confirmLabel: "Quitar",
+                      confirmLabel: "Quitar como Responsable",
                     }}
                   >
                     <input type="hidden" name="team" value={area.teamId} />

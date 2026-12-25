@@ -95,19 +95,104 @@ const snapshot = offlineSnapshot.parse({
 });
 const root = () =>
   doc.createElement("div") as unknown as Node & { textContent: string };
-it("renders mine, program, repertoire and the last sync time from a valid snapshot", () => {
+const NOTE = "Para responder o ver el vivo necesitás conexión.";
+const withNote = () => {
+  const note = doc.createElement("p");
+  note.textContent = NOTE;
+  return { note, d: { ...doc, getElementById: () => note } };
+};
+const all = (n: Node, tag: string): Node[] => [
+  ...(n.tag === tag ? [n] : []),
+  ...n.children.flatMap((c) => all(c, tag)),
+];
+const texts = (n: Node) => flat(n).split("\n").filter(Boolean);
+const render = (snap: unknown) => {
   const r = root();
-  expect(reader().render(doc, r, snapshot, Date.parse(synced) + 1000)).toBe(
-    true,
+  const { note, d } = withNote();
+  expect(reader().render(d, r, snap, Date.parse(synced) + 1000)).toBe(true);
+  return { r, note };
+};
+it("puts the copy date in the single sentence, without a sync card", () => {
+  const { r, note } = render(snapshot);
+  expect(note.textContent).toBe(`Copia guardada el 01/10, 12:00. ${NOTE}`);
+  expect(flat(r)).not.toContain("Última sincronización");
+  expect(flat(r)).not.toContain("Solo lectura");
+  const html = readFileSync("public/offline.html", "utf8");
+  expect(html.match(/Solo lectura/g)).toHaveLength(1);
+  expect(html).toContain(`id="offline-note">${NOTE}</p>`);
+  expect(html.indexOf(">Reintentar</a>")).toBeGreaterThan(html.indexOf(NOTE));
+  expect(html.indexOf(">Reintentar</a>")).toBeLessThan(
+    html.indexOf('id="offline-data"'),
   );
-  const text = flat(r);
-  expect(text).toContain("Última sincronización");
-  expect(text).toContain("Lo mío");
-  expect(text).toContain("Cámaras · Media");
-  expect(text).toContain("Reunión ficticia · 07/10/2029");
-  expect(text).toContain("10:30 Alabanza (20 min)");
-  expect(text).toContain("Repertorio");
-  expect(text).toContain("Canción (G) — Artista");
+});
+it("groups my assignments in one card per meeting", () => {
+  const snap = structuredClone(snapshot);
+  const [first] = snap.mine;
+  snap.mine = [
+    { ...first, activity: "Bienvenida", status: "confirmed" },
+    {
+      ...first,
+      meeting_id: "10000000-0000-4000-8000-000000000002",
+      title: "Ensayo",
+    },
+    { ...first, activity: null, role: "Sonido" },
+  ];
+  const { r } = render(snap);
+  expect(r.children[0]).toMatchObject({ tag: "h2" });
+  expect(texts(r.children[0])).toEqual(["Lo mío"]);
+  const cards = all(r, "section").slice(0, 2);
+  expect(texts(cards[0])).toEqual([
+    "Domingo",
+    "Dom 07/10 · 10:30",
+    "Bienvenida",
+    "Cámaras · Media",
+    "Confirmado",
+    "Sonido",
+    "Media",
+    "Pendiente",
+  ]);
+  expect(all(cards[0], "li")).toHaveLength(2);
+  expect(texts(cards[1])).toContain("Ensayo");
+  expect(all(cards[1], "li")).toHaveLength(1);
+});
+it("shows programs in columns and the setlist with its artist", () => {
+  const snap = structuredClone(snapshot);
+  snap.meetings[0].blocks.push({
+    name: "",
+    start: "10:50",
+    durationSeconds: 300,
+    free: true,
+    songs: [],
+  });
+  const { r } = render(snap);
+  expect(all(r, "h2").map((n) => n.text)).toEqual([
+    "Lo mío",
+    "Programas guardados",
+  ]);
+  const card = all(r, "section")[1];
+  expect(all(card, "h3").map((n) => n.text)).toEqual(["Reunión ficticia"]);
+  expect(all(card, "h4").map((n) => n.text)).toEqual(["Setlist"]);
+  expect(texts(card)[1]).toBe("Dom 07/10");
+  expect(all(card, "li").map(texts)).toEqual([
+    ["10:30", "Alabanza", "20 min"],
+    ["10:50", "Libre", "5 min"],
+    ["Canción (G)", "Artista"],
+  ]);
+});
+it("keeps the empty notice and drops the programs title without meetings", () => {
+  const { r } = render({ ...snapshot, mine: [], meetings: [] });
+  expect(texts(r)).toEqual(["Lo mío", "No tenés asignaciones guardadas."]);
+});
+it("hides the copy date again when the copy cannot be shown", () => {
+  const api = reader();
+  const r = root();
+  const { note, d } = withNote();
+  api.render(d, r, snapshot, Date.parse(synced));
+  api.render(d, r, null, Date.parse(synced));
+  expect(note.textContent).toBe(NOTE);
+  expect(texts(r)).toEqual([
+    "No hay datos guardados en este dispositivo. Conectate para cargarlos.",
+  ]);
 });
 it("shows nothing but a notice when the copy is missing, expired or from the future", () => {
   const api = reader();

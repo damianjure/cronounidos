@@ -140,6 +140,9 @@
   gap: var(--space-3);
   margin-top: var(--space-2);
 }
+/* Filled only here: in a list the same action stays outlined. */
+.confirm-actions .button-danger { background: var(--danger); color: var(--primary-text); }
+.live-dialog ul { margin: 0; padding-left: var(--space-5); list-style: disc; color: var(--muted); }
 @media (max-width: 430px) {
   .confirm-actions > button {
     flex: 1 1 100%;

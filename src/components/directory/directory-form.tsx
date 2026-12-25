@@ -115,8 +115,8 @@ export function DirectoryForm({
       )}
       {kind === "people" && !item && (
         <p className="muted">
-          Primero agregá la persona. Después podés cargar su correo y teléfono
-          en Editar contacto, si tenés permiso. No se crea una cuenta.
+          Esto agrega a la persona, sin crearle una cuenta. El correo y el
+          teléfono se cargan después.
         </p>
       )}
       <label className="check-row">

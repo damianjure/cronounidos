@@ -148,7 +148,7 @@ const OFFER_TEXT: Record<
   scheduled: {
     heading: "Ese día ya tiene programa",
     action: "Abrir esa reunión",
-    hint: "Se abre en el editor para revisarlo o ajustarlo. Si igual querés otra reunión, seguí con «Siguiente».",
+    hint: "Podés abrirla en el editor. Si querés otra reunión ese día, tocá «Siguiente».",
   },
   "other-draft": {
     heading: "Ese día ya tiene un borrador",

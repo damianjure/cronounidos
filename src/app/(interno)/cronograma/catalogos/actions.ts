@@ -46,8 +46,7 @@ const versionSchema = z.coerce.number().int().positive();
 const SHORT_NAME = "Escribí un nombre de al menos 2 letras.";
 const BAD_DATA = "Los datos enviados no son válidos.";
 const BAD_FIELDS = "Revisá el nombre y los campos del tipo.";
-const CHANGED =
-  "Otro cambio modificó este registro. Recargá e intentá de nuevo.";
+const CHANGED = "Otro cambio modificó este registro. Recargá y reintentá.";
 const NOT_SAVED = "No se pudo guardar el cambio.";
 // Activity types and block templates live in the second tab.
 const ACTIVITY_TAB = "/cronograma/catalogos?vista=tipos";

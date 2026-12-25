@@ -1,4 +1,4 @@
-const UNREADABLE = "No pudimos revisar tu calendario. Probá de nuevo.";
+const UNREADABLE = "No pudimos revisar tu calendario. Reintentá.";
 
 /**
  * Gets a subscription link to hand to the phone's calendar. The link is shown

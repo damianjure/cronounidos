@@ -109,105 +109,137 @@
       Object.assign({ timeZone: ZONE }, opts),
     );
   }
-  function section(doc, root, title) {
-    var s = el(doc, "section");
-    s.appendChild(el(doc, "h2", title));
-    root.appendChild(s);
-    return s;
-  }
   var STATUS = {
     pending: "Pendiente",
     confirmed: "Confirmado",
     unavailable: "No disponible",
   };
-  function render(doc, root, snapshot, now) {
-    root.textContent = "";
-    if (!snapshot || expired(snapshot.syncedAt, now)) {
-      root.appendChild(
-        el(
+  var NOTE = "Para responder o ver el vivo necesitás conexión.";
+  // Buenos Aires calendar day as yyyy-mm-dd, the shape meetings already use.
+  function dayOf(iso) {
+    return new Date(iso).toLocaleDateString("en-CA", { timeZone: ZONE });
+  }
+  function shortDate(ymd) {
+    return ymd.slice(8, 10) + "/" + ymd.slice(5, 7);
+  }
+  function dayLabel(ymd) {
+    var name = new Date(ymd + "T12:00:00Z")
+      .toLocaleDateString("es-AR", { timeZone: "UTC", weekday: "short" })
+      .replace(".", "");
+    return name.charAt(0).toUpperCase() + name.slice(1) + " " + shortDate(ymd);
+  }
+  function add(doc, parent, tag, text, className) {
+    var node = el(doc, tag, text);
+    if (className) node.className = className;
+    parent.appendChild(node);
+    return node;
+  }
+  function card(doc, root, title, subtitle) {
+    var s = add(doc, root, "section");
+    add(doc, s, "h3", title);
+    add(doc, s, "p", subtitle, "offline-intro offline-small");
+    return s;
+  }
+  function renderMine(doc, root, mine) {
+    add(doc, root, "h2", "Lo mío");
+    if (!mine.length)
+      add(doc, root, "p", "No tenés asignaciones guardadas.");
+    var lists = new Map();
+    mine.forEach(function (a) {
+      var key = a.meeting_id || a.title + "|" + a.starts_at;
+      var list = lists.get(key);
+      if (!list) {
+        var time = when(a.starts_at, {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        });
+        var s = card(
           doc,
-          "p",
-          "No hay datos guardados en este dispositivo. Conectate para cargarlos.",
-        ),
-      );
-      return false;
-    }
-    root.appendChild(
-      el(
+          root,
+          a.title,
+          dayLabel(dayOf(a.starts_at)) + " · " + time,
+        );
+        list = add(doc, s, "ul");
+        lists.set(key, list);
+      }
+      var title = a.activity || a.role || a.team;
+      var detail = [a.activity && a.role, title !== a.team && a.team]
+        .filter(Boolean)
+        .join(" · ");
+      var row = add(doc, list, "li", null, "offline-pair");
+      var main = add(doc, row, "div");
+      add(doc, main, "div", title);
+      if (detail)
+        add(doc, main, "div", detail, "offline-intro offline-small");
+      add(
         doc,
-        "p",
-        "Última sincronización: " +
-          when(snapshot.syncedAt, {
-            day: "2-digit",
-            month: "2-digit",
+        row,
+        "span",
+        STATUS[a.status] || a.status,
+        "offline-intro offline-small",
+      );
+    });
+  }
+  function renderMeetings(doc, root, meetings) {
+    if (meetings.length) add(doc, root, "h2", "Programas guardados");
+    meetings.forEach(function (m) {
+      var s = card(doc, root, m.title, dayLabel(m.date));
+      var list = add(doc, s, "ul");
+      var songs = [];
+      m.blocks.forEach(function (b) {
+        var row = add(doc, list, "li", null, "offline-block");
+        add(doc, row, "span", b.start, "offline-intro");
+        add(doc, row, "span", b.free ? "Libre" : b.name);
+        add(
+          doc,
+          row,
+          "span",
+          Math.round(b.durationSeconds / 60) + " min",
+          "offline-intro offline-small",
+        );
+        songs = songs.concat(b.songs);
+      });
+      if (!songs.length) return;
+      add(doc, s, "h4", "Setlist");
+      var setlist = add(doc, s, "ul");
+      songs.forEach(function (song) {
+        var row = add(doc, setlist, "li", null, "offline-pair");
+        add(doc, row, "span", song.title);
+        if (song.artist)
+          add(doc, row, "span", song.artist, "offline-intro offline-small");
+      });
+    });
+  }
+  function render(doc, root, snapshot, now) {
+    var copy = snapshot && !expired(snapshot.syncedAt, now) ? snapshot : null;
+    // The note lives in the static page: the date shows only with a usable copy.
+    var note = doc.getElementById && doc.getElementById("offline-note");
+    if (note)
+      note.textContent = copy
+        ? "Copia guardada el " +
+          shortDate(dayOf(copy.syncedAt)) +
+          ", " +
+          when(copy.syncedAt, {
             hour: "2-digit",
             minute: "2-digit",
             hourCycle: "h23",
           }) +
-          ". Solo lectura.",
-      ),
-    );
-    var mine = section(doc, root, "Lo mío");
-    if (!snapshot.mine.length)
-      mine.appendChild(el(doc, "p", "No tenés asignaciones guardadas."));
-    snapshot.mine.forEach(function (a) {
-      var line = [a.role, a.team, a.activity].filter(Boolean).join(" · ");
-      mine.appendChild(
-        el(
-          doc,
-          "p",
-          a.title +
-            " — " +
-            when(a.starts_at, {
-              weekday: "short",
-              day: "2-digit",
-              month: "2-digit",
-              hour: "2-digit",
-              minute: "2-digit",
-              hourCycle: "h23",
-            }) +
-            (line ? " — " + line : "") +
-            " (" +
-            (STATUS[a.status] || a.status) +
-            ")",
-        ),
-      );
-    });
-    snapshot.meetings.forEach(function (m) {
-      var s = section(
+          ". " +
+          NOTE
+        : NOTE;
+    root.textContent = "";
+    if (!copy) {
+      add(
         doc,
         root,
-        m.title + " · " + m.date.split("-").reverse().join("/"),
+        "p",
+        "No hay datos guardados en este dispositivo. Conectate para cargarlos.",
       );
-      var list = el(doc, "ul");
-      var songs = [];
-      m.blocks.forEach(function (b) {
-        list.appendChild(
-          el(
-            doc,
-            "li",
-            b.start +
-              " " +
-              (b.free ? "Libre" : b.name) +
-              " (" +
-              Math.round(b.durationSeconds / 60) +
-              " min)",
-          ),
-        );
-        b.songs.forEach(function (song) {
-          songs.push(song.title + (song.artist ? " — " + song.artist : ""));
-        });
-      });
-      s.appendChild(list);
-      if (songs.length) {
-        s.appendChild(el(doc, "h3", "Repertorio"));
-        var repertoire = el(doc, "ul");
-        songs.forEach(function (text) {
-          repertoire.appendChild(el(doc, "li", text));
-        });
-        s.appendChild(repertoire);
-      }
-    });
+      return false;
+    }
+    renderMine(doc, root, copy.mine);
+    renderMeetings(doc, root, copy.meetings);
     return true;
   }
   function load(idb, done) {

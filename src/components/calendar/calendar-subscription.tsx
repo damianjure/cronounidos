@@ -57,14 +57,15 @@ function FeedCard({
               ? {
                   title: `¿Regenerar ${title.toLowerCase()}?`,
                   description:
-                    "El enlace anterior deja de funcionar en el acto. Quien lo tuviera agregado a su calendario tendrá que agregar el nuevo.",
+                    "El enlace anterior deja de servir. Quien lo usaba tiene que agregar el nuevo.",
                   confirmLabel: "Regenerar enlace",
                   cancelLabel: "Volver",
+                  destructive: true,
                 }
               : {
                   title: `¿Quitar ${title.toLowerCase()}?`,
                   description:
-                    "El enlace deja de existir. Quien lo tuviera agregado dejará de recibir novedades. No se puede deshacer.",
+                    "Quien lo usaba deja de recibir novedades. No se puede deshacer.",
                   confirmLabel: "Quitar enlace",
                   cancelLabel: "Volver",
                   destructive: true,

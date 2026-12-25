@@ -43,7 +43,7 @@ export function useTypedForm(inPlace: boolean) {
       const goOn = await confirm({
         title: "¿Seguir sin guardar?",
         description:
-          "Lo que escribiste en otra parte de esta pantalla se pierde si seguís.",
+          "Lo que escribiste en otra parte de esta pantalla se pierde.",
         confirmLabel: "Seguir sin guardar",
         cancelLabel: "Seguir editando",
       });

@@ -113,7 +113,7 @@ export async function createPersonLink(
   return {
     ok: true,
     message:
-      "Enlace creado. Se muestra una sola vez: copialo ahora. Sirve solo para esta persona y vence en 30 días.",
+      "Enlace listo. Copialo ahora: se muestra una sola vez. Es solo para esta persona y vence en 30 días.",
     url: memberLinkUrl(base, data.token),
   };
 }

@@ -63,7 +63,7 @@ export async function changePassword(
   } else if (!signedInRecently(user)) {
     return {
       message:
-        "Por seguridad, cerrá sesión, volvé a entrar con Google y probá de nuevo.",
+        "Por seguridad, cerrá sesión, volvé a entrar con Google y reintentá.",
     };
   }
   const rejected = await checkNewPassword({
@@ -101,8 +101,7 @@ export async function changePassword(
   if (error) {
     if (error.code === "reauthentication_needed")
       return {
-        message:
-          "Por seguridad, cerrá sesión, volvé a ingresar y probá de nuevo.",
+        message: "Por seguridad, cerrá sesión, volvé a ingresar y reintentá.",
       };
     return authFailure(error, "No se pudo cambiar la contraseña.");
   }

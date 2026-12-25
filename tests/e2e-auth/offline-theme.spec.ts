@@ -49,7 +49,7 @@ for (const [preference, system, dark] of [
       await expect(page.locator("#offline-data")).toContainText(
         /No hay datos guardados|No tenés asignaciones guardadas/,
       );
-      const retry = page.getByRole("link", { name: "Volver a intentar" });
+      const retry = page.getByRole("link", { name: "Reintentar" });
       expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(
         await page.evaluate(

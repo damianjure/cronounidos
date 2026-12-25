@@ -6,7 +6,7 @@ import {
 } from "@/lib/remove-from-team";
 
 const BASE =
-  "Pierde el acceso y los permisos que tenía en este equipo, y se quitan sus asignaciones futuras. Conserva su cuenta y sus otros equipos.";
+  "Pierde el acceso a este equipo y sus asignaciones futuras. Conserva su cuenta y sus otros equipos.";
 
 it("says what is lost, and the proposal only when there is one", () => {
   expect(removeFromTeamNote()).toBe(BASE);

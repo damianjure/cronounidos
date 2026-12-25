@@ -64,8 +64,8 @@ export function LoadingWatchdog({
           </strong>
           <p>
             {navigator.onLine
-              ? "Revisá tu conexión y probá de nuevo."
-              : "Cuando vuelva, probá de nuevo."}
+              ? "Revisá tu conexión y reintentá."
+              : "Cuando vuelva, reintentá."}
           </p>
           <button
             type="button"

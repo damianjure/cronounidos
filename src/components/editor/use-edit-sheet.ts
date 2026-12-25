@@ -1,6 +1,7 @@
 "use client";
 import { useRef, type Dispatch, type SetStateAction } from "react";
-import { useDetailStack } from "@/components/ui/detail-sheet";
+import type { useDetailStack } from "@/components/ui/detail-sheet";
+import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 import type { AgendaFrame } from "@/components/agenda/agenda-view";
 import { editorAgenda } from "@/lib/agenda/model";
 import type { Catalog, EditorSnapshot } from "@/lib/editor/model";
@@ -32,24 +33,22 @@ export function useEditSheet({
 }) {
   const editBefore = useRef<EditorSnapshot | null>(null);
   const returnToBlock = useRef<string | null>(null);
-  const editStack = useDetailStack<string>(
-    () => {
-      if (busy) return false;
-      if (
-        editBefore.current &&
-        JSON.stringify(snapshot) !== JSON.stringify(editBefore.current)
-      ) {
-        if (!window.confirm("¿Descartar los cambios de esta actividad?"))
-          return false;
-        setSnapshot(editBefore.current);
-      }
-      return true;
-    },
-    () => {
-      const block = editorAgenda(editBefore.current ?? snapshot, catalog).find(
-        (b) => b.id === returnToBlock.current,
-      );
-      if (block) details.push({ kind: "block", block });
+  const editStack = useGuardedStack<string>(
+    () =>
+      editBefore.current !== null &&
+      JSON.stringify(snapshot) !== JSON.stringify(editBefore.current),
+    {
+      busy,
+      onDiscard: () => {
+        if (editBefore.current) setSnapshot(editBefore.current);
+      },
+      onClosed: () => {
+        const block = editorAgenda(
+          editBefore.current ?? snapshot,
+          catalog,
+        ).find((b) => b.id === returnToBlock.current);
+        if (block) details.push({ kind: "block", block });
+      },
     },
   );
   // Opened straight from the list: closing or saving goes back to the list, not
@@ -59,14 +58,6 @@ export function useEditSheet({
     selectBlock(key, tab);
     editBefore.current = structuredClone(snapshot);
     editStack.push(key);
-  }
-  function closeEdit() {
-    editStack.close(() => {
-      const block = editorAgenda(editBefore.current ?? snapshot, catalog).find(
-        (b) => b.id === returnToBlock.current,
-      );
-      if (block) details.push({ kind: "block", block });
-    });
   }
   /** «Editar» from the read-only summary: closing goes back to it. */
   function editFromSummary(key: string) {
@@ -109,7 +100,8 @@ export function useEditSheet({
     open: Boolean(editStack.current),
     suspends: editStack.current !== null,
     openEdit,
-    closeEdit,
+    closeEdit: () => void editStack.leave(),
+    dialog: editStack.dialog,
     editFromSummary,
     openAdded,
     closeIfEditing,

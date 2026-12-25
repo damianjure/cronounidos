@@ -115,7 +115,7 @@ export async function saveDirectoryItem(
               },
               team_id: {
                 name: "teamId",
-                message: "Volvé a abrir el equipo e intentá nuevamente.",
+                message: "Volvé a abrir el equipo y reintentá.",
               },
             })
           : undefined,

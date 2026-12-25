@@ -113,7 +113,7 @@ const joinMessages: Record<string, string> = {
 export function linkJoinMessage(reason: string | undefined) {
   return (
     (reason && joinMessages[reason]) ||
-    "No pudimos unirte con este enlace. Probá de nuevo o pedí uno nuevo."
+    "No pudimos unirte con este enlace. Reintentá o pedí uno nuevo."
   );
 }
 

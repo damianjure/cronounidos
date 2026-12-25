@@ -201,11 +201,7 @@ export function ProfileForm({
       // the next one saved the old values.
       onReset={(event) => event.preventDefault()}
     >
-      <UnsavedFields
-        title="¿Salir sin guardar tus datos?"
-        description="Lo que cargaste se pierde si salís ahora."
-        confirmLabel="Salir sin guardar"
-      />
+      <UnsavedFields description="Lo que cargaste se pierde si salís ahora." />
       {!firstEntry && photo}
       {!firstEntry && <RequiredLegend />}
       {returnTo && <input type="hidden" name="from" value={returnTo} />}

@@ -12,8 +12,9 @@ import {
   type MemberChoice,
 } from "@/components/directory/member-choices";
 import { Button } from "@/components/ui/button";
-import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { DetailSheet } from "@/components/ui/detail-sheet";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
+import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 
 const UNCONFIRMED =
   "No pudimos confirmar el cambio. Revisá la conexión y la lista de equipos antes de reintentar.";
@@ -49,12 +50,16 @@ export function NewTeamSheet({
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
   // The sheet stays open while saving refreshes the page under it.
-  const sheet = useDetailStack<string>(
-    undefined,
-    () => {
-      if (saved) router.push(teamHref[home](saved));
+  const sheet = useGuardedStack<string>(
+    // Once created there is nothing to lose: closing opens the team.
+    () => !saved && Boolean(name.trim() || role.trim() || roles.length),
+    {
+      busy: pending,
+      onClosed: () => {
+        if (saved) router.push(teamHref[home](saved));
+      },
+      stays: true,
     },
-    true,
   );
   const fail = (message: string) => {
     setError(message);
@@ -122,7 +127,7 @@ export function NewTeamSheet({
       {sheet.current && (
         <DetailSheet
           title={people ? `Sumar a ${name.trim()}` : "Equipo nuevo"}
-          onClose={() => sheet.close()}
+          onClose={() => void sheet.leave()}
           footer={
             people ? (
               <Button
@@ -232,6 +237,7 @@ export function NewTeamSheet({
           </div>
         </DetailSheet>
       )}
+      {sheet.dialog}
     </>
   );
 }

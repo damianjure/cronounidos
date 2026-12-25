@@ -69,9 +69,8 @@ function travel(delta: number) {
  */
 export function useUnsavedChanges(
   unsaved: boolean,
-  // Other screens reuse the same guard with their own words (Bloque B); the
-  // meeting editor keeps these defaults.
-  labels: { title?: string; description?: string; confirmLabel?: string } = {},
+  // Other screens reuse the same guard with their own description (Bloque B).
+  labels: { description?: string } = {},
   { back }: { back?: boolean } = {},
 ) {
   const router = useRouter();
@@ -79,14 +78,14 @@ export function useUnsavedChanges(
   const ask = useCallback(
     () =>
       confirm({
-        title: labels.title ?? "¿Salir de la reunión?",
+        title: "¿Cerrar sin guardar?",
         description:
           labels.description ??
           "Hay cambios sin guardar o un guardado en curso.",
-        confirmLabel: labels.confirmLabel ?? "Salir",
+        confirmLabel: "Cerrar sin guardar",
         cancelLabel: "Seguir editando",
       }),
-    [confirm, labels.title, labels.description, labels.confirmLabel],
+    [confirm, labels.description],
   );
 
   const guardsBack = back !== undefined;

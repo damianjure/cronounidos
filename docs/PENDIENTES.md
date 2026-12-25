@@ -121,8 +121,10 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
 - [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
-### Reunión y editor (24)
+### Reunión y editor (26)
 
+- [ ] Media · Reunión › Personas: con algo escrito en la hoja, la ✕ pregunta «¿Cerrar sin guardar?», pero «Atrás» sale de la pantalla sin preguntar y se pierde. La hoja (`sheet-host.tsx`) no tiene su propio paso en el historial. Ya pasaba. (carteles y textos, 25/12/2026)
+- [ ] Baja · Hojas de persona, integrante, reunión y canción: si el guardado falla, lo escrito deja de contar como sin guardar hasta volver a escribir, y cerrar no pregunta (`use-dirty-forms.ts`). Visto al leer el código; falta provocarlo en la app. (carteles y textos, 25/12/2026)
 - [ ] Ensayo en celular: después de «Agregar actividad» el guardado automático podría quedar frenado. Sin confirmar en la app. (división de archivos grandes, 24/12/2026)
 - [ ] Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026)
 - [ ] Editor: el autoguardado deshabilita los campos mientras guarda (`meeting-editor.tsx`, `fieldset disabled={busy}`); quien retoma la escritura justo ahí pierde el foco. Sin probar en navegador. (auditoría general, 22/12/2026) Medido el 25/12/2026: a los 4 s bloquea 29 controles y un toque en ese momento se ignora sin aviso; no se pierde nada ya cargado.
@@ -149,8 +151,9 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; «Equipo › Cambiar» muestra solo 6 reuniones. (repaso en celular, 14/12/2026)
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. (revisión de código, 14/12/2026)
 
-### En vivo (14)
+### En vivo (15)
 
+- [ ] «Cerrar reunión» a 360 px, con las actividades finalizadas: al abrirlo, los dos botones se salen del borde de la tarjeta y «…» queda estirado a lo alto. Ya estaba; falta mostrar antes y después. (carteles y textos, 25/12/2026)
 - [ ] Baja · En vivo: en escritorio el botón dice «Siguiente:Alabanza», sin espacio; y con la reunión cerrada, la tarjeta «Mensaje en escenario» queda pegada al resumen. (división de archivos grandes, 24/12/2026)
 - [ ] «En vivo» abre pantallas distintas según de dónde se toque: la barra y el aviso abren la consola para todos; Inicio manda a quien no edita a la vista de seguimiento (`nav.ts`, `inicio/meeting-cards.tsx`). (auditoría general, 22/12/2026)
 - [ ] Avisos de asignación: agrupar en un solo aviso por reunión que liste sus actividades (hoy llega uno por actividad, ya nombrada: decidido 19/12/2026 «aceptar así»; esto es solo una mejora futura posible). (Recorrido por equipo, hallazgo 7)
@@ -240,8 +243,9 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
 - [ ] Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
 
-### Diseño, textos y pantallas (56)
+### Diseño, textos y pantallas (57)
 
+- [ ] Baja · Administración › Reportes a 360 px: con un período inválido, el aviso de error queda pegado al botón «Actualizar» y el de Puntualidad, a su texto. Ya estaba. (carteles y textos, 25/12/2026)
 - [ ] Hojas de dos niveles que siguen abiertas después de guardar (las demás que usan `useDetailStack`: ficha y alta de persona, filas del equipo, editor, agenda): revisar si la X deja de cerrar tras varios guardados, como pasaba en Setlist y «Agregar persona»; ahí se corrigió con la opción `stays`. (menos toques, tandas 1 y 2, 23/12/2026)
 - [ ] Baja · Hoja de una canción del Setlist: hueco de más entre «Guardar», «Letra» y «Nota interna» (cerca de 32 px a la vista; medir). (menos toques, tanda 3, 24/12/2026)
 - [ ] Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)
@@ -429,7 +433,8 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · El test de contrato de códigos solo ve `raise exception '<texto literal>'`; un texto armado con `%` no lo detectaría (hoy no hay ninguno). «Base team is locked» se distingue por texto (ya sale con `42501`). (códigos de error, 17/12/2026)
 - [ ] Test E2E intermitente: `replacements.spec.ts:81` falló una vez de 187 en la corrida completa sobre `main` (móvil: esperaba «Pendiente» y la fila decía «Guardando…»); repetido solo, pasa en escritorio y móvil. Esperar a que termine «Guardando…» antes de comprobar. (E2E sobre `main`, 16/12/2026)
 - [ ] Baja · Partir `inicio`, `mi-area`, `detail-panel.tsx` y `new-meeting-form.tsx` (más de 1100 líneas cada uno; mantenimiento, sin riesgo inmediato). Los estilos, el editor y En vivo se partieron el 24/12/2026. (revisión de código, 16/12/2026)
-- [ ] E2E que fallan también sin la división de archivos: `demo/editor-mobile.spec.ts:11` espera «65 min» y la pantalla dice «1 h 5 min» (corregido eso, falla una medida de alineación); `editor-queue.spec.ts:151` espera que no haya «Guardar ahora», que hoy aparece a propósito si el guardado queda sin confirmar; `editor-permissions.spec.ts:165` espera el enlace viejo de «Volver al inicio»; `feedback.spec.ts:38` y `recorrido-roles.spec.ts:217` («admin» y «programa»), sin investigar. (división de archivos grandes, 24/12/2026)
+- [ ] Pruebas de navegador que ya fallaban: 18 en celular, comparadas con la versión anterior el 25/12/2026; en escritorio fallan las mismas, sin comparar. Con causa vista: `editor-queue.spec.ts:16` (dos) espera que no haya «Guardar ahora», que hoy aparece a propósito si el guardado queda sin confirmar; `editor-permissions.spec.ts:7` espera el enlace viejo de «Volver al inicio»; `navigation-settings.spec.ts:22` busca un texto que ya no está; `availability.spec.ts:26`, ver arriba. Sin investigar, y alguna puede ser una falla real: `access-denied-roles.spec.ts:137` y `:151`, `feedback.spec.ts:38`, `historial.spec.ts:17`, `navigation-settings.spec.ts:58` (tres) y `:173`, `notices.spec.ts:25`, `recorrido-roles.spec.ts:217` («admin» y «programa»), `ux-followup.spec.ts:111` y `v2-axe.spec.ts:31` (accesibilidad de «Bandeja»). `demo/editor-mobile.spec.ts` ya pasa. (división de archivos grandes, 24/12/2026; ampliado el 25/12/2026)
+- [ ] La corrida completa de navegador deja responsables de prueba y corta otras con «Too many responsibles»: `live-day.spec.ts:190` y `no-editor-destino.spec.ts:53` pasan solas. (carteles y textos, 25/12/2026)
 - [ ] Baja · Tests lentos: `verify:push` tarda 7–10 min; `isolate: false` ahorraría ~23 s por corrida. (revisión de código, 16/12/2026)
 - [ ] Retirar los restos de la función de intercambios entre integrantes: `src/lib/member-swap-proposals.ts` se borró el 20/12/2026 (ddb7b61); `tests/e2e-auth/swaps.spec.ts`, el 24/12/2026; queda `swap_candidates` en la migración `20261022150100`. (#495, 16/12/2026)
 - [ ] 17 e2e quedaron omitidos en la corrida de los siete archivos que tocan asignar por rol; no se analizó por qué. (Asignar por rol, 19/12/2026)

@@ -74,11 +74,7 @@ export function TeamRequestForm({
 
   return (
     <form ref={form} action={requestTeams} className="team-request-form">
-      <UnsavedFields
-        title="¿Salir sin enviar el pedido?"
-        description="Lo que escribiste se pierde si salís ahora."
-        confirmLabel="Salir sin enviar"
-      />
+      <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
       {rows.map((row) => (
         <label className="check" key={row.id}>
           <input

@@ -2,9 +2,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { useConfirm } from "@/components/ui/confirm-dialog";
-import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
-import { topEntryOwner } from "@/components/ui/use-back-dismiss";
+import { DetailSheet } from "@/components/ui/detail-sheet";
+import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 
 /**
  * Setlist (plan UI/UX 17/12/2026): one row per song. The row says the number,
@@ -34,49 +33,18 @@ export function SongRowSheet({
   trailing?: ReactNode;
   children: ReactNode;
 }) {
-  const [dialog, confirm] = useConfirm();
-  // Already decided to close: saved, or chose to lose what was typed.
-  const leavingRef = useRef(false);
-  const closeRef = useRef<() => void>(undefined);
-  const mayClose = () =>
-    leavingRef.current ||
-    !document.querySelector("dialog.detail-sheet form[data-typed]");
-  const close = () => {
-    leavingRef.current = true;
-    closeRef.current?.();
-  };
-  const askingRef = useRef(false);
-  const leave = async () => {
-    if (mayClose()) return close();
-    if (askingRef.current) {
-      // Back over the question: it goes, the sheet stays.
-      if (topEntryOwner(history.state) === "dialog") history.back();
-      return;
-    }
-    askingRef.current = true;
-    const lose = await confirm({
-      title: "¿Cerrar sin guardar?",
-      description: "Lo que cambiaste de esta canción se pierde.",
-      confirmLabel: "Cerrar sin guardar",
-      cancelLabel: "Seguir editando",
-    });
-    askingRef.current = false;
-    if (lose) close();
-  };
-  const sheet = useDetailStack<true>(() => {
-    if (mayClose()) return true;
-    // Back already left the sheet's entry: ask once the stack is back on it.
-    window.addEventListener("popstate", () => void leave(), { once: true });
-    return false;
-  });
+  const sheet = useGuardedStack<true>(
+    () =>
+      Boolean(document.querySelector("dialog.detail-sheet form[data-typed]")),
+    { description: "Lo que cambiaste de esta canción se pierde." },
+  );
   const params = useSearchParams();
+  const forceRef = useRef(sheet.close);
   useEffect(() => {
-    closeRef.current = sheet.close;
+    forceRef.current = sheet.close;
   });
   useEffect(() => {
-    if (!params.get("ok") && !params.get("error")) return;
-    leavingRef.current = true;
-    closeRef.current?.();
+    if (params.get("ok") || params.get("error")) forceRef.current();
   }, [params]);
   return (
     <>
@@ -85,10 +53,7 @@ export function SongRowSheet({
           type="button"
           className="song-row"
           aria-label={`${number}. ${title}. ${detail}${noLyrics ? ". Sin letra" : ""}. Abrir`}
-          onClick={() => {
-            leavingRef.current = false;
-            sheet.openRoot(true);
-          }}
+          onClick={() => sheet.openRoot(true)}
         >
           <span className="song-row-number" aria-hidden="true">
             {number}
@@ -114,12 +79,12 @@ export function SongRowSheet({
         <DetailSheet
           title={title}
           subtitle={subtitle}
-          onClose={() => void leave()}
+          onClose={() => void sheet.leave()}
         >
           {children}
         </DetailSheet>
       )}
-      {dialog}
+      {sheet.dialog}
     </>
   );
 }

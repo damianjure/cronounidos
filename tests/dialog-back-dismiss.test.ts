@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveCancelLabel } from "@/components/ui/confirm-dialog";
 import {
   backDismissReducer,
+  createMenuRetirer,
   currentSeq,
   stampSeq,
   stepsToBase,
@@ -296,5 +297,83 @@ describe("withoutMarks", () => {
       null,
       null,
     ]);
+  });
+});
+
+describe("the entry of a menu closed by a tap outside", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  function setup(below: Record<string, unknown> = {}) {
+    const history = {
+      state: stampSeq(below, { cronoMenu: true }) as Record<string, unknown>,
+      back: vi.fn(),
+    };
+    let open = false;
+    const repeat = vi.fn();
+    const menu = createMenuRetirer(
+      { history, setTimeout: (run, ms) => setTimeout(run, ms) },
+      () => open,
+      repeat,
+    );
+    menu.pushed();
+    const click = {
+      isTrusted: true,
+      target: null,
+      preventDefault: vi.fn(),
+      stopImmediatePropagation: vi.fn(),
+    };
+    return { history, menu, repeat, click, reopen: () => (open = true) };
+  }
+
+  // A late Back would close the dialog the tap opens, or drop the answer of the
+  // save it sends.
+  it("goes back at once and holds the click until the Back landed", () => {
+    const { history, menu, repeat, click } = setup();
+    menu.retire();
+    expect(history.back).toHaveBeenCalledTimes(1);
+    menu.click(click);
+    expect(click.preventDefault).toHaveBeenCalled();
+    expect(click.stopImmediatePropagation).toHaveBeenCalled();
+    expect(repeat).not.toHaveBeenCalled();
+    menu.landed();
+    vi.advanceTimersByTime(0);
+    expect(repeat).toHaveBeenCalledWith(click);
+    vi.advanceTimersByTime(1000);
+    expect(repeat).toHaveBeenCalledTimes(1);
+  });
+  it("lets a click pass when no Back is under way", () => {
+    const { menu, repeat, click } = setup();
+    menu.click(click);
+    menu.retire();
+    menu.landed();
+    vi.advanceTimersByTime(0);
+    menu.click(click);
+    expect(click.preventDefault).not.toHaveBeenCalled();
+    expect(repeat).not.toHaveBeenCalled();
+  });
+  it("does not lose the click if the Back never lands", () => {
+    const { menu, repeat, click } = setup();
+    menu.retire();
+    menu.click(click);
+    vi.advanceTimersByTime(500);
+    expect(repeat).toHaveBeenCalledTimes(1);
+  });
+  it("leaves alone a dialog already on top", () => {
+    const { history, menu } = setup();
+    history.state = stampSeq(history.state, {
+      cronoDialog: { id: "d", consumed: false },
+    });
+    menu.retire();
+    expect(history.back).not.toHaveBeenCalled();
+  });
+  it("goes back also inside a sheet, and not if a menu is open again", () => {
+    const { history, menu, reopen } = setup({
+      cronoDetail: { owner: "s", depth: 1 },
+    });
+    menu.retire();
+    expect(history.back).toHaveBeenCalledTimes(1);
+    reopen();
+    menu.retire();
+    expect(history.back).toHaveBeenCalledTimes(1);
   });
 });

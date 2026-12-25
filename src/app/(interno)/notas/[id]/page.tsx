@@ -87,11 +87,7 @@ export default async function NotePage({
           </ul>
         )}
         <form action={replyNote} className="panel stack">
-          <UnsavedFields
-            title="¿Salir sin enviar la respuesta?"
-            description="Lo que escribiste se pierde si salís ahora."
-            confirmLabel="Salir sin enviar"
-          />
+          <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
           <input type="hidden" name="noteId" value={n.id} />
           <label className="field">
             Respuesta (hasta 500 caracteres, no se edita)
@@ -125,6 +121,7 @@ export default async function NotePage({
               description:
                 "Se borra para todos los equipos que la ven. No se puede deshacer.",
               confirmLabel: "Eliminar nota",
+              destructive: true,
             }}
           >
             <input type="hidden" name="noteId" value={n.id} />

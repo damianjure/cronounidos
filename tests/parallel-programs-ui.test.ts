@@ -37,7 +37,8 @@ describe("ParallelPrograms", () => {
       canAdd: true,
     });
     expect(html).toContain('href="/cronograma/c1"');
-    expect(html).toContain("Agregar programa paralelo");
+    // The form waits folded behind its own row.
+    expect(html).toContain("<summary>+ Agregar programa paralelo</summary>");
   });
   it("renders nothing when there is nothing to show or add", () => {
     expect(
