@@ -4,7 +4,6 @@ import {
   type LiveReplacementSummary,
 } from "@/lib/live/replacements";
 import { LiveReplacements } from "./live-replacements";
-import { STALE_MESSAGE, recheckConnection } from "@/lib/connectivity";
 import { TakeControl } from "@/components/live/take-control";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -41,10 +40,10 @@ import { relayNotice, secondsLeftNow } from "@/lib/live/relay";
 import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
-import { sendClientEvent } from "@/lib/client-beacon";
 import { useLiveSync } from "./use-live-sync";
+import { useLiveCommands } from "./use-live-commands";
+import { useLiveCandidates } from "./use-live-candidates";
 import { useLiveRelaySignals } from "./use-live-relay-signals";
-import { runLiveAction } from "@/lib/live/run-action";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { StageControls } from "./stage-controls";
@@ -59,7 +58,6 @@ import { LiveStartConfirm } from "./live-start-confirm";
 import { useBlockSongs } from "./use-block-songs";
 import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
-import { useKeepFocus } from "@/components/use-keep-focus";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
 import { LiveNotes } from "@/components/live/live-notes";
@@ -67,21 +65,9 @@ import { stageNextNote } from "@/lib/live/stage-note";
 import { responsibleNames } from "@/lib/live/songs";
 import { useWakeLock } from "./use-wake-lock";
 import {
-  applyLiveChanges,
-  closeInterruptedLive,
-  dismissControlLoss,
-  controlLive,
-  handOverLive,
-  answerLiveHandover,
-  interruptLive,
-  operateLive,
   readLiveCandidates,
   readSubstituteCandidates,
-  resumeLive,
-  setLiveSubstitute,
-  type LiveCandidate,
 } from "@/lib/live-actions";
-type Command = "start" | "next" | "next_part" | "finish_block" | "close";
 export function LiveConsole({
   initial,
   initialReplacements = [],
@@ -117,36 +103,56 @@ export function LiveConsole({
     supabase,
     lastReadOk,
   } = useLiveSync(initial, initialReplacements);
-  const [pending, setPending] = useState(false);
-  useKeepFocus(pending);
-  const [retrying, setRetrying] = useState(false);
-  const [retryNote, setRetryNote] = useState("");
+  const {
+    pending,
+    retrying,
+    retryNote,
+    confirmTake,
+    setConfirmTake,
+    controlError,
+    resumeChoice,
+    setResumeChoice,
+    resumeMinutes,
+    setResumeMinutes,
+    closeDayAck,
+    setCloseDayAck,
+    operate,
+    retryConnection,
+    handOver,
+    chooseSubstitute,
+    answerHandover,
+    changeControl,
+    interrupt,
+    applyChanges,
+    understoodLoss,
+    resume,
+    closeDay,
+  } = useLiveCommands({
+    meetingId: initial.meetingId,
+    snapshot,
+    online,
+    control,
+    pendingChanges,
+    resumeOptions,
+    setMessage,
+    refresh,
+    apply,
+    mounted,
+    lastReadOk,
+  });
+  const {
+    candidates,
+    substitutes,
+    candidateError,
+    loadCandidates,
+    setCandidates,
+    setSubstitutes,
+  } = useLiveCandidates(initial.meetingId);
   // Remounts the fold's confirmation box each time the fold is closed.
   const [closeFoldRound, setCloseFoldRound] = useState(0);
   const [confirmStart, setConfirmStart] = useState(false);
   const [stage, setStage] = useState(false);
   const mobileLayout = useMobileLayout();
-  // Producción or Admin accounts that can receive control (A25).
-  // Two lists, two rules (VIVO-1): who can be substitute is not who can take a
-  // hand-over. Each reloads every time its selector opens (never cached for
-  // good) and says why when it cannot load.
-  const [candidates, setCandidates] = useState<LiveCandidate[]>([]);
-  const [substitutes, setSubstitutes] = useState<LiveCandidate[]>([]);
-  const [candidateError, setCandidateError] = useState("");
-  const loadCandidates = (
-    read: typeof readLiveCandidates,
-    set: (list: LiveCandidate[]) => void,
-  ) =>
-    void read(initial.meetingId).then((result) => {
-      setCandidateError(result.ok ? "" : result.message);
-      if (result.ok) set(result.candidates);
-    });
-  const [confirmTake, setConfirmTake] = useState(false);
-  // Refusal of «Tomar el control», shown next to the button (VIVO-2).
-  const [controlError, setControlError] = useState<string | null>(null);
-  const [resumeChoice, setResumeChoice] = useState("");
-  const [resumeMinutes, setResumeMinutes] = useState("");
-  const [closeDayAck, setCloseDayAck] = useState(false);
   const [interruptChoice, setInterruptChoice] = useState<
     "finish" | "interrupt"
   >("interrupt");
@@ -157,12 +163,6 @@ export function LiveConsole({
   const stageDialog = useRef<HTMLDialogElement>(null);
   const stageTrigger = useRef<HTMLButtonElement>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
-  const request = useRef<{
-    meetingId: string;
-    version: number;
-    requestId: string;
-    command: Command;
-  } | null>(null);
   useEffect(() => {
     const dialog = stageDialog.current;
     if (!stage || !dialog || dialog.open) return;
@@ -183,82 +183,6 @@ export function LiveConsole({
   // The system Back closes the stage view and stays on the live screen; the
   // exit button pops its own entry. Leaving browser full screen is not a close.
   useBackDismiss(stage, closeStage);
-  async function operate(command: Command) {
-    if (pending || !snapshot || !navigator.onLine) return;
-    setPending(true);
-    setMessage("");
-    // Keep the exact request after an uncertain network failure: retrying cannot
-    // advance twice even if the server committed before the response was lost.
-    if (
-      !request.current ||
-      request.current.command !== command ||
-      request.current.version !== snapshot.version
-    )
-      request.current = {
-        meetingId: snapshot.meetingId,
-        version: snapshot.version,
-        requestId: crypto.randomUUID(),
-        command,
-      };
-    const started = performance.now();
-    try {
-      const result = await operateLive(request.current);
-      apply(result, started);
-      if (result.ok)
-        sendClientEvent("live_advance", {
-          area: command,
-          meetingId: snapshot.meetingId,
-          valueMs: Math.round(performance.now() - started),
-        });
-      request.current = null;
-      if (!result.ok) await refresh();
-    } catch {
-      sendClientEvent("live_action_error", {
-        area: "transition",
-        name: "no_response",
-        meetingId: snapshot.meetingId,
-      });
-      setMessage(STALE_MESSAGE);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
-  }
-  // Every live action goes through here: see runLiveAction.
-  async function act(
-    call: () => Promise<{ ok: true } | { ok: false; message: string }>,
-    onOk?: () => void,
-  ) {
-    setPending(true);
-    try {
-      const result = await runLiveAction({ call, setMessage, refresh });
-      if (result?.ok) onOk?.();
-      return result;
-    } finally {
-      if (mounted.current) setPending(false);
-    }
-  }
-  // «Reintentar conexión»: ask the server again now, without waiting for the
-  // next automatic read.
-  async function retryConnection() {
-    if (retrying) return;
-    setRetrying(true);
-    setRetryNote("");
-    try {
-      await recheckConnection();
-      await refresh();
-      if (!navigator.onLine || !lastReadOk.current)
-        setRetryNote(
-          "Todavía no hay conexión. Probá de nuevo en unos segundos.",
-        );
-    } finally {
-      if (mounted.current) setRetrying(false);
-    }
-  }
-  async function handOver(userId: string) {
-    if (pending || !online || !userId) return;
-    await act(() => handOverLive(initial.meetingId, userId));
-  }
   useLiveRelaySignals({
     meetingId: initial.meetingId,
     snapshot,
@@ -267,77 +191,6 @@ export function LiveConsole({
     mounted,
     supabase,
   });
-  async function chooseSubstitute(userId: string) {
-    if (pending || !online) return;
-    await act(() => setLiveSubstitute(initial.meetingId, userId || null));
-  }
-  async function answerHandover(answer: "accept" | "decline") {
-    if (pending || !online) return;
-    await act(() => answerLiveHandover(initial.meetingId, answer));
-  }
-  async function changeControl(action: "take" | "release" | "accept") {
-    if (pending || !online) return;
-    setConfirmTake(false);
-    setControlError(null);
-    const result = await act(() =>
-      controlLive(
-        initial.meetingId,
-        action,
-        action === "take" ? (control?.takenAt ?? null) : undefined,
-      ),
-    );
-    if (result && !result.ok) setControlError(result.message);
-  }
-  async function interrupt(
-    action: "request" | "answer" | "confirm" | "cancel",
-    choice?: "finish" | "interrupt" | null,
-  ) {
-    if (pending || !online) return;
-    await act(() => interruptLive(initial.meetingId, action, choice));
-  }
-  async function applyChanges(includeCurrent: boolean) {
-    const revisionId = pendingChanges?.revisionId;
-    if (pending || !online || !revisionId) return;
-    await act(() =>
-      applyLiveChanges(initial.meetingId, revisionId, includeCurrent),
-    );
-  }
-  async function understoodLoss() {
-    if (pending || !online) return;
-    setPending(true);
-    try {
-      await dismissControlLoss(initial.meetingId);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
-  }
-  async function resume() {
-    if (pending || !online || !resumeOptions) return;
-    const continuing = resumeOptions.interrupted?.id === resumeChoice;
-    const minutes = Number(resumeMinutes);
-    await act(
-      () =>
-        resumeLive(
-          initial.meetingId,
-          resumeChoice && resumeChoice !== "none" ? resumeChoice : null,
-          continuing && resumeMinutes !== "" && minutes > 0
-            ? Math.round(minutes * 60)
-            : null,
-        ),
-      () => {
-        setResumeChoice("");
-        setResumeMinutes("");
-      },
-    );
-  }
-  async function closeDay() {
-    if (pending || !online || !closeDayAck) return;
-    await act(
-      () => closeInterruptedLive(initial.meetingId),
-      () => setCloseDayAck(false),
-    );
-  }
   function chooseMenuAction(action: LiveMenuAction) {
     if (action === "stage") setStage(true);
     else if (action === "sync") void refresh();
