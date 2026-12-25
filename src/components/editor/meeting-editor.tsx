@@ -1,10 +1,8 @@
 "use client";
-import { diffBlocks } from "@/lib/editor/block-diff";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { DndContext } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -30,11 +28,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
 import type { PickerData } from "@/lib/staffing/responsible-list";
 import { unavailableOn } from "@/lib/availability/model";
-import {
-  loadPublishPreview,
-  loadPublishedBlocks,
-  duplicateMeeting,
-} from "@/app/(interno)/cronograma/actions";
+import {} from "@/app/(interno)/cronograma/actions";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
 import type { Preacher } from "./new-message";
 import {
@@ -47,12 +41,10 @@ import {
   describeBlockContent,
   plannedTimes,
   DEFAULT_TIMEZONE,
-  copyForPreview,
   type Catalog,
   type CatalogItem,
   type EditorSnapshot,
   type EditorBlock,
-  type CopyOptions,
   emptyBlock,
 } from "@/lib/editor/model";
 import { SortableBlock } from "./sortable-block";
@@ -63,13 +55,6 @@ import {
 } from "@/lib/program/parts";
 import { blockFromTemplate } from "@/lib/editor/templates";
 import { BlockPicker } from "./block-picker";
-import {
-  comparisonRetry,
-  describePublish,
-  publishConfirmLabel,
-  publishTitle,
-  withoutResponsibleLine,
-} from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useEditorBackup } from "./use-editor-backup";
 import {
@@ -80,6 +65,8 @@ import { useBlockReorder } from "./use-block-reorder";
 import { BlockDetailSheet } from "./block-detail-sheet";
 import { useCatalogAdditions } from "./use-catalog-additions";
 import { useEditSheet } from "./use-edit-sheet";
+import { usePublishFlow } from "./use-publish-flow";
+import { useDuplicateMeeting } from "./use-duplicate-meeting";
 import { EditorHeader, EditorSecondaryActions } from "./editor-header";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
@@ -215,7 +202,20 @@ export function MeetingEditor({
   });
   const { catalog, createLink, createMessage, createPerson } =
     useCatalogAdditions({ baseCatalog, demo, preacher, setError });
-  const [publishing, setPublishing] = useState(false);
+  // Alabanza's shared leader counts as covered.
+  const worshipView = useWorshipView();
+  const coveredByWorship = (b: { blockTypeId: string | null }) => {
+    const worship = worshipForBlock(worshipView, b.blockTypeId);
+    return worship?.source === "shared" && !!worship.leaderName;
+  };
+  const { publishing, requestPublish } = usePublishFlow({
+    snapshot,
+    demo,
+    coveredByWorship,
+    confirm,
+    persist,
+    setError,
+  });
   const duplicateSheet = useRef<HTMLDialogElement>(null);
   const templateSheet = useRef<HTMLDialogElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -227,7 +227,6 @@ export function MeetingEditor({
     n: number;
   } | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
-  const router = useRouter();
   const {
     dndProps,
     dragging,
@@ -320,9 +319,6 @@ export function MeetingEditor({
     setDetailTab(tab);
     setConverting(null);
   }
-  // One id per copy: asking again for the same one after a lost answer opens
-  // the copy already made. A finished copy forgets it.
-  const copyRequest = useRef<{ key: string; id: string } | null>(null);
   function addBlock(block: EditorBlock, index?: number) {
     setSnapshot((current) => ({
       ...current,
@@ -502,16 +498,11 @@ export function MeetingEditor({
     setSheetOpen(true);
   };
   // Section totals under each header and the activities still without somebody
-  // in charge («Faltan N responsables»); Alabanza's shared leader counts as covered.
-  const worshipView = useWorshipView();
+  // in charge («Faltan N responsables»).
   const sectionTotalsByKey = useMemo(
     () => sectionTotals(snapshot.blocks),
     [snapshot.blocks],
   );
-  const coveredByWorship = (b: { blockTypeId: string | null }) => {
-    const worship = worshipForBlock(worshipView, b.blockTypeId);
-    return worship?.source === "shared" && !!worship.leaderName;
-  };
   const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship);
   const missingLabel = missingResponsiblesLabel(toComplete.length);
   const [completeStep, setCompleteStep] = useState(0);
@@ -603,190 +594,18 @@ export function MeetingEditor({
       timezone={snapshot.metadata.timezone}
     />
   );
-  async function requestPublish() {
-    setPublishing(true);
-    try {
-      await askPublish();
-    } finally {
-      setPublishing(false);
-    }
-  }
-  /** Returns why it failed, for the sheet to say it; null when copied. */
-  async function duplicate(copy: {
-    title: string;
-    date: string;
-    startLocalTime: string;
-    options: CopyOptions;
-  }) {
-    if (pendingRef.current) return "Esperá a que termine de guardar.";
-    const change = {
-      title: copy.title,
-      date: copy.date,
-      startLocalTime: copy.startLocalTime,
-    };
-    pendingRef.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      if (demo) {
-        const next = copyForPreview(snapshot, copy.options, change);
-        setSnapshot(next);
-        setLastSaved(next);
-        setSelected(next.blocks[0]?.clientKey ?? "");
-        setMessage("Copia ficticia creada; confirmaciones pendientes.");
-        return null;
-      }
-      if (dirty) return "Guardá el borrador antes de duplicarlo.";
-      const key = JSON.stringify([change, copy.options]);
-      if (copyRequest.current?.key !== key)
-        copyRequest.current = { key, id: crypto.randomUUID() };
-      const copied = await duplicateMeeting(
-        snapshot.meetingId,
-        { ...snapshot.metadata, ...change },
-        copy.options,
-        copyRequest.current.id,
-      );
-      if (!copied.ok) return copied.message;
-      copyRequest.current = null;
-      // With people copied, the copy says which posts stayed free and why.
-      const from =
-        copy.options.structure && copy.options.responsibles
-          ? `?copiada=${snapshot.meetingId}`
-          : "";
-      router.push(`/cronograma/${copied.meetingId}${from}`);
-      return null;
-    } catch (err) {
-      return err instanceof Error ? err.message : "No se pudo duplicar.";
-    } finally {
-      pendingRef.current = false;
-      setBusy(false);
-    }
-  }
-  async function askPublish() {
-    const current = snapshot;
-    // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
-    // publica con el texto de siempre; cualquier otro fallo pide reintentar.
-    const firstPublish = !current.publishedRevisionId;
-    // The same count as the «Faltan N responsables» button.
-    const withoutResponsible = blocksToComplete(
-      current.blocks,
-      coveredByWorship,
-    ).length;
-    let notice: {
-      review: string[];
-      facts: string[];
-      title?: string;
-      confirmLabel?: string;
-    } = {
-      review: withoutResponsible
-        ? [withoutResponsibleLine(withoutResponsible)]
-        : [],
-      facts: ["Los cambios reemplazan la agenda que ven los lectores."],
-    };
-    // EDIT-13: both reads are independent, so they run together.
-    const [preview, published] = demo
-      ? [null, null]
-      : await Promise.all([
-          loadPublishPreview(current.meetingId),
-          loadPublishedBlocks(current.meetingId),
-        ]);
-    const move =
-      published?.ok &&
-      published.date &&
-      published.date !== current.metadata.date
-        ? { from: published.date, to: current.metadata.date }
-        : undefined;
-    if (preview) {
-      if (preview.ok)
-        notice = describePublish(preview.preview, move, {
-          withoutResponsible,
-          firstPublish,
-        });
-      else if (preview.message !== "forbidden") {
-        setError(preview.message);
-        return;
-      }
-    }
-    const retry = comparisonRetry(published);
-    if (retry) {
-      if (await confirm(retry)) void askPublish();
-      return;
-    }
-    let changesTable: React.ReactNode = undefined;
-    if (published) {
-      if (published.ok && published.blocks.length) {
-        const changes = diffBlocks(
-          published.blocks,
-          current.blocks
-            .filter((b) => b.kind !== "header")
-            .map((b) => ({
-              clientKey: b.clientKey,
-              name: b.name,
-              durationSeconds: b.durationSeconds,
-            })),
-        );
-        if (changes.length)
-          changesTable = (
-            <table className="publish-diff">
-              <caption>Qué cambia</caption>
-              <thead>
-                <tr>
-                  <th>Actividad</th>
-                  <th>Publicado</th>
-                  <th>Ahora</th>
-                </tr>
-              </thead>
-              <tbody>
-                {changes.map((c) => (
-                  <tr key={c.key}>
-                    <td>{c.name}</td>
-                    <td>{c.before}</td>
-                    <td>{c.after}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          );
-      }
-    }
-    if (
-      await confirm(
-        demo
-          ? {
-              title: "¿Simular publicación?",
-              description: "No se modifican datos reales.",
-              confirmLabel: "Simular publicación",
-              cancelLabel: "Seguir editando",
-            }
-          : {
-              title: notice.title ?? publishTitle(move, firstPublish),
-              description: (
-                <>
-                  {notice.review.length > 0 && (
-                    <div className="publish-review">
-                      <strong>Para revisar</strong>
-                      <ul>
-                        {notice.review.map((line) => (
-                          <li key={line}>{line}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {notice.facts.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </>
-              ),
-              body: changesTable,
-              confirmLabel:
-                notice.confirmLabel ??
-                publishConfirmLabel(notice.review.length),
-              cancelLabel: "Seguir editando",
-            },
-      )
-    )
-      void persist(current, current, true);
-  }
+  const duplicate = useDuplicateMeeting({
+    snapshot,
+    setSnapshot,
+    setLastSaved,
+    setSelected,
+    dirty,
+    demo,
+    pendingRef,
+    setBusy,
+    setError,
+    setMessage,
+  });
   const secondaryActions = (
     <EditorSecondaryActions
       shareAction={shareAction}

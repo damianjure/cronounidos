@@ -12,6 +12,8 @@ export const EDITOR_FILES = [
   "src/components/editor/block-detail-sheet.tsx",
   "src/components/editor/use-edit-sheet.ts",
   "src/components/editor/use-catalog-additions.ts",
+  "src/components/editor/use-publish-flow.tsx",
+  "src/components/editor/use-duplicate-meeting.ts",
 ];
 
 export const readEditorSource = () =>
