@@ -233,13 +233,16 @@ export function menuHistoryReducer(
   }
 }
 
+type HeldClick = Pick<
+  MouseEvent,
+  "isTrusted" | "target" | "preventDefault" | "stopImmediatePropagation"
+>;
+
 /**
- * Takes a closed menu's entry off the history. The tap that closes the menu can
- * open a dialog with the same touch, and history.back() lands later: it would
- * close the dialog. So it waits for the touch to end and goes back only if the
- * menu's entry is still on top; one left below is skipped by the reducer. With
- * no touch under way it goes back at once: a late Back drops the answer of a
- * save already sent.
+ * Takes a closed menu's entry off the history. history.back() lands later: a
+ * dialog opened meanwhile would close, and a save already sent would lose its
+ * answer. So it goes back as soon as the menu closes, and a click that comes
+ * before the Back has landed waits for it.
  */
 export function createMenuRetirer(
   win: {
@@ -247,34 +250,45 @@ export function createMenuRetirer(
     setTimeout: (run: () => void, ms: number) => unknown;
   },
   menuOpen: () => boolean,
+  repeat: (click: HeldClick) => void,
 ) {
-  let pressing = false;
-  let waiting = false;
   let seq = 0;
-  const settle = () => {
-    // Entries copy the marks of the one below: only the count tells them apart.
-    const top = win.history.state as SeqState;
-    if (!menuOpen() && top?.cronoMenu && currentSeq(top) === seq)
-      win.history.back();
+  let turn = 0;
+  let leaving = false;
+  let held: HeldClick | null = null;
+  const release = (from: number) => {
+    if (!leaving || from !== turn) return;
+    leaving = false;
+    const click = held;
+    held = null;
+    if (click) repeat(click);
   };
   return {
     /** Right after the menu's entry was pushed. */
     pushed: () => {
       seq = currentSeq(win.history.state as SeqState);
     },
-    down: () => {
-      pressing = true;
-    },
-    /** pointerup or pointercancel */
-    up: () => {
-      pressing = false;
-      // The click, and the dialog it may open, come after the touch ends.
-      if (waiting) win.setTimeout(settle, 50);
-      waiting = false;
-    },
     retire: () => {
-      if (pressing) waiting = true;
-      else settle();
+      // Entries copy the marks of the one below: only the count tells them
+      // apart. One left below a dialog is skipped by the reducer.
+      const top = win.history.state as SeqState;
+      if (menuOpen() || !top?.cronoMenu || currentSeq(top) !== seq) return;
+      leaving = true;
+      const mine = ++turn;
+      win.history.back();
+      // In case the Back never lands.
+      win.setTimeout(() => release(mine), 500);
+    },
+    /** popstate: let every listener see it first. */
+    landed: () => {
+      const mine = turn;
+      if (leaving) win.setTimeout(() => release(mine), 0);
+    },
+    click: (event: HeldClick) => {
+      if (!leaving || !event.isTrusted) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      held = event;
     },
   };
 }

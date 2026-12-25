@@ -39,7 +39,17 @@ export function MenuDismiss() {
     const closeMenus = () => {
       for (const menu of openMenus()) menu.open = false;
     };
-    const entry = createMenuRetirer(window, () => history.current.pushed);
+    const entry = createMenuRetirer(
+      window,
+      () => history.current.pushed,
+      (click) => {
+        const { target } = click;
+        if (target instanceof Element && target.isConnected)
+          target.dispatchEvent(
+            new MouseEvent("click", click as unknown as MouseEventInit),
+          );
+      },
+    );
     apply.current = (event) => {
       const result = menuHistoryReducer(history.current, event);
       history.current = result.state;
@@ -105,12 +115,14 @@ export function MenuDismiss() {
       } else
         apply.current({ type: "menu-close", anyOpen: openMenus().length > 0 });
     };
-    const onPopState = () =>
+    const onPopState = () => {
+      entry.landed();
       apply.current({
         type: "popstate",
         markerOnTop: Boolean(window.history.state?.cronoMenu),
         anyOpen: openMenus().length > 0,
       });
+    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       const menus = openMenus();
@@ -123,7 +135,6 @@ export function MenuDismiss() {
       }
     };
     const onPointerDown = (event: PointerEvent) => {
-      entry.down();
       const target = event.target instanceof Node ? event.target : null;
       // A dialog opened from a menu lives in a portal: tapping it must not
       // close the menu (that would pop the dialog's history entry).
@@ -131,11 +142,12 @@ export function MenuDismiss() {
         return;
       for (const menu of openMenus())
         if (!target || !menu.contains(target)) menu.open = false;
+      // Now, not with the late «toggle»: the entry must be gone before the click.
+      apply.current({ type: "menu-close", anyOpen: openMenus().length > 0 });
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("pointerup", entry.up);
-    document.addEventListener("pointercancel", entry.up);
+    window.addEventListener("click", entry.click, true);
     document.addEventListener("toggle", onToggle, true);
     window.addEventListener("popstate", onPopState);
     return () => {
@@ -143,8 +155,7 @@ export function MenuDismiss() {
       window.removeEventListener("popstate", onPopState);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("pointerup", entry.up);
-      document.removeEventListener("pointercancel", entry.up);
+      window.removeEventListener("click", entry.click, true);
     };
   }, []);
   return null;
