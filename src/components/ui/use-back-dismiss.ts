@@ -233,6 +233,51 @@ export function menuHistoryReducer(
   }
 }
 
+/**
+ * Takes a closed menu's entry off the history. The tap that closes the menu can
+ * open a dialog with the same touch, and history.back() lands later: it would
+ * close the dialog. So it waits for the touch to end and goes back only if the
+ * menu's entry is still on top; one left below is skipped by the reducer.
+ */
+export function createMenuRetirer(
+  win: {
+    history: { state: unknown; back: () => void };
+    setTimeout: (run: () => void, ms: number) => unknown;
+  },
+  menuOpen: () => boolean,
+) {
+  let pressing = false;
+  let waiting = false;
+  let seq = 0;
+  const settle = () => {
+    waiting = false;
+    win.setTimeout(() => {
+      // Entries copy the marks of the one below: only the count tells them apart.
+      const top = win.history.state as SeqState;
+      if (!menuOpen() && top?.cronoMenu && currentSeq(top) === seq)
+        win.history.back();
+    }, 50);
+  };
+  return {
+    /** Right after the menu's entry was pushed. */
+    pushed: () => {
+      seq = currentSeq(win.history.state as SeqState);
+    },
+    down: () => {
+      pressing = true;
+    },
+    /** pointerup or pointercancel */
+    up: () => {
+      pressing = false;
+      if (waiting) settle();
+    },
+    retire: () => {
+      if (pressing) waiting = true;
+      else settle();
+    },
+  };
+}
+
 /** The current history state without what Next adds by itself. */
 export function mine() {
   const state = {

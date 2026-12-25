@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveCancelLabel } from "@/components/ui/confirm-dialog";
 import {
   backDismissReducer,
+  createMenuRetirer,
   currentSeq,
   stampSeq,
   stepsToBase,
@@ -296,5 +297,58 @@ describe("withoutMarks", () => {
       null,
       null,
     ]);
+  });
+});
+
+describe("the entry of a menu closed by a tap outside", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  function setup(below: Record<string, unknown> = {}) {
+    const history = {
+      state: stampSeq(below, { cronoMenu: true }) as Record<string, unknown>,
+      back: vi.fn(),
+    };
+    let open = false;
+    const menu = createMenuRetirer(
+      { history, setTimeout: (run, ms) => setTimeout(run, ms) },
+      () => open,
+    );
+    menu.pushed();
+    return { history, menu, reopen: () => (open = true) };
+  }
+
+  it("goes back only once the touch ended", () => {
+    const { history, menu } = setup();
+    menu.down();
+    menu.retire();
+    vi.advanceTimersByTime(1000);
+    expect(history.back).not.toHaveBeenCalled();
+    menu.up();
+    vi.advanceTimersByTime(100);
+    expect(history.back).toHaveBeenCalledTimes(1);
+  });
+  it("leaves alone the dialog that the same tap opened", () => {
+    const { history, menu } = setup();
+    menu.down();
+    menu.retire();
+    menu.up();
+    history.state = stampSeq(history.state, {
+      cronoDialog: { id: "d", consumed: false },
+    });
+    vi.advanceTimersByTime(1000);
+    expect(history.back).not.toHaveBeenCalled();
+  });
+  it("goes back at once with Escape, also inside a sheet", () => {
+    const { history, menu } = setup({ cronoDetail: { owner: "s", depth: 1 } });
+    menu.retire();
+    vi.advanceTimersByTime(100);
+    expect(history.back).toHaveBeenCalledTimes(1);
+  });
+  it("does nothing if a menu is open again", () => {
+    const { history, menu, reopen } = setup();
+    menu.retire();
+    reopen();
+    vi.advanceTimersByTime(1000);
+    expect(history.back).not.toHaveBeenCalled();
   });
 });

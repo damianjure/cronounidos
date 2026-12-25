@@ -7,6 +7,7 @@ import {
   horizontalShift,
 } from "@/lib/menu-placement";
 import {
+  createMenuRetirer,
   menuHistoryReducer,
   stampSeq,
   type MenuHistoryEvent,
@@ -38,17 +39,19 @@ export function MenuDismiss() {
     const closeMenus = () => {
       for (const menu of openMenus()) menu.open = false;
     };
+    const entry = createMenuRetirer(window, () => history.current.pushed);
     apply.current = (event) => {
       const result = menuHistoryReducer(history.current, event);
       history.current = result.state;
       for (const effect of result.effects) {
-        if (effect === "push")
+        if (effect === "push") {
           window.history.pushState(
             stampSeq(window.history.state, { cronoMenu: true }),
             "",
             location.href,
           );
-        else if (effect === "back") window.history.back();
+          entry.pushed();
+        } else if (effect === "back") entry.retire();
         else closeMenus();
       }
     };
@@ -120,6 +123,7 @@ export function MenuDismiss() {
       }
     };
     const onPointerDown = (event: PointerEvent) => {
+      entry.down();
       const target = event.target instanceof Node ? event.target : null;
       // A dialog opened from a menu lives in a portal: tapping it must not
       // close the menu (that would pop the dialog's history entry).
@@ -130,6 +134,8 @@ export function MenuDismiss() {
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointerup", entry.up);
+    document.addEventListener("pointercancel", entry.up);
     document.addEventListener("toggle", onToggle, true);
     window.addEventListener("popstate", onPopState);
     return () => {
@@ -137,6 +143,8 @@ export function MenuDismiss() {
       window.removeEventListener("popstate", onPopState);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointerup", entry.up);
+      document.removeEventListener("pointercancel", entry.up);
     };
   }, []);
   return null;
