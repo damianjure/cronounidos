@@ -103,6 +103,22 @@ describe("withdraw_team_responsible_proposal", () => {
     for (const t of [team, w.teams.program])
       await expect(on(U.programResp, t)).rejects.toThrow(/Forbidden/);
     await expect(on(U.admin, w.teams.program)).rejects.toThrow(/Forbidden/);
+
+    // Accepted from another screen meanwhile: told so, and nothing changes.
+    await call(
+      U.programResp,
+      `select public.set_team_responsible('${own}','${id(TARGET)}',true)`,
+    );
+    const pending = (
+      await w.db.query<{ id: string }>(
+        `select id from public.team_responsible_proposals where team_id='${own}' and status='pending'`,
+      )
+    ).rows[0].id;
+    await call(
+      TARGET,
+      `select public.respond_team_responsible('${pending}',true)`,
+    );
+    expect((await on(U.programResp, own)).rows[0].r).toBe("accepted");
   });
 
   it("leaves «Quitar como Responsable» working as before", async () => {
