@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (25/12/2026):** 337 abiertos: 4 en «Ahora», 4 por decidir, 235 de código, 36 para probar en celular o cuenta real, 56 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (25/12/2026):** 342 abiertos: 4 en «Ahora», 4 por decidir, 239 de código, 36 para probar en celular o cuenta real, 57 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -121,9 +121,8 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px.
 - [ ] Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers.
 
-### Reunión y editor (26)
+### Reunión y editor (25)
 
-- [ ] Media · Reunión › Personas: con algo escrito en la hoja, la ✕ pregunta «¿Cerrar sin guardar?», pero «Atrás» sale de la pantalla sin preguntar y se pierde. La hoja (`sheet-host.tsx`) no tiene su propio paso en el historial. Ya pasaba. (carteles y textos, 25/12/2026)
 - [ ] Baja · Hojas de persona, integrante, reunión y canción: si el guardado falla, lo escrito deja de contar como sin guardar hasta volver a escribir, y cerrar no pregunta (`use-dirty-forms.ts`). Visto al leer el código; falta provocarlo en la app. (carteles y textos, 25/12/2026)
 - [ ] Ensayo en celular: después de «Agregar actividad» el guardado automático podría quedar frenado. Sin confirmar en la app. (división de archivos grandes, 24/12/2026)
 - [ ] Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026)

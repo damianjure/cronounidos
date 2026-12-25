@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -11,6 +12,7 @@ import { SavedNotice } from "@/components/confirmations/saved-notice";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { useDirtyForms } from "@/components/ui/use-dirty-forms";
+import { createSheetEntry, type Placed } from "./sheet-entry";
 
 export type Sheet = {
   title: string;
@@ -45,7 +47,7 @@ function revealHash() {
  * is still on screen: the open sheet and teams would be lost on every save.
  * The new screen is drawn while the old one is still up, and takes them over.
  */
-let onScreen: { path: string; stack: string[] } | undefined;
+let onScreen: { path: string; stack: string[]; placedAt?: Placed } | undefined;
 let openFolds: string[] = [];
 const teamFolds = () =>
   document.querySelectorAll<HTMLDetailsElement>("details.team-fold[id]");
@@ -92,8 +94,13 @@ export function SheetHost({
     return () => window.removeEventListener("hashchange", revealHash);
   }, []);
   const live = stack.filter((key) => sheets[key]);
+  const entry = useRef<ReturnType<typeof createSheetEntry>>(undefined);
   useLayoutEffect(() => {
-    onScreen = { path: location.pathname, stack: live };
+    onScreen = {
+      path: location.pathname,
+      stack: live,
+      placedAt: entry.current?.placedAt() ?? replaced?.placedAt,
+    };
   });
   useLayoutEffect(() => {
     if (replaced)
@@ -125,6 +132,36 @@ export function SheetHost({
     setDismissed(true);
     setStack(next);
   };
+  // What the system Back finds on screen (see createSheetEntry).
+  const screen = useRef({ live, leave, go, unsaved: forms.unsaved });
+  useEffect(() => {
+    screen.current = { live, leave, go, unsaved: forms.unsaved };
+  });
+  useEffect(() => {
+    const made = createSheetEntry(
+      window,
+      {
+        isOpen: () => screen.current.live.length > 0,
+        canClose: () =>
+          screen.current.live.length === 1 && !screen.current.unsaved(),
+        close: () => screen.current.go([]),
+        stepBack: () =>
+          void screen.current.leave(screen.current.live.slice(0, -1)),
+      },
+      replaced?.placedAt,
+    );
+    entry.current = made;
+    window.addEventListener("popstate", made.popped);
+    return () => window.removeEventListener("popstate", made.popped);
+  }, [replaced]);
+  // Deferred: a render can land in the middle of a Back, before `popped` ran.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      entry.current?.sync();
+      if (onScreen) onScreen.placedAt = entry.current?.placedAt();
+    });
+    return () => clearTimeout(timer);
+  });
   return (
     <Open.Provider value={(key) => go([...live, key])}>
       {children}
