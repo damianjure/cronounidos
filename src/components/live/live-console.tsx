@@ -5,11 +5,10 @@ import {
 } from "@/lib/live/replacements";
 import { LiveReplacements } from "./live-replacements";
 import { TakeControl } from "@/components/live/take-control";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Eye, LogOut, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 import { AccessDenied } from "@/components/access-denied";
 import { timeLabel } from "@/lib/date-label";
 import {
@@ -19,7 +18,6 @@ import {
 } from "@/lib/live/model";
 import {
   songLeadLabel,
-  stageRhythmState,
   timerCaption,
   startOffsetLabel,
   closingOffsetLabel,
@@ -34,15 +32,14 @@ import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { useLiveSync } from "./use-live-sync";
+import { useStageView } from "./use-stage-view";
+import { LiveStageView } from "./live-stage-view";
 import { liveView } from "./live-view";
 import { advanceButton } from "./live-advance";
 import { useLiveCommands } from "./use-live-commands";
 import { useLiveCandidates } from "./use-live-candidates";
 import { useLiveRelaySignals } from "./use-live-relay-signals";
-import { partIndicator } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
-import { StageControls } from "./stage-controls";
-import { StageMessage } from "./stage-message";
 import { InterruptionPanel } from "./interruption-panel";
 import { LiveMessageComposer } from "./live-message-composer";
 import { LiveActionsMenu } from "./live-actions-menu";
@@ -56,7 +53,6 @@ import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
 import { LiveNotes } from "@/components/live/live-notes";
-import { stageNextNote } from "@/lib/live/stage-note";
 import { useWakeLock } from "./use-wake-lock";
 import {
   readLiveCandidates,
@@ -145,7 +141,6 @@ export function LiveConsole({
   // Remounts the fold's confirmation box each time the fold is closed.
   const [closeFoldRound, setCloseFoldRound] = useState(0);
   const [confirmStart, setConfirmStart] = useState(false);
-  const [stage, setStage] = useState(false);
   const mobileLayout = useMobileLayout();
   const [interruptChoice, setInterruptChoice] = useState<
     "finish" | "interrupt"
@@ -154,29 +149,9 @@ export function LiveConsole({
   const [dialog, setDialog] = useState<
     "message" | "note" | "handover" | "interrupt" | "close" | null
   >(null);
-  const stageDialog = useRef<HTMLDialogElement>(null);
-  const stageTrigger = useRef<HTMLButtonElement>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
-  useEffect(() => {
-    const dialog = stageDialog.current;
-    if (!stage || !dialog || dialog.open) return;
-    dialog.showModal();
-    // Full screen is a bonus: the modal view already covers the viewport.
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  }, [stage]);
-  function closeStage() {
-    setStage(false);
-    if (document.fullscreenElement)
-      void document.exitFullscreen().catch(() => {});
-    // Back to what opened it: the header button, or «Más acciones» for who operates.
-    (
-      stageTrigger.current ??
-      document.querySelector<HTMLElement>(".live-more-trigger")
-    )?.focus();
-  }
-  // The system Back closes the stage view and stays on the live screen; the
-  // exit button pops its own entry. Leaving browser full screen is not a close.
-  useBackDismiss(stage, closeStage);
+  const { stage, setStage, stageDialog, stageTrigger, closeStage } =
+    useStageView();
   useLiveRelaySignals({
     meetingId: initial.meetingId,
     snapshot,
@@ -240,7 +215,6 @@ export function LiveConsole({
     status,
     nowTag,
     rhythm,
-    stageRhythm,
     progress,
     nextName,
     nextTag,
@@ -1353,139 +1327,16 @@ export function LiveConsole({
         />
       </LiveDialog>
       {stage && (
-        <dialog
-          ref={stageDialog}
-          className="live-stage"
-          aria-labelledby="live-stage-now"
-          aria-modal="true"
-          onClose={closeStage}
-        >
-          <div className="live-stage-top">
-            <span>{snapshot.title}</span>
-            <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>
-            <button
-              type="button"
-              className="icon-button"
-              autoFocus
-              aria-label="Salir de vista escenario"
-              title="Salir de vista escenario"
-              onClick={() => stageDialog.current?.close()}
-            >
-              <LogOut size={20} aria-hidden="true" />
-            </button>
-          </div>
-          {snapshot.stageMessage && (
-            <StageMessage body={snapshot.stageMessage.body} />
-          )}
-          <section
-            className="live-card live-now"
-            data-active={!!active || undefined}
-            data-overtime={overtime || undefined}
-            data-free={focus.free || undefined}
-          >
-            <div className="live-stage-head">
-              <p className="live-tag">{active ? nowTag : "Ahora"}</p>
-              {active && status && rhythm && (
-                <span
-                  className="live-stage-status"
-                  data-state={stageRhythmState(
-                    active.deviationSeconds,
-                    overtime,
-                    status.state,
-                  )}
-                  title={stageRhythm?.full}
-                >
-                  <span
-                    aria-hidden={
-                      (stageRhythm && stageRhythm.short !== stageRhythm.full) ||
-                      undefined
-                    }
-                  >
-                    {stageRhythm?.short ?? rhythm}
-                  </span>
-                  {stageRhythm && stageRhythm.short !== stageRhythm.full && (
-                    <span className="visually-hidden">{stageRhythm.full}</span>
-                  )}
-                </span>
-              )}
-            </div>
-            <h2 id="live-stage-now" className="live-stage-now">
-              {heading}
-            </h2>
-            {active && (
-              <>
-                <p
-                  className="live-stage-timer"
-                  data-state={status?.state}
-                  aria-label={overtime ? "Tiempo excedido" : "Tiempo restante"}
-                >
-                  {overtime
-                    ? `+${durationLabel(focus.overtimeSeconds)}`
-                    : durationLabel(focus.remainingSeconds)}
-                </p>
-                <div className="live-progress" aria-hidden="true">
-                  <span style={{ width: `${progress}%` }} />
-                </div>
-                <p className="live-stage-meta">
-                  {overtime ? "de más" : "restantes"} · de{" "}
-                  {minutesLabel(active.durationSeconds)}
-                  {focus.resumesAt
-                    ? ` · se retoma a las ${clock(focus.resumesAt)}`
-                    : ""}
-                </p>
-                {active.parts.length > 0 && (
-                  <p className="live-stage-meta" aria-label="Parte en curso">
-                    {partIndicator(active)}
-                  </p>
-                )}
-              </>
-            )}
-          </section>
-          {next ? (
-            <section
-              className="live-card live-next"
-              data-prepare={focus.prepare || undefined}
-            >
-              <p className="live-tag">
-                {nextTag} · {nextWhen}
-              </p>
-              <p className="live-stage-next">{nextName}</p>
-              {snapshot.canOperate && stageNextNote(menu, next) && (
-                <p className="live-stage-next-note">
-                  {stageNextNote(menu, next)}
-                </p>
-              )}
-              {next.guests.length > 0 && (
-                <p className="live-stage-meta">
-                  Invitado: {next.guests.map(guestLabel).join(" · ")}
-                </p>
-              )}
-              {nextPeople &&
-                (nextPeople.mode === "names" ? (
-                  nextPeople.people.length > 0 && (
-                    <p className="live-stage-meta">
-                      {nextAll
-                        .map((p) => p.name ?? p.role ?? "Persona asignada")
-                        .join(" · ")}
-                    </p>
-                  )
-                ) : (
-                  <p className="live-stage-meta">
-                    {nextPeople.teams.replace(/ \(\d+\)/g, "")} ·{" "}
-                    {nextPeople.total} personas
-                  </p>
-                ))}
-            </section>
-          ) : (
-            <p className="live-stage-next">
-              {focus.last
-                ? "Después: cierre de la reunión"
-                : "Sin actividades pendientes"}
-            </p>
-          )}
-          {/* VIVO-7: whoever only watches does not get a button that errors. */}
-          {advance && holdsControl && <StageControls>{advance}</StageControls>}
-        </dialog>
+        <LiveStageView
+          stageDialog={stageDialog}
+          closeStage={closeStage}
+          snapshot={snapshot}
+          now={now}
+          view={view}
+          menu={menu}
+          advance={advance}
+          holdsControl={holdsControl}
+        />
       )}
     </>
   );
