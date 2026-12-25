@@ -2,6 +2,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { agendaSongs, programSongRows } from "@/lib/agenda/songs";
 import type { PublishedProgram, ShareProgramState } from "./model";
 import { permissionRpc } from "@/lib/permission-rpc";
 const one = <T extends z.ZodType>(schema: T) =>
@@ -101,7 +102,7 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
   const m = meeting.data;
   if (m.status === "cancelled") return { kind: "cancelled", title: m.title };
   if (!m.published_revision_id) return { kind: "unpublished", title: m.title };
-  const [revision, blocks, org] = await Promise.all([
+  const [revision, blocks, org, songRead] = await Promise.all([
     a.client
       .from("meeting_revisions")
       .select(
@@ -129,8 +130,12 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
       .select("name")
       .eq("id", a.orgId)
       .maybeSingle(),
+    // The same songs as the consultation view: what Música shared wins over
+    // the ones loaded in the activity.
+    a.client.rpc("get_program_songs", { p_revision: m.published_revision_id }),
   ]);
-  if (revision.error || blocks.error)
+  const shared = programSongRows.safeParse(songRead.data);
+  if (revision.error || blocks.error || songRead.error || !shared.success)
     throw new Error("No se pudo cargar el programa publicado.");
   if (!revision.data) return { kind: "unpublished", title: m.title };
   const r = revisionRow.parse(revision.data);
@@ -179,9 +184,14 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
             durationSeconds: s.duration_seconds,
             person: s.people ? fullName(s.people) : null,
           })),
-        songs: [...b.block_songs]
-          .sort((x, y) => x.sort_order - y.sort_order)
-          .flatMap(({ songs }) => (songs ? [songs.title] : [])),
+        songs: agendaSongs(
+          shared.data.find((row) => row.blockKey === b.client_key),
+          [...b.block_songs]
+            .sort((x, y) => x.sort_order - y.sort_order)
+            .flatMap(({ songs }, i) =>
+              songs ? [{ id: `song-${i}`, title: songs.title }] : [],
+            ),
+        ).songs.map((song) => song.title),
       })),
   };
   return {

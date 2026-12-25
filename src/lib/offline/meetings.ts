@@ -2,12 +2,14 @@ import "server-only";
 import { z } from "zod";
 import { blockClock, songTitle } from "@/lib/agenda/model";
 import type { serverClient } from "@/lib/supabase/server";
+import { isDbError } from "@/lib/db-errors";
 import { logEvent, errorFields } from "@/lib/log";
 import { projectAgenda, type OfflineMeeting } from "./model";
+import { setlistByBlock } from "./setlist";
 
 // The program part of the offline copy. Unlike loadAgenda, it reads only what
-// the copy keeps, in three queries for all the meetings. Everything goes through
-// the caller's own RLS-bound client.
+// the copy keeps: three queries for all the meetings, plus the Setlist of each
+// one. Everything goes through the caller's own RLS-bound client.
 const one = <T extends z.ZodType>(schema: T) =>
   z.preprocess(
     (v) => (Array.isArray(v) ? (v[0] ?? null) : v),
@@ -15,6 +17,7 @@ const one = <T extends z.ZodType>(schema: T) =>
   );
 const blockRows = z.array(
   z.object({
+    client_key: z.string(),
     name: z.string(),
     duration_seconds: z.number(),
     kind: z.string().optional(),
@@ -50,7 +53,7 @@ export async function loadOfflineMeetings(
   });
   if (!published.length) return [];
   const revisionIds = published.map((m) => m.published_revision_id as string);
-  const [revisions, blocks] = await Promise.all([
+  const [revisions, blocks, setlists] = await Promise.all([
     client
       .from("meeting_revisions")
       .select("id,title,scheduled_start,timezone,local_date")
@@ -59,15 +62,26 @@ export async function loadOfflineMeetings(
     client
       .from("meeting_blocks")
       .select(
-        "revision_id,name,duration_seconds,kind,block_songs(sort_order,musical_key,songs(title,artist))",
+        "revision_id,client_key,name,duration_seconds,kind,block_songs(sort_order,musical_key,songs(title,artist))",
       )
       .eq("org_id", orgId)
       .in("revision_id", revisionIds)
       .order("sort_order")
       .limit(200 * revisionIds.length),
+    Promise.all(
+      published.map((m) =>
+        client.rpc("get_repertoire", { p_meeting: m.id }).then((read) => {
+          // Not in that meeting's audience: there is no Setlist to show.
+          if (isDbError(read.error, "forbidden")) return new Map();
+          return read.error ? null : setlistByBlock(read.data);
+        }),
+      ),
+    ),
   ]);
   if (revisions.error || blocks.error) return null;
-  return published.flatMap((meeting) => {
+  // Without the Setlist the copy would show other songs: keep the previous one.
+  if (setlists.includes(null)) return null;
+  return published.flatMap((meeting, index) => {
     // One unreadable program leaves out only its meeting.
     try {
       const revision = revisions.data?.find(
@@ -92,18 +106,22 @@ export async function loadOfflineMeetings(
             sections: [
               {
                 title: "Canciones",
-                items: [...block.block_songs]
-                  .sort((a, b) => a.sort_order - b.sort_order)
-                  .flatMap(({ songs: s, musical_key: key }) =>
-                    s
-                      ? [
-                          {
-                            title: songTitle(s.title, key),
-                            text: s.artist ?? undefined,
-                          },
-                        ]
-                      : [],
-                  ),
+                // The Setlist wins; an activity without any keeps the songs
+                // loaded in the activity itself. Never both.
+                items:
+                  setlists[index]?.get(block.client_key) ??
+                  [...block.block_songs]
+                    .sort((a, b) => a.sort_order - b.sort_order)
+                    .flatMap(({ songs: s, musical_key: key }) =>
+                      s
+                        ? [
+                            {
+                              title: songTitle(s.title, key),
+                              text: s.artist ?? undefined,
+                            },
+                          ]
+                        : [],
+                    ),
               },
             ],
           })),

@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({
   access: vi.fn(),
   rpc: vi.fn(),
+  songs: [] as unknown[],
   tables: {} as Record<string, unknown>,
   selects: [] as string[],
   filters: [] as string[],
@@ -87,12 +88,18 @@ beforeEach(() => {
           { sort_order: 1, person_name: "Ana Ficticia", role_name: "Sonido" },
         ],
         block_subactivities: [],
-        block_songs: [],
+        block_songs: [
+          { sort_order: 0, songs: { title: "Cargada en la actividad" } },
+        ],
       },
     ],
     organizations: { name: "Iglesia Ficticia" },
   };
-  m.rpc.mockResolvedValue({ data: true, error: null });
+  m.rpc.mockImplementation(async (name: string) => ({
+    data: name === "get_program_songs" ? m.songs : true,
+    error: null,
+  }));
+  m.songs = [];
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -131,6 +138,17 @@ describe("server permission and published-only loading", () => {
         { name: "Ana Ficticia", role: "Sonido" },
       ]);
     }
+  });
+  it("shows the songs Música shared, not the ones loaded in the activity", async () => {
+    const titles = async () => {
+      const state = await loadShareProgram(ID);
+      return state.kind === "ready" ? state.program.blocks[0].songs : null;
+    };
+    expect(await titles()).toEqual(["Cargada en la actividad"]);
+    m.songs = [
+      { blockKey: "a", shared: true, songs: [{ title: "Del Setlist" }] },
+    ];
+    expect(await titles()).toEqual(["Del Setlist"]);
   });
   it("never asks the database for notes, indications, contacts or feedback", async () => {
     await loadShareProgram(ID);

@@ -91,7 +91,10 @@ beforeEach(() => {
     meeting_blocks: [],
     organizations: { name: "Iglesia Ficticia" },
   };
-  m.rpc.mockResolvedValue({ data: true, error: null });
+  m.rpc.mockImplementation(async (name: string) => ({
+    data: name === "get_program_songs" ? [] : true,
+    error: null,
+  }));
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
