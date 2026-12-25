@@ -6,7 +6,7 @@ import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { cssValue } from "./helpers/css-rules";
 import { readAppCss } from "./helpers/app-css";
-import { EDITOR_FILES } from "./helpers/editor-sources";
+import { DETAIL_PANEL_FILES, EDITOR_FILES } from "./helpers/editor-sources";
 
 vi.mock("server-only", () => ({}));
 
@@ -34,7 +34,7 @@ it("no screen writes its own «···» trigger", () => {
     "src/components/meeting/meeting-nav.tsx",
     "src/app/(interno)/cronograma/[id]/ver/consultation.tsx",
     ...EDITOR_FILES,
-    "src/components/editor/detail-panel.tsx",
+    ...DETAIL_PANEL_FILES,
   ])
     expect(readFileSync(path, "utf8"), path).not.toContain("<MenuIcon");
 });

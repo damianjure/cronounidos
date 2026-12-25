@@ -1,12 +1,15 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { readEditorSource } from "./helpers/editor-sources";
+import {
+  readDetailPanelSource,
+  readEditorSource,
+} from "./helpers/editor-sources";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
 // There is no DOM in this suite, so the wiring is pinned on the source.
 it("the activity detail moves a block with Subir / Bajar from its «···» menu and keeps «Cancelar» from undoing it", () => {
-  const panel = read("src/components/editor/detail-panel.tsx");
+  const panel = readDetailPanelSource();
   // Plan UI/UX 17/12/2026 (tanda 5): no longer a row of its own above the tabs.
   expect(panel).not.toContain("block-detail-move");
   expect(panel.indexOf("Subir")).toBeGreaterThan(
