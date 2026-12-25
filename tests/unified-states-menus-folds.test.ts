@@ -10,6 +10,7 @@ import {
 import { editorSaveState } from "@/lib/editor/presentation";
 import { CATALOGUE_ROWS, SUMMARY_ROWS } from "@/lib/list-cuts";
 import { cssValue } from "./helpers/css-rules";
+import { readEditorSource } from "./helpers/editor-sources";
 
 vi.mock("server-only", () => ({}));
 
@@ -119,8 +120,8 @@ describe("the state pill reaches the browser without server code", () => {
       "utf8",
     );
     expect(pill).not.toMatch(/^import /m);
-    expect(
-      readFileSync("src/components/editor/meeting-editor.tsx", "utf8"),
-    ).not.toContain("@/components/meeting/meeting-heading");
+    expect(readEditorSource()).not.toContain(
+      "@/components/meeting/meeting-heading",
+    );
   });
 });

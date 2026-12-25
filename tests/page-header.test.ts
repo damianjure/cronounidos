@@ -5,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { cssValue } from "./helpers/css-rules";
+import { EDITOR_FILES } from "./helpers/editor-sources";
 
 vi.mock("server-only", () => ({}));
 
@@ -28,7 +29,7 @@ it("no screen writes its own «···» trigger", () => {
     "src/components/meeting/meeting-heading.tsx",
     "src/components/meeting/meeting-nav.tsx",
     "src/app/(interno)/cronograma/[id]/ver/consultation.tsx",
-    "src/components/editor/meeting-editor.tsx",
+    ...EDITOR_FILES,
     "src/components/editor/detail-panel.tsx",
   ])
     expect(readFileSync(path, "utf8"), path).not.toContain("<MenuIcon");

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readEditorSource } from "./helpers/editor-sources";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
@@ -16,7 +17,7 @@ it("the activity detail moves a block with Subir / Bajar from its «···» men
   );
   expect(panel).toMatch(/>\s*Subir\s*</);
   expect(panel).toMatch(/>\s*Bajar\s*</);
-  const editor = read("src/components/editor/meeting-editor.tsx");
+  const editor = readEditorSource();
   expect(editor).toMatch(/onMove/);
   expect(editor).toMatch(/editBefore\.current\s*=\s*null/);
 });
