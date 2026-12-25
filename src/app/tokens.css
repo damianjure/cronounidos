@@ -109,7 +109,6 @@
   --space-skeleton-line: calc((1lh - 1em) / 2);
   --space-calendar-scroll-end: 176px;
   --space-live-scroll-end: 180px;
-  --space-scroll-end: 10rem;
   --size-live-exit-area: 96px;
   --space-document-diff: 0.75rem;
   --space-document-diff-cell: 0.375rem;

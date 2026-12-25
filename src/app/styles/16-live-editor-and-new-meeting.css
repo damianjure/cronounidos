@@ -208,9 +208,6 @@
 .quick-add {
   display: grid;
   gap: var(--space-2);
-  /* Keeps the field above the fixed save bar and navigation when the keyboard
-     scrolls it into view. */
-  scroll-margin-bottom: var(--space-scroll-end);
 }
 .quick-add-field {
   display: flex;
@@ -221,6 +218,9 @@
   flex: 1;
   min-width: 0;
   min-height: 44px;
+  /* With the keyboard open the navigation bar sits right above it: the field is
+     what scrolls into view, so the margin goes here and not on the form. */
+  scroll-margin-bottom: calc(var(--bottom-nav-h) + var(--space-4) + env(safe-area-inset-bottom));
 }
 .quick-add-chips {
   display: flex;

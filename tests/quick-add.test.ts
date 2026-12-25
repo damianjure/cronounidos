@@ -56,3 +56,16 @@ it("the field is never disabled while the previous activity is saved", () => {
   expect(field).toContain("ref={input}");
   expect(field).not.toContain("disabled");
 });
+
+// Mismo recorrido, en el Samsung: con el teclado abierto, el campo quedaba
+// detrás de la barra inferior. El margen va en lo que se lleva a la vista.
+it("the field scrolls into view above the navigation bar", () => {
+  const css = readFileSync(
+    "src/app/styles/16-live-editor-and-new-meeting.css",
+    "utf8",
+  );
+  const rule = css.slice(css.indexOf(".quick-add-field input {"));
+  expect(rule.slice(0, rule.indexOf("}"))).toMatch(
+    /scroll-margin-bottom: calc\(var\(--bottom-nav-h\)/,
+  );
+});
