@@ -46,3 +46,15 @@ it.each(SCREENS)("%s cuida lo escrito en sus formularios", (file, actions) => {
     expect(source).not.toMatch(new RegExp(`<form\\s+action=\\{${action}\\}`));
   }
 });
+
+// Comprobado en el Samsung: la X de la hoja de la canción perdía el tono elegido.
+it("la hoja de la canción pregunta antes de cerrarse con algo sin guardar", () => {
+  const sheet = readFileSync("src/components/music/song-row-sheet.tsx", "utf8");
+  expect(sheet).toContain("form[data-typed]");
+  expect(sheet).toContain("onClose={() => void leave()}");
+  // «Atrás» pasa por la misma pregunta que la X.
+  expect(readFileSync("src/components/ui/detail-sheet.tsx", "utf8")).toContain(
+    "own.showModal();",
+  );
+  expect(sheet).toMatch(/useDetailStack<true>\(\(\) => \{\s+if \(mayClose/);
+});
