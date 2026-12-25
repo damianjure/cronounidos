@@ -30,10 +30,8 @@ describe("cómo termina una acción que comparte pantalla", () => {
 const SCREENS: [string, string[]][] = [
   ["src/app/(interno)/repertorio/[id]/page.tsx", ["saveSongPrivate"]],
   ["src/components/music/song-voices.tsx", ["saveSongToneVoices"]],
-  [
-    "src/app/(interno)/mi-area/page.tsx",
-    ["saveAreaIndication", "proposeAreaTask"],
-  ],
+  ["src/components/area/block-indications.tsx", ["saveAreaIndication"]],
+  ["src/components/area/area-proposals.tsx", ["proposeAreaTask"]],
   [
     "src/app/(interno)/mi-area/equipo/page.tsx",
     ["saveMemberFaculties", "requestAvailability"],

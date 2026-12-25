@@ -1,0 +1,184 @@
+import "server-only";
+import { z } from "zod";
+import type { ApprovedAccess } from "@/lib/action-guards";
+import { listFilters } from "@/lib/schedule-list";
+import { loadNavContext } from "@/lib/nav-context";
+import { isProducer } from "@/lib/nav";
+import { pendingReviewsSchema } from "@/lib/review-inbox";
+import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
+import { loadTeamPersonRequests } from "@/lib/team-person-requests";
+import { permissionAsker } from "@/lib/permission-rpc";
+import { preparationLink } from "@/app/(interno)/mi-area/prep-link";
+
+/**
+ * What «Equipo» reads for the chosen team and meeting; `null` when the person
+ * has no team to show.
+ */
+export async function loadAreaPage(
+  a: ApprovedAccess,
+  params: Record<string, string | undefined>,
+) {
+  const ctx = await loadNavContext(
+    a.client,
+    a.orgId,
+    a.user.id,
+    permissionAsker(a.client),
+  );
+  const privileged = !!ctx && isProducer(ctx);
+  const mine = ctx?.areas ?? [];
+  // Every active team: Admin and the Programa Responsable follow all of them,
+  // and everyone needs the area_key to know which one is Programa.
+  const teamRows =
+    (
+      await a.client
+        .from("teams")
+        .select("id,name,area_key")
+        .eq("org_id", a.orgId)
+        .eq("active", true)
+        .order("name")
+    ).data ?? [];
+  const teams = privileged ? teamRows : [];
+  const programTeamId =
+    teamRows.find((t) => t.area_key === "program")?.id ?? null;
+  const canPropose =
+    (ctx?.programLevel === "responsible" ||
+      ctx?.programLevel === "collaborator") &&
+    programTeamId !== null;
+  // Only who can publish gets the inbox. A failed query is reported, not shown
+  // as an empty inbox.
+  const inboxResult = privileged
+    ? await a.client.rpc("list_pending_reviews", { p_org: a.orgId })
+    : null;
+  const inbox = inboxResult
+    ? pendingReviewsSchema.safeParse(inboxResult.data)
+    : null;
+  const inboxFailed =
+    inbox !== null && (!inbox.success || !!inboxResult?.error);
+  const pendingReviews =
+    inbox?.success && !inboxResult?.error ? inbox.data : [];
+  // Admin and the Programa Responsable follow every area; the rest only their own.
+  // Their own teams come first, so the page opens where they work and not on
+  // whichever team sorts first.
+  const ownIds = new Set(mine.map((x) => x.teamId));
+  const areas = (
+    mine.length && !privileged
+      ? mine.map((x) => ({ id: x.teamId, name: x.name }))
+      : teams.map((t) => ({ id: t.id, name: t.name as string }))
+  )
+    .map((t) => (t.id === programTeamId ? { ...t, name: "Coordinación" } : t))
+    // Own teams first, then the rest, each group by the name on screen.
+    .sort(
+      (x, y) =>
+        Number(ownIds.has(y.id)) - Number(ownIds.has(x.id)) ||
+        x.name.localeCompare(y.name, "es"),
+    );
+  if (areas.length === 0) return null;
+  const area = areas.find((x) => x.id === params.area) ?? areas[0];
+  const today = listFilters({}).today;
+  const upcoming = await a.client
+    .from("meeting_list")
+    .select("id,title,date,status")
+    .eq("org_id", a.orgId)
+    .gte("date", today)
+    .in("status", ["draft", "published"])
+    .order("date")
+    .order("start_local_time")
+    .order("id")
+    .limit(6);
+  // A failed read is an error, never an empty list.
+  const listFailed = !!upcoming.error;
+  const listed = listFailed ? [] : (upcoming.data ?? []);
+  // A meeting asked for by link may be outside the first six (or already
+  // past): load it by id. If it can't be opened, say so; never open another.
+  let meeting = params.meeting
+    ? listed.find((m) => m.id === params.meeting)
+    : listed[0];
+  if (!params.meeting && listed.length > 1) {
+    const ids = listed.map((m) => m.id);
+    const takesPart = await Promise.all(
+      ["meeting_teams", "meeting_required_positions"].map((table) =>
+        a.client
+          .from(table)
+          .select("meeting_id")
+          .eq("team_id", area.id)
+          .in("meeting_id", ids),
+      ),
+    );
+    const inTeam = new Set(
+      takesPart.flatMap((read) =>
+        (read.data ?? []).map((r) => r.meeting_id as string),
+      ),
+    );
+    meeting = listed.find((m) => inTeam.has(m.id)) ?? meeting;
+  }
+  let requestedMissing = false;
+  let requestedFailed = false;
+  if (params.meeting && !meeting && !listFailed) {
+    if (!z.uuid().safeParse(params.meeting).success) requestedMissing = true;
+    else {
+      const one = await a.client
+        .from("meeting_list")
+        .select("id,title,date,status")
+        .eq("org_id", a.orgId)
+        .eq("id", params.meeting)
+        .in("status", ["draft", "published"])
+        .maybeSingle();
+      if (one.error) requestedFailed = true;
+      else if (one.data) meeting = one.data;
+      else requestedMissing = true;
+    }
+  }
+  const meetings =
+    meeting && !listed.some((m) => m.id === meeting?.id)
+      ? [...listed, meeting]
+      : listed;
+  const retryHref = `/mi-area?${new URLSearchParams(
+    Object.entries({ area: area.id, meeting: params.meeting }).filter(
+      (e): e is [string, string] => !!e[1],
+    ),
+  )}`;
+  const responsible =
+    mine.find((x) => x.teamId === area.id)?.level === "responsible";
+  let waitingRequests = 0;
+  if (responsible) {
+    const [joins, people] = await Promise.all([
+      loadTeamRequestInbox(a.client, a.orgId, area.id),
+      loadTeamPersonRequests(a.client, a.orgId, area.id),
+    ]);
+    waitingRequests =
+      joins.rows.length +
+      people.rows.filter((r) => r.status === "pending").length;
+  }
+  // Música and Multimedia prepare something for the meeting: link to it.
+  const prepLink = meeting
+    ? preparationLink(
+        (
+          await a.client
+            .from("teams")
+            .select("area_key")
+            .eq("id", area.id)
+            .maybeSingle()
+        ).data?.area_key ?? null,
+        meeting.id,
+      )
+    : null;
+  return {
+    ctx,
+    privileged,
+    programTeamId,
+    canPropose,
+    inboxFailed,
+    pendingReviews,
+    areas,
+    area,
+    listFailed,
+    meeting,
+    meetings,
+    requestedMissing,
+    requestedFailed,
+    retryHref,
+    responsible,
+    waitingRequests,
+    prepLink,
+  };
+}

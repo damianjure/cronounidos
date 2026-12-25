@@ -21,6 +21,11 @@ it("gives standalone text links a 44px touch target", () => {
   // 04/12/2026): they are whole rows, buttons or the back chip.
   for (const file of [
     "src/app/(interno)/inicio/page.tsx",
+    "src/components/inicio/todo-rows.tsx",
+    "src/components/inicio/pending-view.tsx",
+    "src/components/inicio/home-notices.tsx",
+    "src/components/inicio/home-now.tsx",
+    "src/components/inicio/home-todo.tsx",
     "src/components/bandeja/feedback.tsx",
     "src/components/inicio/after-folds.tsx",
   ]) {
