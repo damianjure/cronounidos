@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actor, createDb, id } from "./support/e20-db";
@@ -50,9 +50,6 @@ async function boot() {
     "select (current_date + 10)::text d, (current_date + 17)::text e, (current_date + 11)::text f",
   );
   ({ d: day, e: laterDay, f: draftDay } = upcoming.rows[0]);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    await database.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  }
   const local = everyone.filter((n) => n !== otherAdmin);
   await database.exec(`
 insert into public.organizations(id,name,slug) values ('${org}','Iglesia Ficticia','tr-a'),('${otherOrg}','Otra','tr-b');
