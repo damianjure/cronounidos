@@ -6,6 +6,10 @@ import { SubmitButton } from "@/components/submit-button";
 import { requestTeams } from "@/app/completar-perfil/teams-action";
 import { NOTE_MAX, type TeamChoiceRow } from "@/lib/team-request";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
+import {
+  createRetireFirst,
+  useBackDismiss,
+} from "@/components/ui/use-back-dismiss";
 
 const RESULTS: Record<
   string,
@@ -55,6 +59,20 @@ export function TeamRequestForm({
       dialog.current.close();
     }
   }, [open, result, dismissed]);
+
+  // One entry per thing on screen: the review, and the answer after sending.
+  const reviewEntry = useBackDismiss(open && !result, close);
+  useBackDismiss(Boolean(result), close);
+  // Sending redirects: the review's own history entry goes first.
+  const send =
+    useRef<ReturnType<typeof createRetireFirst<HTMLButtonElement>>>(undefined);
+  function sendOnCleanStack(event: React.MouseEvent<HTMLButtonElement>) {
+    send.current ??= createRetireFirst(
+      reviewEntry.retire,
+      (button: HTMLButtonElement) => form.current?.requestSubmit(button),
+    );
+    void send.current(event, event.currentTarget);
+  }
 
   function review() {
     const values = new FormData(form.current!);
@@ -147,7 +165,7 @@ export function TeamRequestForm({
               <Button type="button" variant="outline" onClick={close}>
                 Volver a revisar
               </Button>
-              <SubmitButton pendingText="Guardando…">
+              <SubmitButton pendingText="Guardando…" onClick={sendOnCleanStack}>
                 {selected.length === 0
                   ? "Retirar solicitudes"
                   : "Enviar solicitud"}

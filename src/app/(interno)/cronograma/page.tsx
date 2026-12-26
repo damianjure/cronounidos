@@ -14,6 +14,7 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
 import { Button } from "@/components/ui/button";
+import { BackDetails } from "@/components/ui/back-details";
 import { EmptyState } from "@/components/empty-state";
 import {
   listFilters,
@@ -239,7 +240,7 @@ export default async function Schedule({
           placeholder="Buscar reunión…"
         />
       </label>
-      <details className="schedule-more-filters">
+      <BackDetails className="schedule-more-filters">
         <summary>
           <SlidersHorizontal size={18} aria-hidden="true" />
           {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
@@ -258,7 +259,7 @@ export default async function Schedule({
           </label>
           <Button type="submit">Ver reuniones</Button>
         </div>
-      </details>
+      </BackDetails>
       {(filters.q || filters.status !== "all") && hasRows && (
         <Link
           className="button button-outline"

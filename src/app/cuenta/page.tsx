@@ -192,6 +192,7 @@ export default async function Account({
       <ul className="tap-list" aria-label="Tu cuenta">
         <AccountSheet
           id="account-data"
+          guarded
           title="Mis datos"
           summary="Nombre, teléfono, cumpleaños"
           icon={<UserRound size={18} aria-hidden="true" />}
@@ -209,6 +210,7 @@ export default async function Account({
 
         <AccountSheet
           id="account-teams"
+          guarded
           title="Equipos y función"
           summary={teamsSummary}
           icon={<Music2 size={18} aria-hidden="true" />}
@@ -268,6 +270,7 @@ export default async function Account({
 
         <AccountSheet
           id="account-access"
+          guarded
           title="Entrar a la aplicación"
           summary={withPassword ? "Correo y contraseña" : "Google"}
           icon={<KeyRound size={18} aria-hidden="true" />}
@@ -312,6 +315,7 @@ export default async function Account({
 
         <AccountSheet
           id="account-notices"
+          guarded
           title="Notificaciones"
           summary={mailSummary(muted, reminderHour)}
           openOnLoad={params.abrir === "notificaciones"}
