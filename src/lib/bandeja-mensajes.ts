@@ -56,6 +56,8 @@ export function responderMessages(
           rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
           cancelado: "Cancelaste el pedido de cambio.",
           feedback: "Feedback enviado. Lo leen Admin y vos.",
+          // With a team or its responsable told, they read it too.
+          "feedback-avisado": "Feedback enviado.",
         }[ok] ?? "Listo.")
       : undefined,
     // Own codes first; the requests' codes (music errors) after.

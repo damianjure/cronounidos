@@ -1,3 +1,4 @@
+import type { AnsweredMeeting } from "@/components/confirmations/answer-detail";
 import { meetingDayLabel } from "@/lib/staffing/assign-list";
 import type { PositionsBoard } from "@/lib/staffing/board";
 import type { TeamCoordination } from "@/lib/staffing/coordination";
@@ -32,8 +33,11 @@ export function personasSheets({
   asking,
   published,
   coordination,
+  meeting,
 }: {
   id: string;
+  /** Named when somebody answers for another person. */
+  meeting?: AnsweredMeeting;
   board: PositionsBoard | null;
   people: PersonPlaces[];
   asking?: Map<string, string>;
@@ -56,6 +60,7 @@ export function personasSheets({
           closed={closed}
           asking={asking}
           canReplace={(place) => replaceKey(board, place)}
+          meeting={meeting}
         />
       ),
     };

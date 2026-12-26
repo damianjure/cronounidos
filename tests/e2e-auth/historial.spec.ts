@@ -25,7 +25,10 @@ test("historial: se lee, se filtra y no ofrece borrar", async ({ page }) => {
   ).toBeVisible();
   // un error de lectura nunca se disfraza de «vacío»
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
-  await expect(page.getByText("solo de consulta")).toBeVisible();
+  // La explicación vive en el pliegue «Cómo funciona», cerrado al entrar.
+  const help = page.getByRole("main").locator("details.page-help");
+  await help.getByText("Cómo funciona").click();
+  await expect(help.getByText("solo de consulta")).toBeVisible();
   await expect(
     page.getByRole("button", { name: /borrar|eliminar/i }),
   ).toHaveCount(0);

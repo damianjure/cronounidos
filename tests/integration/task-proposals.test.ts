@@ -207,6 +207,37 @@ describe("task proposals", () => {
     });
   });
 
+  // What /mi-area relies on for a team that is not theirs: proposing is
+  // accepted, the preparation is refused and only one's own proposals are read.
+  it("a Programa Colabora reads only their own proposals of another team", async () => {
+    const mine = await newProposal("Mía", sound);
+    await newProposal("Ajena", sound, programCollab2);
+    const rows = await actor(
+      programCollab,
+      `select id from public.area_tasks where team_id='${sound}' and status='proposed' and proposed_by='${id(programCollab)}'`,
+    );
+    expect(rows.rows.map((r) => r.id)).toEqual([mine]);
+    expect(
+      (
+        await actor(
+          programCollab,
+          `select title from public.area_tasks where team_id='${sound}'`,
+        )
+      ).rows,
+    ).toEqual([{ title: "Mía" }]);
+    expect(
+      await outcome(
+        programCollab,
+        `select public.list_area_prep('${meeting}','${sound}')`,
+      ),
+    ).toMatch(/Forbidden/);
+    for (const [who, call] of [
+      [programCollab, `public.accept_area_task_proposal('${mine}')`],
+      [programCollab, `public.set_area_state('${meeting}','${sound}','ready')`],
+    ] as const)
+      expect(await outcome(who, `select ${call}`)).toMatch(/Forbidden/);
+  });
+
   describe("a proposal is not a real task", () => {
     it("does not count for the area state or the overview", async () => {
       const real = await saveTask(musicResp, music, "Real");

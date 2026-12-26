@@ -465,10 +465,34 @@ describe("puestos: asignar y reemplazar", () => {
   });
 
   it("en una reunión publicada avisa que se le notifica al asignar", async () => {
-    const note = "La reunión está publicada: se le avisa al asignar.";
+    const note =
+      "La reunión está publicada: al asignar se avisa a quien tiene cuenta.";
     expect(await firstSheet()).not.toContain(note);
     m.nav.mockResolvedValue(loaded({ published: true }));
     expect(await firstSheet()).toContain(note);
+  });
+
+  it("publicada: marca a quien se sabe que no tiene cuenta, con su función", async () => {
+    const note = "Cámara · Sin cuenta: avisale vos";
+    const asked = {
+      team_availability: ok([
+        {
+          person_id: uid(150),
+          answer: "pending",
+          has_account: false,
+          role_name: "Cámara",
+        },
+        { person_id: uid(151), answer: "pending", has_account: true },
+      ]),
+    };
+    // A draft notifies nobody, so nobody is marked.
+    expect(await firstSheet(asked)).not.toContain("Sin cuenta");
+    m.nav.mockResolvedValue(loaded({ published: true }));
+    const sheet = await firstSheet(asked);
+    expect(sheet).toContain(note);
+    expect(sheet.match(/Sin cuenta/g)).toHaveLength(1);
+    // Never asked: unknown is not «sin cuenta».
+    expect(await firstSheet()).not.toContain("Sin cuenta");
   });
 
   it("agregar y ajustar puestos también vuelven a Personas", async () => {

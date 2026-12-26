@@ -66,10 +66,10 @@ function days(items: Item[]) {
     const fresh = day.rows.filter((i) => i.unread).length;
     return (
       <div key={day.key} className="notice-day-group">
-        <h3 className="notice-day">
+        <h2 className="notice-day">
           {day.label}
           {fresh > 0 && ` · ${fresh} ${fresh === 1 ? "nuevo" : "nuevos"}`}
-        </h3>
+        </h2>
         <TapList>{day.rows.map((i) => i.row)}</TapList>
       </div>
     );
@@ -125,11 +125,7 @@ export async function BandejaLeer({
       <div className="notice-filters">
         {unreadNotices > 0 ? (
           <form action={markAllNoticesRead}>
-            <SubmitButton
-              variant="ghost"
-              pendingText="Marcando…"
-              aria-label="Marcar todos los avisos como leídos"
-            >
+            <SubmitButton variant="ghost" pendingText="Marcando…">
               Marcar avisos leídos
             </SubmitButton>
           </form>

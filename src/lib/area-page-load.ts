@@ -8,6 +8,7 @@ import { pendingReviewsSchema } from "@/lib/review-inbox";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import { permissionAsker } from "@/lib/permission-rpc";
+import type { areaPrepSchema } from "@/lib/area-prep";
 import { preparationLink } from "@/app/(interno)/mi-area/prep-link";
 
 /**
@@ -60,9 +61,19 @@ export async function loadAreaPage(
   // Their own teams come first, so the page opens where they work and not on
   // whichever team sorts first.
   const ownIds = new Set(mine.map((x) => x.teamId));
+  // The Colabora of Programa also chooses the other teams, only to propose.
+  const proposesElsewhere =
+    !privileged && canPropose && ctx?.programLevel === "collaborator";
   const areas = (
     mine.length && !privileged
-      ? mine.map((x) => ({ id: x.teamId, name: x.name }))
+      ? [
+          ...mine.map((x) => ({ id: x.teamId, name: x.name })),
+          ...(proposesElsewhere
+            ? teamRows
+                .filter((t) => !ownIds.has(t.id) && t.id !== programTeamId)
+                .map((t) => ({ id: t.id, name: t.name as string }))
+            : []),
+        ]
       : teams.map((t) => ({ id: t.id, name: t.name as string }))
   )
     .map((t) => (t.id === programTeamId ? { ...t, name: "Coordinación" } : t))
@@ -137,6 +148,32 @@ export async function loadAreaPage(
       (e): e is [string, string] => !!e[1],
     ),
   )}`;
+  // A team that is not theirs: the proposal and nothing else of the screen.
+  const proposalOnly = proposesElsewhere && !ownIds.has(area.id);
+  // The database refuses the team's preparation there; of its tasks the person
+  // only reads their own waiting proposals. `null` is a failed read.
+  let ownProposals: z.infer<typeof areaPrepSchema>["proposals"] | null = [];
+  if (proposalOnly && meeting) {
+    const read = await a.client
+      .from("area_tasks")
+      .select("id,title,note,required")
+      .eq("org_id", a.orgId)
+      .eq("meeting_id", meeting.id)
+      .eq("team_id", area.id)
+      .eq("status", "proposed")
+      .eq("proposed_by", a.user.id)
+      .order("created_at");
+    ownProposals = read.error
+      ? null
+      : (read.data ?? []).map((t) => ({
+          id: t.id as string,
+          title: t.title as string,
+          note: t.note as string | null,
+          required: t.required as boolean,
+          mine: true,
+          canDecide: false,
+        }));
+  }
   const responsible =
     mine.find((x) => x.teamId === area.id)?.level === "responsible";
   let waitingRequests = 0;
@@ -150,18 +187,19 @@ export async function loadAreaPage(
       people.rows.filter((r) => r.status === "pending").length;
   }
   // Música and Multimedia prepare something for the meeting: link to it.
-  const prepLink = meeting
-    ? preparationLink(
-        (
-          await a.client
-            .from("teams")
-            .select("area_key")
-            .eq("id", area.id)
-            .maybeSingle()
-        ).data?.area_key ?? null,
-        meeting.id,
-      )
-    : null;
+  const prepLink =
+    meeting && !proposalOnly
+      ? preparationLink(
+          (
+            await a.client
+              .from("teams")
+              .select("area_key")
+              .eq("id", area.id)
+              .maybeSingle()
+          ).data?.area_key ?? null,
+          meeting.id,
+        )
+      : null;
   return {
     ctx,
     privileged,
@@ -180,5 +218,7 @@ export async function loadAreaPage(
     responsible,
     waitingRequests,
     prepLink,
+    proposalOnly,
+    ownProposals,
   };
 }

@@ -48,13 +48,13 @@ const draw = (over: Record<string, unknown>) =>
 
 it("names the activity once when there is no team nor post", () => {
   const html = draw({});
-  expect(html).toContain('<p class="muted">07/02 · Mensaje</p>');
+  expect(html).toContain('<p class="muted">7/2 · Mensaje</p>');
   expect(html.match(/Mensaje/g)).toHaveLength(1);
   expect(html).not.toContain("Sin equipo ni puesto");
 });
 
 it("keeps team, post and activity for who has a post", () => {
   const html = draw({ teamName: "Música", roleName: "Guitarra" });
-  expect(html).toContain('<p class="muted">07/02 · Guitarra · Música</p>');
+  expect(html).toContain('<p class="muted">7/2 · Guitarra · Música</p>');
   expect(html).toContain(">Mensaje</p>");
 });

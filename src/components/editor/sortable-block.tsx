@@ -1,7 +1,8 @@
 "use client";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPanelEntry } from "@/components/ui/use-back-dismiss";
 import { BlockIcon } from "./block-icon";
 import { SongProviderIcon } from "@/components/song-provider-icon";
 import { BlockMoveMenu } from "./block-move-menu";
@@ -67,6 +68,16 @@ export function composeDragListeners<
         : handler;
   }
   return composed as L;
+}
+
+// One history entry for the duration buttons of every row: Back closes them.
+let durationEntry: ReturnType<typeof createPanelEntry> | undefined;
+function durationPanels() {
+  if (!durationEntry) {
+    durationEntry = createPanelEntry(window, "editor-duration");
+    window.addEventListener("popstate", durationEntry.popped);
+  }
+  return durationEntry;
 }
 
 /** Durations offered under the time of a row, in minutes. */
@@ -152,6 +163,17 @@ export function SortableBlock({
   const [partsOpen, setPartsOpen] = useState(false);
   const [durationOpen, setDurationOpen] = useState(false);
   const [customMinutes, setCustomMinutes] = useState<string | null>(null);
+  const [hideDuration] = useState(() => () => {
+    setDurationOpen(false);
+    setCustomMinutes(null);
+  });
+  useEffect(() => () => durationEntry?.drop(hideDuration), [hideDuration]);
+  // The history entry goes first, so a save never races the step back.
+  const closeDuration = async (after?: () => void) => {
+    await durationPanels().leave(hideDuration);
+    hideDuration();
+    after?.();
+  };
   // A part added from the sheet opens the list (state adjusted while rendering,
   // not in an effect).
   const [seenPartsToken, setSeenPartsToken] = useState(partsOpenToken);
@@ -353,7 +375,11 @@ export function SortableBlock({
           className="duration-field duration-trigger"
           aria-expanded={durationOpen}
           aria-label={`Duración de ${block.name}: ${durationText(block.durationSeconds)}. Cambiar`}
-          onClick={() => setDurationOpen((open) => !open)}
+          onClick={() => {
+            if (durationOpen) return void closeDuration();
+            durationPanels().open(hideDuration);
+            setDurationOpen(true);
+          }}
         >
           {durationText(block.durationSeconds)}
         </button>
@@ -372,8 +398,7 @@ export function SortableBlock({
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.stopPropagation();
-              setDurationOpen(false);
-              setCustomMinutes(null);
+              void closeDuration();
             }
           }}
         >
@@ -385,9 +410,7 @@ export function SortableBlock({
                 const minutes = Number(customMinutes.replace(",", "."));
                 if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440)
                   return;
-                onDuration(Math.round(minutes * 60));
-                setDurationOpen(false);
-                setCustomMinutes(null);
+                void closeDuration(() => onDuration(Math.round(minutes * 60)));
               }}
             >
               <input
@@ -413,10 +436,9 @@ export function SortableBlock({
                   type="button"
                   className="quick-chip"
                   aria-pressed={block.durationSeconds === minutes * 60}
-                  onClick={() => {
-                    onDuration(minutes * 60);
-                    setDurationOpen(false);
-                  }}
+                  onClick={() =>
+                    void closeDuration(() => onDuration(minutes * 60))
+                  }
                 >
                   {minutes} min
                 </button>

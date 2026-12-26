@@ -78,6 +78,24 @@ describe("editor catalog", () => {
     await expect(loadCatalog()).rejects.toThrow("catálogo people");
   });
 
+  it("knows the teams of each person, to tell same names apart", async () => {
+    signIn(
+      cappedClient(
+        {
+          people: many(2, person),
+          teams: [{ id: uuid(9000), name: "Alabanza", active: true }],
+          team_memberships: [{ team_id: uuid(9000), person_id: uuid(1) }],
+        },
+        allowed,
+      ),
+    );
+    const catalog = await loadCatalog();
+    expect(catalog.people.map((p) => p.teams ?? [])).toEqual([
+      [],
+      [uuid(9000)],
+    ]);
+  });
+
   it("asks once per table when everything fits", async () => {
     const stub = cappedClient({ people: many(3, person) }, allowed);
     signIn(stub);

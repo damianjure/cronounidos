@@ -3,6 +3,7 @@ import { SheetDialog } from "@/components/account-sheet";
 import { DraftForm } from "@/components/draft-form";
 import { SubmitButton } from "@/components/submit-button";
 import { dateLabel } from "@/lib/date-label";
+import { personLabel } from "@/lib/people-label";
 import { MEETING_CHOICES_LIMIT } from "@/lib/request-meetings";
 import { argentinaDate } from "@/lib/schedule-list";
 import { noteCandidates } from "@/lib/team-notes";
@@ -69,17 +70,6 @@ export async function loadNoteSheetData(
   };
 }
 
-/** Two people with the same name are told apart by their team. */
-function candidateLabel(
-  c: NoteSheetData["candidates"][number],
-  all: NoteSheetData["candidates"],
-) {
-  const repeated = all.filter((o) => o.name === c.name).length > 1;
-  return repeated && c.teams.length
-    ? `${c.name} · ${c.teams.join(", ")}`
-    : c.name;
-}
-
 /** The «Nueva nota» sheet. Opens from the button with target `sheet-nueva-nota`. */
 export function NewNoteSheet({
   userId,
@@ -96,6 +86,10 @@ export function NewNoteSheet({
         name="notas"
         className="stack"
       >
+        <label className="field">
+          Nota
+          <textarea name="body" required rows={4} maxLength={2000} />
+        </label>
         <fieldset className="field">
           <legend>Para</legend>
           {data.teams.map((t) => (
@@ -121,24 +115,23 @@ export function NewNoteSheet({
           </select>
         </label>
         {data.candidates.length > 0 && (
-          <fieldset className="field">
-            <legend>Mencionar a (opcional)</legend>
-            {data.candidates.map((c) => (
-              <label key={c.userId} className="check">
-                <input type="checkbox" name="mention" value={c.userId} />{" "}
-                {candidateLabel(c, data.candidates)}
-              </label>
-            ))}
-            <p className="muted">
-              Con menciones, solo la leen quien la escribe y las personas
-              mencionadas.
-            </p>
-          </fieldset>
+          <details className="fold-form">
+            <summary>Mencionar a (opcional)</summary>
+            <fieldset className="field">
+              <legend className="sr-only">Mencionar a (opcional)</legend>
+              {data.candidates.map((c) => (
+                <label key={c.userId} className="check">
+                  <input type="checkbox" name="mention" value={c.userId} />{" "}
+                  {personLabel(c.name, data.candidates, c.teams)}
+                </label>
+              ))}
+              <p className="muted">
+                Con menciones, solo la leen quien la escribe y las personas
+                mencionadas.
+              </p>
+            </fieldset>
+          </details>
         )}
-        <label className="field">
-          Nota
-          <textarea name="body" required rows={4} maxLength={2000} />
-        </label>
         <SubmitButton>Enviar nota</SubmitButton>
       </DraftForm>
     </SheetDialog>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dateLabel, dateTimeLabel } from "@/lib/date-label";
+import { dateLabel, dateTimeLabel, unpaddedDay } from "@/lib/date-label";
 import {
   PersonActions,
   ResponseForm,
@@ -84,7 +84,10 @@ export function MeetingCard({
   noticeId,
   lead = false,
 }: {
-  meeting: ConfirmMeeting;
+  meeting: ConfirmMeeting & {
+    /** The viewer's published turn time, when it could be read. */
+    time?: string;
+  };
   ownPersonId: string;
   ownName: string;
   note: boolean;
@@ -111,7 +114,7 @@ export function MeetingCard({
     answerable.find((row) => isWaiting(row.status)) ?? answerable[0];
   // One assignment reads in the header; several keep one heading each.
   const only = several ? null : meeting.own[0];
-  const day = shortDayLabel(meeting.date).slice(-5);
+  const day = unpaddedDay(shortDayLabel(meeting.date).slice(-5));
   const helper = [
     status === "unsure" && !past && UNSURE_NOTE,
     note && answerable.length > 0 && DECLINE_NOTE,
@@ -145,9 +148,12 @@ export function MeetingCard({
       label={`Asignaciones en ${meeting.title}`}
       date={meeting.date}
       title={meeting.title}
-      detail={
-        only ? [day, ...headerPost(only)].join(" · ") : dateLabel(meeting.date)
-      }
+      detail={(only
+        ? [day, meeting.time, ...headerPost(only)]
+        : [dateLabel(meeting.date), meeting.time]
+      )
+        .filter(Boolean)
+        .join(" · ")}
     >
       {only ? (
         <>
@@ -174,6 +180,7 @@ export function MeetingCard({
                   meetingId={meeting.meetingId}
                   personId={ownPersonId}
                   rows={[row]}
+                  meeting={meeting}
                   volver="respuestas"
                   noticeId={noticeId}
                   compact
@@ -188,6 +195,7 @@ export function MeetingCard({
         <PersonActions
           meetingId={meeting.meetingId}
           person={person}
+          meeting={meeting}
           showAll={false}
           volver="respuestas"
           noticeId={noticeId}

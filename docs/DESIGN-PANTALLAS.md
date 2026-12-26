@@ -113,6 +113,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Dudas abiertas del documento — 10/12/2026](#dudas-abiertas-del-documento--10122026)
   - [Documentos relacionados](#documentos-relacionados)
   - [Historial de la UI en el celular, Fases 0 a 7](#historial-de-la-ui-en-el-celular-fases-0-a-7)
+  - [Arreglos antes de los testers — 26/12/2026](#arreglos-antes-de-los-testers-aprobados-el-26122026)
 
 ## Parte 1 · Principios y fuentes de verdad
 
@@ -1564,6 +1565,20 @@ El propietario aprobó entera la revisión de [docs/REVISION-TEXTOS-21-12.md](RE
 - **Error al cargar:** «No se pudo cargar {qué}. Reintentá.». En estos dos errores se dice «Reintentá», no «Probá de nuevo», «Intentá de nuevo» ni «Volvé a intentar». Los demás avisos todavía mezclan esos verbos.
 
 `tests/vocabulario.test.ts` busca en todo `src/` «Por confirmar», «Confirmó», «administración» como rol, «quien planifica», «Supabase», «Realtime» y «repertorio» en los textos.
+
+### Arreglos antes de los testers (aprobados el 26/12/2026)
+
+El propietario los aprobó sobre dos imágenes de antes y después. Las reglas para toda la app están en `DESIGN.md › Contratos de interacción`; acá, lo de cada pantalla:
+
+- **Completar perfil, con el enlace de un equipo:** «Podés cambiarlos después.», sin nombrar una revisión de Admin que no existe. La ayuda de la foto y del teléfono tampoco la nombra.
+- **Bandeja › Responder, tarjeta de un turno:** «3/1 · 10:00 · Cámara · Multimedia», con la misma hora que Inicio.
+- **«Te toca» en la reunión:** después de «No puedo», la tarjeta se reemplaza por «Avisaste que no podés» con «Cambiar respuesta», la línea que ya usa Inicio.
+- **Asignar en una reunión publicada:** «La reunión está publicada: al asignar se avisa a quien tiene cuenta.» y, en la fila de quien no tiene, «Cámara · Sin cuenta: avisale vos».
+- **Equipo › Disponibilidad:** «Sin cuenta, cargá vos sus días:» y una fila por persona que abre sus días.
+- **Pedidos:** el recibido dice quién lo manda («De Ana López para Multimedia · Culto dominical») y el de un puesto nuevo, «Hay 1 puesto nuevo de Cámara en Multimedia. Falta elegir quién.». Lo ya enviado conserva su texto.
+- **Feedback enviado:** la Bandeja vuelve arriba con «Feedback enviado. Lo leen Admin y vos.». Si se avisó a un equipo o a su responsable, dice solo «Feedback enviado.», porque también lo leen ellos.
+- **Nueva nota:** Nota, Para, Reunión (opcional) y «Mencionar a (opcional)» plegado; si vuelve un borrador con personas marcadas, se abre solo.
+- **Textos:** «Se agregó «Mensaje» al final.», «Nadie confirmó», «Motivo para asignar igual», «Podés asignar igual, con un motivo.» y «Se abre en el editor.». La línea «Los campos marcados con * son obligatorios» solo va donde hay un campo marcado.
 
 ### Correos (aprobado el 21/12/2026)
 

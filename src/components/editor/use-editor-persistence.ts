@@ -65,6 +65,16 @@ export function useEditorPersistence({
   const [unconfirmed, setUnconfirmed] = useState(false);
   // Somebody else saved first: only a reload gets out of it.
   const [conflict, setConflict] = useState(false);
+  // A draft refused before leaving the screen, with the failure it covered.
+  const rejected = useRef<{
+    message: string;
+    previous: {
+      saveFailed: boolean;
+      error: string;
+      unconfirmed: boolean;
+      conflict: boolean;
+    };
+  } | null>(null);
   const [justPublished, setJustPublished] = useState(false);
   const [notified, setNotified] = useState<PublishNotified | null>(null);
   const [failDemo, setFailDemo] = useState(false);
@@ -83,12 +93,21 @@ export function useEditorPersistence({
     silent = false,
   ): Promise<boolean> {
     if (pending.current) return false;
+    const covered = rejected.current?.previous ?? {
+      saveFailed,
+      error,
+      unconfirmed,
+      conflict,
+    };
+    rejected.current = null;
     const validated = snapshotSchema.safeParse(next);
     if (!validated.success) {
       // No success notice may stay next to the error.
       toast.dismiss("editor-save");
       setMessage("");
-      setError(validated.error.issues[0].message);
+      const reason = validated.error.issues[0].message;
+      rejected.current = { message: reason, previous: covered };
+      setError(reason);
       setSaveFailed(true);
       setUnconfirmed(false);
       setConflict(false);
@@ -201,6 +220,29 @@ export function useEditorPersistence({
     );
     return persist({ ...base, blocks }, base);
   }
+  /**
+   * The sheet closed without saving and `restored` is what is on screen: the
+   * notice of a rejected draft goes, unless that is still not valid. Failures
+   * that reached the server are never touched.
+   */
+  function dropRejected(restored: EditorSnapshot) {
+    const refused = rejected.current;
+    if (!refused) return;
+    const { message, previous } = refused;
+    const still = snapshotSchema.safeParse(restored);
+    if (!still.success && !previous.saveFailed) {
+      const reason = still.error.issues[0].message;
+      rejected.current = { message: reason, previous };
+      // An error set since then is somebody else's: leave it.
+      setError((current) => (current === message ? reason : current));
+      return;
+    }
+    rejected.current = null;
+    setError((current) => (current === message ? previous.error : current));
+    setSaveFailed(previous.saveFailed);
+    setUnconfirmed(previous.unconfirmed);
+    setConflict(previous.conflict);
+  }
   function requestMove(key: string, target: number, undoable = true) {
     if (pending.current) {
       queuedMoves.current.push({ key, target });
@@ -252,6 +294,7 @@ export function useEditorPersistence({
     failDemo,
     setFailDemo,
     persist,
+    dropRejected,
     requestMove,
     move,
   };

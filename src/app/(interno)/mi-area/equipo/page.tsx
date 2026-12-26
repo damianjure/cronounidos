@@ -43,6 +43,7 @@ import {
 import { InvitePersonForm } from "@/components/team/invite-person-form";
 import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
 import { teamPeople } from "@/lib/team-people";
+import { personLabel } from "@/lib/people-label";
 import {
   InvitationList,
   type InvitationRow,
@@ -489,6 +490,18 @@ export default async function AreaTeam({
     ...t.members.filter((m) => m.level === "collaborator"),
     ...t.candidates,
   ].sort((x, y) => x.name.localeCompare(y.name, "es"));
+  // Two people with the same name: a member is told apart by their functions
+  // here (or the team); somebody from outside has neither on this screen.
+  const apart = (userId: string) => {
+    const member = t.members.find((m) => m.userId === userId);
+    if (!member) return [];
+    const functions = roles
+      .filter(
+        (r) => member.personId && functionsOf(member.personId).includes(r.id),
+      )
+      .map((r) => r.name);
+    return functions.length ? functions : [teamLabel(area)];
+  };
   const proposedName = pendingProposal
     ? ([...t.members, ...t.candidates].find(
         (x) => x.userId === pendingProposal.user_id,
@@ -706,7 +719,7 @@ export default async function AreaTeam({
                       </option>
                       {namable.map((c) => (
                         <option key={c.userId} value={c.userId}>
-                          {c.name}
+                          {personLabel(c.name, namable, apart(c.userId))}
                         </option>
                       ))}
                     </select>

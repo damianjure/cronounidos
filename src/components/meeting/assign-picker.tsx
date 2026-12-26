@@ -117,7 +117,7 @@ export function AssignPicker({
                     {person.away && (
                       <Field
                         id={`${idPrefix}-motivo`}
-                        label="Motivo para asignarla igual"
+                        label="Motivo para asignar igual"
                         hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
                       >
                         {(attrs) => (

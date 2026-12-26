@@ -175,7 +175,7 @@ it("solo muestra lo propio: las filas y el nombre de otra persona no salen", asy
   }
 });
 
-it("sin asignación propia en esta reunión no hay «Te toca» ni lecturas de más", async () => {
+it("sin asignación propia en esta reunión no hay «Te toca»", async () => {
   answers.my_assignment_calendar = ok([
     calendarRow({ meeting_id: otherMeeting }),
   ]);
@@ -183,7 +183,8 @@ it("sin asignación propia en esta reunión no hay «Te toca» ni lecturas de m�
   expect(html).not.toContain("Te toca");
   expect(html).not.toContain("No se pudo cargar");
   expect(html).toContain('aria-label="Secciones de la reunión"');
-  expect(called("get_meeting_confirmations")).toBe(0);
+  // One read of the saved rows, to tell a «No puedo» given from here.
+  expect(called("get_meeting_confirmations")).toBe(1);
 });
 
 it("lo ya confirmado sigue en «Te toca», con «Ya no puedo» y sin «Confirmar»", async () => {

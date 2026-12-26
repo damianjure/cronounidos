@@ -135,7 +135,7 @@ export const staffingMessages: Record<string, string> = {
   conflicto:
     "La reunión cambió. Revisá los datos actualizados antes de reintentar.",
   disponibilidad:
-    "No está disponible ese día. Para asignarla igual, escribí el motivo.",
+    "No está disponible ese día. Para asignar igual, escribí el motivo.",
   motivo: "El motivo debe tener entre 3 y 300 caracteres.",
   justificacion: "El motivo va de 10 a 2000 caracteres.",
   confirmar: "Marcá la casilla de confirmación antes de guardar el cambio.",

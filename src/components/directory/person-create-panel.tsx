@@ -258,7 +258,7 @@ export function PersonCreateForm({
       className="editor-fields person-create-form"
       onReset={(e) => e.preventDefault()}
     >
-      <RequiredLegend />
+      {!state.ok && <RequiredLegend />}
       <input type="hidden" name="requestId" value={key} />
       <input type="hidden" name="teams" value={JSON.stringify(selected)} />
       {state.ok ? (

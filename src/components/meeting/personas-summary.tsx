@@ -66,12 +66,14 @@ export function PersonasSummary({
   );
 }
 
+const NOBODY = "Nadie confirmó";
+
 /** What a team still needs, in one line. */
 function teamLine(team: TeamRow, ready?: TeamReadyRow) {
   if (team.total === 0) return "Sin puestos requeridos";
   if (team.open.length > 0)
     return team.confirmed === 0 && team.total > 1
-      ? "Sin confirmados"
+      ? NOBODY
       : missingLine(team.open);
   if (ready?.state === "ready") return "Equipo listo";
   return ready ? "Falta marcar «Listo»" : "Todos confirmados";
@@ -87,13 +89,14 @@ export function TeamCoverageHead({
   tone: number;
   ready?: TeamReadyRow;
 }) {
+  const line = teamLine(team, ready);
   return (
     <>
       <span className="place-text">
         <strong className="team-tone-pill" data-team={tone}>
           {team.name}
         </strong>
-        <small>{teamLine(team, ready)}</small>
+        <small>{line}</small>
       </span>
       <span
         className="st"
@@ -104,7 +107,10 @@ export function TeamCoverageHead({
         {team.total ? (
           <>
             {team.confirmed} de {team.total}
-            <span className="visually-hidden"> confirmados</span>
+            {/* The line already says it: not read twice. */}
+            {line !== NOBODY && (
+              <span className="visually-hidden"> confirmados</span>
+            )}
           </>
         ) : (
           <span aria-hidden="true">—</span>

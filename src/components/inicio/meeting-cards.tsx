@@ -4,6 +4,7 @@ import { DateTile } from "@/components/date-tile";
 import { StatusPill } from "@/components/status-pill";
 import { dateLabel } from "@/lib/date-label";
 import { meetingPill } from "@/lib/home-admin";
+import { opensViewOnly } from "@/lib/meeting-nav-rules";
 import type { homeNextCard } from "@/lib/home-next";
 import {
   askedByLine,
@@ -28,7 +29,7 @@ export function NextMeetingCard({
   pendingTeamsHref,
 }: {
   meeting: Meeting;
-  card: ReturnType<typeof homeNextCard>;
+  card: ReturnType<typeof homeNextCard> & { canPublish?: boolean };
   canEdit: boolean;
   readyAreas: number;
   totalAreas: number;
@@ -42,7 +43,11 @@ export function NextMeetingCard({
     ? canEdit
       ? `/en-vivo/${meeting.id}`
       : `/cronograma/${meeting.id}/en-vivo`
-    : canEdit
+    : canEdit &&
+        !opensViewOnly({
+          status: meeting.status,
+          canPublish: card.canPublish,
+        })
       ? `/cronograma/${meeting.id}`
       : `/cronograma/${meeting.id}/ver?volver=inicio`;
   return (

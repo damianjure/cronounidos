@@ -32,20 +32,25 @@ function TeamChip({
         className="team-chip"
         data-full={full || undefined}
         aria-haspopup="dialog"
-        aria-label={`${team.name}: ${team.confirmed} de ${team.total} puestos confirmados`}
         onClick={() => onOpen(team.name)}
       >
         {short.icon === "music" ? (
           <>
             <Music2 size={14} aria-hidden="true" />
-            <span aria-hidden="true">Música</span>
+            <span>Música</span>
           </>
         ) : (
-          <span aria-hidden="true">{short.text}</span>
+          <span>{short.text}</span>
         )}
-        <b aria-hidden="true">
+        <b>
           {team.confirmed}/{team.total}
         </b>
+        {/* What is read starts with what is seen; a cut name is said whole. */}
+        <span className="visually-hidden">
+          {" "}
+          puestos confirmados
+          {short.text !== team.name && ` de ${team.name}`}
+        </span>
       </button>
     </li>
   );

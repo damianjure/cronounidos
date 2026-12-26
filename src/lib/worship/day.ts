@@ -153,6 +153,6 @@ const OFFER_TEXT: Record<
   "other-draft": {
     heading: "Ese día ya tiene un borrador",
     action: "Abrir ese borrador",
-    hint: "No es un borrador de Alabanza: se abre en el editor y no se retoma como Alabanza.",
+    hint: "Se abre en el editor.",
   },
 };

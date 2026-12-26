@@ -317,6 +317,7 @@ export default async function Personas({
     asking,
     published: nav.published,
     coordination,
+    meeting: { title: nav.title, date: nav.date, time: nav.time },
   });
   // A notice or a link arrives with its post or person already open.
   const linkedPost = query.asignar
