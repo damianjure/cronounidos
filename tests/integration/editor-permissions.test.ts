@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { emptyBlock } from "@/lib/editor/model";
+import { migratedDb } from "./support/migrated-db";
 
 let db: PGlite;
 const id = (n: number) =>
@@ -21,22 +22,21 @@ async function actor(n: number | null, sql: string) {
   }
 }
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(`create role anon nologin; create role authenticated nologin; create schema auth;
-    create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
-    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
-    grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;`);
   // Slice 5 redefines save_member_access, which the publish migration rewrites
   // by text: this test fixes the state as of the publish slice.
   const files = readdirSync("supabase/migrations")
     .sort()
     .filter((f) => f < "20261103090900");
-  for (const file of files.filter(
+  db = await migratedDb(
+    `create role anon nologin; create role authenticated nologin; create schema auth;
+    create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
+    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;`,
     (f) =>
+      files.includes(f) &&
       !f.endsWith("editor_contact_contract.sql") &&
       !f.endsWith("publish_permission_enforced.sql"),
-  ))
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  );
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Prueba','editor-test'),('${other}','Otra','editor-other');
     insert into auth.users(id) values ${[1, 2, 3, 4, 5, 6, 7].map((n) => `('${id(n)}')`).join(",")};
     update public.profiles set approved_at=now() where user_id='${id(1)}' or user_id='${id(3)}';
