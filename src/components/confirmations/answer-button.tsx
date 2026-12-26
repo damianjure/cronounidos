@@ -190,6 +190,8 @@ export function AnswerButton({
 }: {
   status: AnswerStatus;
   who?: string;
+  /** Required so no caller forgets to say what is being answered. */
+  detail: React.ReactNode;
 } & Pick<
   React.ComponentProps<typeof AskButton>,
   "variant" | "describedBy" | "children"

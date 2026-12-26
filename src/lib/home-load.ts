@@ -6,6 +6,7 @@ import { argentinaDate, listFilters } from "@/lib/schedule-list";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
+import { readCanPublish } from "@/lib/meeting-nav-rules";
 import { bandejaList } from "@/lib/bandeja";
 import { loadBandeja } from "@/lib/bandeja-load";
 import { onceRpc } from "@/lib/once-rpc";
@@ -187,6 +188,7 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     missingRead,
     openPostsRead,
     mailStatus,
+    canPublish,
   ] = await Promise.all([
     // A failed read just keeps the planned label.
     nextMeeting
@@ -311,13 +313,20 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     // Only Admin asks: a blocked provider is theirs to fix. A failed read says
     // nothing here; Diagnóstico does.
     canAdmin ? loadMailProviderStatus(access.client, access.orgId) : null,
+    // Where the next meeting opens depends on it: asked only when it matters.
+    canEdit && nextMeeting?.status === "published"
+      ? readCanPublish(access.client, access.orgId)
+      : undefined,
   ]);
   // A failed read just keeps the planned label.
   const nextCard = nextMeeting
-    ? homeNextCard({
-        status: nextMeeting.status,
-        liveStatus: nextLive?.data?.status ?? null,
-      })
+    ? {
+        ...homeNextCard({
+          status: nextMeeting.status,
+          liveStatus: nextLive?.data?.status ?? null,
+        }),
+        canPublish,
+      }
     : null;
   const teamMembers: number | null = teamRead ?? null;
   const staffing = staffingRead?.staffing ?? null;

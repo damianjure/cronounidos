@@ -82,9 +82,11 @@ export async function canEditMeetings(): Promise<boolean> {
 export async function canPublish() {
   const a = await editorContext();
   try {
-    const { data, error } = await a.client.rpc("can_publish_meetings", {
-      p_org: a.orgId,
-    });
+    const { data, error } = await permissionRpc(
+      a.client,
+      "can_publish_meetings",
+      { p_org: a.orgId },
+    );
     if (error) {
       console.error("can_publish_meetings failed", error.code ?? "unknown");
       return false;
@@ -139,6 +141,15 @@ export async function loadCatalog(): Promise<Catalog> {
     ["meeting_types", "id,name"],
     ["series", "id,title"],
   ] as const;
+  // Optional: without it the editor works, and same names just read alike.
+  const membershipsRead = readAll(
+    () =>
+      a.client
+        .from("team_memberships")
+        .select("person_id,team_id")
+        .eq("org_id", a.orgId),
+    ["person_id", "team_id"],
+  );
   const results = await Promise.all(
     specs.map(async ([table, columns]) => {
       const build = () => {
@@ -155,6 +166,18 @@ export async function loadCatalog(): Promise<Catalog> {
       return (data ?? []) as unknown as Record<string, unknown>[];
     }),
   );
+  const memberships = await membershipsRead;
+  const teamsOf = new Map<string, string[]>();
+  for (const row of (memberships.error
+    ? []
+    : (memberships.data ?? [])) as unknown as {
+    person_id: string;
+    team_id: string;
+  }[])
+    teamsOf.set(row.person_id, [
+      ...(teamsOf.get(row.person_id) ?? []),
+      row.team_id,
+    ]);
   const items = (i: number) =>
     results[i].map((r) => ({
       id: String(r.id),
@@ -183,7 +206,7 @@ export async function loadCatalog(): Promise<Catalog> {
   return {
     blockTemplates,
     teams: items(0),
-    people: items(1),
+    people: items(1).map((p) => ({ ...p, teams: teamsOf.get(p.id) })),
     roles: results[2].map((r, i) => ({
       ...roles[i],
       teamId: r.team_id as string | null,

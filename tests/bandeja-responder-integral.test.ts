@@ -1,5 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { prerender } from "react-dom/static";
+import { AnsweredLine } from "@/components/inicio/answered-line";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -105,6 +108,7 @@ function setup(opts: {
   offers?: unknown[];
   requests?: unknown[];
   failing?: string[];
+  calendar?: unknown[];
 }) {
   const meetings = opts.meetings ?? {};
   m.rpc.mockImplementation(
@@ -149,6 +153,8 @@ function setup(opts: {
           return { data: [], error: null };
         case "has_permission":
           return { data: false, error: null };
+        case "my_assignment_calendar":
+          return { data: opts.calendar ?? [], error: null };
         default:
           return { data: [], error: null };
       }
@@ -454,6 +460,29 @@ it("Confirmar: what is already answered goes under «Ya contestaste»", async ()
   expect((await render({ meeting: culto })).match(fold)?.[0]).not.toContain(
     "open",
   );
+});
+it("«Cambiar respuesta» lands on the card of its meeting", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "confirmed"),
+      ]),
+    },
+  });
+  const link = renderToStaticMarkup(
+    createElement(AnsweredLine, {
+      meeting: { id: ensayo, title: "Ensayo general", status: "confirmed" },
+    }),
+  ).match(/href="([^"]+)"/)![1];
+  const target = new URL(link.replaceAll("&amp;", "&"), "http://app.test");
+  const html = await render({ meeting: target.searchParams.get("meeting")! });
+  expect(target.hash).not.toBe("");
+  const card = html.indexOf(`id="${target.hash.slice(1)}"`);
+  expect(card).toBeGreaterThan(html.indexOf("Ya contestaste"));
+  expect(html.indexOf("Ensayo general", card)).toBeGreaterThan(card);
 });
 it("Confirmar: past meetings are not offered unless a link asks for them", async () => {
   setup({
@@ -975,4 +1004,45 @@ it("one primary answer across kinds: an invitation and turns", async () => {
   expect(answers).toHaveLength(3);
   expect(answers.filter((c) => c.includes("button-primary"))).toHaveLength(1);
   expect(answers[0]).toContain("button-primary");
+});
+it("the turn card shows the published time of one's own turn", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+    },
+    calendar: [
+      {
+        assignment_id: mine(1, "pending").id,
+        meeting_id: culto,
+        title: "Culto del domingo",
+        starts_at: "2099-11-22T12:00:00Z",
+        ends_at: "2099-11-22T14:00:00Z",
+        team: "Cámara y video",
+        role: "Cámara 1",
+        activity: null,
+        status: "pending",
+        activity_starts_at: "2099-11-22T13:00:00Z",
+      },
+    ],
+  });
+  expect(await render()).toContain(
+    '<p class="muted">22/11 · 10:00 · Cámara 1 · Cámara y video</p>',
+  );
+});
+it("without a calendar read the card just leaves the time out", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+    },
+    failing: ["my_assignment_calendar"],
+  });
+  const html = await render();
+  expect(html).toContain(
+    '<p class="muted">22/11 · Cámara 1 · Cámara y video</p>',
+  );
+  expect(html).not.toContain(turnsFailed);
 });

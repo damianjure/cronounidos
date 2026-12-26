@@ -4,6 +4,7 @@ import {
   expectedRows,
   isWaiting,
   MEETING_POST,
+  postNames,
   topActionRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
@@ -15,6 +16,7 @@ export type OwnTurn = {
   inline: {
     personId: string;
     expected: ReturnType<typeof expectedRows>;
+    posts: string[];
   } | null;
   posts: { key: string; label: string; status: ConfirmationRow["status"] }[];
   notes: { key: string; text: string; by: string | null }[];
@@ -47,7 +49,7 @@ export function ownTurn(
   const confirmed = rows.filter((row) => row.status === "confirmed");
   return {
     inline: covered.length
-      ? { personId, expected: expectedRows(covered) }
+      ? { personId, expected: expectedRows(covered), posts: postNames(covered) }
       : null,
     giveUp: confirmed.length
       ? {

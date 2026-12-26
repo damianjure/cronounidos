@@ -580,3 +580,30 @@ it("offers no habitual meetings to whoever does not manage the team", async () =
   mount(teamData({ canManageMembers: false }), [], undefined, [], bases);
   expect(await render()).not.toContain("Reuniones habituales");
 });
+
+// S14 (26/12/2026): two people with the same name are told apart.
+it("«Nombrar Responsable» adds the function only to a repeated name", async () => {
+  const [member] = teamData().members;
+  mount(
+    teamData({
+      members: [
+        { ...member, personId: uid(70), name: "Juan Pérez" },
+        { ...member, userId: uid(12), name: "Ana Ficticia" },
+      ],
+      candidates: [{ userId: uid(11), name: "Juan Pérez" }],
+    }),
+    [],
+    undefined,
+    [],
+    {
+      roles: [{ id: uid(80), team_id: teamId, name: "Cámara", active: true }],
+      team_member_roles: [{ person_id: uid(70), role_id: uid(80) }],
+    },
+  );
+  const html = await render();
+  expect(html).toContain(
+    `<option value="${uid(10)}">Juan Pérez · Cámara</option>`,
+  );
+  expect(html).toContain(`<option value="${uid(11)}">Juan Pérez</option>`);
+  expect(html).toContain(`<option value="${uid(12)}">Ana Ficticia</option>`);
+});

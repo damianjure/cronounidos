@@ -39,6 +39,8 @@ function fill(form: HTMLFormElement, fields: DraftFields) {
       (el.type === "checkbox" || el.type === "radio")
     ) {
       el.checked = fields.some(([n, v]) => n === el.name && v === el.value);
+      // A choice that comes back is never left inside a closed fold.
+      if (el.checked) el.closest("details")?.setAttribute("open", "");
       continue;
     }
     if (el instanceof HTMLInputElement && el.type === "hidden") continue;

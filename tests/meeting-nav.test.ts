@@ -64,6 +64,7 @@ it("mantiene los datos autorizados y busca solo en la iglesia actual", async () 
       published: true,
       canPlan: true,
       canEdit: true,
+      canPublish: true,
       canShare: true,
       canStaff: true,
       teams: [],
@@ -83,6 +84,23 @@ it.each([null, { ...meeting, org_id: otherOrg }])(
     expect(rpc).not.toHaveBeenCalled();
   },
 );
+
+it.each([
+  [{ data: false, error: null }, false],
+  // A failed question keeps the previous behavior: no «no», the editor opens.
+  [{ data: null, error: { code: "PGRST202" } }, undefined],
+])("lee el permiso de publicar (%j)", async (answer, canPublish) => {
+  rpc.mockImplementation((name: string) =>
+    Promise.resolve(
+      name === "can_publish_meetings"
+        ? answer
+        : ok(name === "team_note_editor_teams" ? [] : true),
+    ),
+  );
+  const outcome = await loadMeetingNav(id);
+  expect(outcome).toMatchObject({ kind: "loaded" });
+  expect(outcome.kind === "loaded" && outcome.data.canPublish).toBe(canPublish);
+});
 
 it("no consulta la base para un id inválido", async () => {
   expect(await loadMeetingNav("no-es-un-uuid")).toEqual({ kind: "not-found" });

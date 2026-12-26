@@ -4,6 +4,7 @@ import { requireAccess } from "@/lib/auth";
 import { AreaPicker } from "@/components/area/area-picker";
 import { PendingReviews } from "@/components/area/pending-reviews";
 import { Preparation } from "@/components/area/preparation";
+import { AreaProposals } from "@/components/area/area-proposals";
 import { messages } from "@/components/area/area-messages";
 import { TASKS_BLOCKED } from "@/app/(interno)/mi-area/equipo/ready-warning";
 import { MeetingBack } from "@/components/meeting/meeting-back";
@@ -62,6 +63,8 @@ export default async function MyArea({
     responsible,
     waitingRequests,
     prepLink,
+    proposalOnly,
+    ownProposals,
   } = loaded;
   // CONF-15: a direct look-up; only the app's own messages are ever shown.
   // A saved indication is reported inside its own block, which opens.
@@ -167,7 +170,7 @@ export default async function MyArea({
               </Link>
             </p>
           )}
-          {meeting ? (
+          {meeting && !proposalOnly ? (
             <PositionsMissing
               access={a}
               meeting={meeting}
@@ -185,9 +188,28 @@ export default async function MyArea({
               }
             />
           ) : (
-            <AreaPicker areas={areas} area={area.id} meetings={meetings} />
+            <AreaPicker
+              areas={areas}
+              area={area.id}
+              meetings={meetings}
+              meeting={meeting?.id}
+            />
           )}
-          {meeting && (
+          {meeting &&
+            proposalOnly &&
+            (ownProposals ? (
+              <AreaProposals
+                meeting={meeting.id}
+                team={area.id}
+                proposals={ownProposals}
+                canPropose
+              />
+            ) : (
+              <p className="notice error" role="alert">
+                No se pudo cargar tu equipo. Reintentá.
+              </p>
+            ))}
+          {meeting && !proposalOnly && (
             <Preparation
               client={a.client}
               orgId={a.orgId}

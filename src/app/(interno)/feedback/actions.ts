@@ -65,5 +65,9 @@ export async function submitFeedbackInline(
     };
   for (const path of ["/bandeja", "/feedback/admin", "/inicio"])
     revalidatePath(path);
-  return { ok: true, message: "Respuesta enviada." };
+  // The answered request leaves the list and takes this form with it, so the
+  // result is said at the top of Bandeja.
+  redirect(
+    `/bandeja?tab=responder&ok=${mentions.length ? "feedback-avisado" : "feedback"}`,
+  );
 }

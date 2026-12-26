@@ -1,7 +1,12 @@
 import { AnswerButton } from "@/components/confirmations/answer-button";
+import {
+  answerDetail,
+  type AnsweredMeeting,
+} from "@/components/confirmations/answer-detail";
 import { SubmitButton } from "@/components/submit-button";
 import {
   expectedRows,
+  postNames,
   topActionRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
@@ -9,11 +14,17 @@ import { OverflowMenu } from "@/components/overflow-menu";
 import { respondAssignments } from "@/lib/confirmation-actions";
 
 /** «Aún no lo sé»: only on one's own turn that has no answer yet. */
-function Unsure({ hidden }: { hidden: React.ReactNode }) {
+function Unsure({
+  hidden,
+  detail,
+}: {
+  hidden: React.ReactNode;
+  detail: React.ReactNode;
+}) {
   return (
     <form action={respondAssignments}>
       {hidden}
-      <AnswerButton status="unsure" variant="text">
+      <AnswerButton status="unsure" variant="text" detail={detail}>
         Aún no lo sé
       </AnswerButton>
     </form>
@@ -29,9 +40,11 @@ export function ResponseForm({
   compact = false,
   primary = true,
   noticeId,
+  meeting,
 }: {
   meetingId: string;
   noticeId?: string;
+  meeting?: AnsweredMeeting;
   personId: string;
   rows: ConfirmationRow[];
   showAll?: boolean;
@@ -42,6 +55,7 @@ export function ResponseForm({
   /** False when another card already has the solid «Confirmar» (one per screen). */
   primary?: boolean;
 }) {
+  const detail = answerDetail(meeting, postNames(rows));
   const hidden = (
     <>
       {showAll && <input type="hidden" name="ver" value="todos" />}
@@ -80,6 +94,7 @@ export function ResponseForm({
         ) : (
           <AnswerButton
             status="confirmed"
+            detail={detail}
             who={compact ? undefined : rows[0]?.personName}
             variant={compact && primary ? "default" : "outline"}
           >
@@ -101,6 +116,7 @@ export function ResponseForm({
           {hidden}
           <AnswerButton
             status="unavailable"
+            detail={detail}
             who={compact ? undefined : rows[0]?.personName}
             variant="outline"
           >
@@ -108,7 +124,9 @@ export function ResponseForm({
           </AnswerButton>
         </form>
       )}
-      {compact && status === "pending" && <Unsure hidden={hidden} />}
+      {compact && status === "pending" && (
+        <Unsure hidden={hidden} detail={detail} />
+      )}
       {status !== "pending" && !(compact && status === "unsure") && (
         <form action={respondAssignments}>
           {hidden}
@@ -135,9 +153,11 @@ export function PersonActions({
   compact = false,
   primary = true,
   noticeId,
+  meeting,
 }: {
   meetingId: string;
   noticeId?: string;
+  meeting?: AnsweredMeeting;
   person: { personId: string; name: string; rows: ConfirmationRow[] };
   showAll: boolean;
   volver?: "respuestas" | "personas";
@@ -148,6 +168,7 @@ export function PersonActions({
   primary?: boolean;
 }) {
   const scoped = topActionRows(person.rows);
+  const detail = answerDetail(meeting, postNames(scoped));
   const hidden = (
     <>
       {showAll && <input type="hidden" name="ver" value="todos" />}
@@ -189,6 +210,7 @@ export function PersonActions({
         ) : (
           <AnswerButton
             status="confirmed"
+            detail={detail}
             who={compact ? undefined : person.name}
             variant={compact && primary ? "default" : "outline"}
           >
@@ -210,6 +232,7 @@ export function PersonActions({
           {hidden}
           <AnswerButton
             status="unavailable"
+            detail={detail}
             who={compact ? undefined : person.name}
             variant="outline"
           >
@@ -218,7 +241,7 @@ export function PersonActions({
         </form>
       )}
       {compact && scoped.every((row) => row.status === "pending") && (
-        <Unsure hidden={hidden} />
+        <Unsure hidden={hidden} detail={detail} />
       )}
       {canUndo && (
         <form action={respondAssignments}>

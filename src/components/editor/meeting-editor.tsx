@@ -18,6 +18,7 @@ import {
   type EditorSnapshot,
 } from "@/lib/editor/model";
 import { useUnsavedChanges } from "./use-unsaved-changes";
+import { PendingFields, usePendingFields } from "./use-pending-fields";
 import { useLocalCopy } from "./use-local-copy";
 import {
   useEditorPersistence,
@@ -159,6 +160,7 @@ export function MeetingEditor({
     failDemo,
     setFailDemo,
     persist,
+    dropRejected,
     requestMove,
     move,
   } = useEditorPersistence({
@@ -190,7 +192,12 @@ export function MeetingEditor({
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const reorder = useBlockReorder({ snapshot, requestMove });
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
-  const leaveDialog = useUnsavedChanges(dirty || busy, {}, { back: dirty });
+  const { pendingField, report: reportPendingField } = usePendingFields();
+  const leaveDialog = useUnsavedChanges(
+    dirty || busy || pendingField,
+    {},
+    { back: dirty || pendingField },
+  );
   const sheet = useEditSheet({
     snapshot,
     setSnapshot,
@@ -200,6 +207,8 @@ export function MeetingEditor({
     selectBlock,
     persist,
     move,
+    pendingField,
+    dropRejected,
   });
   const { openEdit } = sheet;
   // Also not while the «Editar actividad» sheet or the publish dialog is open.
@@ -431,44 +440,46 @@ export function MeetingEditor({
           openSheet={openSheet}
           endForecast={headingSummary.endForecast}
         />
-        <BlockDetailSheet
-          mobile={mobile}
-          open={sheet.open}
-          error={error}
-          onClose={sheet.closeEdit}
-          onSave={sheet.saveEdit}
-          selected={selected}
-          askReason={askReason}
-          busy={busy}
-          canCreatePerson={canCreatePerson}
-          catalog={catalog}
-          confirm={confirm}
-          converting={converting}
-          createPerson={createPerson}
-          createLink={createLink}
-          createMessage={createMessage}
-          demo={demo}
-          detailTab={detailTab}
-          edit={edit}
-          onMove={sheet.moveFromSheet}
-          pickerData={pickerData}
-          preacher={preacher}
-          teamPosts={teamPosts}
-          slides={
-            slidesShare && {
-              ...slidesShare,
-              savedKeys: lastSaved.blocks.map((b) => b.clientKey),
+        <PendingFields.Provider value={reportPendingField}>
+          <BlockDetailSheet
+            mobile={mobile}
+            open={sheet.open}
+            error={error}
+            onClose={sheet.closeEdit}
+            onSave={sheet.saveEdit}
+            selected={selected}
+            askReason={askReason}
+            busy={busy}
+            canCreatePerson={canCreatePerson}
+            catalog={catalog}
+            confirm={confirm}
+            converting={converting}
+            createPerson={createPerson}
+            createLink={createLink}
+            createMessage={createMessage}
+            demo={demo}
+            detailTab={detailTab}
+            edit={edit}
+            onMove={sheet.moveFromSheet}
+            pickerData={pickerData}
+            preacher={preacher}
+            teamPosts={teamPosts}
+            slides={
+              slidesShare && {
+                ...slidesShare,
+                savedKeys: lastSaved.blocks.map((b) => b.clientKey),
+              }
             }
-          }
-          requestDelete={requestDelete}
-          selectBlock={selectBlock}
-          setConverting={setConverting}
-          setDetailTab={setDetailTab}
-          setError={setError}
-          setSnapshot={setSnapshot}
-          snapshot={snapshot}
-          unavailable={unavailable}
-        />
+            requestDelete={requestDelete}
+            selectBlock={selectBlock}
+            setConverting={setConverting}
+            setDetailTab={setDetailTab}
+            setError={setError}
+            setSnapshot={setSnapshot}
+            snapshot={snapshot}
+            unavailable={unavailable}
+          />
+        </PendingFields.Provider>
         <AgendaDetails stack={details} onEdit={sheet.editFromSummary} />
       </div>
       {mobile && demoNotice}

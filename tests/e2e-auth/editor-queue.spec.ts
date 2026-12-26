@@ -148,7 +148,7 @@ for (const failure of [0, 1, 2]) {
       await expect(page.getByText("Guardado sin confirmar")).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Guardar ahora" }),
-      ).toHaveCount(0);
+      ).toBeDisabled();
       await expect(savedText).toHaveCount(0);
       // Los movimientos en cola se descartaron: el aviso «en cola» ya no vale.
       await expect(

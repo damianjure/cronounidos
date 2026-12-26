@@ -11,6 +11,7 @@ import {
 import { SavedNotice } from "@/components/confirmations/saved-notice";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { DetailSheet } from "@/components/ui/detail-sheet";
+import { useRevealHash } from "@/components/ui/reveal-hash";
 import { useDirtyForms } from "@/components/ui/use-dirty-forms";
 import { createSheetEntry, type Placed } from "./sheet-entry";
 
@@ -29,18 +30,6 @@ const Open = createContext<(key: string) => void>(() => {});
 
 /** Anchors other screens link to: their row may sit inside a closed fold. */
 const LINKED = /^#(puesto|equipo|actividad)-|^#(puestos|quien-esta-libre)$/;
-function revealHash() {
-  if (!LINKED.test(location.hash)) return;
-  const target = document.getElementById(location.hash.slice(1));
-  if (!target) return;
-  for (
-    let fold = target.closest("details");
-    fold;
-    fold = fold.parentElement?.closest("details") ?? null
-  )
-    fold.open = true;
-  target.scrollIntoView();
-}
 
 /**
  * A form action that redirects makes Next mount the page again when its form
@@ -88,11 +77,7 @@ export function SheetHost({
     setSeen({ result, count: seen.count + 1 });
     setDismissed(false);
   }
-  useEffect(() => {
-    revealHash();
-    window.addEventListener("hashchange", revealHash);
-    return () => window.removeEventListener("hashchange", revealHash);
-  }, []);
+  useRevealHash(LINKED);
   const live = stack.filter((key) => sheets[key]);
   const entry = useRef<ReturnType<typeof createSheetEntry>>(undefined);
   useLayoutEffect(() => {

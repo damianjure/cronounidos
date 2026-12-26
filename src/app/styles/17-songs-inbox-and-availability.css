@@ -368,6 +368,7 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .main .bandeja-item { margin-top: var(--space-2); }
 .main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }
 .main .bandeja-item > * { margin-block: 0; }
+.main .bandeja-item + .panel, .main .bandeja-folds + .panel, .main .bandeja-answered + .panel { margin-top: var(--space-2); }
 /* A turn fits one screen (22/12/2026): state on its line, «Confirmar» and «No puedo» as a pair, anything else under them. */
 .main .bandeja-turn .turn-state { margin: var(--space-3) 0 0; }
 .main .bandeja-turn .request-actions.answer-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -126,12 +126,12 @@ describe("team row", () => {
     expect(html).toContain('data-tone="warn"');
   });
 
-  it("says «Sin confirmados» when nobody did", async () => {
+  it("says «Nadie confirmó» when nobody did", async () => {
     const html = await row([
       position(1, "Guitarra", "required", "pending"),
       position(2, "Bajo", "required", null),
     ]);
-    expect(html).toContain("Sin confirmados");
+    expect(html).toContain("Nadie confirmó");
     expect(html).toContain("0 de 2");
   });
 

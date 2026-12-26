@@ -36,7 +36,9 @@ test("instalar muestra pasos, no instala por abrir y permite volver con Escape",
     name: "Instalar Crono US, paso a paso",
   });
   await expect(guide).toBeFocused();
-  await expect(guide).toContainText("No cambia tu cuenta ni tus permisos");
+  await expect(guide).toContainText(
+    "Suma un ícono para abrir Crono US. Necesita conexión igual.",
+  );
   await page.getByLabel("Ver pasos para").selectOption("ios");
   await expect(guide).toContainText("Abrí esta dirección en Safari.");
   await page.getByLabel("Ver pasos para").selectOption("android");
@@ -69,8 +71,10 @@ for (const outcome of ["accepted", "dismissed", "error"] as const)
       .click();
     await closeDevice(page);
     await home(page).click();
+    // With an approved session the logo goes to Inicio, not to the agenda.
+    await expect(page).toHaveURL(/\/inicio$/);
     await expect(
-      page.getByRole("heading", { name: "Agenda", exact: true }),
+      page.getByRole("heading", { name: "Inicio", level: 1 }),
     ).toBeVisible();
     await page.evaluate((result) => {
       const event = new Event("beforeinstallprompt", { cancelable: true });
@@ -201,8 +205,9 @@ test("transición normal: anima la llegada sin agregar espera ni recrear formula
   await page.getByRole("button", { name: "Cerrar guía", exact: true }).click();
   await closeDevice(page);
   await home(page).click();
+  await expect(page).toHaveURL(/\/inicio$/);
   await expect(
-    page.getByRole("heading", { name: "Agenda", exact: true }),
+    page.getByRole("heading", { name: "Inicio", level: 1 }),
   ).toBeVisible();
   await expect
     .poll(() =>

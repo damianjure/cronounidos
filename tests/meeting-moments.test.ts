@@ -184,6 +184,18 @@ it("Programa abre el editor para quien edita y la consulta para el resto", () =>
   ).toBe(`/cronograma/${id}/ver`);
 });
 
+it("una reunión publicada se abre en «Ver» para quien edita y no publica", () => {
+  const drafter = { ...planner, canPublish: false };
+  expect(programaHref(id, drafter)).toBe(`/cronograma/${id}/ver`);
+  // Drafts keep opening the editor, and so does whoever publishes.
+  expect(programaHref(id, { ...drafter, status: "draft" })).toBe(
+    `/cronograma/${id}`,
+  );
+  expect(programaHref(id, { ...planner, canPublish: true })).toBe(
+    `/cronograma/${id}`,
+  );
+});
+
 it("la observación la envía cualquiera, también quien edita (y no en una reunión cancelada)", () => {
   expect(canSendObservation(base)).toBe(true);
   expect(canSendObservation(planner)).toBe(true);

@@ -1,7 +1,8 @@
 import { RevealOnSave } from "@/components/availability/reveal-on-save";
 import { AnswerButton } from "@/components/confirmations/answer-button";
+import { answerDetail } from "@/components/confirmations/answer-detail";
 import { rolesLabel } from "@/components/confirmations/response-forms";
-import { expectedRows } from "@/lib/confirmations/model";
+import { expectedRows, postNames } from "@/lib/confirmations/model";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { dateLabel } from "@/lib/date-label";
 import type { ConfirmMeeting } from "@/lib/respuestas";
@@ -64,7 +65,11 @@ export function BlockedConflicts({
                         name="expected"
                         value={JSON.stringify(expectedRows(open))}
                       />
-                      <AnswerButton status="unavailable" variant="outline">
+                      <AnswerButton
+                        status="unavailable"
+                        variant="outline"
+                        detail={answerDetail(meeting, postNames(open))}
+                      >
                         Avisar que no puedo
                       </AnswerButton>
                     </form>

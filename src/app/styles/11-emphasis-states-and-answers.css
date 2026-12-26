@@ -181,6 +181,8 @@
 .tap-row-text > small { color: var(--muted); font-size: var(--text-sm); }
 .tap-row-arrow { flex: none; color: var(--muted); }
 .tap-row-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); }
+/* «Cambiar respuesta» lands on a card: clear of the sticky bar. */
+.request-card { scroll-margin-top: calc(var(--space-7) + var(--space-5)); }
 .request-card-head { display: flex; align-items: center; gap: var(--space-3); }
 .request-card-head > div { flex: 1; min-width: 0; }
 .request-card-head + * { margin-top: var(--space-3); }

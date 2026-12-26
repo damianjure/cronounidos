@@ -197,6 +197,89 @@ export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
   return { retire };
 }
 
+// ---- Panel entry --------------------------------------------------------
+
+type PanelWin = {
+  history: Pick<History, "state" | "pushState" | "back">;
+  location: { href: string };
+};
+
+/**
+ * One history entry shared by every open panel of a kind (the duration buttons
+ * of the editor's rows), so Back closes them and closing them in any order
+ * leaves no dead step. Wire `popped` to popstate.
+ */
+export function createPanelEntry(win: PanelWin, id: string) {
+  const panels = new Set<() => void>();
+  let landing: (() => void) | undefined;
+  const onTop = () => {
+    const marker = (win.history.state as HistoryMarker | undefined)
+      ?.cronoDialog as { id?: string; consumed?: boolean } | undefined;
+    return Boolean(marker && !marker.consumed && marker.id === id);
+  };
+  return {
+    open: (close: () => void) => {
+      panels.add(close);
+      if (!onTop())
+        win.history.pushState(
+          stampSeq(win.history.state as SeqState, {
+            cronoDialog: { id, consumed: false },
+          }),
+          "",
+          win.location.href,
+        );
+    },
+    /** Before closing by hand: resolves once the entry is gone. */
+    leave: (close: () => void) =>
+      new Promise<void>((resolve) => {
+        if (!panels.delete(close) || panels.size || !onTop()) return resolve();
+        const timer = setTimeout(() => landing?.(), 500);
+        landing = () => {
+          clearTimeout(timer);
+          landing = undefined;
+          resolve();
+        };
+        win.history.back();
+      }),
+    /** The panel left the screen: forget it, the history stays put. */
+    drop: (close: () => void) => void panels.delete(close),
+    popped: () => {
+      if (landing) return landing();
+      if (onTop()) return;
+      const open = [...panels];
+      panels.clear();
+      for (const close of open) close();
+    },
+  };
+}
+
+/**
+ * A tap that leaves the screen (a link, a send) while a panel owns a history
+ * entry: hold it, take the entry off, then do it again, once.
+ */
+export function createRetireFirst<T>(
+  retire: () => Promise<unknown>,
+  replay: (what: T) => void,
+) {
+  let busy = false;
+  let replaying = false;
+  return async (
+    event: Pick<Event, "preventDefault" | "stopPropagation">,
+    what: T,
+  ) => {
+    if (replaying) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (busy) return;
+    busy = true;
+    await retire();
+    replaying = true;
+    replay(what);
+    replaying = false;
+    busy = false;
+  };
+}
+
 // ---- Menu entry ---------------------------------------------------------
 
 export type MenuHistoryState = { pushed: boolean };

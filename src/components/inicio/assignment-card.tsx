@@ -3,6 +3,7 @@ import { CalendarCheck, CalendarDays, ChevronRight } from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
+import { answerDetail } from "@/components/confirmations/answer-detail";
 import { GiveUp } from "@/components/inicio/give-up";
 import { DateTile } from "@/components/date-tile";
 import { ChipPill } from "@/components/status-pill";
@@ -18,6 +19,8 @@ import { shortDayLabel } from "@/lib/home-emphasis";
 export type InlineAnswer = {
   personId: string;
   expected: ReturnType<typeof expectedRows>;
+  /** The posts those rows are, for the confirmation dialog. */
+  posts?: string[];
 };
 
 const answerHref = (meetingId: string) =>
@@ -55,14 +58,21 @@ export function AssignmentCard({
   /** Editor only: the time the draft moves this meeting to. */
   draftTime?: string;
 }) {
+  const turnTime = timeLabel(
+    assignment.turnStartsAt ?? assignment.startsAt,
+    "America/Argentina/Buenos_Aires",
+  );
   const time = (
     <time dateTime={assignment.turnStartsAt ?? assignment.startsAt}>
-      {timeLabel(
-        assignment.turnStartsAt ?? assignment.startsAt,
-        "America/Argentina/Buenos_Aires",
-      )}
+      {turnTime}
     </time>
   );
+  const meeting = {
+    title: assignment.title,
+    date: assignment.date,
+    time: turnTime,
+  };
+  const detail = answerDetail(meeting, inline?.posts);
   const answerFields = (personId: string) => (
     <>
       <input type="hidden" name="volver" value={volver} />
@@ -86,6 +96,7 @@ export function AssignmentCard({
       {answerFields(leaving.personId)}
       {/* A new set of rows starts with everything ticked again. */}
       <GiveUp
+        meeting={meeting}
         key={leaving.rows.map((row) => row.id).join()}
         rows={leaving.rows}
       />
@@ -94,7 +105,7 @@ export function AssignmentCard({
     hidden && (
       <form action={respondAssignments}>
         {hidden}
-        <AnswerButton status="unavailable" variant="outline">
+        <AnswerButton status="unavailable" variant="outline" detail={detail}>
           Ya no puedo
         </AnswerButton>
       </form>
@@ -119,6 +130,7 @@ export function AssignmentCard({
         {hidden}
         <AnswerButton
           status="confirmed"
+          detail={detail}
           variant={volver === "aqui" ? "outline" : undefined}
         >
           {movedFrom
@@ -128,7 +140,7 @@ export function AssignmentCard({
       </form>
       <form action={respondAssignments}>
         {hidden}
-        <AnswerButton status="unavailable" variant="outline">
+        <AnswerButton status="unavailable" variant="outline" detail={detail}>
           No puedo
         </AnswerButton>
       </form>
@@ -136,7 +148,11 @@ export function AssignmentCard({
         <form action={respondAssignments}>
           {hidden}
           {/* The dark emphasis card keeps its own buttons. */}
-          <AnswerButton status="unsure" variant={emphasis ? "outline" : "text"}>
+          <AnswerButton
+            status="unsure"
+            variant={emphasis ? "outline" : "text"}
+            detail={detail}
+          >
             {volver === "aqui" ? "Aún no sé" : "Aún no lo sé"}
           </AnswerButton>
         </form>

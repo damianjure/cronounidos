@@ -7,6 +7,7 @@ import {
   type AvailabilityAskGroup,
   type AvailabilityRequest,
 } from "@/lib/availability/requests";
+import { loadTurnTimes } from "@/lib/confirmations/turn-times";
 import { isDbError } from "@/lib/db-errors";
 import { requestsIn } from "@/lib/entre-equipos";
 import { ownFeedbackRequests } from "@/lib/feedback/model";
@@ -132,9 +133,9 @@ export type BandejaSwap = { notice: AssignmentNotice; date: string | null };
 export type BandejaLoad = {
   ownPersonId: string | null;
   ownName: string;
-  meetings: ConfirmMeeting[];
+  meetings: (ConfirmMeeting & { time?: string })[];
   /** Cards the person already answered: the fold at the bottom. */
-  answered: ConfirmMeeting[];
+  answered: (ConfirmMeeting & { time?: string })[];
   /** A meeting where the person may also answer for others. */
   managesMeeting: string | null;
   proposals: LiveProposal[];
@@ -218,6 +219,7 @@ export async function loadBandeja({
     accounts,
     gaps,
     swaps,
+    times,
   ] = await Promise.all([
     guard("turnos", null, async () => {
       const read = shared?.calendar
@@ -560,11 +562,16 @@ export async function loadBandeja({
         teamId: teamOf.get(w.notice.assignment_id!) ?? null,
       }));
     }),
+    // Only cards show the time: whoever just counts does not read it.
+    shared?.calendar ? new Map<string, string>() : loadTurnTimes(client),
   ]);
 
   // A roles read that failed is named first, as when it was read up front.
   const rolesFailed = !(await ctxRead);
-  const meetings = confirmar?.meetings ?? [];
+  const meetings = (confirmar?.meetings ?? []).map((m) => ({
+    ...m,
+    time: times.get(m.meetingId),
+  }));
   return {
     ownPersonId: confirmar?.ownPersonId ?? null,
     ownName: meetings.find((m) => m.own.length)?.own[0]?.personName ?? "",

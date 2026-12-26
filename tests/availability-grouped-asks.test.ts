@@ -187,14 +187,28 @@ describe("the leader's view separates who can answer from who has no account", (
     expect(html).not.toContain(
       "Faltan responder: Persona 1, Persona 2, Persona 3",
     );
-    expect(html).toContain("3 sin cuenta");
-    expect(html).toContain("Responder por otras personas");
+    expect(html).toContain("Sin cuenta, cargá vos sus días:");
+    expect(html).not.toContain("Responder por otras personas");
+    for (const n of [103, 104, 105])
+      expect(html).toContain(`href="/disponibilidad?persona=${uid(n)}"`);
+    expect(html).not.toContain(`persona=${uid(101)}`);
+  });
+
+  // The reminder is a row (text and button): a list inside it was squeezed to
+  // one letter per line at 360 px.
+  it("the people without an account are listed outside the reminder row", async () => {
+    const html = await screen(board);
+    const from = html.indexOf("availability-reminder");
+    const row = html.slice(from, html.indexOf("</form>", from));
+    expect(row).toContain("Recordarles");
+    expect(row).not.toContain("Sin cuenta");
+    expect(row).not.toContain("/disponibilidad?persona=");
   });
 
   it("with no account to remind it offers no «Recordarles»", async () => {
     const html = await screen([row(3, { has_account: false })]);
     expect(html).not.toContain("Recordarles");
-    expect(html).toContain("1 sin cuenta");
+    expect(html.match(/href="\/disponibilidad\?persona=/g)).toHaveLength(1);
   });
 
   it("the reminder says how many people it reached", async () => {

@@ -184,6 +184,14 @@ export type ChartSection = { title: string | null; lines: string[] };
 const SECTION = /^#{1,6}\s*(.*)$/;
 
 /**
+ * Las líneas del cifrado. Un formulario manda su texto con `\r\n` y así quedó
+ * guardado en canciones que ya existen: se lee igual, sin tocar lo guardado.
+ */
+function chartLines(chart: string) {
+  return chart.split(/\r\n?|\n/);
+}
+
+/**
  * Transporta el cifrado completo de `from` a `to`. Sin los dos tonos no hay
  * transporte: se devuelve el mismo texto y `steps` 0.
  */
@@ -200,7 +208,7 @@ export function transposeChart(
     return { ok: false, chart: null, reason: "invalid-key" };
   }
   const spell = spellFor(toKey);
-  const lines = chart.split("\n");
+  const lines = chartLines(chart);
   const output: string[] = [];
   for (const [index, line] of lines.entries()) {
     if (SECTION.test(line)) {
@@ -255,7 +263,7 @@ function transposeLine(
 export function chartSections(chart: string): ChartSection[] {
   const sections: ChartSection[] = [];
   let current: ChartSection | null = null;
-  for (const line of chart.split("\n")) {
+  for (const line of chartLines(chart)) {
     const header = SECTION.exec(line);
     if (header) {
       pushSection(sections, current);

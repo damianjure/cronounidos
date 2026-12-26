@@ -10,6 +10,7 @@ import {
 import { BandejaCountSync } from "@/components/bandeja/count-badge";
 import { RefreshOnBack } from "@/components/bandeja/refresh-on-back";
 import { BandejaResponder } from "@/components/bandeja/responder";
+import { RevealHash } from "@/components/ui/reveal-hash";
 import { InvitationResults } from "@/components/invitation-results";
 import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
 import { bandejaList } from "@/lib/bandeja";
@@ -85,6 +86,7 @@ export default async function Bandeja({
       )}
       {tab === "leer" && <BandejaLeer access={access} query={query} />}
       {tab === "enviado" && <BandejaEnviado access={access} query={query} />}
+      <RevealHash />
     </>
   );
 }
