@@ -1738,4 +1738,4 @@ Decidido por el propietario sobre bocetos («Construila»).
 - «Te toca» se marca pintando el número del día, no con un punto. Las demás reuniones llevan un punto hueco y «!» avisa que falta gente, solo a quien ve la cobertura.
 - Hoy se marca siempre. El filtro elegido se conserva al cambiar de mes.
 - Reemplaza el punto neutro del 10/12/2026 y, en parte, la salida de «Próximas reuniones» del 04/12/2026.
-- Para más adelante, porque pide cambiar la base: mostrar las reuniones terminadas y marcar «te toca» en días pasados.
+- **Reuniones terminadas (26/12/2026, pedido del propietario):** quedan en el calendario, para las mismas personas que ya las veían antes de terminar. Dicen «Finalizada» y no muestran confirmaciones. Las canceladas siguen fuera. En los días pasados que serviste, el número va pintado y dice «Te tocó»; con el puesto; cuentan solo los confirmados.

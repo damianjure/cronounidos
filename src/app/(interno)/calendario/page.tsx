@@ -23,6 +23,7 @@ import {
   filterMeetings,
   monthRange,
   ownTurns,
+  pastTurn,
 } from "@/lib/calendar/model";
 import {
   participantCoverageFailed,
@@ -203,7 +204,7 @@ export default async function Calendar({
       ...meeting,
       startLocalTime: times.get(meeting.id),
       teamName: teamByMeeting.get(meeting.id) ?? null,
-      mine: turns?.get(meeting.id),
+      mine: turns?.get(meeting.id) ?? pastTurn(meeting),
     }));
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos del calendario.");

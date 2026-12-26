@@ -2218,3 +2218,8 @@ No están hechos. Se retiran con el mismo criterio.
 - [x] ~~Baja · Una canción ya cargada responde «Canción agregada»; debería decir que ya estaba.~~ Hecho el 26/12/2026 y visto en la app local a 360 px. (antes en «Prueba completa por rol (24/12/2026)»)
 - [x] ~~Un Integrante de Música ve en el setlist la pantalla de armado con «Compartir setlist» como botón principal, y no tiene el enlace para escuchar.~~ Hecho el 26/12/2026 y visto en la app local a 360 px. La hoja de cada canción trae Spotify y YouTube; «Compartir setlist» sigue igual, por decisión del 10/12/2026. (antes en «Recorrido final por rol, antes de los testers (23/12/2026)»)
 - [x] ~~Setlist de Sonido y Stream: solo «Lo ves desde la carga», sin canciones ni explicación.~~ Hecho el 26/12/2026 y visto en la app local a 360 px. (antes en «Recorrido final por rol, antes de los testers (23/12/2026)»)
+
+## Movido el 26/12/2026 desde PENDIENTES.md (reuniones terminadas en el calendario)
+
+- [x] ~~Calendario: faltan las reuniones terminadas; `calendar_overview` no las devuelve. Pide migración. (el mes y lo que sigue, 26/12/2026)~~ Hecho el 26/12/2026 con la migración `20270218130800`.
+- [x] ~~Baja · Calendario: «te toca» no se marca en días pasados, porque `my_assignment_calendar` solo trae de hoy en adelante. (el mes y lo que sigue, 26/12/2026)~~ Hecho el 26/12/2026 en la misma migración.
