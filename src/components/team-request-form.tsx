@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { requestTeams } from "@/app/completar-perfil/teams-action";
 import { NOTE_MAX, type TeamChoiceRow } from "@/lib/team-request";
+import { showInsideSheet } from "@/components/ui/show-inside-sheet";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 import {
   createRetireFirst,
@@ -54,7 +55,7 @@ export function TeamRequestForm({
 
   useEffect(() => {
     if (open || (result && !dismissed)) {
-      if (!dialog.current?.open) dialog.current?.showModal();
+      if (dialog.current) showInsideSheet(dialog.current);
     } else if (dialog.current?.open) {
       dialog.current.close();
     }

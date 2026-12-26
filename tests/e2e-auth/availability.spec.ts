@@ -165,7 +165,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     await person.check();
     // The reason is required: confirming without it sends nothing.
     await position.locator('button[name="ack"]').click();
-    const reason = position.getByLabel("Motivo para asignarla igual");
+    const reason = position.getByLabel("Motivo para asignar igual");
     await expect(reason).toBeFocused();
     expect(
       sql(
