@@ -2208,3 +2208,7 @@ No están hechos. Se retiran con el mismo criterio.
 
 - [x] ~~Calendario: faltan las reuniones terminadas; `calendar_overview` no las devuelve. Pide migración. (el mes y lo que sigue, 26/12/2026)~~ Hecho el 26/12/2026 con la migración `20270218130800`.
 - [x] ~~Baja · Calendario: «te toca» no se marca en días pasados, porque `my_assignment_calendar` solo trae de hoy en adelante. (el mes y lo que sigue, 26/12/2026)~~ Hecho el 26/12/2026 en la misma migración.
+
+## Movido el 26/12/2026 desde PENDIENTES.md («Mi servicio»)
+
+- [x] ~~«Mi servicio» no muestra una fecha pasada si a la persona la asignaron por actividad y la reunión se volvió a publicar: `loadServiceDates` necesita leer `block_assignment_links`, que un integrante no puede leer. (reuniones terminadas, 26/12/2026)~~ Hecho el 26/12/2026 con la migración `20270218130900`; también pasaba con las próximas.
