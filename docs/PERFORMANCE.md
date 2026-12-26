@@ -84,5 +84,33 @@ Hasta ver el contenido, en el navegador, a 360 px con el procesador frenado 4 ve
 - **Consultas sueltas:** quién está a cargo en el programa, de 54 a 3 ms; quién sirvió antes, de 293 a 321 ms a 28 a 55; buscar canciones, de 47 a 2 ms (de 541 a 2 con diez veces más datos); guardar una reunión, de 48 a 20 ms.
 - **Con diez veces más datos** (una sola ronda): entre 2 y 2,7 veces más rápido en Mi área, Mi equipo y la consulta de la reunión.
 - **Sin la demora de red** (una sola ronda; mide solo el trabajo del servidor y la base): Mi área 802 a 97 ms, el editor 831 a 198, Personas 931 a 238. Es la mejora más grande y no es la que se nota: con la app publicada manda el tiempo de cada viaje.
-- **Sin mejora:** Bandeja, Ajustes de reuniones, Contenidos e Inicio del Integrante.
+- **Sin mejora en esta tanda:** Bandeja (mejoró en la siguiente), Ajustes de reuniones, Contenidos e Inicio del Integrante.
 - **Sigue lento:** la primera visita después de un rato sin uso. La portada publicada tardó 3,57 s la primera vez y 0,45 s enseguida.
+
+### Segunda tanda, el mismo día: las pantallas que habían quedado
+
+«Antes» es la rama con la primera tanda ya puesta. Mismas condiciones: 45 ms agregados por viaje, tres rondas alternadas, vale la del medio. «Después» incluye la migración `20270218132000`; sin ella la mejora es algo menor. Respuesta del servidor, en ms:
+
+| Pantalla | Rol | Antes | Después sin la migración | Después |
+|---|---|---|---|---|
+| Equipo de la reunión | Admin | 718 | 386 | 309 |
+| Reuniones | Admin | 631 | 472 | 336 |
+| Reuniones | Programa | 546 | 428 | 310 |
+| Mi servicio › Disponibilidad | Responsable | 567 | 292 | 301 |
+| Mi servicio › Disponibilidad | Integrante | 779 | 487 | 471 |
+| Observación | Admin | 613 | 435 | 340 |
+| Resumen de la reunión | Responsable | 509 | 301 | 298 |
+| Bandeja | Admin | 648 | 507 | 411 |
+| Bandeja | Responsable | 596 | 520 | 500 |
+| Bandeja | Integrante | 498 | 358 | 320 |
+| Ficha de una persona | Admin | 675 | 444 | 461 |
+| Reunión › Personas | Programa | 703 | 698 | 607 |
+| Reunión › Programa (editor) | Programa | 616 | 616 | 552 |
+| Reunión › En vivo | Admin | 447 | 447 | 353 |
+
+En el navegador, a 360 px con el procesador frenado 4 veces: abrir la ventana de Publicar, de 928 a 444 ms (5 repeticiones); asignar a una persona a un puesto, de 1024 a 875 ms (3 repeticiones).
+
+- **Consulta suelta:** las confirmaciones de una reunión, de 57 a 11 ms.
+- **Sin mejora:** Mi servicio en sus otras pestañas, Nueva reunión para quien no la puede crear, y Reuniones, En vivo e Inicio del Integrante. Ya estaban cerca del mínimo: tres viajes en fila, unos 230 ms.
+- **Se probó y se deshizo:** adelantar «a quién preguntarle» en Personas de la reunión (no acortaba la espera) y el equipo del día en Repertorio (casi no ganaba y sumaba consultas rechazadas a quien no es de Música).
+- **Única diferencia de comportamiento:** en la Bandeja de Admin, si falla la lectura de las cuentas ya aprobadas, las pendientes se muestran igual. Antes toda la parte de cuentas daba error, aunque esa lectura no se usa ahí.

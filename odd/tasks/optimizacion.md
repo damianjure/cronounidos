@@ -13,6 +13,7 @@ Objetivo: que Crono US responda mucho más rápido haciendo exactamente lo mismo
 - **S7.** Otro subagente, que no escribió el cambio, intenta romperlo. Pantallas tocadas con cada rol, a 360 px y en escritorio. Cada prueba nueva se rompe a propósito.
 - **S8.** Permisos y migraciones, en una tanda aparte, revisada por `rls-reviewer`.
 - **S9.** `npm run verify` una vez, push y un PR sin fusionar. Informe con la tabla pedida.
+- **S10.** «Segui intentando mejorar y optimizar. Mira otros lugares que no viste y revisa esos que ya sabes pero no tocaste. No mientas y hagas cosas raras»
 
 ## Tasks
 
@@ -20,7 +21,10 @@ Objetivo: que Crono US responda mucho más rápido haciendo exactamente lo mismo
 - [x] T2 · S2, S4 · Lista ordenada · en línea
 - [x] T3 · S1, S3, S5, S6 · Mejoras M1 a M9, un commit cada una · en línea · `f7a67a6`, `4496d1f`, `3ddf073`, `4fb6627`, `af04f0c`, `cf7d8ff` y las tres migraciones
 - [x] T4 · S7, S8 · Revisión adversarial, `rls-reviewer` y recorrido por rol
-- [ ] T5 · S9 · Verificar, subir y abrir el PR
+- [x] T5 · S9 · Verificar, subir y abrir el PR · PR 643, `172cb93`
+- [x] T6 · S1, S2, S5, S10 · Segunda tanda: lo que no se había medido y lo que había quedado · en línea
+- [x] T7 · S7, S8, S10 · Romper la segunda tanda, `rls-reviewer` y recorrido por rol
+- [ ] T8 · S9 · Verificar de nuevo y actualizar el PR 643
 
 ## Lista (lo que nota quien usa la app)
 
@@ -69,3 +73,11 @@ Necesitan otra decisión del propietario: mantener tibia la base (tras un minuto
 - **Revisiones.** Código: otro agente, sin hallazgos altos ni medios. Migraciones: `rls-reviewer` aprobó las tres.
 - **Error corregido.** La primera medida sin demora no valía: los servidores de prueba ya no existían y se midieron páginas de error. Se rehízo; el resultado válido es el de PERFORMANCE.
 - **Risk: item 2 (permisos).** Las migraciones `20270218131700` y `20270218131900` tocan comprobaciones de permisos: las revisó `rls-reviewer`, en commits propios. El resto del código: Risk: none.
+- **Pedido del propietario, 19:05 (26/12/2026).** «Segui intentando mejorar y optimizar. Mira otros lugares que no viste y revisa esos que ya sabes pero no tocaste. No mientas y hagas cosas raras». Salió la segunda tanda (S10).
+- **Segunda tanda, medida.** 16 pantallas, 4 roles, tres rondas alternadas: 64 combinaciones, ninguna con contenido distinto, con y sin la migración. Resultados en [PERFORMANCE](../../docs/PERFORMANCE.md).
+- **Segunda tanda, recorrido.** 26 pantallas, 4 roles, 360 y 1280 px: 208 vistas con los mismos textos, controles, destinos y errores. Las pocas diferencias de imagen son bordes de letras y cambian de una pasada a otra; la app anterior comparada consigo misma da lo mismo. Asignar a una persona se probó en las dos versiones: mismo resultado y mismo aviso.
+- **Segunda tanda, revisiones.** Código: otro agente, dos hallazgos bajos; uno se deshizo (Repertorio) y el otro quedó anotado en PERFORMANCE. Migración: `rls-reviewer`, sin diferencias de comportamiento; encontró huecos en su prueba, ya cubiertos.
+- **Pruebas rotas a propósito, segunda tanda.** En la primera pasada tres pruebas nuevas no detectaban el error que decían cuidar. Se reforzaron: las 18 reglas se detectan.
+- **Corregido.** Se había anotado que 16 archivos de prueba rearman la base en cada prueba. Es falso: la preparan una vez y solo reponen datos. El pendiente se borró.
+- **Pausa y sí del propietario (26/12/2026).** Cuatro fallas seguidas al ampliar la prueba de la migración, por datos inventados que la base rechazaba. «Sí, seguí con esos tres pasos».
+- **Risk: item 2 (permisos).** `20270218132000` toca una comprobación de permisos: commit propio y `rls-reviewer`. El resto: Risk: none.
