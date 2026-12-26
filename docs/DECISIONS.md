@@ -1338,7 +1338,7 @@ Decisión del propietario: crea y edita canciones quien las carga (`is_library_w
 
 ## Reuniones: Calendario, Lista y accesos de cobertura — 10/12/2026
 
-Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto. La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.
+Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto (reemplazado el 26/12/2026: ver «Calendario: el mes y lo que sigue»). La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.
 
 Debajo del selector, «Cobertura del mes» ofrece «Puestos» y «Personas» a un toque, mostrando solo los accesos que corresponden al rol. Cada acceso conserva el mes y abre la matriz existente. No cambia ningún permiso.
 
@@ -1731,3 +1731,11 @@ Decidido por el propietario; completa lo del 25/11 y el 05/12/2026.
 - Si después de marcar «Equipo listo» se reabre una tarea necesaria, o se suma otra, el equipo vuelve solo a «Armando», igual que cuando alguien se baja. Al terminarla, el Responsable lo marca de nuevo y al Coordinador le llega otro aviso.
 - No hay botón «Deshacer».
 - La base también impide marcarlo con tareas necesarias sin hacer. Las opcionales, las propuestas y las canceladas no cuentan.
+
+## Calendario: el mes y lo que sigue — 26/12/2026
+Decidido por el propietario sobre bocetos («Construila»).
+- El mes queda como vista principal, más compacto, y debajo se lista lo que sigue en ese mes. Tocar un día muestra ese día.
+- «Te toca» se marca pintando el número del día, no con un punto. Las demás reuniones llevan un punto hueco y «!» avisa que falta gente, solo a quien ve la cobertura.
+- Hoy se marca siempre. El filtro elegido se conserva al cambiar de mes.
+- Reemplaza el punto neutro del 10/12/2026 y, en parte, la salida de «Próximas reuniones» del 04/12/2026.
+- Para más adelante, porque pide cambiar la base: mostrar las reuniones terminadas y marcar «te toca» en días pasados.

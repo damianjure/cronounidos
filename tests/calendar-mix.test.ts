@@ -46,7 +46,7 @@ it("with no meetings there is no type key", () => {
   expect(renderToStaticMarkup(h(CalendarTypeKey, { meetings: [] }))).toBe("");
 });
 
-it("the chosen day is a card with its date tile and count; the empty hint shows only if the month has meetings", () => {
+it("the chosen day shows its full date and says when it is empty", () => {
   const range = monthRange("2026-11");
   const render = (meetings: CalendarMeeting[]) =>
     renderToStaticMarkup(
@@ -54,13 +54,11 @@ it("the chosen day is a card with its date tile and count; the empty hint shows 
         meetings,
         range,
         canCreate: false,
+        today: "2026-11-01",
         initialDay: "2026-11-18",
       }),
     );
-  const withMeetings = render([meeting("a", "Culto", "#112233")]);
-  expect(withMeetings).toContain("calendar-day-head");
-  expect(withMeetings).toContain("Miércoles, 18 de noviembre");
-  expect(withMeetings).toContain("Sin reuniones");
-  expect(withMeetings).toContain("Tocá un día con punto para ver su agenda");
-  expect(render([])).not.toContain("Tocá un día con punto");
+  const html = render([meeting("a", "Culto", "#112233")]);
+  expect(html).toContain("Miércoles, 18 de noviembre");
+  expect(html).toContain("Sin reuniones");
 });

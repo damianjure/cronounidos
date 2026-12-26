@@ -328,11 +328,9 @@ h3 {
   padding-top: var(--space-5);
   border-top: 1px solid var(--control);
 }
-.calendar-selected-day .calendar-meeting > span:last-child {
-  display: block;
-}
 .calendar-selected-day h3 {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-bold);
 }
 
 .shell.auth-shell {
@@ -348,19 +346,39 @@ h3 {
 }
 
 .calendar-grid {
+  --calendar-day: min(1.75rem, 40px);
+  --calendar-marks: min(1.125rem, 26px);
   min-width: 0;
 }
+/* The day's number: filled when it is your turn, with a ring when it is today. */
+.calendar-day-select time { display: inline-grid; place-items: center; width: var(--calendar-day); height: var(--calendar-day); border-radius: var(--radius-pill); }
+.calendar-day[data-past] .calendar-day-select time { color: var(--muted); }
+.calendar-day[data-mine] .calendar-day-select time { background: var(--accent); color: var(--panel); font-weight: var(--weight-bold); }
+.calendar-day-select[aria-current="date"] time { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: var(--weight-bold); }
+.calendar-day[data-mine] .calendar-day-select[aria-current="date"] time { outline-offset: 1px; }
 
 /* Compact month overview; full names and coverage remain in the selected-day agenda. */
 .calendar-day-count { display: none; }
-/* Dot = meeting type (fill), its border = coverage; only shown in the phone grid. */
+/* Hollow dot = a meeting that is not yours; «!» = people missing. Only in the phone grid. */
 .calendar-day-dots { display: none; }
-.calendar-dot { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: var(--muted); }
-.calendar-dot[data-coverage="green"] { border-color: var(--status-green); }
-.calendar-dot[data-coverage="yellow"] { border-color: var(--status-yellow); }
-.calendar-dot[data-coverage="red"] { border-color: var(--status-red); }
-.calendar-dot[data-coverage="gray"] { border-color: var(--status-gray); }
-.calendar-dots-more { font-size: var(--text-xs); line-height: 10px; color: var(--muted); }
+.calendar-dot { box-sizing: border-box; flex: none; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--muted); }
+.calendar-day-missing { color: var(--status-yellow); font-size: var(--text-sm); font-weight: var(--weight-heavy); line-height: var(--leading-display); }
+/* What the marks mean, in one line under the month. */
+.calendar-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); list-style: none; margin: var(--space-2) 0 0; padding: 0; color: var(--muted); font-size: var(--text-sm); }
+.calendar-key li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.calendar-key-day { box-sizing: border-box; width: 0.875rem; height: 0.875rem; border-radius: var(--radius-pill); }
+.calendar-key-day[data-mine] { background: var(--accent); }
+.calendar-key-day[data-today] { border: 2px solid var(--accent); }
+@media (min-width: 701px) {
+  .shell:not([data-preview="mobile"]) .calendar-key-phone { display: none; }
+}
+/* Under the month the rows live inside its card: no second box. */
+.calendar-selected-day .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.calendar-tile { display: inline-flex; flex: none; }
+.calendar-tile[data-mine] > .date-tile { background: var(--accent); color: var(--panel); }
+.calendar-line { display: block; }
+.calendar-turn { color: var(--accent); font-weight: var(--weight-strong); }
+.calendar-missing { color: var(--status-yellow); font-weight: var(--weight-strong); }
 @media (max-width: 700px) {
   .calendar-day > details,
   .calendar-day > .calendar-day-pair,
@@ -371,16 +389,15 @@ h3 {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 3px;
+    bottom: 0;
+    height: calc(var(--calendar-marks) - var(--space-1));
     display: flex;
     justify-content: center;
-    gap: var(--space-inset);
+    align-items: center;
+    gap: var(--space-1);
     pointer-events: none;
   }
   .calendar-legend { display: none; }
-  .calendar-legend-fold { margin: var(--space-2) 0; }
-  .calendar-legend-fold summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-  .calendar-legend-fold ul { margin: var(--space-1) 0; padding-left: var(--space-4); }
   /* Creating goes through the selected-day card; the in-cell link only shows for keyboard focus. */
   .calendar-day .calendar-add { position: absolute; width: 1px; height: 1px; min-height: 0; min-width: 0; overflow: hidden; clip-path: inset(50%); }
   .calendar-day .calendar-add:focus-visible { width: 44px; height: 44px; clip-path: none; background: var(--panel); z-index: 1; }
@@ -407,6 +424,10 @@ h3 {
 .meeting-row-actions > details { flex-basis: 100%; }
 .calendar-month-layout { display: grid; gap: var(--space-5); align-items: start; }
 .calendar-month-layout > * { min-width: 0; }
+.month-coverage { margin-top: var(--space-group); }
+@media (max-width: 700px) {
+  .calendar-month-layout { gap: 0; }
+}
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
  .shell:not([data-preview="mobile"]) .calendar-month-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
  .shell:not([data-preview="mobile"]) .calendar-month-layout .calendar-selected-day { margin-top: var(--space-4); border-top: 0; border-left: 1px solid var(--control); padding: 0 0 0 var(--space-5); }

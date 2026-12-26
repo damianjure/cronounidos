@@ -903,14 +903,14 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   }
   await day13.click();
   await expect(
-    page.getByRole("region", { name: "Agenda del día seleccionado" }),
+    page.getByRole("region", { name: "Reuniones del día" }),
   ).toContainText(metadata.title);
   await expect(
-    page.getByRole("region", { name: "Agenda del día seleccionado" }),
+    page.getByRole("region", { name: "Reuniones del día" }),
   ).toContainText("10:00");
   await expect(
     page
-      .getByRole("region", { name: "Agenda del día seleccionado" })
+      .getByRole("region", { name: "Reuniones del día" })
       .getByRole("link", { name: new RegExp(metadata.title) }),
   ).toHaveAttribute(
     "href",
