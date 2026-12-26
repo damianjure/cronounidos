@@ -447,26 +447,26 @@
   background: transparent;
 }
 .shell[data-preview="mobile"] .calendar-panel { padding: var(--space-2); }
-.shell[data-preview="mobile"] .calendar-grid { gap: var(--space-hairline); }
-.shell[data-preview="mobile"] .calendar-day { padding: 0; position: relative; min-height: 44px; }
-.shell[data-preview="mobile"] .calendar-day h3 { padding: 0; }
-.shell[data-preview="mobile"] .calendar-day h3 .calendar-day-select { width: calc(100% + 2px); margin-inline: calc(-1 * var(--space-hairline)); }
+.shell[data-preview="mobile"] .calendar-grid { gap: 0; }
+.shell[data-preview="mobile"] .calendar-day { padding: 0; position: relative; min-height: 44px; border-width: 1px 0 0; border-radius: 0; }
+.shell[data-preview="mobile"] .calendar-day h3 { margin: 0; padding: 0; }
+.shell[data-preview="mobile"] .calendar-day h3 .calendar-day-select { display: flex; justify-content: center; align-items: flex-start; min-height: calc(var(--calendar-day) + var(--calendar-marks)); padding: var(--space-compact) 0 0; }
 .shell[data-preview="mobile"] .calendar-day > details,
 .shell[data-preview="mobile"] .calendar-day > .calendar-meeting { display: none; }
 .shell[data-preview="mobile"] .calendar-day-dots {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 3px;
+  bottom: 0;
+  height: calc(var(--calendar-marks) - var(--space-1));
   display: flex;
   justify-content: center;
-  gap: var(--space-inset);
+  align-items: center;
+  gap: var(--space-1);
   pointer-events: none;
 }
 .shell[data-preview="mobile"] .calendar-legend { display: none; }
-.shell[data-preview="mobile"] .calendar-legend-fold { display: block; margin: var(--space-2) 0; }
-.shell[data-preview="mobile"] .calendar-legend-fold summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.shell[data-preview="mobile"] .calendar-legend-fold ul { margin: var(--space-1) 0; padding-left: var(--space-4); }
+.shell[data-preview="mobile"] .calendar-month-layout { gap: 0; }
 .shell[data-preview="mobile"] .calendar-day .calendar-add { position: absolute; width: 1px; height: 1px; min-height: 0; min-width: 0; overflow: hidden; clip-path: inset(50%); }
 .shell[data-preview="mobile"] .calendar-day .calendar-add:focus-visible { width: 44px; height: 44px; clip-path: none; background: var(--panel); z-index: 1; }
 

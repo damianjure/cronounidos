@@ -34,6 +34,7 @@ const render = (count: number) =>
         ].slice(0, count) as never[],
         range: monthRange("2026-12"),
         canCreate: false,
+        today: "2026-12-01",
         initialDay: "2026-12-12",
       }),
     ),

@@ -50,10 +50,6 @@ it("the legend sits under the month and the selected day stays in view", () => {
     String.raw`\.calendar-month-layout \.calendar-selected-day`,
     "position: sticky;",
   );
-  rule(
-    String.raw`\.calendar-selected-day \.calendar-meeting`,
-    "padding: var\\(--space-2\\) var\\(--space-3\\);",
-  );
 });
 
 it("a day with two meetings lists both without a fold", () => {
@@ -68,6 +64,7 @@ it("a day with two meetings lists both without a fold", () => {
       meetings,
       range: monthRange("2026-11"),
       canCreate: false,
+      today: "2026-11-01",
       initialDay: "2026-11-01",
     }),
   );

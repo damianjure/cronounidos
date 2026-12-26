@@ -37,22 +37,23 @@ const html = (meetings: CalendarMeeting[]) =>
       meetings,
       range,
       canCreate: false,
+      today: "2026-10-01",
       initialDay: "2026-10-18",
     }),
   ).replaceAll("<!-- -->", "");
 const cell = (out: string, day: string) =>
   out.split("<section").find((s) => s.includes(`aria-label="${day}"`)) ?? "";
 
-// DECISIONS 10/12/2026: «En el mes, un punto neutro indica que hay reuniones y
-// el azul marca el día elegido; los estados se leen en texto.»
-it("a day with a meeting shows one neutral dot, with no type or coverage color", () => {
+// DECISIONS 26/12/2026: one hollow dot per meeting that is not yours; neither
+// the type nor the coverage color goes on it.
+it("a day with a meeting shows one hollow dot, with no type or coverage color", () => {
   const out = cell(
     html([meeting(1, "2026-10-18", 9, 10, "#336699")]),
     "2026-10-18",
   );
   // The phone's dots (the approved canvas); desktop chips keep their own card.
   const dots = out.match(
-    /<span class="calendar-day-dots"[^]*?<\/span><\/span>/,
+    /<span class="calendar-day-dots"[^]*?<\/span>(<span class="calendar-day-missing">!<\/span>)?<\/span>/,
   )![0];
   expect(dots.match(/class="calendar-dot"/g)).toHaveLength(1);
   expect(dots).not.toContain("background:");
@@ -63,32 +64,30 @@ it("a day with a meeting shows one neutral dot, with no type or coverage color",
   );
 });
 
-it("a day with several meetings still shows one dot, without a +N count", () => {
+it("a day with several meetings shows up to three dots, without a +N count", () => {
   const many = [1, 2, 3, 4, 5].map((n) =>
     meeting(n, "2026-10-18", n, 10, "#336699"),
   );
   const out = cell(html(many), "2026-10-18");
-  expect(out.match(/class="calendar-dot"/g)).toHaveLength(1);
-  expect(out).not.toContain("+4");
+  expect(out.match(/class="calendar-dot"/g)).toHaveLength(3);
+  expect(out).not.toContain("+2");
 });
 
 it("an empty day has no dots", () => {
   expect(cell(html([]), "2026-10-18")).not.toContain("calendar-dot");
 });
 
-it("the legend line shows from tablet up and the fold only on phones", () => {
+it("the color legend and the type key show from tablet up only", () => {
   const out = renderToStaticMarkup(h(CalendarLegend));
   expect(out).toMatch(/<p class="muted calendar-legend">[^<]*verde 90%/);
-  expect(out).toContain("calendar-legend-fold");
+  expect(out).not.toContain("<details");
   const phone = /max-width:\s*700px/;
   expect(cssValue(".calendar-legend", "display", phone)).toBe("none");
-  expect(
-    cssValue(".calendar-legend-fold", "display", /min-width:\s*701px/),
-  ).toBe("none");
+  expect(cssValue(".calendar-types", "display", phone)).toBe("none");
   expect(cssValue(".calendar-day-count", "display", phone)).toBe("none");
 });
 
-it("phone cells are 44px: the number sits on top and the dots at the bottom", () => {
+it("phone cells are 44px or more: the number on top and the marks at the bottom", () => {
   const phone = /max-width:\s*700px/;
   expect(cssValue(".calendar-day", "min-height", phone)).toBe("44px");
   expect(

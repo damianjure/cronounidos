@@ -207,14 +207,6 @@
   .shell:not([data-preview="mobile"]) .calendar-day-pair .calendar-meeting small {
     display: none;
   }
-  .shell:not([data-preview="mobile"]) .calendar-selected-day .calendar-meeting {
-    padding: var(--space-2) var(--space-3);
-  }
-  .shell:not([data-preview="mobile"]) .calendar-selected-day .calendar-indicator {
-    flex-basis: 8px;
-    width: 8px;
-    height: 8px;
-  }
 }
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
   .shell:not([data-preview="mobile"]) .calendar-month-layout {
@@ -409,13 +401,13 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
   .shell:not([data-preview="mobile"]) .calendar-day > .calendar-day-pair,
   .shell:not([data-preview="mobile"]) .calendar-day > .calendar-meeting { display: none; }
   .shell:not([data-preview="mobile"]) .calendar-day { min-height: 78px; padding: var(--space-compact) var(--space-1); }
-  .shell:not([data-preview="mobile"]) .calendar-grid { gap: var(--space-compact); }
+  .shell:not([data-preview="mobile"]) .calendar-grid { --calendar-day: 1.5rem; gap: var(--space-compact); }
   .shell:not([data-preview="mobile"]) .calendar-day h3 { margin: 0; }
   /* The whole cell is the 44+ px target: the day button itself covers it, number on top. */
   .shell:not([data-preview="mobile"]) .calendar-day { position: relative; }
   .shell:not([data-preview="mobile"]) .calendar-day h3 .calendar-day-select { position: absolute; inset: 0; width: auto; margin: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: var(--space-1); }
   .shell:not([data-preview="mobile"]) .calendar-day h3 .calendar-day-select[aria-pressed="true"] { background: transparent; outline: 2px solid var(--accent); outline-offset: -2px; }
-  .shell:not([data-preview="mobile"]) .calendar-day > .calendar-chips { margin-top: var(--space-5); pointer-events: none; }
+  .shell:not([data-preview="mobile"]) .calendar-day > .calendar-chips { margin-top: calc(var(--calendar-day) + var(--space-1)); pointer-events: none; }
   .shell:not([data-preview="mobile"]) .calendar-day .calendar-add { position: absolute; inset: auto 0 0; z-index: 1; min-height: 34px; }
 }
 /* Stage view drops the card background, so «Ahora» reads on the stage background: page text, not the card's own foreground. */
