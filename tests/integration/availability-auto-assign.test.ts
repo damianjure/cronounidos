@@ -89,6 +89,25 @@ describe("availability «puedo» auto-assigns the primary function", () => {
     );
   });
 
+  it("«puedo» does not bring back who was taken off that meeting by hand", async () => {
+    const t = await meetingOn([
+      { team: x.teams.music, role: guitar, priority: "critical" },
+    ]);
+    await respond(U.musicCollab, t.day, "can");
+    const [held] = (
+      await x.w.db.query<{ id: string; status: string; version: number }>(
+        `select a.id,a.status::text,m.version from public.assignments a join public.meetings m on m.id=a.meeting_id where a.meeting_id='${t.m}'`,
+      )
+    ).rows;
+    await x.w.as(
+      U.musicResp,
+      `select public.release_meeting_position('${t.pos(0)}',${held.version},'${held.id}','${held.status}',(select responded_at from public.assignments where id='${held.id}'))`,
+    );
+    expect(await heads(t.m)).toEqual([]);
+    expect(await respond(U.musicCollab, t.day, "can")).toBe("ALLOWED");
+    expect(await heads(t.m)).toEqual([]);
+  });
+
   it("without a position for that function the person stays available and unassigned", async () => {
     const t = await meetingOn([
       { team: x.teams.music, role: voice, priority: "required" },

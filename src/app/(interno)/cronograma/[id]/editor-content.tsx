@@ -6,6 +6,7 @@ import {
   canPublish as loadCanPublish,
   loadReview,
   loadSnapshot,
+  managesTemplates,
   MeetingNotFoundError,
   loadCatalog,
 } from "@/lib/editor/server";
@@ -196,6 +197,7 @@ export async function EditorContent({
     pickerData,
     preacherControls,
     slidesMarks,
+    canSaveTemplate,
   ] = await Promise.all([
     // «Compartir» after publishing: the same permission as the share page.
     loadMeetingNav(id),
@@ -265,6 +267,7 @@ export async function EditorContent({
           approved.client.rpc("list_message_slides_marks", { p_meeting: id }),
         ).then((r) => (r.error ? null : slidesMarksSchema.safeParse(r.data)))
       : null,
+    managesTemplates().catch(() => false),
   ]);
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const canShare =
@@ -358,6 +361,7 @@ export async function EditorContent({
           )}
           canCreatePerson={canCreatePerson}
           canPublish={canPublish}
+          canSaveTemplate={canSaveTemplate}
           canShare={canShare}
           initialReview={review}
           publicAgenda={publicAgenda}

@@ -178,7 +178,7 @@ export async function saveTemplate(form: FormData) {
   redirect(`${back}?guardada=plantilla`);
 }
 
-/** A template written in Ajustes; `insert` is gated by the `plan` policy. */
+/** A template written in Ajustes; only Admin and the Coordinador pass the policy. */
 export async function createTemplate(form: FormData) {
   const a = await editorContext();
   const name = nameSchema.safeParse(form.get("name"));

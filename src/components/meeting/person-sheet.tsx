@@ -113,6 +113,7 @@ export function PersonSheet({
   closed,
   asking,
   canReplace,
+  release,
   meeting,
 }: {
   /** Named in the confirmation dialog, when the caller has it. */
@@ -122,6 +123,8 @@ export function PersonSheet({
   closed: boolean;
   asking?: Map<string, string>;
   canReplace: (place: Place) => string | undefined;
+  /** «Quitar del puesto», for who may staff that post. */
+  release?: (place: Place) => React.ReactNode;
 }) {
   const bulk = waitingPlaces(person).flatMap((place) =>
     place.row ? [place.row] : [],
@@ -186,6 +189,7 @@ export function PersonSheet({
               Ajustar puesto
             </SheetButton>
           );
+          const takeOff = release?.(place);
           const past = position && position.history.length > 0 && (
             <SheetButton to={`historial:${position.id}`} className="sheet-row">
               Historial de personas
@@ -258,11 +262,12 @@ export function PersonSheet({
                   back="personas"
                 />
               )}
-              {(change || adjust || past || answers) && (
+              {(change || adjust || takeOff || past || answers) && (
                 <details>
                   <summary>Más opciones</summary>
                   {change}
                   {adjust}
+                  {takeOff}
                   {past}
                   {answers}
                 </details>

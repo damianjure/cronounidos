@@ -13,6 +13,7 @@ import {
   adjustPosition,
   configurePosition,
   justifyConflict,
+  releasePosition,
   replaceBlockPerson,
   staffPosition,
 } from "@/lib/staffing-actions";
@@ -302,4 +303,48 @@ it("replacing who does an activity says it stays in the draft", async () => {
     }),
   );
   expect(m.redirect).toHaveBeenCalledWith(`${back}?ok=borrador`);
+});
+const taken = "00000000-0000-4000-8000-000000000004";
+const off = (over: Record<string, string> = {}) =>
+  form({
+    confirmed: "1",
+    back: "personas",
+    meetingId: meeting,
+    version: "7",
+    positionId: position,
+    expected: taken,
+    status: "confirmed",
+    respondedAt: "",
+    ...over,
+  });
+it("releasing: only after the yes of the dialog, and never without who holds the post", async () => {
+  await releasePosition(off({ confirmed: "" }));
+  await releasePosition(off({ expected: "" }));
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.redirect.mock.calls).toEqual([
+    [`${back}?error=datos`],
+    [`${back}?error=datos`],
+  ]);
+});
+it("releasing: sends what the sheet showed and goes back to Personas", async () => {
+  await releasePosition(off());
+  expect(m.rpc.mock.calls).toEqual([
+    [
+      "release_meeting_position",
+      {
+        p_position: position,
+        p_version: 7,
+        p_expected: taken,
+        p_status: "confirmed",
+        p_responded_at: null,
+      },
+    ],
+  ]);
+  expect(m.revalidate).toHaveBeenCalledWith(back);
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?ok=1`);
+});
+it("releasing: a post that changed meanwhile says so", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: withCode("Staffing conflict") });
+  await releasePosition(off());
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?error=conflicto`);
 });

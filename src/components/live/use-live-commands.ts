@@ -20,7 +20,8 @@ import {
 } from "@/lib/live-actions";
 import type { useLiveSync } from "./use-live-sync";
 
-type Command = "start" | "next" | "next_part" | "finish_block" | "close";
+type Command =
+  "start" | "next" | "next_part" | "previous" | "finish_block" | "close";
 
 export function useLiveCommands({
   meetingId,

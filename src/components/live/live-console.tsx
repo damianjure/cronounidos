@@ -144,7 +144,8 @@ export function LiveConsole({
     if (action === "stage") setStage(true);
     else if (action === "sync") void refresh();
     else if (action === "release") void changeControl("release");
-    else if (action === "finish_block") void operate("finish_block");
+    else if (action === "finish_block" || action === "previous")
+      void operate(action);
     else if (action === "handover") {
       loadCandidates(readLiveCandidates, setCandidates);
       setDialog("handover");
@@ -231,6 +232,7 @@ export function LiveConsole({
     canRequestInterruption: interrupted.canRequest,
     canClose: canStartClose,
     running: snapshot.status === "running",
+    canGoBack: Boolean(snapshot.previousStep),
     allDone,
     stage: !finished,
   });

@@ -121,6 +121,8 @@ it("the menu finishes a block, syncs, releases and opens its dialogs", async () 
       .map((d) => d.props.title);
   await select("finish_block");
   expect(sent().map((c) => c.command)).toEqual(["finish_block"]);
+  await select("previous");
+  expect(sent().map((c) => c.command)).toEqual(["finish_block", "previous"]);
   const before = reads();
   await select("sync");
   expect(reads()).toBe(before + 1);

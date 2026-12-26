@@ -479,7 +479,7 @@ export default async function Catalogos({
           {messages[params.error] ?? "No se pudo completar la operación."}
         </p>
       )}
-      {meetingsCut && (
+      {generalBases && meetingsCut && (
         <p className="notice" role="status">
           Las listas de reuniones muestran solo las {MEETINGS_LIMIT} más
           recientes; las anteriores no aparecen para elegir acá.
@@ -501,28 +501,30 @@ export default async function Catalogos({
       )}
       {view === "reuniones" && (
         <>
-          <section className="panel">
-            <h2>Plantillas de reunión</h2>
-            {templateRows.length > 0 ? (
-              <PersonSheetRows rows={templateRows} />
-            ) : (
-              <>
-                <p className="muted">Todavía no hay plantillas.</p>
-                <Link
-                  className="button button-primary"
-                  href="/cronograma/catalogos/plantilla-nueva?ejemplo=1"
-                >
-                  Usar el ejemplo «Culto dominical»
-                </Link>
-              </>
-            )}
-            <TapList label="Nueva plantilla">
-              <TapRow
-                href="/cronograma/catalogos/plantilla-nueva"
-                title="+ Plantilla en blanco"
-              />
-            </TapList>
-          </section>
+          {generalBases && (
+            <section className="panel">
+              <h2>Plantillas de reunión</h2>
+              {templateRows.length > 0 ? (
+                <PersonSheetRows rows={templateRows} />
+              ) : (
+                <>
+                  <p className="muted">Todavía no hay plantillas.</p>
+                  <Link
+                    className="button button-primary"
+                    href="/cronograma/catalogos/plantilla-nueva?ejemplo=1"
+                  >
+                    Usar el ejemplo «Culto dominical»
+                  </Link>
+                </>
+              )}
+              <TapList label="Nueva plantilla">
+                <TapRow
+                  href="/cronograma/catalogos/plantilla-nueva"
+                  title="+ Plantilla en blanco"
+                />
+              </TapList>
+            </section>
+          )}
           <section className="panel">
             <h2>Tipos de reunión</h2>
             <PersonSheetRows rows={meetingTypeRows} />
@@ -536,20 +538,24 @@ export default async function Catalogos({
           <details className="page-help">
             <summary>Cómo funciona</summary>
             <dl className="facts">
-              <dt>Plantillas</dt>
-              <dd>
-                Se crean acá o desde el editor, con «Guardar como plantilla».
-                Los cambios valen para reuniones nuevas y sus confirmaciones
-                empiezan de cero.
-              </dd>
-              <dt>Aplicar a existentes</dt>
-              <dd>
-                Si alguna cambió, no se modifica ninguna. Responsables y
-                confirmaciones quedan solo en actividades con igual nombre y
-                tipo; las asignaciones anteriores van al historial. Una
-                publicada mantiene su versión y recibe un borrador; si ya tiene
-                uno abierto, no aparece.
-              </dd>
+              {generalBases && (
+                <>
+                  <dt>Plantillas</dt>
+                  <dd>
+                    Se crean acá o desde el editor, con «Guardar como
+                    plantilla». Los cambios valen para reuniones nuevas y sus
+                    confirmaciones empiezan de cero.
+                  </dd>
+                  <dt>Aplicar a existentes</dt>
+                  <dd>
+                    Si alguna cambió, no se modifica ninguna. Responsables y
+                    confirmaciones quedan solo en actividades con igual nombre y
+                    tipo; las asignaciones anteriores van al historial. Una
+                    publicada mantiene su versión y recibe un borrador; si ya
+                    tiene uno abierto, no aparece.
+                  </dd>
+                </>
+              )}
               <dt>Tipos de reunión</dt>
               <dd>Se eligen en «Tipo» al crear una reunión.</dd>
               <dt>Reuniones habituales</dt>

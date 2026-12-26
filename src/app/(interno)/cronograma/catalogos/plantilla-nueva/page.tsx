@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { TemplateForm } from "@/components/catalog/template-form";
 import { newMeetingHref } from "@/lib/new-meeting";
-import { EditorPermissionDeniedError, loadCatalog } from "@/lib/editor/server";
+import {
+  EditorPermissionDeniedError,
+  loadCatalog,
+  managesTemplates,
+} from "@/lib/editor/server";
 import { editorContext } from "@/lib/editor/server";
 import { EXAMPLE_TEMPLATE, exampleQuantity } from "@/lib/editor/template-form";
 
@@ -30,6 +34,7 @@ export default async function NewTemplate({
     if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
+  if (!(await managesTemplates())) notFound();
   const [catalog, teams] = await Promise.all([
     loadCatalog(),
     a.client

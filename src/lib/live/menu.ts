@@ -8,6 +8,7 @@ export type LiveMenuAction =
   | "interrupt"
   | "sync"
   | "release"
+  | "previous"
   | "finish_block"
   | "close";
 export type LiveMenuInput = {
@@ -20,6 +21,8 @@ export type LiveMenuInput = {
   /** Closing the meeting (Responsable, Admin or confirmed Integrante). */
   canClose: boolean;
   running: boolean;
+  /** There is a step to go back to (snapshot.previousStep). */
+  canGoBack?: boolean;
   allDone: boolean;
   /** «Vista escenario» lives here for whoever has this menu; others keep a button. */
   stage?: boolean;
@@ -35,6 +38,8 @@ export function liveMenu(input: LiveMenuInput): {
   if (input.canRequestInterruption) leaders.push("interrupt");
   const more: LiveMenuAction[] = ["sync"];
   if (input.running) more.unshift("finish_block");
+  if (input.running && input.holdsControl && input.canGoBack)
+    more.unshift("previous");
   if (input.running && input.holdsControl) more.push("release");
   if (input.running && input.canClose && !input.allDone) more.push("close");
   const everyone: LiveMenuAction[] = ["message", "note"];

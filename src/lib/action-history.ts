@@ -135,6 +135,7 @@ const words: Record<string, string> = {
   "rehearsals:withdrawn": "Un equipo se retiró de un ensayo",
   "participation:state_recorded": "Se registró la participación",
   "live:start": "Comenzó la reunión en vivo",
+  "live:previous": "Se volvió a la actividad anterior en vivo",
   "live:close": "Se cerró la reunión en vivo",
   "live:control_start": "Se tomó el control del en vivo",
   "live:control_take": "Se tomó el control del en vivo",
@@ -220,6 +221,10 @@ const sentences: Record<string, Sentence> = {
       : `${who} asignó a ${r.subject}${inTeam(r)}`,
   "assignments:changed": (who, r) => {
     const own = who === r.subject;
+    if (r.detail?.released)
+      return own
+        ? `${who} dejó su puesto${inTeam(r)}`
+        : `${who} quitó a ${r.subject} de su puesto${inTeam(r)}`;
     const answer = answers[String(r.detail?.status)];
     if (answer) return `${who} ${own ? answer.own : answer.of(r)}${inTeam(r)}`;
     return own

@@ -196,7 +196,7 @@ describe("copying the meeting", () => {
     ) => Promise<string | null>;
 
   it("opens the sheet from the menu", async () => {
-    const screen = await open();
+    const screen = await open({ canSaveTemplate: true });
     const ref = screen.one("DuplicateSheet").props.dialogRef as {
       current: unknown;
     };

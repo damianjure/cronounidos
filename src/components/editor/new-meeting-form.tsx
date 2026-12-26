@@ -530,8 +530,9 @@ export function NewMeetingForm({
             <dt>Plantillas</dt>
             <dd>
               {templates.length === 0 && "Todavía no hay plantillas. "}
-              Se crean en Ajustes de reuniones o desde el editor. Las tareas de
-              los equipos se copian siempre, sin personas asignadas.
+              Las crean Admin o el Coordinador, en Ajustes de reuniones o desde
+              el editor. Las tareas de los equipos se copian siempre, sin
+              personas asignadas.
             </dd>
           </dl>
         </details>

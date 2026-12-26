@@ -8,6 +8,7 @@ import {
   Pause,
   RefreshCw,
   SkipForward,
+  Undo2,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const ITEMS: Record<LiveMenuAction, { label: string; icon: LucideIcon }> = {
   note: { label: "Ver indicación de la actividad", icon: FileText },
   handover: { label: "Ceder el control", icon: ArrowLeftRight },
   interrupt: { label: "Interrumpir jornada", icon: Pause },
+  previous: { label: "Volver", icon: Undo2 },
   finish_block: { label: "Finalizar actividad sin avanzar", icon: SkipForward },
   release: { label: "Soltar el control", icon: LogOut },
   sync: { label: "Sincronizar ahora", icon: RefreshCw },
@@ -39,12 +41,15 @@ export function LiveActionsMenu({
   everyone,
   leaders,
   more,
+  previousName,
   disabled,
   onSelect,
 }: {
   everyone: LiveMenuAction[];
   leaders: LiveMenuAction[];
   more: LiveMenuAction[];
+  /** What «Volver» reopens, said in its label. */
+  previousName?: string;
   /** Actions that need the network while offline. */
   disabled: (action: LiveMenuAction) => boolean;
   onSelect: (action: LiveMenuAction) => void;
@@ -59,7 +64,9 @@ export function LiveActionsMenu({
         onSelect={() => onSelect(action)}
       >
         <Icon size={20} aria-hidden="true" />
-        {label}
+        {action === "previous" && previousName
+          ? `${label} a «${previousName}»`
+          : label}
       </DropdownMenuItem>
     );
   };

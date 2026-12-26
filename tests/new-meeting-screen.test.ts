@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   editor: vi.fn(),
   teams: vi.fn(),
   active: vi.fn(),
+  templates: vi.fn(),
 }));
 vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
   creationPreview: vi.fn(),
@@ -16,6 +17,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/editor/server", () => ({
   canEditMeetings: m.canEdit,
   editorContext: m.editor,
+  managesTemplates: m.templates,
   loadCatalog: async () => ({ meetingTypes: [], series: [] }),
   EditorPermissionDeniedError: class extends Error {},
 }));
@@ -105,6 +107,17 @@ describe("one form at a time", () => {
     const lead = await page();
     expect(lead).toContain("Crear reunión de equipo");
     expect(lead).not.toContain("tipo=equipo");
+  });
+});
+
+describe("the ready-made example, while there is no template", () => {
+  it("is offered only to who may keep templates", async () => {
+    m.templates.mockResolvedValue(true);
+    expect(await page()).toContain("/cronograma/catalogos/plantilla-nueva");
+    m.templates.mockResolvedValue(false);
+    const html = await page();
+    expect(html).not.toContain("plantilla-nueva");
+    expect(html).toContain("Crear borrador");
   });
 });
 

@@ -10,7 +10,9 @@ import {
 import { z } from "zod";
 import { isDbError } from "@/lib/db-errors";
 import { reviewSchema, type MeetingReview } from "./review";
-import { permissionRpc } from "@/lib/permission-rpc";
+import { isProducer } from "@/lib/nav";
+import { loadNavContext } from "@/lib/nav-context";
+import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
 import { readAll } from "@/lib/read-all";
 export class EditorPermissionDeniedError extends Error {
   readonly reason =
@@ -96,6 +98,21 @@ export async function canPublish() {
     console.error("can_publish_meetings failed", "unavailable");
     return false;
   }
+}
+/**
+ * Who creates, changes or deletes meeting templates: Admin and the Coordinador.
+ * Mirrors private.manages_general_bases, so nothing is offered that the
+ * database refuses. Fails closed.
+ */
+export async function managesTemplates() {
+  const a = await editorContext();
+  const nav = await loadNavContext(
+    a.client,
+    a.orgId,
+    a.user.id,
+    permissionAsker(a.client),
+  ).catch(() => null);
+  return nav ? isProducer(nav) : false;
 }
 // The pending review (or returned reason) of a draft. Fails closed to «no
 // review» so a missing migration never takes the editor down.
