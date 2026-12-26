@@ -63,6 +63,7 @@ export function LiveActionBar({
           everyone={menu.everyone}
           leaders={menu.leaders}
           more={menu.more}
+          previousName={snapshot.previousStep?.name}
           disabled={(action) =>
             action === "message" || action === "note"
               ? action === "message" && !online

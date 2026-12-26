@@ -93,6 +93,8 @@ export const liveSnapshot = z.object({
         .default([]),
     }),
   ),
+  // What «Volver» would reopen; null when there is nothing to undo.
+  previousStep: z.object({ name: z.string() }).nullable().default(null),
   // One message on the stage at a time; visible to every live reader.
   stageMessage: z
     .object({ id: z.uuid(), body: z.string(), at: instant })
@@ -133,7 +135,14 @@ export const liveCommand = z.object({
   meetingId: z.uuid(),
   version: z.number().int().nonnegative(),
   requestId: z.uuid(),
-  command: z.enum(["start", "next", "next_part", "finish_block", "close"]),
+  command: z.enum([
+    "start",
+    "next",
+    "next_part",
+    "previous",
+    "finish_block",
+    "close",
+  ]),
 });
 export function liveTiming(snapshot: LiveSnapshot, now: number) {
   if (!Number.isFinite(now)) throw new Error("Reloj inválido");

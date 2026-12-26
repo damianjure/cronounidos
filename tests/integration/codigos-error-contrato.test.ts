@@ -339,6 +339,11 @@ const reshapedLater = [
   "cancel_left_swaps",
   "swaps_follow_team",
   "keep_shared_song",
+  // Tres decisiones del 26/12/2026: «Volver» en vivo y «Quitar del puesto».
+  "live_previous_step",
+  "transition_live",
+  "validate_replacement_chain",
+  "release_meeting_position",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

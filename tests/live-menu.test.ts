@@ -56,6 +56,22 @@ it("keeps the existing technical actions, closing only when it can", () => {
   expect(liveMenu({ ...base, running: false }).more).toEqual(["sync"]);
 });
 
+it("offers going back first, only with the control, running and with somewhere to go", () => {
+  const back = { ...base, canGoBack: true };
+  expect(liveMenu(back).more).toEqual([
+    "previous",
+    "finish_block",
+    "sync",
+    "release",
+  ]);
+  for (const no of [
+    { canGoBack: false },
+    { holdsControl: false },
+    { running: false },
+  ])
+    expect(liveMenu({ ...back, ...no }).more).not.toContain("previous");
+});
+
 it("puts «Vista escenario» in the menu of who has it, after message and note", () => {
   expect(liveMenu({ ...base, stage: true }).everyone).toEqual([
     "message",

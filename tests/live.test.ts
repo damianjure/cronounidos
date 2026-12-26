@@ -31,6 +31,7 @@ function fixture(): LiveSnapshot {
     closedBy: null,
     activeBlockId: null,
     activePartId: null,
+    previousStep: null,
     serverNow: time(0),
     blocks: [600, 300].map((durationSeconds, i) => ({
       id: crypto.randomUUID(),
