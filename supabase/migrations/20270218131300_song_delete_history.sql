@@ -7,7 +7,7 @@
 -- change (policy delete_rows).
 -- A setlist already shared keeps its songs as JSON, without a key, and is what a
 -- finished meeting shows: that is use too, so a trigger refuses with the same code
--- as a key.
+-- as a key. It runs after the delete, like the keys, so theirs answer first.
 -- Reverse: add the four keys again without `on delete cascade` and drop the
 -- trigger and its function. Re-runnable.
 alter table private.song_lyrics_history
@@ -36,10 +36,10 @@ begin
       and s.items @> jsonb_build_array(jsonb_build_object('songId', old.id))) then
     raise exception 'Song in use' using errcode = 'foreign_key_violation';
   end if;
-  return old;
+  return null;
 end $$;
 revoke all on function private.keep_shared_song() from public, anon, authenticated;
 
 drop trigger if exists keep_shared_song on public.songs;
-create trigger keep_shared_song before delete on public.songs
+create trigger keep_shared_song after delete on public.songs
   for each row execute function private.keep_shared_song();
