@@ -29,6 +29,14 @@ type DeclinedPost = Parameters<typeof saidNoTo>[0] & {
   person_id: string;
   meeting_required_positions: { team_id: string };
 };
+type ServedMeeting = {
+  id: string;
+  date: string;
+  assignments: {
+    person_id: string;
+    meeting_required_positions: { team_id: string };
+  }[];
+};
 type LiveReplacement = {
   id: string;
   team_id: string;
@@ -208,7 +216,31 @@ export async function loadPositionsBoard(
           .maybeSingle(),
       )
     : null;
-  const [away, , published, unreachable] = await Promise.all([
+  // One read for every team, from the meetings of those months: asked from
+  // `assignments`, the database checked who may see every assignment ever made
+  // before looking at its date.
+  const servedRead =
+    day && view.teams.length
+      ? readAll(
+          // Same rows the person already reads (assign or confirm).
+          () =>
+            access.client
+              .from("meetings")
+              .select(
+                "id,date,assignments!inner(person_id,meeting_required_positions!inner(team_id))",
+              )
+              .in(
+                "assignments.meeting_required_positions.team_id",
+                view.teams.map((t) => t.id),
+              )
+              .eq("assignments.status", "confirmed")
+              .is("assignments.replaced_by_id", null)
+              .gte("date", since)
+              .lt("date", day),
+          ["id"],
+        )
+      : null;
+  const [away, , published, unreachable, served] = await Promise.all([
     day
       ? access.client
           .from("person_unavailability")
@@ -219,27 +251,12 @@ export async function loadPositionsBoard(
     day
       ? Promise.all(
           view.teams.map(async (t) => {
-            const [r, o, served] = await Promise.all([
+            const [r, o] = await Promise.all([
               access.client.rpc("team_availability", {
                 p_team: t.id,
                 p_dates: [day],
               }),
               access.client.rpc("team_offered_days", { p_team: t.id }),
-              // Same rows the person already reads (assign or confirm).
-              readAll(
-                () =>
-                  access.client
-                    .from("assignments")
-                    .select(
-                      "person_id,meetings!inner(id,date),meeting_required_positions!inner(team_id)",
-                    )
-                    .eq("meeting_required_positions.team_id", t.id)
-                    .eq("status", "confirmed")
-                    .is("replaced_by_id", null)
-                    .gte("meetings.date", since)
-                    .lt("meetings.date", day),
-                ["id"],
-              ),
             ]);
             const broke = (read: {
               error?: { code?: string; message: string } | null;
@@ -286,14 +303,6 @@ export async function loadPositionsBoard(
                     .map((x) => x.person_id),
                 ),
               );
-            if (served.data)
-              servedByTeam.set(
-                t.id,
-                servedSummary(
-                  served.data as unknown as Parameters<typeof servedSummary>[0],
-                  day,
-                ),
-              );
           }),
         )
       : null,
@@ -304,7 +313,22 @@ export async function loadPositionsBoard(
       () => access.client.rpc("unreachable_people", { p_org: access.orgId }),
       ["person_id"],
     ),
+    servedRead,
   ]);
+  if (day && served?.data) {
+    const rows = (served.data as unknown as ServedMeeting[]).flatMap(
+      ({ assignments, ...meetings }) =>
+        assignments.map((post) => ({ ...post, meetings })),
+    );
+    for (const t of view.teams)
+      servedByTeam.set(
+        t.id,
+        servedSummary(
+          rows.filter((x) => x.meeting_required_positions.team_id === t.id),
+          day,
+        ),
+      );
+  }
   const unreachableRows = Array.isArray(unreachable?.data)
     ? (unreachable.data as { person_id: string; reason: string }[])
     : [];

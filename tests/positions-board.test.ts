@@ -47,6 +47,8 @@ function board({
   status = "draft",
   unreachable = ok([]),
   people,
+  served = ok([]),
+  asked = [],
 }: {
   availability?: Record<string, Read>;
   offered?: Record<string, Read>;
@@ -62,18 +64,27 @@ function board({
   unreachable?: Read;
   /** The people of «Música», when Ana is not enough. */
   people?: { id: string; name: string }[];
+  /** Earlier meetings with their confirmed posts, of every team. */
+  served?: Read;
+  /** Filled with the tables read, once per request sent. */
+  asked?: string[];
 }) {
-  const query = (result: Read, whenDeclined = result) => {
+  const query = (table: string, result: Read, whenDeclined = result) => {
     const chain: Record<string, unknown> = {
-      then: (done: (value: Read) => unknown) =>
-        Promise.resolve(result).then(done),
+      then: (done: (value: Read) => unknown) => {
+        asked.push(table);
+        return Promise.resolve(result).then(done);
+      },
     };
     for (const name of ["select", "eq", "in", "is", "gte", "lt", "lte"])
       chain[name] = () => chain;
     for (const name of ["order", "maybeSingle"]) chain[name] = () => chain;
+    // The meeting on screen; the list of `meetings` is the one with who served.
+    if (table === "meetings")
+      chain.maybeSingle = () => query("meeting", ok({ date, status }));
     chain.eq = (column: string, value: unknown) =>
       column === "status" && value === "unavailable"
-        ? query(whenDeclined)
+        ? query("declined", whenDeclined)
         : chain;
     return chain;
   };
@@ -103,10 +114,11 @@ function board({
     },
     from: (table: string) =>
       query(
+        table,
         table === "person_unavailability"
           ? ok(away)
           : table === "meetings"
-            ? ok({ date, status })
+            ? served
             : ok([]),
         table === "assignments" ? declined : undefined,
       ),
@@ -120,6 +132,42 @@ const rows = (value: Awaited<ReturnType<typeof board>>, teamId: string) =>
     .assignGroups(teamId, uuid(8))
     .map((g) => [g.title, g.people[0].detail.split(" · ")[0]]);
 const ana = { id: ANA, name: "Ana Ficticia" };
+
+// Each read of `assignments` walks the whole table checking who may see each
+// row: once per team, eight teams took eight walks at the same time (26/12/2026).
+describe("loadPositionsBoard, who served before", () => {
+  const past = (teamId: string, date: string, n: number) => ({
+    id: uuid(n),
+    date,
+    assignments: [
+      { person_id: ANA, meeting_required_positions: { team_id: teamId } },
+    ],
+  });
+
+  it("asks once for every team and keeps each history in its team", async () => {
+    const asked: string[] = [];
+    const value = await board({
+      asked,
+      served: ok([
+        past(MUSIC, "2099-10-04", 20),
+        past(MUSIC, "2099-10-11", 21),
+        past(MEDIA, "2099-08-02", 22),
+      ]),
+    });
+    expect(asked.filter((table) => table === "meetings")).toHaveLength(1);
+    // Asked from `assignments`, every one ever made is checked first.
+    expect(asked).not.toContain("assignments");
+    const detail = (teamId: string) =>
+      value.assignGroups(teamId, uuid(8))[0].people[0].detail;
+    expect(detail(MUSIC)).toMatch(/11.*2 veces este mes/);
+    expect(detail(MEDIA)).toMatch(/2.*0 veces este mes/);
+  });
+
+  it("says nothing about the past when that read fails", async () => {
+    const value = await board({ served: broken });
+    expect(value.assignGroups(MUSIC, uuid(8))[0].people[0].detail).toBe("");
+  });
+});
 
 describe("loadPositionsBoard availability by team", () => {
   it("keeps «puedo» inside the team that was answered", async () => {
