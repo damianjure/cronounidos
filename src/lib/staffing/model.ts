@@ -47,6 +47,9 @@ export const staffing = z.object({
               status,
               leftTeam,
               replaced: z.boolean(),
+              // Taken off the post, which was left empty (optional: a payload
+              // from before the migration still parses).
+              released: z.boolean().optional(),
               // Who took the place (optional: a payload from before the migration
               // still parses, and then the row only says «Reemplazado»).
               replacementPersonId: z.string().nullable().optional(),
@@ -87,6 +90,15 @@ export const staffRequest = z.object({
   teamName: z.string().optional(),
   ack: z.literal("yes"),
 });
+export const releaseRequest = staffRequest
+  .pick({
+    meetingId: true,
+    version: true,
+    positionId: true,
+    status: true,
+    respondedAt: true,
+  })
+  .extend({ expected: z.uuid() });
 export const conflicts = z.array(
   z.object({
     fingerprint: z.string().regex(/^[a-f0-9]{32}$/),

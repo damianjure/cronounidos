@@ -11,6 +11,7 @@ import { ActivityReplace } from "./activity-replace";
 import { PersonSheet, adjustKey, assignKey } from "./person-sheet";
 import { PositionAdjust, PositionHistory } from "./position-forms";
 import { PositionAssign } from "./positions-assign";
+import { ReleasePosition } from "./release-position";
 import type { Sheet } from "./sheet-host";
 
 /** The sheet that replaces whoever holds a place, or nothing without permission. */
@@ -23,6 +24,46 @@ export function replaceKey(
   if (place.post && place.post.team.canAssign !== false)
     return assignKey(place.post.position);
   return undefined;
+}
+
+/**
+ * What the person learns when taken off a post. A draft tells nobody, and who
+ * already said «no puede» gets no notice either.
+ */
+export function releaseNote(
+  board: Pick<PositionsBoard, "withoutAccount">,
+  teamId: string,
+  assignment: { personId: string; personName: string; status: string },
+  published: boolean,
+) {
+  if (!published || assignment.status === "unavailable") return "";
+  const name = assignment.personName.split(" ")[0];
+  return board.withoutAccount(teamId).has(assignment.personId)
+    ? `${name} no tiene cuenta: avisale vos.`
+    : `Le avisamos a ${name} que ya no está.`;
+}
+
+/** «Quitar del puesto»: the same people who may replace in that post. */
+function releaseRow(
+  id: string,
+  board: PositionsBoard | null,
+  place: Place,
+  published: boolean,
+) {
+  const assignment = place.post?.position.assignment;
+  if (!board || !place.post || !assignment || !replaceKey(board, place))
+    return null;
+  const { team, position } = place.post;
+  return (
+    <ReleasePosition
+      meetingId={id}
+      version={board.view.version}
+      positionId={position.id}
+      assignment={assignment}
+      title={place.title}
+      note={releaseNote(board, team.id, assignment, published)}
+    />
+  );
 }
 
 /** Every sheet the Personas screen can open, by key. */
@@ -60,6 +101,7 @@ export function personasSheets({
           closed={closed}
           asking={asking}
           canReplace={(place) => replaceKey(board, place)}
+          release={(place) => releaseRow(id, board, place, published)}
           meeting={meeting}
         />
       ),

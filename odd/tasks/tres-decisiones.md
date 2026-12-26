@@ -16,7 +16,7 @@ Supuestos: las plantillas de actividad no cambian (la lámina no las toca).
 ## Tasks
 
 - [x] T1 · S1, S2 · inline · migración `volver_en_vivo` + consola (rojo: 9 pruebas; verde: las 9)
-- [ ] T2 · S3, S4 · inline · migración `quitar_del_puesto` + hoja de la persona
+- [x] T2 · S3, S4 · inline · migración `quitar_del_puesto` + hoja de la persona (rojo: 8 pruebas de base; verde)
 - [ ] T3 · S5 · inline · migración `plantillas_solo_coordinador` + Ajustes, editor y «Nueva reunión»
 - [ ] T4 · todas · revisión de permisos (`rls-reviewer`), recorrido por rol con antes y después, documentos
 - [ ] T5 · todas · `npm run verify` y PR

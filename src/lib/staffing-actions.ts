@@ -1,5 +1,6 @@
 "use server";
 import { justifyIfGiven } from "@/lib/justify-unavailable";
+import { isConfirmed } from "@/lib/confirmed";
 import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -10,6 +11,7 @@ import {
   configureRequest,
   conflicts,
   exceptionRequest,
+  releaseRequest,
   requestPositionRequest,
   staffing,
   staffRequest,
@@ -156,6 +158,26 @@ export async function staffPosition(
         ? `ok=asignado&puesto=${p.positionId}`
         : undefined,
   );
+}
+/** «Quitar del puesto»: the post is left empty; it is not a «no puede». */
+export async function releasePosition(form: FormData) {
+  if (!isConfirmed(form)) return await invalid(form, "datos");
+  const value = releaseRequest.safeParse({
+    ...Object.fromEntries(form),
+    respondedAt: form.get("respondedAt") || null,
+  });
+  if (!value.success) return await invalid(form, "datos");
+  const p = value.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("release_meeting_position", {
+    p_position: p.positionId,
+    p_version: p.version,
+    p_expected: p.expected,
+    p_status: p.status,
+    p_responded_at: p.respondedAt,
+  });
+  await finish(form, p.meetingId, error);
 }
 /**
  * Coordination asks a team to fill its posts instead of loading people itself.
