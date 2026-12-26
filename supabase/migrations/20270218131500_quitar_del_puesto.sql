@@ -61,11 +61,15 @@ declare body text; patched text;
 begin
   body = pg_get_functiondef('public.get_meeting_staffing(uuid)'::regprocedure);
   if position('''released''' in body) = 0 then
-    patched = replace(body, $a$'replaced',a.replaced_by_id is not null,$a$,
-      $a$'released',a.replaced_by_id is not distinct from a.id,'replaced',a.replaced_by_id is distinct from a.id and a.replaced_by_id is not null,$a$);
-    if patched = body then raise exception 'get_meeting_staffing: replaced not found'; end if;
+    -- `replaced` keeps its text (an earlier migration looks for it): a released
+    -- row says both, and the app reads `released` first.
+    patched = replace(body, $a$s.id=a.replaced_by_id),'at',$a$,
+      $a$s.id=a.replaced_by_id and s.id<>a.id),'released',coalesce(a.replaced_by_id=a.id,false),'at',$a$);
+    if patched = body then raise exception 'get_meeting_staffing: successor name not found'; end if;
     body = patched;
-    patched = replace(body, $a$s.id=a.replaced_by_id$a$, $a$s.id=a.replaced_by_id and s.id<>a.id$a$);
+    patched = replace(body, $a$s.id=a.replaced_by_id),
+      'replacementName'$a$, $a$s.id=a.replaced_by_id and s.id<>a.id),
+      'replacementName'$a$);
     if patched = body then raise exception 'get_meeting_staffing: successor not found'; end if;
     execute patched;
   end if;

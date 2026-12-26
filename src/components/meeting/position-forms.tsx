@@ -57,8 +57,11 @@ export function PositionHistory({ position: p }: { position: Post }) {
       {p.history.map((h, i) => (
         <li key={i}>
           {h.personName} · {h.leftTeam ? "Dejó el equipo" : labels[h.status]}
-          {h.released ? " · Se quitó del puesto" : ""}
-          {h.replaced ? " · Reemplazado" : ""}
+          {h.released
+            ? " · Se quitó del puesto"
+            : h.replaced
+              ? " · Reemplazado"
+              : ""}
           {h.replaced && h.replacementName && (
             <>
               {" por "}

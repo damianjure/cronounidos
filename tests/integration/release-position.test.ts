@@ -97,7 +97,6 @@ describe("releasing a post", () => {
         personName: "Ana Ficticia",
         status: "confirmed",
         released: true,
-        replaced: false,
         replacementName: null,
       }),
     ]);
@@ -125,10 +124,10 @@ describe("releasing a post", () => {
     await next(cris);
     expect(await holder()).toEqual([cris]);
     const history = (await post()).history;
-    expect(history.map((h) => [h.personName, h.released, h.replaced])).toEqual(
+    expect(history.map((h) => [h.personName, h.released])).toEqual(
       expect.arrayContaining([
-        ["Ana Ficticia", true, false],
-        ["Cris Ficticia", false, false],
+        ["Ana Ficticia", true],
+        ["Cris Ficticia", false],
       ]),
     );
     const cur = (

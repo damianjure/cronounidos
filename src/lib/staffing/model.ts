@@ -47,7 +47,8 @@ export const staffing = z.object({
               status,
               leftTeam,
               replaced: z.boolean(),
-              // Taken off the post, which was left empty (optional: a payload
+              // Taken off the post, which was left empty: it wins over
+              // `replaced`, also true then (optional: a payload
               // from before the migration still parses).
               released: z.boolean().optional(),
               // Who took the place (optional: a payload from before the migration

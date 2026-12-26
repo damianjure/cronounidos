@@ -164,7 +164,7 @@ it("the history of the post says it, and never «Reemplazado»", () => {
             personName: "Hugo Medina",
             status: "confirmed",
             released: true,
-            replaced: false,
+            replaced: true,
           },
         ],
       }),
