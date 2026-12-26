@@ -12,7 +12,7 @@ type Win = {
   >;
   location: { href: string };
 };
-type Screen = {
+export type SheetScreen = {
   isOpen: () => boolean;
   /** False when Back has to go one sheet up, or something typed would be lost. */
   canClose: () => boolean;
@@ -27,7 +27,11 @@ type Screen = {
  * sheet outlives its saves: a save adds another entry or rewrites this one, and
  * may mount the screen again, so the entry is checked after every render.
  */
-export function createSheetEntry(win: Win, screen: Screen, placedAt?: Placed) {
+export function createSheetEntry(
+  win: Win,
+  screen: SheetScreen,
+  placedAt?: Placed,
+) {
   let placed = placedAt;
   let landing: (() => void) | undefined;
   // An entry may copy the marks of the one below: the address tells them apart.

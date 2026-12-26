@@ -3,57 +3,12 @@ import {
   createSheetEntry,
   type Placed,
 } from "@/components/meeting/sheet-entry";
+import { fakeHistory } from "./helpers/fake-history";
 
 const PERSONAS = "http://app/cronograma/1/personas";
 const SAVED = `${PERSONAS}?ok=asignado`;
 
-type Entry = { href: string; state: Record<string, unknown> | null };
-
-/** A browser history that lands synchronously and tells the sheet. */
-function browser() {
-  const entries: Entry[] = [
-    { href: "http://app/cronograma", state: null },
-    { href: PERSONAS, state: { __NA: true } },
-  ];
-  let at = 1;
-  let onPop = () => {};
-  const go = (steps: number) => {
-    at += steps;
-    onPop();
-  };
-  const win = {
-    location: {
-      get href() {
-        return entries[at].href;
-      },
-    },
-    history: {
-      get state() {
-        return entries[at].state;
-      },
-      pushState: (state: Entry["state"], _: string, href: string) => {
-        entries.splice(++at, entries.length, { href, state });
-      },
-      replaceState: (state: Entry["state"], _: string, href: string) => {
-        entries[at] = { href, state };
-      },
-      back: () => go(-1),
-      go,
-    },
-  };
-  return {
-    win: win as unknown as Parameters<typeof createSheetEntry>[0],
-    listen: (run: () => void) => (onPop = run),
-    back: () => go(-1),
-    /** What Next does with the redirect of a save: its own state, no marks. */
-    save: (href: string) => {
-      const state = { __NA: true };
-      if (href === entries[at].href) entries[at] = { href, state };
-      else win.history.pushState(state, "", href);
-    },
-    where: () => ({ at, href: entries[at].href, total: entries.length }),
-  };
-}
+const browser = () => fakeHistory("http://app/cronograma", PERSONAS);
 
 let page: ReturnType<typeof browser>;
 let sheets: string[];
