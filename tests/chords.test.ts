@@ -282,3 +282,30 @@ describe("las secciones del cifrado", () => {
     expect(chartSections("   \n\n")).toEqual([]);
   });
 });
+
+// A form sends its textarea with `\r\n`, and songs are already saved that way.
+describe.each([
+  ["\r\n", "\\r\\n"],
+  ["\r", "\\r"],
+])("a chart saved with %j line breaks", (eol) => {
+  const saved = ["# Intro", "[C] [G]", "", "# Verso 1", "[Am]Él"].join(eol);
+  const sections = [
+    { title: "Intro", lines: ["[C] [G]"] },
+    { title: "Verso 1", lines: ["[Am]Él"] },
+  ];
+  it("splits into sections without the #", () => {
+    expect(chartSections(saved)).toEqual(sections);
+  });
+  it("is transposed section by section, titles untouched", () => {
+    const moved = transposeChart(saved, "C", "D");
+    expect(moved.ok && chartSections(moved.chart)).toEqual([
+      { title: "Intro", lines: ["[D] [A]"] },
+      { title: "Verso 1", lines: ["[Bm]Él"] },
+    ]);
+  });
+  it("numbers the line of a bad chord as it is written", () => {
+    expect(
+      transposeChart(["# Intro", "[C]", "[H]"].join(eol), "C", "D"),
+    ).toMatchObject({ ok: false, reason: "invalid-chord", line: 3 });
+  });
+});
