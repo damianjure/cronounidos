@@ -14,6 +14,7 @@ import {
   byDateAndTime,
   monthRange,
   ownTurns,
+  pastTurn,
   type CalendarMeeting,
 } from "@/lib/calendar/model";
 import Calendar from "../src/app/(interno)/calendario/page";
@@ -237,15 +238,67 @@ it("reads the caller's turns; an unreadable answer is a failure, not «none»", 
   expect(ownTurns(null)).toBeNull();
 });
 
+// Owner, 26/12/2026: the month keeps what already finished and says which of
+// those days were yours.
+describe("finished meetings and your past days", () => {
+  const over = {
+    finished: true,
+    total: 13,
+    confirmed: 8,
+    vacant: 5,
+    criticalMissing: true,
+  };
+  it("the day says «Finalizada», with nothing left to complete", () => {
+    const html = render([meeting(1, "2027-01-03", over)], {
+      initialDay: "2027-01-03",
+    });
+    expect(words(panel(html))).toContain("Culto · Finalizada");
+    expect(html).not.toMatch(/Falta|confirmaci|8 de 13|61%/);
+    expect(cell(html, "2027-01-03")).not.toContain("data-coverage");
+  });
+  it("one finished today is not «lo que sigue» nor asks for people", () => {
+    const html = render([
+      meeting(1, TODAY, over),
+      meeting(2, "2027-01-20", { title: "La próxima" }),
+    ]);
+    expect(panel(html)).toContain("La próxima");
+    expect(panel(html)).not.toContain("Encuentro 1");
+    expect(cell(html, TODAY)).toContain("Encuentro 1");
+    expect(html).not.toContain("calendar-day-missing");
+  });
+  it("a day already over that was yours says «Te tocó», without an answer", () => {
+    const mine = pastTurn({ served: { role: "Guitarra", team: "Música" } });
+    const html = render([meeting(1, "2027-01-03", { ...over, mine })], {
+      initialDay: "2027-01-03",
+    });
+    expect(cell(html, "2027-01-03")).toContain('data-mine="true"');
+    expect(words(panel(html))).toContain("Te tocó: Guitarra · Música");
+    expect(html).not.toMatch(/Te toca:|Confirmado|Sin responder/);
+    expect(pastTurn({ served: null })).toBeUndefined();
+    expect(pastTurn({})).toBeUndefined();
+  });
+  it("a month already over lists them", () => {
+    const html = render([meeting(1, "2027-01-03", over)], {
+      today: "2027-02-02",
+    });
+    expect(words(panel(html))).toContain("Reuniones de enero");
+    expect(panel(html)).toContain("Encuentro 1");
+  });
+});
+
 describe("the page", () => {
-  const page = async (own: { data: unknown; error: unknown }) => {
-    const rows = [meeting(1, "2099-01-10"), meeting(2, "2099-01-10")].map(
-      (row, index) => ({
+  const page = async (
+    own: { data: unknown; error: unknown },
+    month = "2099-01",
+    over: object = {},
+  ) => {
+    const rows = [1, 2]
+      .map((n) => meeting(n, `${month}-10`, over))
+      .map((row, index) => ({
         ...row,
         startLocalTime: undefined,
         title: `R${index + 1}`,
-      }),
-    );
+      }));
     m.rpc.mockImplementation((name: string) =>
       Promise.resolve(
         name === "my_assignment_calendar"
@@ -282,7 +335,7 @@ describe("the page", () => {
       client: { rpc: m.rpc, from },
     });
     return renderToStaticMarkup(
-      await Calendar({ searchParams: Promise.resolve({ month: "2099-01" }) }),
+      await Calendar({ searchParams: Promise.resolve({ month }) }),
     ).replaceAll("<!-- -->", "");
   };
   it("lists by time, marks what is yours and puts «Cobertura» after the month", async () => {
@@ -294,6 +347,16 @@ describe("the page", () => {
     expect(html.indexOf('class="calendar-grid"')).toBeLessThan(
       html.indexOf('aria-label="Cobertura del mes"'),
     );
+    expect(html).not.toContain("No pudimos marcar");
+  });
+  it("marks the past days you served, as the calendar read tells it", async () => {
+    const served = { role: null, team: null };
+    const html = await page({ data: [], error: null }, "2026-01", {
+      finished: true,
+      served,
+    });
+    expect(cell(html, "2026-01-10")).toContain('data-mine="true"');
+    expect(words(panel(html))).toContain("Te tocó");
     expect(html).not.toContain("No pudimos marcar");
   });
   it("says it when your turns cannot be read", async () => {
