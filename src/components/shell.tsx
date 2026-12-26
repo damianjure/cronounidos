@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { use, useSyncExternalStore } from "react";
 import { usesPageStandard } from "@/lib/pantalla-estandar";
 import { Clock, MessageCircle } from "lucide-react";
 import { NavMenuIcon } from "@/components/ui-icons";
@@ -25,7 +25,7 @@ import {
   ownsPath,
 } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
-import type { InitialNav } from "@/lib/nav-initial";
+import type { ShellStart } from "@/lib/nav-initial";
 import { navIcons as icons } from "./nav-icons";
 import { LogoutForm } from "./logout-form";
 import { SubmitButton } from "./submit-button";
@@ -55,16 +55,17 @@ function useVolver() {
   return new URLSearchParams(search).get("volver") ?? undefined;
 }
 
+const NO_START: ShellStart = { initialNav: undefined, supportHref: null };
+
 export function Shell({
   children,
-  initialNav,
-  supportHref = null,
+  start,
 }: {
   children: React.ReactNode;
-  initialNav?: InitialNav;
-  /** The support chat; null hides it (no number configured). */
-  supportHref?: string | null;
+  /** Without it the browser loads the menu on its own. */
+  start?: Promise<ShellStart>;
 }) {
+  const { initialNav, supportHref } = start ? use(start) : NO_START;
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
   // U2: the sidebar lists every authorized option (no «Más»); the bottom bar

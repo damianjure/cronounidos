@@ -7,6 +7,13 @@ export type InitialNav = {
   userId: string | null;
 };
 
+/** What the root layout hands to the shell, as one promise. */
+export type ShellStart = {
+  initialNav: InitialNav | undefined;
+  /** The support chat; null hides it (no number configured). */
+  supportHref: string | null;
+};
+
 type ServerAccess =
   | { state: "unconfigured" }
   | { state: "anonymous" }
