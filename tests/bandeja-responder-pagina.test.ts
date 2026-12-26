@@ -14,7 +14,11 @@ vi.mock("@/lib/bandeja-load", async (original) => ({
   ...(await original<typeof import("@/lib/bandeja-load")>()),
   loadBandeja: m.load,
 }));
-vi.mock("@/lib/bandeja-lectura", () => ({ loadUnreadCount: m.unread }));
+// The page counts the unread from the read it hands to Leer.
+vi.mock("@/lib/bandeja-lectura", () => ({
+  loadLeerData: m.unread,
+  unreadCount: (count: number | null) => count,
+}));
 vi.mock("@/components/requests/mark-notices-read", () => ({
   markRequestNoticesRead: m.mark,
 }));
@@ -23,9 +27,11 @@ vi.mock("@/components/bandeja/leer", () => ({
 }));
 vi.mock("@/components/bandeja/enviado", () => ({
   BandejaEnviado: () => "TAB-ENVIADO",
+  loadEnviado: async () => [],
 }));
 vi.mock("@/components/bandeja/nuevo", () => ({
   BandejaNuevo: () => "BOTON-NUEVO",
+  loadNuevo: async () => [],
 }));
 vi.mock("@/lib/confirmation-actions", () => ({
   respondAssignments: vi.fn(),

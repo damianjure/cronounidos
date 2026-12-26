@@ -31,7 +31,12 @@ it("ADM-4/ADM-14: the screens ask for their independent reads in one batch", () 
   const batch = invitaciones.slice(invitaciones.indexOf("await Promise.all(["));
   expect(batch.slice(0, batch.indexOf("]);"))).toContain("invitation_history");
   const porAprobar = readFileSync("src/lib/por-aprobar.ts", "utf8");
-  const pending = porAprobar.slice(porAprobar.indexOf("await Promise.all(["));
+  const pending = porAprobar.slice(
+    porAprobar.indexOf(
+      "await Promise.all([",
+      porAprobar.indexOf("export async function loadPorAprobar("),
+    ),
+  );
   expect(pending.slice(0, pending.indexOf("]);"))).toContain(
     "loadTeamRequestInbox",
   );

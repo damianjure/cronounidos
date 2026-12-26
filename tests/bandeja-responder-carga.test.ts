@@ -17,7 +17,9 @@ vi.mock("@/lib/respuestas", async (original) => ({
   loadConfirmar: m.confirmar,
 }));
 vi.mock("@/lib/my-invitations", () => ({ loadInvitations: m.invitaciones }));
-vi.mock("@/lib/por-aprobar", () => ({ loadPorAprobar: m.porAprobar }));
+vi.mock("@/lib/por-aprobar", () => ({
+  loadPendingAccounts: m.porAprobar,
+}));
 vi.mock("@/lib/team-request-inbox", () => ({ loadTeamRequestInbox: m.joins }));
 vi.mock("@/lib/team-person-requests", () => ({
   loadTeamPersonRequests: m.people,
@@ -121,7 +123,7 @@ beforeEach(() => {
     count: 0,
     failed: false,
   });
-  m.porAprobar.mockResolvedValue({ pendingAccounts: [] });
+  m.porAprobar.mockResolvedValue([]);
   m.joins.mockResolvedValue({ rows: [], error: null });
   m.people.mockResolvedValue({ rows: [], error: null });
   m.rpc.mockImplementation(async (name: string) => {
@@ -161,11 +163,9 @@ describe("loadBandeja", () => {
     expect(m.porAprobar).not.toHaveBeenCalled();
 
     m.nav.mockResolvedValue(ADMIN);
-    m.porAprobar.mockResolvedValue({
-      pendingAccounts: [
-        { userId: id(8), personId: null, name: "Lucía", email: null },
-      ],
-    });
+    m.porAprobar.mockResolvedValue([
+      { userId: id(8), personId: null, name: "Lucía", email: null },
+    ]);
     const admin = await loadBandeja(reader);
     expect(admin.accounts.map((a) => a.name)).toEqual(["Lucía"]);
   });

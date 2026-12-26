@@ -27,7 +27,7 @@ import {
 } from "@/lib/my-invitations";
 import { requestList } from "@/lib/music/repertoire";
 import { permissionAsker } from "@/lib/permission-rpc";
-import { loadPorAprobar, type PendingAccount } from "@/lib/por-aprobar";
+import { loadPendingAccounts, type PendingAccount } from "@/lib/por-aprobar";
 import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
 import {
   isAnsweredCard,
@@ -411,22 +411,23 @@ export async function loadBandeja({
       return [...found.values()];
     }),
     guard("cuentas", [] as PendingAccount[], async () =>
-      (await ctxRead)?.admin
-        ? (await loadPorAprobar(client, orgId, userId)).pendingAccounts
-        : [],
+      (await ctxRead)?.admin ? await loadPendingAccounts(client, orgId) : [],
     ),
     guard("puestos", [] as BandejaGap[], async () => {
-      const scope = coverScope(await ctxRead);
+      const [ctx, next] = await Promise.all([
+        ctxRead,
+        // Every upcoming meeting: a «No puedo» far ahead has to be seen too.
+        client
+          .from("meetings")
+          .select("id,title,date")
+          .is("parent_meeting_id", null)
+          .gte("date", today)
+          .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
+          .order("date")
+          .limit(200),
+      ]);
+      const scope = coverScope(ctx);
       if (scope && scope.size === 0) return [];
-      // Every upcoming meeting: a «No puedo» far ahead has to be seen too.
-      const next = await client
-        .from("meetings")
-        .select("id,title,date")
-        .is("parent_meeting_id", null)
-        .gte("date", today)
-        .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
-        .order("date")
-        .limit(200);
       if (next.error) throw new Error("meetings");
       const list = (next.data ?? []) as {
         id: string;

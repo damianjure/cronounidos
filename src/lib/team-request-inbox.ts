@@ -22,6 +22,10 @@ export async function loadTeamRequestInbox(
   orgId: string,
   teamId: string | null,
 ): Promise<TeamRequestInboxData> {
+  // Asked next to the list, not after it: same scope, checked by the database.
+  const noteRead = Promise.resolve(
+    client.rpc("team_join_request_notes", { p_org: orgId, p_team: teamId }),
+  ).catch(() => null);
   try {
     const { data, error } = await client.rpc("list_team_join_requests", {
       p_org: orgId,
@@ -35,18 +39,11 @@ export async function loadTeamRequestInbox(
       };
     // E16: the note is readable only by who may resolve the request; a failed
     // read of the notes never blocks the list.
-    let notes = new Map<string, string>();
-    try {
-      const n = await client.rpc("team_join_request_notes", {
-        p_org: orgId,
-        p_team: teamId,
-      });
-      const parsedNotes = noteSchema.safeParse(n.error ? null : n.data);
-      if (parsedNotes.success)
-        notes = new Map(parsedNotes.data.map((x) => [x.id, x.note]));
-    } catch {
-      /* the list opens without notes */
-    }
+    const n = await noteRead;
+    const parsedNotes = noteSchema.safeParse(!n || n.error ? null : n.data);
+    const notes = new Map(
+      parsedNotes.success ? parsedNotes.data.map((x) => [x.id, x.note]) : [],
+    );
     return {
       rows: parsed.data.map((r) => {
         const note = notes.get(r.id);

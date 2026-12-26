@@ -13,7 +13,11 @@ import {
   ProposalsPanel,
 } from "@/components/respuestas/confirm-tab";
 import { SwapCard } from "@/components/bandeja/cambio";
-import { FeedbackCard, FeedbackHistory } from "@/components/bandeja/feedback";
+import {
+  FeedbackCard,
+  FeedbackHistory,
+  type loadFeedbackHistory,
+} from "@/components/bandeja/feedback";
 import { TapList, TapRow } from "@/components/tap-row";
 import { EmptyState } from "@/components/empty-state";
 import { bandejaList, type BandejaItem } from "@/lib/bandeja";
@@ -246,8 +250,10 @@ export function BandejaResponder({
   messages = {},
   noticeId,
   noticeMeetingId,
+  history,
 }: {
   load: BandejaLoad;
+  history?: ReturnType<typeof loadFeedbackHistory>;
   client: SupabaseClient;
   orgId: string;
   /** What the last answer said: from `?ok=` and `?error=`. */
@@ -424,6 +430,7 @@ export function BandejaResponder({
         client={client}
         orgId={orgId}
         sent={load.feedbackSent}
+        read={history}
         anchor={!firstFeedback}
       />
     </>
