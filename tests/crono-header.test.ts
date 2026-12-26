@@ -429,7 +429,9 @@ describe("caras en la tarjeta", () => {
     // only when a team is touched.
     expect(html).toContain("<strong>1 de 4</strong>");
     expect(html).toContain('role="progressbar"');
-    expect(html).toContain("1 de 4 puestos confirmados");
+    expect(html.replace(/<!-- -->|<[^>]+>/g, "")).toContain(
+      "1/4 puestos confirmados",
+    );
     expect(html).not.toContain("Ana Pérez");
     // The state is told in text, so there is no legend of dot colors.
     expect(html).not.toContain("Qué significa cada punto");

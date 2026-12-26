@@ -504,6 +504,33 @@ it.each([
   expect(html.replace(/<!-- -->/g, "")).toContain(`>${text}</span>`);
 });
 
+it("la pastilla de un equipo se lee con las mismas palabras que muestra", () => {
+  const summary = faceSummary(
+    [
+      {
+        personId: "p1",
+        personName: "Persona 1",
+        status: "confirmed",
+        teamName: "Producción",
+      },
+    ],
+    (["confirmed", "pending"] as const).map((status) => ({
+      teamName: "Producción",
+      priority: "required",
+      status,
+    })),
+  )!;
+  const html = renderToStaticMarkup(
+    createElement(CronogramaTeams, { summary, meetingId: row().id }),
+  ).replace(/<!-- -->/g, "");
+  const chip = html.match(
+    /<button[^>]*class="team-chip"[^>]*>.*?<\/button>/,
+  )![0];
+  expect(chip).not.toContain("aria-label");
+  expect(chip).toContain("<b>1/2</b>");
+  expect(chip.replace(/<[^>]+>/g, "")).toMatch(/1\/2 puestos confirmados/);
+});
+
 const days = (html: string) =>
   [...html.matchAll(/<h2 class="schedule-day"[^>]*>(.*?)<\/h2>/g)].map(
     (match) => match[1].replace(/<[^>]+>/g, ""),
