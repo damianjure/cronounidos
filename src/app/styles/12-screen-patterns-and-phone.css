@@ -341,7 +341,7 @@
 .editor-block .block-songs .block-songs-missing {
   color: var(--status-yellow);
   font-weight: var(--weight-strong);
-  white-space: pre;
+  white-space: pre-wrap;
 }
 .editor-block .block-songs ol {
   list-style: none;
@@ -470,7 +470,7 @@
 .song-controls .song-filters > summary h3 { font-size: var(--text-md); }
 .song-controls:has(.song-filters[open]) .song-search { grid-column: 1 / -1; }
 .song-controls .song-filters[open] { grid-column: 1 / -1; grid-row: 2; }
-.song-filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 var(--space-1-half); border-radius: var(--radius-pill); background: var(--wash); color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.song-filter-count { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding: 0 var(--space-1-half); border-radius: var(--radius-pill); background: var(--wash); color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-bold); }
 .song-filter-summary { margin: var(--space-2) 0 0; font-size: var(--text-sm); }
 .song-count-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); }
 .song-count-row > strong { font-size: var(--text-lg); }

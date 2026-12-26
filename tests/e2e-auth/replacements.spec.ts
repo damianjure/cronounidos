@@ -206,7 +206,8 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
     const sheet = page.getByRole("dialog", { name: /^Asignar/ });
     await sheet.locator(`input[name="personId"][value="${original}"]`).check();
     await sheet.locator('button[name="ack"]').click();
-    await expect(post).toContainText("Pendiente");
+    await expect(post).not.toContainText("Guardando…", { timeout: 20000 });
+    await expect(post).toContainText("Pendiente", { timeout: 20000 });
 
     // 3. Replace who leads an activity, in the draft.
     await open();

@@ -161,3 +161,21 @@
 .overflow-menu-panel a, .overflow-menu-panel button { gap: var(--space-2); }
 .overflow-menu-panel.secondary-content { width: min(320px, calc(100vw - var(--space-6))); gap: var(--space-1); z-index: var(--z-menu); }
 .overflow-menu-panel.secondary-content form { display: grid; gap: var(--space-3); padding: var(--space-3); border-top: 1px solid var(--line); }
+/* Large text (em follows the size the person chose, so no phone gets here at
+   the normal size). From about 1.25x a long button or state breaks its phrase;
+   from 1.5x paired answers stack and a detail header gives «‹» its own row. */
+@media (max-width: 18em) {
+  .main :is(.button, .st, .quick-chip) { white-space: normal; max-width: 100%; }
+  .main .st { border-radius: var(--radius); }
+  .main .agenda-tag { height: auto; }
+}
+@media (max-width: 15em) {
+  .inicio-ask-actions,
+  .main .bandeja-turn .request-actions.answer-stack,
+  .place-actions { grid-template-columns: minmax(0, 1fr); }
+  .team-content-link { flex-wrap: wrap; }
+  .shell .editor-timeline .editor-block { grid-template-columns: 28px auto minmax(0, 1fr); grid-template-areas: "handle time duration" "handle title title" "handle meta meta"; }
+  .page-heading.page-heading-detail > .back-link { grid-area: 1 / 1 / auto / -1; }
+  .page-heading.page-heading-detail > .page-heading-actions { grid-area: 2 / 1 / auto / -1; justify-content: flex-start; }
+  .page-heading.page-heading-detail > .page-heading-title { grid-area: 3 / 1 / auto / -1; }
+}

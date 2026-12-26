@@ -109,13 +109,11 @@ commit;`);
       page.getByRole("heading", { name: "No encontramos esta página" }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        "Revisá el enlace o consultá con administración si necesitás acceso.",
-      ),
+      page.getByText("Revisá el enlace o pedile acceso a Admin."),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Volver al inicio", exact: true }),
-    ).toHaveAttribute("href", "/");
+    ).toHaveAttribute("href", "/?ir=inicio");
   } finally {
     const ids = `array['${userId}'::uuid]::uuid[]`;
     localSql(`begin;
