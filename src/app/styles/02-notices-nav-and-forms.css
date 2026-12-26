@@ -73,7 +73,7 @@
   padding-inline: var(--space-1);
   text-align: center;
   touch-action: manipulation;
-  font-size: var(--text-xs);
+  font-size: var(--text-fixed-box);
   color: var(--muted);
   border-radius: var(--radius-sm);
 }
@@ -90,10 +90,10 @@
   hyphens: auto;
   line-height: var(--leading-compact);
 }
-/* Con letra muy grande (150 % o más) solo íconos: el nombre accesible lo da el
- * aria-label del enlace. El tamaño de fuente del navegador achica el ancho en
- * em; el zoom de página lo achica en px. */
-@media (max-width: 18em), (max-width: 260px) {
+/* La letra de la barra tiene tope (--text-fixed-box), así que el rótulo entra
+ * con cualquier letra del celular. Solo con el zoom de página, que achica el
+ * ancho en px, quedan los íconos: el nombre accesible lo da el aria-label. */
+@media (max-width: 260px) {
   .bottom-nav-label {
     display: none;
   }

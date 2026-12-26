@@ -364,7 +364,7 @@ h1 {
 
 .calendar-scroll { overflow-x: auto; }
 .calendar-grid { display: grid; min-width: 328px; grid-template-columns: repeat(7,minmax(0,1fr)); gap: var(--space-1); margin-top: var(--space-4); }
-.calendar-weekday { text-align: center; font-weight: var(--weight-strong); }
+.calendar-weekday { text-align: center; font-size: var(--text-weekday); font-weight: var(--weight-strong); }
 .calendar-day { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-2); min-height: 80px; }
 .calendar-day h3 { margin: 0 0 var(--space-2); font-size: var(--text-sm); }
 .calendar-meeting { display: flex; gap: var(--space-2); align-items: center; min-width: 0; min-height: 44px; margin-bottom: var(--space-1); }

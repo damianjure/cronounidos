@@ -8,7 +8,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Ahora
 
-- [ ] Alta · Barra inferior con letra grande (alta; F8-04): zoom 200 % en celular. (Pasada F8 y F9, 19/11/2026) Aproximación en el Samsung (25/12/2026), solo con la letra de la página al 200 %: la barra no se corta, pero «Reuniones» queda debajo del botón «+» y «SÁB» se corta en Inicio. Falta con el ajuste del sistema.
+- [x] ~~Barra inferior con letra grande (F8-04).~~ Hecho el 26/12/2026: probado en el Samsung S23 con el ajuste del sistema a 1,3 y a 2; los nombres se ven enteros, el título no queda debajo de «+» y «SÁB» entra en su cuadro.
   - Repetido en otra sección: Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11). (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Es lo próximo: un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
 - [ ] Seguir con lo que encontró la pasada en el celular: los cinco puntos de prioridad alta están hechos (25/12/2026) y quedan los de prioridad media y baja, en «Pasada en el celular (25/12/2026)». Falta ver los cinco en un teléfono real, sobre todo el teclado. Resultado: [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado). (pasada en el celular, 25/12/2026)
@@ -348,6 +348,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 ### En un iPhone (3)
 
 - [ ] iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio. (Segunda pasada corta en el celular, 19/11/2026)
+- [ ] Letra grande en iPhone: el texto de la app no sigue la letra del sistema (en Android sí, desde el 26/12/2026). Hay que probarlo en un iPhone real antes de decidir. (Letra grande, 26/12/2026)
 - [ ] H3: falta `viewportFit: "cover"` en src/app/layout.tsx mientras `env(safe-area-inset-*)` se usa en 10+ sitios. Nota 29/11: no conviene sin un iPhone real (hay que ajustar el área segura de arriba). (h:574) (Auditoría de sensación nativa, 18/11/2026)
 - [ ] Calendario: probar la suscripción con Google real y en iPhone. (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 

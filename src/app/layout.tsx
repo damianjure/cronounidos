@@ -24,6 +24,8 @@ export const metadata: Metadata = {
     title: "Crono US",
     statusBarStyle: "default",
   },
+  // Chrome for Android ignores the system font size unless the page asks for it.
+  other: { "text-scale": "scale" },
   icons: {
     icon: appPath("/icons/icon-192.png"),
     apple: appPath("/icons/apple-touch-icon.png"),

@@ -51,6 +51,19 @@ describe("E4 · the bottom menu inside a meeting", () => {
       "/calendario",
     );
   });
+  it("«Más» is marked on its own page and on every section that is not in the bar", () => {
+    expect(bottomCurrent(member, "/mas")).toBe("/mas");
+    expect(bottomCurrent(member, "/cuenta")).toBe("/mas");
+    const bar = member.primary.map((entry) => entry.href);
+    const behindMore = member.all.filter((entry) => !bar.includes(entry.href));
+    expect(behindMore.length).toBeGreaterThan(0);
+    for (const entry of behindMore)
+      expect(bottomCurrent(member, entry.href), entry.href).toBe("/mas");
+    for (const href of bar) expect(bottomCurrent(member, href)).toBe(href);
+  });
+  it("a page that belongs to no section marks nothing", () => {
+    expect(bottomCurrent(member, "/no-existe")).toBeUndefined();
+  });
   it("the bar uses it and reads «?volver=» without a Suspense boundary", () => {
     const shell = readFileSync("src/components/shell.tsx", "utf8");
     expect(shell).toContain("bottomCurrent(");
