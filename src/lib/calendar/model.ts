@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { calendarAssignment } from "@/lib/calendar/ics";
-import { participationMeetings } from "@/lib/home-participation";
+import { participationMeetings, postName } from "@/lib/home-participation";
 import { argentinaDate } from "@/lib/schedule-list";
 import { coverageColor, coveragePercent } from "@/lib/staffing/coverage";
 const calendarMeeting = z.object({
@@ -23,13 +23,20 @@ const calendarMeeting = z.object({
   criticalMissing: z.boolean(),
   // Set for meetings owned by a team (rehearsals); absent for main meetings.
   teamName: z.string().nullable().optional(),
+  // Closed after running: it stays in the month, with nothing left to complete.
+  finished: z.boolean().optional(),
+  // What the caller had confirmed in a meeting already over; null if nothing.
+  served: z
+    .object({ role: z.string().nullable(), team: z.string().nullable() })
+    .nullable()
+    .optional(),
 });
 export const calendarSnapshot = z.object({
   meetings: z.array(calendarMeeting),
   upcoming: z.array(calendarMeeting).max(3),
 });
-/** The viewer's own turn in a meeting: the post, and if it still waits for an answer. */
-export type OwnTurn = { post: string | null; pending: boolean };
+/** The viewer's own turn: the post, if it still waits for an answer, and if it already was. */
+export type OwnTurn = { post: string | null; pending: boolean; done?: true };
 export type CalendarMeeting = z.infer<typeof calendarMeeting> & {
   mine?: OwnTurn;
 };
@@ -46,15 +53,25 @@ export function ownTurns(data: unknown): Map<string, OwnTurn> | null {
     ).map(({ id, post, pending }) => [id, { post, pending }]),
   );
 }
+/** The turn of a meeting already over: `my_assignment_calendar` starts today. */
+export function pastTurn({
+  served,
+}: Pick<z.infer<typeof calendarMeeting>, "served">): OwnTurn | undefined {
+  return served
+    ? { post: postName(served.role, served.team), pending: false, done: true }
+    : undefined;
+}
 /** By day and start time; a meeting without a time goes last in its day. */
 export function byDateAndTime(a: CalendarMeeting, b: CalendarMeeting) {
   const key = (row: CalendarMeeting) =>
     `${row.date} ${row.startLocalTime ?? "99:99"}`;
   return key(a).localeCompare(key(b));
 }
-/** Required posts still without a confirmation; 0 once the day is over. */
+/** Required posts still without a confirmation; 0 once the meeting or its day is over. */
 export function missingPeople(row: CalendarMeeting, today: string) {
-  return row.date < today ? 0 : Math.max(0, row.total - row.confirmed);
+  return row.finished || row.date < today
+    ? 0
+    : Math.max(0, row.total - row.confirmed);
 }
 export function summary(row: CalendarMeeting) {
   // The coverage rule lives in one place (staffing/coverage.ts).

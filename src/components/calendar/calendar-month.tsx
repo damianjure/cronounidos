@@ -183,7 +183,16 @@ function CalendarKey({
   );
 }
 const turnLabel = ({ mine }: CalendarMeeting) =>
-  `Te toca${mine?.post ? `: ${mine.post}` : ""}`;
+  `${mine?.done ? "Te tocó" : "Te toca"}${mine?.post ? `: ${mine.post}` : ""}`;
+/** The small line of a cell: its coverage, or that it is a draft or already finished. */
+const cellNote = (meeting: CalendarMeeting, detail: string) =>
+  [
+    detail,
+    meeting.draft ? "Borrador" : "",
+    meeting.finished ? "Finalizada" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 /** Same words as the compact card's link: time, name, coverage, draft, type. */
 function meetingLabel(
   meeting: CalendarMeeting,
@@ -195,21 +204,20 @@ function meetingLabel(
     ownTeam && state.percentage === null
       ? "Sin puestos de tu equipo"
       : state.label;
-  const detail = !showCoverage
+  const counts = showCoverage && !meeting.finished;
+  const detail = !counts
     ? ""
     : state.percentage === null
       ? "Sin puestos"
       : `${Math.floor(state.percentage)}%`;
   const long = [
     meeting.teamName ?? meeting.typeName,
-    showCoverage ? stateLabel : null,
+    counts ? stateLabel : null,
     meeting.mine ? turnLabel(meeting) : null,
   ]
     .filter(Boolean)
     .join(" · ");
-  const drawn = [detail, meeting.draft ? "Borrador" : ""]
-    .filter(Boolean)
-    .join(" · ");
+  const drawn = cellNote(meeting, detail);
   return `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title}${drawn ? ` ${drawn}` : ""}${long ? ` · ${long}` : ""}`;
 }
 
@@ -224,7 +232,9 @@ function MeetingChip({
   return (
     <span
       className="calendar-chip"
-      data-coverage={showCoverage ? summary(meeting).color : undefined}
+      data-coverage={
+        showCoverage && !meeting.finished ? summary(meeting).color : undefined
+      }
       title={`${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title}`}
     >
       <span
@@ -251,18 +261,17 @@ export function MeetingLink({
   const state = summary(meeting);
   // The name starts with exactly what is drawn (WCAG 2.5.3) and only then
   // adds the detail that the card leaves out.
-  const detail = !showCoverage
+  const counts = showCoverage && !meeting.finished;
+  const detail = !counts
     ? ""
     : state.percentage === null
       ? "Sin puestos"
       : `${Math.floor(state.percentage)}%`;
-  const drawn = [detail, meeting.draft ? "Borrador" : ""]
-    .filter(Boolean)
-    .join(" · ");
+  const drawn = cellNote(meeting, detail);
   return (
     <Link
       className="calendar-meeting"
-      data-coverage={showCoverage ? state.color : undefined}
+      data-coverage={counts ? state.color : undefined}
       title={meeting.title}
       aria-label={meetingLabel(meeting, showCoverage, ownTeam)}
       href={meetingHref(meeting)}
@@ -360,7 +369,8 @@ function DayRow({ meeting, today, showCoverage, ownTeam }: RowProps) {
   const kind = [
     meeting.teamName ?? meeting.typeName,
     meeting.draft && "Borrador",
-    meeting.hasDraftChanges && "Con cambios sin publicar",
+    meeting.hasDraftChanges && !meeting.finished && "Con cambios sin publicar",
+    meeting.finished && "Finalizada",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -374,11 +384,12 @@ function DayRow({ meeting, today, showCoverage, ownTeam }: RowProps) {
         <>
           {meeting.mine && (
             <span className="calendar-line calendar-turn">
-              {turnLabel(meeting)} ·{" "}
-              {meeting.mine.pending ? "Sin responder" : "Confirmado"}
+              {turnLabel(meeting)}
+              {!meeting.mine.done &&
+                ` · ${meeting.mine.pending ? "Sin responder" : "Confirmado"}`}
             </span>
           )}
-          {showCoverage && (
+          {showCoverage && !meeting.finished && (
             <span
               className={`calendar-line${missing ? " calendar-missing" : ""}`}
             >
@@ -442,7 +453,7 @@ export function CalendarMonth({
   const isPast = range.to <= today;
   const upcoming = isPast
     ? meetings
-    : meetings.filter((meeting) => meeting.date >= today);
+    : meetings.filter((meeting) => meeting.date >= today && !meeting.finished);
   const monthName = new Intl.DateTimeFormat("es-AR", {
     month: "long",
     timeZone: "UTC",

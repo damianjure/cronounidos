@@ -343,7 +343,7 @@ En orden: tipo de aviso `availability_asked` (solo el valor del enum); `private.
 - Cambio de fecha, reemplazo o quitar a la persona borran la pregunta.
 - Pruebas: `tests/integration/assignment-asks.test.ts`.
 
-## Arreglos antes de los testers (migraciones `20270218130400` a `20270218130700`, 26/12/2026, **locales, sin aplicar**)
+## Arreglos antes de los testers (migraciones `20270218130400` a `20270218130700`, 26/12/2026, aplicadas)
 
 No cambian filas guardadas y pueden ir antes que el código.
 
@@ -352,3 +352,11 @@ No cambian filas guardadas y pueden ir antes que el código.
 - `20270218130600`: `public.unreachable_people(org)`, personas activas sin cuenta (`none`) o con la cuenta suspendida o eliminada (`blocked`). La lee quien puede editar reuniones; quien solo asigna, las de sus equipos.
 - `20270218130700`: al cancelar una reunión, un solo aviso por persona. El correo sigue nombrando todos sus puestos.
 - Pruebas: `anonymous-link-state`, `declined-not-autoconfirmed`, `unreachable-people` y `cancel-one-notice`, en `tests/integration/`.
+
+## Reuniones terminadas en el calendario (migración `20270218130800`, 26/12/2026, **sin aplicar**; va después del código)
+
+- `calendar_overview` devuelve también las terminadas, con `finished`; «upcoming» no las incluye. Las condiciones de quién ve cada reunión no cambian y las canceladas siguen fuera.
+- Se parchea sobre la definición vigente, porque `20270218120300` le agregó códigos de error que una copia del archivo anterior perdería.
+- En lo que ya pasó, `served` trae el rol y el equipo que quien llama tenía confirmados, o nada. Usa la regla de `notice_visible_assignments` (asignación vigente y dentro del programa publicado); un integrante no puede deducirlo por RLS porque no lee `block_assignment_links`.
+- Solo entran las terminadas del rango pedido, para que el historial no pese en cada visita.
+- Pruebas: `tests/integration/calendar-finished-meetings.test.ts`.
