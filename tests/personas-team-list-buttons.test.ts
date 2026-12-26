@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // salían según «asignar» del equipo, pero la base decide con
 // `can_edit_team_list`. Los botones siguen la regla de la base; las funciones
 // de la persona en el equipo siguen siendo de «asignar».
-const m = vi.hoisted(() => ({ access: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  params: new URLSearchParams(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/navigation", () => ({
@@ -17,7 +20,7 @@ vi.mock("next/navigation", () => ({
   },
   usePathname: () => "/personas",
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => m.params,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
@@ -198,5 +201,39 @@ describe("/personas: equipos y roles siguen la regla de la base", () => {
     expect(html).toContain("Gestionar equipo");
     expect(html).toContain("Agregar rol");
     expect(html).not.toContain("Agregar rol general");
+  });
+});
+
+describe("/personas: un rol en uso no se elimina", () => {
+  const TEXT =
+    "Este rol está en uso y no se puede eliminar. Podés desactivarlo desde Editar.";
+  const refused = async (query: Record<string, string>) => {
+    mount(true, true);
+    m.params = new URLSearchParams(query);
+    const html = renderToStaticMarkup(
+      await People({ searchParams: Promise.resolve(query) }),
+    );
+    m.params = new URLSearchParams();
+    return html;
+  };
+
+  it("lo dice una sola vez, junto a los roles del equipo", async () => {
+    const html = await refused({
+      view: "equipos",
+      team,
+      section: "roles",
+      error: "rol-uso",
+    });
+    expect(html.split(TEXT)).toHaveLength(2);
+    expect(html.match(/role="alert"/g)).toHaveLength(1);
+    const at = html.indexOf(TEXT);
+    expect(html.lastIndexOf("directory-team-section", at)).toBeGreaterThan(-1);
+    expect(html.indexOf("Roles del equipo")).toBeGreaterThan(at);
+  });
+
+  it("un rol general, que no tiene equipo, lo dice arriba", async () => {
+    const html = await refused({ view: "equipos", error: "rol-uso" });
+    expect(html.split(TEXT)).toHaveLength(2);
+    expect(html.match(/role="alert"/g)).toHaveLength(1);
   });
 });

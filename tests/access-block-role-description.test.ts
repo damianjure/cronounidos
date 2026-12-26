@@ -172,3 +172,25 @@ it("an approved account keeps «Guardar acceso»", async () => {
   rows.memberships = { ...(rows.memberships as object), status: "approved" };
   expect(await render()).toContain("Guardar acceso");
 });
+
+it("shows the phone the person left, only when there is one", async () => {
+  const before = rows.memberships;
+  const pending = (phone: string | null) => {
+    rows.memberships = {
+      status: "pending",
+      profiles: {
+        display_name: "Nora Castro",
+        email: "nora@x.test",
+        person_id: null,
+        phone,
+      },
+    };
+  };
+  pending("11 5555 0142");
+  expect(await render()).toMatch(
+    /nora@x\.test<\/p><p class="muted">Teléfono: 11 5555 0142<\/p>/,
+  );
+  pending(null);
+  expect(await render()).not.toContain("Teléfono");
+  rows.memberships = before;
+});

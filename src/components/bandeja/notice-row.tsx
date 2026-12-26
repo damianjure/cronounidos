@@ -28,7 +28,12 @@ export function NoticeRow({
         ? "Reunión pasada"
         : null;
   if (closed) text.detail = [text.detail, closed].filter(Boolean).join(" · ");
-  const link = noticeLink(notice.kind, notice.meeting_id, notice.assignment_id);
+  const link = noticeLink(
+    notice.kind,
+    notice.meeting_id,
+    notice.assignment_id,
+    notice.payload_json,
+  );
   // The day is the group title, so the row only says the hour, first in its
   // detail line: the title keeps the whole width and does not break in two.
   const when = (

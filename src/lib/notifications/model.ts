@@ -2,6 +2,7 @@ import { minutesLabel } from "@/lib/live/model";
 import { z } from "zod";
 import { dateLabel, titleWithoutDate } from "@/lib/date-label";
 import { shortDayLabel } from "@/lib/home-emphasis";
+import { fichaPath } from "@/lib/personas-tabs";
 export const noticeKind = z.enum([
   "assigned",
   "removed",
@@ -149,6 +150,8 @@ const noticePayload = z.object({
   // reaches in place of a team without Responsable, and the teams it is about.
   standIn: z.boolean().optional(),
   teams: z.array(z.string()).optional(),
+  // The account that asked to be reviewed; an odd value never hides the notice.
+  requested_by: z.uuid().optional().catch(undefined),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -733,6 +736,7 @@ export function noticeLink(
   kind: NoticeKind,
   meetingId: string | null,
   assignmentId: string | null = null,
+  payload: { requested_by?: string } = {},
 ) {
   if (kind === "note_received" || kind === "note_reply")
     return { href: "/bandeja?tab=leer", label: "Ver notas" };
@@ -745,6 +749,11 @@ export function noticeLink(
     kind === "team_person_void"
   )
     return { href: "/personas?view=personas", label: "Ver pedidos" };
+  if (kind === "account_review_requested" && payload.requested_by)
+    return {
+      href: fichaPath(null, payload.requested_by),
+      label: "Ver la cuenta",
+    };
   if (!meetingId) return null;
   switch (kind) {
     case "lyrics_missing_reminder":

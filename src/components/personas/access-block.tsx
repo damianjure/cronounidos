@@ -34,6 +34,7 @@ type Profile = {
   last_name: string | null;
   email: string | null;
   person_id: string | null;
+  phone?: string | null;
 } | null;
 
 /** Directory people without an account that look like this unlinked one. */
@@ -101,7 +102,7 @@ export async function AccessBlock({
       client
         .from("memberships")
         .select(
-          "status,profiles(display_name,first_name,last_name,email,person_id)",
+          "status,profiles(display_name,first_name,last_name,email,person_id,phone)",
         )
         .eq("org_id", orgId)
         .eq("user_id", userId)
@@ -234,6 +235,9 @@ export async function AccessBlock({
           </span>{" "}
           {profile?.email || "Correo no disponible"}
         </p>
+      )}
+      {!unified && profile?.phone && (
+        <p className="muted">Teléfono: {profile.phone}</p>
       )}
       {status === "suspended" ? (
         <p className="muted">

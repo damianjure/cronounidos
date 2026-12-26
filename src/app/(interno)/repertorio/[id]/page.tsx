@@ -2,7 +2,7 @@ import { KeepForm } from "@/components/keep-form";
 import { SideForm } from "@/components/side-form";
 import Link from "next/link";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Music, Trash2 } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import { notFound } from "next/navigation";
@@ -10,6 +10,7 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SongProviderIcon } from "@/components/song-provider-icon";
+import { SongListen } from "@/components/music/song-listen";
 import { externalService } from "@/lib/media-links";
 import { errorMessage, lockedText } from "@/lib/music/errors";
 import {
@@ -150,13 +151,15 @@ export default async function RepertoirePage({
 
   const items =
     data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
+  // Sonido and Sonido Stream see the songs as Música loads them.
+  const asLoaded = data.scope === "sound" || data.scope === "sound_stream";
   return (
     <>
       <SetlistHeader
         id={id}
         nav={nav}
         status={
-          data.scope === "sound" || data.scope === "sound_stream"
+          asLoaded
             ? "Lo ves desde la carga"
             : data.scope === "multimedia"
               ? data.inPreparation
@@ -168,66 +171,75 @@ export default async function RepertoirePage({
         }
       />
       {message}
-      <ol className="stack" style={plainList}>
-        {items.map((s) => (
-          <li className="panel" key={s.songId}>
-            <h2>{s.title}</h2>
-            <p className="muted">
-              {s.artist ?? ""}
-              {"key" in s && s.key ? ` · Tono ${s.key}` : ""}
-            </p>
-            {"chords" in s && typeof s.chords === "string" && s.chords ? (
-              <MeetingSongChart
-                chords={s.chords}
-                chordsKey={
-                  "chordsKey" in s && typeof s.chordsKey === "string"
-                    ? s.chordsKey
-                    : null
-                }
-                meetingKey={
-                  "key" in s && typeof s.key === "string" ? s.key : null
-                }
-              />
-            ) : null}
-            {"spotifyUrl" in s &&
-            typeof s.spotifyUrl === "string" &&
-            s.spotifyUrl ? (
-              <p>
-                <a
-                  href={s.spotifyUrl}
-                  rel="noreferrer noopener"
-                  target="_blank"
-                >
-                  <SongProviderIcon provider="Spotify" />
-                  Spotify
-                </a>
+      {asLoaded && !items.length ? (
+        <EmptyState
+          framed
+          icon={<Music size={26} />}
+          title="Todavía no hay canciones"
+          hint="Cuando Música las cargue, las ves acá."
+        />
+      ) : (
+        <ol className="stack" style={plainList}>
+          {items.map((s) => (
+            <li className="panel" key={s.songId}>
+              <h2>{s.title}</h2>
+              <p className="muted">
+                {s.artist ?? ""}
+                {"key" in s && s.key ? ` · Tono ${s.key}` : ""}
               </p>
-            ) : null}
-            {"youtubeUrl" in s &&
-            typeof s.youtubeUrl === "string" &&
-            s.youtubeUrl ? (
-              <p>
-                <a
-                  href={s.youtubeUrl}
-                  rel="noreferrer noopener"
-                  target="_blank"
-                >
-                  <SongProviderIcon provider="YouTube" />
-                  YouTube
-                </a>
-              </p>
-            ) : null}
-            {s.lyrics && (
-              <>
-                <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
-                  {s.lyrics}
-                </pre>
-                <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
+              {"chords" in s && typeof s.chords === "string" && s.chords ? (
+                <MeetingSongChart
+                  chords={s.chords}
+                  chordsKey={
+                    "chordsKey" in s && typeof s.chordsKey === "string"
+                      ? s.chordsKey
+                      : null
+                  }
+                  meetingKey={
+                    "key" in s && typeof s.key === "string" ? s.key : null
+                  }
+                />
+              ) : null}
+              {"spotifyUrl" in s &&
+              typeof s.spotifyUrl === "string" &&
+              s.spotifyUrl ? (
+                <p>
+                  <a
+                    href={s.spotifyUrl}
+                    rel="noreferrer noopener"
+                    target="_blank"
+                  >
+                    <SongProviderIcon provider="Spotify" />
+                    Spotify
+                  </a>
+                </p>
+              ) : null}
+              {"youtubeUrl" in s &&
+              typeof s.youtubeUrl === "string" &&
+              s.youtubeUrl ? (
+                <p>
+                  <a
+                    href={s.youtubeUrl}
+                    rel="noreferrer noopener"
+                    target="_blank"
+                  >
+                    <SongProviderIcon provider="YouTube" />
+                    YouTube
+                  </a>
+                </p>
+              ) : null}
+              {s.lyrics && (
+                <>
+                  <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
+                    {s.lyrics}
+                  </pre>
+                  <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
       {receivedPlaylist(data) && (
         <p>
           <a
@@ -298,7 +310,8 @@ async function MusicScreen({
     spotify_url: string | null;
   };
   const linkRows: SongLinkRow[] =
-    data.canWrite && data.items.length
+    // The database decides who reads them: all of Música does.
+    data.items.length
       ? ((
           await a.client
             .from("songs")
@@ -411,6 +424,10 @@ async function MusicScreen({
                     }
                   >
                     <div className="stack song-sheet">
+                      <SongListen
+                        spotifyUrl={linkOf.get(s.songId)?.spotify_url}
+                        youtubeUrl={linkOf.get(s.songId)?.youtube_url}
+                      />
                       <SongVoices
                         meetingId={id}
                         songId={s.songId}
