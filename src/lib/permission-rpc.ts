@@ -15,6 +15,7 @@ import { cache } from "react";
 export type PermissionRpc =
   | "has_permission"
   | "can_edit_meetings"
+  | "can_publish_meetings"
   | "can_share_program"
   | "can_staff_meeting"
   | "team_note_editor_teams";

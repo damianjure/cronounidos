@@ -1,7 +1,10 @@
 "use client";
+import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import type { EditorBlock, FieldDefinition } from "@/lib/editor/model";
+import { hasPendingField } from "@/lib/editor/field-draft";
 import { useFieldDraft } from "./use-field-draft";
+import { useReportPendingField } from "./use-pending-fields";
 export function CustomFields({
   schema,
   values,
@@ -18,6 +21,7 @@ export function CustomFields({
   allowSchemaEditing?: boolean;
 }) {
   const { draft, set, error, submit } = useFieldDraft();
+  useReportPendingField(useId(), hasPendingField(draft));
   return (
     <fieldset disabled={disabled} className="editor-fields">
       <legend>Campos de esta actividad</legend>
