@@ -1,11 +1,16 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  songs: vi.fn(),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/components/songs/songs-library", async () => {
   const React = await import("react");
   return {
+    loadSongPermissions: m.songs,
     SongsLibrary: () => React.createElement("p", null, "tab-canciones"),
   };
 });
@@ -36,6 +41,24 @@ beforeEach(() => {
     client: { rpc: m.rpc },
   });
   m.rpc.mockResolvedValue({ data: true, error: null });
+  m.songs.mockResolvedValue([]);
+});
+
+it("Canciones asks for its permissions along with the one of the page", async () => {
+  let answer = (_: { data: boolean; error: null }) => {};
+  m.rpc.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+  const page = render();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(m.rpc).toHaveBeenCalledWith("can_edit_meetings", { p_org: "org" });
+  expect(m.songs).toHaveBeenCalledTimes(1);
+  answer({ data: true, error: null });
+  expect(await page).toContain("tab-canciones");
+});
+
+it("the other tabs do not ask for the permissions of Canciones", async () => {
+  await render({ tab: "materiales" });
+  await render({ tab: "contenidos" });
+  expect(m.songs).not.toHaveBeenCalled();
 });
 
 it("una sola pantalla con las tres pestañas para quien coordina", async () => {

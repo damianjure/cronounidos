@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { SongSheet } from "@/components/songs/song-sheet";
 import { appPath } from "@/lib/app-path";
 import { FlashToast } from "@/components/flash-toast";
@@ -70,23 +71,12 @@ export type SongsQuery = {
   ficha?: string;
 };
 
-/**
- * Pestaña «Canciones» de «Recursos»: la biblioteca de siempre y, en cada ficha
- * (7.3, tramo 1), letra, YouTube, Spotify, BPM e historial de reuniones. Lee con
- * las mismas funciones y permisos que la pantalla que reemplaza.
- */
-export async function SongsLibrary({
-  query,
-  canEdit,
-}: {
-  query: SongsQuery;
-  /** `can_edit_meetings`, ya preguntado por «Recursos»: no se repite. */
-  canEdit: boolean;
-}) {
+/** Una vez por pedido: «Recursos» la pide junto con su propio permiso. */
+export const loadSongPermissions = cache(async () => {
   const a = await requireAccess();
-  if (a.state !== "approved") return null;
+  if (a.state !== "approved") throw new Error("Unauthenticated");
   // Todos los permisos juntos: en fila eran cinco esperas.
-  const [read, leads, music, library, remove] = await Promise.all([
+  return Promise.all([
     permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "read_content",
@@ -102,6 +92,24 @@ export async function SongsLibrary({
     // Removal belongs to the Música Responsable and Admin (songs delete policy).
     a.client.rpc("can_delete_song", { p_org: a.orgId }),
   ]);
+});
+
+/**
+ * Pestaña «Canciones» de «Recursos»: la biblioteca de siempre y, en cada ficha
+ * (7.3, tramo 1), letra, YouTube, Spotify, BPM e historial de reuniones. Lee con
+ * las mismas funciones y permisos que la pantalla que reemplaza.
+ */
+export async function SongsLibrary({
+  query,
+  canEdit,
+}: {
+  query: SongsQuery;
+  /** `can_edit_meetings`, ya preguntado por «Recursos»: no se repite. */
+  canEdit: boolean;
+}) {
+  const a = await requireAccess();
+  if (a.state !== "approved") return null;
+  const [read, leads, music, library, remove] = await loadSongPermissions();
   const { data: canRead, error: permissionError } = read;
   const leadsRead = leads.data;
   const canWrite = music.data;
@@ -277,6 +285,13 @@ export async function SongsLibrary({
       ...(withFilters && linksFilter ? { p_links: "without" } : {}),
       ...(withFilters && artistFilter ? { p_artist: artistFilter } : {}),
     });
+  // «Agregar a una reunión»: solo quien escribe música, y solo si hay una
+  // próxima reunión con música editable; un fallo oculta el botón.
+  const nextMeetingRead = canWrite
+    ? findNextMusicMeeting(a.client, argentinaDate())
+    : null;
+  // Se espera más abajo: un error de la búsqueda sale primero.
+  nextMeetingRead?.catch(() => {});
   const [first, artistsRes, gapsRes] = await Promise.all([
     search(true),
     a.client.rpc("library_song_artists", { p_org: a.orgId }),
@@ -361,12 +376,11 @@ export async function SongsLibrary({
       }[]
     ).map((row) => [row.id, row]),
   );
-  // «Agregar a una reunión»: solo quien escribe música, y solo si hay una
-  // próxima reunión con música editable; un fallo oculta el botón. De la canción
-  // abierta se trae todo junto, así cambiar de pestaña no pide nada más.
+  // De la canción abierta se trae todo junto, así cambiar de pestaña no pide
+  // nada más.
   const [history, nextMeeting, lyricsOffer, chordsOffer] = await Promise.all([
     openSong ? loadSongHistory(a.client, a.orgId, [openSong]) : null,
-    canWrite ? findNextMusicMeeting(a.client, argentinaDate()) : null,
+    nextMeetingRead,
     // «Deshacer» el último cambio: solo para la canción abierta.
     openSong && canLoad ? lyricsUndoOffer(a.client, a.orgId, openSong) : null,
     openSong && canWrite ? chordsUndoOffer(a.client, a.orgId, openSong) : null,

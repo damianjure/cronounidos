@@ -1,7 +1,10 @@
 import { requireAccess } from "@/lib/auth";
 import { ContenidosView } from "@/components/contenidos/contenidos-view";
 import { MaterialsLibrary } from "@/components/material/materials-library";
-import { SongsLibrary } from "@/components/songs/songs-library";
+import {
+  loadSongPermissions,
+  SongsLibrary,
+} from "@/components/songs/songs-library";
 import { RecursosTabs } from "./tab-links";
 import { queryToStrings, recursosTab } from "./tabs";
 import { permissionRpc } from "@/lib/permission-rpc";
@@ -23,6 +26,9 @@ export default async function Recursos({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const query = queryToStrings(await searchParams);
+  // «Canciones» no depende del permiso de abajo: los suyos salen a la par.
+  if (recursosTab(query, true) === "canciones")
+    loadSongPermissions().catch(() => {});
   // Contenidos reutilizables conserva la puerta de siempre (editorContext pide
   // `can_edit_meetings`): se pregunta acá para no dibujar una pestaña que la
   // pantalla de adentro va a negar.
