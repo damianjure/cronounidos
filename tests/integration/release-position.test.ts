@@ -114,6 +114,18 @@ describe("releasing a post", () => {
     expect(await notices()).toEqual(["assigned", "removed"]);
   });
 
+  it("the action history does not say that somebody answered", async () => {
+    await release(5);
+    const { rows } = await as(
+      1,
+      `select public.action_history('${org}',p_source=>'assignments') h`,
+    );
+    const [last] = (
+      rows[0].h as { rows: { kind: string; detail: Record<string, unknown> }[] }
+    ).rows.filter((r) => r.kind === "changed");
+    expect(last.detail).toEqual({ released: true });
+  });
+
   it("can be filled again, by somebody else or by the same person", async () => {
     await release(5);
     const next = async (person: string) =>
@@ -179,6 +191,13 @@ describe("releasing a post", () => {
     for (const user of [4, 7, 8, 9])
       await expect(release(user)).rejects.toThrow(/Forbidden/);
     await expect(release(null)).rejects.toThrow(/permission denied/);
+    // A post that does not exist answers the same as somebody else's.
+    await expect(
+      as(
+        4,
+        `select public.release_meeting_position('${id(998)}',1,'${assignment}','confirmed',null)`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
     expect(await holder()).toEqual([ana]);
     await release(1);
     expect(await holder()).toEqual([]);

@@ -84,5 +84,19 @@ describe("who manages the meeting templates", () => {
       );
     await expect(task(U.programCollab)).rejects.toThrow(/row-level security/);
     await task(U.programResp);
+    const titles = async () =>
+      (
+        await w.db.query<{ title: string }>(
+          "select title from public.template_area_tasks",
+        )
+      ).rows.map((r) => r.title);
+    const change = `update public.template_area_tasks set title='Cambiada'`;
+    for (const user of [U.programCollab, U.foreignAdmin]) {
+      await w.as(user, change);
+      await w.as(user, "delete from public.template_area_tasks");
+      expect(await titles()).toEqual(["Afinar"]);
+    }
+    await w.as(U.programResp, change);
+    expect(await titles()).toEqual(["Cambiada"]);
   });
 });

@@ -186,6 +186,11 @@ it("shows the filters as pills, the dates in a sheet and each day as a heading",
 
 // UI celular (24/11/2026): frases con quién actuó.
 import { historySentence } from "../src/lib/action-history";
+it("names going back in the live meeting", () => {
+  expect(historyWords({ source: "live", kind: "previous" })).toBe(
+    "Se volvió a la actividad anterior en vivo",
+  );
+});
 const base = {
   ...row,
   source: "assignments",
@@ -227,6 +232,19 @@ it.each([
   [
     { ...base, kind: "changed", detail: { status: "unavailable" } },
     "Carla marcó que Paula no puede en Guitarra",
+  ],
+  [
+    { ...base, kind: "changed", detail: { released: true } },
+    "Carla quitó a Paula de su puesto en Guitarra",
+  ],
+  [
+    {
+      ...base,
+      kind: "changed",
+      subject: "Carla",
+      detail: { released: true },
+    },
+    "Carla dejó su puesto en Guitarra",
   ],
   [
     { ...base, kind: "changed", detail: {} },
