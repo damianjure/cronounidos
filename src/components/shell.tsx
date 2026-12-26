@@ -156,16 +156,16 @@ export function Shell({
                     const Icon = icons[key];
                     const mark = key === "bandeja" ? badge : null;
                     return (
-                      <Link
-                        key={href}
-                        href={href}
-                        aria-current={active(href)}
-                        aria-label={
-                          key === "bandeja" ? (mark?.label ?? label) : undefined
-                        }
-                      >
+                      <Link key={href} href={href} aria-current={active(href)}>
                         <Icon size={18} />
-                        {label}
+                        {mark ? (
+                          <>
+                            <span aria-hidden="true">{label}</span>
+                            <span className="sr-only">{mark.label}</span>
+                          </>
+                        ) : (
+                          label
+                        )}
                         {mark && <BandejaBadgeMark state={mark} />}
                         <LinkProgress />
                       </Link>
@@ -260,8 +260,6 @@ export function Shell({
               label: entry.label,
               // «Bandeja» says how many wait for an answer, or that there is
               // something unread; the visible label stays short.
-              name:
-                entry.key === "bandeja" && badge ? badge.label : entry.label,
               mark: entry.key === "bandeja" ? badge : null,
               icon: icons[entry.key],
               live: entry.key === "enVivo",
@@ -269,21 +267,27 @@ export function Shell({
             {
               href: "/mas",
               label: "Más",
-              name: "Más",
               mark: null,
               icon: NavMenuIcon,
               live: false,
             },
-          ].map(({ href, label, name, mark, icon: Icon, live }) => (
+          ].map(({ href, label, mark, icon: Icon, live }) => (
             <Link
               key={href}
               href={href}
               aria-current={href === bottomOwner ? "page" : undefined}
-              aria-label={name}
               data-live-link={live ? "" : undefined}
             >
               <Icon size={22} />
-              <span className="bottom-nav-label">{label}</span>
+              {/* With a badge the link is named by the hidden text, not by
+                  aria-label: the number drawn on it is not part of the label. */}
+              <span
+                className="bottom-nav-label"
+                aria-hidden={!!mark || undefined}
+              >
+                {label}
+              </span>
+              {mark && <span className="sr-only">{mark.label}</span>}
               {mark && <BandejaBadgeMark state={mark} />}
               <LinkProgress />
             </Link>

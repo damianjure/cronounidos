@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -347,17 +347,29 @@ it("keeps every destination in one group and pointing to an existing page", () =
 });
 
 it("bottom bar links carry their own accessible name and hide the label only on very large text", () => {
-  const shell = readFileSync("src/components/shell.tsx", "utf8");
   // The name is the label, or «Bandeja, 4 esperan respuesta» when it has a number.
-  expect(shell).toMatch(/aria-label=\{name\}/);
-  expect(shell).toMatch(
-    /name:\s*entry\.key === "bandeja" && badge \? badge\.label : entry\.label/,
-  );
+  mock.context = member;
+  mock.counts = { pending: 4, unread: 0 };
+  const names = badgeLinks(member).map(linkName);
+  expect(names).toEqual([
+    "Bandeja, 4 esperan respuesta",
+    "Bandeja, 4 esperan respuesta",
+  ]);
   const css = readAppCss();
   expect(css).toMatch(
     /@media \(max-width: 18em\), \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
   );
 });
+
+// The name a screen reader computes from the content: what is not aria-hidden.
+// An aria-label would replace it, and axe flags one that skips the drawn number.
+function linkName({ tag, content }: { tag: string; content: string }) {
+  expect(tag.slice(0, tag.indexOf(">"))).not.toContain("aria-label");
+  return content
+    .replace(/<(svg|span)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, "")
+    .replace(/<[^>]+>/g, "")
+    .trim();
+}
 
 // Simplificar por rol, B2: the number rides on «Bandeja» in the bar and in the
 // desktop menu, with its own accessible name; no other entry carries one.
@@ -375,14 +387,12 @@ it("«Bandeja» shows the number in the bottom bar and the desktop menu, named f
   const links = badgeLinks(member);
   // The sidebar link and the bottom bar link.
   expect(links).toHaveLength(2);
-  for (const { tag, content } of links) {
-    expect(tag).toContain('aria-label="Bandeja, 4 esperan respuesta"');
-    expect(content).toContain(">4<");
+  for (const link of links) {
+    expect(linkName(link)).toBe("Bandeja, 4 esperan respuesta");
+    expect(link.content).toContain(">4<");
   }
   mock.counts = { pending: 1, unread: 0 };
-  expect(badgeLinks(member)[0].tag).toContain(
-    'aria-label="Bandeja, 1 espera respuesta"',
-  );
+  expect(linkName(badgeLinks(member)[0])).toBe("Bandeja, 1 espera respuesta");
   // The number never lands on another destination.
   mock.context = member;
   const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
@@ -392,7 +402,7 @@ it("«Bandeja» shows the number in the bottom bar and the desktop menu, named f
 it("«Bandeja» shows a dot when only something is unread and nothing when a read failed", () => {
   mock.counts = { pending: 0, unread: 3 };
   const [dot] = badgeLinks(member);
-  expect(dot.tag).toContain('aria-label="Bandeja, hay algo sin leer"');
+  expect(linkName(dot)).toBe("Bandeja, hay algo sin leer");
   expect(dot.content).toContain("notice-dot");
   for (const unknown of [
     null,
@@ -400,9 +410,9 @@ it("«Bandeja» shows a dot when only something is unread and nothing when a rea
     { pending: 0, unread: 0 },
   ]) {
     mock.counts = unknown;
-    for (const { tag, content } of badgeLinks(member)) {
-      expect(tag).toContain('aria-label="Bandeja"');
-      expect(content).not.toMatch(/more-count|notice-dot/);
+    for (const link of badgeLinks(member)) {
+      expect(linkName(link)).toBe("Bandeja");
+      expect(link.content).not.toMatch(/more-count|notice-dot/);
     }
   }
 });
