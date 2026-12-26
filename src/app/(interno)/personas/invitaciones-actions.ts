@@ -5,16 +5,16 @@ import { z } from "zod";
 import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
 import { parseAccess } from "@/lib/program-invites";
-import type { FormResult } from "@/lib/ux-forms";
+import type { InvitationResult } from "@/lib/invitations";
 
 // Only forwards to invite_person_access, which decides who may invite what
 // (private.user_may_invite); nothing here grants anything.
 const input = z.object({ person: z.uuid(), email: z.email().max(254) });
 
 export async function inviteProgramAccess(
-  _previous: FormResult,
+  _previous: InvitationResult,
   form: FormData,
-): Promise<FormResult> {
+): Promise<InvitationResult> {
   void _previous;
   const parsed = input.safeParse({
     person: form.get("person"),

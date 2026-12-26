@@ -19,6 +19,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `area_roles(org_id, user_id, team_id, level, granted_by, updated_at)` — U1, migración `20261028091000_area_roles` (aplicada al Supabase remoto; ledger de producción verificado en solo lectura el 03/11/2026). `level`: `responsible`, `collaborator` o `viewer`. PK `(org_id,user_id,team_id)`; FK a `memberships` y `teams`. Un área es un `team`.
 - `special_roles(org_id, user_id, role, granted_by, updated_at)` — un rol especial opcional por cuenta: `production`, `consulta` o `admin`.
 - Ambas tablas: RLS con lectura propia o `administer`; sin escritura directa para `anon`/`authenticated`. Se escriben solo con `save_member_access(org, user, person, special, areas jsonb)` (SECURITY DEFINER, exige `administer`, atómica: vincula persona, aprueba si estaba pendiente, reemplaza roles y resincroniza). Rechaza equipo/persona de otra organización, niveles inválidos, áreas duplicadas, cuentas suspendidas y que un Admin se quite su propio rol Admin.
+- `save_member_access_guarded` (migración `20270218125900`) es `save_member_access_checked` más el rol especial que vio quien guarda: si Admin se dio o se quitó mientras tanto, rechaza con `Roles changed` en vez de pisarlo. La usan la ficha de acceso y el bloque «Equipos».
 - **Mapeo histórico rol → `permission_action`** (anterior al slice 5 de Programa; para el modelo posterior ver las secciones de roles-programa y [DECISIONS.md](DECISIONS.md)):
 
 | Rol                 | Grants derivados                                                                                                                       |
@@ -228,6 +229,8 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y exige que la persona sea integrante de ESE equipo (si no, `Invalid account`, igual que sin cuenta) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, pero con una regla más estricta para esta entrada: Administración siempre; Programa solo en un equipo que no tiene Responsable (`private.can_name_from_sheet`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
 
+`withdraw_team_responsible_proposal(p_team, p_user)` (migración `20270218130000`) es lo que usa «Retirar la propuesta»: solo cancela una propuesta pendiente y devuelve `withdrawn`, `accepted` (la persona ya es Responsable; no cambia nada) o `gone`. Misma autoridad que `set_team_responsible`, que queda para nombrar y «Quitar como Responsable».
+
 ### Reemplazo en el historial de Puestos
 
 Cada fila de `history` de `get_meeting_staffing` suma `replacementPersonId` y `replacementName` (la persona de la asignación a la que apunta `replaced_by_id`). Audiencia igual que el resto de esa lectura: quien ya ve el puesto ve también quién lo ocupa ahora. Una lectura sin esos campos sigue siendo válida en el cliente.
@@ -237,7 +240,7 @@ Cada fila de `history` de `get_meeting_staffing` suma `replacementPersonId` y `r
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:
 
 1. `search_path` fijado vacío (`set search_path=''`).
-2. Sin `EXECUTE` para `anon`, salvo `public_agenda`.
+2. Sin `EXECUTE` para `anon`, salvo la agenda pública y las lecturas mínimas que lista el test. `member_link_state` (26/12/2026) devuelve a quien ya tiene el token de un enlace una sola palabra con su estado; nunca la persona, el equipo, la organización ni el nivel.
 3. Si `anon` o `authenticated` pueden ejecutarla, su cuerpo llama a un helper `private.*(...)` o a `auth.uid()`. Excepción documentada: `public_agenda` (proyección pública mínima). Las funciones solo para `service_role` (worker de correo) no requieren guarda de usuario.
 
 4. En el schema `private`, ninguna función `SECURITY DEFINER` conserva el `EXECUTE` que Postgres concede a `PUBLIC` por defecto; los grants a `anon`/`authenticated` son explícitos. Desde `20261027090000_private_definer_revoke_public` (aplicada al Supabase compartido el 26/10/2026).
@@ -317,7 +320,7 @@ Las migraciones `20261105030000`–`20261105070000` incorporan solicitudes de eq
 
 ## V2 etapa 3 — Invitaciones (migraciones `20261114090000` a `20261114120000`)
 
-`private.user_may_invite(org, user, special, areas, person)` es la regla de quién invita a qué; `public.invite_person_access` crea o reutiliza la invitación (una fila por persona en `directory_access_requests`); la lectura de la tabla se amplía a lo que cada uno puede gestionar y la escritura sigue siendo de Administración (los demás usan funciones `security definer`). `claim_my_invitation` ahora deja entrar directo a Administración, vuelve a comprobar a quien invitó y suma el acceso a cuentas existentes (`private.apply_access_additive`). `public.member_invite_links` (solo hash del token, 30 días) con `create_member_link`, `peek_member_link` (exige sesión), `redeem_member_link` y `cancel_member_link`. `public.auth_user_id_by_email` solo para el rol de servicio. Pruebas: `tests/integration/v2-invitaciones.test.ts`.
+`private.user_may_invite(org, user, special, areas, person)` es la regla de quién invita a qué; `public.invite_person_access` crea o reutiliza la invitación (una fila por persona en `directory_access_requests`); la lectura de la tabla se amplía a lo que cada uno puede gestionar y la escritura sigue siendo de Administración (los demás usan funciones `security definer`). `claim_my_invitation` ahora deja entrar directo a Administración, vuelve a comprobar a quien invitó y suma el acceso a cuentas existentes (`private.apply_access_additive`). `public.member_invite_links` (solo hash del token, 30 días) con `create_member_link`, `peek_member_link` (exige sesión), `redeem_member_link` y `cancel_member_link`. `public.auth_user_id_by_email` solo para el rol de servicio. Pruebas: `tests/integration/v2-invitaciones.test.ts`. **Enlace para una persona** (`20270218130100`): `member_invite_links.person_id`; `person_link_targets`, `create_person_link` y `redeem_person_link`, con `private.may_link_person` (Admin, o el Responsable si la persona está solo en su equipo) al crear y al canjear. `redeem_member_link` rechaza esas filas sin gastarlas. Pruebas: `tests/integration/person-invite-link.test.ts`. `20270218130200` repite esa comprobación con la ficha ya bloqueada y devuelve `account_deleted` a una cuenta eliminada, sin escribir nada; la carrera entre dos conexiones la cubre `tests/concurrency/real-postgres.test.ts`.
 
 Migración `20261211090000_meeting_observation_planners_send` (**local, sin aplicar**): redefine `public.send_meeting_observation` desde su texto vigente (con la compuerta `private.rehearsal_ok` de `20261204110000`) sin el guard «Use the editor»; Programa y Admin pueden enviar observaciones. Mismos `security definer`, `search_path` vacío y permisos. Sin lecturas nuevas. Pruebas: `tests/integration/meeting-observations.test.ts`.
 
@@ -339,3 +342,13 @@ En orden: tipo de aviso `availability_asked` (solo el valor del enum); `private.
 - «No puedo» avisa solo a quien preguntó mientras pueda recibirlo; si no, a los destinatarios habituales.
 - Cambio de fecha, reemplazo o quitar a la persona borran la pregunta.
 - Pruebas: `tests/integration/assignment-asks.test.ts`.
+
+## Arreglos antes de los testers (migraciones `20270218130400` a `20270218130700`, 26/12/2026, **locales, sin aplicar**)
+
+No cambian filas guardadas y pueden ir antes que el código.
+
+- `20270218130400`: `public.member_link_state(token)`, estado de un enlace para quien no inició sesión.
+- `20270218130500`: `private.declined_in_meeting(reunión, equipo, persona, día)`. Un «No puedo» vale hasta que la persona vuelva a decir «Puedo» para ese día: no se la confirma sola al reasignarla ni al mover la fecha (`confirm_if_available`, `reset_confirmations_on_date_change`), y se le puede volver a preguntar (`ask_states`). Vale para esa reunión, no para otra del mismo día.
+- `20270218130600`: `public.unreachable_people(org)`, personas activas sin cuenta (`none`) o con la cuenta suspendida o eliminada (`blocked`). La lee quien puede editar reuniones; quien solo asigna, las de sus equipos.
+- `20270218130700`: al cancelar una reunión, un solo aviso por persona. El correo sigue nombrando todos sus puestos.
+- Pruebas: `anonymous-link-state`, `declined-not-autoconfirmed`, `unreachable-people` y `cancel-one-notice`, en `tests/integration/`.

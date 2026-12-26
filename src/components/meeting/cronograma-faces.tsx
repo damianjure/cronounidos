@@ -7,7 +7,6 @@ import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
 import type { faceSummary } from "@/lib/cronograma-header";
 import { answerChip } from "@/lib/status-chip";
-import { weekdayDateLabel } from "@/lib/date-label";
 import { teamShortName } from "@/lib/team-short-name";
 
 type Summary = NonNullable<ReturnType<typeof faceSummary>>;
@@ -17,13 +16,6 @@ type Team = Summary["teams"][number];
 // the teams that still wait as chips (the ones with most missing first), and
 // the finished ones folded into one line.
 const MAX_CHIPS = 2;
-const PILL_TONE = {
-  ok: "success",
-  warn: "pending",
-  bad: "alert",
-  neutral: "neutral",
-} as const;
-
 function TeamChip({
   team,
   onOpen,
@@ -40,40 +32,42 @@ function TeamChip({
         className="team-chip"
         data-full={full || undefined}
         aria-haspopup="dialog"
-        aria-label={`${team.name}: ${team.confirmed} de ${team.total} confirmaron`}
         onClick={() => onOpen(team.name)}
       >
         {short.icon === "music" ? (
           <>
             <Music2 size={14} aria-hidden="true" />
-            <span aria-hidden="true">Música</span>
+            <span>Música</span>
           </>
         ) : (
-          <span aria-hidden="true">{short.text}</span>
+          <span>{short.text}</span>
         )}
-        <b aria-hidden="true">
+        <b>
           {team.confirmed}/{team.total}
         </b>
+        {/* What is read starts with what is seen; a cut name is said whole. */}
+        <span className="visually-hidden">
+          {" "}
+          puestos confirmados
+          {short.text !== team.name && ` de ${team.name}`}
+        </span>
       </button>
     </li>
   );
 }
 
 /**
- * The team coverage of a meeting card (owner, 11/12/2026): «24 de 52
- * confirmaron» with a bar, the teams that still wait as chips and the finished
+ * The team coverage of a meeting row (owner, 11/12/2026): «24 de 52
+ * puestos confirmados», the same count as Personas, with a bar (only once somebody confirmed), the teams that still wait as chips and the finished
  * ones in one line. Touching a team opens a sheet with who confirmed and who
  * still waits (read only; «Reemplazar» only goes to the meeting's Personas).
  */
 export function CronogramaTeams({
   summary,
   meetingId,
-  date,
 }: {
   summary: Summary;
   meetingId: string;
-  /** The meeting's day, said in the same line as the count (tanda 7). */
-  date?: string;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [allWaiting, setAllWaiting] = useState(false);
@@ -97,9 +91,7 @@ export function CronogramaTeams({
   const done = summary.teams.filter((team) => team.confirmed === team.total);
   const chips = allWaiting ? waiting : waiting.slice(0, MAX_CHIPS);
   const hidden = waiting.length - chips.length;
-  const cannot = summary.people.filter(
-    (p) => p.status === "unavailable",
-  ).length;
+  const cannot = summary.unavailable;
   const percent = summary.total
     ? Math.round((summary.confirmed / summary.total) * 100)
     : 0;
@@ -109,16 +101,10 @@ export function CronogramaTeams({
     <div className="team-summary">
       <p className="team-summary-line">
         <span>
-          {date && (
-            <>
-              <time dateTime={date}>{weekdayDateLabel(date)}</time>
-              {" · "}
-            </>
-          )}
           <strong>
             {summary.confirmed} de {summary.total}
           </strong>{" "}
-          confirmaron
+          puestos confirmados
         </span>
         {/* «Sin respuesta» is what is left of the count; only a decline is news. */}
         {cannot > 0 && (
@@ -127,16 +113,18 @@ export function CronogramaTeams({
           </span>
         )}
       </p>
-      <div
-        className="team-bar"
-        role="progressbar"
-        aria-label="Personas que confirmaron"
-        aria-valuemin={0}
-        aria-valuemax={summary.total}
-        aria-valuenow={summary.confirmed}
-      >
-        <i style={{ width: `${percent}%` }} />
-      </div>
+      {summary.confirmed > 0 && (
+        <div
+          className="team-bar"
+          role="progressbar"
+          aria-label="Puestos confirmados"
+          aria-valuemin={0}
+          aria-valuemax={summary.total}
+          aria-valuenow={summary.confirmed}
+        >
+          <i style={{ width: `${percent}%` }} />
+        </div>
+      )}
       {(chips.length > 0 || done.length > 0) && (
         <ul className="team-chips" aria-label="Equipos">
           {chips.map((team) => (
@@ -199,7 +187,7 @@ export function CronogramaTeams({
                       size="sm"
                     />
                     <span className="team-ring-name">{person.name}</span>
-                    <span className="pill" data-tone={PILL_TONE[chip.tone]}>
+                    <span className="st" data-tone={chip.tone}>
                       {chip.label}
                     </span>
                     {person.status === "unavailable" && person.canReplace && (
@@ -214,6 +202,13 @@ export function CronogramaTeams({
                 );
               })}
             </ul>
+            {active.vacant > 0 && (
+              <p className="muted">
+                {active.vacant === 1
+                  ? "1 puesto sin asignar"
+                  : `${active.vacant} puestos sin asignar`}
+              </p>
+            )}
           </>
         )}
       </SheetDialog>

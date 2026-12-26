@@ -25,6 +25,15 @@ import { dateLabel } from "@/lib/date-label";
 
 const rest = (item: BandejaItem) => item.key.slice(item.kind.length + 1);
 
+/** The kinds that ask to accept or confirm something. */
+const INVITATIONS: BandejaItem["kind"][] = [
+  "turno",
+  "reemplazo",
+  "invitacion",
+  "ensayo",
+  "responsable",
+];
+
 /**
  * Only the first meeting to answer is drawn open; the next ones, one closed row
  * each, so a long list of turns does not bury what comes after (jueces, 20/12).
@@ -47,14 +56,17 @@ function Card({
   load,
   client,
   lead,
+  firstTurn,
   noticeId,
   noticeMeetingId,
 }: {
   item: BandejaItem;
   load: BandejaLoad;
   client: SupabaseClient;
-  /** The first pending turn: the only one with a solid «Confirmar». */
+  /** The first invitation to answer: the only one with a solid button. */
   lead: boolean;
+  /** The first pending turn: the one that carries the decline note. */
+  firstTurn?: boolean;
   noticeId?: string;
   noticeMeetingId?: string;
 }) {
@@ -85,14 +97,17 @@ function Card({
           noticeId={
             meeting.meetingId === noticeMeetingId ? noticeId : undefined
           }
-          note={lead}
+          note={!!firstTurn}
           lead={lead}
         />
       ) : null;
     }
     case "reemplazo":
       return (
-        <ProposalsPanel proposals={load.proposals.filter((p) => p.id === id)} />
+        <ProposalsPanel
+          proposals={load.proposals.filter((p) => p.id === id)}
+          lead={lead}
+        />
       );
     case "disponibilidad": {
       const ask = load.asks.find((a) => a.meeting_id === id);
@@ -108,6 +123,7 @@ function Card({
           offers={load.offers.filter((o) => o.id === id)}
           accepted={load.offersAccepted}
           volver="avisos"
+          lead={lead}
         />
       );
     case "ensayo":
@@ -115,6 +131,7 @@ function Card({
         <RehearsalInvites
           invites={load.rehearsals.filter((r) => r.invitation_id === id)}
           volver="avisos"
+          lead={lead}
         />
       );
     case "responsable":
@@ -122,6 +139,7 @@ function Card({
         <ResponsibleProposals
           proposals={load.responsible.filter((p) => p.id === id)}
           volver="avisos"
+          lead={lead}
         />
       );
     case "pedido": {
@@ -201,7 +219,13 @@ function Card({
       return gap
         ? row(
             `/cronograma/${gap.meetingId}/personas`,
-            `${gap.names.join(", ")} no puede`,
+            [
+              gap.names.length && `${gap.names.join(", ")} no puede`,
+              gap.left?.length &&
+                `${gap.left.join(", ")} ${gap.left.length > 1 ? "dejaron" : "dejó"} el equipo`,
+            ]
+              .filter(Boolean)
+              .join(" · "),
             `${gap.teamName} · ${gap.title} · Reemplazar`,
             gap.date,
           )
@@ -233,6 +257,7 @@ export function BandejaResponder({
 }) {
   const items = bandejaList(load);
   const firstTurn = items.find((i) => i.kind === "turno");
+  const firstInvitation = items.find((i) => INVITATIONS.includes(i.kind));
   const clean = load.failed.length === 0;
   // «Ya contestaste»: turns, dates and asks that were already answered.
   const answeredCount =
@@ -313,7 +338,8 @@ export function BandejaResponder({
                 item={item}
                 load={load}
                 client={client}
-                lead={item === firstTurn}
+                lead={item === firstInvitation}
+                firstTurn={item === firstTurn}
                 noticeId={noticeId}
                 noticeMeetingId={noticeMeetingId}
               />

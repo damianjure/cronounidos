@@ -1,18 +1,20 @@
+import { steppedAwayText } from "@/lib/staffing/model";
 import Link from "next/link";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
+import { tasksBlock } from "@/app/(interno)/mi-area/equipo/ready-warning";
 import { PositionActions } from "@/components/editor/position-actions";
 import { UseFormation } from "@/components/formations/use-formation";
 import { StatusPill } from "@/components/status-pill";
 import { SubmitButton } from "@/components/submit-button";
-import { dateLabel } from "@/lib/date-label";
+import { shortDayLabelYear } from "@/lib/home-emphasis";
+import { argentinaDate } from "@/lib/schedule-list";
 import { meetingDayLabel } from "@/lib/staffing/assign-list";
 import { loadPositionsBoard, type ApprovedAccess } from "@/lib/staffing/board";
 import { loadCoordination } from "@/lib/staffing/coordination";
-import { coverageStateLabel } from "@/lib/staffing/coverage";
 import { canUseFormation, loadTeamFormations } from "@/lib/formations";
 import { overlapNotice } from "@/lib/staffing/personas-messages";
 import { teamBoard } from "@/lib/staffing/team-positions";
-import { loadTeamReady } from "@/lib/team-ready";
+import { loadMissingTasks, loadTeamReady } from "@/lib/team-ready";
 import { PositionAssign } from "./positions-assign";
 
 const plural = (n: number, one: string, many: string) =>
@@ -59,9 +61,14 @@ export async function PositionsMissing({
   const dropped = (board?.blockPeople ?? []).filter(
     (a) => a.teamId === teamId && a.status === "unavailable",
   );
+  // Replaced in the draft: the published version still names who cannot.
+  const proposed = (board?.blockPeople ?? []).filter(
+    (a) => a.teamId === teamId && !!a.replaces?.length,
+  );
   const covered =
     !!card &&
     dropped.length === 0 &&
+    proposed.length === 0 &&
     card.coverage.total > 0 &&
     card.coverage.confirmed === card.coverage.total;
   const readyState =
@@ -70,6 +77,11 @@ export async function PositionsMissing({
           (t) => t.teamId === teamId,
         )?.state
       : undefined;
+  // Necesaria tasks keep blocking (09/12/2026); the action checks it again.
+  const missingTasks =
+    readyState && readyState !== "ready"
+      ? ((await loadMissingTasks(access, meeting.id, teamId)).missing ?? 0)
+      : 0;
   // «Usar una formación»: only read when the button could show.
   const formations =
     responsible && card && !card.closed && card.unresolved.length > 0
@@ -120,14 +132,6 @@ export async function PositionsMissing({
     ? [
         card.unresolved.length &&
           `${plural(card.unresolved.length, "puesto", "puestos")} por resolver`,
-        card.waiting.length &&
-          (card.unresolved.length
-            ? `${card.waiting.length} sin respuesta`
-            : plural(
-                card.waiting.length,
-                "espera respuesta",
-                "esperan respuesta",
-              )),
         card.coverage.color === "yellow" &&
           card.coverage.criticalMissing &&
           "falta confirmar un puesto crítico",
@@ -136,6 +140,13 @@ export async function PositionsMissing({
         .filter(Boolean)
         .join(" · ")
     : droppedCount || "";
+  // Red is for what is broken: somebody cannot, or a function nobody covers.
+  // Answers that have not arrived yet are not a problem.
+  const problem =
+    dropped.length > 0 ||
+    !!card?.unresolved.some((p) => p.assignment || p.priority !== "optional");
+  const { confirmed = 0, total = 0 } = card?.coverage ?? {};
+  const waiting = card?.waiting.length ?? 0;
   return (
     <>
       {busy && (
@@ -154,28 +165,60 @@ export async function PositionsMissing({
         </p>
       )}
       <section className="panel team-meeting" aria-labelledby="team-meeting">
-        <h2 id="team-meeting">{meeting.title}</h2>
-        <p className="muted">
-          {dateLabel(meeting.date)}
-          {board?.startTime && ` · ${board.startTime}`}
-        </p>
+        <div className="team-meeting-head">
+          <h2 id="team-meeting">{meeting.title}</h2>
+          <p className="muted">
+            {shortDayLabelYear(
+              meeting.date,
+              argentinaDate(new Date()).slice(0, 4),
+            )}
+            {board?.startTime && ` · ${board.startTime}`}
+          </p>
+        </div>
         {card && (
           <>
-            <p className="coverage-badge" data-coverage={card.coverage.color}>
-              {card.coverage.total
-                ? `${card.coverage.confirmed} de ${card.coverage.total} confirmados`
-                : "Sin puestos requeridos"}
-              <span className="sr-only">
-                {" "}
-                · {coverageStateLabel(card.coverage)}
-              </span>
+            <p className="team-progress-line">
+              {total ? (
+                <strong>
+                  {confirmed} de {total}{" "}
+                  {confirmed === 1 || total === 1 ? "confirmó" : "confirmaron"}
+                </strong>
+              ) : (
+                <span className="muted">Sin puestos requeridos</span>
+              )}
+              {waiting > 0 && (
+                <span className="muted">
+                  {waiting === 1
+                    ? "Falta 1 respuesta"
+                    : `Faltan ${waiting} respuestas`}
+                </span>
+              )}
             </p>
+            {total > 0 && (
+              <div
+                className="home-progress team-progress"
+                role="progressbar"
+                aria-label="Puestos confirmados"
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={confirmed}
+              >
+                <span style={{ width: `${(confirmed / total) * 100}%` }} />
+              </div>
+            )}
           </>
         )}
         {board && !card && (
           <p className="muted">Sin puestos en esta reunión.</p>
         )}
-        {counts && <p className="muted">{counts}</p>}
+        {counts && (
+          <p
+            className={problem ? "st st-wrap" : "muted"}
+            data-tone={problem ? "bad" : undefined}
+          >
+            {counts}
+          </p>
+        )}
         {failed && (
           <p className="notice error" role="alert">
             No se pudieron cargar los puestos. Reintentá.
@@ -183,12 +226,14 @@ export async function PositionsMissing({
         )}
         {picker && (
           <details className="team-change">
-            <summary>Cambiar</summary>
+            <summary className="button button-outline">Cambiar</summary>
             {picker}
           </details>
         )}
       </section>
-      {(!!card?.unresolved.length || dropped.length > 0) && (
+      {(!!card?.unresolved.length ||
+        dropped.length > 0 ||
+        proposed.length > 0) && (
         <>
           <h2 className="section-heading">Por resolver</h2>
           <section className="panel">
@@ -199,7 +244,10 @@ export async function PositionsMissing({
                     <strong>{name(p)}</strong>
                     <small>
                       {p.assignment
-                        ? `${p.assignment.personName} no puede`
+                        ? steppedAwayText(
+                            p.assignment.personName,
+                            p.assignment.leftTeam,
+                          )
                         : "Sin asignar"}
                     </small>
                   </span>
@@ -210,16 +258,34 @@ export async function PositionsMissing({
                 <li key={a.id}>
                   <span>
                     <strong>{a.roleName}</strong>
-                    <small>{a.personName} no puede</small>
+                    <small>{steppedAwayText(a.personName, a.leftTeam)}</small>
                   </span>
                   {!board?.view.closed && (
                     <Link
                       className="button button-outline"
-                      href={`/cronograma/${meeting.id}/personas#responsables-actividades`}
+                      href={`/cronograma/${meeting.id}/personas?actividad=${a.id}#respuestas`}
                     >
                       Reemplazar
                     </Link>
                   )}
+                </li>
+              ))}
+              {proposed.map((a) => (
+                <li key={a.id}>
+                  <span>
+                    <strong>{a.roleName}</strong>
+                    <small>
+                      {a.personName} reemplaza a{" "}
+                      {a.replaces?.map((old) => old.personName).join(", ")} ·
+                      falta que Coordinación publique
+                    </small>
+                  </span>
+                  <Link
+                    className="button button-outline"
+                    href={`/cronograma/${meeting.id}/personas?actividad=${a.id}#respuestas`}
+                  >
+                    Ver
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -236,7 +302,9 @@ export async function PositionsMissing({
       )}
       {!!card?.waiting.length && (
         <>
-          <h2 className="section-heading">Esperando respuesta</h2>
+          <h2 className="section-heading">
+            Falta responder<span className="muted"> · {waiting}</span>
+          </h2>
           <section className="panel">
             <ul className="member-list team-posts">
               {card.waiting.map((p) => (
@@ -244,15 +312,15 @@ export async function PositionsMissing({
                   <span>
                     <strong>{name(p)}</strong>
                     <small>{p.assignment?.personName}</small>
+                    {/* The section already says «not answered»: the pill is
+                        only for who did answer that they do not know yet. */}
+                    {p.assignment?.status === "unsure" && (
+                      <StatusPill tone="warn" icon="clock">
+                        Dijo «Aún no lo sé»
+                      </StatusPill>
+                    )}
                   </span>
-                  <span className="team-post-waiting">
-                    <StatusPill tone="neutral" icon="clock">
-                      {p.assignment?.status === "unsure"
-                        ? "Aún no sabe"
-                        : "Pendiente"}
-                    </StatusPill>
-                    {action(p)}
-                  </span>
+                  {action(p)}
                 </li>
               ))}
             </ul>
@@ -270,13 +338,25 @@ export async function PositionsMissing({
             </StatusPill>
           </p>
         ) : (
-          <form action={markTeamReady} className="team-ready-form">
+          <form
+            action={markTeamReady}
+            className="team-ready-form stack-compact"
+          >
             <input type="hidden" name="team" value={teamId} />
             <input type="hidden" name="meeting" value={meeting.id} />
             <input type="hidden" name="back" value="equipo" />
-            <SubmitButton pendingText="Marcando…">
+            <SubmitButton
+              pendingText="Marcando…"
+              disabled={missingTasks > 0}
+              aria-describedby={missingTasks > 0 ? "team-blocked" : undefined}
+            >
               Marcar equipo listo
             </SubmitButton>
+            {missingTasks > 0 && (
+              <p className="muted" id="team-blocked">
+                {tasksBlock(missingTasks)}
+              </p>
+            )}
           </form>
         ))}
       {!!card?.confirmed.length && (

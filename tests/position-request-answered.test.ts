@@ -80,6 +80,22 @@ describe("a request for a post", () => {
     expect(answered()).toEqual([uid(11)]);
   });
 
+  it("closes a request sent with the previous text", async () => {
+    requests = [
+      request(10, {
+        body: "Pedí 1 puesto de Monitores en Sonido. Falta elegir quién.",
+      }),
+    ];
+    await assign();
+    expect(answered()).toEqual([uid(10)]);
+  });
+
+  it("words the notice for whoever solves it", () => {
+    expect(positionRequestBody("Cámara", "Multimedia")).toBe(
+      "Hay 1 puesto nuevo de Cámara en Multimedia. Falta elegir quién.",
+    );
+  });
+
   it("leaves alone other posts, meetings, answered ones and free-text requests", async () => {
     requests = [
       request(10, { body: positionRequestBody("Operador FOH", "Sonido") }),

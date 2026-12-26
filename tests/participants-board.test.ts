@@ -14,6 +14,7 @@ vi.mock("@/components/submit-button", async () => {
 });
 import { PersonasParticipants } from "../src/components/meeting/personas-participants";
 import { loadParticipantsBoard } from "../src/lib/staffing/participants-board";
+import { readAppCss } from "./helpers/app-css";
 
 const id = "10000000-0000-4000-8000-000000000001";
 
@@ -187,10 +188,7 @@ it("the person search is labeled like the other fields (14/600)", async () => {
   expect(html).toMatch(
     /data-pill-picker="single"><legend class="field-label">Persona<\/legend>/,
   );
-  const css = (await import("node:fs")).readFileSync(
-    "src/app/globals.css",
-    "utf8",
-  );
+  const css = readAppCss();
   expect(css).toMatch(
     /\.team-fieldset > legend\.field-label \{\s*font-size: var\(--text-sm\);\s*font-weight: var\(--weight-strong\);/,
   );

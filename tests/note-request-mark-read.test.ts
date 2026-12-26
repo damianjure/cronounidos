@@ -21,6 +21,7 @@ vi.mock("@/app/(interno)/pedidos/actions", () => ({
 vi.mock("@/components/retry-notice", () => ({ RetryNotice: () => null }));
 import NotePage from "@/app/(interno)/notas/[id]/page";
 import { BandejaEnviado } from "@/components/bandeja/enviado";
+import { readAppCss } from "./helpers/app-css";
 
 const noteId = "10000000-0000-4000-8000-000000000001";
 const meetingId = "20000000-0000-4000-8000-000000000001";
@@ -146,7 +147,7 @@ it("S4: answering a request marks its notice as read", () => {
 it("S5: date and status share their own line, the text uses the full width", () => {
   const src = readFileSync("src/components/requests/request-item.tsx", "utf8");
   expect(src).toContain("request-item-meta");
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(/\.request-item-meta\s*\{[^}]*display:\s*flex/);
   expect(css).toMatch(
     /\.request-item-meta\s*\{[^}]*justify-content:\s*space-between/,

@@ -11,6 +11,7 @@ import { z } from "zod";
 import { isDbError } from "@/lib/db-errors";
 import { reviewSchema, type MeetingReview } from "./review";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 export class EditorPermissionDeniedError extends Error {
   readonly reason =
     "Crear y editar reuniones es para Admin y el equipo de Coordinación.";
@@ -81,9 +82,11 @@ export async function canEditMeetings(): Promise<boolean> {
 export async function canPublish() {
   const a = await editorContext();
   try {
-    const { data, error } = await a.client.rpc("can_publish_meetings", {
-      p_org: a.orgId,
-    });
+    const { data, error } = await permissionRpc(
+      a.client,
+      "can_publish_meetings",
+      { p_org: a.orgId },
+    );
     if (error) {
       console.error("can_publish_meetings failed", error.code ?? "unknown");
       return false;
@@ -138,19 +141,55 @@ export async function loadCatalog(): Promise<Catalog> {
     ["meeting_types", "id,name"],
     ["series", "id,title"],
   ] as const;
+  // Optional: without it the editor works, and same names just read alike.
+  const membershipsRead = readAll(
+    () =>
+      a.client
+        .from("team_memberships")
+        .select("person_id,team_id")
+        .eq("org_id", a.orgId),
+    ["person_id", "team_id"],
+  );
+  // Optional too: without it everybody is offered, as before.
+  const unreachableRead = readAll(
+    () => a.client.rpc("unreachable_people", { p_org: a.orgId }),
+    ["person_id"],
+  );
   const results = await Promise.all(
     specs.map(async ([table, columns]) => {
-      let query = a.client.from(table).select(columns).eq("org_id", a.orgId);
-      if (
-        ["teams", "people", "roles", "songs", "announcements"].includes(table)
-      )
-        query = query.eq("active", true);
-      if (table === "series") query = query.is("archived_at", null);
-      const { data, error } = await query;
+      const build = () => {
+        let query = a.client.from(table).select(columns).eq("org_id", a.orgId);
+        if (
+          ["teams", "people", "roles", "songs", "announcements"].includes(table)
+        )
+          query = query.eq("active", true);
+        if (table === "series") query = query.is("archived_at", null);
+        return query;
+      };
+      const { data, error } = await readAll(build, ["id"]);
       if (error) throw new Error(`No se pudo cargar el catálogo ${table}.`);
       return (data ?? []) as unknown as Record<string, unknown>[];
     }),
   );
+  const memberships = await membershipsRead;
+  const unreachable = await unreachableRead;
+  const blocked = new Set(
+    (Array.isArray(unreachable.data)
+      ? (unreachable.data as { person_id: string; reason: string }[])
+      : []
+    ).flatMap((row) => (row.reason === "blocked" ? row.person_id : [])),
+  );
+  const teamsOf = new Map<string, string[]>();
+  for (const row of (memberships.error
+    ? []
+    : (memberships.data ?? [])) as unknown as {
+    person_id: string;
+    team_id: string;
+  }[])
+    teamsOf.set(row.person_id, [
+      ...(teamsOf.get(row.person_id) ?? []),
+      row.team_id,
+    ]);
   const items = (i: number) =>
     results[i].map((r) => ({
       id: String(r.id),
@@ -160,11 +199,15 @@ export async function loadCatalog(): Promise<Catalog> {
     blockTypes = items(3),
     resources = items(7);
   // Reusable block templates: optional, never blocks the editor if missing.
-  const templates = await a.client
-    .from("block_templates")
-    .select("id,name,definition_json")
-    .eq("org_id", a.orgId)
-    .order("name");
+  const templates = await readAll(
+    () =>
+      a.client
+        .from("block_templates")
+        .select("id,name,definition_json")
+        .eq("org_id", a.orgId)
+        .order("name"),
+    ["id"],
+  );
   const blockTemplates = (templates.error ? [] : (templates.data ?? [])).map(
     (r) => ({
       id: String(r.id),
@@ -175,7 +218,11 @@ export async function loadCatalog(): Promise<Catalog> {
   return {
     blockTemplates,
     teams: items(0),
-    people: items(1),
+    people: items(1).map((p) => ({
+      ...p,
+      teams: teamsOf.get(p.id),
+      ...(blocked.has(p.id) && { blocked: true }),
+    })),
     roles: results[2].map((r, i) => ({
       ...roles[i],
       teamId: r.team_id as string | null,

@@ -1,0 +1,540 @@
+/* Cargar varias (13/12/2026): rows to review as cards, ready ones folded. */
+.bulk-review { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.bulk-review > * { margin: 0; }
+.bulk-status { grid-column: 1 / -1; }
+.bulk-status:empty { position: absolute; }
+.bulk-status > .notice { margin: 0 0 var(--space-3); }
+.bulk-review section { margin-bottom: var(--space-3); }
+.bulk-heading { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.bulk-review ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.main.estandar .panel.bulk-card { display: grid; gap: var(--space-2); }
+.bulk-card > p { margin: 0; font-size: var(--text-sm); }
+.bulk-names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
+.bulk-names input { min-width: 0; min-height: 44px; }
+/* A name too long for half the card takes the whole width instead of being cut. */
+@supports (field-sizing: content) {
+  .bulk-names { display: flex; flex-wrap: wrap; }
+  .bulk-names > .field { flex: 1 1 auto; min-width: calc(50% - var(--space-1)); max-width: 100%; }
+  .bulk-names input { field-sizing: content; width: 100%; max-width: 100%; }
+}
+.bulk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.bulk-ready > summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; font-weight: var(--weight-strong); }
+.bulk-ready li { min-height: 44px; display: flex; align-items: center; }
+
+/* Inicio, contestar ahí mismo (13/12/2026). */
+.emphasis-dates { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: var(--space-2) 0; font-variant-numeric: tabular-nums; }
+.emphasis-dates dt, .emphasis-dates s { color: var(--emphasis-muted); }
+.emphasis-dates dd { margin: 0; }
+.emphasis-note { margin: var(--space-2) 0; overflow-wrap: anywhere; }
+.inicio-ask { display: grid; gap: var(--space-2); }
+.inicio-ask :is(h3, p) { margin: 0; }
+.inicio-ask-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.inicio-ask-actions .button { min-height: 44px; justify-content: center; }
+
+/* «Equipo»: what is missing in the next meeting (13/12/2026). */
+.team-meeting { position: relative; }
+.team-meeting h2 { margin: 0; }
+.team-meeting p { margin: var(--space-1) 0 0; }
+.team-meeting .st { display: inline-block; margin-top: var(--space-2); }
+/* «Cambiar» sits beside the title; its picker opens below, across the card. */
+.team-meeting:has(.team-change) .team-meeting-head { min-height: 44px; padding-right: calc(var(--space-6) * 4); }
+.team-change > summary { position: absolute; top: var(--space-5); right: var(--space-5); min-height: 44px; list-style: none; cursor: pointer; }
+.team-change > summary::-webkit-details-marker { display: none; }
+/* A link list followed by a card keeps the 8 px between cards. */
+.main > .tap-list:has(+ .panel) { margin-bottom: var(--space-2); }
+.team-meeting .team-progress-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); font-size: var(--text-sm); }
+.home-progress.team-progress { height: var(--space-2); margin-top: var(--space-2); border: 0; background: var(--line); color: var(--accent); }
+.team-posts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; }
+.team-posts li:last-child { border-bottom: 0; }
+.team-posts li > span:first-child { display: grid; min-width: 0; }
+.team-posts small { font-size: var(--text-sm); color: var(--muted); }
+.team-posts li .st { justify-self: start; margin-top: var(--space-1); }
+.team-confirmed > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.team-ready-form { margin-block: var(--space-4); }
+.team-ready-form button { width: 100%; }
+
+/* Who builds the meeting: «Se va a crear» and «Faltan N cosas» (13/12/2026). */
+.creation-rows li { min-height: 44px; padding: var(--space-2) 0; }
+.creation-rows li:last-child { border-bottom: 0; }
+.creation-rows li > span { display: grid; min-width: 0; }
+.creation-rows small { font-size: var(--text-sm); color: var(--muted); }
+/* A notice under the card keeps the 16 px between blocks. */
+.missing-card ~ .notice {
+  margin-top: var(--space-4);
+}
+.missing-card > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.missing-card > .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.creation-preview { display: grid; gap: var(--space-2); }
+.creation-preview > .creation-rows { margin: 0; }
+.same-day .panel .button { margin-top: var(--space-2); }
+.panel.missing-card { margin-bottom: var(--space-4); padding-block: var(--space-1); }
+.panel.missing-card[open] { padding-bottom: var(--space-3); }
+
+/* Modo práctica: 16 between sections, like the live control. */
+.practice-screen { display: grid; gap: var(--space-4); }
+.practice-screen > * { margin: 0; }
+/* Inicio, first visit: full width, 8 before the first card. */
+.practice-invite { display: flex; width: 100%; justify-content: center; margin-bottom: var(--space-2); }
+/* The open song lives in a tall sheet (14/12/2026): tabs stay put while it scrolls. */
+.detail-sheet .song-open { padding: 0; }
+.detail-sheet .song-open > .muted { font-size: var(--text-sm); }
+.detail-sheet .song-open > .notice { margin: 0 0 var(--space-2); }
+.detail-sheet-header .song-add-form { position: static; }
+/* Title and data wrap: cut text hides what the song is. */
+.detail-sheet:has(.song-open) .detail-sheet-title :is(h2, p) { white-space: normal; }
+.detail-sheet .song-open > .muted { margin: var(--space-6) 0 0; }
+/* Canciones, trial of a calmer feel (15/12/2026): the sheet slides up, the
+   open tab is boxed in the accent, and every tap answers. */
+.detail-sheet:has(.song-open)[open] { animation: song-sheet-up var(--duration-sheet) var(--ease-sheet); }
+.detail-sheet:has(.song-open)::backdrop { animation: song-scrim-in var(--duration-sheet) var(--ease-sheet); }
+@keyframes song-sheet-up { from { translate: 0 100%; } }
+@keyframes song-scrim-in { from { opacity: 0; } }
+.song-loading { display: grid; gap: var(--space-2); }
+.song-loading-tabs { height: 52px; margin-bottom: var(--space-4); }
+.detail-sheet .lyrics-text { border-left: 0; padding-left: 0; }
+/* Instant on press, slow on release: a quick tap is still seen. */
+.song-summary,
+.song-play,
+.song-add-plus,
+.detail-sheet .song-open summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.song-summary:active,
+.song-play:active,
+.detail-sheet .song-add-plus:active,
+.song-add-plus:active,
+.detail-sheet .song-open summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
+.detail-sheet .song-open .button:active:not(:disabled) { filter: brightness(0.92); }
+@media (prefers-reduced-motion: reduce) {
+  .detail-sheet:has(.song-open)[open], .detail-sheet:has(.song-open)::backdrop { animation: none; }
+  .song-summary:active,
+  .song-play:active,
+  .song-add-plus:active,
+  .detail-sheet .song-open summary:active { scale: none; }
+}
+/* The Recursos row above gets the same box, so the three rows of tabs read alike. */
+/* Contenidos in one selector (15/12/2026): the add button shares its row. */
+.main .catalog-view { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.main .catalog-picker { flex: 1; min-width: 0; min-height: 44px; }
+.main .catalog-panel:not([hidden]), .main .catalog-panel > section { display: contents; }
+.main .catalog-panel > :not(section), .main .catalog-panel > section > * { flex-basis: 100%; }
+.main .catalog-panel > section > .catalog-head { flex-basis: auto; margin-top: 0; }
+.main .catalog-panel > section > .catalog-head:has(details[open]) { flex-basis: 100%; }
+/* Catalog rows: each title sits with its detail, and the rows apart from each other. */
+.main .catalog-panel .fold-row > summary { padding-block: var(--space-3); line-height: var(--leading-snug); }
+.main .catalog-panel .fold-row > summary, .main .catalog-add > summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.main .catalog-panel .fold-row > summary:active,
+.main .catalog-add > summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .main .catalog-panel .fold-row > summary:active,
+  .main .catalog-add > summary:active { scale: none; }
+}
+.main .catalog-view { margin-top: var(--space-4); }
+/* «Próximas · Con faltantes · Pasadas»: boxed in the accent like the other tabs. */
+.main .catalog-view .enlaces-filter a[aria-current="true"] { background: var(--panel); color: var(--text); border-color: var(--accent); }
+/* Mi cuenta (15/12/2026): each sheet is as tall as what it holds. */
+.detail-sheet.account-sheet { height: fit-content; }
+.account-sheet form > button[type="submit"] { position: sticky; bottom: 0; width: 100%; margin-top: var(--space-4); }
+.account-sheet form > button[type="submit"].button-outline { position: static; background: none; }
+.account-sheet .field { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+.account-sheet .photo-field { justify-items: center; margin-bottom: var(--space-4); }
+.account-sheet .photo-field-row { flex-direction: column; text-align: center; }
+.account-card { display: block; margin-bottom: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+.account-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.account-card-head strong { font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.account-card .muted { margin: 0; font-size: var(--text-sm); }
+.account-notices h3 { margin: var(--space-4) 0 var(--space-2); }
+.account-notices > h3:first-child { margin-top: 0; }
+.account-notices .muted { margin: 0 0 var(--space-3); font-size: var(--text-sm); }
+.notice-option { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); border-bottom: 1px solid var(--line); }
+.notice-option > span { display: grid; }
+.notice-option small { color: var(--muted); font-size: var(--text-sm); }
+.notice-option select { min-height: 44px; }
+/* On/off switch for each email (approved sketch, 21/12/2026). */
+.notice-option input[role="switch"] { flex: none; appearance: none; position: relative; width: 44px; height: 28px; margin: 0; border: 2px solid var(--control); border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
+.notice-option input[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--control); transition: transform 150ms ease; }
+.notice-option input[role="switch"]:checked { border-color: var(--accent); background: var(--accent); }
+.notice-option input[role="switch"]:checked::after { transform: translateX(16px); background: var(--primary-text); }
+@media (prefers-reduced-motion: reduce) { .notice-option input[role="switch"]::after { transition: none; } }
+.account-cover-text .link-action { align-self: start; padding: 0; }
+/* Chosen items of an activity (15/12/2026): one line each, ordered by dragging. */
+.selection-list { list-style: none; margin: var(--space-2) 0 var(--space-4); padding: 0; }
+.selection-list .selection-row { margin: 0; min-height: 52px; background: var(--panel); }
+.selection-list .selection-row + .selection-row { border-top: 1px solid var(--line); }
+.selection-list .selection-row > span { flex: 1; }
+.selection-list .drag-handle, .selection-list .selection-remove { flex: none; border-color: transparent; background: none; color: var(--muted); }
+.selection-list .drag-handle { touch-action: none; cursor: grab; }
+.selection-list [data-dragging] { position: relative; z-index: 1; background: var(--wash); }
+.catalog-results > .catalog-add-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 52px; padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.catalog-add-row > svg { flex: none; color: var(--accent); }
+.catalog-add-row small { display: block; color: var(--muted); }
+/* A wide row must not shrink: a finger near its edge would be left outside and the
+   tap lost (15/12/2026). Rows only take the tint. */
+.song-summary:active, .detail-sheet .song-open summary:active, .main .catalog-panel .fold-row > summary:active { scale: none; }
+/* Nothing shows under the pinned button, and the photo note stays quiet. */
+.account-sheet form > button[type="submit"]:not(.button-outline) { box-shadow: 0 var(--space-6) 0 var(--panel), 0 calc(-1 * var(--space-2)) 0 var(--panel); }
+.account-sheet .photo-field > .muted { font-size: var(--text-sm); text-align: center; }
+/* Tanda 1 de fluidez (15/12/2026). A: the grey switchers mark the chosen one with the
+   accent line of 1 px, like Recursos. B: what spans the width dims, it does not shrink. */
+.main .answer-stack .button:active:not(:disabled), .calendar-selected-day > .button:active:not(:disabled), .more-signout-button:active:not(:disabled), .song-filters > .button:active:not(:disabled), .team-ready-form button:active:not(:disabled), .account-sheet form > button[type="submit"]:active:not(:disabled), .button.live-stage-open:active:not(:disabled) { scale: none; filter: brightness(var(--press-dim)); }
+.tap-row > a, .tap-row > button { transition: background-color var(--duration-sheet) var(--ease-out); }
+.tap-row > a:active, .tap-row > button:active, .fold-form > summary:active { scale: none; background-color: var(--wash); transition-duration: 0s; }
+
+/* Tanda 3 de fluidez (15/12/2026). The screen arrival already fades (RouteArrival, 160 ms), so
+   only what opens inside a screen is added: fold contents fade in (opacity only, 150 ms, once);
+   nothing moves under the finger. Not in En vivo, not in matrices or tables. */
+@keyframes fade-in { from { opacity: 0; } }
+details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *) > :not(summary) {
+  animation: fade-in var(--duration-fade) var(--ease-out) backwards;
+}
+.editor-save-state { transition: color var(--duration-fade) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  details[open] > :not(summary) { animation: none; }
+  .editor-save-state { transition: none; }
+}
+
+/* Setlist (plan UI/UX 17/12/2026): «Equipo del día» en una fila, una fila por
+   canción dentro de una sola tarjeta, «+ Agregar canción» de contorno y
+   «Compartir setlist» como única acción principal, fija sobre la barra. */
+.team-fold > summary,
+.team-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+.team-fold > summary { list-style: none; cursor: pointer; }
+.team-fold > summary::-webkit-details-marker { display: none; }
+.team-row { flex-direction: column; align-items: flex-start; gap: 0; }
+.team-fold-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.team-fold-text > strong { font-weight: var(--weight-strong); }
+.team-fold-text > small { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.team-fold[open] > summary { margin-bottom: var(--space-3); }
+.day-team-form.stack { gap: var(--space-3); }
+.day-team-form > * { margin: 0; }
+.day-team-form .team-pills { margin: var(--space-2) 0 0; }
+.song-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.song-list-head > h2 { margin: 0; }
+.song-list-head > .muted { font-size: var(--text-sm); }
+.song-list { padding-block: 0; }
+.song-list > li + li { border-top: 1px solid var(--line); }
+.song-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.song-row-number { flex: none; width: 24px; text-align: center; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.song-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.song-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.song-row-text > small { color: var(--muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.song-row-text > small[data-pending] { font-weight: var(--weight-strong); }
+.add-song > summary { display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; }
+.add-song > summary::-webkit-details-marker { display: none; }
+.add-song[open] > summary { margin-bottom: var(--space-2); }
+.setlist-actionbar > * { flex: 1; min-height: 44px; }
+.song-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.song-sheet-actions > :last-child { grid-column: 1 / -1; }
+.song-sheet-actions .button { width: 100%; min-height: 44px; }
+
+/* Nueva reunión (plan UI/UX 17/12/2026): fecha y hora en una fila, el choque de
+   fecha dicho una vez bajo la fecha, «Qué se copia» en una línea y las fuentes
+   de «Copiar una reunión» en una hoja con Pasadas y Próximas. */
+.new-meeting .date-time-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
+.new-meeting .same-day p { margin: 0 0 var(--space-2); }
+.same-day-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.same-day-actions > * { flex: 1 1 auto; min-height: 44px; justify-content: center; }
+.copy-parts { display: grid; gap: var(--space-2); }
+.copy-parts-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
+.copy-parts-text { display: flex; flex-direction: column; min-width: 0; }
+.copy-parts-text > small { font-size: var(--text-sm); }
+.copy-parts > small { font-size: var(--text-sm); }
+.copy-sources > section + section { margin-top: var(--space-group); }
+.copy-sources-title { margin: 0 0 var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.copy-sources .source-list { padding: 0 var(--space-3); }
+.copy-sources .source-list > li:first-child > button { border-top: 0; }
+.copy-sources > section > .button { width: 100%; margin-top: var(--space-2); min-height: 44px; }
+.create-bar > * { flex: 1; min-height: 44px; }
+
+/* Te toca en una fila (UI/UX 17/12/2026, plan aprobado). Dentro de la reunión las respuestas van
+   lado a lado, una columna por respuesta, de 44 px o más; el texto no se parte (nowrap del .button) y
+   el relleno lateral baja a 4 para que «Aún no lo sé» entre a 360 px. */
+.main .answer-stack.answer-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+.main .answer-stack.answer-row .button { padding-inline: var(--space-1); }
+/* Accesos como filas (UI/UX 17/12/2026): «Responsables de actividades» y «Solapamientos» son filas de una
+   sola tarjeta de lista (el .fold-list de siempre), a 8 de lo que la precede como entre tarjetas. */
+.vista-personas-reunion .fold-list { margin-top: var(--space-2); }
+.vista-personas-reunion .fold-row > summary > strong { font-size: var(--text-md); font-weight: var(--weight-strong); }
+
+/* Setlist: el tono se cambia desde la fila (plan UI/UX 17/12/2026, Parte B). El selector va junto al
+   botón de la fila, no dentro (un select no puede estar en un botón); 44 px o más de alto. */
+.song-row-line { display: flex; align-items: center; gap: var(--space-2); }
+.song-row-line > .song-row { flex: 1; min-width: 0; width: auto; }
+.song-key-quick { flex: none; margin: 0 var(--space-2) 0 0; }
+.song-key-quick select { width: auto; min-width: 96px; min-height: 44px; padding-inline: var(--space-2); }
+
+/* Editor de actividad (plan UI/UX 17/12/2026, tanda 5): Nombre y Minutos en una fila, con «−» y «+»
+   de a 5; «+ Nota privada» a pedido; la canción lleva su tono en la misma fila que en el Setlist.
+   «Subir» y «Bajar» pasan al menú «···» de la hoja. */
+.name-minutes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: end; }
+.minutes-stepper { display: flex; align-items: center; gap: var(--space-1); }
+.minutes-stepper .icon-button { flex: none; min-height: 46px; }
+.minutes-stepper input { width: 64px; padding-inline: var(--space-1); text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.minutes-stepper input::-webkit-outer-spin-button, .minutes-stepper input::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+.add-note { justify-self: start; min-height: 44px; }
+.catalog-toggle { justify-self: start; min-height: 44px; margin-bottom: var(--space-3); }
+.selection-list .selection-row:has(> .song-key-quick) { gap: var(--space-2); }
+.selection-list .selection-row > .song-key-quick { flex: none; margin: 0; }
+.selection-list .song-key-quick select { width: 128px; min-width: 0; padding-inline-end: var(--space-6); }
+/* Material de Multimedia (plan UI/UX, tanda 6): el estado a la derecha del nombre y la letra en el tipo normal. */
+.material-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.material-block-head h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.material-block-head .st { flex: none; }
+.material-block .lyrics-text { border-left: 0; padding: 0; margin: 0; color: var(--text); }
+/* Biblioteca (tanda 6): «Sin letra N» y «Sin enlaces N» como atajo a los filtros, 8 bajo el buscador. */
+.song-gaps { margin-block: var(--space-2) 0; }
+.song-gaps a strong { margin-inline-start: var(--space-1); font-weight: var(--weight-bold); }
+/* Biblioteca (tanda 6): fila de 64 px (el relleno de `.song-row` se sumaba al del enlace) con ▶ y ＋ centrados. */
+.song-list > .song-row { padding-block: 0; }
+.song-list .song-summary { padding-block: var(--space-3); }
+.song-list .song-play, .song-list .song-add-form { top: 10px; }
+
+/* Material de Multimedia: fila de enlace en una línea (plan UI/UX 17/12,
+   pendiente de la tanda 6). */
+.link-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.link-row .link-text {
+  display: flex;
+  min-width: 0;
+  gap: var(--space-1);
+}
+.link-row .link-text a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-row .link-text .muted {
+  flex: none;
+  white-space: nowrap;
+}
+.link-row form {
+  flex: none;
+}
+
+/* Guardado automático (18/12/2026): el texto de estado ocupa el lugar del
+   botón «Guardar ahora»; «No se guardó» va en rojo junto a «Reintentar». */
+.editor-save-status:not(.visually-hidden) {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding-left: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.editor-save-status[data-failed] {
+  color: var(--danger);
+  font-weight: var(--weight-strong);
+}
+/* «Sin responsable · Elegir ›»: botón de 44 px que abre la ficha en Personas. */
+.block-people-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin: 0 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* «Bandeja»: el número (o el punto) va sobre su enlace del menú y de la barra. */
+.sidebar nav a .nav-count { margin-left: auto; }
+.bottom-nav a { position: relative; }
+.bottom-nav a .nav-count { position: absolute; top: 2px; left: calc(50% + var(--space-2)); font-size: inherit; line-height: var(--leading-fixed-box); }
+/* «Responder»: each thing is one card; 16 under the tabs, 8 between cards. */
+.main .bandeja-item { margin-top: var(--space-2); }
+.main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }
+.main .bandeja-item > * { margin-block: 0; }
+.main .bandeja-item + .panel, .main .bandeja-folds + .panel, .main .bandeja-answered + .panel { margin-top: var(--space-2); }
+/* A turn fits one screen (22/12/2026): state on its line, «Confirmar» and «No puedo» as a pair, anything else under them. */
+.main .bandeja-turn .turn-state { margin: var(--space-3) 0 0; }
+.main .bandeja-turn .request-actions.answer-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.main .bandeja-turn .request-actions.answer-stack > :nth-child(n + 3) { grid-column: 1 / -1; }
+.main .bandeja-turn .respuestas-note { margin-top: var(--space-2); font-size: var(--text-sm); }
+/* «<Equipo> te pregunta»: the date on the left, its two answers on the right. */
+.ask-days { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.ask-days li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-top: 1px solid var(--line); }
+.ask-days li:last-child { padding-bottom: 0; }
+.ask-days form { display: flex; gap: var(--space-2); margin: 0; }
+.ask-days .button { min-height: 44px; }
+/* «Leer»: 16 under the filters, as after any other filter of the screen. */
+.main.estandar > .notice-filters + .notice-day-group { margin-top: var(--space-4); }
+/* «Ya contestaste» is one card: what it holds are plain rows with a divider, no card within a card. */
+.main .bandeja-answered .panel { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; margin: 0; padding-inline: 0; }
+/* Responder: the meetings after the first, one closed row each; opened, the card sits flat inside it. */
+.main .bandeja-folds { margin-top: var(--space-2); }
+.main .bandeja-folds .fold-row > .panel { border: 0; border-radius: 0; background: transparent; margin: 0 0 var(--space-3); padding: 0; }
+
+/* Day picker (21/12/2026): several days at once as pill-shaped checkboxes. */
+.day-picker { display: grid; gap: var(--space-3); width: 100%; }
+.team-members .member-ask fieldset { gap: var(--space-3); }
+.day-picker-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.day-picker-pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* Two classes: `.member-list label` would stretch each day to 180px. */
+.day-picker .day-pill { position: relative; display: inline-flex; flex: 0 0 auto; }
+.day-pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.day-pill span {
+  display: inline-flex; align-items: baseline; justify-content: center; gap: var(--space-1);
+  min-width: 44px; min-height: 44px; align-items: center; padding: 0 var(--space-3);
+  border: 1px solid var(--control); border-radius: var(--radius-pill);
+  background: var(--panel); color: var(--text); font-size: var(--text-sm);
+}
+.day-pill small { color: var(--muted); font-size: var(--text-xs); text-transform: capitalize; }
+.day-pill input:checked + span { border-color: var(--primary-bg); background: var(--primary-bg); color: var(--primary-text); }
+.day-pill input:checked + span small { color: inherit; }
+.day-pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.day-picker .day-picker-month-toggle { padding-right: 0; }
+.day-picker-month-toggle, .day-picker-add {
+  min-height: 44px; padding: 0 var(--space-3);
+  border: 0; background: none; color: var(--accent); font-size: var(--text-sm); text-decoration: underline; cursor: pointer;
+}
+.day-picker-add { border: 1px solid var(--control); border-radius: var(--radius-pill); text-decoration: none; }
+.day-picker-add:disabled { opacity: 0.5; cursor: default; }
+.day-picker-extra { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+/* Mi servicio › Disponibilidad (21/12/2026): one list, the answer lives on the day. */
+.day-answers-section { max-width: 720px; margin-top: var(--space-4); }
+.day-answers-section > h2 { margin: 0 0 var(--space-1); font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.day-answers { display: grid; gap: var(--space-group); }
+.day-answers > form { display: grid; gap: var(--space-3); margin: 0; }
+.day-answers .panel, .day-answers .notice { margin: 0; }
+.day-answers-how { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.day-answers-how span { display: inline-flex; align-items: center; gap: var(--space-1-half); }
+.day-answers-how i { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--control); border-radius: var(--radius-pill); }
+.day-answers-list { display: grid; gap: var(--space-1); }
+.main .day-answers .day-answers-list { padding-top: var(--space-1); }
+.day-answers-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.day-answers-head button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-strong); cursor: pointer; }
+.day-answers-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); max-width: 420px; }
+.day-answers-days button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 44px; padding: 0;
+  border: 1px solid var(--control); border-radius: var(--radius-pill);
+  background: var(--panel); color: var(--text); font-weight: var(--weight-strong); cursor: pointer; touch-action: manipulation;
+}
+.day-answers-days button:has(small) { grid-column: span 2; }
+.day-answers-days small { font-size: var(--text-xs); font-weight: var(--weight-regular); }
+.day-answers :is(.day-answers-days button, i)[data-answer="yes"] { border-color: var(--selection-bg); background: var(--selection-bg); color: var(--selection-fg); }
+.day-answers :is(.day-answers-days button, i)[data-answer="no"] { background: var(--status-neutral-bg); color: var(--text); }
+.day-answers-days button[data-trip] { border-style: dashed; color: var(--muted); }
+.day-answers > form > .button { width: 100%; }
+.day-answers > form > .button[data-idle] { border: 1px dashed var(--control); background: var(--wash); color: var(--muted); cursor: default; }
+.main .day-answers .day-answers-more { padding-block: 0; }
+.day-answers-more details + details { border-top: 1px solid var(--line); }
+.day-answers-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; }
+.day-answers-more details[open] { padding-bottom: var(--space-3); }
+.day-answers-other { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-2); }
+.day-answers-trip .field-grid { gap: var(--space-3); padding: 0; margin: 0; }
+.day-answers-trip .field-grid > * { margin: 0; }
+.day-answers-section ~ .panel { max-width: 720px; margin-top: var(--space-group); }
+.day-answers-section ~ .tap-list { max-width: 720px; margin-top: var(--space-group); }
+.service-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); }
+.service-who .member-list { display: contents; }
+.service-who .member-list > li { display: inline; padding: 0; color: var(--muted); }
+.service-who strong + .member-list > li::before { content: "· "; }
+.day-picker-empty { color: var(--text); font-weight: var(--weight-bold); margin: var(--space-2) 0; }
+
+/* 20/12/2026: team availability, one line per date. */
+.main .ask-fold { margin-block: var(--space-4) var(--space-2); }
+.main .ask-fold > summary { font-weight: var(--weight-strong); }
+.main .ask-fold > summary ~ * { margin-top: var(--space-2); }
+.main .availability-dates { margin-block: 0 var(--space-2); }
+/* «Pedir días» comes back here with its answer: keep the panel off the edge. */
+#pedir-dias { scroll-margin-top: var(--space-4); }
+#pedir-dias > .notice { margin-bottom: 0; }
+.main .availability-dates .fold-row > summary { grid-template-columns: 1fr auto auto; }
+.main .availability-dates .fold-row > summary::after { grid-column: 3; grid-row: 1; }
+.availability-dates .fold-row > summary > strong::first-letter { text-transform: uppercase; }
+.availability-counts { display: flex; gap: var(--space-1); }
+.availability-counts .st { white-space: nowrap; }
+.availability-answers { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); }
+.availability-answers :is(h3, p) { margin: 0; }
+.availability-answers h3 { font-size: var(--text-sm); color: var(--muted); }
+.availability-reminder { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.availability-reminder p { margin: 0; }
+/* 20/12/2026: «¿Qué dejás?», the places of one meeting to let go. */
+.answer-dialog-detail p { margin: 0; }
+.give-up-choice { display: grid; border: 0; margin: 0; padding: 0; min-width: 0; }
+.give-up-choice legend { padding: 0; color: var(--muted); }
+.give-up-choice label { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; overflow-wrap: anywhere; }
+.give-up-choice input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
+/* 21/12/2026: «Tu mensaje», what a Pastor who preaches edits from the meeting. */
+.main .my-message { margin-bottom: var(--space-2); }
+.main .my-message .fold-row > :is(form, p) { margin: 0; padding-bottom: var(--space-4); }
+
+.song-provider-icon { vertical-align: var(--offset-inline-icon); margin-right: var(--space-inline-icon); }
+
+/* «Quién está libre» (21/12/2026): compact rows, 16 between groups, 8 inside. */
+.people-free { display: grid; gap: var(--space-4); }
+.people-free > p, .people-free h3 { margin: 0; }
+.people-free > section { display: grid; gap: var(--space-2); }
+.people-free .member-list li { padding-block: var(--space-2); }
+.people-free .page-help { margin: 0; }
+
+/* Nothing touches what follows it (22/12/2026): 8 between controls and cards of
+   one group, 16 between the parts of a form. */
+.personas-block > form + form,
+.panel > .button + .tap-list,
+.main.estandar > :is(.notice-day-group, p:has(> .button)) + details.panel { margin-top: var(--space-2); }
+.main.estandar > .editor-toolbar + .diag-figures { margin-top: var(--space-3); }
+.auth-form > h1 + .muted { margin-top: var(--space-2); }
+.auth-form > .muted + .button { margin-top: var(--space-4); }
+.formation-form { display: grid; gap: var(--space-4); }
+.formation-form > * { margin: 0; }
+.formation-form > .button { justify-self: start; }
+
+/* Recursos › Contenidos (22/12/2026): 8 between cards and inside them, 20
+   before each month. */
+.stack.enlaces-list { gap: var(--space-2); }
+.enlaces-meeting > .muted { margin-block: var(--space-2) 0; }
+.main .enlaces-month { margin-top: var(--space-group); }
+
+/* Equipos invitados of a rehearsal (22/12/2026): a card title, 8 between its
+   parts, and the team picker under its label at full width. */
+.main .rehearsal-teams { display: grid; gap: var(--space-2); }
+.main .rehearsal-teams > * { margin: 0; }
+.main .rehearsal-teams > h2 { line-height: var(--leading-compact); }
+.main .rehearsal-teams .member-list li { padding-block: 0; }
+.main .rehearsal-teams .member-list li + li { margin-top: var(--space-2); padding-top: var(--space-2); }
+/* The pill sits on a text line that already leaves 4 below it. */
+.main .rehearsal-teams .member-list li > :is(details, form) { margin-top: var(--space-1); }
+.main .rehearsal-teams > form { display: grid; gap: var(--space-2); }
+.main .rehearsal-teams > form > label { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.main .rehearsal-teams > form select { width: 100%; }
+.main .rehearsal-teams > form .button { justify-self: start; }
+
+/* A rehearsal invitation: 12 inside the card and 8 before its answers, the same
+   in Inicio and Bandeja. */
+.main .rehearsal-invite { padding: var(--space-3); }
+.main .rehearsal-invite-rows { margin-top: var(--space-2); }
+.main :is(.rehearsal-invite, .rehearsal-invite-rows) form.answer-stack { margin-top: var(--space-2); }
+.main :is(.rehearsal-invite, .rehearsal-invite-rows) .member-list > li:first-child { padding-top: 0; }
+.main :is(.rehearsal-invite, .rehearsal-invite-rows) .member-list > li:last-child { padding-bottom: 0; }
+
+/* Activity detail: 20 between groups. The rows bring their own 12, so a title
+   adds nothing to a list and 8 to a plain sentence. */
+.detail-sheet-body > section { margin-block: var(--space-group); }
+.detail-sheet-body > section > .detail-list { margin-block: 0; }
+.detail-sheet-body > section > h3 + p.muted { margin-block: var(--space-2) 0; }
+

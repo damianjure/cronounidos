@@ -3,18 +3,31 @@ import type { MatrixRow } from "@/lib/staffing/coverage";
 
 /** Who stepped down from the team's posts (rpc team_stepped_down). */
 export const steppedDownRows = z.array(
-  z.object({ personName: z.string(), roleName: z.string() }),
+  z.object({
+    personName: z.string(),
+    roleName: z.string(),
+    // Taken out of the team, not their own answer.
+    leftTeam: z.boolean().optional(),
+  }),
 );
 export type SteppedDown = z.infer<typeof steppedDownRows>;
 
-/** «Ana Ficticia se bajó de Bajo» / «Se bajaron: Ana F. (Bajo), Beto G. (Voz 2)»; null with nobody. */
+/**
+ * «Ana Ficticia se bajó de Bajo» / «Se bajaron: Ana F. (Bajo), Beto G. (Voz 2)»;
+ * who was taken out of the team reads «dejó el equipo (Bajo)»; null with nobody.
+ */
 export function steppedDownLine(list: SteppedDown) {
   if (list.length === 0) return null;
   if (list.length === 1)
-    return `${list[0].personName} se bajó de ${list[0].roleName}`;
+    return list[0].leftTeam
+      ? `${list[0].personName} dejó el equipo (${list[0].roleName})`
+      : `${list[0].personName} se bajó de ${list[0].roleName}`;
   const shown = list
     .slice(0, 3)
-    .map((s) => `${s.personName} (${s.roleName})`)
+    .map(
+      (s) =>
+        `${s.personName} (${s.roleName}${s.leftTeam ? ", dejó el equipo" : ""})`,
+    )
     .join(", ");
   const rest = list.length - 3;
   return `Se bajaron: ${shown}${rest > 0 ? ` y ${rest} más` : ""}`;
@@ -76,8 +89,10 @@ export function missingLine(missing: string[]) {
   const names = missing.slice(0, 3);
   const rest = missing.length - names.length;
   const list =
-    names.length > 1
-      ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`
-      : names[0];
-  return `${missing.length === 1 ? "Falta" : "Faltan"} ${list}${rest > 0 ? ` y ${rest} más` : ""}`;
+    rest > 0
+      ? `${names.join(", ")} y ${rest} más`
+      : names.length > 1
+        ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`
+        : names[0];
+  return `${missing.length === 1 ? "Falta" : "Faltan"} ${list}`;
 }

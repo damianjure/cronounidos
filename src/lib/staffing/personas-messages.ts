@@ -14,6 +14,8 @@ const errors: Record<string, string> = {
 
 const successes: Record<string, string> = {
   "1": "Cambios guardados.",
+  borrador:
+    "Reemplazo guardado en borrador. Vale cuando Coordinación publique los cambios.",
   pedido: "Pedido enviado al equipo.",
   preguntadas: "Pregunta enviada.",
   nota: "Nota guardada.",

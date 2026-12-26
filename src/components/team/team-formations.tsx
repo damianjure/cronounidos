@@ -54,7 +54,7 @@ export function TeamFormations({
                   {formation.members.map((member) => (
                     <li key={member.personId}>
                       {member.name} ·{" "}
-                      <span className="pill">{member.roleName}</span>
+                      <span className="st st-wrap">{member.roleName}</span>
                     </li>
                   ))}
                 </ul>
@@ -76,6 +76,7 @@ export function TeamFormations({
                   description:
                     "Se borra la lista de personas y sus funciones. No cambia ninguna asignación ni consulta ya enviada.",
                   confirmLabel: "Quitar la formación",
+                  destructive: true,
                 }}
               >
                 <input type="hidden" name="team" value={team} />

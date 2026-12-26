@@ -21,6 +21,8 @@ export function shortDateLabel(iso: string) {
     ? iso
     : shortFormatter.format(new Date(`${iso}T12:00:00Z`));
 }
+/** «Dom 03/01» → «Dom 3/1». */
+export const unpaddedDay = (label: string) => label.replace(/\b0(?=\d)/g, "");
 // Times are always 24h: es-AR defaults to "10:05 a. m.", which clashes with
 // the editor and the published plan.
 const timeFormatters = new Map<string, Intl.DateTimeFormat>();

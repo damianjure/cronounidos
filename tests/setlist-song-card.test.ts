@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 import { SongVoices } from "@/components/music/song-voices";
 import { saveSongToneVoices } from "@/app/(interno)/repertorio/[id]/actions";
+import { readAppCss } from "./helpers/app-css";
 
 // Tarjeta de canción del Setlist (decidido 09/12/2026): título con ⋮, grupos
 // Tono / Voces / Cifrado con un mismo rótulo, campos de 44 px y un solo
@@ -32,7 +33,6 @@ const render = (editable = true, options = people) =>
     h(SongVoices, {
       meetingId: meeting,
       songId: song,
-      title: "Camino abierto",
       leads: [{ personId: p1, name: "Ana Martínez" }],
       options,
       editable,
@@ -104,7 +104,7 @@ describe("Tono y Voces en un solo formulario", () => {
     expect(html).toContain(`name="songId" value="${song}"`);
     for (const label of ["Tono", "Voces", "Voz 1"])
       expect(html).toMatch(new RegExp(`class="song-label"[^>]*>${label}(<| )`));
-    expect(html).toContain("de una a tres, opcional");
+    expect(html).toContain("hasta tres, opcional");
   });
 
   it("cada voz se quita con «Quitar voz N»", () => {
@@ -118,7 +118,7 @@ describe("Tono y Voces en un solo formulario", () => {
     const html = render(true, []);
     expect(html).toContain('name="key"');
     expect(html).not.toContain('name="voice"');
-    expect(html).toContain("Todavía no hay personas para elegir");
+    expect(html).toContain("Todavía no hay personas en Música");
   });
 
   it("quien no puede editar no ve el formulario", () => {
@@ -262,7 +262,7 @@ describe("el guardado único", () => {
 });
 
 describe("el estilo de la tarjeta", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   const rule = (selector: string) => {
     const at = css.indexOf(`${selector} {`);
     expect(at, selector).toBeGreaterThanOrEqual(0);
@@ -282,9 +282,8 @@ describe("el estilo de la tarjeta", () => {
 
 // Measured on the phone 09/12/2026: «Equipo del día» touched the song list
 // (0 px); sections are 16 px apart (DESIGN.md › Estándar de pantalla).
-it("the song list keeps 16 px from the day team panel", async () => {
-  const { readFileSync } = await import("node:fs");
-  const css = readFileSync("src/app/globals.css", "utf8");
+it("the song list keeps 16 px from the day team panel", () => {
+  const css = readAppCss();
   expect(css).toMatch(
     /\.main\.estandar \.repertoire-cards\s*\{[^}]*margin-top:\s*var\(--space-4\)/,
   );
@@ -292,9 +291,8 @@ it("the song list keeps 16 px from the day team panel", async () => {
 
 // Measured on the phone 09/12/2026: a fieldset legend is not a grid item, so
 // «Voces» touched «+ voz» (0 px); it needs its own 8 px.
-it("the Voces legend keeps 8 px from its first row", async () => {
-  const { readFileSync } = await import("node:fs");
-  const css = readFileSync("src/app/globals.css", "utf8");
+it("the Voces legend keeps 8 px from its first row", () => {
+  const css = readAppCss();
   expect(css).toMatch(
     /\.song-group > legend\s*\{[^}]*margin-bottom:\s*var\(--space-2\)/,
   );

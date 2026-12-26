@@ -140,6 +140,13 @@ const reshapedLater = [
   "get_live_snapshot",
   // Simplificar por rol: el ensayo privado no se informa fuera de su público.
   "team_stepped_down",
+  // Dejar el equipo no es responder «No puedo»: función nueva y dos lecturas.
+  "left_with_team",
+  "get_block_staffing",
+  "remove_team_member",
+  "notify_unavailable_response",
+  "admin_report",
+  "action_history",
   // «Te toca» con la hora del turno: agrega una columna al retorno.
   "my_assignment_calendar",
   // Notas: quién la lee, última respuesta en la lista y equipo de cada candidato.
@@ -240,6 +247,88 @@ const reshapedLater = [
   "meeting_team_notice_people",
   // Retención de correos: los registros de envío se borran a los 90 días.
   "purge_old_mail",
+  // Quién está a cargo y canciones para quien puede abrir la reunión.
+  "get_program_people",
+  "get_program_songs",
+  // Cambio de fecha: se vuelve a preguntar al equipo invitado y los programas
+  // paralelos se mueven con la reunión principal.
+  "reopen_rehearsal_invitations",
+  "take_team_off_rehearsal",
+  "withdraw_rehearsal_team",
+  "respond_rehearsal_invitation",
+  "my_rehearsal_invitations",
+  "rehearsal_invitations_for",
+  "freeze_revision",
+  "move_parallel_programs",
+  // Correo frenado por el proveedor: los dos cierres que faltaban y sus ayudas
+  // (los reclamos y finish_mail_email ya figuran arriba).
+  "finish_feedback_email",
+  "finish_assignment_email",
+  "mail_provider_room",
+  "mail_provider_probed",
+  "mail_provider_blocked",
+  "mail_provider_accepted",
+  "mail_provider_status",
+  // «Lo mío» con el puesto de toda la reunión y las partes; a quién reemplaza
+  // cada persona de una actividad mientras falta publicar.
+  "get_agenda_relevance",
+  "get_block_staffing",
+  // Decisiones del 23/12: choques, Responsables en la lista, Historial de
+  // canciones y «¿Vos también vas a servir?».
+  "staffing_pairs",
+  "mark_lead_row",
+  "keep_lead_mark",
+  "lead_row_follows_role",
+  "lead_row_follows_link",
+  "drop_stale_lead_rows",
+  "can_read_person_private",
+  "can_manage_person",
+  "sync_member_team_list",
+  "team_list_follows_role",
+  "log_song_deleted",
+  "lead_serves",
+  "serves_in_team",
+  "meeting_lead_service",
+  "set_meeting_lead_service",
+  "confirm_if_available",
+  "load_position",
+  "reset_confirmations_on_date_change",
+  "ask_states",
+  // Las funciones de un Responsable: solo esa persona o Administración.
+  "can_set_team_functions",
+  "set_person_team_functions",
+  "set_primary_function",
+  // Equipo del día sin líder; a quien salió de un equipo ya no se le pregunta.
+  "save_worship_day_team",
+  "list_my_availability_requests",
+  // Guardar un cargo comprueba también el rol especial, y «Retirar la
+  // propuesta» tiene su propia función.
+  "save_member_access_guarded",
+  "withdraw_team_responsible_proposal",
+  // Enlace para una persona: cuatro funciones nuevas, y el canje general y la
+  // vista previa ahora distinguen la fila de persona.
+  "may_link_person",
+  "person_record_reserved",
+  "person_link_targets",
+  "create_person_link",
+  "redeem_person_link",
+  "redeem_member_link",
+  "peek_member_link",
+  // «Equipo listo» comprueba las tareas necesarias.
+  "team_ready_state",
+  "mark_team_ready",
+  "set_area_state",
+  "set_area_task_done",
+  // Antes de los testers: tres funciones nuevas, y la confirmación automática
+  // ya no pisa un «No puedo» de esa reunión.
+  "member_link_state",
+  "unreachable_people",
+  "single_cancel_notice",
+  "confirm_if_available",
+  // La regla del «No puedo» vale también al mover la fecha y al preguntar.
+  "declined_in_meeting",
+  "reset_confirmations_on_date_change",
+  "ask_states",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

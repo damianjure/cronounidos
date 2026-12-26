@@ -19,6 +19,11 @@ const STATUS_ICON = {
   confirmed: "✓",
   unavailable: "✕",
 } as const;
+const STATUS_TONE = {
+  pending: "warn",
+  confirmed: "ok",
+  unavailable: "bad",
+} as const;
 const shortDate = (at: string) =>
   new Date(at)
     .toLocaleString("es-AR", {
@@ -121,7 +126,11 @@ export function PersonasParticipants({
                     </span>
                     <span className="participant-who">
                       <span>{who}</span>
-                      <span className="pill" data-state={r.status}>
+                      <span
+                        className="st"
+                        data-state={r.status}
+                        data-tone={STATUS_TONE[r.status]}
+                      >
                         <span className="pill-icon" aria-hidden="true">
                           {STATUS_ICON[r.status]}
                         </span>

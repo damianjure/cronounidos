@@ -136,3 +136,48 @@ it("la cola sin reunión sola alcanza para encender el worker, y apagada no se t
     "claim_mail_emails",
   ]);
 });
+
+it("si el proveedor rechaza la clave no sigue con la cola siguiente y lo dice", async () => {
+  for (const [key, value] of Object.entries({
+    FEEDBACK_WORKER_SECRET: secret,
+    FEEDBACK_EMAIL_ENABLED: "true",
+    ASSIGNMENT_EMAIL_ENABLED: "true",
+    MAIL_OUTBOX_ENABLED: "true",
+    FEEDBACK_FROM_EMAIL: "crono@example.invalid",
+    APP_URL: "https://crono.example.invalid",
+    BREVO_API_KEY: "fictitious-api-key-only",
+  }))
+    vi.stubEnv(key, value);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("{}", { status: 401 })),
+  );
+  const rpc = vi.fn(async (name: string) => ({
+    data:
+      name === "claim_feedback_emails"
+        ? [
+            {
+              requestId: "00000000-0000-4000-8000-000000000001",
+              leaseToken: "00000000-0000-4000-8000-000000000002",
+              recipient: "ficticio@example.invalid",
+              sender: "crono@example.invalid",
+              origin: "https://crono.example.invalid",
+            },
+          ]
+        : [],
+    error: null,
+  }));
+  admin.mockReturnValue({ rpc });
+  const response = await POST(request(secret));
+  vi.unstubAllGlobals();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    deferred: 1,
+    providerBlocked: true,
+  });
+  expect(rpc.mock.calls.map((c) => c[0])).toEqual([
+    "claim_mail_emails",
+    "claim_feedback_emails",
+    "finish_feedback_email",
+  ]);
+});

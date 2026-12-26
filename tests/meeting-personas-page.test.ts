@@ -27,7 +27,11 @@ vi.mock("@/components/submit-button", async () => {
       React.createElement("button", null, children),
   };
 });
-import { PositionActions } from "../src/components/editor/position-actions";
+import {
+  SheetHost,
+  type Sheet,
+  type SheetResult,
+} from "../src/components/meeting/sheet-host";
 import Personas from "../src/app/(interno)/cronograma/[id]/personas/page";
 
 const id = "10000000-0000-4000-8000-000000000001";
@@ -205,6 +209,39 @@ const draw = async (query: Record<string, string> = {}) =>
     }),
   );
 
+/** Every sheet the screen can open: they are drawn only when tapped. */
+const sheets = async (query: Record<string, string> = {}) => {
+  const tree = await Personas({
+    params: Promise.resolve({ id }),
+    searchParams: Promise.resolve(query),
+  });
+  let found:
+    | { sheets: Record<string, Sheet>; initial?: string; result?: SheetResult }
+    | undefined;
+  const visit = (node: ReactNode): void => {
+    if (Array.isArray(node)) return node.forEach(visit);
+    if (!isValidElement<{ children?: ReactNode }>(node)) return;
+    if (node.type === SheetHost) found = node.props as never;
+    else visit(node.props.children);
+  };
+  visit(tree);
+  if (!found) throw new Error("no sheets");
+  const { sheets: all, initial, result } = found;
+  return {
+    initial,
+    result,
+    keys: Object.keys(all),
+    html: (key: string) =>
+      renderToStaticMarkup(all[key].body as ReactNode).replaceAll(
+        "<!-- -->",
+        "",
+      ),
+    all,
+  };
+};
+const assignOf = (n: number, assigned = true) =>
+  `asignar:${uid(n)}:${assigned ? uid(200 + n) : ""}`;
+
 beforeEach(() => {
   vi.resetAllMocks();
   m.rpc = answers();
@@ -229,61 +266,84 @@ const oldRoutes = [
   /\/confirmaciones/,
 ];
 
-describe("resumen y estado por equipo", () => {
-  it("cada número sale de los datos: confirman, pendientes (con «aún no lo sé»), no pueden y sin asignar", async () => {
+/** The part of the page between two section titles. */
+const part = (html: string, from: string, to?: string) => {
+  const start = html.indexOf(from);
+  expect(start, from).toBeGreaterThan(-1);
+  return html.slice(start, to ? html.indexOf(to, start) : undefined);
+};
+const rowsIn = (html: string) => html.match(/<li/g)?.length ?? 0;
+
+describe("un total y tres listas", () => {
+  it("un solo total, sobre los puestos requeridos; el opcional se dice aparte", async () => {
     const html = await draw();
-    const number = (label: string) =>
-      Number(
-        html.match(new RegExp(`${label} <strong>(\\d+)</strong>`))?.[1] ?? NaN,
-      );
-    expect(number("Confirman")).toBe(3);
-    expect(number("Pendientes")).toBe(2);
-    expect(number("No pueden")).toBe(1);
-    expect(html).toContain("1 puesto sin asignar");
-    // Los números suman los puestos requeridos (7), como el titular; el
-    // opcional se dice aparte y no cuenta en ninguno.
-    expect(html).toContain("3 de 7 confirmados");
+    expect(html).toContain("3 de 7 puestos confirmados");
+    expect(html).toContain("1 crítico");
     expect(html).toContain("Y 1 puesto opcional, que no cuenta.");
-    // La lista sin filtrar los dibuja todos, opcionales incluidos.
-    expect(html.match(/class="position-card"/g)).toHaveLength(8);
+    expect(html.match(/puestos confirmados/g)).toHaveLength(1);
   });
 
-  it("tocar un número filtra la lista; volver a tocarlo la deja completa", async () => {
-    let html = await draw({ estado: "pending" });
-    expect(html.match(/class="position-card"/g)).toHaveLength(2);
-    expect(html).toContain("Batería");
-    expect(html).toContain("Teclado");
-    expect(html).not.toContain("Guitarra #1");
-    expect(html).toContain('aria-current="page"');
-    // El número ya elegido vuelve a la lista completa.
-    expect(html).toMatch(
-      /aria-current="page" href="\/cronograma\/[^"]+\/personas"/,
-    );
-    // «Sin asignar» lista solo el requerido vacío: el opcional no se cuenta.
-    html = await draw({ estado: "vacant" });
-    expect(html.match(/class="position-card"/g)).toHaveLength(1);
-    expect(html).toContain("Voz");
-    expect(html).not.toContain("Percusión");
-    html = await draw({ estado: "unavailable" });
-    expect(html.match(/class="position-card"/g)).toHaveLength(1);
-    expect(html).toContain("Ningún puesto de este equipo en ese estado.");
-    // Un filtro desconocido no esconde nada.
-    html = await draw({ estado: "cualquiera" });
-    expect(html.match(/class="position-card"/g)).toHaveLength(8);
+  it("«Falta alguien»: el puesto vacío y el de quien no puede, con su botón; el opcional no", async () => {
+    const list = part(await draw(), "Falta alguien", "Falta que respondan");
+    expect(rowsIn(list)).toBe(2);
+    expect(list).toContain("Música · sin asignar · crítico");
+    expect(list).toContain(">Asignar</button>");
+    expect(list).toContain("Música · Persona 5 no puede");
+    expect(list).toContain(">Reemplazar</button>");
+    expect(list).not.toContain("Percusión");
+    // Critical first.
+    expect(list.indexOf("Voz")).toBeLessThan(list.indexOf("Coro"));
   });
 
-  it("cada equipo muestra la cobertura existente, sin llamarla «Equipo listo»", async () => {
-    // 08/12/2026: one list; the coverage is the folded row of each team.
+  it("«Falta que respondan»: cada persona una vez, «aún no lo sé» incluido", async () => {
+    const list = part(await draw(), "Falta que respondan", ">Equipos</h2>");
+    expect(rowsIn(list)).toBe(2);
+    expect(list).toContain("2 personas");
+    expect(list).toContain("Persona 3");
+    expect(list).toContain("Persona 4");
+  });
+
+  it("los equipos vienen cerrados, un renglón cada uno, con todos sus puestos adentro", async () => {
     const html = await draw();
-    expect(html).toContain(">Equipos</h2>");
-    expect(html).toContain("2 de 6 confirmados");
-    expect(html).toContain("Faltan muchas confirmaciones");
-    expect(html).toContain("1 de 1 confirmados");
-    expect(html).toContain("Todos confirmados");
-    expect(html).toContain('id="equipo-' + musica + '"');
+    const teams = part(html, ">Equipos</h2>", ">Más</h2>");
+    expect(teams).toContain('id="equipo-' + musica + '"');
+    expect(teams).not.toMatch(/class="fold-row team-fold"[^>]* open/);
+    expect(teams).toContain("2 de 6");
+    expect(teams).toContain("Faltan Batería, Teclado, Coro y 1 más");
+    expect(teams).toContain("1 de 1");
+    expect(teams).toContain("Todos confirmados");
     expect(html).not.toContain("Equipo listo");
-    expect(html).not.toContain("Todo cargado");
-    expect(html).toContain("3 de 7 confirmados");
+    expect(teams.match(/id="puesto-/g)).toHaveLength(8);
+    // What is missing goes first inside the team.
+    const at = (n: number) => teams.indexOf(`id="puesto-${uid(n)}"`);
+    expect(at(6)).toBeLessThan(at(5));
+    expect(at(5)).toBeLessThan(at(3));
+    expect(at(3)).toBeLessThan(at(1));
+  });
+
+  it("«?estado=» (Inicio) abre los equipos con puestos así y no esconde ninguno", async () => {
+    const open = (html: string) =>
+      [
+        ...html.matchAll(
+          /<details class="fold-row team-fold" id="equipo-([^"]+)" open/g,
+        ),
+      ].map((x) => x[1]);
+    let html = await draw({ estado: "vacant" });
+    expect(open(html)).toEqual([musica]);
+    expect(html.match(/id="puesto-/g)).toHaveLength(8);
+    expect(open(await draw({ estado: "confirmed" }))).toEqual([musica, camara]);
+    html = await draw({ estado: "cualquiera" });
+    expect(open(html)).toEqual([]);
+  });
+
+  it("quien ve un solo equipo lo encuentra abierto", async () => {
+    m.rpc = answers({
+      get_meeting_staffing: ok({
+        ...staffingView(),
+        teams: [staffingView().teams[1]],
+      }),
+    });
+    expect(await draw()).toMatch(/class="fold-row team-fold"[^>]* open/);
   });
 });
 
@@ -310,38 +370,13 @@ describe("sin ninguna sección para esta persona", () => {
   });
 });
 
-describe("puestos: asignar y reemplazar en la misma fila", () => {
-  it("cada fila ofrece Asignar o Reemplazar y el formulario vuelve a Personas", async () => {
-    const html = await draw();
-    expect(html).toContain(">Reemplazar</button>");
-    expect(html).toContain(">Asignar</button>");
-    const tree = await Personas({
-      params: Promise.resolve({ id }),
-      searchParams: Promise.resolve({}),
-    });
-    const slots: ReactNode[] = [];
-    const visit = (node: ReactNode): void => {
-      if (Array.isArray(node)) return node.forEach(visit);
-      if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
-        return;
-      if (node.type === PositionActions) {
-        slots.push(node.props.assign);
-        return;
-      }
-      if (typeof node.type === "function") {
-        // Client components with state are not expanded: their children are
-        // not what this walk is looking for.
-        try {
-          visit((node.type as (p: unknown) => ReactNode)(node.props));
-        } catch {
-          /* hooks outside a renderer */
-        }
-      }
-      visit(node.props.children);
-    };
-    visit(tree);
-    expect(slots).toHaveLength(8);
-    const assign = renderToStaticMarkup(slots[0] as ReactNode);
+describe("puestos: asignar y reemplazar", () => {
+  it("cada puesto tiene su hoja de asignar y el formulario vuelve a Personas", async () => {
+    const { keys, html, all } = await sheets();
+    expect(keys.filter((key) => key.startsWith("asignar:"))).toHaveLength(8);
+    expect(all[assignOf(1)].label).toBe("Reemplazar · Guitarra");
+    expect(all[assignOf(6, false)].label).toBe("Asignar · Voz");
+    const assign = html(assignOf(1));
     expect(assign).toContain('name="back" value="personas"');
     expect(assign).toContain(`name="meetingId" value="${id}"`);
     expect(assign).toContain('name="version" value="4"');
@@ -354,44 +389,34 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     expect(assign).not.toContain('name="note"');
   });
 
+  it("cada botón de la pantalla lleva a una hoja que existe", async () => {
+    const { keys } = await sheets();
+    expect(keys).toContain(`persona:${uid(101)}`);
+    expect(keys).toContain(`ajustar:${uid(6)}:critical`);
+  });
+
+  it("un aviso de baja llega con la hoja de reemplazar abierta y su equipo desplegado", async () => {
+    const query = { asignar: uid(205) };
+    expect((await sheets(query)).initial).toBe(assignOf(5));
+    expect(await draw(query)).toMatch(new RegExp(`id="equipo-${musica}" open`));
+    // Closed: there is nothing to assign, the person opens instead.
+    m.rpc = answers({ get_meeting_staffing: ok(staffingView(true)) });
+    expect((await sheets(query)).initial).toBe(`persona:${uid(105)}`);
+  });
+
   it("en el selector de Asignar, quien ofreció ese día va marcado y quien ofreció otro día no", async () => {
-    const offer = (day: string) =>
-      ok([
-        {
-          person_id: uid(150),
-          name: "Persona libre",
-          day,
-          role_name: null,
-          assigned: false,
-        },
-      ]);
-    const assignFor = async (day: string) => {
-      m.rpc = answers({ team_offered_days: offer(day) });
-      const tree = await Personas({
-        params: Promise.resolve({ id }),
-        searchParams: Promise.resolve({}),
+    const assignFor = async (day: string) =>
+      firstSheet({
+        team_offered_days: ok([
+          {
+            person_id: uid(150),
+            name: "Persona libre",
+            day,
+            role_name: null,
+            assigned: false,
+          },
+        ]),
       });
-      const slots: ReactNode[] = [];
-      const visit = (node: ReactNode): void => {
-        if (Array.isArray(node)) return node.forEach(visit);
-        if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
-          return;
-        if (node.type === PositionActions) {
-          slots.push(node.props.assign);
-          return;
-        }
-        if (typeof node.type === "function") {
-          try {
-            visit((node.type as (p: unknown) => ReactNode)(node.props));
-          } catch {
-            /* hooks outside a renderer */
-          }
-        }
-        visit(node.props.children);
-      };
-      visit(tree);
-      return renderToStaticMarkup(slots[0] as ReactNode);
-    };
     // La reunión del fixture es el 2099-11-22.
     expect(await assignFor("2099-11-22")).toContain("Ofreció este día");
     const other = await assignFor("2099-11-29");
@@ -401,30 +426,7 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
 
   const firstSheet = async (over: Record<string, unknown> = {}) => {
     m.rpc = answers(over);
-    const tree = await Personas({
-      params: Promise.resolve({ id }),
-      searchParams: Promise.resolve({}),
-    });
-    const slots: ReactNode[] = [];
-    const visit = (node: ReactNode): void => {
-      if (Array.isArray(node)) return node.forEach(visit);
-      if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
-        return;
-      if (node.type === PositionActions) {
-        slots.push(node.props.assign);
-        return;
-      }
-      if (typeof node.type === "function") {
-        try {
-          visit((node.type as (p: unknown) => ReactNode)(node.props));
-        } catch {
-          /* hooks outside a renderer */
-        }
-      }
-      visit(node.props.children);
-    };
-    visit(tree);
-    return renderToStaticMarkup(slots[0] as ReactNode);
+    return (await sheets()).html(assignOf(1));
   };
 
   it("sin consulta para ese día lo dice y ofrece preguntar, sin grupos", async () => {
@@ -463,45 +465,66 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
   });
 
   it("en una reunión publicada avisa que se le notifica al asignar", async () => {
-    const note = "La reunión está publicada: se le avisa al asignar.";
+    const note =
+      "La reunión está publicada: al asignar se avisa a quien tiene cuenta.";
     expect(await firstSheet()).not.toContain(note);
     m.nav.mockResolvedValue(loaded({ published: true }));
     expect(await firstSheet()).toContain(note);
   });
 
-  it("agregar y ajustar puestos, responsables y reemplazos también vuelven a Personas", async () => {
-    const html = await draw();
-    expect(html).toContain("<summary>Agregar puestos</summary>");
-    expect(html).toContain("<h2>Reemplazos</h2>");
-    expect(html).toContain("<strong>Choques de horario</strong>");
-    expect(html).toContain("<strong>Responsables de actividades</strong>");
-    const backs = html.match(/name="back" value="personas"/g) ?? [];
-    expect(backs.length).toBeGreaterThanOrEqual(4);
+  it("publicada: marca a quien se sabe que no tiene cuenta, con su función", async () => {
+    const note = "Cámara · Sin cuenta: avisale vos";
+    const asked = {
+      team_availability: ok([
+        {
+          person_id: uid(150),
+          answer: "pending",
+          has_account: false,
+          role_name: "Cámara",
+        },
+        { person_id: uid(151), answer: "pending", has_account: true },
+      ]),
+    };
+    // A draft notifies nobody, so nobody is marked.
+    expect(await firstSheet(asked)).not.toContain("Sin cuenta");
+    m.nav.mockResolvedValue(loaded({ published: true }));
+    const sheet = await firstSheet(asked);
+    expect(sheet).toContain(note);
+    expect(sheet.match(/Sin cuenta/g)).toHaveLength(1);
+    // Never asked: unknown is not «sin cuenta».
+    expect(await firstSheet()).not.toContain("Sin cuenta");
   });
 
-  it("los tres bloques y Participantes son filas plegadas que dicen su estado", async () => {
+  it("agregar y ajustar puestos también vuelven a Personas", async () => {
     const html = await draw();
-    // Responsables y Choques de horario son filas de una sola tarjeta de lista.
-    for (const title of ["Responsables de actividades", "Choques de horario"])
-      expect(html).toMatch(
-        new RegExp(
-          `<details class="fold-row"[^>]*><summary><strong>${title}</strong><small>ninguno</small></summary>`,
-        ),
-      );
-    expect(html).not.toMatch(/<details class="fold-row"[^>]* open/);
-    for (const [title, state] of [
-      ["Reemplazos", "ninguno abierto"],
-      ["Participantes", "ninguno todavía"],
-    ])
-      expect(html).toMatch(
-        new RegExp(
-          `<details class="team-accordion"><summary><h2>${title}</h2><span class="pill"[^>]*>(?:<span[^>]*>[^<]*</span>)? ${state}</span>`,
-        ),
-      );
-    // Cerrados por defecto: lo que dicen está en la fila, no escondido adentro.
-    expect(html).not.toMatch(
-      /<h2>(Reemplazos|Participantes)<\/h2>[^]*?<details class="team-accordion" open/,
+    expect(html).toContain("<summary>Agregar puestos</summary>");
+    expect(html).toContain('name="back" value="personas"');
+    const all = await sheets();
+    expect(all.html(`ajustar:${uid(1)}:critical`)).toContain(
+      'name="back" value="personas"',
     );
+  });
+
+  it("«Más» junta lo que se usa poco, en filas cerradas que dicen su estado", async () => {
+    const more = part(await draw(), ">Más</h2>");
+    for (const [title, state] of [
+      ["Ya respondieron", "4 personas"],
+      ["Choques de horario", "ninguno"],
+      ["Participantes y grupos", "Ninguno todavía"],
+    ])
+      expect(more).toMatch(
+        new RegExp(
+          `<details class="fold-row"[^>]*><summary><strong>${title}</strong><small>${state}</small></summary>`,
+        ),
+      );
+    expect(more).not.toMatch(/<details class="fold-row"[^>]* open/);
+  });
+
+  it("los reemplazos en vivo aparecen solo si se llega a ellos o hay uno abierto", async () => {
+    expect(await draw()).not.toContain('id="reemplazos"');
+    const html = await draw({ reemplazos: "1" });
+    expect(html).toContain('id="reemplazos"');
+    expect(html).toContain("Pedir reemplazo de un puesto");
   });
 
   it("una reunión cerrada es de solo lectura", async () => {
@@ -509,7 +532,74 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     const html = await draw();
     expect(html).toContain("Reunión cerrada · solo lectura.");
     expect(html).not.toContain(">Reemplazar</button>");
+    expect(html).not.toContain(">Asignar</button>");
     expect(html).not.toContain("<summary>Agregar puestos</summary>");
+    const { keys, html: sheet } = await sheets();
+    expect(keys.every((key) => key.startsWith("persona:"))).toBe(true);
+    expect(sheet(`persona:${uid(101)}`)).not.toContain("<form");
+  });
+});
+
+describe("la hoja de una persona", () => {
+  const leader = (n: number, status: string) => ({
+    id: uid(300 + n),
+    personId: uid(100 + n),
+    personName: `Persona ${n}`,
+    teamId: musica,
+    roleName: "Lectura",
+    status,
+    note: null,
+  });
+
+  it("junta su puesto y su actividad, cada uno con su estado: no se contradice", async () => {
+    m.nav.mockResolvedValue(loaded({ canConfirm: true }));
+    m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
+    // Persona 1: post confirmed, activity pending.
+    m.rpc = answers({ get_block_staffing: ok([leader(1, "pending")]) });
+    const html = await draw();
+    const waiting = part(html, "Falta que respondan", ">Equipos</h2>");
+    expect(waiting.match(/Persona 1</g)).toHaveLength(1);
+    expect(waiting).toContain("Guitarra ✓ · falta 1 actividad");
+    const { html: sheet, keys } = await sheets();
+    const person = sheet(`persona:${uid(101)}`);
+    expect(person.match(/<h3>/g)).toHaveLength(2);
+    expect(person).toContain("Puesto de la reunión");
+    expect(person).toContain("Actividad del programa");
+    expect(person).toContain("Confirmado");
+    expect(person).toContain("Pendiente");
+    expect(person).toContain('name="volver" value="personas"');
+    expect(person).toContain('name="back" value="personas"');
+    expect(keys).toContain(`actividad:${uid(301)}`);
+    expect(sheet(`actividad:${uid(301)}`)).toContain("Proponer reemplazo");
+  });
+
+  it("quien no puede en una actividad cuenta como «Falta alguien», con Reemplazar", async () => {
+    m.rpc = answers({ get_block_staffing: ok([leader(1, "unavailable")]) });
+    const list = part(await draw(), "Falta alguien", "Falta que respondan");
+    expect(list).toContain("Lectura");
+    expect(list).toContain("Persona 1 no puede");
+    expect(rowsIn(list)).toBe(3);
+  });
+
+  it("un choque de horario abre a la persona de esa actividad", async () => {
+    m.rpc = answers({ get_block_staffing: ok([leader(9, "confirmed")]) });
+    expect((await sheets({ actividad: uid(309) })).initial).toBe(
+      `persona:${uid(109)}`,
+    );
+  });
+
+  it("lo recién respondido vuelve a abrir su hoja con el aviso", async () => {
+    m.nav.mockResolvedValue(loaded({ canConfirm: true }));
+    m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
+    const { initial, result } = await sheets({ ok: "1", guardada: uid(101) });
+    expect(initial).toBe(`persona:${uid(101)}`);
+    expect(result).toEqual({ kind: "saved" });
+  });
+
+  it("un error al guardar también se dice dentro de la hoja abierta", async () => {
+    const { result } = await sheets({ error: "conflicto" });
+    expect(result?.kind).toBe("error");
+    expect(result?.text).toContain("La reunión cambió");
   });
 });
 
@@ -619,10 +709,14 @@ describe("accesos que ya existían", () => {
       ownPersonId: uid(999),
     });
     const html = await draw();
-    expect(html).toContain("Respuestas");
-    expect(html).toContain("Asignaciones de Persona 1");
-    expect(html).toContain("1 de 2 confirmados");
-    expect(html).toContain('name="volver" value="personas"');
+    expect(html).toContain("Falta que respondan");
+    expect(html).toContain("Persona 1");
+    expect(html).toContain("Ya respondieron");
+    const { html: sheet, keys } = await sheets();
+    expect(sheet(`persona:${uid(101)}`)).toContain(
+      'name="volver" value="personas"',
+    );
+    expect(keys.every((key) => key.startsWith("persona:"))).toBe(true);
     expect(html).not.toContain("Puestos por equipo");
     expect(html).not.toContain("Estado por equipo");
     expect(m.rpc).not.toHaveBeenCalledWith(
@@ -631,7 +725,7 @@ describe("accesos que ya existían", () => {
     );
   });
 
-  it("Respuestas: una fila por persona, solo la primera abierta, 5 a la vista y «Ver las N»", async () => {
+  it("cinco personas a la vista y el resto en «Ver las N»", async () => {
     m.nav.mockResolvedValue(loaded({ canStaff: false, canConfirm: true }));
     const many = {
       ...snapshot,
@@ -645,32 +739,31 @@ describe("accesos que ya existían", () => {
       ownPersonId: null,
     });
     const html = await draw();
-    expect(html.match(/class="team-accordion person-row"/g)).toHaveLength(7);
-    expect(
-      html.match(/class="team-accordion person-row" open=""/g),
-    ).toHaveLength(1);
     expect(html).toContain("<summary>Ver las 7</summary>");
-    const before = html.split("<summary>Ver las 7</summary>")[0];
-    expect(before.match(/class="team-accordion person-row"/g)).toHaveLength(5);
-    // Con 5 o menos no hay «Ver las N».
+    const [before, after] = html.split("<summary>Ver las 7</summary>");
+    expect(before.match(/id="respuesta-/g)).toHaveLength(5);
+    expect(after.match(/id="respuesta-/g)).toHaveLength(2);
+    // «?ver=todos» arrives with everybody in view.
+    expect(await draw({ ver: "todos" })).toContain(
+      '<details class="place-more" open="">',
+    );
     m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
     expect(await draw()).not.toContain("Ver las");
   });
 
-  it("«Pendientes» muestra solo a quien falta; «Todos», a todos; las notas y los enlaces vuelven a Personas", async () => {
+  it("con todo confirmado lo dice", async () => {
     m.nav.mockResolvedValue(loaded({ canStaff: false, canConfirm: true }));
-    m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
-    let html = await draw();
-    expect(html).toContain("Asignaciones de Persona 1");
-    expect(html).not.toContain("Asignaciones de Persona 2");
-    expect(html).toContain(`href="/cronograma/${id}/personas#respuestas"`);
-    expect(html).toContain(
-      `href="/cronograma/${id}/personas?ver=todos#respuestas"`,
-    );
-    expect(html).toContain('name="back" value="personas"');
-    html = await draw({ ver: "todos" });
-    expect(html).toContain("Asignaciones de Persona 2");
-    expect(html).toContain('name="ver" value="todos"');
+    m.scope.mockResolvedValue({
+      snapshot: {
+        ...snapshot,
+        assignments: [confirmation(2, uid(102), "confirmed")],
+      },
+      manages: true,
+      ownPersonId: null,
+    });
+    const html = await draw();
+    expect(html).toContain("Todo confirmado.");
+    expect(html).not.toContain("Falta que respondan");
   });
 
   it("los reemplazos que te proponen se responden desde Personas", async () => {
@@ -857,53 +950,15 @@ describe("own team without posts", () => {
     m.nav.mockResolvedValue(loaded({ canPlan: false }));
     const html = await draw();
     expect(html).not.toContain("Sin puestos requeridos");
-    expect(html).not.toContain("Confirman");
   });
 
   it("keeps the totals for whoever plans", async () => {
     m.rpc = noPosts();
     const html = await draw();
     expect(html).toContain("Sin puestos requeridos");
-    expect(html).toContain("Confirman");
-  });
-
-  it("folds the teams that are complete and marked ready, and never hides one still building", async () => {
-    const readyBoard = (cameraState: string) => [
-      {
-        teamId: camara,
-        name: "Cámara",
-        state: cameraState,
-        confirmed: 1,
-        required: 1,
-      },
-      {
-        teamId: musica,
-        name: "Música",
-        state: "building",
-        confirmed: 3,
-        required: 7,
-      },
-    ];
-    m.rpc = answers({ team_ready_board: ok(readyBoard("ready")) });
-    let html = await draw();
-    expect(html).toContain("Equipos completos (1)");
-    const fold = html.slice(html.indexOf("Equipos completos (1)"));
-    expect(fold).toContain("Cámara");
-    expect(html.indexOf(">Música<")).toBeLessThan(
-      html.indexOf("Equipos completos (1)"),
-    );
-    // 1 of 1 confirmed but the team still says it is building: stays in view.
-    m.rpc = answers({ team_ready_board: ok(readyBoard("building")) });
-    html = await draw();
-    expect(html).not.toContain("Equipos completos");
-    // Nobody marked ready (or the board could not be read): nothing is hidden.
-    m.rpc = answers();
-    html = await draw();
-    expect(html).not.toContain("Equipos completos");
   });
 });
 
-// S5: «Quién está libre», a closed fold only for whoever can plan.
 describe("Quién está libre", () => {
   const person = (n: number, name: string, state: string, teams: string[]) => ({
     personId: uid(600 + n),
@@ -927,7 +982,7 @@ describe("Quién está libre", () => {
     m.rpc = answers({ people_matrix: ok(matrix) });
     const html = await draw();
     expect(html).toMatch(
-      /<details(?![^>]*\bopen\b)[^>]*>\s*<summary>\s*<h2>Quién está libre/,
+      /<details(?![^>]*\bopen\b)[^>]*>\s*<summary>\s*<strong>Quién está libre/,
     );
     const body = fold(html);
     for (const label of [
@@ -999,5 +1054,35 @@ describe("Quién está libre", () => {
     }
     m.rpc = answers({ people_matrix: ok([{ personId: "x", state: "free" }]) });
     expect(await draw()).not.toContain("Quién está libre");
+  });
+});
+
+describe("«¿Vos también vas a servir?»", () => {
+  const drawn = async (serves: boolean | null, ask = true, closed = false) => {
+    m.rpc = answers({
+      get_meeting_staffing: ok(staffingView(closed)),
+      meeting_lead_service: ok([
+        { team_id: musica, person_id: uid(150), serves, ask, day: base.day },
+      ]),
+    });
+    return draw();
+  };
+
+  it("se pregunta dentro del equipo propio, y contestada se puede cambiar", async () => {
+    const asked = await drawn(null);
+    expect(asked.match(/¿Vos también vas a servir\?/g)).toHaveLength(1);
+    expect(asked).toContain("Es solo para esta reunión.");
+    expect(asked).not.toContain(">Cambiar</button>");
+    const yes = await drawn(true);
+    expect(yes).toContain("Vas a servir");
+    expect(yes).toMatch(/name="serves" value="no"\/><button>Cambiar/);
+    const no = await drawn(false);
+    expect(no).toContain("No vas a servir, solo organizás");
+    expect(no).toMatch(/name="serves" value="si"\/><button>Cambiar/);
+  });
+
+  it("no se pregunta por otra persona ni con la reunión cerrada", async () => {
+    expect(await drawn(null, false)).not.toContain("vas a servir");
+    expect(await drawn(null, true, true)).not.toContain("vas a servir");
   });
 });

@@ -20,6 +20,7 @@ describe("what «Responder» says after an answer", () => {
     ["respondido", "Respuesta enviada."],
     ["nota", "Nota guardada."],
     ["feedback", "Feedback enviado. Lo leen Admin y vos."],
+    ["feedback-avisado", "Feedback enviado."],
     ["cambio", "Pedido enviado. Te avisamos cuando Coordinación lo resuelva."],
     ["aprobado", "Cambio aprobado. Ambas personas reciben su aviso."],
     ["rechazado", "Pedido rechazado. Quien lo pidió recibe un aviso."],

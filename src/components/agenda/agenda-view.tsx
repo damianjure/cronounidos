@@ -110,11 +110,6 @@ export function AgendaView({
             ) : (
               <li
                 key={b.id}
-                style={
-                  {
-                    "--block-minutes": Math.round(b.durationSeconds / 60),
-                  } as React.CSSProperties
-                }
                 data-in-section={
                   blocks.slice(0, i).some((x) => x.header) || undefined
                 }
@@ -136,7 +131,7 @@ export function AgendaView({
                   <span>
                     <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
                     {b.relevance && (
-                      <span className="pill agenda-tag">
+                      <span className="st agenda-tag">
                         {b.relevance === "mine" ? "Participás" : "Mi equipo"}
                       </span>
                     )}
@@ -294,10 +289,7 @@ export function AgendaDetails({
                         {team.people.length > 0 && (
                           <small>
                             {team.people.length}{" "}
-                            {team.people.length === 1
-                              ? "asignado visible"
-                              : "asignados visibles"}{" "}
-                            a esta actividad
+                            {team.people.length === 1 ? "persona" : "personas"}
                           </small>
                         )}
                       </span>
@@ -306,20 +298,33 @@ export function AgendaDetails({
                   ))}
                 </section>
               )}
+              {frame.block.songsNote && (
+                <section>
+                  <h3>Canciones</h3>
+                  <p className="muted">{frame.block.songsNote}</p>
+                </section>
+              )}
               {frame.block.sections.map((s) => (
                 <section key={s.title}>
                   <h3>{s.title}</h3>
-                  {s.items.map((item) => (
-                    <button
-                      type="button"
-                      className="detail-link"
-                      key={item.id}
-                      onClick={() => stack.push({ kind: "item", item })}
-                    >
-                      {item.title}
-                      <ChevronRight size={18} />
-                    </button>
-                  ))}
+                  {s.items.map((item) =>
+                    // Only a title: nothing to open.
+                    item.text || item.href || item.links?.length ? (
+                      <button
+                        type="button"
+                        className="detail-link"
+                        key={item.id}
+                        onClick={() => stack.push({ kind: "item", item })}
+                      >
+                        {item.title}
+                        <ChevronRight size={18} />
+                      </button>
+                    ) : (
+                      <p className="detail-link" key={item.id}>
+                        {item.title}
+                      </p>
+                    ),
+                  )}
                 </section>
               ))}
               {editHref && (
@@ -389,11 +394,6 @@ export function AgendaDetails({
                   Abrir recurso original ↗
                 </a>
               )}
-              {!frame.item.text &&
-                !frame.item.href &&
-                !frame.item.links?.length && (
-                  <p className="muted">Sin información adicional.</p>
-                )}
             </>
           )}
         </DetailSheet>

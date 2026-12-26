@@ -73,7 +73,7 @@ export async function approveDirectoryRequest(
   if (result.error)
     return {
       message:
-        "No se aprobó el acceso. Revisá si la identidad ya está vinculada a otra persona y sus permisos actuales.",
+        "No se aprobó el acceso. Revisá si esa cuenta ya es de otra persona.",
     };
   revalidatePath("/personas");
   return {

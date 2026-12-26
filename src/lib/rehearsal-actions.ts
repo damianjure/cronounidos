@@ -121,7 +121,7 @@ export async function createTeamRehearsal(
     return {
       message: isDbError(error, "forbidden")
         ? "Solo el Responsable de un equipo crea sus reuniones."
-        : "No se pudo crear la reunión. Intentá de nuevo.",
+        : "No se pudo crear la reunión. Reintentá.",
     };
   let invited = 0;
   for (const team of invitees) {
@@ -210,10 +210,15 @@ export async function respondRehearsalInvitation(
   form: FormData,
 ): Promise<never> {
   const parsed = z
-    .object({ invitation: z.uuid(), accept: z.enum(["si", "no"]) })
+    .object({
+      invitation: z.uuid(),
+      accept: z.enum(["si", "no"]),
+      date: z.iso.date(),
+    })
     .safeParse({
       invitation: form.get("invitation"),
       accept: form.get("accept"),
+      date: form.get("date"),
     });
   if (!parsed.success) return redirect("/inicio");
   const { error } = await (
@@ -221,10 +226,11 @@ export async function respondRehearsalInvitation(
   ).rpc("respond_rehearsal_invitation", {
     p_invitation: parsed.data.invitation,
     p_accept: parsed.data.accept === "si",
+    p_date: parsed.data.date,
   });
   revalidatePath("/inicio");
   revalidatePath("/bandeja");
   return redirect(
-    `${answerBack(form)}ensayo=${error ? "error" : parsed.data.accept === "si" ? "aceptado" : "rechazado"}`,
+    `${answerBack(form)}ensayo=${isDbError(error, "versionConflict") ? "fecha" : error ? "error" : parsed.data.accept === "si" ? "aceptado" : "rechazado"}`,
   );
 }

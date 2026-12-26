@@ -97,6 +97,38 @@ export function nextFreeDate(busy: string, taken: Iterable<string>) {
   return null;
 }
 
+/** «dom», «lun»… of a stored date or weekday number. */
+export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+
+/** What «En blanco» brings already filled in; every part can be changed. */
+export type BlankProposal = {
+  /** The meeting it comes from, named on screen. */
+  from: string;
+  when: string;
+  date: string;
+  startLocalTime: string;
+  teamIds: string[];
+};
+
+/**
+ * «En blanco» proposes the last meeting's weekday and time on the next day
+ * without a meeting (decided 24/12/2026). The title is never proposed.
+ */
+export function proposedBlank(
+  last: PreviousMeeting | undefined,
+  taken: string[],
+  today: string,
+): Omit<BlankProposal, "teamIds"> | null {
+  if (!last) return null;
+  const next = proposedCopyDate(last.date, today);
+  return {
+    from: last.title,
+    when: `${WEEKDAY_SHORT[at(last.date).getUTCDay()]} ${last.startLocalTime}`,
+    date: taken.includes(next) ? (nextFreeDate(next, taken) ?? "") : next,
+    startLocalTime: last.startLocalTime,
+  };
+}
+
 const COPY_PART_NAMES: Record<keyof CopyOptions, string> = {
   structure: "estructura",
   responsibles: "responsables",

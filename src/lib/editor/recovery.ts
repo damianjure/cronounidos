@@ -3,7 +3,7 @@ import type { EditorSnapshot } from "./model";
 type Result =
   { ok: true; snapshot: EditorSnapshot } | { ok: false; message: string };
 
-export const NETWORK_MESSAGE = "Sin conexión. Volvé a intentar.";
+export const NETWORK_MESSAGE = "Sin conexión. Reintentá.";
 const OFFLINE = "Sin conexión.";
 
 export const isNetworkError = (error: unknown) =>
@@ -109,7 +109,7 @@ export async function cancelWithRecovery({
       return {
         kind: "failed",
         retry: true,
-        message: "No se pudo cancelar la reunión. Intentá nuevamente.",
+        message: "No se pudo cancelar la reunión. Reintentá.",
       };
     let stored: MeetingStateRead;
     try {

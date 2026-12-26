@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 const design = readFileSync("DESIGN.md", "utf8");
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 // Every shared class named in «Patrones de pantalla» must exist in globals.css,
 // so the document and the code cannot drift apart.

@@ -52,12 +52,21 @@ export async function saveMemberAccess(form: FormData) {
     p_areas: p.areas,
     p_pastor: p.pastor,
   };
-  const { error } = expected
-    ? await c.rpc("save_member_access_checked", {
-        ...args,
-        p_expected: expected,
-      })
-    : await c.rpc("save_member_access", args);
+  // The special role the form was built from ("" = none). A page rendered by an
+  // older version does not send it, and keeps the area-role check only.
+  const seenSpecial = form.get("expectedSpecial");
+  const { error } = !expected
+    ? await c.rpc("save_member_access", args)
+    : typeof seenSpecial === "string"
+      ? await c.rpc("save_member_access_guarded", {
+          ...args,
+          p_expected: expected,
+          p_expected_special: seenSpecial || null,
+        })
+      : await c.rpc("save_member_access_checked", {
+          ...args,
+          p_expected: expected,
+        });
   const ficha = fichaPath(p.personId ?? null, p.userId);
   if (error)
     redirect(

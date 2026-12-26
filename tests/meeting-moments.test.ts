@@ -137,7 +137,9 @@ it("el editor no repite el «⋮»: comparte desde el de su barra", () => {
 it("«Compartir programa» va dentro de «⋮» en el encabezado, con su regla de permiso", () => {
   const html = draw(planner, "preparar", "programa");
   expect(html).toContain('aria-label="Más acciones"');
-  expect(html).toMatch(/class="consult-share-menu">.*?>Compartir programa</);
+  expect(html).toMatch(
+    /class="overflow-menu-panel">.*?>Compartir programa<\/a>/,
+  );
   expect(html.match(/Compartir/g)).toHaveLength(1);
   expect(html).toContain(`href="/cronograma/${id}/compartir"`);
   expect(canShareProgram(planner)).toBe(true);
@@ -182,6 +184,18 @@ it("Programa abre el editor para quien edita y la consulta para el resto", () =>
   ).toBe(`/cronograma/${id}/ver`);
 });
 
+it("una reunión publicada se abre en «Ver» para quien edita y no publica", () => {
+  const drafter = { ...planner, canPublish: false };
+  expect(programaHref(id, drafter)).toBe(`/cronograma/${id}/ver`);
+  // Drafts keep opening the editor, and so does whoever publishes.
+  expect(programaHref(id, { ...drafter, status: "draft" })).toBe(
+    `/cronograma/${id}`,
+  );
+  expect(programaHref(id, { ...planner, canPublish: true })).toBe(
+    `/cronograma/${id}`,
+  );
+});
+
 it("la observación la envía cualquiera, también quien edita (y no en una reunión cancelada)", () => {
   expect(canSendObservation(base)).toBe(true);
   expect(canSendObservation(planner)).toBe(true);
@@ -213,7 +227,7 @@ const answers =
             {
               id,
               name: "Cámara",
-              configure: false,
+              configure: true,
               roles: [],
               people: [],
               positions: [],
@@ -273,6 +287,7 @@ it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cu
     await Personas({ params: Promise.resolve({ id }) }),
   );
   expect(html).toContain(">Equipos</h2>");
+  expect(html).toContain("Cámara");
   expect(html).toContain("Participantes");
   expect(html).toContain('name="back" value="personas"');
   for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
@@ -495,6 +510,6 @@ it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compart
 });
 
 it("el vivo vuelve a la reunión", () => {
-  const live = readFileSync("src/components/live/live-console.tsx", "utf8");
+  const live = readFileSync("src/components/live/live-header.tsx", "utf8");
   expect(live).toContain("href={`/cronograma/${snapshot.meetingId}/en-vivo`}");
 });

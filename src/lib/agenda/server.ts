@@ -5,6 +5,7 @@ import "server-only";
 import { preacherRows, preacherText } from "@/lib/preacher";
 import { songLinks } from "@/lib/media-links";
 import { notFound } from "next/navigation";
+import { agendaSongs, programSongRows } from "./songs";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import {
@@ -49,7 +50,7 @@ const partRows = z.array(
     ),
   }),
 );
-// get_program_people: the editor's rule for who sees the responsibles.
+// get_program_people: who is in charge. On a draft, only for who edits it.
 const peopleRows = z.array(
   z.object({
     blockKey: z.string(),
@@ -152,6 +153,8 @@ const agendaFactRows = z.array(
     blockKey: z.string(),
     mine: z.boolean(),
     teamIds: z.array(z.string()),
+    // Optional: a database that predates the migration does not send it.
+    wholeMeeting: z.boolean().optional(),
   }),
 );
 export async function loadAgenda(id: string): Promise<Agenda> {
@@ -180,8 +183,9 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   if (!revisionId) notFound();
   // Both calls use the user's SSR client. RLS filters every nested relation, not
   // merely the page. Do not replace this projection with an editor/admin RPC.
-  // Only exception: get_program_people, which re-checks the editor's own rule.
-  const [revision, blocks, partRead, peopleRead] = await Promise.all([
+  // Only exceptions: get_program_people and get_program_songs, which check the
+  // caller themselves and project names and titles only.
+  const [revision, blocks, partRead, peopleRead, songRead] = await Promise.all([
     a.client
       .from("meeting_revisions")
       .select("id,title,scheduled_start,timezone,local_date")
@@ -208,11 +212,11 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .limit(200),
     // `block_parts` is closed to clients; this RPC projects the safe fields.
     a.client.rpc("get_program_parts", { p_revision: revisionId }),
-    // RLS shows assignment links only to who assigns; whoever edits the meeting
-    // already sees them in the editor. Empty for everyone else.
-    edit.data
-      ? a.client.rpc("get_program_people", { p_revision: revisionId })
-      : null,
+    // RLS shows assignment links only to who assigns. Once published, everyone
+    // who opens the meeting reads who is in charge; a draft, only who edits it.
+    a.client.rpc("get_program_people", { p_revision: revisionId }),
+    // `block_songs` is closed to whoever only serves; this gives the titles.
+    a.client.rpc("get_program_songs", { p_revision: revisionId }),
   ]);
   if (revision.error || blocks.error)
     throw new Error("No se pudo cargar el cronograma autorizado.");
@@ -251,6 +255,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       teamIds: memberships.data.map((row) => row.team_id as string),
     };
   }
+  let wholeMeeting = false;
   const facts = new Map<string, AgendaFacts>();
   // The relevance function refuses drafts to whoever does not plan, while a
   // team does see the draft of its own meeting: there is no «mine» to show.
@@ -259,8 +264,10 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   if (viewer && relevance) {
     if (relevance.error)
       throw new Error("No se pudo calcular qué actividades son tuyas.");
-    for (const row of agendaFactRows.parse(relevance.data))
+    for (const row of agendaFactRows.parse(relevance.data)) {
       facts.set(row.blockKey, { mine: row.mine, teamIds: row.teamIds });
+      if (row.wholeMeeting) wholeMeeting = true;
+    }
   }
   const clock = blockClock(r.scheduled_start, r.timezone);
   // A program that cannot read the parts still shows its activities.
@@ -268,13 +275,20 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   const partsByBlock = new Map(
     (readParts.success ? readParts.data : []).map((p) => [p.blockKey, p.parts]),
   );
-  const readPeople = peopleRows.safeParse(peopleRead?.data);
+  const readPeople = peopleRows.safeParse(peopleRead.data);
   const peopleByBlock = new Map(
     (readPeople.success ? readPeople.data : []).map((p) => [
       p.blockKey,
       p.people,
     ]),
   );
+  const readSongs = programSongRows.safeParse(songRead.data);
+  const songsByBlock = new Map(
+    (readSongs.success ? readSongs.data : []).map((s) => [s.blockKey, s]),
+  );
+  // The function is the whole answer for a published version: nobody listed
+  // means nobody to show, not «look at the links».
+  const peopleKnown = Boolean(m.published_revision_id) && readPeople.success;
   const projected: AgendaBlock[] = blockRows
     .parse(blocks.data ?? [])
     .map((b) => {
@@ -303,7 +317,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
           } satisfies AgendaPerson,
           team:
             x.teamId && x.teamName ? { id: x.teamId, name: x.teamName } : null,
-        })) ?? linked;
+        })) ?? (peopleKnown ? [] : linked);
       const teams = new Map(
         assigned.flatMap((a) => (a.team ? [[a.team.id, a.team] as const] : [])),
       );
@@ -311,6 +325,26 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       const relevance = viewer
         ? agendaRelevance(facts.get(b.client_key), viewer)
         : undefined;
+      const { songs, note: songsNote } = agendaSongs(
+        songsByBlock.get(b.client_key),
+        [...b.block_songs]
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .flatMap(({ songs: s, musical_key: key }) =>
+            s
+              ? [
+                  {
+                    id: s.id,
+                    title: songTitle(s.title, key),
+                    text: s.artist ?? undefined,
+                    links: songLinks({
+                      spotifyUrl: s.spotify_url,
+                      youtubeUrl: s.youtube_url,
+                    }),
+                  },
+                ]
+              : [],
+          ),
+      );
       return {
         relevance,
         id: b.client_key,
@@ -335,6 +369,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             .filter((a) => a.team?.id === t.id)
             .map((a) => a.person),
         })),
+        songsNote,
         sections: [
           {
             title: "Notas",
@@ -350,23 +385,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
           },
           {
             title: "Canciones",
-            items: [...b.block_songs]
-              .sort((a, b) => a.sort_order - b.sort_order)
-              .flatMap(({ songs: s, musical_key: key }) =>
-                s
-                  ? [
-                      {
-                        id: s.id,
-                        title: songTitle(s.title, key),
-                        text: s.artist ?? undefined,
-                        links: songLinks({
-                          spotifyUrl: s.spotify_url,
-                          youtubeUrl: s.youtube_url,
-                        }),
-                      },
-                    ]
-                  : [],
-              ),
+            items: songs,
           },
           {
             title: "Anuncios",
@@ -467,5 +486,6 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     canShare: Boolean(share.data),
     blocks: projected,
     viewer,
+    wholeMeeting,
   };
 }

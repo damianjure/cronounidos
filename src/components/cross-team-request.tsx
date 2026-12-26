@@ -18,12 +18,15 @@ export function CrossTeamRequest({
   return (
     <>
       <p className="muted">Decide el otro Responsable y la persona acepta.</p>
-      <form action={action} className="auth-form">
-        <UnsavedFields
-          title="¿Salir sin enviar el pedido?"
-          description="Lo que escribiste se pierde si salís ahora."
-          confirmLabel="Salir sin enviar"
-        />
+      <form
+        action={action}
+        className="auth-form"
+        onReset={(event) => {
+          // React resets a form after its action: a refusal keeps what was typed.
+          if (state.error) event.preventDefault();
+        }}
+      >
+        <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
         <label className="field">
           Persona
           <select name="person" required defaultValue="">
@@ -57,9 +60,16 @@ export function CrossTeamRequest({
         <SubmitButton pendingText="Enviando…">Enviar pedido</SubmitButton>
       </form>
       {state.error ? (
-        <p role="alert" className="notice error">
-          {state.error}
-        </p>
+        <div role="alert" className="notice error">
+          <p>{state.error}</p>
+          {state.reasons ? (
+            <ul>
+              {state.reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
       {state.success ? (
         <p role="status" className="notice">

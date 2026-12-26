@@ -38,7 +38,7 @@ describe("messages point at the tab that exists", () => {
   it("sends a pending invitation to Invitaciones", () => {
     const source = read("src/app/(interno)/personas/create-actions.ts");
     expect(source).toContain("Falta invitarla: hacelo desde Invitaciones.");
-    expect(source).toContain("Consultá Invitaciones.");
+    expect(source).toContain("miralo en Invitaciones.");
     expect(source).not.toContain("Accesos");
   });
   it("sends an access change to the person sheet", () => {

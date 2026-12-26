@@ -4,6 +4,7 @@ import {
   readdirSync,
   rmSync,
   statSync,
+  truncateSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -30,8 +31,8 @@ const fresh = async () => {
 
 beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), "crono-dump-cache-"));
-  vi.stubEnv("TMPDIR", root);
   cache = join(root, "cronounidos-pglite-base");
+  vi.stubEnv("CRONO_PGLITE_CACHE", cache);
   mkdirSync(cache);
   await fresh();
 });
@@ -76,4 +77,51 @@ it("marks a dump as used and deletes the ones nobody used", async () => {
   expect(readdirSync(cache)).not.toContain("old.tar");
   await reused.close();
   await built.close();
+});
+
+it("keeps the cache under its size cap, dropping the least recently used", async () => {
+  rmSync(cache, { recursive: true, force: true });
+  mkdirSync(cache);
+  // Sparse files: they report 3 GB each without using the disk.
+  const big = (name: string, hours: number) => {
+    const path = join(cache, name);
+    writeFileSync(path, "");
+    truncateSync(path, 3 * 1024 ** 3);
+    age(path, hours / 24);
+  };
+  big("oldest.tar", 30);
+  big("older.tar", 20);
+  big("newer.tar", 10);
+  await fresh();
+  const built = await migratedDb("create table public.v(n int)", none);
+  expect(readdirSync(cache)).toContain("newer.tar");
+  expect(readdirSync(cache)).not.toContain("older.tar");
+  expect(readdirSync(cache)).not.toContain("oldest.tar");
+  expect(dumps()).toHaveLength(2);
+  await built.close();
+});
+
+it("never drops a dump used in the last hour, even over the cap", async () => {
+  for (const name of ["a.tar", "b.tar", "c.tar"]) {
+    writeFileSync(join(cache, name), "");
+    truncateSync(join(cache, name), 3 * 1024 ** 3);
+  }
+  await fresh();
+  const built = await migratedDb("create table public.w(n int)", none);
+  expect(readdirSync(cache)).toEqual(
+    expect.arrayContaining(["a.tar", "b.tar", "c.tar"]),
+  );
+  await built.close();
+});
+
+it("uses one shared folder whatever TMPDIR says", async () => {
+  vi.stubEnv("CRONO_PGLITE_CACHE", undefined);
+  const folders = [];
+  for (const tmp of ["/tmp/one", "/tmp/two"]) {
+    vi.stubEnv("TMPDIR", tmp);
+    vi.resetModules();
+    folders.push((await import("./support/migrated-db")).CACHE_DIR);
+  }
+  expect(folders[0]).toBe("/tmp/cronounidos-pglite-base");
+  expect(folders[1]).toBe(folders[0]);
 });

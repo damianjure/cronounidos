@@ -52,6 +52,7 @@ const board = (canAssign?: boolean) =>
     blockPeople: [],
     assignGroups: () => [],
     nobodyAsked: () => true,
+    ownService: () => undefined,
     unchecked: () => false,
   }) as unknown as PositionsBoard;
 const render = (canAssign?: boolean) =>
@@ -61,6 +62,7 @@ const render = (canAssign?: boolean) =>
       board: board(canAssign),
       teamId,
       back: "personas",
+      head: "Música",
       coordination: { responsible: "Carla Domínguez", canAsk: true },
     }),
   );

@@ -39,8 +39,10 @@ Cada uno lleva una etiqueta: **cerrado** (construido y publicado, solo registro)
 
 | Documento | Estado y para qué sirve |
 | --- | --- |
+| [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md) | **Abierto** (23/12/2026): menos toques en las tareas largas. Tandas 1 y 3 (setlist), 2 (persona nueva), 4 (reunión en blanco) y 5 (equipo nuevo) construidas. |
 | [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md) | **Abierto** (solo la etapa 7, probar con tres personas; es el único lugar para esa prueba). Etapas 1 a 6 publicadas en #441. |
 | [PLAN-UI-UX.md](PLAN-UI-UX.md) | **Cerrado** en lo planeado (tandas 0 a 7 publicadas); quedan los pendientes sueltos del final. |
+| [PLAN-PASADA-CELULAR-25-12.md](PLAN-PASADA-CELULAR-25-12.md) | **Corrida el 25/12/2026:** pasada corta en el Samsung de los 29 puntos pendientes de celular y de lo publicado el 24 y el 25/12/2026. Resultado en la sección 7; las fallas, en PENDIENTES. |
 | [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) | **Abierto como guion repetible:** corrido el 09/12/2026; se vuelve a correr al decir «hacer prueba con celular». |
 | [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md) | **Abierto** en pocas cosas (recorrido a 360 px con toques medidos, varias fechas de una vez, «Ocupada» en otro equipo); el resto está en producción. |
 | [PLAN-PERMISOS.md](PLAN-PERMISOS.md) | **Abierto**: etapa 6 y partes de la 4 y la 9; las demás, publicadas. |

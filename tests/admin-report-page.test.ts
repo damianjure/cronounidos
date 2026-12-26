@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -46,6 +47,8 @@ it("shows coverage with a percentage and load per person for the chosen period",
   expect(html).toContain("<caption>Cobertura por equipo</caption>");
   expect(html).toContain("<td>Media</td><td>4</td><td>3</td><td>75%</td>");
   expect(html).toContain("<td>Ana Ficticia</td><td>5</td><td>1</td>");
+  expect(html).toContain('<th scope="col">Reuniones</th>');
+  expect(html).toContain("5 participaciones, 1 respondió");
 });
 it("answers the shared 404 without loading report data when unprivileged", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
@@ -154,4 +157,25 @@ it("a timing report failure does not hide the rest of the reports", async () => 
   );
   expect(html).toContain("<caption>Cobertura por equipo</caption>");
   expect(html).toContain("No se pudo calcular la puntualidad");
+});
+
+it("keys two people with the same name apart", async () => {
+  const same = { person: "Ana Ficticia", assignments: 1, declined: 0 };
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : name === "timing_report"
+        ? { data: [], error: null }
+        : { data: { teams: [], people: [same, same] }, error: null },
+  );
+  const keys: string[] = [];
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!isValidElement<{ children?: unknown }>(node)) return;
+    if (node.type === "tr" && node.key !== null) keys.push(node.key);
+    walk(node.props.children);
+  };
+  walk(await Reports({ searchParams: Promise.resolve({}) }));
+  expect(keys).toHaveLength(2);
+  expect(new Set(keys).size).toBe(2);
 });

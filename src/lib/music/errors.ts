@@ -71,5 +71,5 @@ export const errorText: Record<string, string> = {
   "cambio-posterior":
     "Alguien guardó otro cambio después. Revisá lo que hay ahora antes de deshacer.",
   nada: "No hay nada para deshacer.",
-  datos: "Revisá los datos e intentá de nuevo.",
+  datos: "Revisá los datos y reintentá.",
 };

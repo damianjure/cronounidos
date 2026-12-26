@@ -42,11 +42,12 @@ function done(
   view: "personas" | "equipos" = "personas",
   teamId: string | null = null,
   section?: "roles",
+  ok = "1",
 ): never {
   revalidatePath("/personas");
   revalidatePath("/cronograma");
   redirect(
-    `/personas?ok=1${view === "equipos" ? `&view=equipos${teamId ? `&team=${teamId}` : ""}${section === "roles" ? "&section=roles" : ""}` : "&view=personas"}`,
+    `/personas?ok=${ok}${view === "equipos" ? `&view=equipos${teamId ? `&team=${teamId}` : ""}${section === "roles" ? "&section=roles" : ""}` : "&view=personas"}`,
   );
 }
 
@@ -114,7 +115,7 @@ export async function saveDirectoryItem(
               },
               team_id: {
                 name: "teamId",
-                message: "Volvé a abrir el equipo e intentá nuevamente.",
+                message: "Volvé a abrir el equipo y reintentá.",
               },
             })
           : undefined,
@@ -299,7 +300,7 @@ export async function setTeamResponsibleForPerson(form: FormData) {
     p_enabled: enabled,
   });
   if (error) fail("guardar");
-  done("equipos", teamId.data);
+  done("equipos", teamId.data, undefined, enabled ? "propuesta" : "1");
 }
 
 export async function removeTeamMember(form: FormData) {

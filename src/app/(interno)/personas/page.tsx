@@ -3,10 +3,12 @@ import { UserPlus } from "lucide-react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import {
   canRemoveFromRoster,
+  functionsLocked,
   teamListPermissions,
   teamPermissions,
 } from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
+import { loadPendingProposals, proposalKey } from "@/lib/remove-from-team";
 import { TeamMemberManage } from "@/components/directory/team-member-manage";
 import {
   DirectoryForm,
@@ -25,6 +27,7 @@ import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { ProgramInvitations } from "@/components/program-invitations";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
+import { NewTeamSheet } from "@/components/directory/new-team-sheet";
 import { PersonasNotices } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
 import { PedidosDeAlta } from "@/components/personas/pedidos-de-alta";
@@ -48,6 +51,7 @@ import {
 import { SubmitButton } from "@/components/submit-button";
 import { addTeamMember, setTeamResponsibleForPerson } from "./actions";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 
 type Person = {
   id: string;
@@ -98,31 +102,52 @@ export default async function People({
     contactsPermission,
     referencesResult,
     allowed,
+    ownProfile,
     params,
   ] = await Promise.all([
-    a.client
-      .from("team_member_roles")
-      .select("team_id,person_id,role_id")
-      .eq("org_id", a.orgId),
-    a.client
-      .from("people")
-      .select("id,first_name,last_name,active")
-      .eq("org_id", a.orgId)
-      .order("first_name"),
-    a.client
-      .from("teams")
-      .select("id,name,active,area_key,program_managed")
-      .eq("org_id", a.orgId)
-      .order("name"),
-    a.client
-      .from("roles")
-      .select("id,team_id,name,active")
-      .eq("org_id", a.orgId)
-      .order("name"),
-    a.client
-      .from("team_memberships")
-      .select("id,team_id,person_id")
-      .eq("org_id", a.orgId),
+    readAll(
+      () =>
+        a.client
+          .from("team_member_roles")
+          .select("team_id,person_id,role_id")
+          .eq("org_id", a.orgId),
+      ["team_id", "person_id", "role_id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("people")
+          .select("id,first_name,last_name,active")
+          .eq("org_id", a.orgId)
+          .order("first_name"),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("teams")
+          .select("id,name,active,area_key,program_managed")
+          .eq("org_id", a.orgId)
+          .order("name"),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("roles")
+          .select("id,team_id,name,active")
+          .eq("org_id", a.orgId)
+          .order("name"),
+      ["id"],
+    ),
+    readAll(
+      () =>
+        a.client
+          .from("team_memberships")
+          .select("id,team_id,person_id")
+          .eq("org_id", a.orgId),
+      ["id"],
+    ),
     permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "assign",
@@ -138,10 +163,14 @@ export default async function People({
       p_permission: "administer",
       p_team: null,
     }),
-    a.client
-      .from("person_contacts")
-      .select("person_id,email,phone")
-      .eq("org_id", a.orgId),
+    readAll(
+      () =>
+        a.client
+          .from("person_contacts")
+          .select("person_id,email,phone")
+          .eq("org_id", a.orgId),
+      ["person_id"],
+    ),
     permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "manage_contacts",
@@ -149,6 +178,12 @@ export default async function People({
     }),
     a.client.rpc("directory_team_references", { p_org: a.orgId }),
     a.client.rpc("can_view_people", { p_org: a.orgId }),
+    a.client
+      .from("profiles")
+      .select("person_id")
+      .eq("org_id", a.orgId)
+      .eq("user_id", a.user.id)
+      .maybeSingle(),
     searchParams,
   ]);
   if (
@@ -161,6 +196,7 @@ export default async function People({
     editResult.error ||
     adminResult.error ||
     contactsPermission.error ||
+    ownProfile.error ||
     // directory_team_references raises Forbidden for whoever cannot see people:
     // that is «no access» (the unified 404 below), not a failed load.
     (allowed.data && referencesResult.error)
@@ -221,10 +257,14 @@ export default async function People({
       ),
       loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
       canAdmin
-        ? a.client
-            .from("memberships")
-            .select("status,profiles(person_id,approved_at)")
-            .eq("org_id", a.orgId)
+        ? readAll(
+            () =>
+              a.client
+                .from("memberships")
+                .select("status,profiles(person_id,approved_at)")
+                .eq("org_id", a.orgId),
+            ["id"],
+          )
         : null,
       a.client.rpc("can_edit_roles_in", { p_org: a.orgId, p_team: null }),
     ]);
@@ -264,6 +304,10 @@ export default async function People({
       });
     }
   }
+  const proposals =
+    view === "equipos"
+      ? await loadPendingProposals(a.client, a.orgId)
+      : new Set<string>();
   const personRequests =
     view === "personas" && mayAssign
       ? await loadTeamPersonRequests(a.client, a.orgId, null)
@@ -431,9 +475,8 @@ export default async function People({
           {invitePanel}
           {contactsResult.error && (
             <p className="notice error" role="alert">
-              No se pudieron cargar los contactos. El directorio sigue
-              disponible; no se pueden editar contactos hasta restablecer la
-              conexión y verificar la configuración.
+              No se pudieron cargar los contactos. Por ahora no se pueden
+              editar. Reintentá.
             </p>
           )}
           <DirectoryView
@@ -541,6 +584,9 @@ export default async function People({
                                 teamName={team.name}
                                 isResponsible={isResponsible}
                                 hasAccount={naming.accounts.has(person.id)}
+                                proposed={proposals.has(
+                                  proposalKey(team.id, person.id),
+                                )}
                               />
                             ) : null;
                             return [
@@ -581,6 +627,16 @@ export default async function People({
                                         canAdmin,
                                         isResponsible,
                                       })}
+                                      functionsLocked={functionsLocked({
+                                        isResponsible,
+                                        isSelf:
+                                          ownProfile.data?.person_id ===
+                                          person.id,
+                                        canAdmin,
+                                      })}
+                                      proposed={proposals.has(
+                                        proposalKey(team.id, person.id),
+                                      )}
                                       responsibleControl={responsibleControl}
                                     />
                                   ) : (
@@ -598,6 +654,7 @@ export default async function People({
                       {canList(team.id) && (
                         <AddMembers
                           teamId={team.id}
+                          teamName={team.name}
                           people={people.map((p) => ({
                             id: p.id,
                             name: `${p.first_name} ${p.last_name}`,
@@ -701,10 +758,7 @@ export default async function People({
             addPerson={null}
             addTeam={
               mayEditTeams ? (
-                <details>
-                  <summary>Agregar equipo</summary>
-                  <DirectoryForm kind="teams" />
-                </details>
+                <NewTeamSheet home="personas" canRoles={mayEditGeneralRoles} />
               ) : null
             }
             generalRoles={

@@ -102,6 +102,7 @@ describe("/ver program row: songs and parallel activities", () => {
 });
 
 describe("/ver heading: end time and total", () => {
+  const text = (out: string) => out.replace(/<[^>]*>/g, "");
   const nav = {
     title: "Culto",
     date: "2026-12-13",
@@ -117,13 +118,15 @@ describe("/ver heading: end time and total", () => {
     ]);
     const out = await html(createElement(MeetingHeading, { nav, span }));
     // The duration never breaks across two lines.
-    expect(out).toContain("10:00–11:30 · 1 h 30 min");
+    expect(text(out)).toContain(
+      "Dom 13/12 · 10:00–11:30 · 1 h 30 minPublicada",
+    );
   });
 
   it("keeps the start time alone without activities", async () => {
     const out = await html(
       createElement(MeetingHeading, { nav, span: programSpan([]) }),
     );
-    expect(out).toContain("· 10:00</time>");
+    expect(text(out)).toContain("Dom 13/12 · 10:00Publicada");
   });
 });

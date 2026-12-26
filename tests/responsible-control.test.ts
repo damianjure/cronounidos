@@ -12,7 +12,11 @@ const base = {
   personId: "70000000-0000-4000-8000-000000000002",
   teamName: "Sonido",
 };
-const html = (o: { isResponsible: boolean; hasAccount: boolean }) =>
+const html = (o: {
+  isResponsible: boolean;
+  hasAccount: boolean;
+  proposed?: boolean;
+}) =>
   renderToStaticMarkup(createElement(ResponsibleControl, { ...base, ...o }));
 
 it("con cuenta activa ofrece «Hacer responsable» y avisa que es una propuesta", () => {
@@ -32,7 +36,15 @@ it("sin cuenta activa el botón está apagado y dice por qué", () => {
 
 it("si ya es responsable ofrece quitar (con confirmación), nunca «Hacer responsable»", () => {
   const h = html({ isResponsible: true, hasAccount: true });
-  expect(h).toContain("Quitar como responsable");
+  expect(h).toContain("Quitar como Responsable");
   expect(h).not.toContain("Hacer responsable");
   expect(h).not.toContain('name="enabled" value="on"');
+});
+
+it("con la propuesta enviada lo dice y no ofrece mandarla de nuevo", () => {
+  const h = html({ isResponsible: false, hasAccount: true, proposed: true });
+  expect(h).toContain("Propuesta enviada");
+  expect(h).toContain("Falta que la acepte");
+  expect(h).not.toContain("Hacer responsable");
+  expect(h).not.toContain("<form");
 });

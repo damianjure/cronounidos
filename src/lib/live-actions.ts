@@ -168,7 +168,7 @@ export async function sendLiveMessage(
         ? "Solo quien opera en vivo puede enviar mensajes."
         : isDbError(error, "liveNotLive")
           ? "La reunión ya se cerró: no se pueden enviar mensajes."
-          : "No se pudo enviar el mensaje. Revisá tu conexión e intentá de nuevo.",
+          : "No se pudo enviar el mensaje. Revisá tu conexión y reintentá.",
     };
   return { ok: true };
 }
@@ -350,7 +350,7 @@ export async function controlLive(
           ? "Para aceptar el control tenés que estar confirmado en esta reunión."
           : isDbError(accepted.error, "forbidden")
             ? "Tu acceso no permite aceptar el control."
-            : "No se pudo aceptar el control. Revisá tu conexión y volvé a intentar.",
+            : "No se pudo aceptar el control. Revisá tu conexión y reintentá.",
       };
     }
     const parsed = z.object({ ok: z.boolean() }).safeParse(accepted.data);
@@ -489,7 +489,7 @@ export async function interruptLive(
               ? "La solicitud ya no está pendiente."
               : isDbError(error, "forbidden")
                 ? "No tenés permiso para esta acción."
-                : "No se pudo completar. Revisá tu conexión y volvé a intentar.",
+                : "No se pudo completar. Revisá tu conexión y reintentá.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
@@ -552,7 +552,7 @@ function resumeFailure(error: DbErrorLike) {
           ? "Esa actividad ya no está pendiente."
           : isDbError(error, "forbidden")
             ? "No tenés permiso para esta acción."
-            : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
+            : "No se pudo completar. Revisá tu conexión y reintentá.";
 }
 // E15 T7: enviar y aplicar los cambios del programa durante el vivo.
 export async function sendLiveChanges(
@@ -616,7 +616,7 @@ function changesFailure(error: DbErrorLike) {
               ? "La reunión todavía no empezó en vivo."
               : isDbError(error, "forbidden")
                 ? "No tenés permiso para esta acción."
-                : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
+                : "No se pudo completar. Revisá tu conexión y reintentá.";
 }
 // E15 T8: «Entendido» on «Ya no tenés el control».
 export async function dismissControlLoss(
@@ -630,7 +630,6 @@ export async function dismissControlLoss(
   const { error } = await access.client.rpc("dismiss_live_control_loss", {
     p_meeting: meetingId,
   });
-  if (error)
-    return { ok: false, message: "No se pudo confirmar. Volvé a intentar." };
+  if (error) return { ok: false, message: "No se pudo confirmar. Reintentá." };
   return { ok: true };
 }

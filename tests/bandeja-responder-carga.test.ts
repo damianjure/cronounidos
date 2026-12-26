@@ -299,7 +299,10 @@ describe("loadBandeja", () => {
         };
       if (name === "team_stepped_down")
         return {
-          data: [{ personName: "Diego", roleName: "FOH" }],
+          data: [
+            { personName: "Diego", roleName: "FOH" },
+            { personName: "Ana", roleName: "FOH", leftTeam: true },
+          ],
           error: null,
         };
       return { data: [], error: null };
@@ -308,8 +311,44 @@ describe("loadBandeja", () => {
     expect(load.gaps).toHaveLength(1);
     expect(load.gaps[0]).toMatchObject({ meetingId: id(60), teamId: id(70) });
     expect(load.gaps[0].names).toEqual(["Diego"]);
+    expect(load.gaps[0].left).toEqual(["Ana"]);
     expect(calls("coverage_matrix")).toBe(1);
     expect(calls("team_stepped_down")).toBe(1);
+  });
+
+  it("a «No puedo» in the fifth meeting, months ahead, is listed too", async () => {
+    m.nav.mockResolvedValue(COORD);
+    const dates = ["03-01", "03-08", "03-15", "03-22", "06-07"];
+    m.tables.meetings = dates.map((d, i) => ({
+      id: id(60 + i),
+      title: "Culto",
+      date: `2099-${d}`,
+    }));
+    m.rpc.mockImplementation(
+      async (name: string, args: { p_from: string; p_to: string }) => ({
+        data:
+          name === "coverage_matrix" &&
+          args.p_from <= "2099-06-07" &&
+          args.p_to > "2099-06-07"
+            ? [
+                {
+                  meetingId: id(64),
+                  teamId: id(70),
+                  teamName: "Sonido",
+                  roleId: id(90),
+                  roleName: "FOH",
+                  priority: "required",
+                  status: "unavailable",
+                },
+              ]
+            : [],
+        error: null,
+      }),
+    );
+    const load = await loadBandeja(reader);
+    expect(load.gaps.map((g) => g.meetingId)).toEqual([id(64)]);
+    // The four of March share one read; the far one has its own.
+    expect(calls("coverage_matrix")).toBe(2);
   });
 
   it("a failed coverage read says so instead of reading «nothing missing»", async () => {

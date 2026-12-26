@@ -185,9 +185,9 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
       .poll(
         async () => {
           await own.goto("/inicio");
-          return own
-            .getByRole("link", { name: /feedback sin responder/ })
-            .count();
+          // Inicio counts it in the Bandeja row; this member has nothing else
+          // waiting.
+          return own.getByText("1 cosa espera tu respuesta").count();
         },
         { timeout: 30000, intervals: [500, 1000, 2000] },
       )
@@ -223,8 +223,11 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     });
     await card.getByRole("button", { name: "Enviar feedback" }).click();
     await expect(
-      own.getByRole("status").filter({ hasText: "Respuesta enviada" }),
-    ).toBeVisible();
+      own
+        .getByRole("status")
+        .filter({ hasText: "Feedback enviado. Lo leen Admin y vos." }),
+    ).toBeInViewport();
+    await own.locator("summary", { hasText: "Tu feedback" }).click();
     await expect(
       own.getByText("Respuesta enviada", { exact: true }),
     ).toBeVisible();

@@ -7,6 +7,7 @@ import {
   horizontalShift,
 } from "@/lib/menu-placement";
 import {
+  createMenuRetirer,
   menuHistoryReducer,
   stampSeq,
   type MenuHistoryEvent,
@@ -14,9 +15,8 @@ import {
 } from "@/components/ui/use-back-dismiss";
 
 const OPEN_MENUS = "details[data-menu][open]";
-// Fixed bars that can cover the bottom of the viewport: the shell nav and the
-// editor action bar (the block move menu sits above it).
-const BOTTOM_BARS = ".bottom-nav, .editor-actionbar";
+// Fixed bar that can cover the bottom of the viewport: the shell nav.
+const BOTTOM_BARS = ".bottom-nav";
 
 /**
  * Menu-style <details> (marked with data-menu) behave like menus: Escape and a
@@ -39,17 +39,29 @@ export function MenuDismiss() {
     const closeMenus = () => {
       for (const menu of openMenus()) menu.open = false;
     };
+    const entry = createMenuRetirer(
+      window,
+      () => history.current.pushed,
+      (click) => {
+        const { target } = click;
+        if (target instanceof Element && target.isConnected)
+          target.dispatchEvent(
+            new MouseEvent("click", click as unknown as MouseEventInit),
+          );
+      },
+    );
     apply.current = (event) => {
       const result = menuHistoryReducer(history.current, event);
       history.current = result.state;
       for (const effect of result.effects) {
-        if (effect === "push")
+        if (effect === "push") {
           window.history.pushState(
             stampSeq(window.history.state, { cronoMenu: true }),
             "",
             location.href,
           );
-        else if (effect === "back") window.history.back();
+          entry.pushed();
+        } else if (effect === "back") entry.retire();
         else closeMenus();
       }
     };
@@ -103,12 +115,14 @@ export function MenuDismiss() {
       } else
         apply.current({ type: "menu-close", anyOpen: openMenus().length > 0 });
     };
-    const onPopState = () =>
+    const onPopState = () => {
+      entry.landed();
       apply.current({
         type: "popstate",
         markerOnTop: Boolean(window.history.state?.cronoMenu),
         anyOpen: openMenus().length > 0,
       });
+    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       const menus = openMenus();
@@ -128,9 +142,12 @@ export function MenuDismiss() {
         return;
       for (const menu of openMenus())
         if (!target || !menu.contains(target)) menu.open = false;
+      // Now, not with the late «toggle»: the entry must be gone before the click.
+      apply.current({ type: "menu-close", anyOpen: openMenus().length > 0 });
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("click", entry.click, true);
     document.addEventListener("toggle", onToggle, true);
     window.addEventListener("popstate", onPopState);
     return () => {
@@ -138,6 +155,7 @@ export function MenuDismiss() {
       window.removeEventListener("popstate", onPopState);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("click", entry.click, true);
     };
   }, []);
   return null;

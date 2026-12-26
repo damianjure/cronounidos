@@ -131,6 +131,15 @@ export function notifiedText({ people, mailFrom8 }: PublishNotified) {
   return mailFrom8 ? `${told} Los correos salen desde las 8.` : told;
 }
 
+/** The reads before the question never arrived: nothing was published. */
+export const connectionRetry = {
+  title: "No se pudo publicar",
+  description:
+    "No hay conexión con el servidor. No se publicó nada y tus cambios siguen acá.",
+  confirmLabel: "Reintentar",
+  cancelLabel: "Seguir editando",
+};
+
 /**
  * F12A: sin la versión publicada no se puede mostrar qué cambia. En vez de
  * publicar a ciegas, la ventana avisa y ofrece reintentar. `null` = seguir.

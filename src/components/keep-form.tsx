@@ -1,6 +1,13 @@
 "use client";
 
-import { useActionState, useRef, type FormEvent, type ReactNode } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 export type FormResult = { message: string };
 
@@ -10,16 +17,21 @@ export type FormResult = { message: string };
  */
 export function KeepForm({
   action,
+  formRef,
   className,
   onSubmit,
   children,
 }: {
   action: (form: FormData) => Promise<FormResult | void> | void;
+  /** For a caller that also needs the form element. */
+  formRef?: RefObject<HTMLFormElement | null>;
   className?: string;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
 }) {
   const failed = useRef(false);
+  const own = useRef<HTMLFormElement>(null);
+  const ref = formRef ?? own;
   const [state, submit] = useActionState(
     async (_: FormResult, form: FormData) => {
       failed.current = false;
@@ -29,8 +41,18 @@ export function KeepForm({
     },
     { message: "" },
   );
+  const alert = useRef<HTMLParagraphElement>(null);
+  // Refused: what was typed is still unsaved, so the leave warning comes back,
+  // and the reason goes to the middle: at the end it hid under the bottom bar.
+  useEffect(() => {
+    if (!state.message) return;
+    ref.current?.dispatchEvent(new Event("input", { bubbles: true }));
+    alert.current?.focus({ preventScroll: true });
+    alert.current?.scrollIntoView({ block: "center" });
+  }, [state, ref]);
   return (
     <form
+      ref={ref}
       action={submit}
       className={className}
       onSubmit={onSubmit}
@@ -41,7 +63,12 @@ export function KeepForm({
     >
       {children}
       {state.message && (
-        <p className="form-message error" role="alert">
+        <p
+          ref={alert}
+          className="form-message error"
+          role="alert"
+          tabIndex={-1}
+        >
           {state.message}
         </p>
       )}

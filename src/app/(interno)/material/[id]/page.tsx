@@ -6,6 +6,7 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { externalService } from "@/lib/media-links";
 import { errorMessage } from "@/lib/music/errors";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import { loadMeetingNav } from "@/lib/meeting-nav";
 import {
   blockLinks,
@@ -24,7 +25,12 @@ import {
   markPrepared,
   removeLink,
 } from "./actions";
+import {
+  MeetingHeading,
+  MeetingMore,
+} from "@/components/meeting/meeting-heading";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { KeepForm } from "@/components/keep-form";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 const okText: Record<string, string> = {
@@ -49,30 +55,32 @@ export default async function Material({
 }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  const facts = loadMeetingFacts(id);
   const query = await searchParams;
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const found = await a.client.rpc("get_material", { p_meeting: id });
   const view = materialView.safeParse(found.data);
+  const back = (
+    <Link className="back-link" href="/recursos?tab=materiales">
+      <ChevronLeft size={18} aria-hidden="true" />
+      Materiales
+    </Link>
+  );
   if (found.error || !view.success)
     return (
       <>
-        <Link className="back-link" href="/recursos?tab=materiales">
-          <ChevronLeft size={18} aria-hidden="true" />
-          Materiales
-        </Link>
+        {back}
         <h1>Material</h1>
         <p className="notice">
           El material de Multimedia lo ven Multimedia, Coordinación y Admin.
         </p>
       </>
     );
-  // The meeting's name goes under the title; the header below already says the
-  // date. The read is cached per request, so the header does not repeat it. It
-  // also tells why a refused save is locked.
+  // The heading is the meeting's, like on its other tabs (25/12/2026). Its
+  // status also tells why a refused save is locked.
   const meeting = await loadMeetingNav(id);
-  const meetingName = meeting.kind === "loaded" ? meeting.data.title : "";
-  const status = meeting.kind === "loaded" ? meeting.data.status : undefined;
+  const nav = meeting.kind === "loaded" ? meeting.data : null;
   // MC-8: independent reads, one round.
   const [linksRaw, reviewsRaw, capsRaw, changesRaw, slidesRaw] =
     await Promise.all([
@@ -131,23 +139,25 @@ export default async function Material({
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
-      <Link className="back-link" href="/recursos?tab=materiales">
-        <ChevronLeft size={18} aria-hidden="true" />
-        Materiales
-      </Link>
-      <div className="page-heading">
-        <div>
+      {nav ? (
+        <MeetingHeading
+          back={back}
+          nav={nav}
+          facts={await facts}
+          actions={<MeetingMore id={id} nav={nav} />}
+        />
+      ) : (
+        <>
+          {back}
           <h1>Material de Multimedia</h1>
-          {meetingName && (
-            <p className="muted material-meeting">{meetingName}</p>
-          )}
-        </div>
-      </div>
+        </>
+      )}
       <MeetingNav
         id={id}
         moment="preparar"
         sub="material"
         volver={query.volver}
+        bare
       />
       {query.ok && okText[query.ok] && (
         <p className="notice" role="status">
@@ -156,7 +166,7 @@ export default async function Material({
       )}
       {query.error && (
         <p className="notice" role="alert">
-          {errorMessage(query.error, status)}
+          {errorMessage(query.error, nav?.status)}
         </p>
       )}
       {slidesFailed && (
@@ -173,11 +183,11 @@ export default async function Material({
                 <span>
                   <strong>{r.title}</strong>{" "}
                   {r.status === "pending" ? (
-                    <span className="pill" data-tone="pending">
+                    <span className="st" data-tone="warn">
                       Para revisar
                     </span>
                   ) : (
-                    <span className="pill" data-tone="success">
+                    <span className="st" data-tone="ok">
                       <span aria-hidden="true">✓ </span>
                       {r.via === "propresenter"
                         ? "Actualizada en ProPresenter"
@@ -246,8 +256,8 @@ export default async function Material({
           <div className="material-block-head">
             <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
             <span
-              className="pill"
-              data-tone={b.state === "prepared" ? "success" : "pending"}
+              className="st"
+              data-tone={b.state === "prepared" ? "ok" : "warn"}
             >
               {b.state === "prepared" && <span aria-hidden="true">✓ </span>}
               {b.state === "prepared" ? "Preparado" : "Nuevo"}
@@ -324,12 +334,8 @@ export default async function Material({
                       Cargar canción y letra de un grupo o especial
                     </strong>
                   </summary>
-                  <form action={addNote} className="stack">
-                    <UnsavedFields
-                      title="¿Salir sin guardar la nota?"
-                      description="La nota no se guardó."
-                      confirmLabel="Salir sin guardar"
-                    />
+                  <KeepForm action={addNote} className="stack">
+                    <UnsavedFields description="La nota no se guardó." />
                     <input type="hidden" name="meetingId" value={id} />
                     <input type="hidden" name="blockKey" value={b.blockKey} />
                     <label className="field">
@@ -346,7 +352,7 @@ export default async function Material({
                       />
                     </label>
                     <SubmitButton variant="outline">Cargar</SubmitButton>
-                  </form>
+                  </KeepForm>
                 </details>
               )}
               {caps.canLink && (
@@ -354,12 +360,8 @@ export default async function Material({
                   <summary>
                     <strong>Agregar enlace (Canva, Drive…)</strong>
                   </summary>
-                  <form action={addLink} className="stack">
-                    <UnsavedFields
-                      title="¿Salir sin guardar el enlace?"
-                      description="El enlace no se guardó."
-                      confirmLabel="Salir sin guardar"
-                    />
+                  <KeepForm action={addLink} className="stack">
+                    <UnsavedFields description="El enlace no se guardó." />
                     <input type="hidden" name="meetingId" value={id} />
                     <input type="hidden" name="blockKey" value={b.blockKey} />
                     <label className="field">
@@ -373,7 +375,7 @@ export default async function Material({
                     <SubmitButton variant="outline">
                       Agregar enlace
                     </SubmitButton>
-                  </form>
+                  </KeepForm>
                 </details>
               )}
             </>

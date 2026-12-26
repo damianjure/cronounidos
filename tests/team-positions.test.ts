@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({
   board: vi.fn(),
   ready: vi.fn(),
+  missingTasks: vi.fn(async () => ({ missing: 0 })),
   coordination: vi.fn(),
 }));
 vi.mock("@/lib/staffing/board", () => ({ loadPositionsBoard: m.board }));
@@ -15,15 +16,23 @@ vi.mock("@/lib/formations", async (original) => ({
   ...(await original<typeof import("@/lib/formations")>()),
   loadTeamFormations: async () => null,
 }));
-vi.mock("@/lib/team-ready", () => ({ loadTeamReady: m.ready }));
+vi.mock("@/lib/team-ready", () => ({
+  loadTeamReady: m.ready,
+  loadMissingTasks: m.missingTasks,
+}));
 vi.mock("@/app/(interno)/mi-area/equipo/actions", () => ({
   markTeamReady: vi.fn(),
 }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
-    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
-      React.createElement("button", null, children),
+    SubmitButton: ({
+      children,
+      disabled,
+    }: {
+      children: import("react").ReactNode;
+      disabled?: boolean;
+    }) => React.createElement("button", { disabled }, children),
   };
 });
 // The sheet only mounts on tap: draw what it would hold.
@@ -184,27 +193,62 @@ const draw = async (
 };
 
 describe("PositionsMissing", () => {
-  it("draws the three lists and the coverage line in its colour", async () => {
+  it("draws the three lists, with neutral progress and the real problems in red", async () => {
     m.board.mockResolvedValue(loaded(view(mixed)));
     const html = await draw();
     expect(html).toContain("Culto dominical");
-    expect(html).toMatch(/data-coverage="red"[^>]*>1 de 5 confirmados/);
-    expect(html).toContain("3 puestos por resolver · 2 sin respuesta");
+    expect(html).toContain("Dom 01/11/2099 · 10:00</p>");
+    expect(html).toContain("<strong>1 de 5 confirmó</strong>");
+    expect(html).toContain("Faltan 2 respuestas");
     expect(html).toMatch(
-      /Por resolver[\s\S]*Esperando respuesta[\s\S]*Confirmados/,
+      /role="progressbar"[^>]*aria-valuemax="5"[^>]*aria-valuenow="1"/,
     );
-    expect(html).toContain(" · 10:00</p>");
+    expect(html).toMatch(
+      /class="st st-wrap" data-tone="bad"[^>]*>3 puestos por resolver</,
+    );
+    expect(html).toMatch(
+      /Por resolver[\s\S]*Falta responder[\s\S]*· 2[\s\S]*Confirmados/,
+    );
     // Whoever has not answered can be replaced here too.
-    const waiting = html
-      .split("Esperando respuesta")[1]
-      .split("Confirmados")[0];
+    const waiting = html.split("Falta responder")[1].split("Confirmados")[0];
     expect(waiting.match(/>Reemplazar</g)).toHaveLength(2);
     expect(html).toContain("Dani Ficticio no puede");
     expect(html).toContain("Sin asignar");
-    expect(html).toContain("Pendiente");
-    expect(html).toContain("Aún no sabe");
     expect(html).not.toContain("Persona 9");
     expect(html).not.toContain("Marcar equipo listo");
+  });
+  it("names the waiting state once: only «Aún no lo sé» adds a pill", async () => {
+    m.board.mockResolvedValue(loaded(view(mixed)));
+    const html = await draw();
+    expect(html.match(/Dijo «Aún no lo sé»/g)).toHaveLength(1);
+    expect(html).not.toMatch(
+      /Pendiente|Aún no sabe|sin respuesta|espera respuesta|Esperando respuesta/,
+    );
+  });
+  it("answers that are only missing are not drawn as a problem", async () => {
+    m.board.mockResolvedValue(
+      loaded(view([post(2, "Guitarra", "required", "pending", "Beto")])),
+    );
+    const html = await draw();
+    expect(html).toContain("<strong>0 de 1 confirmó</strong>");
+    expect(html).toContain("Falta 1 respuesta");
+    expect(html).not.toContain('data-coverage="red"');
+    expect(html).not.toContain('class="st"');
+  });
+  it("an uncovered optional post alone is not a red problem", async () => {
+    m.board.mockResolvedValue(
+      loaded(view([...done, post(5, "Asistente", "optional", null)])),
+    );
+    const html = await draw();
+    expect(html).toContain("1 puesto por resolver");
+    expect(html).not.toContain('data-coverage="red"');
+  });
+  it("«Cambiar» is an outline button that opens the same picker", async () => {
+    m.board.mockResolvedValue(loaded(view(mixed)));
+    const html = await draw({ picker: "PICKER" });
+    expect(html).toMatch(
+      /<details class="team-change"><summary class="button button-outline">Cambiar<\/summary>PICKER<\/details>/,
+    );
   });
   it("assigns on this screen: each open post carries the form that returns here", async () => {
     m.board.mockResolvedValue(loaded(view(mixed)));
@@ -225,11 +269,22 @@ describe("PositionsMissing", () => {
     m.board.mockResolvedValue(loaded(view(done)));
     m.ready.mockResolvedValue([{ teamId: team, state: "building" }]);
     const html = await draw();
-    expect(html).toMatch(/data-coverage="green"[^>]*>2 de 2 confirmados/);
+    expect(html).toContain("<strong>2 de 2 confirmaron</strong>");
+    expect(html).not.toContain("respuesta");
     expect(html).not.toContain("Por resolver");
-    expect(html).not.toContain("Esperando respuesta");
+    expect(html).not.toContain("Falta responder");
     expect(html).toContain("Marcar equipo listo");
     expect(html).toContain('name="back" value="equipo"');
+  });
+  it("with a necesaria task undone, the button waits and says why", async () => {
+    m.board.mockResolvedValue(loaded(view(done)));
+    m.ready.mockResolvedValue([{ teamId: team, state: "building" }]);
+    m.missingTasks.mockResolvedValueOnce({ missing: 1 });
+    const html = await draw();
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Marcar equipo listo/);
+    expect(html).toContain(
+      "Para marcar el equipo listo falta 1 tarea necesaria.",
+    );
   });
   it("already ready, or not the Responsable: no button", async () => {
     m.board.mockResolvedValue(loaded(view(done)));
@@ -250,7 +305,7 @@ describe("PositionsMissing", () => {
     m.board.mockResolvedValue(null);
     const html = await draw();
     expect(html).toContain("Culto dominical");
-    expect(html).not.toContain("confirmados");
+    expect(html).not.toMatch(/confirm|progressbar/);
   });
   it("a failed read is said, not hidden", async () => {
     m.board.mockRejectedValue(new Error("timeout"));
@@ -286,7 +341,7 @@ describe("PositionsMissing", () => {
     expect(html).not.toContain("Elena Ficticia 3");
     expect(html).toContain("1 parte del programa por resolver");
     expect(html).toContain(
-      `/cronograma/${meeting}/personas#responsables-actividades`,
+      `/cronograma/${meeting}/personas?actividad=${leader(1, "unavailable").id}#respuestas`,
     );
     // Not ready to be marked while somebody is missing.
     expect(html).not.toContain("Marcar equipo listo");

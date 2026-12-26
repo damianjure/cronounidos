@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { countStatuses } from "@/lib/program/participants";
 // «unsure» is «Aún no lo sé»: seen, but the person cannot tell yet. It counts as
 // pending wherever a number of «what still waits» is shown.
 const confirmationStatus = z.enum([
@@ -105,6 +104,40 @@ export const confirmationSnapshot = z.object({
 export type ConfirmationRow = z.infer<
   typeof confirmationSnapshot
 >["assignments"][number];
+// Taking someone out of a team frees their posts with the status «unavailable»
+// and writes both events at the same instant: the removal and the automatic
+// change. Only the removal is told; the person did not answer «no puede».
+const LEFT_TEAM = "removed_from_team";
+const removedAt = (row: Pick<ConfirmationRow, "history">) =>
+  new Set(row.history.filter((e) => e.event === LEFT_TEAM).map((e) => e.at));
+export const leftWithTeam = (
+  row: Pick<ConfirmationRow, "history" | "status" | "respondedAt">,
+) =>
+  row.status === "unavailable" &&
+  !!row.respondedAt &&
+  removedAt(row).has(row.respondedAt);
+/** A freed post, as the table has it: the person's own «No puedo», or nobody's
+ *  answer when the team list freed it. */
+export const saidNoTo = (row: {
+  responded_at: string | null;
+  assignment_events: { event: string; at: string }[];
+}) =>
+  !row.assignment_events.some(
+    (e) => e.event === LEFT_TEAM && e.at === row.responded_at,
+  );
+export function toldHistory(row: Pick<ConfirmationRow, "history">) {
+  const removed = removedAt(row);
+  return row.history.filter((e) => e.event === LEFT_TEAM || !removed.has(e.at));
+}
+/** An event that is not an answer, in words. */
+export const eventLabel = (event: string, own = false) =>
+  event === LEFT_TEAM
+    ? own
+      ? "Ya no estás en el equipo"
+      : "Dejó el equipo"
+    : event === "removed_from_published_plan"
+      ? "Ya no está en el programa"
+      : "Cambio registrado";
 // E18 T14 (S12): the meeting post is confirmed once; specific activities are
 // answered one by one. Only when a person has both kinds does the top action
 // («Confirmo») cover the meeting posts alone. CONF-8: Confirmaciones and Inicio
@@ -115,6 +148,19 @@ export const splitRows = (rows: ConfirmationRow[]) =>
   rows.some((r) => r.activity !== MEETING_POST);
 export const topActionRows = (rows: ConfirmationRow[]) =>
   splitRows(rows) ? rows.filter((r) => r.activity === MEETING_POST) : rows;
+/** What each row is called in one word: its role, else team, else activity. */
+export function postNames(rows: ConfirmationRow[]) {
+  return [
+    ...new Set(
+      rows.flatMap(
+        (row) =>
+          row.roleName ??
+          row.teamName ??
+          (row.activity === MEETING_POST ? [] : row.activity || []),
+      ),
+    ),
+  ];
+}
 export function expectedRows(rows: ConfirmationRow[]) {
   return rows.map(({ id, status, respondedAt }) => ({
     id,
@@ -138,15 +184,6 @@ export function groupByPerson(rows: ConfirmationRow[]) {
   }
   return [...groups.values()];
 }
-export function summarize(rows: ConfirmationRow[]) {
-  // Same count as every other counter of «Personas».
-  const base = countStatuses(rows.map((row) => row.status));
-  return {
-    ...base,
-    // «Aún no lo sé» is still pending; `unsure` says how many of them.
-    unsure: rows.filter((row) => row.status === "unsure").length,
-  };
-}
 // Anything not seen yet wins, then «Aún no lo sé», then a decline, so a person
 // only reads as confirmed once every one of their assignments is.
 export function personStatus(
@@ -156,9 +193,4 @@ export function personStatus(
   if (rows.some((row) => row.status === "unsure")) return "unsure";
   if (rows.some((row) => row.status === "unavailable")) return "unavailable";
   return "confirmed";
-}
-// A decline still needs follow-up (someone must cover the post), so it stays
-// in the "Pendientes" view.
-export function needsResponse(rows: ConfirmationRow[]) {
-  return rows.some((row) => row.status !== "confirmed");
 }

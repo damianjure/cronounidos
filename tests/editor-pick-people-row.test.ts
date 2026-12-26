@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
 import { SortableBlock } from "@/components/editor/sortable-block";
 import { blockSchema, type EditorBlock } from "@/lib/editor/model";
 import { cssValue } from "./helpers/css-rules";
 import { shouldAutosave } from "@/lib/editor/autosave";
+import { readEditorSource } from "./helpers/editor-sources";
 
-const editor = readFileSync("src/components/editor/meeting-editor.tsx", "utf8");
+const editor = readEditorSource();
 const uid = (n: number) =>
   `80000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const block = (extra: Partial<EditorBlock> = {}): EditorBlock =>

@@ -1,5 +1,5 @@
 export const NOT_SENT_MESSAGE =
-  "No se envió. Revisá tu conexión y volvé a intentar; las acciones no se guardan para después.";
+  "No se envió. Revisá tu conexión y reintentá; las acciones no se guardan para después.";
 
 type ActionResult = { ok: true } | { ok: false; message: string };
 

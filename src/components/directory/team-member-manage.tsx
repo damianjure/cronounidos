@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 import { removeTeamMember } from "@/app/(interno)/personas/actions";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
+import { removeFromTeamNote } from "@/lib/remove-from-team";
+import { FUNCTIONS_LOCKED_NOTE } from "@/lib/team-permissions";
 import { TeamFunctionsForm } from "./team-functions-form";
-
-// «Quitar del equipo»: one text for the dialog and the paragraph under the button.
-const REMOVE_FROM_TEAM_NOTE =
-  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 /**
  * What a member's sheet offers. Each control follows the rule the database
@@ -23,6 +21,8 @@ export function TeamMemberManage({
   selected,
   canAssign,
   canList,
+  functionsLocked = false,
+  proposed = false,
   responsibleControl,
 }: {
   teamId: string;
@@ -32,11 +32,18 @@ export function TeamMemberManage({
   selected: string[];
   canAssign: boolean;
   canList: boolean;
+  /** The person leads this team and the viewer may not change their functions. */
+  functionsLocked?: boolean;
+  /** A pending «ser Responsable» proposal, cancelled with the removal. */
+  proposed?: boolean;
   responsibleControl: ReactNode;
 }) {
   return (
     <>
-      {canAssign && (
+      {canAssign && functionsLocked && (
+        <p className="muted">{FUNCTIONS_LOCKED_NOTE}</p>
+      )}
+      {canAssign && !functionsLocked && (
         <TeamFunctionsForm
           teamId={teamId}
           personId={personId}
@@ -50,14 +57,13 @@ export function TeamMemberManage({
           action={removeTeamMember}
           confirm={{
             title: "¿Quitar del equipo?",
-            description: REMOVE_FROM_TEAM_NOTE,
+            description: removeFromTeamNote({ proposed }),
             confirmLabel: "Quitar del equipo",
           }}
         >
           <input type="hidden" name="id" value={entryId} />
           <input type="hidden" name="teamId" value={teamId} />
           <SubmitButton variant="ghost">Quitar del equipo</SubmitButton>
-          <p className="muted">{REMOVE_FROM_TEAM_NOTE}</p>
         </ConfirmForm>
       )}
     </>

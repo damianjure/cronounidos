@@ -12,6 +12,7 @@ import {
   materialView,
   messageSlides,
 } from "@/lib/music/repertoire";
+import { opensViewOnly, readCanPublish } from "@/lib/meeting-nav-rules";
 import { permissionRpc } from "@/lib/permission-rpc";
 
 // «Reunión por momento»: what the meeting header needs to decide which moments
@@ -29,6 +30,8 @@ export type MeetingNav = {
   canPlan: boolean;
   /** Same rule the consult view used for «Editar cronograma». */
   canEdit: boolean;
+  /** Only asked for a published meeting; undefined when unknown. */
+  canPublish?: boolean;
   canShare: boolean;
   canStaff: boolean;
   /** Teams whose content this person may load (team_note_editor_teams). */
@@ -95,11 +98,14 @@ export const loadMeetingNav = cache((id: string) =>
     if (parsed.org_id !== a.orgId) return null;
 
     // Do not infer membership or existence from permissions RPCs.
-    const [plan, share, staff, editable] = await Promise.all([
+    const [plan, share, staff, editable, canPublish] = await Promise.all([
       permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
       permissionRpc(a.client, "can_share_program", { p_org: a.orgId }),
       permissionRpc(a.client, "can_staff_meeting", { p_meeting: id }),
       permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
+      parsed.status === "published"
+        ? readCanPublish(a.client, a.orgId)
+        : undefined,
     ]);
     for (const result of [plan, share, staff, editable]) {
       if (result.error) throw result.error;
@@ -119,6 +125,7 @@ export const loadMeetingNav = cache((id: string) =>
       published: parsed.published_revision_id !== null,
       canPlan,
       canEdit: canPlan && !["finished", "cancelled"].includes(parsed.status),
+      canPublish,
       canShare: boolean.parse(share.data),
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
@@ -259,7 +266,7 @@ export const loadPersonasNav = cache((id: string) =>
       parsed.draft_revision_id,
       parsed.published_revision_id,
     ].filter((value): value is string => value !== null);
-    const [revisions, plan, share, staff, editable, confirmations] =
+    const [revisions, plan, share, staff, editable, confirmations, canPublish] =
       await Promise.all([
         revisionIds.length
           ? a.client
@@ -272,6 +279,9 @@ export const loadPersonasNav = cache((id: string) =>
         permissionRpc(a.client, "can_staff_meeting", { p_meeting: id }),
         permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
         loadConfirmationScope(id),
+        parsed.status === "published"
+          ? readCanPublish(a.client, a.orgId)
+          : undefined,
       ]);
     for (const result of [revisions, plan, share, staff, editable]) {
       if (result.error) throw result.error;
@@ -303,6 +313,7 @@ export const loadPersonasNav = cache((id: string) =>
       published: parsed.published_revision_id !== null,
       canPlan,
       canEdit: canPlan && !["finished", "cancelled"].includes(parsed.status),
+      canPublish,
       canShare: boolean.parse(share.data),
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
@@ -374,9 +385,14 @@ export function canSendObservation(nav: MeetingNav): boolean {
   return nav.status !== "cancelled" && nav.status !== "finished";
 }
 
-/** «Programa» opens the editor for who edits, the consult view otherwise. */
+/**
+ * «Programa» opens the editor for who edits, the consult view otherwise (and
+ * for a published meeting they cannot publish: «Editar» is there).
+ */
 export function programaHref(id: string, nav: MeetingNav): string {
-  return nav.canEdit ? `/cronograma/${id}` : `/cronograma/${id}/ver`;
+  return nav.canEdit && !opensViewOnly(nav)
+    ? `/cronograma/${id}`
+    : `/cronograma/${id}/ver`;
 }
 
 /**

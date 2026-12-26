@@ -30,7 +30,13 @@ export function ResponseCard({
       <p className="home-next-kicker">Te piden una respuesta</p>
       <h2>{label}</h2>
       <ResponsibleProposals proposals={proposals} />
-      {offers && <InvitationOffers offers={offers} accepted={accepted} />}
+      {offers && (
+        <InvitationOffers
+          offers={offers}
+          accepted={accepted}
+          lead={!proposals.length}
+        />
+      )}
       {children}
       <RequestRows requests={requests} />
     </div>

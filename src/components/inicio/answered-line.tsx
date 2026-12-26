@@ -9,20 +9,25 @@ import type { ParticipationMeeting } from "@/lib/home-participation";
  */
 export function AnsweredLine({
   meeting,
+  showTitle = true,
 }: {
   meeting: Pick<ParticipationMeeting, "id" | "title" | "status">;
+  /** False inside the meeting, where the title is already on top. */
+  showTitle?: boolean;
 }) {
-  const text =
-    meeting.status === "unavailable"
-      ? `Avisaste que no podés · ${meeting.title}`
-      : `Confirmaste · ${meeting.title}`;
+  const said =
+    meeting.status === "unavailable" ? "Avisaste que no podés" : "Confirmaste";
+  const text = showTitle ? `${said} · ${meeting.title}` : said;
   return (
     <p className="panel answered-line" role="status">
       <span className="answered-mark" aria-hidden="true">
         <Check size={18} />
       </span>
       <span className="answered-text">{text}</span>
-      <Link href={`/bandeja?tab=responder&meeting=${meeting.id}`}>
+      {/* The hash is the meeting's card: the Bandeja lands on it, not on top. */}
+      <Link
+        href={`/bandeja?tab=responder&meeting=${meeting.id}#respuesta-${meeting.id}`}
+      >
         Cambiar respuesta
       </Link>
     </p>

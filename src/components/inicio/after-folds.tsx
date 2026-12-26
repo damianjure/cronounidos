@@ -69,7 +69,7 @@ export function WelcomeFold({
       {card.areas.length > 0 ? (
         <ul className="welcome-areas">
           {card.areas.map((a) => (
-            <li key={a.team} className="pill">
+            <li key={a.team} className="st st-wrap">
               {a.team} · {LEVEL_LABEL[a.level]}
             </li>
           ))}

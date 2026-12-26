@@ -68,7 +68,12 @@ it("still shows a role in an archived team, even without participation", () => {
 
 // F3.3: «Sumar al equipo» / «Quitar del equipo» follow the roster rule
 // (`canEditList`), the «Funciones» form follows «asignar» (`canAssign`).
-const withRule = (canAssign: boolean, canEditList: boolean, member: boolean) =>
+const withRule = (
+  canAssign: boolean,
+  canEditList: boolean,
+  member: boolean,
+  locked = false,
+) =>
   renderToStaticMarkup(
     createElement(PersonTeams, {
       personId: "p",
@@ -78,6 +83,7 @@ const withRule = (canAssign: boolean, canEditList: boolean, member: boolean) =>
       functions: [],
       canAssign: () => canAssign,
       canEditList: () => canEditList,
+      functionsLocked: () => locked,
       account: null,
     }),
   );
@@ -95,4 +101,12 @@ it("«Manejar integrantes» alone: add and remove, no functions", () => {
   expect(out).toContain("Quitar del equipo");
   expect(out).not.toContain("[FUNCIONES]");
   expect(withRule(false, true, false)).toContain("Agregar equipo");
+});
+
+it("a Responsable's functions are not offered to who only assigns", () => {
+  const out = withRule(true, false, true, true);
+  expect(out).not.toContain("[FUNCIONES]");
+  expect(out).toContain(
+    "Solo esta persona o Admin puede cambiar sus funciones.",
+  );
 });

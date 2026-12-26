@@ -1,6 +1,7 @@
 // Mide el aire entre los bloques de primer nivel de <main> a 360 px y lo compara
 // con DESIGN.md «Estándar de pantalla» (12 bajo la cabecera, 8 entre tarjetas,
-// 16 alrededor de pestañas y chips) y comprueba que cada bloque arranque en el
+// 16 alrededor de pestañas y chips, también cuando son lo primero del bloque que
+// sigue a la cabecera) y comprueba que cada bloque arranque en el
 // mismo borde izquierdo que el título (sin sangría de más; un envoltorio sin borde
 // ni fondo se mide por sus hijos). Sale con código 1 si algo se desvía.
 // Uso: node scripts/medir-aire.mjs <estado-playwright.json> <ruta> [<ruta>…]
@@ -16,7 +17,7 @@ const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const CARD =
   ".panel,.home-next,.empty,.empty-state,.account-cover,.tap-list,.directory,.bandeja-item";
 const TABS =
-  ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters,.reunion-moments";
+  ".section-tabs,.view-tabs,.filter-pills,.notice-filters,.reunion-moments,.schedule-views,.history-filters";
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const ctx = await browser.newContext({
@@ -39,6 +40,12 @@ for (const route of routes) {
           e.getBoundingClientRect().height > 0 &&
           !/banner|offline/i.test(e.className),
       );
+      // A tab strip or filter row can open a wrapper block (the list card).
+      const opensWithTabs = (e) => {
+        for (let k = e; k; k = k.firstElementChild)
+          if (k.matches(TABS)) return true;
+        return false;
+      };
       const out = [];
       for (let i = 1; i < kids.length; i++) {
         const a = kids[i - 1];
@@ -48,8 +55,11 @@ for (const route of routes) {
         );
         const name = (e) => String(e.className || e.tagName).split(" ")[0];
         let want = null;
-        if (a.matches(TABS) || b.matches(TABS)) want = 16;
-        else if (a.matches(".page-heading")) want = 12;
+        // The meeting card: its tabs are the base of the heading (25/12/2026).
+        if (a.matches(".meeting-card") && b.matches(".reunion-moments"))
+          want = 0;
+        else if (a.matches(TABS) || b.matches(TABS)) want = 16;
+        else if (a.matches(".page-heading")) want = opensWithTabs(b) ? 16 : 12;
         else if (a.matches(CARD) && b.matches(CARD)) want = 8;
         out.push({ pair: `${name(a)} → ${name(b)}`, gap, want });
       }

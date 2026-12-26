@@ -11,6 +11,7 @@ import { loadAgenda } from "@/lib/agenda/server";
 import { programSpan } from "@/lib/agenda/model";
 import { originQuery } from "@/lib/back-to";
 import { MeetingBack } from "@/components/meeting/meeting-back";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import { canShareProgram, loadMeetingNav } from "@/lib/meeting-nav";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { requireAccess } from "@/lib/auth";
@@ -22,7 +23,7 @@ import { ProgramaTeamContent } from "@/components/meeting/programa-team-content"
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
-import { MenuIcon } from "@/components/ui-icons";
+import { OverflowMenu } from "@/components/overflow-menu";
 const taskRow = z.object({
   task_id: z.uuid(),
   title: z.string(),
@@ -59,6 +60,7 @@ export async function Consultation({
   if (!z.uuid().safeParse(id).success) notFound();
   const volver = await meetingOrigin(id, query.volver);
   const origin = originQuery(volver);
+  const facts = loadMeetingFacts(id);
   const agenda = await loadAgenda(id);
   const access = await requireAccess();
   // CRONO-10: the two reads below do not depend on each other.
@@ -116,8 +118,8 @@ export async function Consultation({
   const canShare = navRead.kind === "loaded" && canShareProgram(navRead.data);
   return (
     <>
-      <MeetingBack id={id} volver={volver} date={agenda.date} />
       <MeetingHeading
+        back={<MeetingBack id={id} volver={volver} date={agenda.date} />}
         nav={{
           title: agenda.title,
           date: agenda.date,
@@ -125,6 +127,7 @@ export async function Consultation({
           status: agenda.status,
           published: !agenda.draft,
         }}
+        facts={await facts}
         span={programSpan(agenda.blocks)}
         actions={
           <>
@@ -146,25 +149,12 @@ export async function Consultation({
                 Editar
               </Link>
             )}
-            <details className="consult-share">
-              <summary
-                className="button button-outline consult-more"
-                aria-label="Más acciones"
-              >
-                <MenuIcon />
-              </summary>
-              <div className="consult-share-menu">
-                {canShare && (
-                  <Link
-                    className="button button-outline"
-                    href={`/cronograma/${id}/compartir`}
-                  >
-                    Compartir
-                  </Link>
-                )}
-                <PrintButton />
-              </div>
-            </details>
+            <OverflowMenu>
+              {canShare && (
+                <Link href={`/cronograma/${id}/compartir`}>Compartir</Link>
+              )}
+              <PrintButton />
+            </OverflowMenu>
           </>
         }
       >
@@ -205,6 +195,7 @@ export async function Consultation({
           blocks={agenda.blocks}
           editHref={agenda.canEdit ? `/cronograma/${id}${origin}` : undefined}
           personalized={!!agenda.viewer}
+          wholeMeeting={agenda.wholeMeeting}
           tasks={tasks}
           meetingId={id}
           volver={volver}

@@ -16,8 +16,7 @@ export const unavailabilityErrors = {
 export const dayAnswerErrors = {
   fechas:
     "Revisá los días: desde hoy, hasta dentro de un año y no más de 62 por vez.",
-  viaje:
-    "Uno de esos días es parte de un viaje. Quitá el viaje y volvé a intentar.",
+  viaje: "Uno de esos días es parte de un viaje. Quitá el viaje y reintentá.",
 } as const;
 // Mirrors the database rules of public.add_unavailability.
 export const availabilityRequest = z

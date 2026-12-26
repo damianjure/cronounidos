@@ -198,12 +198,12 @@ describe("Inicio en tres bloques", () => {
   });
 
   it("«Tus fechas» lists the next dates and ends with «Días que puedo servir»", async () => {
-    extra.my_assignment_calendar = [1, 2, 3, 4, 5].map((n) =>
+    extra.my_assignment_calendar = [1, 2, 3, 4, 5, 6, 7].map((n) =>
       ROW(n, `2099-11-0${n}`),
     );
     const html = await render();
     const dates = html.slice(html.indexOf(">Tus fechas"));
-    expect(dates.match(/Culto \d/g)?.length).toBe(3);
+    expect(dates.match(/Culto \d/g)?.length).toBe(5);
     expect(dates).toContain("Días que puedo servir");
     expect(dates).toContain('href="/mi-servicio?tab=disponibilidad"');
   });

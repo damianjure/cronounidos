@@ -56,12 +56,21 @@
   --space-group: 20px;
   --font-system: "Avenir Next", "Segoe UI", sans-serif;
   --font-ui: var(--font-nunito-sans, var(--font-system)), var(--font-system);
+  /* 100% is the size the person chose (Chrome for Android passes the system one
+     because of the «text-scale» meta in layout.tsx). Text can grow with it,
+     never shrink below the design size. Every size below is in rem for this. */
+  --text-root: max(16px, 100%);
   --text-xs: var(--text-sm);
-  --text-sm: 14px;
-  --text-md: 16px;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
   --text-lg: 1.25rem;
   --text-section: 1.125rem;
-  --text-xl: 1.75rem;
+  /* Capped where a word has to share a phone's width: a screen title with its
+     buttons, seven weekdays, the bottom bar and the initials in their circle.
+     At the normal size they are 28, 16 and 14 px; the cap only stops growth. */
+  --text-xl: min(1.75rem, max(28px, 10vw));
+  --text-weekday: min(1rem, max(16px, 4.6vw));
+  --text-fixed-box: min(0.875rem, max(14px, 4.5vw));
   --text-2xl: 2.25rem;
   --text-title: 1.75rem;
   --text-coverage-total: 1.6rem;
@@ -92,8 +101,9 @@
   --leading-ui: 1.4;
   --leading-copy: 1.5;
   --leading-body: 1.55;
-  --leading-pill: 20px;
-  --leading-chip: 22px;
+  --leading-pill: 1.25rem;
+  --leading-chip: 1.375rem;
+  --leading-fixed-box: min(1.375rem, max(22px, 7vw));
   --size-touch: 44px;
   --size-sidebar: 248px;
   --space-main-bottom: 115px;
@@ -102,7 +112,6 @@
   --space-topbar-desktop-gap: 13px;
   --space-editor-duration-action: 34px;
   --space-live-stage-card: clamp(14px, 3vw, 28px);
-  --space-button-compact: 9px;
   --space-agenda-indent: 7px;
   --space-inline-icon: 0.3em;
   --offset-inline-icon: -0.15em;
@@ -110,12 +119,12 @@
   --space-skeleton-line: calc((1lh - 1em) / 2);
   --space-calendar-scroll-end: 176px;
   --space-live-scroll-end: 180px;
-  --space-scroll-end: 10rem;
   --size-live-exit-area: 96px;
   --space-document-diff: 0.75rem;
   --space-document-diff-cell: 0.375rem;
   --space-document-diff-inline: 0.5rem;
   /* Capas compartidas: velo + hoja/diálogo, y lo que va sobre todo (salto, barra de ruta). */
+  --z-menu: 19;
   --z-scrim: 60;
   --z-sheet: 61;
   --z-top: 100;

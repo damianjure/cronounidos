@@ -116,10 +116,14 @@ describe("loadNavContext", () => {
   };
   const fakeClient = ({
     meetings = tables.meeting_list,
+    running = [],
     admin = true,
     onMeetingsRead,
+    onRead,
   }: {
     meetings?: Record<string, unknown>[];
+    running?: string[];
+    onRead?: (table: string) => void;
     admin?: boolean;
     onMeetingsRead?: (results: unknown) => void;
   } = {}) => {
@@ -155,11 +159,17 @@ describe("loadNavContext", () => {
         getUser: () =>
           Promise.resolve({ data: { user: { id: me } }, error: null }),
       },
-      from: (table: string) =>
-        query(
-          table === "meeting_list" ? meetings : (tables[table] ?? []),
+      from: (table: string) => {
+        onRead?.(table);
+        return query(
+          table === "meeting_list"
+            ? meetings
+            : table === "meeting_live_state"
+              ? running.map((id) => ({ meeting_id: id, status: "running" }))
+              : (tables[table] ?? []),
           table,
-        ),
+        );
+      },
       rpc: (name: string) =>
         Promise.resolve({
           data: name === "has_permission" ? admin : [],
@@ -210,6 +220,46 @@ describe("loadNavContext", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe("with two published meetings today", () => {
+    const at = (id: string, start: string) => ({
+      ...meeting(id, "2026-11-01", "published"),
+      start_local_time: start,
+    });
+    const evening = at(team, "19:00:00");
+    const late = at(me, "23:30:00");
+    const live = async (now: string, options = {}) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(`2026-11-01T${now}:00-03:00`));
+      try {
+        // The database answers in any order.
+        const context = await loadNavContext(
+          fakeClient({ meetings: [late, evening], ...options }),
+        );
+        return context?.live?.meetingId;
+      } finally {
+        vi.useRealTimers();
+      }
+    };
+
+    it("opens the closest one by time", async () => {
+      expect(await live("18:18")).toBe(evening.id);
+      expect(await live("23:00")).toBe(late.id);
+    });
+
+    it("opens the running one, whatever its time", async () => {
+      expect(await live("23:20", { running: [evening.id] })).toBe(evening.id);
+      expect(await live("18:18", { running: [late.id] })).toBe(late.id);
+    });
+
+    it("asks which one runs only when there are several", async () => {
+      const onRead = vi.fn();
+      await live("18:18", { meetings: [evening], onRead });
+      expect(onRead).not.toHaveBeenCalledWith("meeting_live_state");
+      await live("18:18", { onRead });
+      expect(onRead).toHaveBeenCalledWith("meeting_live_state");
+    });
   });
 
   it("ignores other people's roles and detects admin without an org id", async () => {

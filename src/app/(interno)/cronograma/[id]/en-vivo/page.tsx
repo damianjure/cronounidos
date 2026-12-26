@@ -17,6 +17,7 @@ import {
 } from "@/lib/live/mine";
 import { LiveFollow } from "@/components/live/live-follow";
 import { withLoadPermission } from "@/lib/load-outcome";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import {
   canSendObservation,
   loadMeetingNav,
@@ -35,6 +36,8 @@ export default async function EnVivo({
   searchParams?: Promise<{ volver?: string }>;
 }) {
   const { id } = await params;
+  // Out now, read when the card is drawn: it adds no wait of its own.
+  const facts = loadMeetingFacts(id);
   const query = (await searchParams) ?? {};
   const volver = await meetingOrigin(id, query.volver);
   const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
@@ -60,8 +63,12 @@ export default async function EnVivo({
   return (
     <>
       <ForceDarkTheme />
-      <MeetingBack id={id} volver={volver} date={nav.date} />
-      <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
+      <MeetingHeading
+        back={<MeetingBack id={id} volver={volver} date={nav.date} />}
+        nav={nav}
+        facts={await facts}
+        actions={<MeetingMore id={id} nav={nav} />}
+      />
       <MeetingNav id={id} moment="envivo" bare />
       {!nav.published && (
         <p className="notice" role="status">

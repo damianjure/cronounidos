@@ -6,6 +6,7 @@ import { ConfirmForm } from "@/components/confirm-form";
 import { loadConfirmar } from "@/lib/respuestas";
 import { DayAnswers } from "@/components/availability/day-answers";
 import { dayBoard } from "@/lib/availability/day-answers";
+import { loadToldDays } from "@/lib/availability/told-days";
 import { RequiredLabel } from "@/components/ui/required";
 import { Users } from "lucide-react";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -23,6 +24,7 @@ import {
 } from "@/app/(interno)/disponibilidad/actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Coordinación los verá al asignar.",
   quitado: "Días quitados.",
@@ -39,7 +41,7 @@ const errorMessages: Record<string, string> = {
   vincular: "No se pudo vincular la cuenta. Reintentá.",
   crear: "No se pudo crear tu persona. Reintentá.",
   crear_ambiguous:
-    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Pedile a Admin que la vincule.",
+    "Tu cuenta figura en más de una organización. Pedile a Admin que la vincule.",
   crear_suggestion:
     "Ya hay una persona con tu correo verificado en el directorio. Confirmá el vínculo sugerido en lugar de crear otra.",
   crear_not_approved:
@@ -127,11 +129,15 @@ export async function AvailabilityView({
     });
     const isAdmin = !admin.error && !!admin.data;
     const directory = isAdmin
-      ? await access.client
-          .from("people")
-          .select("id,first_name,last_name")
-          .eq("org_id", access.orgId)
-          .order("first_name")
+      ? await readAll(
+          () =>
+            access.client
+              .from("people")
+              .select("id,first_name,last_name")
+              .eq("org_id", access.orgId)
+              .order("first_name"),
+          ["id"],
+        )
       : null;
     const directoryEmpty =
       !!directory && !directory.error && (directory.data?.length ?? 0) === 0;
@@ -172,8 +178,7 @@ export async function AvailabilityView({
           <section className="panel" aria-labelledby="create-self-title">
             <h2 id="create-self-title">Todavía no hay personas cargadas</h2>
             <p>
-              Creá tu persona en el directorio con tu nombre y tu cuenta queda
-              vinculada. No suma permisos ni te agrega a equipos.
+              Sumate al directorio con tu nombre. No te agrega a ningún equipo.
             </p>
             <form action={createOwnPerson}>
               <SubmitButton pendingText="Creando…">
@@ -242,9 +247,11 @@ export async function AvailabilityView({
     if (embedded) return <ErrorState title="No se pudo cargar" />;
     throw new Error("No se pudo cargar la disponibilidad.");
   }
-  const offeredRead = await access.client.rpc("list_offered_days", {
-    p_person: personId,
-  });
+  const [offeredRead, told] = await Promise.all([
+    access.client.rpc("list_offered_days", { p_person: personId }),
+    // The database only tells each person their own answers.
+    mine ? loadToldDays(access.client) : {},
+  ]);
   const offered = offeredRows.safeParse(offeredRead.data);
   // The database counts days in UTC: from 21:00 today can no longer be answered.
   const from = firstAskableDay();
@@ -254,6 +261,7 @@ export async function AvailabilityView({
           from,
           offered.data.map((o) => o.day),
           days.data,
+          told,
         )
       : null;
   const askable = mine
@@ -331,6 +339,7 @@ export async function AvailabilityView({
             last={board.last}
             days={board.days}
             answers={board.answers}
+            told={board.told}
             locked={board.locked}
             trips={board.trips}
             saved={query.ok === "dias" ? query.t : undefined}
@@ -375,7 +384,6 @@ export async function AvailabilityView({
                         ? "Quien arma la reunión ya no va a ver que no podés."
                         : "Quien arma la reunión ya no va a ver que no puede.",
                       confirmLabel: "Quitar",
-                      destructive: true,
                     }}
                   >
                     <input type="hidden" name="id" value={row.id} />

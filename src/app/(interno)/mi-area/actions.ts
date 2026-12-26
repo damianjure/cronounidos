@@ -1,6 +1,5 @@
 "use server";
 import { redirect, RedirectType } from "next/navigation";
-import { isDbError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { isConfirmed } from "@/lib/confirmed";
 import { z } from "zod";
@@ -15,6 +14,7 @@ import { facultyChanges } from "@/lib/member-faculties";
 import { meetingBaseInput } from "@/lib/meeting-base-input";
 import { isRepeatedBase } from "@/lib/repeated-meeting-base";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
+import { staysOnError, staysOnSave } from "@/lib/stay-form";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may do it; nothing here grants anything. A refusal ends as a redirect.
@@ -88,7 +88,7 @@ export async function saveAreaTask(
   if (error)
     return {
       message:
-        "No se pudo guardar la tarea. Revisá tus permisos o si cambió la reunión; lo que escribiste sigue acá.",
+        "No se guardó la tarea. Lo que escribiste sigue acá. Puede que la reunión haya cambiado.",
     };
   // The due date is its own call (the save RPC keeps its signature); it only
   // reschedules reminders when the date really changed.
@@ -110,6 +110,8 @@ export async function saveAreaTask(
     };
   }
   revalidatePath("/mi-area");
+  // Something typed in another form of the screen: leaving would lose it.
+  if (staysOnSave(form)) return { message: "" };
   leave(back(meeting, team, "ok=tarea"));
 }
 
@@ -357,9 +359,13 @@ export async function saveAreaIndication(form: FormData) {
     p_team: where.data.team,
     p_body: body.data,
   });
-  if (error)
+  if (error) {
+    if (staysOnError(form))
+      return { message: "No se pudo guardar la indicación. Reintentá." };
     leave(back(where.data.meeting, where.data.team, "error=indicacion"));
+  }
   revalidatePath("/mi-area");
+  if (staysOnSave(form)) return;
   leave(
     `${back(where.data.meeting, where.data.team, "ok=indicacion")}&bloque=${block.data}#bloque-${block.data}`,
   );
@@ -368,26 +374,7 @@ export async function saveAreaIndication(form: FormData) {
 const member = z.object({
   team: z.uuid(),
   user: z.uuid(),
-  level: z.enum(["collaborator"]),
 });
-export async function saveAreaMember(form: FormData) {
-  const parsed = member.safeParse({
-    team: form.get("team"),
-    user: form.get("user"),
-    level: form.get("level") ?? undefined,
-  });
-  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
-  const client = await context();
-  const { error } = await client.rpc("save_area_member", {
-    p_team: parsed.data.team,
-    p_user: parsed.data.user,
-    p_level: parsed.data.level,
-  });
-  const base = `/mi-area/equipo?area=${parsed.data.team}`;
-  if (error) redirect(`${base}&error=equipo`);
-  revalidatePath("/mi-area/equipo");
-  redirect(`${base}&ok=equipo`);
-}
 
 const facultiesInput = z.object({ team: z.uuid(), user: z.uuid() });
 /** One on/off per faculty of the team; the database decides who may set them. */
@@ -405,8 +392,10 @@ export async function saveMemberFaculties(form: FormData) {
   if (
     typeof had === "string" &&
     sorted(had.split(",")) === sorted(form.getAll("faculty").map(String))
-  )
+  ) {
+    if (staysOnSave(form)) return;
     redirect(`${base}&ok=sin-cambios`);
+  }
   const changes = facultyChanges(
     form.getAll("faculty").map(String),
     form.get("program") === "1",
@@ -431,34 +420,19 @@ export async function saveMemberFaculties(form: FormData) {
     applied += 1;
   }
   revalidatePath("/mi-area/equipo");
+  if (staysOnSave(form)) return;
   redirect(`${base}&ok=facultades`);
 }
 
-const teamName = z.object({ name: z.string().trim().min(1).max(60) });
-function teamProblem(error?: { code?: string; message?: string } | null) {
-  // 23505 es el unique_violation nativo de Postgres: no viene de DB_ERRORS.
-  if (error?.code === "23505") return "Ya hay un equipo con ese nombre.";
-  if (isDbError(error, "invalidName"))
-    return "Ese nombre está reservado. Elegí otro.";
-  if (isDbError(error, "forbidden"))
-    return "No tenés permiso para este cambio.";
-  return "No se pudo crear el equipo. Reintentá.";
-}
-
-/** Programa (or Admin) creates a team; the database marks it as Programa-run. */
-export async function createProgramTeam(form: FormData) {
-  const parsed = teamName.safeParse({ name: form.get("name") ?? "" });
-  if (!parsed.success) return { message: "Escribí un nombre." };
+/** False only when the list says so: a failed read keeps the team's screen. */
+async function stillManages(team: string) {
   const a = await requireAccess();
-  if (a.state !== "approved") redirect("/ingresar");
-  const { data, error } = await a.client.rpc("create_team", {
+  if (a.state !== "approved") return true;
+  const listed = await a.client.rpc("list_manageable_teams", {
     p_org: a.orgId,
-    p_name: parsed.data.name,
   });
-  const id = z.uuid().safeParse(data);
-  if (error || !id.success) return { message: teamProblem(error) };
-  revalidatePath("/mi-area/equipo");
-  redirect(`/mi-area/equipo?area=${id.data}&ok=equipo-creado`);
+  const teams = listed.data as { teamId: string }[] | null;
+  return !Array.isArray(teams) || teams.some((t) => t.teamId === team);
 }
 
 /** Names (`enabled=on`) or removes the Responsable of a team, or withdraws a
@@ -476,6 +450,25 @@ export async function setTeamResponsible(form: FormData) {
   if (!naming && !retiring && !isConfirmed(form))
     redirect(`${base}&error=confirmar`);
   const client = await context();
+  if (retiring) {
+    // Its own function: it can only cancel a pending proposal, never demote
+    // someone who accepted while this screen was open.
+    const { data, error } = await client.rpc(
+      "withdraw_team_responsible_proposal",
+      { p_team: parsed.data.team, p_user: parsed.data.user },
+    );
+    if (error) redirect(`${base}&error=equipo`);
+    revalidatePath("/mi-area/equipo");
+    // Programa stops managing a team once it has a Responsable: that team's
+    // screen would be «not found» and the answer would be lost.
+    if (data === "accepted" && !(await stillManages(parsed.data.team)))
+      redirect("/mi-area/equipo?error=ya-acepto-fuera");
+    redirect(
+      data === "withdrawn"
+        ? `${base}&ok=propuesta-retirada`
+        : `${base}&error=${data === "accepted" ? "ya-acepto" : "sin-propuesta"}`,
+    );
+  }
   const { error } = await client.rpc("set_team_responsible", {
     p_team: parsed.data.team,
     p_user: parsed.data.user,
@@ -483,11 +476,7 @@ export async function setTeamResponsible(form: FormData) {
   });
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
-  const done = retiring
-    ? "propuesta-retirada"
-    : naming
-      ? "responsable"
-      : "sin-responsable";
+  const done = naming ? "responsable" : "sin-responsable";
   redirect(`${base}&ok=${done}`);
 }
 
@@ -507,7 +496,7 @@ export async function authorizeProgramTeam(form: FormData) {
 }
 
 export async function removeAreaMember(form: FormData) {
-  const parsed = member.omit({ level: true }).safeParse({
+  const parsed = member.safeParse({
     team: form.get("team"),
     user: form.get("user"),
   });

@@ -21,9 +21,10 @@ vi.mock("@/components/submit-button", async () => {
 import { AssignmentCard } from "@/components/inicio/assignment-card";
 import { emphasisKicker } from "@/lib/home-emphasis";
 import type { ParticipationMeeting } from "@/lib/home-participation";
+import { readAppCss } from "./helpers/app-css";
 
 // Visual improvements, stage E3: Inicio (option 1 with rule 11).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
@@ -103,7 +104,7 @@ describe("option 1: the emphasis card on Inicio", () => {
     expect(html).not.toContain("Confirmar");
     expect(html).not.toContain("No puedo");
   });
-  it("without emphasis (the meeting's «Te toca») it stays as before", () => {
+  it("without emphasis (the meeting's «Te toca») it is a compact row", () => {
     const html = renderToStaticMarkup(
       h(AssignmentCard, {
         assignment: meeting(),
@@ -113,7 +114,9 @@ describe("option 1: the emphasis card on Inicio", () => {
     );
     // Inside the meeting the title is not repeated as a heading: it is on top.
     expect(html).not.toContain('<h3 id="next-step-title">Domingo completo');
-    expect(html).toContain('<h3 id="next-step-title">Te toca Multimedia · ');
+    expect(html).toContain(
+      '<strong id="next-step-title">Te toca Multimedia · ',
+    );
     expect(html).not.toContain("home-next-kicker");
   });
 });

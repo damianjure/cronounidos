@@ -4,6 +4,7 @@ import { DateTile } from "@/components/date-tile";
 import { StatusPill } from "@/components/status-pill";
 import { dateLabel } from "@/lib/date-label";
 import { meetingPill } from "@/lib/home-admin";
+import { opensViewOnly } from "@/lib/meeting-nav-rules";
 import type { homeNextCard } from "@/lib/home-next";
 import {
   askedByLine,
@@ -28,7 +29,7 @@ export function NextMeetingCard({
   pendingTeamsHref,
 }: {
   meeting: Meeting;
-  card: ReturnType<typeof homeNextCard>;
+  card: ReturnType<typeof homeNextCard> & { canPublish?: boolean };
   canEdit: boolean;
   readyAreas: number;
   totalAreas: number;
@@ -37,15 +38,16 @@ export function NextMeetingCard({
   const focused = pendingTeamsHref && totalAreas > 0 && !card.live;
   const published = card.live || meeting.status !== "draft";
   const coverage = `Equipos listos ${readyAreas} de ${totalAreas}`;
-  const buttonClass = card.live
-    ? "button button-outline"
-    : "button button-primary";
   // Live: whoever edits opens the console, everyone else follows it.
   const href = card.live
     ? canEdit
       ? `/en-vivo/${meeting.id}`
       : `/cronograma/${meeting.id}/en-vivo`
-    : canEdit
+    : canEdit &&
+        !opensViewOnly({
+          status: meeting.status,
+          canPublish: card.canPublish,
+        })
       ? `/cronograma/${meeting.id}`
       : `/cronograma/${meeting.id}/ver?volver=inicio`;
   return (
@@ -82,7 +84,8 @@ export function NextMeetingCard({
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
-      {totalAreas > 0 && (
+      {/* During the live meeting the preparation is over: nothing to complete. */}
+      {totalAreas > 0 && !card.live && (
         <>
           <p className="home-next-areas">
             <span>{coverage}</span>
@@ -99,7 +102,7 @@ export function NextMeetingCard({
             <span style={{ width: `${(readyAreas / totalAreas) * 100}%` }} />
           </div>
           {pendingTeamsHref && (
-            <Link className={buttonClass} href={pendingTeamsHref}>
+            <Link className="button button-primary" href={pendingTeamsHref}>
               Completar equipos pendientes
             </Link>
           )}

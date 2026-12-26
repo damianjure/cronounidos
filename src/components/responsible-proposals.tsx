@@ -14,9 +14,12 @@ export type ResponsibleProposal = {
 export function ResponsibleProposals({
   proposals,
   volver,
+  lead = true,
 }: {
   proposals: ResponsibleProposal[];
   volver?: "avisos";
+  /** False when another card already has the screen's solid button. */
+  lead?: boolean;
 }) {
   if (!proposals.length) return null;
   return (
@@ -26,7 +29,7 @@ export function ResponsibleProposals({
     >
       <h2 id="responsible-offers-title">Te propusieron como Responsable</h2>
       <ul className="member-list">
-        {proposals.map((p) => (
+        {proposals.map((p, index) => (
           <li key={p.id}>
             <strong>{p.team}</strong>
             <div className="muted">
@@ -39,7 +42,7 @@ export function ResponsibleProposals({
               <AskButton
                 name="accept"
                 value="si"
-
+                variant={lead && index === 0 ? "default" : "outline"}
                 question={`¿Aceptás ser Responsable de ${p.team}?`}
               >
                 Aceptar

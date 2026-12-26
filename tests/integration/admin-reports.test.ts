@@ -75,12 +75,26 @@ it("coverage per team counts required positions in the period, confirmed ones ap
     { team: "Música", required: 1, confirmed: 0 },
   ]);
 });
-it("load per person counts current assignments and declines in the period", async () => {
+it("load per person counts the meetings served and declined in the period", async () => {
   const { r } = await report(1);
   expect(r.people).toEqual([
     { person: "Ana Ficticia", assignments: 2, declined: 1 },
     { person: "Beto Ficticio", assignments: 1, declined: 0 },
   ]);
+});
+it("two posts in the same meeting count as one meeting for that person", async () => {
+  await db.exec(`begin;
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(335)}','${org}','${id(300)}','${music}','${role}','optional',3);
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id,status) values('${id(505)}','${org}','${id(300)}','${id(335)}','${ana}','confirmed');`);
+  try {
+    expect((await report(1)).r.people[0]).toEqual({
+      person: "Ana Ficticia",
+      assignments: 2,
+      declined: 1,
+    });
+  } finally {
+    await db.exec("rollback");
+  }
 });
 it("only administrators of the organization can read it; ranges are bounded", async () => {
   await expect(report(3)).rejects.toThrow(/Forbidden/);

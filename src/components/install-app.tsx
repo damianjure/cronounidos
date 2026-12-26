@@ -106,7 +106,7 @@ export function InstallApp() {
       );
     } catch {
       setMessage(
-        "El navegador no pudo abrir el instalador. Usá los pasos manuales de abajo o volvé a intentarlo más tarde.",
+        "El navegador no pudo abrir el instalador. Usá los pasos manuales de abajo o reintentá más tarde.",
       );
     } finally {
       setBusy(false);

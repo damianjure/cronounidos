@@ -24,10 +24,10 @@ export default async function Iglesia({
       <div className="page-heading">
         <div>
           <h1>Iglesia</h1>
-          <p className="muted">Datos que ve la agenda pública.</p>
         </div>
       </div>
       <AdminTabs current="iglesia" />
+      <p className="muted">Datos que ve la agenda pública.</p>
       {query.ok === "guardado" && (
         <p className="notice" role="status">
           Guardamos la dirección.

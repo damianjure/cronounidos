@@ -21,7 +21,7 @@ export const DRAFT_REQUIRED_MESSAGE =
 
 export const PENDING_LABEL = "En espera de aprobación";
 export const SENT_MESSAGE =
-  "Enviado. En espera de aprobación del Coordinador de reunión.";
+  "Enviado. Lo aprueba el Coordinador de reunión o Admin.";
 
 // What the review area of the editor shows. Whoever can publish reviews what
 // is pending (publishing itself stays on the «Publicar» button); whoever
@@ -91,7 +91,7 @@ export async function runReviewCall<T extends { ok: boolean }>(
   } catch {
     return {
       ok: false,
-      message: "No se pudo completar. Revisá tu conexión y probá de nuevo.",
+      message: "No se pudo completar. Revisá tu conexión y reintentá.",
     };
   } finally {
     setWorking(false);

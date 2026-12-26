@@ -110,6 +110,8 @@ export function editorHeadingSummary({
       ? ""
       : `${displayDate(date)} · `;
   return {
+    // For the phone card: the date goes in its tile.
+    end: totalMinutes > 0 ? `${endLabel}${otherDay}` : null,
     schedule:
       totalMinutes > 0
         ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${duration}`
@@ -144,7 +146,9 @@ export function editorSaveState({
   dirty,
   saveFailed = false,
   unconfirmed = false,
+  conflict = false,
   autosave = true,
+  live = false,
 }: {
   published: boolean;
   unpublishedChanges: boolean;
@@ -152,46 +156,65 @@ export function editorSaveState({
   dirty: boolean;
   saveFailed?: boolean;
   unconfirmed?: boolean;
+  // Somebody else saved first: the same save can never go through.
+  conflict?: boolean;
   // False in the demo, where shouldAutosave never runs.
   autosave?: boolean;
+  // The live of this meeting is running: every tab says «En curso».
+  live?: boolean;
 }) {
   const pending = !published || unpublishedChanges || dirty;
   const failure = saveFailureLabel(saveFailed, unconfirmed);
   const waiting = dirty && !unconfirmed && autosave && !failure;
-  const chip: {
-    tone: "ok" | "warn";
-    icon: "check" | "clock" | "edit";
-    label: string;
-  } = busy
-    ? { tone: "warn", icon: "clock", label: "Guardando…" }
-    : // Unconfirmed wins over «sin guardar»: the edit may already be stored.
-      dirty && !unconfirmed && !autosave
-      ? { tone: "warn", icon: "edit", label: "Cambios sin guardar" }
-      : failure
-        ? { tone: "warn", icon: "edit", label: failure }
-        : !published
-          ? { tone: "warn", icon: "edit", label: "Borrador · sin publicar" }
-          : unpublishedChanges
-            ? { tone: "warn", icon: "edit", label: "Cambios sin publicar" }
-            : { tone: "ok", icon: "check", label: "Publicada · todo guardado" };
+  // The state of the meeting; how the save is going never goes in it.
+  const publication: { tone: "ok" | "warn"; label: string } = !published
+    ? { tone: "warn", label: "Borrador · sin publicar" }
+    : unpublishedChanges
+      ? { tone: "warn", label: "Cambios sin publicar" }
+      : { tone: "ok", label: live ? "En curso" : "Publicada" };
   const save:
     | { kind: "status"; label: string }
     | { kind: "button"; label: string; disabled: boolean; failed?: boolean } =
-    saveFailed && !unconfirmed
-      ? { kind: "button", label: "Reintentar", disabled: busy, failed: true }
-      : !autosave || unconfirmed
-        ? {
-            kind: "button",
-            label: dirty || busy || failure ? "Guardar ahora" : "Guardado ✓",
-            disabled: busy || !dirty,
-          }
-        : {
-            kind: "status",
-            label: busy || waiting ? "Guardando…" : "Guardado",
-          };
+    conflict
+      ? // The notice carries «Recargar»; saving again would fail again.
+        { kind: "status", label: "No se guardó" }
+      : saveFailed && !unconfirmed
+        ? { kind: "button", label: "Reintentar", disabled: busy, failed: true }
+        : !autosave || unconfirmed
+          ? {
+              kind: "button",
+              label: dirty || busy || failure ? "Guardar ahora" : "Guardado ✓",
+              disabled: busy || !dirty,
+            }
+          : {
+              kind: "status",
+              label: busy || waiting ? "Guardando…" : "Guardado",
+            };
+  // Muted text for what the save control does not say itself: a button names
+  // an action, not the state.
+  const note =
+    save.kind === "status"
+      ? null
+      : busy
+        ? "Guardando…"
+        : unconfirmed
+          ? failure
+          : dirty && !autosave && !failure
+            ? "Cambios sin guardar"
+            : null;
+  // The phone card has one pill: how the save goes takes it only while it
+  // matters; «Guardado» is not said (25/12/2026).
+  const pill: { tone: "ok" | "warn" | "neutral" | "bad"; label: string } =
+    conflict || (saveFailed && !unconfirmed)
+      ? { tone: "bad", label: "No se guardó" }
+      : save.kind === "status" && save.label === "Guardando…"
+        ? { tone: "neutral", label: save.label }
+        : publication;
   return {
-    chip,
+    publication,
+    pill,
     save,
+    note,
     // «No se guardó», shown red next to «Reintentar».
     failureLabel: saveFailed && !unconfirmed ? "No se guardó" : null,
     publishPrimary: pending,

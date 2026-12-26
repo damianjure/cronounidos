@@ -2,14 +2,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { DetailSheet } from "@/components/ui/detail-sheet";
+import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 
 /**
  * Setlist (plan UI/UX 17/12/2026): one row per song. The row says the number,
  * the title and «Tono · voces» (and «Sin letra» only where it is missing); a
  * tap opens the sheet with the song's own forms, which the page passes in.
  * A saved or refused change redirects with `ok` / `error`: the sheet then
- * gives way to that notice instead of staying open over it.
+ * gives way to that notice instead of staying open over it. Closing it with
+ * something typed and not saved asks first, from the X and from Back.
  */
 export function SongRowSheet({
   number,
@@ -31,14 +33,18 @@ export function SongRowSheet({
   trailing?: ReactNode;
   children: ReactNode;
 }) {
-  const sheet = useDetailStack<true>();
+  const sheet = useGuardedStack<true>(
+    () =>
+      Boolean(document.querySelector("dialog.detail-sheet form[data-typed]")),
+    { description: "Lo que cambiaste de esta canción se pierde." },
+  );
   const params = useSearchParams();
-  const close = useRef(sheet.close);
+  const forceRef = useRef(sheet.close);
   useEffect(() => {
-    close.current = sheet.close;
+    forceRef.current = sheet.close;
   });
   useEffect(() => {
-    if (params.get("ok") || params.get("error")) close.current();
+    if (params.get("ok") || params.get("error")) forceRef.current();
   }, [params]);
   return (
     <>
@@ -57,7 +63,7 @@ export function SongRowSheet({
             <small data-pending={voicePending || undefined}>{detail}</small>
           </span>
           {noLyrics && (
-            <span className="pill" data-tone="pending" aria-hidden="true">
+            <span className="st" data-tone="warn" aria-hidden="true">
               Sin letra
             </span>
           )}
@@ -73,11 +79,12 @@ export function SongRowSheet({
         <DetailSheet
           title={title}
           subtitle={subtitle}
-          onClose={() => sheet.close()}
+          onClose={() => void sheet.leave()}
         >
           {children}
         </DetailSheet>
       )}
+      {sheet.dialog}
     </>
   );
 }

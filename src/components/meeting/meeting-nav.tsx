@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollCurrentIntoView } from "@/components/admin/scroll-current-into-view";
 import { renderLoadProblem } from "@/components/load-state";
 import { loadTeToca, TeTocaCard } from "@/components/meeting/te-toca";
 import { originQuery } from "@/lib/back-to";
@@ -14,7 +15,7 @@ import {
   type Moment,
   type MeetingNav as Nav,
 } from "@/lib/meeting-nav";
-import { MenuIcon } from "@/components/ui-icons";
+import { OverflowMenu } from "@/components/overflow-menu";
 
 export type Sub = "programa" | "personas" | ContenidoTab;
 const CONTENIDO_LABEL: Record<ContenidoTab, string> = {
@@ -82,26 +83,16 @@ export function MeetingMoments({
             </p>
           )}
           {share && canShareProgram(nav) && (
-            <details className="consult-share reunion-share">
-              <summary
-                className="button button-outline consult-more"
-                aria-label="Más acciones"
-              >
-                <MenuIcon />
-              </summary>
-              <div className="consult-share-menu">
-                <Link
-                  className="button button-outline"
-                  href={`/cronograma/${id}/compartir`}
-                >
-                  Compartir programa
-                </Link>
-              </div>
-            </details>
+            <OverflowMenu className="reunion-share">
+              <Link href={`/cronograma/${id}/compartir`}>
+                Compartir programa
+              </Link>
+            </OverflowMenu>
           )}
         </div>
       )}
-      <nav className="reunion-tabs" aria-label="Secciones de la reunión">
+      <nav className="section-tabs" aria-label="Secciones de la reunión">
+        <ScrollCurrentIntoView />
         <Link
           replace
           href={programa}
@@ -169,7 +160,7 @@ export async function MeetingNav({
   const outcome = await loadMeetingNav(id);
   if (outcome.kind === "failure") return renderLoadProblem(outcome, false);
   if (outcome.kind !== "loaded") return null;
-  // «Te toca» goes on top of Preparar, where the person gets ready; the live
+  // «Te toca» goes under the tabs of Preparar, where the person gets ready; the live
   // and closing moments have their own screens.
   const preparar = moment === "preparar";
   const [teToca, contents] = await Promise.all([
@@ -178,7 +169,6 @@ export async function MeetingNav({
   ]);
   return (
     <>
-      {teToca && <TeTocaCard read={teToca} draftTime={draftTime} />}
       <MeetingMoments
         id={id}
         nav={outcome.data}
@@ -189,6 +179,7 @@ export async function MeetingNav({
         bare={bare}
         share={share}
       />
+      {teToca && <TeTocaCard read={teToca} draftTime={draftTime} />}
     </>
   );
 }

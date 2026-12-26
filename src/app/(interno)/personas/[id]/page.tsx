@@ -4,7 +4,11 @@ import { EmptyState } from "@/components/empty-state";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { teamListPermissions, teamPermissions } from "@/lib/team-permissions";
+import {
+  functionsLocked,
+  teamListPermissions,
+  teamPermissions,
+} from "@/lib/team-permissions";
 import { ContactForm } from "@/components/directory/contact-form";
 import { DirectoryForm } from "@/components/directory/directory-form";
 import { DeleteForm } from "@/components/directory/delete-form";
@@ -14,10 +18,17 @@ import {
   type PersonAccount,
 } from "@/components/personas/person-teams";
 import { PersonasNotices } from "@/components/personas/notices";
+import {
+  PersonLink,
+  type PersonLinkTarget,
+} from "@/components/invitaciones/person-link";
+import { InvitationList, type LinkRow } from "@/components/team-invitations";
+import { memberLinkState } from "@/lib/invitations";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
 import { accountLabel } from "@/lib/directory-presentation";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { loadPendingProposals, proposalKey } from "@/lib/remove-from-team";
 
 export const metadata = { title: "Ficha de persona" };
 
@@ -225,6 +236,34 @@ export default async function Ficha({
   );
   const canEditList = (teamId: string) =>
     Boolean(listPermissions.find((entry) => entry.id === teamId)?.list);
+  // Who leads which team, for the functions only that person or Administración
+  // change. Administración needs neither read.
+  const [referencesResult, ownResult] = canAdmin
+    ? [null, null]
+    : await Promise.all([
+        a.client.rpc("directory_team_references", { p_org: a.orgId }),
+        a.client
+          .from("profiles")
+          .select("person_id")
+          .eq("org_id", a.orgId)
+          .eq("user_id", a.user.id)
+          .maybeSingle(),
+      ]);
+  if (referencesResult?.error || ownResult?.error)
+    throw new Error("No se pudo cargar la ficha.");
+  const leads = new Set(
+    ((referencesResult?.data ?? []) as { person_id: string; label: string }[])
+      .filter((r) => r.person_id === person.id)
+      .map((r) => r.label),
+  );
+  const locked = (teamId: string) =>
+    functionsLocked({
+      isResponsible: leads.has(
+        `Responsable · ${teams.find((t) => t.id === teamId)?.name}`,
+      ),
+      isSelf: ownResult?.data?.person_id === person.id,
+      canAdmin,
+    });
   // The account of this person (Admin only): never read for anyone else.
   let account: { userId: string; status: string; approved: boolean } | null =
     null;
@@ -272,6 +311,39 @@ export default async function Ficha({
       ),
     };
   }
+  // «Enlace para esta persona» (Admin, record without account): who it may be
+  // made for, and the ones still open. A failed read only hides them.
+  const [targetsRead, personLinksRead] =
+    canAdmin && !account
+      ? await Promise.all([
+          a.client.rpc("person_link_targets", {
+            p_org: a.orgId,
+            p_people: [person.id],
+          }),
+          a.client
+            .from("member_invite_links")
+            .select(
+              "id,created_at,expires_at,cancelled_at,redeemed_at,reference",
+            )
+            .eq("org_id", a.orgId)
+            .eq("person_id", person.id)
+            .order("created_at", { ascending: false }),
+        ])
+      : [null, null];
+  const linkTargets = (targetsRead?.data ?? []) as PersonLinkTarget[];
+  const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
+  const openLinks: LinkRow[] = (personLinksRead?.data ?? [])
+    .map((l) => ({
+      id: l.id as string,
+      state: memberLinkState(l),
+      createdAt: day(l.created_at as string),
+      until: day(l.expires_at as string),
+      reference: l.reference as string | null,
+    }))
+    .filter((l) => l.state === "pending");
+  const proposals = memberships.some((m) => canEditList(m.team_id))
+    ? await loadPendingProposals(a.client, a.orgId)
+    : new Set<string>();
   // With an approved account the ficha is the unified one: roles live in
   // «Equipos» and «Eliminar persona» sits next to «Eliminar cuenta».
   const unified = account?.status === "approved";
@@ -361,6 +433,8 @@ export default async function Ficha({
         functions={functions}
         canAssign={canAssign}
         canEditList={canEditList}
+        functionsLocked={locked}
+        proposedIn={(teamId) => proposals.has(proposalKey(teamId, person.id))}
         account={teamAccount}
       />
       {canAdmin &&
@@ -380,8 +454,10 @@ export default async function Ficha({
               title="Sin cuenta vinculada"
               icon={<UserX size={26} />}
             />
+            <PersonLink personName={name} targets={linkTargets} />
           </section>
         ))}
+      <InvitationList invitations={[]} links={openLinks} />
       <SheetHelp account={canAdmin && Boolean(account)} />
     </>
   );

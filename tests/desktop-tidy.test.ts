@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("field grids do not stretch inputs when a neighbour has a hint", () => {
   expect(css).toMatch(/\.field-grid \{[^}]*align-items: start;/);
@@ -9,7 +9,7 @@ it("field grids do not stretch inputs when a neighbour has a hint", () => {
 
 it("admin tabs stay compact and left aligned on desktop", () => {
   expect(css).toMatch(
-    /@media \(min-width: 720px\) \{\s*\.admin-tabs \{[^}]*justify-content: start;/,
+    /@media \(min-width: 720px\) \{\s*\.section-tabs-compact \{ width: fit-content; \}/,
   );
 });
 

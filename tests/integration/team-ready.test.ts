@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actor, createDb, id } from "./support/e20-db";
@@ -8,7 +8,6 @@ import { actor, createDb, id } from "./support/e20-db";
 // muestra «Listo», «Armando · n de m» o «Sin empezar». Se guarda solo la marca;
 // el estado se deriva en cada lectura, así una baja posterior vuelve a
 // «Armando» sin escribir nada. Datos ficticios sobre PGlite.
-const migration = "20261216170000_team_ready.sql";
 const org = id(100);
 const otherOrg = id(101);
 const sonido = id(200);
@@ -51,10 +50,6 @@ async function boot() {
     "select (current_date + 10)::text d, (current_date + 17)::text e, (current_date + 11)::text f",
   );
   ({ d: day, e: laterDay, f: draftDay } = upcoming.rows[0]);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    if (file !== migration)
-      await database.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  }
   const local = everyone.filter((n) => n !== otherAdmin);
   await database.exec(`
 insert into public.organizations(id,name,slug) values ('${org}','Iglesia Ficticia','tr-a'),('${otherOrg}','Otra','tr-b');
@@ -111,7 +106,7 @@ insert into public.meeting_required_positions(org_id,meeting_id,team_id,role_id,
 }
 
 const as = (user: number | null, sql: string) => actor(db).as(user, sql);
-const forbidden = { code: "P0001", message: "Forbidden" };
+const forbidden = { code: "42501", message: "Forbidden" };
 const denied = { code: "42501" };
 
 type Row = {
@@ -162,9 +157,6 @@ const answer = (user: number, assignment: string, status: string) =>
 
 beforeAll(async () => {
   db = await boot();
-  // Sin la migración la base sigue en pie: cada regla falla por su motivo.
-  if (existsSync(`supabase/migrations/${migration}`))
-    await db.exec(readFileSync(`supabase/migrations/${migration}`, "utf8"));
 });
 afterAll(async () => {
   await db?.close();
@@ -304,11 +296,11 @@ describe("solo el Responsable del equipo marca", () => {
 
   it("una reunión cerrada no se marca", async () => {
     await expect(mark(respSonido, sonido, finished)).rejects.toMatchObject({
-      code: "P0001",
+      code: "CU002",
       message: "Meeting closed",
     });
     await expect(mark(respSonido, sonido, cancelled)).rejects.toMatchObject({
-      code: "P0001",
+      code: "CU002",
       message: "Meeting closed",
     });
     await mark(respSonido);
@@ -321,6 +313,127 @@ describe("solo el Responsable del equipo marca", () => {
     expect(await meetingsOf(respSonido)).not.toContainEqual(
       expect.objectContaining({ meetingId: draft }),
     );
+  });
+});
+
+// Decisión del propietario del 25/12/2026: con una tarea necesaria sin hacer el
+// equipo no está listo, y si se reabre después vuelve solo a «Armando».
+describe("tareas necesarias", () => {
+  const task = async (title: string, required: boolean) =>
+    (
+      await db.query<{ id: string }>(
+        `insert into public.area_tasks(org_id,meeting_id,team_id,title,required)
+         values ('${org}','${meeting}','${sonido}','${title}',${required}) returning id`,
+      )
+    ).rows[0].id;
+  const done = (id: string, value: boolean) =>
+    as(respSonido, `select public.set_area_task_done('${id}',${value})`);
+  const state = async () => (await rowOf(coordinator))?.state;
+
+  it("una opcional sin hacer no cambia nada", async () => {
+    await mark(respSonido);
+    await task("Ordenar cables", false);
+    expect(await state()).toBe("ready");
+  });
+
+  it("una necesaria sin hacer lo devuelve a «Armando» y no deja marcar", async () => {
+    const saved = await marks();
+    const sent = (await notices(coordinator)).length;
+    const pending = await task("Probar micrófonos", true);
+    expect(await state()).toBe("building");
+    await expect(mark(respSonido)).rejects.toMatchObject({
+      code: "CU528",
+      message: "Pending tasks",
+    });
+    expect(await marks()).toEqual(saved);
+    expect(await notices(coordinator)).toHaveLength(sent);
+    // Hecha después de la marca: el Responsable vuelve a marcar.
+    await done(pending, true);
+    expect(await state()).toBe("building");
+    await mark(respSonido);
+    expect(await state()).toBe("ready");
+    expect(await notices(coordinator)).toHaveLength(sent + 1);
+  });
+
+  it("reabrirla lo devuelve a «Armando», también al terminarla de nuevo", async () => {
+    const { rows } = await db.query<{ id: string }>(
+      "select id from public.area_tasks where title='Probar micrófonos'",
+    );
+    await done(rows[0].id, false);
+    expect(await state()).toBe("building");
+    expect((await meetingsOf(respSonido))[0].state).toBe("building");
+    await done(rows[0].id, true);
+    expect(await state()).toBe("building");
+    await mark(respSonido);
+    expect(await state()).toBe("ready");
+  });
+
+  it("cerrar otra vez una ya hecha no vence la marca", async () => {
+    await db.exec("select pg_sleep(0.01)");
+    const { rows } = await db.query<{ id: string }>(
+      "select id from public.area_tasks where title='Probar micrófonos'",
+    );
+    await done(rows[0].id, true);
+    expect(await state()).toBe("ready");
+  });
+
+  it("quien no puede marcar no se entera de las tareas", async () => {
+    const pending = await task("Revisar pilas", true);
+    await expect(mark(coordinator)).rejects.toMatchObject(forbidden);
+    await db.exec(
+      `update public.area_tasks set required=false where id='${pending}'`,
+    );
+    expect(await state()).toBe("ready");
+  });
+
+  it("no cuentan una propuesta, una cancelada ni la de otro equipo", async () => {
+    await db.exec(`insert into public.area_tasks(org_id,meeting_id,team_id,title,required,status,proposed_by)
+      values ('${org}','${meeting}','${sonido}','Propuesta',true,'proposed','${id(anaUser)}'),
+             ('${org}','${meeting}','${sonido}','Cancelada',true,'cancelled',null),
+             ('${org}','${meeting}','${alabanza}','De otro equipo',true,'active',null)`);
+    expect(await state()).toBe("ready");
+    // El estado y la marca las descartan por separado: la marca también pasa.
+    await expect(mark(respSonido)).resolves.toBeTruthy();
+    expect(await state()).toBe("ready");
+  });
+
+  it("«Lista» en Preparación rechaza igual, con el mismo código", async () => {
+    const ready = () =>
+      as(
+        respSonido,
+        `select public.set_area_state('${meeting}','${sonido}','ready')`,
+      );
+    const pending = await task("Cargar baterías", true);
+    await expect(ready()).rejects.toMatchObject({
+      code: "CU528",
+      message: "Pending tasks",
+    });
+    await done(pending, true);
+    await expect(ready()).resolves.toBeTruthy();
+    await mark(respSonido);
+    expect(await state()).toBe("ready");
+  });
+
+  it("aplicar la migración otra vez no cambia ninguna función", async () => {
+    const definitions = async () =>
+      (
+        await db.query<{ d: string }>(
+          `select pg_get_functiondef(f::regprocedure) d from unnest(array[
+             'private.team_ready_state(uuid,uuid)',
+             'public.mark_team_ready(uuid,uuid)',
+             'public.set_area_state(uuid,uuid,text)',
+             'public.set_area_task_done(uuid,boolean)']) f`,
+        )
+      ).rows;
+    const before = await definitions();
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20270218130300_equipo_listo_tareas.sql",
+        "utf8",
+      ),
+    );
+    expect(before).toHaveLength(4);
+    expect(await definitions()).toEqual(before);
   });
 });
 

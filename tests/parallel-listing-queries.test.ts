@@ -22,6 +22,7 @@ const REVIEWED: Record<string, string> = {
     "por id (equipo propietario de reuniones ya listadas por calendar_overview)",
   "src/app/(interno)/cronograma/[id]/editor-content.tsx": "por id",
   "src/lib/agenda/server.ts": "por id",
+  "src/lib/meeting-facts.ts": "por id",
   "src/lib/meeting-visible.ts": "por id",
   // Offline copy: reads the meetings listed by `meeting_list`, which already
   // leaves out child meetings (`parent_meeting_id is null`).

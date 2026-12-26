@@ -36,7 +36,7 @@ export function authFailureMessage(
       return "La nueva contraseña tiene que ser distinta de la actual.";
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
-      return "Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.";
+      return "Hubo demasiados intentos. Esperá unos minutos y reintentá.";
     case "otp_expired":
     case "flow_state_expired":
     case "reauthentication_needed":

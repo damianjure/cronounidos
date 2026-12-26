@@ -1,8 +1,7 @@
 // Visual improvements E4, option 3 (approved 07/12/2026): the programa as a
-// timeline. Each row grows with its duration (with a floor and a ceiling), a
-// bar says how much is «Armado» (owner: «A», activities with a responsible),
+// timeline. Each row is as tall as its content (the height by minutes was
+// removed on 23/12/2026), a bar says how much is «Armado» (owner: «A», activities with a responsible),
 // and the Todo · Mi equipo · Lo mío filter uses the chip style.
-import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
 import { createElement } from "react";
@@ -29,6 +28,7 @@ vi.mock("../src/app/(interno)/cronograma/[id]/ver/actions", () => ({
 import { ScopedAgenda } from "../src/components/agenda/scoped-agenda";
 import { AgendaView } from "../src/components/agenda/agenda-view";
 import { agendaReadiness, blockEditHref } from "../src/lib/agenda/model";
+import { readAppCss } from "./helpers/app-css";
 
 const person = { id: "p1", name: "Ana" };
 const block = (id: string, extra: object = {}) =>
@@ -52,7 +52,7 @@ const text = async (el: ReturnType<typeof createElement>) => {
   const { prelude } = await prerender(el);
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 describe("E4 · option 3, «Editar actividad» keeps the block and the origin", () => {
   it("adds the block with & when the link already carries ?volver=", () => {
@@ -107,16 +107,14 @@ describe("E4 · option 3, the «Armado» bar", () => {
   });
 });
 
-describe("E4 · option 3, height follows the duration", () => {
-  it("each activity row carries its minutes", async () => {
+describe("E4 · option 3, a row is as tall as its content", () => {
+  // Owner, 23/12/2026: the height by minutes left empty cards on the phone.
+  it("an activity row carries no minutes", async () => {
     const out = await text(createElement(AgendaView, { blocks }));
-    expect(out).toContain("--block-minutes:10");
-    expect(out).toContain("--block-minutes:40");
+    expect(out).not.toContain("--block-minutes");
   });
-  it("the row grows with a floor and a ceiling", () => {
-    expect(css).toMatch(
-      /\.agenda-row\s*\{\s*min-height:\s*clamp\(56px,\s*calc\(var\(--block-minutes,\s*0\)\s*\*\s*3px\),\s*180px\);/,
-    );
+  it("no rule sizes a row by its minutes", () => {
+    expect(css).not.toContain("--block-minutes");
   });
 });
 
@@ -177,10 +175,8 @@ describe("E4 · option 3, the timeline draws one line and nothing over the time"
   });
 });
 
-describe("E4 · five meeting tabs fit at 360 px", () => {
-  it("from the fifth tab on, the row uses 14 px text instead of cutting «Cierre»", () => {
-    expect(css).toMatch(
-      /\.reunion-tabs:has\(> a:nth-child\(5\)\) a \{ font-size: var\(--text-sm\); \}/,
-    );
+describe("E4 · five meeting tabs at 360 px", () => {
+  it("keeps 16 px text and lets the row scroll (DESIGN.md, rule 3)", () => {
+    expect(css).not.toMatch(/\.section-tabs:has\(> :nth-child\(5\)\)/);
   });
 });

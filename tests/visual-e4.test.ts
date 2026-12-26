@@ -15,6 +15,7 @@ import {
   visibleMoments,
   type MeetingNav,
 } from "@/lib/meeting-nav";
+import { readAppCss } from "./helpers/app-css";
 
 const id = "11111111-1111-4111-8111-111111111111";
 const today = "2026-12-07";
@@ -120,23 +121,15 @@ describe("E4 · one row of tabs", () => {
 });
 
 describe("E4 · filters as chips", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
-  it("the Personas filters use the chip style, not buttons", () => {
-    for (const file of [
-      "src/components/meeting/personas-summary.tsx",
-      "src/components/meeting/personas-confirmations.tsx",
-    ]) {
-      const source = readFileSync(file, "utf8");
-      expect(source).toContain('className="filter-chips"');
-      expect(source).not.toContain('className="schedule-periods"');
-    }
+  const css = readAppCss();
+  it("filters use the chip style, not buttons", () => {
     expect(css).toMatch(/\.filter-chips a\[aria-current="page"\]/);
   });
 });
 
 describe("E4 · measured spacing", () => {
   it("«Te toca» sits 12 px under the meeting title", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     expect(css).toMatch(
       /\.main > \.page-heading:has\(\+ \.home-step\),\s*\.vista-personas-reunion > \.page-heading:has\(\+ \.home-step\) \{ margin-bottom: var\(--space-3\); \}/,
     );
@@ -145,11 +138,8 @@ describe("E4 · measured spacing", () => {
 
 describe("E4 · the row fits at 360 px", () => {
   it("tabs do not shrink and keep the narrow padding of the old moments row", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
-    expect(css).toContain(".reunion-tabs a { flex: 1 0 auto; }");
-    expect(css).not.toMatch(
-      /\.reunion-tabs a \{ flex: 1 0 auto; padding-inline/,
-    );
+    const css = readAppCss();
+    expect(css).toContain(".section-tabs > :is(a, button) { flex: 1 0 auto; }");
   });
 });
 
@@ -165,14 +155,12 @@ describe("E4 · option 2, the meeting header", () => {
       }),
     );
   };
-  it("title, then «Dom 13/12 · 10:00» in tabular numbers and the state with a dot", async () => {
+  it("title, then «Dom 13/12 · 10:00» in tabular numbers and the state in a pill", async () => {
     const html = await draw({ ...base, time: "10:00" });
     expect(html).toContain("<h1>Culto del domingo</h1>");
     expect(html).toMatch(/class="meeting-meta"/);
     expect(html.replace(/<[^>]*>/g, "")).toContain("Dom 13/12 · 10:00");
-    expect(html).toMatch(
-      /class="meeting-state" data-tone="ok"><span class="state-dot" aria-hidden="true"><\/span>Publicada/,
-    );
+    expect(html).toContain('<span class="st" data-tone="ok">Publicada</span>');
   });
   it("says Borrador, Finalizada or Cancelada with their tone", async () => {
     const draft = await draw({ ...base, status: "draft", published: false });
@@ -188,7 +176,7 @@ describe("E4 · option 2, the meeting header", () => {
     const html = await draw({ ...base, time: "" }, "Editar");
     expect(html.replace(/<[^>]*>/g, "")).not.toContain("·  ·");
     expect(html).toMatch(
-      /class="meeting-heading-actions"><a href="\/x">Editar<\/a><\/div>/,
+      /class="page-heading-actions"><a href="\/x">Editar<\/a><\/div>/,
     );
   });
   it("the screens use it: Ver, Personas, En vivo and Cierre", () => {
@@ -202,11 +190,11 @@ describe("E4 · option 2, the meeting header", () => {
     }
   });
   it("title at 28/800 (owner, 12/12/2026: «28», replaces the 30 of 07/12/2026) and numbers that do not jump", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     const tokens = readFileSync("src/app/tokens.css", "utf8");
     expect(tokens).toMatch(/--text-title: 1\.75rem;/);
     expect(css).toMatch(
-      /\.meeting-heading h1 \{[^}]*font-size: var\(--text-title\);[^}]*font-weight: var\(--weight-heavy\);/,
+      /\.meeting-heading h1 \{[^}]*font-size: var\(--text-title\);[^}]*font-weight: var\(--weight-bold\);/,
     );
     expect(css).toMatch(/\.meeting-meta \{[^}]*tabular-nums/);
   });

@@ -105,3 +105,68 @@ describe("who can authorize a schedule overlap with a reason", () => {
     ).toMatch(/Invalid justification/);
   });
 });
+
+// Owner decision 23/12/2026: a post lasts the whole meeting, so the same
+// person's activity inside it is not an overlap.
+describe("what counts as a schedule overlap", () => {
+  let x: Awaited<ReturnType<typeof e18World>>;
+  const guitar = id(910);
+  const meeting = async (n: number) => {
+    await x.w.db.exec(`
+      insert into public.meetings(id,org_id,title,date,start_local_time) values('${id(n)}','${org}','Culto ${n}','2030-01-05','10:00');
+      insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time)
+        values('${id(n + 1)}','${org}','${id(n)}',1,'${id(U.admin)}','2030-01-05 13:00+00','Culto','2030-01-05','10:00');
+      insert into public.meeting_blocks(id,org_id,revision_id,name,sort_order,duration_seconds) values('${id(n + 2)}','${org}','${id(n + 1)}','Alabanza',1,3600);
+      update public.meetings set draft_revision_id='${id(n + 1)}' where id='${id(n)}';`);
+    return { id: id(n), block: id(n + 2) };
+  };
+  const post = (m: string, n: number) =>
+    x.w.db.exec(`
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index)
+        values('${id(n)}','${org}','${m}','${x.teams.music}','${guitar}','critical',1);
+      insert into public.assignments(org_id,meeting_id,position_id,person_id,team_id,role_id)
+        values('${org}','${m}','${id(n)}','${P.musicCollab}','${x.teams.music}','${guitar}');`);
+  const activity = (block: string, name: string) =>
+    x.w.db.exec(`
+      insert into public.block_parts(org_id,block_id,client_key,title,sort_order,duration_seconds,person_id)
+        values('${org}','${block}',gen_random_uuid(),'${name}',1,600,'${P.musicCollab}');`);
+  const kinds = async (m: string) =>
+    (
+      await x.w.db.query<{ kinds: string }>(
+        `select least(first_kind,second_kind)||' / '||greatest(first_kind,second_kind) kinds from private.staffing_pairs('${m}') order by 1`,
+      )
+    ).rows.map((r) => r.kinds);
+
+  beforeAll(async () => {
+    x = await e18World();
+    await x.w.db.exec(
+      `insert into public.roles(id,org_id,team_id,name) values('${guitar}','${org}','${x.teams.music}','Guitarra')`,
+    );
+  });
+  afterAll(async () => await x.w.db.close());
+
+  it("a post and an activity of the same meeting are not one", async () => {
+    const m = await meeting(1000);
+    await post(m.id, 1010);
+    await activity(m.block, "Dirige una canción");
+    expect(await kinds(m.id)).toEqual([]);
+
+    // Two activities at the same time still are.
+    await x.w.db.exec(`
+      insert into public.block_subactivities(org_id,block_id,client_key,title,person_id,offset_seconds,duration_seconds)
+        values('${org}','${m.block}',gen_random_uuid(),'Prueba de sonido','${P.musicCollab}',0,600);`);
+    expect(await kinds(m.id)).toEqual(["Actividad paralela / Parte"]);
+  });
+
+  it("a post here and an activity in another meeting at that time still are", async () => {
+    // Only a published meeting is compared from another one.
+    await x.w.db.exec(`
+      update public.meeting_revisions set published_at=now() where id='${id(1001)}';
+      update public.meetings set published_revision_id='${id(1001)}',status='published' where id='${id(1000)}';`);
+    const other = await meeting(1020);
+    await activity(other.block, "Lectura");
+    expect(await kinds(other.id)).toEqual(
+      expect.arrayContaining(["Parte / Puesto de reunión"]),
+    );
+  });
+});

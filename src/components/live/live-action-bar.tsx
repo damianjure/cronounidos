@@ -1,0 +1,127 @@
+"use client";
+// The bottom bar of who operates: the menu, start, advance and close.
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import type { LiveSnapshot } from "@/lib/live/model";
+import { prestartSummary } from "@/lib/live/presentation";
+import type { liveMenu, LiveMenuAction } from "@/lib/live/menu";
+import { LiveActionsMenu } from "./live-actions-menu";
+import { LiveCloseConfirm } from "./live-close-confirm";
+import { LiveStartConfirm } from "./live-start-confirm";
+import type { LiveView } from "./live-view";
+import type { useLiveCommands } from "./use-live-commands";
+
+export function LiveActionBar({
+  snapshot,
+  view,
+  menu,
+  online,
+  pending,
+  canTake,
+  startWarning,
+  chooseMenuAction,
+  closeFoldRound,
+  setCloseFoldRound,
+  confirmStart,
+  setConfirmStart,
+  operate,
+  answersHref,
+  advance,
+}: {
+  snapshot: LiveSnapshot;
+  view: LiveView;
+  menu: ReturnType<typeof liveMenu>;
+  online: boolean;
+  pending: boolean;
+  canTake: boolean | null;
+  startWarning: string | null;
+  chooseMenuAction: (action: LiveMenuAction) => void;
+  closeFoldRound: number;
+  setCloseFoldRound: (next: (round: number) => number) => void;
+  confirmStart: boolean;
+  setConfirmStart: (open: boolean) => void;
+  operate: ReturnType<typeof useLiveCommands>["operate"];
+  answersHref: string;
+  advance: ReactNode;
+}) {
+  const { canStartClose, active, allDone } = view;
+  return (
+    <>
+      {snapshot.status === "running" && !canStartClose && !allDone && (
+        <p className="muted" data-testid="live-lead-note">
+          Solo el Coordinador de reunión o Admin puede cerrar la reunión.
+        </p>
+      )}
+      <section className="live-actionbar" aria-label="Acciones en vivo">
+        {startWarning && (
+          <p className="live-start-warning" role="alert">
+            {startWarning}
+          </p>
+        )}
+        <LiveActionsMenu
+          everyone={menu.everyone}
+          leaders={menu.leaders}
+          more={menu.more}
+          disabled={(action) =>
+            action === "message" || action === "note"
+              ? action === "message" && !online
+              : !online || pending || (action === "finish_block" && !active)
+          }
+          onSelect={chooseMenuAction}
+        />
+        {allDone && canStartClose && (
+          <details
+            onToggle={(e) => {
+              if (!e.currentTarget.open)
+                setCloseFoldRound((round) => round + 1);
+            }}
+          >
+            <summary className="button button-primary">Cerrar reunión</summary>
+            <LiveCloseConfirm
+              key={closeFoldRound}
+              disabled={pending || !online}
+              onConfirm={() => void operate("close")}
+            />
+          </details>
+        )}
+        {snapshot.status === "ready" && !canStartClose ? (
+          <p className="muted" data-testid="live-lead-note">
+            Solo el Coordinador de reunión o Admin puede iniciar la reunión.
+          </p>
+        ) : snapshot.status === "ready" && canTake === false ? (
+          <p role="status">
+            Para iniciar tenés que estar confirmado en esta reunión.{" "}
+            <Link href="/bandeja?tab=responder" className="link-action">
+              Ver mis pendientes
+            </Link>
+          </p>
+        ) : snapshot.status === "ready" ? (
+          confirmStart ? (
+            <LiveStartConfirm
+              summary={prestartSummary(snapshot.confirmations)}
+              answersHref={answersHref}
+              disabled={pending || !online || !snapshot.blocks.length}
+              onCancel={() => setConfirmStart(false)}
+              onConfirm={() => {
+                setConfirmStart(false);
+                void operate("start");
+              }}
+            />
+          ) : (
+            <Button
+              disabled={pending || !online || !snapshot.blocks.length}
+              onClick={() => setConfirmStart(true)}
+            >
+              Iniciar reunión
+            </Button>
+          )
+        ) : !online && advance ? (
+          <Button disabled>Esperando conexión…</Button>
+        ) : (
+          advance
+        )}
+      </section>
+    </>
+  );
+}

@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/app/(interno)/avisos/actions", () => ({
@@ -74,8 +74,8 @@ describe("Leer · grouped by day", () => {
       notice(2, "2026-12-07T13:00:00Z", false),
       notice(3, "2026-12-06T20:00:00Z", true),
     ]);
-    expect(html).toMatch(/<h3 class="notice-day">Hoy · 2 nuevos<\/h3>/);
-    expect(html).toMatch(/<h3 class="notice-day">Ayer<\/h3>/);
+    expect(html).toMatch(/<h2 class="notice-day">Hoy · 2 nuevos<\/h2>/);
+    expect(html).toMatch(/<h2 class="notice-day">Ayer<\/h2>/);
     // One surface per day, never one card per notice.
     expect(html.split('class="tap-list"').length - 1).toBe(2);
   });
@@ -98,7 +98,7 @@ describe("Leer · grouped by day", () => {
   });
 
   it("writes only the unread titles in bold", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
+    const css = readAppCss();
     expect(css).toContain(
       ".notice-group .tap-row-text > strong { font-weight: var(--weight-regular); }",
     );

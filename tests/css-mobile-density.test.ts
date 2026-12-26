@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 const phone = /max-width:\s*700px/;
 
@@ -10,27 +11,26 @@ it("supporting text under a page title is small and tight", () => {
 
 it("phones use the narrower page and panel gutters", () => {
   expect(cssValue(".main", "padding-inline", phone)).toBe("var(--space-4)");
-  expect(cssValue(".panel", "padding", phone)).toBe("var(--space-4)");
+  // Cards take 12 px at every width (DESIGN.md «Tarjetas», 22/12/2026).
+  expect(cssValue(".panel", "padding")).toBe("var(--space-3)");
+  expect(cssValue(".panel", "padding", phone)).toBeUndefined();
 });
 
 it("the editor timeline panel drops its own frame on phones (rows are the cards)", () => {
   expect(
-    cssValue(".shell:has(.editor-actionbar) .timeline-panel", "border", phone),
+    cssValue(
+      ".shell:has(.editor-mobile-heading) .timeline-panel",
+      "border",
+      phone,
+    ),
   ).toBe("0");
   expect(
     cssValue(
-      ".shell:has(.editor-actionbar) .timeline-panel",
+      ".shell:has(.editor-mobile-heading) .timeline-panel",
       "background",
       phone,
     ),
   ).toBe("transparent");
-});
-
-it("the editor action bar keeps its labels on one line and is tighter", () => {
-  expect(cssValue(".editor-actionbar > button", "white-space")).toBe("nowrap");
-  expect(cssValue(".editor-actionbar", "padding")).toBe(
-    "var(--space-2) var(--space-4)",
-  );
 });
 
 it("More is one grouped card with separators, not one card per link", () => {
@@ -57,24 +57,22 @@ it("the bottom nav keeps five equal columns and wraps labels to two lines", () =
 
 // T4-4: editor at 133 % / 200 % zoom (F8-03, F8-05).
 it("the editor title column can shrink and wraps only when a word cannot fit", () => {
-  expect(cssValue(".editor-mobile-heading", "grid-template-columns")).toBe(
-    "minmax(0, 1fr)",
+  // The card (25/12/2026): the tile keeps its width, the title gives in.
+  expect(readAppCss()).toContain(
+    ".meeting-card > .page-heading-title:has(> .date-tile) { grid-template-columns: auto minmax(0, 1fr); }",
   );
   expect(cssValue(".editor-mobile-heading h1", "min-width")).toBe("0");
   expect(cssValue(".editor-mobile-heading h1", "overflow-wrap")).toBe(
     "anywhere",
   );
 });
-it("«Guardar ahora» and «Publicar» wrap onto their own 44px+ rows instead of being cut", () => {
-  expect(cssValue(".editor-actionbar", "flex-wrap")).toBe("wrap");
-  expect(cssValue(".editor-actionbar > button", "min-width")).toBe(
-    "max-content",
-  );
-  const height = cssValue(".editor-actionbar > button", "min-height") ?? "0";
-  expect(parseInt(height, 10)).toBeGreaterThanOrEqual(44);
+it("the header row wraps instead of cutting «Publicar» at large text", () => {
+  expect(cssValue(".page-heading-actions", "grid-column")).toBe("2");
 });
 it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
-  expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");
+  expect(readAppCss()).toMatch(
+    /\.filter-pills\) > :is\(a, button\) \{[^}]*white-space: nowrap/,
+  );
 });
 
 // T4-5: a ghost button gets a thin border and the same height as its siblings,

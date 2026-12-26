@@ -9,7 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { DetailSheet } from "@/components/ui/detail-sheet";
+import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { createPerson } from "@/app/(interno)/personas/create-actions";
@@ -62,16 +63,13 @@ export function PersonCreatePanel({
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
-  const sheet = useDetailStack<string>(
-    () =>
-      !busy &&
-      (!dirty ||
-        window.confirm("Hay cambios sin guardar. ¿Querés descartarlos?")),
-    () => {
+  const sheet = useGuardedStack<string>(() => dirty, {
+    busy,
+    onClosed: () => {
       setDirty(false);
       setBusy(false);
     },
-  );
+  });
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -92,13 +90,13 @@ export function PersonCreatePanel({
         {icon ?? label}
       </Button>
       {sheet.current && (
-        <DetailSheet title={label} onClose={() => sheet.close()}>
+        <DetailSheet title={label} onClose={() => void sheet.leave()}>
           <PersonCreateForm
             key={version}
             {...options}
             onDirty={setDirty}
             onBusy={setBusy}
-            onCancel={() => sheet.close()}
+            onCancel={() => void sheet.leave()}
             onAnother={() => {
               setDirty(false);
               setVersion((v) => v + 1);
@@ -106,6 +104,7 @@ export function PersonCreatePanel({
           />
         </DetailSheet>
       )}
+      {sheet.dialog}
     </>
   );
 }
@@ -259,7 +258,7 @@ export function PersonCreateForm({
       className="editor-fields person-create-form"
       onReset={(e) => e.preventDefault()}
     >
-      <RequiredLegend />
+      {!state.ok && <RequiredLegend />}
       <input type="hidden" name="requestId" value={key} />
       <input type="hidden" name="teams" value={JSON.stringify(selected)} />
       {state.ok ? (

@@ -175,6 +175,11 @@ it("el resultado de responder un ensayo se dice, también el error (CONF-2)", ()
   expect(rehearsalResultMessage("aceptado")).toMatchObject({ ok: true });
   expect(rehearsalResultMessage("rechazado")).toMatchObject({ ok: true });
   expect(rehearsalResultMessage("error")?.ok).toBe(false);
+  // The day changed while they were answering: nothing was saved, look again.
+  expect(rehearsalResultMessage("fecha")).toEqual({
+    ok: false,
+    text: "El ensayo cambió de fecha mientras respondías. Mirá la fecha nueva y respondé de nuevo.",
+  });
   expect(rehearsalResultMessage("otro")).toBeNull();
   expect(rehearsalResultMessage(undefined)).toBeNull();
 });

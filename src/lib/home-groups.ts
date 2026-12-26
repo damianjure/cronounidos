@@ -1,9 +1,11 @@
+import { SUMMARY_ROWS } from "@/lib/list-cuts";
 // Inicio in three blocks: «Ahora» (one card), «Para hacer» (at most five rows)
 // and «Tus fechas». Pure decisions only; the page owns the data and the
 // permissions, so nothing here changes what a role sees.
+import type { BandejaItem } from "./bandeja";
 
 /** «Para hacer» shows at most this many rows (simplificar por rol, etapa F). */
-export const FOR_YOU_LIMIT = 5;
+export const FOR_YOU_LIMIT = SUMMARY_ROWS;
 
 /**
  * The first row of «Para hacer»: how many things wait for an answer, from the
@@ -32,6 +34,102 @@ export function bandejaRow(
     description: "Abrir la Bandeja",
     href: "/bandeja",
   };
+}
+
+type StaffRow = {
+  key: "pedido" | "turno" | "otras";
+  count: number;
+  title: string;
+  detail: string;
+  href: string;
+};
+
+const joined = (words: string[]) =>
+  words.length > 1
+    ? `${words.slice(0, -1).join(", ")} y ${words.at(-1)}`
+    : (words[0] ?? "");
+
+/**
+ * «Para hacer» for Coordinación and Admin: the Bandeja's own list told as a
+ * few rows, so they add up to its number by construction. `covered` is how
+ * many of those items a card above the rows already asks for.
+ */
+export function staffRows({
+  items,
+  covered,
+  requests,
+  turnPost,
+  day,
+}: {
+  items: BandejaItem[];
+  covered: number;
+  requests: { id: string; to: string; body: string; date: string }[];
+  /** The person's post in a meeting of theirs, if known. */
+  turnPost: (meetingId: string) => string | null | undefined;
+  day: (iso: string) => string;
+}): StaffRow[] {
+  const asked = items.filter((i) => i.kind === "pedido").length;
+  const turns = items.filter((i) => i.kind === "turno");
+  const rest = items.length - asked - turns.length - covered;
+  const rows: StaffRow[] = [];
+  if (asked > 0) {
+    const [first] = requests;
+    const one = asked === 1 && first;
+    const body = one && first.body.trim();
+    rows.push({
+      key: "pedido",
+      count: asked,
+      title: one ? `Pedido para ${first.to}` : "Pedidos sin responder",
+      detail: body
+        ? `«${body.length > 60 ? `${body.slice(0, 59).trimEnd()}…` : body}» · ${day(first.date)}`
+        : `Para ${joined([...new Set(requests.map((r) => r.to))])}`,
+      href: one
+        ? `/bandeja?tab=responder#pedido-${first.id}`
+        : "/bandeja?tab=responder",
+    });
+  }
+  if (turns.length > 0) {
+    const ids = turns.map((t) => t.key.slice("turno-".length));
+    const posts = [...new Set(ids.map(turnPost))];
+    const dates = turns.flatMap((t) => (t.date ? [day(t.date)] : []));
+    const shown =
+      dates.length > 3
+        ? `${dates.slice(0, 3).join(", ")} y ${dates.length - 3} más`
+        : joined(dates);
+    rows.push({
+      key: "turno",
+      count: turns.length,
+      title:
+        turns.length === 1
+          ? "Fecha tuya sin responder"
+          : "Fechas tuyas sin responder",
+      detail: [shown, posts.length === 1 ? posts[0] : null]
+        .filter(Boolean)
+        .join(" · "),
+      href:
+        ids.length === 1
+          ? `/bandeja?tab=responder&meeting=${ids[0]}`
+          : "/bandeja?tab=responder",
+    });
+  }
+  if (rest > 0) {
+    const others = rows.length + covered > 0;
+    rows.push({
+      key: "otras",
+      count: rest,
+      title:
+        rest === 1
+          ? others
+            ? "Otra respuesta pendiente"
+            : "Respuesta pendiente"
+          : others
+            ? "Otras respuestas pendientes"
+            : "Respuestas pendientes",
+      detail: "En Bandeja",
+      href: "/bandeja",
+    });
+  }
+  return rows;
 }
 
 /** The first FOR_YOU_LIMIT items, the total for the title and how many are left. */

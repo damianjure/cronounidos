@@ -348,3 +348,31 @@ it("keeps the date and the «title · time» line 4 px apart, in soft color", ()
     );
   }
 });
+
+it("stops the batch when the provider rejects the key or the credit", async () => {
+  const fetcher = vi.fn(async () => new Response("{}", { status: 403 }));
+  const rpc = vi.fn(async (name: string) => ({
+    data: name === "claim_assignment_emails" ? [job, job] : null,
+    error: null,
+  }));
+  expect(
+    await processAssignmentEmails(
+      rpc,
+      config,
+      5,
+      fetcher as unknown as typeof fetch,
+    ),
+  ).toEqual({
+    processed: 2,
+    accepted: 0,
+    deferred: 2,
+    failed: 0,
+    providerBlocked: true,
+  });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(
+    (rpc.mock.calls as unknown as [string, { p_outcome?: string }][])
+      .slice(1)
+      .map((c) => c[1].p_outcome),
+  ).toEqual(["provider_blocked", "provider_blocked"]);
+});

@@ -116,7 +116,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   // El aviso de salida por enlace es el diálogo propio (antes `window.confirm`):
   // el clic se cancela y pregunta; «Seguir editando» deja todo como estaba.
   const leaveDialog = page.getByRole("alertdialog", {
-    name: "¿Salir de la reunión?",
+    name: "¿Cerrar sin guardar?",
   });
   const logo = page.locator("a.logo:visible").first();
   await logo.click();
@@ -151,10 +151,12 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   await expect(
     page.getByRole("button", { name: "+ Nota privada", exact: true }),
   ).toBeVisible();
-  // «Salir» sí navega fuera del editor cuando hay cambios sin guardar.
+  // «Cerrar sin guardar» sí navega fuera del editor cuando hay cambios sin guardar.
   await (await privateNote(page)).fill("Otra nota");
   await logo.click();
-  await leaveDialog.getByRole("button", { name: "Salir", exact: true }).click();
+  await leaveDialog
+    .getByRole("button", { name: "Cerrar sin guardar", exact: true })
+    .click();
   await expect(page).not.toHaveURL(/\/demo\/editor$/);
 });
 
@@ -197,41 +199,6 @@ test("fin planificado identifica el cambio de día", async ({ page }) => {
   );
 });
 
-// Needs the guest header ("Ingresar" link); /demo/* now requires a session,
-// so this case cannot run here. Covered by unit tests of the guest shell.
-test.skip("el enlace público muestra espera sin introducir un boundary de streaming", async ({
-  page,
-}) => {
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route("**/ingresar**", async (route) => {
-    await gate;
-    await route.continue();
-  });
-  try {
-    await page.reload();
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Ingresar", exact: true })
-      .click();
-    await expect(
-      page.getByRole("status", { name: "Cargando página", exact: true }),
-    ).toBeVisible();
-    release();
-    await expect(page).toHaveURL(/\/ingresar$/);
-    await expect(
-      page.getByRole("heading", { name: "Entrá a tu equipo", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("status", { name: "Cargando página", exact: true }),
-    ).toHaveCount(0);
-  } finally {
-    release();
-  }
-});
-
 test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento reducido", async ({
   page,
 }) => {
@@ -240,7 +207,9 @@ test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento re
     name: "Arrastrar Prueba de sonido",
     exact: true,
   });
-  await rows.nth(1).scrollIntoViewIfNeeded();
+  // Keep both rows away from the viewport edges: near the bottom the drag
+  // auto-scrolls the page and the card ends up past its target.
+  await rows.first().evaluate((row) => row.scrollIntoView({ block: "center" }));
   const from = (await handle.boundingBox())!;
   const to = (await rows.nth(1).boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -379,7 +348,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(free).toContainText("Sin actividad");
   // It counts like any activity: 65 + 5 minutes.
   await expect(page.locator(".editor-metadata > summary")).toContainText(
-    "70 min",
+    "1 h 10 min",
   );
   await expect(page.locator(".editor-metadata > summary")).toContainText(
     "11:10",
@@ -537,7 +506,7 @@ test("«−» y «+» mueven los minutos de a 5 y «Bajar» sale del menú «·�
     .locator('.block-detail summary[aria-label="Más acciones de actividad"]')
     .click();
   await page
-    .locator(".block-menu-panel")
+    .locator(".block-menu .overflow-menu-panel")
     .getByRole("button", { name: `Mover ${name} abajo`, exact: true })
     .click();
   await expect(blockRows(page).nth(1)).toContainText(name);

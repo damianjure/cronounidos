@@ -5,7 +5,12 @@ import { z } from "zod";
 import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { appBaseUrl } from "@/lib/app-path";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
-import { memberLinkUrl, referenceFromForm } from "@/lib/invitations";
+import {
+  memberLinkUrl,
+  referenceFromForm,
+  type InvitationResult,
+} from "@/lib/invitations";
+import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
 import { QR_READY_NOTE, parseQrLevel, type QrLevel } from "@/lib/qr-invitation";
 import type { FormResult } from "@/lib/ux-forms";
 
@@ -72,6 +77,47 @@ export async function createTeamLink(
   };
 }
 
+/** «Enlace para esta persona»: one use, tied to a record without account. */
+export async function createPersonLink(
+  _previous: LinkResult,
+  form: FormData,
+): Promise<LinkResult> {
+  void _previous;
+  const ids = personLinkIds.safeParse({
+    team: form.get("team"),
+    person: form.get("person"),
+  });
+  if (!ids.success) return { message: "Revisá el equipo y la persona." };
+  const base = appBaseUrl(process.env.APP_URL);
+  if (!base)
+    return {
+      message:
+        "Falta configurar la dirección de la aplicación: no se creó el enlace.",
+    };
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const created = await settle(
+    a.client.rpc("create_person_link", {
+      p_org: a.orgId,
+      p_person: ids.data.person,
+      p_team: ids.data.team,
+      p_purpose: "link",
+    }),
+    { data: null, error: { message: "" } },
+  );
+  const data = created.data as { token?: unknown } | null;
+  if (created.error || typeof data?.token !== "string")
+    return { message: "No podés crear un enlace para esta persona." };
+  revalidatePath("/mi-area/equipo");
+  revalidatePath("/personas/[id]", "page");
+  return {
+    ok: true,
+    message:
+      "Enlace listo. Copialo ahora: se muestra una sola vez. Es solo para esta persona y vence en 30 días.",
+    url: memberLinkUrl(base, data.token),
+  };
+}
+
 export async function cancelTeamLink(
   _previous: FormResult,
   form: FormData,
@@ -88,13 +134,9 @@ export async function cancelTeamLink(
   if (result.error || result.data !== true)
     return { message: "No se pudo cancelar: el enlace ya cambió de estado." };
   revalidatePath("/mi-area/equipo");
+  revalidatePath("/personas/[id]", "page");
   return { ok: true, message: "Enlace cancelado. Ya no sirve." };
 }
-
-export type TeamPersonResult = FormResult & {
-  personId?: string;
-  duplicate?: boolean;
-};
 
 export type QrResult = FormResult & {
   /** El enlace de un uso que la pantalla dibuja como código. */
@@ -136,6 +178,11 @@ export async function createQrLink(
   const team = z.uuid().safeParse(form.get("team"));
   const level = parseQrLevel(form.get("level"));
   if (!team.success || !level) return { message: "Revisá el equipo y el rol." };
+  // With a record it is that person's link drawn as a code: always Integrante.
+  const person = form.get("person")
+    ? z.uuid().safeParse(form.get("person"))
+    : null;
+  if (person && !person.success) return { message: "Revisá la persona." };
   const base = appBaseUrl(process.env.APP_URL);
   if (!base)
     return {
@@ -145,11 +192,18 @@ export async function createQrLink(
   const a = await requireApprovedAccess();
   if (!a) return { message: "Volvé a ingresar." };
   const created = await settle(
-    a.client.rpc("create_qr_link", {
-      p_org: a.orgId,
-      p_team: team.data,
-      p_level: level,
-    }),
+    person
+      ? a.client.rpc("create_person_link", {
+          p_org: a.orgId,
+          p_person: person.data,
+          p_team: team.data,
+          p_purpose: "qr",
+        })
+      : a.client.rpc("create_qr_link", {
+          p_org: a.orgId,
+          p_team: team.data,
+          p_level: level,
+        }),
     { data: null, error: { message: "" } },
   );
   const data = created.data as { id?: unknown; token?: unknown } | null;
@@ -164,7 +218,7 @@ export async function createQrLink(
     message: QR_READY_NOTE,
     url: memberLinkUrl(base, data.token),
     linkId: data.id,
-    level,
+    level: person ? "collaborator" : level,
   };
 }
 
@@ -189,60 +243,146 @@ export async function closeQrLink(
   return { ok: true, message: "" };
 }
 
+const personLinkIds = z.object({ team: z.uuid(), person: z.uuid() });
+
 const personInput = z.object({
   team: z.uuid(),
   firstName: z.string().trim().min(1).max(100),
   lastName: z.string().trim().min(1).max(100),
-  email: z.email().max(254).nullable(),
+  /** Only to invite: without it nobody gets an invitation. */
+  email: z.string().trim().pipe(z.email().max(254)).nullable(),
+  roles: z.array(z.uuid()).max(20),
+  allowDuplicate: z.boolean().optional(),
+  /** What an earlier try already stored: the retry does only the rest. */
+  saved: z
+    .object({
+      personId: z.uuid(),
+      functions: z.boolean(),
+      invited: z.boolean(),
+    })
+    .optional(),
 });
+export type NewTeamPerson = z.input<typeof personInput>;
+export type NewTeamPersonResult =
+  | { ok: true; personId: string; existingAccount: boolean }
+  | {
+      ok: false;
+      message: string;
+      duplicate?: boolean;
+      saved?: NewTeamPerson["saved"];
+    };
 
 /**
- * A Responsable adds a person to their own team's list. Only forwards to
- * create_team_person, which decides who may (assign on that team, never
- * Programa) and refuses duplicates; the invitation is a separate step.
+ * A new person of the team, with functions and invitation, in one step. Each
+ * part only forwards to its own function, and the database decides who may:
+ * create_team_person (the Responsable or Admin; it refuses duplicates),
+ * set_person_team_functions and invite_person_access, always as Integrante.
  */
-export async function createTeamPerson(
-  _previous: TeamPersonResult,
-  form: FormData,
-): Promise<TeamPersonResult> {
-  void _previous;
-  const parsed = personInput.safeParse({
-    team: form.get("team"),
-    firstName: form.get("firstName"),
-    lastName: form.get("lastName"),
-    email: String(form.get("email") ?? "").trim() || null,
-  });
+export async function addTeamPerson(
+  input: NewTeamPerson,
+): Promise<NewTeamPersonResult> {
+  const parsed = personInput.safeParse(input);
   if (!parsed.success)
     return {
-      message: "Revisá los campos indicados.",
-      fieldErrors: { firstName: "Escribí el nombre y el apellido." },
+      ok: false,
+      message: parsed.error.issues.some((issue) => issue.path[0] === "email")
+        ? "Ingresá un correo válido."
+        : "Escribí el nombre y el apellido.",
     };
+  const { team, firstName, lastName, email, roles, saved } = parsed.data;
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
-  const created = await settle(
-    a.client.rpc("create_team_person", {
-      p_org: a.orgId,
-      p_team: parsed.data.team,
-      p_first: parsed.data.firstName,
-      p_last: parsed.data.lastName,
-      p_email: parsed.data.email,
-      p_allow_duplicate: form.get("allowDuplicate") === "on",
-    }),
-    { data: null, error: { message: "" } },
-  );
-  if (created.error || typeof created.data !== "string") {
-    if (isDbError(created.error, "duplicate"))
-      return {
-        duplicate: true,
-        message:
-          "Ya hay alguien con ese nombre o ese correo en la organización (puede estar en otro equipo). Si es otra persona, creala de todos modos.",
-      };
-    return { message: "No pudimos agregar a la persona a este equipo." };
+  if (!a) return { ok: false, message: "Volvé a ingresar." };
+  let personId = saved?.personId;
+  if (!personId) {
+    const created = await settle(
+      a.client.rpc("create_team_person", {
+        p_org: a.orgId,
+        p_team: team,
+        p_first: firstName,
+        p_last: lastName,
+        p_email: email,
+        p_allow_duplicate: parsed.data.allowDuplicate === true,
+      }),
+      { data: null, error: { message: "" } },
+    );
+    if (created.error || typeof created.data !== "string")
+      return isDbError(created.error, "duplicate")
+        ? {
+            ok: false,
+            duplicate: true,
+            message:
+              "Ya hay alguien con ese nombre o correo. Puede estar en otro equipo.",
+          }
+        : {
+            ok: false,
+            message: "No pudimos agregar a la persona a este equipo.",
+          };
+    personId = created.data;
+  }
+  let functions = saved?.functions || !roles.length;
+  if (!functions) {
+    const stored = await settle(
+      a.client.rpc("set_person_team_functions", {
+        p_org: a.orgId,
+        p_team: team,
+        p_person: personId,
+        p_expected: [],
+        p_roles: roles,
+      }),
+      { error: true },
+    );
+    functions = !stored.error;
+  }
+  let invitation: InvitationResult = { ok: true, message: "" };
+  if (email && !saved?.invited) {
+    const form = new FormData();
+    form.set("person", personId);
+    form.set("email", email);
+    form.set("access", `collaborator:${team}`);
+    invitation = await inviteProgramAccess({ message: "" }, form);
   }
   revalidatePath("/mi-area/equipo");
+  if (functions && invitation.ok)
+    return {
+      ok: true,
+      personId,
+      existingAccount: Boolean(invitation.existingAccount),
+    };
   return {
-    ok: true,
-    personId: created.data,
-    message: `${parsed.data.firstName} ${parsed.data.lastName} ya está en la lista del equipo. Podés invitarla ahora.`,
+    ok: false,
+    message: [
+      `${firstName} ${lastName} ya está en el equipo.`,
+      !functions && "Faltó guardar sus funciones.",
+      !invitation.ok && `Faltó la invitación: ${invitation.message}`,
+    ]
+      .filter(Boolean)
+      .join(" "),
+    saved: {
+      personId,
+      functions,
+      invited: Boolean(email && invitation.ok) || Boolean(saved?.invited),
+    },
   };
+}
+
+/** Adds an existing account as Integrante; the database decides who may. */
+export async function joinTeamAccount(input: {
+  team: string;
+  user: string;
+}): Promise<boolean> {
+  const parsed = z.object({ team: z.uuid(), user: z.uuid() }).safeParse(input);
+  if (!parsed.success) return false;
+  const a = await requireApprovedAccess();
+  if (!a) return false;
+  const { error } = await settle(
+    a.client.rpc("save_area_member", {
+      p_team: parsed.data.team,
+      p_user: parsed.data.user,
+      p_level: "collaborator",
+    }),
+    { error: true },
+  );
+  if (error) return false;
+  revalidatePath("/mi-area/equipo");
+  return true;
 }

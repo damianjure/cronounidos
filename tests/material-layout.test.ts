@@ -22,7 +22,10 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/components/meeting/meeting-nav", () => ({
   MeetingNav: () => "meeting-nav-marker",
 }));
-vi.mock("@/lib/meeting-nav", () => ({ loadMeetingNav: m.nav }));
+vi.mock("@/lib/meeting-nav", () => ({
+  loadMeetingNav: m.nav,
+  canShareProgram: () => false,
+}));
 vi.mock("@/components/copy-lyrics-button", () => ({
   CopyLyricsButton: () => null,
 }));
@@ -166,21 +169,19 @@ it("the intro paragraph moves into a folded «Cómo funciona»", async () => {
   expect(html.indexOf("<h1")).toBeLessThan(help);
 });
 
-it("the meeting's name is said under the title, once, before the header", async () => {
+it("the title is the meeting's name, once, before the tabs (25/12/2026)", async () => {
   const html = await render();
-  const h1 = html.indexOf("</h1>");
-  const name = html.indexOf("Domingo con cambios");
-  expect(name).toBeGreaterThan(h1);
-  expect(name).toBeLessThan(html.indexOf("meeting-nav-marker"));
+  expect(html).toContain("<h1>Domingo con cambios</h1>");
+  expect(html.indexOf("<h1>")).toBeLessThan(html.indexOf("meeting-nav-marker"));
+  expect(html).toContain("Materiales</a>");
+  expect(html).not.toContain("Material de Multimedia");
   expect(html.match(/Domingo con cambios/g)).toHaveLength(1);
-  // The date is already in the meeting header: not repeated here.
-  expect(html).not.toContain("27 dic");
 });
 
 it("without the meeting's name the screen still opens, with no empty line", async () => {
   const html = await render(true, { kind: "failure" });
   expect(html).toContain("Alabanza y adoración");
-  expect(html).not.toContain("material-meeting");
+  expect(html).toContain("<h1>Material de Multimedia</h1>");
 });
 
 it("each link is one row: its name and service on one line, «Quitar» beside it", async () => {

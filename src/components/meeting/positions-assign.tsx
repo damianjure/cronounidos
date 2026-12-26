@@ -30,6 +30,25 @@ export function PositionAssign({
   coordination?: TeamCoordination;
 }) {
   const { view, assignGroups, nobodyAsked, day } = board;
+  // A draft notifies nobody, so it marks nobody either.
+  const noAccount = published ? board.withoutAccount(team.id) : null;
+  const groups = assignGroups(team.id, p.id).map((group) => ({
+    ...group,
+    people: group.people.map((person) =>
+      noAccount?.has(person.id)
+        ? {
+            ...person,
+            detail: [
+              person.detail,
+              noAccount.get(person.id),
+              "Sin cuenta: avisale vos",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          }
+        : person,
+    ),
+  }));
   return (
     <ActionForm action={staffPosition} className="auth-form">
       <input type="hidden" name="meetingId" value={id} />
@@ -48,7 +67,7 @@ export function PositionAssign({
       />
       {published && (
         <p className="muted">
-          La reunión está publicada: se le avisa al asignar.
+          La reunión está publicada: al asignar se avisa a quien tiene cuenta.
         </p>
       )}
       {coordination?.responsible && (
@@ -66,7 +85,7 @@ export function PositionAssign({
         </div>
       )}
       <AssignPicker
-        groups={assignGroups(team.id, p.id)}
+        groups={groups}
         unchecked={board.unchecked(team.id)}
         idPrefix={p.id}
       />

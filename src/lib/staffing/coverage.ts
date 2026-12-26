@@ -24,6 +24,18 @@ export function coverageRange(first: string) {
   end.setUTCDate(end.getUTCDate() + 42);
   return { p_from: first, p_to: end.toISOString().slice(0, 10) };
 }
+/**
+ * The fewest `coverage_matrix` reads that reach every date (sorted, soonest
+ * first): each starts on the first meeting the one before did not cover.
+ */
+export function coverageRanges(dates: string[]) {
+  const ranges: ReturnType<typeof coverageRange>[] = [];
+  for (const date of dates) {
+    const last = ranges.at(-1);
+    if (!last || date >= last.p_to) ranges.push(coverageRange(date));
+  }
+  return ranges;
+}
 // CONF-13: the single place that says what counts as required, confirmed and
 // «critical missing» (optional posts are excluded).
 function requiredStats(rows: MatrixRow[]) {
@@ -94,20 +106,6 @@ export function coverageProgress(rows: MatrixRow[]) {
     criticalMissing,
   };
 }
-
-// The colour always comes with these words.
-export const coverageStateLabel = (
-  c: ReturnType<typeof coverageProgress>,
-): string =>
-  c.color === "gray"
-    ? "Sin puestos requeridos"
-    : c.color === "red"
-      ? "Faltan muchas confirmaciones"
-      : c.color === "green"
-        ? "Todos confirmados"
-        : c.criticalMissing
-          ? "Falta confirmar un puesto crítico"
-          : "Faltan confirmaciones";
 
 // U5: participants and groups count as ONE required row each (a group is a
 // single position however many people it has); never critical, and no names.

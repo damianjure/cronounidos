@@ -1,8 +1,30 @@
 # Plan: repaso con celular, todos los roles (14/12/2026)
 
-**Estado al 21/12/2026: corrido el 14/12/2026** (registro en `STATUS-HISTORIAL.md`, entrada «UX por rol, etapas 1 a 6, y repaso en celular con todos los roles»). Es un guion de corrida, no una lista pendiente: no repetirlo; la corrida completa que se dispara con «hacer prueba con celular» es [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md). Lo que sigue abierto es «Después, para mandársela a las personas», punto 4: empezar con tres personas, que se lleva en la etapa 7 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md).
+**Estado al 21/12/2026: corrido el 14/12/2026** (registro en `STATUS-HISTORIAL.md`, entrada «UX por rol, etapas 1 a 6, y repaso en celular con todos los roles»). Es un guion de corrida, no una lista pendiente: no repetirlo entero salvo por la segunda vuelta del 24/12/2026 (abajo); la corrida completa que se dispara con «hacer prueba con celular» es [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md). Lo que sigue abierto es «Después, para mandársela a las personas», punto 4: empezar con tres personas, que se lleva en la etapa 7 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md).
 
 Última prueba en un Android real antes de mandar la app a las personas que la van a testear. Es la versión corta de [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md): se concentra en lo que cambió con [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md) y en que cada rol pueda hacer lo suyo de punta a punta.
+
+## Segunda vuelta: menos toques (24/12/2026)
+
+Pedido del propietario al terminar las cinco tandas de «menos toques» (`PLAN-BAJAR-TOQUES.md`, que llega con esa rama). Se repiten los recorridos R0 a R10 de abajo sobre el commit final de las cinco tandas y, además, se mide.
+
+**Condiciones para arrancar:** las cinco tandas juntas en un solo commit con `npm run verify` en verde; ninguna otra sesión usando la base local; teléfono conectado y autorizado; copia de la base local guardada.
+
+**Cómo se mide:** el mismo caso y los mismos datos, dos veces. «Antes» es `fc6dcf5` (el `main` anterior a las tandas), en emulación a 360 px; «después» es el commit final, en el teléfono. Un toque es cada vez que el dedo toca para avanzar; escribir o elegir en un selector es un campo y va aparte. También se anotan los píxeles de desplazamiento, las vueltas atrás y cuánto tapa el teclado.
+
+| Tarea | Rol en el teléfono | Antes (contado en el código) | Meta |
+|---|---|---|---|
+| Setlist completo: 4 personas, 3 canciones de la biblioteca, 1 nueva con letra, tono y voces | Responsable de Música | 40 | 22 |
+| Persona nueva con función e invitación | Responsable de equipo | 16 | 7 |
+| Reunión en blanco | Responsable de Coordinación | 10 | 4 a 6 |
+| Equipo nuevo con dos roles y dos personas | Admin | 14 | 8 |
+| Control: confirmar | Integrante | 2 | 2 |
+| Control: cubrir un puesto | Responsable de equipo | 4 a 5 | igual |
+| Control: copiar una reunión | Responsable de Coordinación | 6 | 6 |
+
+**En cada tarea nueva, además del camino bueno:** el botón fijo de abajo se ve con el teclado abierto; el gesto de volver cierra una vista por vez y no pierde lo escrito; cortar la red a mitad de guardar y reintentar no duplica; un nombre repetido se avisa; y quien no tiene permiso no ve el botón.
+
+**La vuelta sale bien si** cada tarea llega a su meta, ningún control empeora, todo lo que se podía hacer antes se puede seguir haciendo y no aparece ninguna falla grave. Lo que no llegue a la meta se informa con el toque que sobra.
 
 ## Antes de arrancar
 

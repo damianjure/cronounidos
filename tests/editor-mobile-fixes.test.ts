@@ -1,16 +1,12 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { DEFAULT_TIMEZONE } from "@/lib/editor/model";
+import {
+  readEditorSource,
+  readNewMeetingSource,
+} from "./helpers/editor-sources";
 
-const css = readFileSync("src/app/globals.css", "utf8");
-const editor = readFileSync("src/components/editor/meeting-editor.tsx", "utf8");
-const form = readFileSync("src/components/editor/new-meeting-form.tsx", "utf8");
-
-it("the action bar buttons shrink their labels on narrow phones", () => {
-  expect(css).toMatch(
-    /@media \(max-width: 420px\) \{\s*\.editor-actionbar \{[^}]*\}\s*\.editor-actionbar > button \{[^}]*font-size: var\(--text-sm\);/,
-  );
-});
+const editor = readEditorSource();
+const form = readNewMeetingSource();
 
 it("the timezone is Buenos Aires, a choice in the editor and a fixed default in Nueva reunión", () => {
   expect(DEFAULT_TIMEZONE).toBe("America/Argentina/Buenos_Aires");

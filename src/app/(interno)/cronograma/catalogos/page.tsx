@@ -42,9 +42,10 @@ import {
 import { permissionAsker } from "@/lib/permission-rpc";
 
 const messages: Record<string, string> = {
+  "sin-reunion": "Elegí una reunión.",
   datos: "Los datos enviados no son válidos.",
   confirmar: "Confirmá el cambio para continuar.",
-  conflicto: "Otro cambio modificó este registro. Recargá e intentá de nuevo.",
+  conflicto: "Otro cambio modificó este registro. Recargá y reintentá.",
   guardar: "No se pudo guardar el cambio.",
   uso: "No se puede eliminar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
@@ -193,6 +194,7 @@ export default async function Catalogos({
             description:
               "Las actividades guardadas se cambian por las de la reunión elegida. No se puede deshacer.",
             confirmLabel: "Reemplazar",
+            destructive: true,
           }}
         >
           <input type="hidden" name="id" value={row.id} />
@@ -219,7 +221,9 @@ export default async function Catalogos({
               name="version"
               value={row.definition_version}
             />
-            <p className="muted">Se reemplaza su contenido. Hasta 20.</p>
+            <p className="muted">
+              Se reemplazan las actividades de las reuniones elegidas. Hasta 20.
+            </p>
             <div role="group" aria-label="Reuniones para actualizar">
               {updatable.map((meeting) => (
                 <label className="check-row" key={meeting.id}>
@@ -250,6 +254,7 @@ export default async function Catalogos({
             description:
               "No se puede deshacer. Las reuniones ya creadas con ella no cambian.",
             confirmLabel: "Eliminar plantilla",
+            destructive: true,
           }}
         >
           <input type="hidden" name="id" value={row.id} />
@@ -291,6 +296,7 @@ export default async function Catalogos({
               title: "¿Eliminar este tipo de reunión?",
               description: "No se puede deshacer.",
               confirmLabel: "Eliminar tipo",
+              destructive: true,
             }}
           >
             <input type="hidden" name="id" value={row.id} />
@@ -402,6 +408,7 @@ export default async function Catalogos({
                 description:
                   "No se puede deshacer. Las actividades que ya lo usan no cambian.",
                 confirmLabel: "Eliminar tipo",
+                destructive: true,
               }}
             >
               <input type="hidden" name="id" value={row.id} />
@@ -430,6 +437,7 @@ export default async function Catalogos({
             title: "¿Eliminar esta plantilla de actividad?",
             description: "No se puede deshacer.",
             confirmLabel: "Eliminar",
+            destructive: true,
           }}
         >
           <input type="hidden" name="id" value={row.id} />
@@ -445,14 +453,14 @@ export default async function Catalogos({
         href={fromNew ? "/cronograma/nueva" : "/cronograma"}
       >
         <ChevronLeft size={18} aria-hidden="true" />
-        {fromNew ? "Nueva reunión" : "Cronograma"}
+        {fromNew ? "Nueva reunión" : "Reuniones"}
       </Link>
       <div className="page-heading">
         <div>
           <h1>Ajustes de reuniones</h1>
         </div>
       </div>
-      <nav className="admin-tabs" aria-label="Ajustes de reuniones">
+      <nav className="section-tabs" aria-label="Ajustes de reuniones">
         <Link
           href={`/cronograma/catalogos${fromNew ? "?volver=nueva" : ""}`}
           aria-current={view === "reuniones" ? "page" : undefined}

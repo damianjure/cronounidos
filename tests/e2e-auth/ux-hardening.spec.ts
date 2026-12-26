@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "../helpers/local-browser";
 import { startBlankMeeting } from "./new-meeting";
+import { createTeamOnly } from "./new-team";
 
 // Misma convención que flows.spec.ts (freeDate): Nueva reunión rechaza dos
 // reuniones con el mismo inicio (E13), así que cada corrida necesita su propio
@@ -37,8 +38,12 @@ test("un error del servidor en Nueva reunión conserva todos los valores", async
   // Nueva reunión ya no ofrece la zona horaria: viaja como campo oculto. Se
   // fuerza un valor inválido (como lo haría una petición manipulada) para
   // ejercer el error del servidor.
+  // Se cambia al enviar: si una consulta del día vuelve antes, React repinta el
+  // formulario y repone el valor del campo.
   await page.locator('input[name="timezone"]').evaluate((el) => {
-    (el as HTMLInputElement).value = "INVALID";
+    (el as HTMLInputElement).form!.addEventListener("formdata", (event) =>
+      event.formData.set("timezone", "INVALID"),
+    );
   });
   await page
     .getByRole("button", { name: "Crear borrador", exact: true })
@@ -57,23 +62,10 @@ test("directorio conserva contexto y entradas inválidas; filtros sobreviven rel
 }, info) => {
   await login(page);
   await page.goto("/personas?view=equipos");
-  const add = page
-    .locator("details")
-    .filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
-  await add.locator("summary").click();
   const name = `Equipo UX ${info.project.name}-${Date.now()}`;
-  await add.getByLabel("Nombre", { exact: true }).fill(name);
-  await add.getByRole("button", { name: "Agregar", exact: true }).click();
-  await expect(add.getByRole("status")).toContainText("Directorio actualizado");
-  await expect(add.getByLabel("Nombre", { exact: true })).toHaveValue("");
-  await page
-    .getByRole("link", { name: `Ver equipo ${name}`, exact: true })
-    .click();
-  await expect(page).toHaveURL(/view=equipos&team=/);
-  await expect(
-    page.getByRole("region", { name: `Equipo ${name}`, exact: true }),
-  ).toBeVisible();
-  const url = page.url();
+  await createTeamOnly(page, name);
+  // The edit form drops «ok» from the address when it is sent.
+  const url = page.url().replace("&ok=equipo-creado", "");
   await page.getByText("Gestionar equipo", { exact: true }).click();
   const edit = page.locator("details").filter({
     has: page.locator(":scope > summary", { hasText: "Editar equipo" }),

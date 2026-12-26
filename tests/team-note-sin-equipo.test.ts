@@ -22,5 +22,5 @@ it("a note with no team ticked says what is missing", async () => {
 it("any other bad field keeps the old text", async () => {
   await send({ body: "", meetingId: "", team: TEAM });
   expect(m.redirect).toHaveBeenCalledWith("/bandeja?tab=enviado&error=datos");
-  expect(noteErrorText.datos).toBe("Revisá el texto e intentá de nuevo.");
+  expect(noteErrorText.datos).toBe("Revisá el texto y reintentá.");
 });

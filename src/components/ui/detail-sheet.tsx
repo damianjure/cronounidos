@@ -2,11 +2,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, X } from "lucide-react";
 import {
+  keptMark,
   stampSeq,
   currentSeq,
   stepsToBase,
   topEntryOwner,
 } from "@/components/ui/use-back-dismiss";
+import type { useDirtyForms } from "@/components/ui/use-dirty-forms";
 
 // State stays in memory, not history/URL: private notes never enter browser history.
 // Each nested level adds a same-URL entry so browser Back (including native gestures)
@@ -14,6 +16,8 @@ import {
 export function useDetailStack<T>(
   beforeBack?: () => boolean,
   onClosed?: () => void,
+  /** The sheet stays open after saving (see keptMark). */
+  stays = false,
 ) {
   const closed = useRef(onClosed);
   useEffect(() => {
@@ -71,6 +75,23 @@ export function useDetailStack<T>(
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, [owner]);
+  // After every render: a save may have just rewritten the entry. Deferred,
+  // because a render can land in the middle of a Back, when the browser is
+  // already on the entry below and `pop` has not run yet: marking it then
+  // would leave the sheet and the history one level apart.
+  useEffect(() => {
+    if (!stays) return;
+    const timer = setTimeout(() => {
+      if (travelling.current) return;
+      const kept = keptMark(history.state, {
+        owner,
+        depth: depthRef.current,
+        baseSeq: baseSeq.current,
+      });
+      if (kept) history.replaceState(kept, "", location.href);
+    });
+    return () => clearTimeout(timer);
+  });
   function push(frame: T) {
     if (travelling.current) return;
     const next = depthRef.current + 1;
@@ -122,6 +143,17 @@ export function useDetailStack<T>(
     },
   };
 }
+/**
+ * Android hands Back to the sheet even when a question is open over it: that
+ * Back closes the question and the sheet stays.
+ */
+export function closeOrDismiss(
+  top: Pick<History, "state" | "back">,
+  close: () => void,
+) {
+  if (topEntryOwner(top.state) === "dialog") top.back();
+  else close();
+}
 export function DetailSheet({
   title,
   subtitle,
@@ -132,6 +164,7 @@ export function DetailSheet({
   side = false,
   onBack,
   onClose,
+  listeners,
   children,
 }: {
   title: string;
@@ -145,6 +178,8 @@ export function DetailSheet({
   side?: boolean;
   onBack?: () => void;
   onClose: () => void;
+  /** Watches the forms inside (see useDirtyForms). */
+  listeners?: ReturnType<typeof useDirtyForms>["listeners"];
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -222,6 +257,7 @@ export function DetailSheet({
       </header>
       <div
         className="detail-sheet-body"
+        {...listeners}
         ref={scroll}
         onFocusCapture={(event) => {
           const index = Array.from(
@@ -261,8 +297,18 @@ export function DetailSheet({
       onCancel={(event) => {
         // React bubbles the «cancel» of a dialog opened inside this one.
         if (event.target !== event.currentTarget) return;
+        // Not cancelable: the browser closes it anyway and «close» follows.
+        if (!event.cancelable) return;
         event.preventDefault();
-        (onBack ?? onClose)();
+        closeOrDismiss(history, onBack ?? onClose);
+      }}
+      // Android closes a dialog on its own when Back is pressed again with no
+      // tap in between. The sheet decides when it closes: show it and ask it.
+      onClose={(event) => {
+        const own = dialog.current;
+        if (event.target !== own || own.open) return;
+        own.showModal();
+        closeOrDismiss(history, onBack ?? onClose);
       }}
     >
       {content}

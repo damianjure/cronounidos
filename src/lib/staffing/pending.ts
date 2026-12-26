@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { staffing } from "./model";
+import { steppedAwayText, type staffing } from "./model";
 
 type Staffing = z.infer<typeof staffing>;
 
@@ -7,7 +7,7 @@ type PendingItem = {
   id: string;
   title: string;
   detail: string;
-  tone: "alert" | "pending";
+  tone: "bad" | "warn";
   action: "Resolver" | "Asignar";
   href: string;
 };
@@ -68,16 +68,16 @@ export function meetingPending(
         detail: !assignment
           ? `${kind} · sin asignar`
           : assignment.status === "unavailable"
-            ? `${kind} · ${assignment.personName} no puede`
+            ? `${kind} · ${steppedAwayText(assignment.personName, assignment.leftTeam)}`
             : `${kind} · ${assignment.personName} sin confirmar`,
-        tone: position.priority === "critical" ? "alert" : "pending",
+        tone: position.priority === "critical" ? "bad" : "warn",
         action: assignment ? "Resolver" : "Asignar",
         href: href(state, position.id),
       };
     })
     // Critical first; the order of the meeting otherwise.
-    .sort((a, b) => Number(b.tone === "alert") - Number(a.tone === "alert"));
-  const critical = open.filter((item) => item.tone === "alert").length;
+    .sort((a, b) => Number(b.tone === "bad") - Number(a.tone === "bad"));
+  const critical = open.filter((item) => item.tone === "bad").length;
   const resolved = view.teams
     .filter((team) => {
       const required = team.positions.filter((p) => p.priority !== "optional");

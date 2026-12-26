@@ -20,7 +20,6 @@ export function FeedbackForm({
   const [state, action, pending] = useActionState(submitFeedbackInline, {
     message: "",
   });
-  if (state.ok) return <p role="status">Respuesta enviada.</p>;
   return (
     <form
       action={action}

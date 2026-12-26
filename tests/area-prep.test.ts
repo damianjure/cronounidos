@@ -164,18 +164,10 @@ describe("area status visual semantics", () => {
   });
 });
 
-it("does not color the selected pending or inactive controls as ready", async () => {
+it("paints the selected state the same soft accent, never as ready or warning", async () => {
   const { cssValue } = await import("./helpers/css-rules");
-  expect(
-    cssValue(
-      '.area-state-choice > button[aria-pressed="true"][value="pending"]',
-      "background",
-    ),
-  ).toBe("var(--coverage-yellow-bg)");
-  expect(
-    cssValue(
-      '.area-state-choice > button[aria-pressed="true"][value="not_involved"]',
-      "color",
-    ),
-  ).toBe("var(--status-gray)");
+  const selected =
+    '.area-state .area-state-choice > button[aria-pressed="true"]';
+  expect(cssValue(selected, "background")).toBe("var(--wash)");
+  expect(cssValue(selected, "color")).toBe("var(--accent)");
 });

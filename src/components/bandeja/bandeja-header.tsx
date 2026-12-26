@@ -37,15 +37,13 @@ export function BandejaHeader({
 }) {
   return (
     <>
-      <div
-        className={action ? "page-heading page-heading-row" : "page-heading"}
-      >
+      <div className="page-heading">
         <div>
           <h1>Bandeja</h1>
         </div>
         {action}
       </div>
-      <nav className="admin-tabs respuestas-tabs" aria-label="Bandeja">
+      <nav className="view-tabs respuestas-tabs" aria-label="Bandeja">
         {BANDEJA_TABS.map((tab) => {
           const count = tab === "enviado" ? null : counts[tab];
           return (

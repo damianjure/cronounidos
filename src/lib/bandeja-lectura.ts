@@ -10,6 +10,9 @@ import {
   type AssignmentNotice,
   type NoticeKind,
 } from "@/lib/notifications/model";
+import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
+import { loadNavContext } from "@/lib/nav-context";
+import { permissionAsker } from "@/lib/permission-rpc";
 import { noteList, type TeamNote } from "@/lib/team-notes";
 
 /** What every Bandeja part receives: the approved session of the page. */
@@ -117,7 +120,7 @@ export type OpenMatters = {
   closedMeetings: Set<string>;
   /** Own assignments still waiting for a firm answer. */
   waitingAssignments?: Set<string>;
-  /** Assignments that were declined and nobody took over. */
+  /** Declined posts nobody took over that this person solves in Responder. */
   unstaffed?: Set<string>;
   /** Assignments with a swap request pending. */
   pendingSwaps?: Set<string>;
@@ -234,11 +237,16 @@ export async function loadLeerData(
       assignmentIds.length
         ? client
             .from("assignments")
-            .select("id,status,replaced_by_id")
+            .select(
+              "id,status,replaced_by_id,meeting_id,meeting_required_positions(team_id,priority)",
+            )
             .in("id", assignmentIds)
         : null,
       meetingIds.length
-        ? client.from("meetings").select("id,status,date").in("id", meetingIds)
+        ? client
+            .from("meetings")
+            .select("id,status,date,parent_meeting_id")
+            .in("id", meetingIds)
         : null,
       swapIds.length
         ? client
@@ -267,20 +275,57 @@ export async function loadLeerData(
         id: string;
         status: string;
         replaced_by_id: string | null;
+        meeting_id: string;
+        meeting_required_positions: {
+          team_id: string;
+          priority: string;
+        } | null;
       }[];
       open.waitingAssignments = new Set(
         rows
           .filter((r) => r.status === "pending" || r.status === "unsure")
           .map((r) => r.id),
       );
-      open.unstaffed = new Set(
-        rows
-          .filter(
-            (r) =>
-              (r.status === "unavailable" || r.status === "unsure") &&
-              !r.replaced_by_id,
+      // Responder lists declined, required posts of the teams this person covers
+      // in a main meeting. Any other «No puedo» (an activity, an optional post, a
+      // parallel program, a team with its own Responsable) would show nowhere, so
+      // its notice stays in Leer.
+      const inResponder = new Set(
+        ((meetings?.data ?? []) as Record<string, unknown>[])
+          .filter((m) => !m.parent_meeting_id)
+          .map((m) => m.id),
+      );
+      const declined = rows.filter(
+        (r) =>
+          r.status === "unavailable" &&
+          !r.replaced_by_id &&
+          inResponder.has(r.meeting_id) &&
+          r.meeting_required_positions &&
+          r.meeting_required_positions.priority !== "optional",
+      );
+      const scope = declined.length
+        ? coverScope(
+            await loadNavContext(
+              client,
+              orgId,
+              userId,
+              permissionAsker(client),
+            ).catch(() => null),
           )
-          .map((r) => r.id),
+        : null;
+      open.unstaffed = new Set(
+        (
+          await assignableOnly(
+            (fn, args) => client.rpc(fn, args),
+            declined.filter(
+              (r) => !scope || scope.has(r.meeting_required_positions!.team_id),
+            ),
+            (r) => ({
+              meetingId: r.meeting_id,
+              teamId: r.meeting_required_positions?.team_id ?? null,
+            }),
+          )
+        ).map((r) => r.id),
       );
     }
   }

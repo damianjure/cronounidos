@@ -277,7 +277,9 @@ export const emptyCatalog: Catalog = {
 };
 export type Catalog = {
   teams: CatalogItem[];
-  people: CatalogItem[];
+  /** `teams`: ids of the person's teams, to tell same names apart.
+   *  `blocked`: suspended or deleted account, so it is not offered. */
+  people: (CatalogItem & { teams?: string[]; blocked?: boolean })[];
   roles: (CatalogItem & { teamId: string | null })[];
   blockTypes: (CatalogItem & { fieldSchema: FieldDefinition[] })[];
   songs: (CatalogItem & {
@@ -378,6 +380,16 @@ export function splitFullName(full: string) {
     lastName: words[words.length - 1],
   };
 }
+
+/** Who a select offers: not blocked accounts, unless already chosen there. */
+export function offerable<T extends { id: string; blocked?: boolean }>(
+  people: T[],
+  chosen: Iterable<string | null> = [],
+) {
+  const kept = new Set(chosen);
+  return people.filter((p) => !p.blocked || kept.has(p.id));
+}
+
 // Directory suggestions while typing: accent and case insensitive.
 export function matchPeople<T extends { name: string }>(
   people: T[],
@@ -638,13 +650,15 @@ export function copyForPreview(
       : [],
   };
 }
+/** The editor offers «Recargar» instead of «Reintentar» for this one. */
+export const VERSION_CONFLICT_MESSAGE =
+  "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
 export function readableError(
   error: { code?: string; message?: string } | null,
 ) {
   if (!error)
     return "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
-  if (isDbError(error, "versionConflict"))
-    return "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
+  if (isDbError(error, "versionConflict")) return VERSION_CONFLICT_MESSAGE;
   if (isDbError(error, "publishPermissionRequired"))
     return "No tenés permiso para publicar. Pedile a quien publica que lo revise.";
   if (isDbError(error, "reviewOutOfDate"))

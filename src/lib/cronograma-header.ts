@@ -6,6 +6,11 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import type { AnswerStatus } from "@/lib/status-chip";
+import {
+  coverageRanges,
+  matrixRows,
+  type MatrixRow,
+} from "@/lib/staffing/coverage";
 import { avatarUrls } from "@/lib/profile-photo";
 import { permissionRpc } from "@/lib/permission-rpc";
 
@@ -41,7 +46,7 @@ const RANK: Record<AnswerStatus, number> = {
   confirmed: 3,
 };
 
-export type Face = {
+type Face = {
   personId: string;
   name: string;
   status: AnswerStatus;
@@ -52,83 +57,84 @@ export type Face = {
   /** Signed link to the photo, when the person has one and the viewer may see it. */
   photoUrl?: string | null;
 };
-/** One team of a meeting: its people (who still waits first) and the count. */
+/** One team of a meeting: its people (who still waits first) and its posts. */
 export type TeamRing = {
   name: string;
   people: Face[];
   confirmed: number;
   total: number;
+  /** Required posts with nobody assigned. */
+  vacant: number;
 };
-// An assignment with no team is the meeting's own post.
-const NO_TEAM = "Sin equipo";
 
-/**
- * One face per person with the answer that still waits (the same rule as the
- * meeting's own count), and how many of them confirmed. An empty read says
- * nothing, so it gives `null` rather than «0/0».
- */
-function summarizePeople(
-  rows: {
-    personId: string;
-    personName: string;
-    status: AnswerStatus;
-    avatarPath?: string | null;
-    canEditNote?: boolean;
-  }[],
-) {
-  const byPerson = new Map<string, typeof rows>();
+type PersonRow = Pick<ConfirmationRow, "personId" | "personName" | "status"> & {
+  teamName?: string | null;
+  avatarPath?: string | null;
+  canEditNote?: boolean;
+};
+
+/** One face per person, with the answer that still waits. */
+function facesOf(rows: PersonRow[]): Face[] {
+  const byPerson = new Map<string, PersonRow[]>();
   for (const row of rows) {
     const own = byPerson.get(row.personId) ?? [];
     own.push(row);
     byPerson.set(row.personId, own);
   }
-  const people: Face[] = [...byPerson].map(([personId, own]) => ({
-    personId,
-    name: own[0].personName,
-    status: personStatus(own as ConfirmationRow[]),
-    photoPath: own.find((row) => row.avatarPath)?.avatarPath ?? null,
-    canReplace: own.some((row) => row.canEditNote === true),
-  }));
-  people.sort((a, b) => RANK[a.status] - RANK[b.status]);
-  return {
-    people,
-    confirmed: people.filter((p) => p.status === "confirmed").length,
-    total: people.length,
-  };
+  return [...byPerson]
+    .map(([personId, own]) => ({
+      personId,
+      name: own[0].personName,
+      status: personStatus(own as ConfirmationRow[]),
+      photoPath: own.find((row) => row.avatarPath)?.avatarPath ?? null,
+      canReplace: own.some((row) => row.canEditNote === true),
+    }))
+    .sort((a, b) => RANK[a.status] - RANK[b.status]);
 }
 
+/**
+ * The count is the one of «Personas» (owner, 23/12/2026): required posts
+ * confirmed, never people. The people only fill each team's sheet. Without
+ * required posts there is nothing to count, so it gives `null`.
+ */
 export function faceSummary(
-  rows: (Pick<ConfirmationRow, "personId" | "personName" | "status"> & {
-    teamName?: string | null;
-    avatarPath?: string | null;
-    canEditNote?: boolean;
-  })[],
+  rows: PersonRow[],
+  posts: Pick<MatrixRow, "teamName" | "priority" | "status">[],
 ): {
-  people: Face[];
   confirmed: number;
   total: number;
+  /** Required posts whose person answered «no puedo». */
+  unavailable: number;
   teams: TeamRing[];
 } | null {
-  if (rows.length === 0) return null;
-  // The same rule, team by team: a person counts once in each team they serve.
-  const byTeam = new Map<string, typeof rows>();
-  for (const row of rows) {
-    const key = row.teamName ?? NO_TEAM;
-    const own = byTeam.get(key) ?? [];
-    own.push(row);
-    byTeam.set(key, own);
-  }
-  const teams: TeamRing[] = [...byTeam].map(([name, own]) => ({
-    name,
-    ...summarizePeople(own),
-  }));
+  const required = posts.filter((post) => post.priority !== "optional");
+  if (required.length === 0) return null;
+  const count = (list: typeof required, status: MatrixRow["status"]) =>
+    list.filter((post) => post.status === status).length;
+  const teams = [...new Set(required.map((post) => post.teamName))].map(
+    (name): TeamRing => {
+      const own = required.filter((post) => post.teamName === name);
+      return {
+        name,
+        people: facesOf(rows.filter((row) => row.teamName === name)),
+        confirmed: count(own, "confirmed"),
+        total: own.length,
+        vacant: count(own, null),
+      };
+    },
+  );
   // Teams that still wait come first, then by name.
   teams.sort(
     (a, b) =>
       Number(a.confirmed === a.total) - Number(b.confirmed === b.total) ||
       a.name.localeCompare(b.name, "es", { sensitivity: "base" }),
   );
-  return { ...summarizePeople(rows), teams };
+  return {
+    confirmed: count(required, "confirmed"),
+    total: required.length,
+    unavailable: count(required, "unavailable"),
+    teams,
+  };
 }
 
 type Client = Extract<
@@ -148,10 +154,9 @@ type Summary = NonNullable<ReturnType<typeof faceSummary>>;
  * list). Decoration only: a failure just leaves the initials.
  */
 async function attachPhotos(client: Client, faces: Map<string, Summary>) {
-  const everyone = [...faces.values()].flatMap((summary) => [
-    ...summary.people,
-    ...summary.teams.flatMap((team) => team.people),
-  ]);
+  const everyone = [...faces.values()].flatMap((summary) =>
+    summary.teams.flatMap((team) => team.people),
+  );
   const urls = await avatarUrls(
     client,
     everyone.map((person) => person.photoPath),
@@ -296,28 +301,46 @@ export async function countUpcoming(
 }
 
 /**
- * The faces of each meeting, from the confirmations reader the meeting itself
- * uses. A failed or refused read leaves that card without faces; it is
- * decoration and never takes the list down.
+ * The coverage of each meeting: its required posts, from the reader Calendario
+ * uses, and its people, from the meeting's own confirmations. A failed or
+ * refused read leaves that card without it; it never takes the list down.
  */
-export async function loadFaces(client: Client, meetingIds: string[]) {
-  const faces = new Map<string, NonNullable<ReturnType<typeof faceSummary>>>();
-  await Promise.all(
-    meetingIds.map(async (id) => {
-      try {
-        const response = await client.rpc("get_meeting_confirmations", {
-          p_meeting: id,
-        });
-        if (response.error) return;
-        const snapshot = confirmationSnapshot.safeParse(response.data);
-        if (!snapshot.success) return;
-        const summary = faceSummary(snapshot.data.assignments);
-        if (summary) faces.set(id, summary);
-      } catch {
-        /* the card stays without faces */
-      }
-    }),
-  );
+export async function loadFaces(
+  client: Client,
+  orgId: string,
+  meetings: { id: string; date: string }[],
+) {
+  const faces = new Map<string, Summary>();
+  if (meetings.length === 0) return faces;
+  try {
+    const reads = await Promise.all([
+      Promise.all(
+        coverageRanges(meetings.map((m) => m.date).sort()).map((range) =>
+          client.rpc("coverage_matrix", { p_org: orgId, ...range }),
+        ),
+      ),
+      Promise.all(
+        meetings.map((m) =>
+          client.rpc("get_meeting_confirmations", { p_meeting: m.id }),
+        ),
+      ),
+    ]);
+    if (reads[0].some((read) => read.error)) return faces;
+    const posts = reads[0].flatMap((read) => matrixRows.parse(read.data));
+    meetings.forEach(({ id }, index) => {
+      const response = reads[1][index];
+      if (response.error) return;
+      const snapshot = confirmationSnapshot.safeParse(response.data);
+      if (!snapshot.success) return;
+      const summary = faceSummary(
+        snapshot.data.assignments,
+        posts.filter((post) => post.meetingId === id),
+      );
+      if (summary) faces.set(id, summary);
+    });
+  } catch {
+    return faces; /* the cards stay without coverage */
+  }
   await attachPhotos(client, faces);
   return faces;
 }

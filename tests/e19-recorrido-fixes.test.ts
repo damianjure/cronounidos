@@ -53,12 +53,15 @@ import Catalogos from "../src/app/(interno)/cronograma/catalogos/page";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 import { BlockPicker } from "@/components/editor/block-picker";
 import { PredefinedBlockMenu } from "@/components/editor/parts-editor";
+import { readAppCss } from "./helpers/app-css";
+import {
+  readDetailPanelSource,
+  readEditorSource,
+} from "./helpers/editor-sources";
 
 // EDIT-14: el editor se reparte entre el raíz y el panel de detalle.
-const editor =
-  readFileSync("src/components/editor/meeting-editor.tsx", "utf8") +
-  readFileSync("src/components/editor/detail-panel.tsx", "utf8");
-const css = readFileSync("src/app/globals.css", "utf8");
+const editor = readEditorSource() + readDetailPanelSource();
+const css = readAppCss();
 
 const table = (rows: unknown[]) => {
   const c: Record<string, unknown> = {};
@@ -149,37 +152,42 @@ it("borrar la actividad abierta en el panel móvil cierra el panel", () => {
     /function removeWithUndo\(key: string\) \{[\s\S]*?\n {2}\}\n/,
   )?.[0];
   expect(fn).toBeDefined();
-  expect(fn).toMatch(/editStack\.current === key/);
-  expect(fn).toMatch(/editBefore\.current = null;\s*editStack\.close\(\)/);
+  expect(fn).toMatch(/\bcloseIfEditing\(key\)/);
+  expect(editor).toContain("closeIfEditing: sheet.closeIfEditing,");
+  const close = editor.match(
+    /function closeIfEditing\(key: string\) \{[\s\S]*?\n {2}\}\n/,
+  )?.[0];
+  expect(close).toMatch(/editStack\.current !== key\) return;/);
+  expect(close).toMatch(/editBefore\.current = null;\s*editStack\.close\(\)/);
 });
 
 // R-4 · The «…» menu is one popover with three items alike.
 it("el menú «…» agrupa sus tres ítems con el mismo estilo", () => {
   const menu = editor.match(
-    /<details className="block-menu"[\s\S]*?<\/details>/,
+    /<OverflowMenu\s+label="Más acciones de actividad"[\s\S]*?<\/OverflowMenu>/,
   )?.[0];
   expect(menu).toBeDefined();
-  expect(menu).toContain('className="block-menu-panel"');
+  expect(menu).toContain('className="block-menu"');
   // «Eliminar» is a ghost button like «Duplicar», not a bordered icon button.
   expect(menu).not.toContain('className="icon-button"');
   expect(menu).toMatch(
     /<Button[^>]*aria-label=\{`Eliminar \$\{active\.name\}`\}/,
   );
   expect(menu).toContain("Eliminar");
-  expect(cssValue(".block-menu-panel", "position")).toBe("absolute");
-  expect(cssValue(".block-menu-panel", "z-index")).toBeDefined();
-  expect(cssValue(".block-menu-panel", "background")).toBe("var(--panel)");
-  expect(cssValue(".block-menu-panel button", "justify-content")).toBe(
+  expect(cssValue(".overflow-menu-panel", "position")).toBe("absolute");
+  expect(cssValue(".overflow-menu-panel", "z-index")).toBeDefined();
+  expect(cssValue(".overflow-menu-panel", "background")).toBe("var(--panel)");
+  expect(cssValue(".overflow-menu-panel button", "justify-content")).toBe(
     "flex-start",
   );
 });
 
 it("el menú «…» conserva Duplicar, Guardar como plantilla de actividad y el borrado con su nombre accesible", () => {
   const menu = editor.match(
-    /<details className="block-menu"[\s\S]*?<\/details>/,
+    /<OverflowMenu\s+label="Más acciones de actividad"[\s\S]*?<\/OverflowMenu>/,
   )?.[0];
   expect(menu).toContain("Duplicar actividad");
   expect(menu).toContain("Guardar como plantilla de actividad");
   expect(menu).toContain("requestDelete(active.clientKey)");
-  expect(menu).toContain('aria-label="Más acciones de actividad"');
+  expect(menu).toContain('label="Más acciones de actividad"');
 });

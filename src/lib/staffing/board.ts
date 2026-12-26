@@ -1,10 +1,11 @@
 import type { requireAccess } from "@/lib/auth";
 import { isDbError } from "@/lib/db-errors";
 import { unavailableOn } from "@/lib/availability/model";
-import { isWaiting } from "@/lib/confirmations/model";
+import { isWaiting, saidNoTo } from "@/lib/confirmations/model";
 import { assignList, availabilityOf, servedSummary } from "./assign-list";
 import { coverageProgress, type MatrixRow } from "./coverage";
 import { blockStaffing, conflicts, staffing } from "./model";
+import { readAll } from "@/lib/read-all";
 
 export type ApprovedAccess = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
@@ -24,6 +25,10 @@ type ParticipationLead = {
   canSet: boolean;
   candidates: { id: string; name: string }[];
 };
+type DeclinedPost = Parameters<typeof saidNoTo>[0] & {
+  person_id: string;
+  meeting_required_positions: { team_id: string };
+};
 type LiveReplacement = {
   id: string;
   team_id: string;
@@ -35,6 +40,16 @@ type LiveReplacement = {
   proposed_person_id: string | null;
   manual: boolean;
   requested_at: string;
+};
+
+type Person = { id: string; name: string };
+type LeadService = {
+  team_id: string;
+  person_id: string;
+  /** Null until it is answered for the meeting's day. */
+  serves: boolean | null;
+  ask: boolean;
+  day: string;
 };
 
 /**
@@ -65,6 +80,8 @@ export async function loadPositionsBoard(
     leadResult,
     linkStatus,
     replacementsResult,
+    declinedResult,
+    leadServiceResult,
   ] = await Promise.all([
     access.client.rpc("get_staffing_conflicts", { p_meeting: id }),
     access.client.rpc("get_block_staffing", { p_meeting: id }),
@@ -82,6 +99,18 @@ export async function loadPositionsBoard(
       .eq("meeting_id", id)
       .in("status", ["needed", "proposed", "accepted"])
       .order("requested_at"),
+    // Every «No puedo» to a post of this meeting, also the ones already covered
+    // by somebody else (the read policy filters by team).
+    access.client
+      .from("assignments")
+      .select(
+        "person_id,responded_at,meeting_required_positions!inner(team_id),assignment_events(event,at)",
+      )
+      .eq("meeting_id", id)
+      .eq("status", "unavailable"),
+    // «¿Vos también vas a servir?». An addition: if it fails nobody is asked
+    // and nobody is hidden.
+    access.client.rpc("meeting_lead_service", { p_meeting: id }),
   ]);
   if (conflictResult.error)
     throw new Error("No se pudieron verificar los solapamientos.");
@@ -104,6 +133,25 @@ export async function loadPositionsBoard(
   const staffNames = new Map(
     view.teams.flatMap((t) => t.people.map((x) => [x.id, x.name] as const)),
   );
+  const leadService = Array.isArray(leadServiceResult.data)
+    ? (leadServiceResult.data as LeadService[])
+    : [];
+  // «Sí» is for the meeting's own day: it says nothing about another date (the
+  // copy preview reads the source meeting for the new one).
+  const serving = (teamId: string) =>
+    leadService
+      .filter((l) => l.team_id === teamId && l.serves && l.day === day)
+      .map((l) => l.person_id);
+  // A Responsable who only organizes this meeting is not offered to be picked.
+  // Their own row says so: «Carla (vos)».
+  const teamPeople = (team: { id: string; people: Person[] }): Person[] =>
+    team.people.flatMap((p) => {
+      const lead = leadService.find(
+        (l) => l.team_id === team.id && l.person_id === p.id,
+      );
+      if (lead?.serves === false) return [];
+      return lead?.ask ? { ...p, name: `${p.name} (vos)` } : p;
+    });
   const positionLabel = new Map(
     view.teams.flatMap((t) =>
       t.positions.map((x) => [x.id, `${x.role} ${x.index}`] as const),
@@ -118,16 +166,49 @@ export async function loadPositionsBoard(
   // Teams whose answers the database was asked for and returned.
   const answeredTeams = new Set<string>();
   // A reading that broke (not a «Forbidden»): the sheet says so and retries.
-  const uncheckedTeams = new Set<string>();
+  const uncheckedTeams = new Set<string>(
+    declinedResult.error ? view.teams.map((t) => t.id) : [],
+  );
+  // Who said «No puedo» to a post of this meeting and holds no other one. As
+  // every answer, it counts only in the team it was given to.
+  const holding = new Set(
+    view.teams
+      .flatMap((t) => t.positions)
+      .flatMap((p) =>
+        p.assignment && p.assignment.status !== "unavailable"
+          ? [p.assignment.personId]
+          : [],
+      ),
+  );
+  const declined = ((declinedResult.data ?? []) as unknown as DeclinedPost[])
+    .filter((row) => saidNoTo(row) && !holding.has(row.person_id))
+    .map((row) => ({
+      teamId: row.meeting_required_positions.team_id,
+      personId: row.person_id,
+    }));
   const askedByTeam = new Map<string, boolean | null>();
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
   const servedByTeam = new Map<string, ReturnType<typeof servedSummary>>();
+  // Who is known to have no account, with their function. The answers of the day
+  // carry it for the people asked; on a published meeting `unreachable_people`
+  // adds everybody else (without a function) and names the blocked accounts.
+  const noAccountByTeam = new Map<string, Map<string, string | null>>();
   // Six months is enough to tell who has not served lately, and bounds the read.
   const since = day
     ? new Date(Date.parse(day) - 183 * 86_400_000).toISOString().slice(0, 10)
     : "";
-  const [away, , published] = await Promise.all([
+  // A «puedo» only confirms when the published date is that same day.
+  const meetingRead = day
+    ? Promise.resolve(
+        access.client
+          .from("meetings")
+          .select("date,start_local_time,status")
+          .eq("id", id)
+          .maybeSingle(),
+      )
+    : null;
+  const [away, , published, unreachable] = await Promise.all([
     day
       ? access.client
           .from("person_unavailability")
@@ -145,23 +226,40 @@ export async function loadPositionsBoard(
               }),
               access.client.rpc("team_offered_days", { p_team: t.id }),
               // Same rows the person already reads (assign or confirm).
-              access.client
-                .from("assignments")
-                .select(
-                  "person_id,meetings!inner(id,date),meeting_required_positions!inner(team_id)",
-                )
-                .eq("meeting_required_positions.team_id", t.id)
-                .eq("status", "confirmed")
-                .is("replaced_by_id", null)
-                .gte("meetings.date", since)
-                .lt("meetings.date", day),
+              readAll(
+                () =>
+                  access.client
+                    .from("assignments")
+                    .select(
+                      "person_id,meetings!inner(id,date),meeting_required_positions!inner(team_id)",
+                    )
+                    .eq("meeting_required_positions.team_id", t.id)
+                    .eq("status", "confirmed")
+                    .is("replaced_by_id", null)
+                    .gte("meetings.date", since)
+                    .lt("meetings.date", day),
+                ["id"],
+              ),
             ]);
             const broke = (read: {
               error?: { code?: string; message: string } | null;
             }) => Boolean(read.error) && !isDbError(read.error, "forbidden");
             const answers = Array.isArray(r.data)
-              ? (r.data as { person_id: string; answer: string }[])
+              ? (r.data as {
+                  person_id: string;
+                  answer: string;
+                  has_account?: boolean;
+                  role_name?: string | null;
+                }[])
               : null;
+            noAccountByTeam.set(
+              t.id,
+              new Map(
+                (answers ?? [])
+                  .filter((x) => x.has_account === false)
+                  .map((x) => [x.person_id, x.role_name ?? null]),
+              ),
+            );
             // Either reading broken leaves the groups unproven.
             const unchecked = broke(r) || broke(o);
             if (unchecked) uncheckedTeams.add(t.id);
@@ -199,15 +297,21 @@ export async function loadPositionsBoard(
           }),
         )
       : null,
-    // A «puedo» only confirms when the published date is that same day.
-    day
-      ? access.client
-          .from("meetings")
-          .select("date,start_local_time")
-          .eq("id", id)
-          .maybeSingle()
-      : null,
+    meetingRead,
+    // Blocked accounts are never offered. Failing leaves what the answers of
+    // the day already say.
+    readAll(
+      () => access.client.rpc("unreachable_people", { p_org: access.orgId }),
+      ["person_id"],
+    ),
   ]);
+  const unreachableRows = Array.isArray(unreachable?.data)
+    ? (unreachable.data as { person_id: string; reason: string }[])
+    : [];
+  const reasonOf = new Map(
+    unreachableRows.map((row) => [row.person_id, row.reason]),
+  );
+  const reachable = (p: Person) => reasonOf.get(p.id) !== "blocked";
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const unavailable = day
     ? unavailableOn(away.data ?? [], day)
@@ -215,32 +319,45 @@ export async function loadPositionsBoard(
   const meetingRow = published?.data as {
     date?: string;
     start_local_time?: string;
+    status?: string;
   } | null;
+  // Only a published meeting notifies, so only then is «no account» told.
+  const notifies = meetingRow?.status === "published";
   const publishedDate = meetingRow?.date;
   const sameDay = publishedDate ? publishedDate === day : undefined;
   // The database only returns answers from today on.
   const pastDay = Boolean(day && day < new Date().toISOString().slice(0, 10));
   const teamFacts = (teamId: string) => ({
-    canSaid: canByTeam.get(teamId) ?? new Set<string>(),
+    canSaid: new Set([...(canByTeam.get(teamId) ?? []), ...serving(teamId)]),
     offered: offeredByTeam.get(teamId) ?? new Set<string>(),
-    cannot: cannotByTeam.get(teamId) ?? new Set<string>(),
-    unsure: unsureByTeam.get(teamId) ?? new Set<string>(),
+    cannot: new Set([
+      ...(cannotByTeam.get(teamId) ?? []),
+      ...declined
+        .filter((row) => row.teamId === teamId)
+        .map((row) => row.personId),
+    ]).difference(new Set(serving(teamId))),
+    unsure: (unsureByTeam.get(teamId) ?? new Set<string>()).difference(
+      new Set(serving(teamId)),
+    ),
     away: unavailable,
   });
   let unscopedPeople: { id: string; name: string }[] = [];
   if (blockPeople.some((a) => a.teamId === null)) {
-    const people = await access.client
-      .from("people")
-      .select("id,first_name,last_name")
-      .eq("org_id", access.orgId)
-      .eq("active", true)
-      .order("first_name");
+    const people = await readAll(
+      () =>
+        access.client
+          .from("people")
+          .select("id,first_name,last_name")
+          .eq("org_id", access.orgId)
+          .eq("active", true)
+          .order("first_name"),
+      ["id"],
+    );
     if (people.error)
       throw new Error("No se pudieron consultar las personas autorizadas.");
-    unscopedPeople = (people.data ?? []).map((p) => ({
-      id: p.id,
-      name: `${p.first_name} ${p.last_name}`,
-    }));
+    unscopedPeople = (people.data ?? [])
+      .map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}` }))
+      .filter(reachable);
   }
   const coverage = coverageProgress(
     view.teams.flatMap((team): MatrixRow[] =>
@@ -289,6 +406,10 @@ export async function loadPositionsBoard(
     unscopedPeople,
     coverage,
     pendingLeaders,
+    teamPeople,
+    /** The caller's own question for a team; undefined when it is not asked. */
+    ownService: (teamId: string) =>
+      leadService.find((l) => l.team_id === teamId && l.ask),
     /** The assignment sheet of one post: the team without its current holder. */
     assignGroups: (teamId: string, positionId: string) => {
       const team = view.teams.find((t) => t.id === teamId);
@@ -305,7 +426,9 @@ export async function loadPositionsBoard(
         ]);
       }
       return assignList(
-        team.people.filter((p) => p.id !== position?.assignment?.personId),
+        teamPeople(team).filter(
+          (p) => p.id !== position?.assignment?.personId && reachable(p),
+        ),
         {
           ...teamFacts(teamId),
           asked: askedByTeam.get(teamId) ?? false,
@@ -317,12 +440,20 @@ export async function loadPositionsBoard(
         },
       );
     },
+    /** People of a team known to have no account, with their function. */
+    withoutAccount: (teamId: string) => {
+      const known = new Map<string, string | null>(noAccountByTeam.get(teamId));
+      for (const p of view.teams.find((t) => t.id === teamId)?.people ?? [])
+        if (notifies && reasonOf.get(p.id) === "none" && !known.has(p.id))
+          known.set(p.id, null);
+      return known;
+    },
     /** The list of an activity's «Responsables», per team. */
     pickerTeams: () =>
       view.teams.map((t) => ({
         id: t.id,
         unchecked: uncheckedTeams.has(t.id),
-        groups: assignList(t.people, listFacts(t.id)),
+        groups: assignList(teamPeople(t), listFacts(t.id)),
       })),
     /** True only when the reading worked and nobody was asked for the day. */
     nobodyAsked: (teamId: string) => askedByTeam.get(teamId) === false,

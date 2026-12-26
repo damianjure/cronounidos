@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ReceivedObservations } from "@/components/cierre/observations";
 import { readMeetingObservations } from "@/lib/cierre-observations";
 import { readLive } from "@/lib/live-actions";
+import { loadMeetingFacts } from "@/lib/meeting-facts";
 import { loadMeetingNav } from "@/lib/meeting-nav";
 import { sendObservation } from "./actions";
 
@@ -57,7 +58,7 @@ export default async function Observation({
       : undefined;
   return (
     <>
-      <MeetingHeading nav={nav} />
+      <MeetingHeading nav={nav} facts={await loadMeetingFacts(id)} />
       <MeetingNav id={id} moment="envivo" bare />
       {query.ok && (
         <p className="notice" role="status">

@@ -107,7 +107,7 @@ export function AssignPicker({
                     {person.detail && <small>{person.detail}</small>}
                   </span>
                   {person.away && (
-                    <span className="pill" data-state="unavailable">
+                    <span className="st" data-tone="bad">
                       No disponible
                     </span>
                   )}
@@ -117,7 +117,7 @@ export function AssignPicker({
                     {person.away && (
                       <Field
                         id={`${idPrefix}-motivo`}
-                        label="Motivo para asignarla igual"
+                        label="Motivo para asignar igual"
                         hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
                       >
                         {(attrs) => (

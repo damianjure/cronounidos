@@ -19,7 +19,7 @@ const payload = {
 };
 const notice = (
   kind: string,
-  extra: Record<string, string | number | string[]> = {},
+  extra: Record<string, string | number | boolean | string[]> = {},
 ) =>
   assignmentNoticeList.parse([
     {
@@ -150,6 +150,14 @@ it("reminders invite an answer; planning notices name the person and point to Pu
     detail:
       "Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
   });
+  expect(
+    noticeText(
+      notice("planner_unavailable_response", {
+        person: "Ana Ficticia",
+        leftTeam: true,
+      }),
+    ).title,
+  ).toBe("Ana Ficticia dejó el equipo");
   expect(
     noticeText(
       notice("planner_unavailability_conflict", { person: "Ana Ficticia" }),
@@ -351,6 +359,9 @@ describe("task notices", () => {
       "retirado",
     );
     expect(canRespond("rehearsal_team_withdrawn")).toBe(false);
+    const declined = notice("rehearsal_team_withdrawn");
+    declined.payload_json.declined = true;
+    expect(noticeText(declined).title).toBe("Multimedia no va al ensayo");
   });
   it("tells about live replacement", () => {
     for (const k of [
@@ -517,7 +528,7 @@ it("no screen invents a reason when none was written", () => {
   for (const file of [
     "src/components/respuestas/confirm-tab.tsx",
     "src/components/bandeja/responder.tsx",
-    "src/components/meeting/personas-confirmations.tsx",
+    "src/components/meeting/person-sheet.tsx",
     "src/lib/notifications/model.ts",
   ])
     expect(readFileSync(file, "utf8")).not.toContain("Sin motivo");

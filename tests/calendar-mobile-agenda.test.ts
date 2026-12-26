@@ -1,11 +1,11 @@
 import { resolveDesignTokens } from "./helpers/css-rules";
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
 import { CalendarMonth } from "@/components/calendar/calendar-month";
 import { MobileLayoutContext } from "@/components/use-mobile-layout";
 import { monthRange } from "@/lib/calendar/model";
+import { readAppCss } from "./helpers/app-css";
 
 const range = monthRange("2026-11");
 const render = (mobile: boolean) =>
@@ -17,18 +17,19 @@ const render = (mobile: boolean) =>
         meetings: [],
         range,
         canCreate: true,
+        today: "2026-11-01",
         initialDay: "2026-11-13",
       }),
     ),
   );
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("the day is chosen from the grid only, on a phone and on desktop", () => {
   for (const mobile of [true, false]) {
     const html = render(mobile);
     expect(html).not.toContain("<select");
     expect(html).not.toContain("Día seleccionado");
-    expect(html).toContain("Agenda del día seleccionado");
+    expect(html).toContain("Reuniones del día");
     expect(html).toContain("Ver reuniones del 13 de noviembre");
     expect(html).toContain("+ Crear reunión para el 13 de noviembre");
   }
@@ -59,6 +60,7 @@ it("the selected day's meetings dropdown arrives open", () => {
       meetings: three,
       range,
       canCreate: false,
+      today: "2026-11-01",
       initialDay: "2026-11-13",
     }),
   );

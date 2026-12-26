@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 // Ola 1 corrections (critical review): CSS measured by rule, no DOM.
 
@@ -44,24 +45,19 @@ it("the block title column has min-width 0 and break-word (not anywhere)", () =>
   ).toBe("break-word");
 });
 
-// 7. The page reserves the action bar's height even when it wraps to two rows.
-it("the editor page reserves the action bar variable (two rows at 200 %)", () => {
-  expect(cssValue(":root", "--editor-actionbar-h")).toBe("130px");
-  expect(
-    cssValue(".shell:has(.editor-actionbar) .main", "padding-bottom"),
-  ).toMatch(/var\(--editor-actionbar-h\)/);
-});
-
 // 8. Preparar / En vivo / Cierre fit at 200 % without overflowing the panel.
 it("the meeting tabs can shrink and never overflow their container", () => {
-  expect(cssValue(".reunion-tabs a", "min-width")).toBe("0");
-  expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");
-  expect(cssValue(".reunion-tabs", "overflow-x")).toBe("auto");
+  // The row scrolls instead of squeezing or overflowing its container.
+  const css = readAppCss();
+  expect(css).toMatch(
+    /\.filter-pills\) \{[^}]*max-width: 100%;[^}]*overflow-x: auto/,
+  );
+  expect(css).toMatch(/> :is\(a, button\) \{[^}]*white-space: nowrap/);
 });
 
 // 9. The bordered ghost button is scoped to alert dialogs and a /mi-area class.
 it("the bordered ghost reaches only alertdialogs and .mi-area-ghost", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).not.toMatch(/member-list form \.button-ghost/);
   expect(css).not.toMatch(/(^|,\s*)dialog \.button-ghost/m);
   for (const sel of ['[role="alertdialog"] .button-ghost', ".mi-area-ghost"]) {
@@ -69,7 +65,7 @@ it("the bordered ghost reaches only alertdialogs and .mi-area-ghost", () => {
     expect(cssValue(sel, "min-height"), sel).toBe("44px");
   }
   for (const file of [
-    "src/app/(interno)/mi-area/page.tsx",
+    "src/components/area/area-tasks.tsx",
     "src/app/(interno)/mi-area/equipo/page.tsx",
   ]) {
     const source = readFileSync(file, "utf8");

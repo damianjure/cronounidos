@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { agendaTone } from "@/lib/agenda/model";
+import { readAppCss } from "./helpers/app-css";
 
 const base = {
   name: "",
@@ -35,7 +35,7 @@ it("groups rows by what they are", () => {
   expect(agendaTone({ ...base, name: "Anuncios" })).toBeUndefined();
 });
 it("styles each tone with existing tokens only", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   for (const t of ["music", "speaker", "forum", "rest"])
     expect(css).toMatch(
       new RegExp(`\\.agenda-node\\[data-tone="${t}"\\] \\{ --tone: var\\(--`),

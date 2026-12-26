@@ -1,10 +1,13 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import type { Catalog } from "@/lib/editor/model";
 import { quickAddMatches } from "@/lib/editor/quick-add";
 
 type BlockType = Catalog["blockTypes"][number];
+
+/** A tap on a button does not take the focus: an open keyboard stays open. */
+const keepFocus = (event: MouseEvent) => event.preventDefault();
 
 /**
  * «Escribí una actividad y Enter» (owner, 12/12/2026): the first pass of the
@@ -26,6 +29,8 @@ export function QuickAdd({
 }) {
   const [text, setText] = useState("");
   const [announce, setAnnounce] = useState("");
+  // Enter while the previous one is still being saved: it goes in right after.
+  const [waiting, setWaiting] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const { chips, exact } = quickAddMatches(types, text);
@@ -33,22 +38,30 @@ export function QuickAdd({
   const add = (name: string, type: BlockType | null) => {
     const clean = name.trim();
     if (!clean || busy) return;
+    setWaiting(false);
     onAdd(clean, type);
     setText("");
-    setAnnounce(`${clean} agregada al final.`);
+    setAnnounce(`Se agregó «${clean}» al final.`);
     // The new row pushes the field down: keep it in view for the next one.
-    requestAnimationFrame(() => {
-      input.current?.focus();
-      input.current?.scrollIntoView({ block: "nearest" });
-    });
+    requestAnimationFrame(() =>
+      input.current?.scrollIntoView({ block: "nearest" }),
+    );
   };
+  const addWaiting = useRef(() => {});
+  useEffect(() => {
+    addWaiting.current = () => add(text, exact);
+  });
+  useEffect(() => {
+    if (waiting && !busy) addWaiting.current();
+  }, [waiting, busy]);
 
   return (
     <form
       className="quick-add"
       onSubmit={(event) => {
         event.preventDefault();
-        add(text, exact);
+        if (busy) setWaiting(Boolean(text.trim()));
+        else add(text, exact);
       }}
     >
       <label className="visually-hidden" htmlFor={id}>
@@ -63,15 +76,18 @@ export function QuickAdd({
           maxLength={200}
           autoComplete="off"
           enterKeyHint="done"
-          disabled={busy}
           placeholder="Escribí una actividad y Enter"
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setWaiting(false);
+          }}
         />
         <button
           type="submit"
           className="icon-button"
           aria-label="Agregar a la lista"
-          disabled={busy || !text.trim()}
+          disabled={!text.trim()}
+          onMouseDown={keepFocus}
         >
           <Plus size={20} aria-hidden="true" />
         </button>
@@ -83,6 +99,7 @@ export function QuickAdd({
               type="button"
               className="quick-chip"
               disabled={busy}
+              onMouseDown={keepFocus}
               onClick={() => add(type.name, type)}
             >
               {type.name}

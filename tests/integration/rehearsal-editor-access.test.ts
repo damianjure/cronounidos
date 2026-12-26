@@ -1,4 +1,3 @@
-import { readFileSync, readdirSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actor, createDb, id } from "./support/e20-db";
@@ -55,11 +54,7 @@ let db: PGlite; // todas las migraciones (después)
 let before: PGlite; // sin esta migración (antes)
 
 async function boot(include: boolean) {
-  const database = await createDb();
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    if (!include && file === migration) continue;
-    await database.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  }
+  const database = await createDb((file) => include || file !== migration);
   await database.exec(`
 insert into public.organizations(id,name,slug) values ('${org}','Iglesia Ficticia','re-a'),('${otherOrg}','Otra','re-b');
 insert into auth.users(id) values ${everyone.map((n) => `('${id(n)}')`).join(",")};

@@ -159,6 +159,16 @@ it("assignments list only the caller's own meetings, once each, with a link to r
         "Encuentro D",
         "2099-11-22T13:30:00Z",
       ),
+      row(
+        "66666666-6666-4666-8666-666666666666",
+        "Encuentro E",
+        "2099-11-29T13:30:00Z",
+      ),
+      row(
+        "77777777-7777-4777-8777-777777777777",
+        "Encuentro F",
+        "2099-12-06T13:30:00Z",
+      ),
     ],
     error: null,
   });
@@ -169,17 +179,18 @@ it("assignments list only the caller's own meetings, once each, with a link to r
     expect.anything(),
   );
   expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
-  // «Tus fechas» keeps every assignment as a whole-row link with its state
-  // chip, then «Días que puedo servir»; «Para hacer» only summarizes them.
+  // «Tus fechas» keeps every assignment (with «Responder» here, since this
+  // viewer edits meetings), then «Días que puedo servir».
   const dates = html.slice(html.indexOf("Tus fechas"));
   expect(dates).toContain("Tus fechas");
   expect(dates).toContain(
     'href="/bandeja?tab=responder&amp;meeting=22222222-2222-4222-8222-222222222222"',
   );
   expect(dates).toContain("Encuentro A");
-  expect(html).not.toContain("Encuentro D");
+  expect(html).not.toContain("Encuentro F");
   expect(dates).toContain("Ver todas las reuniones");
-  expect(dates.match(/class="tap-row"/g)).toHaveLength(5);
+  // Five dates and «Días»: «Ver todas las reuniones» is a text link here.
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(6);
   expect(dates).toContain("Días que puedo servir");
 });
 it("an administrator without own assignments sees none, even with meetings to manage", async () => {

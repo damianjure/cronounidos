@@ -162,8 +162,7 @@ describe("el equipo del día y quién lidera", () => {
     const html = render(
       h(WorshipDayTeam, { meetingId: meeting, day: day(), editable: true }),
     );
-    expect(html).toContain("opcional");
-    expect(html).toContain("después");
+    expect(html).toContain("Todavía no elegiste a nadie");
     // Nada obligatorio: se puede guardar sin elegir a nadie y seguir cargando.
     expect(html).not.toMatch(/<(input|select)[^>]*required/);
     expect(html).toContain("Ana Martínez");
@@ -186,26 +185,65 @@ describe("el equipo del día y quién lidera", () => {
     // Todas las personas de Música son pills; las dos elegidas están marcadas.
     expect(html).toContain("Ana Martínez");
     expect(html).toContain("Luis Pérez");
-    expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
+    // Y quien lidera lo está también en su propia pregunta.
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(3);
     expect(html).toContain("Lidera");
     expect(html).toContain("★");
     // El formulario manda las elegidas y quién lidera.
     expect(html).toContain(`name="person" value="${uid(2)}"`);
     expect(html).toContain(`name="person" value="${uid(1)}"`);
     expect(html).toContain(`name="leader" value="${uid(1)}"`);
-    // Con líder marcado se puede cambiar, no se pide escribirlo de nuevo.
-    expect(html).toContain("Cambiar");
+    // Quien lidera se toca entre las personas elegidas: no se escribe.
+    expect(html).toContain("Quién lidera (opcional)");
     expect(html).not.toContain('role="combobox"');
+    // Un equipo guardado nunca se dice propuesto.
+    expect(html).toContain("Lidera Ana Martínez · Luis");
+    expect(html).not.toContain("Propuesto");
   });
 
-  it("sin líder marcado se escribe el nombre y no hay nada obligatorio", () => {
+  it("propone a quienes tienen puesto, sin líder y diciendo que no está guardado", () => {
+    const html = render(
+      h(WorshipDayTeam, {
+        meetingId: meeting,
+        day: day(),
+        proposed: [uid(2)],
+        editable: true,
+      }),
+    );
+    expect(html).toContain("Propuesto, sin guardar · 1");
+    expect(html).toContain("Salen de los puestos de Música.");
+    expect(html).toContain(`name="person" value="${uid(2)}"`);
+    expect(html).not.toContain(`name="person" value="${uid(1)}"`);
+    expect(html).toContain('name="leader" value=""');
+    expect(html).not.toContain("★");
+    // Quién lidera se elige solo entre las personas elegidas.
+    const lead = html.slice(html.indexOf("Quién lidera"));
+    expect(lead).toContain("Luis Pérez");
+    expect(lead).not.toContain("Ana Martínez");
+  });
+
+  it("con un equipo guardado la propuesta no lo pisa", () => {
+    const html = render(
+      h(WorshipDayTeam, {
+        meetingId: meeting,
+        day: day({
+          team: [{ personId: uid(1), name: "Ana Martínez", leads: false }],
+        }),
+        proposed: [uid(2)],
+        editable: true,
+      }),
+    );
+    expect(html).not.toContain("Propuesto");
+    expect(html).toContain(`name="person" value="${uid(1)}"`);
+    expect(html).not.toContain(`name="person" value="${uid(2)}"`);
+  });
+
+  it("sin nadie elegido no pregunta quién lidera", () => {
     const html = render(
       h(WorshipDayTeam, { meetingId: meeting, day: day(), editable: true }),
     );
-    expect(html).toContain('role="combobox"');
+    expect(html).not.toContain("Quién lidera");
     expect(html).toContain('name="leader" value=""');
-    expect(html).not.toContain("★");
-    expect(html).toContain("Todavía no elegiste a nadie");
   });
 
   it("quien no escribe no ve el formulario", () => {
@@ -233,7 +271,6 @@ describe("las voces de cada canción", () => {
       h(SongVoices, {
         meetingId: meeting,
         songId: uid(20),
-        title: "Digno es el Cordero",
         leads,
         options: people,
         editable: true,
@@ -249,8 +286,9 @@ describe("las voces de cada canción", () => {
     ]);
     expect(html.match(/name="voice"/g)).toHaveLength(2);
     expect(html).toContain("Luis Pérez");
-    const more = html.match(/<button[^>]*>\s*\+ voz\s*<\/button>/)?.[0] ?? "";
-    expect(more).toContain("+ voz");
+    const more =
+      html.match(/<button[^>]*>\s*\+ Otra voz\s*<\/button>/)?.[0] ?? "";
+    expect(more).toContain("+ Otra voz");
     expect(more).not.toContain("disabled");
     expect(html).toContain("Guardar");
     expect(html).not.toContain("Guardar voces");
@@ -263,9 +301,18 @@ describe("las voces de cada canción", () => {
       { personId: uid(3), name: "Carla Gómez" },
     ]);
     expect(html.match(/name="voice"/g)).toHaveLength(3);
-    expect(html).toContain("Hasta tres voces por canción");
-    const more = html.match(/<button[^>]*>\s*\+ voz\s*<\/button>/)?.[0] ?? "";
-    expect(more).toContain("disabled");
+    expect(html).toContain("hasta tres, opcional");
+    expect(html).not.toContain("+ Otra voz");
+  });
+
+  it("sin voces la primera ya está a la vista y no frena el guardado", () => {
+    const html = voices([]);
+    expect(html.match(/name="voice"/g)).toHaveLength(1);
+    expect(html).toContain("Elegí una persona");
+    // Vacía no hay nada que quitar, y todavía no se pide una segunda.
+    expect(html).not.toContain("Quitar voz");
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>\s*\+ Otra voz/);
+    expect(html).toMatch(/<button(?![^>]*disabled)[^>]*type="submit"/);
   });
 
   it("sin personas para elegir lo dice y no rompe la canción", () => {
@@ -273,7 +320,6 @@ describe("las voces de cada canción", () => {
       h(SongVoices, {
         meetingId: meeting,
         songId: uid(20),
-        title: "Digno es el Cordero",
         leads: [],
         options: [],
         editable: true,
@@ -281,8 +327,9 @@ describe("las voces de cada canción", () => {
         currentKey: null,
       }),
     );
-    expect(html).toContain("Todavía no hay personas para elegir");
-    expect(html).toContain("Digno es el Cordero");
+    expect(html).toContain("Todavía no hay personas en Música");
+    // The song's own form is still there.
+    expect(html).toContain(uid(20));
     expect(html).not.toContain('name="voice"');
   });
 });

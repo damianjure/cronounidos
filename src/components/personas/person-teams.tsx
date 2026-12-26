@@ -1,3 +1,4 @@
+import { removeFromTeamNote } from "@/lib/remove-from-team";
 import Link from "next/link";
 import {
   addPersonToTeam,
@@ -16,10 +17,8 @@ import {
   selectableLevels,
   type AreaLevel,
 } from "@/lib/area-roles";
+import { FUNCTIONS_LOCKED_NOTE } from "@/lib/team-permissions";
 import { RoleSelect } from "./role-select";
-
-const REMOVE_FROM_TEAM_NOTE =
-  "Pierde el acceso al equipo, se quitan sus asignaciones futuras y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 export type PersonAccount = {
   userId: string;
@@ -44,6 +43,8 @@ export function PersonTeams({
   functions,
   canAssign,
   canEditList,
+  functionsLocked = () => false,
+  proposedIn = () => false,
   account,
 }: {
   personId: string;
@@ -60,6 +61,10 @@ export function PersonTeams({
   canAssign: (teamId: string) => boolean;
   /** `can_edit_team_list`: adds and removes the person from the team list. */
   canEditList: (teamId: string) => boolean;
+  /** The person leads that team and the viewer may not change their functions. */
+  functionsLocked?: (teamId: string) => boolean;
+  /** A pending «ser Responsable» proposal, cancelled with the removal. */
+  proposedIn?: (teamId: string) => boolean;
   /** Null when there is no account or the viewer is not Admin. */
   account: PersonAccount | null;
 }) {
@@ -157,7 +162,10 @@ export function PersonTeams({
                   {roleFields(team, level, inTeam)}
                 </form>
               ))}
-            {manage && inTeam && (
+            {manage && inTeam && functionsLocked(team.id) && (
+              <p className="muted">{FUNCTIONS_LOCKED_NOTE}</p>
+            )}
+            {manage && inTeam && !functionsLocked(team.id) && (
               <TeamFunctionsForm
                 secondary={editRole}
                 teamId={team.id}
@@ -179,9 +187,10 @@ export function PersonTeams({
                     description:
                       level === "responsible" && !account?.editable
                         ? "Sale del equipo, pero conserva el rol de Responsable."
-                        : level === "responsible"
-                          ? `Deja de ser Responsable. ${REMOVE_FROM_TEAM_NOTE}`
-                          : REMOVE_FROM_TEAM_NOTE,
+                        : removeFromTeamNote({
+                            responsible: level === "responsible",
+                            proposed: proposedIn(team.id),
+                          }),
                     confirmLabel: "Quitar del equipo",
                   }}
                 >

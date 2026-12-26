@@ -42,7 +42,7 @@ function seriesFailure(error: DbErrorLike): FormResult {
     return { message: "Para cambiar esta serie completa, contactá a Admin." };
   if (isDbError(error, "seriesChanged"))
     return {
-      message: "La serie cambió. Recargá la página y probá de nuevo.",
+      message: "La serie cambió. Recargá la página y reintentá.",
     };
   return catalogSaveFailure();
 }
@@ -188,7 +188,7 @@ export async function saveCatalogItem(
         .nonnegative()
         .safeParse(form.get("expectedCount"));
       if (!expected.success || form.get("expectedCount") === null)
-        return { message: "Volvé a abrir la serie y probá de nuevo." };
+        return { message: "Volvé a abrir la serie y reintentá." };
       const { error } = await a.client.rpc("rename_series", {
         p_series: validId.data,
         p_name: (values as { title: string }).title,
@@ -260,7 +260,7 @@ export async function saveCatalogItem(
       if (!(await savePreacher(a.client, data.id, form)))
         return {
           message:
-            "El mensaje se guardó, pero no se pudo guardar el predicador. Revisalo y guardá de nuevo: no se crea otro mensaje.",
+            "Se guardó el mensaje, pero no el predicador. Revisalo y guardá de nuevo.",
           savedId: data.id,
         };
       savedId = data.id;

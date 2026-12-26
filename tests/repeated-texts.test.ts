@@ -7,9 +7,12 @@ vi.mock("@/lib/auth", () => ({
   accessContext: async () => ({ state: "anonymous" }),
 }));
 import Home from "../src/app/page";
+import { readAppCss } from "./helpers/app-css";
 
 it("the public agenda does not repeat the brand line the header already shows", async () => {
-  const html = renderToStaticMarkup(await Home());
+  const html = renderToStaticMarkup(
+    await Home({ searchParams: Promise.resolve({}) }),
+  );
   expect(html).toContain("<h1>Agenda</h1>");
   expect(html).not.toContain("Unidos para Servir");
 });
@@ -22,7 +25,5 @@ it("the desktop top bar no longer repeats the brand line the sidebar shows", asy
   expect(shell).toContain("<span>Crono US</span>");
   expect(shell).toContain('aria-label="Crono US · agenda pública"');
   expect(shell).not.toContain('<span className="muted">Unidos para Servir');
-  expect(readFileSync("src/app/globals.css", "utf8")).not.toMatch(
-    /\.topbar > \.muted/,
-  );
+  expect(readAppCss()).not.toMatch(/\.topbar > \.muted/);
 });

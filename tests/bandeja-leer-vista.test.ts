@@ -11,9 +11,6 @@ vi.mock("@/components/calendar/add-to-calendar", () => ({
 vi.mock("@/components/retry-notice", () => ({
   RetryNotice: ({ text }: { text: string }) => `retry:${text}`,
 }));
-vi.mock("@/components/submit-button", () => ({
-  SubmitButton: ({ children }: { children: React.ReactNode }) => children,
-}));
 import { BandejaLeer } from "@/components/bandeja/leer";
 import {
   ASSIGNMENT,
@@ -111,6 +108,8 @@ describe("Leer", () => {
       { list_team_notes: { data: [note(1)] } },
     );
     expect(withNotice).toContain("Marcar avisos leídos");
+    // A screen reader hears the same words that are on the button.
+    expect(withNotice).not.toContain("Marcar todos los avisos");
     expect(withNotice).toContain("Las notas se marcan como leídas al abrirlas");
     const onlyNote = await render({}, { list_team_notes: { data: [note(1)] } });
     expect(onlyNote).not.toContain("Marcar avisos leídos");

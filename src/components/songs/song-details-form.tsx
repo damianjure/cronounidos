@@ -27,7 +27,13 @@ export function SongDetailsForm({
   );
   const { ref, attrs, error } = useFormFeedback(state);
   return (
-    <form ref={ref} action={action} className="editor-fields">
+    <form
+      ref={ref}
+      action={action}
+      className="editor-fields"
+      // React resets a form after its action: a refused save lost the text.
+      onReset={(event) => event.preventDefault()}
+    >
       <input type="hidden" name="id" value={songId} />
       <label className="field">
         Título

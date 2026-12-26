@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   meetings: vi.fn(),
   byId: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
 vi.mock("@/components/submit-button", async () => {
@@ -15,21 +16,30 @@ vi.mock("@/components/submit-button", async () => {
     SubmitButton: ({
       children,
       disabled,
+      variant,
       ...rest
     }: {
       children: import("react").ReactNode;
       disabled?: boolean;
+      variant?: string;
       "data-blocked"?: boolean;
+      "aria-pressed"?: boolean;
     }) =>
       React.createElement(
         "button",
-        rest["data-blocked"] ? { disabled, "data-blocked": true } : null,
+        {
+          ...(rest["aria-pressed"]
+            ? { "data-variant": variant, "aria-pressed": true }
+            : {}),
+          ...(rest["data-blocked"] ? { disabled, "data-blocked": true } : {}),
+        },
         children,
       ),
   };
 });
 vi.mock("@/components/area/task-form", () => ({ TaskForm: () => null }));
 import MyArea from "../src/app/(interno)/mi-area/page";
+import { readAppCss } from "./helpers/app-css";
 
 const uid = (n: number) =>
   `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -235,7 +245,24 @@ it("marks pending area state as pending, never as ready", async () => {
   withPrep(() => prep([]));
   const html = await render();
   expect(html).toMatch(
-    /class="pill" data-tone="neutral"[^>]*>.*Pendiente<\/span>/,
+    /class="st" data-tone="neutral"[^>]*>.*Pendiente<\/span>/,
+  );
+});
+
+it("whoever sets the state sees it once, in a soft segmented control", async () => {
+  withPrep(() => prepFor([], { canManage: true }));
+  const html = await render();
+  expect(html).toContain(">Preparación</h2>");
+  expect(html).not.toContain('class="st"');
+  expect(html).toContain("Sin tareas necesarias: marcala lista cuando esté.");
+  expect(html.match(/>Pendiente</g)).toHaveLength(1);
+  expect(html).toMatch(
+    /<button data-variant="outline" aria-pressed="true">Pendiente</,
+  );
+  expect(html).not.toContain('data-variant="default"');
+  const css = readAppCss();
+  expect(css).toMatch(
+    /\.area-state \.area-state-choice > button\[aria-pressed="true"\] \{ background: var\(--wash\); color: var\(--accent\);/,
   );
 });
 
@@ -317,6 +344,17 @@ it("opens an administrator's own team first and explains why every area is liste
   expect(html).toContain("Ves todos los equipos porque sos Admin");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
+it("Admin reaches the people of a team they do not lead; a Coordinador does not", async () => {
+  mountPrivileged({ admin: true, programLevel: null }, []);
+  const html = await render();
+  expect(html).toContain("El equipo");
+  expect(html).toMatch(/href="\/mi-area\/equipo\?area=[0-9a-f-]+"/);
+  expect(html).toContain("tab=disponibilidad");
+  // Only the Responsable keeps them.
+  expect(html).not.toContain("tab=formaciones");
+  mountPrivileged({ admin: false, programLevel: "responsible" }, []);
+  expect(await render()).not.toContain("/mi-area/equipo?area=");
+});
 it("says which area it opened (the picker is right below) when the privileged person has no team", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, []);
   const html = await render();
@@ -348,8 +386,8 @@ it("R-16: an overdue task wears an alert pill, a pending one does not", async ()
     ]),
   );
   const html = await render();
-  expect(html).toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Vencida/);
-  expect(html).not.toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Pendiente/);
+  expect(html).toMatch(/data-tone="bad"[^>]*>(<[^>]+>)*Vencida/);
+  expect(html).not.toMatch(/data-tone="bad"[^>]*>(<[^>]+>)*Pendiente/);
 });
 
 it("R-25: with no upcoming meetings a person with two areas can still switch area", async () => {
@@ -377,7 +415,9 @@ it("shows the meeting once, with the selects behind «Cambiar»", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
   const html = await render();
   expect(html).toMatch(/<h2[^>]*>Encuentro A<\/h2>/);
-  expect(html).toMatch(/<summary>Cambiar<\/summary>/);
+  expect(html).toMatch(
+    /<summary class="button button-outline">Cambiar<\/summary>/,
+  );
 });
 
 it("the Responsable reaches Personas, Disponibilidad and Formaciones below", async () => {

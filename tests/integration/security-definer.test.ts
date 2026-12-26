@@ -11,6 +11,8 @@ const anonAllowed = new Set([
   "public_now",
   "public_meeting_place",
   "public_meeting_header",
+  // The state of a link whose token the caller already has, nothing else.
+  "member_link_state",
 ]);
 const guardExempt = new Map([
   [

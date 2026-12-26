@@ -7,7 +7,13 @@ import {
 
 // F7-12 / F9-12. No DOM test environment: the stage view reuses the dialog
 // back-dismiss machine, pinned here by its transitions and on the source.
-const src = readFileSync("src/components/live/live-console.tsx", "utf8");
+const src = [
+  "src/components/live/live-console.tsx",
+  "src/components/live/use-stage-view.ts",
+  "src/components/live/live-stage-view.tsx",
+]
+  .map((file) => readFileSync(file, "utf8"))
+  .join("\n");
 const closed: BackDismissState = { open: false, entry: "none" };
 
 describe("la vista escenario reusa useBackDismiss", () => {

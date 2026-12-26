@@ -117,6 +117,8 @@ export function historyRpcArgs(orgId: string, f: HistoryFilters) {
 const words: Record<string, string> = {
   "assignments:created": "Se creó una asignación",
   "assignments:changed": "Cambió una asignación",
+  "assignments:removed_from_team":
+    "Se liberó el puesto de alguien que dejó el equipo",
   "assignments:replacement_proposed": "Se propuso un reemplazo",
   "removals:member_removed": "Se retiró a una persona del equipo",
   "faculties:enabled": "Se habilitó una facultad",
@@ -158,6 +160,7 @@ const words: Record<string, string> = {
   "lyrics:lyrics_changed": "Se corrigió la letra de una canción",
   "lyrics:lyrics_undone": "Se deshizo una corrección de letra",
   "music:song_added": "Se agregó una canción a la biblioteca",
+  "music:song_deleted": "Se eliminó una canción de la biblioteca",
   "music:song_media_changed": "Se cambió el BPM o los enlaces de una canción",
   "music:song_details_changed":
     "Se cambió el título o el artista de una canción",
@@ -223,6 +226,8 @@ const sentences: Record<string, Sentence> = {
       ? `${who} cambió su asignación${inTeam(r)}`
       : `${who} cambió la asignación de ${r.subject}${inTeam(r)}`;
   },
+  "assignments:removed_from_team": (_who, r) =>
+    `Se liberó el puesto de ${r.subject}, que dejó el equipo${inTeam(r)}`,
   "assignments:replacement_proposed": (who, r) =>
     `${who} propuso un reemplazo de ${r.subject}${inTeam(r)}`,
   "removals:member_removed": (who, r) =>
@@ -243,6 +248,8 @@ const sentences: Record<string, Sentence> = {
     `${who} deshizo la corrección de la letra de «${r.subject}»`,
   "music:song_added": (who, r) =>
     `${who} agregó «${r.subject}» a la biblioteca`,
+  "music:song_deleted": (who, r) =>
+    `${who} eliminó «${r.subject}» de la biblioteca`,
   "music:song_media_changed": (who, r) =>
     `${who} cambió el BPM o los enlaces de «${r.subject}»`,
   "music:song_details_changed": (who, r) =>

@@ -167,6 +167,8 @@ test("marca Crono US en título y PWA sin cambiar identidad instalada", async ({
     name: "Crono US",
     short_name: "Crono US",
     id: "/",
-    start_url: "/",
+    // The installed app opens on Inicio (docs/DESIGN-PANTALLAS.md, «Inicio
+    // propio»); `id` stays "/" so installed copies keep their identity.
+    start_url: "/?ir=inicio",
   });
 });

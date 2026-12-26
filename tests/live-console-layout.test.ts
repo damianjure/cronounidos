@@ -19,6 +19,7 @@ import { StageMessage } from "@/components/live/stage-message";
 import { liveSnapshot } from "@/lib/live/model";
 import { closeWarning } from "@/lib/live/menu";
 import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
 const uid = (n: number) =>
   `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -335,7 +336,7 @@ it("warns about pending activities at closing only when some are pending", () =>
 // The Integrante who runs the live but is not confirmed used to tap «Iniciar
 // reunión» and only then be refused, with the reason out of sight.
 it("asks whether the person may start and says why not instead of the button", () => {
-  const src = readFileSync("src/components/live/live-console.tsx", "utf8");
+  const src = readFileSync("src/components/live/live-action-bar.tsx", "utf8");
   // «¿Puedo tomar el control?» se pregunta en vivo y también antes de empezar:
   // lo decide get_live_state.
   const sql = readFileSync(
@@ -409,7 +410,7 @@ it("keeps «Siguiente» in the sticky bar at the bottom, within thumb reach", ()
   expect(html.indexOf('aria-label="Acciones en vivo"')).toBeGreaterThan(
     html.indexOf('aria-label="Ejecución de actividades"'),
   );
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = readAppCss();
   expect(css).toMatch(
     /\.live-actionbar \{ position:sticky; bottom:calc\(var\(--bottom-nav-h\)/,
   );

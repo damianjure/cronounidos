@@ -91,14 +91,18 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
     exact: true,
   });
   await (await privateNote(edit)).fill("Cambios sin guardar");
-  page.once("dialog", (dialog) => dialog.dismiss());
+  const question = page.getByRole("alertdialog", {
+    name: "¿Cerrar sin guardar?",
+  });
   await page.goBack();
+  await question.getByRole("button", { name: "Seguir editando" }).click();
+  await expect(question).toHaveCount(0);
   await expect(edit).toBeVisible();
   await expect(edit.getByLabel("Nota privada", { exact: true })).toHaveValue(
     "Cambios sin guardar",
   );
-  page.once("dialog", (dialog) => dialog.accept());
   await edit.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await question.getByRole("button", { name: "Cerrar sin guardar" }).click();
   await expect(edit).toHaveCount(0);
   await trigger.click();
   await expect(

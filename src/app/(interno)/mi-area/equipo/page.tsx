@@ -1,3 +1,4 @@
+import { removeFromTeamNote } from "@/lib/remove-from-team";
 import { Fragment } from "react";
 import { MemberSearch } from "@/components/area/member-search";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
@@ -25,18 +26,26 @@ import { TeamAvailability } from "@/components/team/team-availability";
 import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
 import { REPEATED_BASE_MESSAGE } from "@/lib/repeated-meeting-base";
 import { formationErrors } from "@/lib/formation-messages";
-import { KeepForm } from "@/components/keep-form";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
+import { TASKS_BLOCKED } from "./ready-warning";
+import { SideForm } from "@/components/side-form";
 import { SubmitButton } from "@/components/submit-button";
 import { DayPicker } from "@/components/availability/day-picker";
 import { ConfirmForm } from "@/components/confirm-form";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
-import { SheetMenu } from "@/components/ui/sheet-menu";
+import { NewTeamSheet } from "@/components/directory/new-team-sheet";
+import { AddPersonSheet } from "@/components/team/add-person-sheet";
+import {
+  PersonLink,
+  type PersonLinkTarget,
+} from "@/components/invitaciones/person-link";
+import { InvitePersonForm } from "@/components/team/invite-person-form";
+import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
+import { teamPeople } from "@/lib/team-people";
+import { personLabel } from "@/lib/people-label";
 import {
   InvitationList,
-  InviteByEmail,
-  InviteLink,
   type InvitationRow,
   type LinkRow,
   type RosterPerson,
@@ -50,16 +59,15 @@ import {
 } from "@/lib/invitations";
 import {
   authorizeProgramTeam,
-  createProgramTeam,
   removeAreaMember,
   saveTeamMeetingBase,
   setTeamMeetingBaseArchived,
-  saveAreaMember,
   saveMemberFaculties,
   setTeamResponsible,
 } from "../actions";
 import { removeUnlinkedMember } from "./actions";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
+import { readAll } from "@/lib/read-all";
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
@@ -68,8 +76,7 @@ const messages: Record<string, string> = {
   facultades: "Facultades guardadas.",
   "sin-cambios": "No cambiaste ninguna facultad.",
   "equipo-creado": "Equipo creado.",
-  responsable:
-    "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
+  responsable: "Propuesta enviada. Falta que la persona acepte.",
   "propuesta-retirada": "Propuesta retirada. El equipo sigue como estaba.",
   "sin-responsable":
     "Ya no es Responsable. Sigue en el equipo como Integrante.",
@@ -139,7 +146,7 @@ export default async function AreaTeam({
   const teamLabel = (x: { name: string; areaKey: string | null }) =>
     x.areaKey === "program" ? "Coordinación" : x.name;
   const tabBar = (
-    <nav className="admin-tabs" aria-label="Secciones del equipo">
+    <nav className="section-tabs" aria-label="Secciones del equipo">
       <Link
         href={`/mi-area/equipo?area=${area?.teamId ?? ""}&tab=personas`}
         aria-current={tab === "personas" ? "page" : undefined}
@@ -173,17 +180,25 @@ export default async function AreaTeam({
             formationErrors[params.error] ??
             (params.error === "confirmar"
               ? "Confirmá el cambio para continuar."
-              : params.error === "faltan"
-                ? "Hay puestos pendientes: tocá «Marcar listo» de nuevo y confirmá."
-                : params.error === "dias"
-                  ? "Revisá el nombre, los días y la hora de la reunión habitual."
-                  : params.error === "habitual"
-                    ? "No se pudo guardar la reunión habitual."
-                    : params.error === "repetida"
-                      ? REPEATED_BASE_MESSAGE
-                      : params.error === "facultades-parcial"
-                        ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-                        : "No se pudo completar el cambio.")}
+              : params.error === "tareas"
+                ? TASKS_BLOCKED
+                : params.error === "faltan"
+                  ? "Hay puestos pendientes: tocá «Marcar listo» de nuevo y confirmá."
+                  : params.error === "dias"
+                    ? "Revisá el nombre, los días y la hora de la reunión habitual."
+                    : params.error === "habitual"
+                      ? "No se pudo guardar la reunión habitual."
+                      : params.error === "repetida"
+                        ? REPEATED_BASE_MESSAGE
+                        : params.error === "facultades-parcial"
+                          ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                          : params.error === "ya-acepto"
+                            ? "Ya aceptó ser Responsable: no se cambió nada. Para sacarle el cargo, usá «Quitar como Responsable»."
+                            : params.error === "ya-acepto-fuera"
+                              ? "Ya aceptó ser Responsable: no se cambió nada. Ese equipo ya tiene Responsable y dejaste de gestionarlo; para cambiarlo, avisá a Admin."
+                              : params.error === "sin-propuesta"
+                                ? "Esa propuesta ya no está pendiente. No se cambió nada."
+                                : "No se pudo completar el cambio.")}
         </p>
       )}
     </>
@@ -267,18 +282,29 @@ export default async function AreaTeam({
   // Invitations of this team. A failed read just leaves the panel empty: RLS
   // already limits each list to what this person may manage.
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
-  const [rosterRead, requestsRead, linksRead, offersRead] = await Promise.all([
+  const [
+    rosterRead,
+    requestsRead,
+    linksRead,
+    offersRead,
+    rolesRead,
+    functionsRead,
+  ] = await Promise.all([
     a.client
       .from("team_memberships")
       .select("person_id,people(first_name,last_name)")
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId),
-    a.client
-      .from("directory_access_requests")
-      .select(
-        "id,person_id,email,status,expires_at,area_levels,requested_role,people(first_name,last_name)",
-      )
-      .eq("org_id", a.orgId),
+    readAll(
+      () =>
+        a.client
+          .from("directory_access_requests")
+          .select(
+            "id,person_id,email,status,expires_at,area_levels,requested_role,people(first_name,last_name)",
+          )
+          .eq("org_id", a.orgId),
+      ["id"],
+    ),
     a.client
       .from("member_invite_links")
       .select("id,created_at,expires_at,cancelled_at,redeemed_at,reference")
@@ -290,6 +316,16 @@ export default async function AreaTeam({
     a.client
       .from("invitation_team_offers")
       .select("request_id,link_id,status")
+      .eq("org_id", a.orgId)
+      .eq("team_id", area.teamId),
+    a.client
+      .from("roles")
+      .select("id,team_id,name,active")
+      .eq("org_id", a.orgId)
+      .order("name"),
+    a.client
+      .from("team_member_roles")
+      .select("person_id,role_id")
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId),
   ]);
@@ -331,10 +367,10 @@ export default async function AreaTeam({
       .filter((r) => ["pending", "sending", "needs_review"].includes(r.status))
       .map((r) => r.person_id as string),
   );
-  const roster: RosterPerson[] = (rosterRead.data ?? [])
-    .filter((m) => !busy.has(m.person_id as string))
+  const teamList: RosterPerson[] = (rosterRead.data ?? [])
     .map((m) => ({ id: m.person_id as string, name: fullName(m.people) }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  const roster = teamList.filter((p) => !busy.has(p.id));
   // No email invitation for whoever already has an account: a member of this
   // team has nothing to receive, and an outside account is added directly by
   // whoever can. If the read fails, everyone stays listed.
@@ -346,20 +382,47 @@ export default async function AreaTeam({
       .filter((x) => x.is_member || t.canManageMembers)
       .map((x) => x.person_id),
   );
-  const invitable = roster.filter((p) => !withAccount.has(p.id));
   // Team people with no account are part of the team too: they are listed
   // without actions. If the account read fails, nobody is labelled.
   const hasAccount = new Set(
     ((accounts.data ?? []) as { person_id: string }[]).map((x) => x.person_id),
   );
-  const unlinked = (accounts.data ? (rosterRead.data ?? []) : [])
-    .filter((m) => !hasAccount.has(m.person_id as string))
-    .map((m) => ({
-      id: m.person_id as string,
-      name: fullName(m.people),
-      invited: busy.has(m.person_id as string),
-    }))
-    .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  const unlinked = (accounts.data ? teamList : [])
+    .filter((p) => !hasAccount.has(p.id))
+    .map((p) => ({ ...p, invited: busy.has(p.id) }));
+  // «Enlace para esta persona»: the database says for whom. A failed read
+  // only hides the option.
+  const linkable = t.canManageMembers ? unlinked.filter((p) => !p.invited) : [];
+  const targetsRead = linkable.length
+    ? await a.client.rpc("person_link_targets", {
+        p_org: a.orgId,
+        p_people: linkable.map((p) => p.id),
+      })
+    : null;
+  const linkTargets = ((targetsRead?.data ?? []) as PersonLinkTarget[]).filter(
+    (x) => x.team === area.teamId,
+  );
+  const addable = teamPeople({
+    members: t.members,
+    candidates: t.canManageMembers ? t.candidates : [],
+    roster: teamList,
+    invited: busy,
+    withAccount,
+    hasAccount: accounts.data ? hasAccount : null,
+  });
+  // Functions of this team, or of every team.
+  const roles = (
+    (rolesRead.data ?? []) as {
+      id: string;
+      team_id: string | null;
+      name: string;
+      active: boolean;
+    }[]
+  ).filter((r) => r.team_id === null || r.team_id === area.teamId);
+  const functionsOf = (person: string) =>
+    (functionsRead.data ?? [])
+      .filter((f) => f.person_id === person)
+      .map((f) => f.role_id as string);
   const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
     id: l.id as string,
     state: memberLinkState(
@@ -427,6 +490,18 @@ export default async function AreaTeam({
     ...t.members.filter((m) => m.level === "collaborator"),
     ...t.candidates,
   ].sort((x, y) => x.name.localeCompare(y.name, "es"));
+  // Two people with the same name: a member is told apart by their functions
+  // here (or the team); somebody from outside has neither on this screen.
+  const apart = (userId: string) => {
+    const member = t.members.find((m) => m.userId === userId);
+    if (!member) return [];
+    const functions = roles
+      .filter(
+        (r) => member.personId && functionsOf(member.personId).includes(r.id),
+      )
+      .map((r) => r.name);
+    return functions.length ? functions : [teamLabel(area)];
+  };
   const proposedName = pendingProposal
     ? ([...t.members, ...t.candidates].find(
         (x) => x.userId === pendingProposal.user_id,
@@ -444,7 +519,7 @@ export default async function AreaTeam({
           <span className="member-who">
             <strong>{m.name}</strong>
             {responsible ? (
-              <span className="pill">
+              <span className="st">
                 {area.areaKey === "program"
                   ? "Coordinador de reunión"
                   : levelLabel(m.level)}
@@ -463,7 +538,7 @@ export default async function AreaTeam({
                 <summary>{who}</summary>
                 {canAsk && m.personId && m.userId !== a.user.id && (
                   <div className="member-ask">
-                    <form action={requestAvailability}>
+                    <SideForm action={requestAvailability}>
                       <input type="hidden" name="teamId" value={area.teamId} />
                       <input type="hidden" name="person" value={m.personId} />
                       <fieldset>
@@ -474,12 +549,15 @@ export default async function AreaTeam({
                           label="Preguntar"
                         />
                       </fieldset>
-                    </form>
+                    </SideForm>
                   </div>
                 )}
                 {m.level === "collaborator" && (
                   <>
-                    <form action={saveMemberFaculties}>
+                    <SideForm
+                      action={saveMemberFaculties}
+                      savedText={messages.facultades}
+                    >
                       <input type="hidden" name="team" value={area.teamId} />
                       <input type="hidden" name="user" value={m.userId} />
                       <input
@@ -510,15 +588,16 @@ export default async function AreaTeam({
                         ))}
                       </fieldset>
                       <SubmitButton variant="outline">Guardar</SubmitButton>
-                    </form>
+                    </SideForm>
                     {t.canManageMembers && (
                       <ConfirmForm
                         action={removeAreaMember}
                         className="member-remove"
                         confirm={{
                           title: `¿Quitar a ${m.name.split(" ")[0]} del equipo?`,
-                          description:
-                            "Pierde el acceso y se quitan sus asignaciones futuras de este equipo. Su historial se conserva.",
+                          description: removeFromTeamNote({
+                            proposed: pendingProposal?.user_id === m.userId,
+                          }),
                           confirmLabel: "Quitar del equipo",
                         }}
                       >
@@ -538,7 +617,7 @@ export default async function AreaTeam({
                       title: `¿Quitar a ${m.name.split(" ")[0]} como Responsable?`,
                       description:
                         "Sigue en el equipo como Integrante y deja de gestionarlo.",
-                      confirmLabel: "Quitar",
+                      confirmLabel: "Quitar como Responsable",
                     }}
                   >
                     <input type="hidden" name="team" value={area.teamId} />
@@ -567,8 +646,31 @@ export default async function AreaTeam({
             {t.canManageMembers ? (
               <details className="member-fold" name="team-member">
                 <summary>{who}</summary>
+                {!p.invited && (
+                  <div className="flex flex-col gap-(--space-group)">
+                    <InvitePersonForm
+                      team={area.teamId}
+                      person={p.id}
+                      secondary
+                    />
+                    <PersonLink
+                      personName={p.name}
+                      targets={linkTargets.filter((x) => x.person === p.id)}
+                    />
+                  </div>
+                )}
+                {roles.length > 0 && !functionsRead.error && (
+                  <TeamFunctionsForm
+                    teamId={area.teamId}
+                    personId={p.id}
+                    roles={roles}
+                    selected={functionsOf(p.id)}
+                    secondary
+                  />
+                )}
                 <ConfirmForm
                   action={removeUnlinkedMember}
+                  className="member-remove"
                   confirm={{
                     title: `¿Quitar a ${p.name.split(" ")[0]} del equipo?`,
                     description: p.invited
@@ -596,53 +698,6 @@ export default async function AreaTeam({
   const memberRows = people > 12 ? <MemberSearch>{rows}</MemberSearch> : rows;
   const teamName = teamLabel(area);
   const hasResponsible = t.members.some((m) => m.level === "responsible");
-  const addOptions = [
-    ...(t.canManageMembers && t.candidates.length > 0
-      ? [
-          {
-            id: "cuenta",
-            label: "Ya tiene cuenta",
-            content: (
-              <form action={saveAreaMember} className="editor-fields">
-                <input type="hidden" name="team" value={area.teamId} />
-                <label className="field">
-                  Persona
-                  <select name="user" required defaultValue="">
-                    <option value="" disabled>
-                      Elegí una persona
-                    </option>
-                    {t.candidates.map((c) => (
-                      <option key={c.userId} value={c.userId}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <input type="hidden" name="level" value="collaborator" />
-                <SubmitButton>Sumar al equipo</SubmitButton>
-              </form>
-            ),
-          },
-        ]
-      : []),
-    {
-      id: "correo",
-      label: "Invitar por correo",
-      content: (
-        <InviteByEmail
-          team={area.teamId}
-          teamName={teamName}
-          roster={roster}
-          invitable={invitable}
-        />
-      ),
-    },
-    {
-      id: "enlace",
-      label: "Enlace o QR",
-      content: <InviteLink team={area.teamId} teamName={teamName} />,
-    },
-  ];
   const management = [
     ...(t.canNameResponsible
       ? [
@@ -664,7 +719,7 @@ export default async function AreaTeam({
                       </option>
                       {namable.map((c) => (
                         <option key={c.userId} value={c.userId}>
-                          {c.name}
+                          {personLabel(c.name, namable, apart(c.userId))}
                         </option>
                       ))}
                     </select>
@@ -783,24 +838,6 @@ export default async function AreaTeam({
           },
         ]
       : []),
-    ...(canCreateTeams
-      ? [
-          {
-            id: "crear",
-            label: "Crear un equipo",
-            title: "Crear un equipo",
-            content: (
-              <KeepForm action={createProgramTeam} className="editor-fields">
-                <label className="field">
-                  Nombre del equipo
-                  <input name="name" required maxLength={60} />
-                </label>
-                <SubmitButton>Crear equipo</SubmitButton>
-              </KeepForm>
-            ),
-          },
-        ]
-      : []),
   ];
   return (
     <>
@@ -814,19 +851,16 @@ export default async function AreaTeam({
       {notices}
       {tabBar}
       {managed.length > 1 && (
-        <nav aria-label="Equipos">
-          <ul className="team-pills">
-            {managed.map((x) => (
-              <li key={x.teamId}>
-                <Link
-                  href={`/mi-area/equipo?area=${x.teamId}&tab=${tab}`}
-                  aria-current={x.teamId === area.teamId ? "page" : undefined}
-                >
-                  {teamLabel(x)}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav className="filter-pills filter-pills-wrap" aria-label="Equipos">
+          {managed.map((x) => (
+            <Link
+              key={x.teamId}
+              href={`/mi-area/equipo?area=${x.teamId}&tab=${tab}`}
+              aria-current={x.teamId === area.teamId ? "page" : undefined}
+            >
+              {teamLabel(x)}
+            </Link>
+          ))}
         </nav>
       )}
       {tab === "formaciones" ? (
@@ -893,13 +927,21 @@ export default async function AreaTeam({
               </dl>
             </details>
             {memberRows}
-            <SheetMenu label="Agregar persona" options={addOptions} />
+            <AddPersonSheet
+              team={area.teamId}
+              teamName={teamName}
+              people={addable}
+              roles={roles.filter((r) => r.active)}
+              canCreate={
+                t.canManageMembers && (!t.isProgramTeam || Boolean(ctx?.admin))
+              }
+            />
           </section>
           <InvitationList invitations={invitations} links={links} />
           {isResponsible && (
             <TeamReadyList teamId={area.teamId} meetings={readyMeetings} />
           )}
-          {(management.length > 0 || pendingProposal) && (
+          {(management.length > 0 || pendingProposal || canCreateTeams) && (
             <section className="panel" aria-labelledby="manage-title">
               <h2 id="manage-title">Gestión del equipo</h2>
               {pendingProposal && t.canNameResponsible && (
@@ -922,7 +964,8 @@ export default async function AreaTeam({
                   </form>
                 </div>
               )}
-              <PersonSheetRows rows={management} />
+              {management.length > 0 && <PersonSheetRows rows={management} />}
+              {canCreateTeams && <NewTeamSheet home="equipo" canRoles />}
             </section>
           )}
         </>

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import {
   ownsPath,
   type NavContext,
 } from "@/lib/nav";
+import { readAppCss } from "./helpers/app-css";
 
 const mock = vi.hoisted(() => ({
   context: null as NavContext | null,
@@ -77,8 +78,14 @@ const withPastor = (context: NavContext) => ({
 
 const leadMore = [cronoMenu, servicio.slice(0, 2), personas, historial];
 const programMemberMore = [servicio.slice(0, 2), personas];
-const coordinatorMore = [servicio.slice(0, 2), personas, historial];
-const adminMore = [personas, historial, administracion];
+// 22/12/2026: Admin and Coordinación get «Equipo» in «Más».
+const coordinatorMore = [
+  equipo.slice(0, 2),
+  servicio.slice(0, 2),
+  personas,
+  historial,
+];
+const adminMore = [equipo.slice(0, 2), personas, historial, administracion];
 
 const roles = [
   {
@@ -155,14 +162,14 @@ const roles = [
     name: "Pastor + Admin + Responsable",
     context: withPastor({ ...admin, areas: lead.areas }),
     third: crono,
-    more: [equipo.slice(0, 2), servicio.slice(0, 2), ...adminMore],
+    more: [equipo.slice(0, 2), servicio.slice(0, 2), ...adminMore.slice(1)],
     coverage: true,
   },
   {
     name: "Coordinador + Responsable",
     context: { ...coordinator, areas: [...coordinator.areas, ...lead.areas] },
     third: crono,
-    more: [equipo.slice(0, 2), ...coordinatorMore],
+    more: coordinatorMore,
     coverage: true,
   },
   {
@@ -339,18 +346,73 @@ it("keeps every destination in one group and pointing to an existing page", () =
   }
 });
 
-it("bottom bar links carry their own accessible name and hide the label only on very large text", () => {
-  const shell = readFileSync("src/components/shell.tsx", "utf8");
+it("bottom bar links carry their own accessible name and hide the label only when the page itself is zoomed", () => {
   // The name is the label, or «Bandeja, 4 esperan respuesta» when it has a number.
-  expect(shell).toMatch(/aria-label=\{name\}/);
-  expect(shell).toMatch(
-    /name:\s*entry\.key === "bandeja" && badge \? badge\.label : entry\.label/,
-  );
-  const css = readFileSync("src/app/globals.css", "utf8");
+  mock.context = member;
+  mock.counts = { pending: 4, unread: 0 };
+  const names = badgeLinks(member).map(linkName);
+  expect(names).toEqual([
+    "Bandeja, 4 esperan respuesta",
+    "Bandeja, 4 esperan respuesta",
+  ]);
+  const css = readAppCss();
   expect(css).toMatch(
-    /@media \(max-width: 18em\), \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
+    /@media \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
+  );
+  // The phone's font size never hides the labels: their size has a cap.
+  expect(css).toMatch(
+    /\.bottom-nav a \{[^}]*font-size: var\(--text-fixed-box\);/,
   );
 });
+
+it("every bottom bar link keeps a name when the stylesheet hides its label", () => {
+  mock.context = member;
+  for (const counts of [
+    { pending: 0, unread: 0 },
+    { pending: 4, unread: 0 },
+  ]) {
+    mock.counts = counts;
+    const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
+    const bar = html.slice(html.indexOf('class="bottom-nav"'));
+    const names = Array.from(
+      bar
+        .slice(0, bar.indexOf("</nav>"))
+        .matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g),
+      ([, attributes, content]) =>
+        attributes.match(/aria-label="([^"]*)"/)?.[1] ??
+        // display: none takes the label out of the accessibility tree too.
+        content
+          .replace(/<span class="bottom-nav-label"[^>]*>[\s\S]*?<\/span>/g, "")
+          .replace(
+            /<(svg|span)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g,
+            "",
+          )
+          .replace(/<[^>]+>/g, "")
+          .trim(),
+    );
+    expect(names.length).toBeGreaterThan(2);
+    expect(names.filter((name) => !name)).toEqual([]);
+    expect(names).toContain("Más");
+    expect(names).toContain(
+      counts.pending ? "Bandeja, 4 esperan respuesta" : "Bandeja",
+    );
+  }
+});
+
+// The name a screen reader computes: aria-label, else the content that is not
+// aria-hidden. An aria-label replaces the content and axe flags one that skips
+// a drawn number, so it is allowed only on a link with no mark drawn on it.
+function linkName({ tag, content }: { tag: string; content: string }) {
+  const label = tag.slice(0, tag.indexOf(">")).match(/aria-label="([^"]*)"/);
+  if (label) {
+    expect(content).not.toMatch(/more-count|notice-dot/);
+    return label[1];
+  }
+  return content
+    .replace(/<(svg|span)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, "")
+    .replace(/<[^>]+>/g, "")
+    .trim();
+}
 
 // Simplificar por rol, B2: the number rides on «Bandeja» in the bar and in the
 // desktop menu, with its own accessible name; no other entry carries one.
@@ -368,14 +430,12 @@ it("«Bandeja» shows the number in the bottom bar and the desktop menu, named f
   const links = badgeLinks(member);
   // The sidebar link and the bottom bar link.
   expect(links).toHaveLength(2);
-  for (const { tag, content } of links) {
-    expect(tag).toContain('aria-label="Bandeja, 4 esperan respuesta"');
-    expect(content).toContain(">4<");
+  for (const link of links) {
+    expect(linkName(link)).toBe("Bandeja, 4 esperan respuesta");
+    expect(link.content).toContain(">4<");
   }
   mock.counts = { pending: 1, unread: 0 };
-  expect(badgeLinks(member)[0].tag).toContain(
-    'aria-label="Bandeja, 1 espera respuesta"',
-  );
+  expect(linkName(badgeLinks(member)[0])).toBe("Bandeja, 1 espera respuesta");
   // The number never lands on another destination.
   mock.context = member;
   const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
@@ -385,7 +445,7 @@ it("«Bandeja» shows the number in the bottom bar and the desktop menu, named f
 it("«Bandeja» shows a dot when only something is unread and nothing when a read failed", () => {
   mock.counts = { pending: 0, unread: 3 };
   const [dot] = badgeLinks(member);
-  expect(dot.tag).toContain('aria-label="Bandeja, hay algo sin leer"');
+  expect(linkName(dot)).toBe("Bandeja, hay algo sin leer");
   expect(dot.content).toContain("notice-dot");
   for (const unknown of [
     null,
@@ -393,9 +453,9 @@ it("«Bandeja» shows a dot when only something is unread and nothing when a rea
     { pending: 0, unread: 0 },
   ]) {
     mock.counts = unknown;
-    for (const { tag, content } of badgeLinks(member)) {
-      expect(tag).toContain('aria-label="Bandeja"');
-      expect(content).not.toMatch(/more-count|notice-dot/);
+    for (const link of badgeLinks(member)) {
+      expect(linkName(link)).toBe("Bandeja");
+      expect(link.content).not.toMatch(/more-count|notice-dot/);
     }
   }
 });

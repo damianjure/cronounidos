@@ -114,7 +114,7 @@ export function withoutFields(fields: DraftFields, names: Set<string>) {
 const NO_CONNECTION =
   "No se pudo enviar. Revisá tu conexión: lo escrito sigue acá.";
 const SERVER_PROBLEM =
-  "No se pudo enviar por un problema nuestro: lo escrito sigue acá. Probá de nuevo en un momento.";
+  "No se pudo enviar por un problema nuestro: lo escrito sigue acá. Reintentá en un momento.";
 
 /** A dropped connection says so; any other server error does not blame the network. */
 export function sendFailureMessage({

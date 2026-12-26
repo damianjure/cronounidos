@@ -1338,7 +1338,7 @@ Decisión del propietario: crea y edita canciones quien las carga (`is_library_w
 
 ## Reuniones: Calendario, Lista y accesos de cobertura — 10/12/2026
 
-Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto. La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.
+Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto (reemplazado el 26/12/2026: ver «Calendario: el mes y lo que sigue»). La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.
 
 Debajo del selector, «Cobertura del mes» ofrece «Puestos» y «Personas» a un toque, mostrando solo los accesos que corresponden al rol. Cada acceso conserva el mes y abre la matriz existente. No cambia ningún permiso.
 
@@ -1578,3 +1578,164 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 
 - **Retención:** el registro de cada correo enviado se guarda 90 días y después se borra solo («Sí, 90 días»). Alcanza para revisar un «no me llegó» sin acumular datos. Vale para las tres colas de correo; no toca avisos de la app, historial, pedidos ni respuestas de feedback. Detalle: [EMAIL.md](EMAIL.md).
 - **Seguimiento de Brevo:** queda en anónimo (Ajustes › E-mails transaccionales › Seguimiento › Sí): cuenta aperturas y clics sin asociarlos a cada persona. El plan actual no ofrece apagarlo.
+
+### Cinco decisiones antes de los testers (22/12/2026)
+
+Decididas por el propietario una por una, con cada caso revisado antes en el código.
+
+- **Canciones en la vista de lectura («Sí, mostralos»):** la actividad con canciones muestra los títulos, en orden y sin tono, a cualquiera que pueda abrir la reunión. Lo compartido por Música manda. Si Música preparó canciones y no las compartió, dice «Música todavía no compartió las canciones.» El tono queda en el Setlist.
+- **Responsables («Sí, mostralos»):** en una reunión **publicada**, cualquiera que pueda abrirla ve el nombre y la función de quien está a cargo de cada actividad. Sin contacto, sin si confirmó y sin motivos; quien avisó que no puede no aparece. En los borradores no cambia nada. Amplía la regla del 12/12/2026, que solo alcanzaba a quien puede editar. Un predicador oculto sigue oculto para quien no puede saberlo, también si todavía no tiene persona cargada.
+- **Cambio de fecha de un ensayo («Sí, hacelo así»):** la invitación aceptada por el Responsable de otro equipo vuelve a «pendiente» y se le avisa con la fecha nueva; mientras no contesta, sigue viendo el ensayo. Los programas paralelos se mueven con la reunión principal y sus confirmados vuelven a «pendiente». Si cambia solo la hora, no se vuelve a preguntar. Al construirlo (22/12/2026): el aviso es la invitación, que reaparece en Inicio y en Bandeja con las dos fechas, sin correo, igual que la primera; «No podemos» tiene el mismo efecto que «Retirar equipo»; le avisa además al Responsable del equipo que organiza; una respuesta vale solo para la fecha que la persona estaba viendo y no se acepta si el ensayo ya pasó; si el ensayo vuelve al día aceptado, no se pregunta; un programa paralelo que ya estaba en otro día no se mueve.
+- **Quitar de un equipo («Sí, dejalo así»):** la regla no cambia (se van también las facultades y la propuesta de ser Responsable). Todas las pantallas dicen lo mismo antes de confirmar: «Pierde el acceso y los permisos que tenía en este equipo, y se quitan sus asignaciones futuras. Conserva su cuenta y sus otros equipos.», y si hay una propuesta pendiente, «También se cancela la propuesta de ser Responsable.» A quien no tiene cuenta se le sigue diciendo solo lo que le toca.
+- **Recordatorio de letras («Sí, uno solo»):** un solo aviso, 48 horas antes. Se revisa con el uso de los testers.
+
+### Reunión › Personas, sin anillo ni caras (22/12/2026)
+
+**Aprobado por el propietario** («construilo como en el boceto»), tras la revisión de flujo y el boceto. Reemplaza la lista de equipos con anillo y caras del 08/12/2026.
+
+- La pantalla responde tres preguntas en orden: a quién le falta puesto o reemplazo, quién no respondió y cómo está cada equipo. Un solo total.
+- Se quitan el anillo, las caras, los filtros por número y las listas «Responsables de actividades» y «Equipos completos»: repetían a la misma persona con estados que parecían contradecirse.
+- Todo lo de una persona (puestos y actividades) se resuelve en una sola hoja.
+- Agregado al construir, fuera del boceto: «Ya respondieron» dentro de «Más», porque sin esa fila no había cómo llegar a quien ya contestó en una actividad sin puesto. El equipo se abre en el lugar, no en otra vista.
+
+## Setlist: agregar canciones sin salir — 23/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 1 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «+ Agregar canción» abre una hoja que queda abierta: se busca al escribir y un toque agrega. «Listo · N agregadas» la cierra.
+- **Actividad:** la primera vez la elige la persona; después se propone la de la última canción del setlist. Si la reunión tiene una sola actividad, es esa. Reemplaza proponer siempre la primera («Previa»), donde la canción no se veía en Programa.
+- **Canción nueva:** se carga en la misma hoja, con letra opcional. Si el título y artista ya existían con letra, **no se pisa** y se avisa.
+- «Quitar» junto a una canción recién agregada en esa hoja no pregunta: todavía no tiene tono, voces ni nota de esta reunión. «Quitar canción» del setlist sigue preguntando.
+- Guardar una letra desde «Revisar y compartir» vuelve al setlist, no a Recursos.
+- Los enlaces de YouTube y Spotify siguen en la ficha de la canción (04/12/2026).
+
+## Persona nueva en una sola hoja — 23/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 2 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «Agregar persona» (Equipo › Personas) abre un solo buscador, en lugar del menú «Ya tiene cuenta» / «Invitar por correo» / «Enlace o QR». Cada resultado dice qué se puede hacer: «Sumar», «Invitar», «Invitación pendiente» o «Ya está en el equipo». Con hasta 12 personas para sumar o invitar se ven sin escribir. «Enlace o QR» queda al final.
+- **Persona nueva:** nombre, apellido, funciones e invitación en un solo guardado. «Invitarla por correo» llega **desmarcada**: mandar un correo siempre es una elección. El correo sirve para buscar repetidos e invitar, y no se guarda como contacto.
+- **Si algo falla a mitad de camino,** la persona queda cargada, se dice qué faltó y «Reintentar» hace solo eso: nunca se crea dos veces.
+- **Repetida:** se avisa y «Es otra persona» la crea igual.
+- La fila «Sin cuenta» suma «Invitar» y sus funciones para quien gestiona el equipo. Reemplaza «sin acciones» (03/12/2026).
+- Cargan personas nuevas el Responsable del equipo y Admin; en Coordinación, solo Admin. Las facultades siguen aparte: exigen una cuenta.
+- **Repetida en otro equipo y sin cuenta (24/12/2026):** el aviso va a mostrar solo a la persona que coincide, con su equipo y «Sumar a {equipo}»; nunca la lista de otros equipos. Requiere migración: queda en Pendientes.
+
+## Setlist: equipo del día propuesto y primera voz a la vista — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 3 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- **Propuesta:** sin equipo guardado, «Equipo del día» llega marcado con quienes tienen un puesto de Música en esa reunión, hayan confirmado o no. Quien dijo «No puedo» queda afuera. Dice «Propuesto, sin guardar · N» y no escribe nada hasta «Guardar equipo del día».
+- **Un equipo guardado nunca se pisa.** Si se guarda vacío, la propuesta vuelve a aparecer: la base no distingue «vacío» de «sin elegir».
+- **Quién lidera** se toca entre las personas elegidas y no se adivina: los nombres de los puestos los inventa cada equipo. Para que lidere alguien que no está, primero se lo marca en el equipo.
+- **Quién ve la propuesta:** quien ya puede leer los puestos (Responsable de Música, Admin y los integrantes con «Asignar puestos»). Un integrante común arma el setlist igual, sin propuesta. Mostrársela requiere una migración de lectura: queda para después.
+- **Voces:** la primera ya está a la vista; vacía, no se guarda ni frena el tono. «+ Otra voz» suma hasta tres.
+- **Integrantes comunes de Música (24/12/2026):** siguen sin ver la propuesta; se decide con lo que digan los testers.
+
+## Reunión en blanco: fecha, hora y equipos propuestos — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 4 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Ajusta lo decidido el 25/11/2026: siguen las tres preguntas, cambia lo que viene puesto. Sin migraciones ni permisos nuevos.
+
+- **De dónde sale:** de la última reunión general que ya pasó o es de hoy; si no hay ninguna, de la próxima. No cuentan las canceladas ni las de equipo. La pantalla la nombra.
+- **Fecha y hora:** el mismo día de la semana y la misma hora, en la próxima fecha sin reunión. Si se entra desde un día del calendario, se respeta ese día y solo se propone la hora.
+- **Equipos:** los de esa reunión que siguen activos, marcados; «Desmarcar todos» los saca. Si no tenía, no se marca ninguno.
+- **El título nunca se propone:** nadie crea una reunión con el nombre de otra sin darse cuenta.
+- **Si no se pueden leer las fechas ocupadas**, no se propone nada: llega como antes.
+
+### Decisiones pendientes, tanda 1 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construirlas; el trabajo está en [PENDIENTES.md](PENDIENTES.md).
+
+- **Alta en un solo paso:** al guardar sus datos, quien no tiene invitación pide acceso en el mismo toque, y el botón lo dice. Quien tiene invitación sigue como hoy.
+- **Choques de horario:** el puesto de una persona y una actividad suya dentro de la misma reunión no son un choque. Siguen avisando dos reuniones a la vez y dos actividades al mismo tiempo.
+- **Un solo número de confirmados:** se cuentan puestos obligatorios confirmados, igual en todas las pantallas que muestran el avance de una reunión.
+- **Avisar un problema:** para los testers, solo «Escribinos por WhatsApp» en el menú; falta el número. El sistema de reportes completo espera a ver cuánto se usa.
+
+### Decisiones pendientes, tanda 2 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir las tres primeras.
+
+- **«Equipo» en el menú:** va en el grupo «Personas», no en «Reuniones».
+- **Borde de atención:** lo lleva «Te falta» de Mi servicio. La tarjeta «Ahora» de Inicio no, porque ya es la más destacada de la pantalla.
+- **«Reunión de equipo» del Responsable:** se suma una entrada en Calendario; en Inicio no.
+- **Inicio de quien ve el equipo y la reunión:** las dos tarjetas quedan separadas. Se revisa con lo que digan los testers.
+
+### Decisiones pendientes, tanda 3 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir la primera.
+
+- **Elegir personas en la ficha de una actividad:** si el equipo tiene puestos, la lista no se muestra. Quien ya estaba cargado sigue a la vista como «De antes» y se puede quitar. Elegir quién conduce no cambia.
+- **Integrante de Programa:** no pide puestos a otros equipos. No cambian los permisos.
+- **Ligar un puesto a una actividad:** no se hace. Se vuelve a mirar si lo piden los testers.
+- **Cuentas con lista y acceso desparejos:** se emparejan caso por caso, con el sí del propietario en cada uno.
+
+### Decisiones pendientes, tanda 4 (23/12/2026)
+
+**Respondidas por el propietario** («los otros tres te doy el ok»). Falta construir la primera y la tercera.
+
+- **Error al guardar letra o cifrado:** la hoja de la canción queda abierta, con lo escrito y el error a la vista.
+- **«Quitar cifrado»:** no se agrega. «Deshacer» vuelve a lo anterior, y a vacío si era el primer cifrado; solo alcanza al último cambio.
+- **Historial:** se registra la eliminación de una canción (quién, cuándo y título). La nota de materiales de Multimedia no.
+- **Los Responsables también sirven** (idea del propietario; «Sí, así»): todo Responsable figura en la lista de su equipo, incluido Programa. Cuando empieza a armar su equipo para una reunión, la app le pregunta una vez «¿Vos también vas a servir?», y lo puede cambiar después. Se pregunta ahí y no al crear la reunión, porque quien la crea suele ser Coordinación. Completa la regla «quien pregunta no se pregunta a sí mismo» del 21/12/2026. Boceto aprobado y construido el 24/12/2026 (`20270218125400`): «Sí» vale como su propio «puedo» para esa reunión y el puesto queda confirmado, salvo que tenga una ausencia cargada; «No» lo saca de la lista para asignar y de la carga automática. Si la reunión cambia de fecha, o después contesta otra cosa para ese día, se le vuelve a preguntar.
+
+### Decisiones pendientes, tanda 5 (23/12/2026)
+
+**Respondidas por el propietario** («Sí, las cuatro»). Falta construir los textos y los reportes.
+
+- **Textos aprobados:**
+  - «Los datos enviados no son válidos.» pasa a decir qué falta: «Elegí al menos un día», «Escribí un nombre» o «Elegí una reunión».
+  - «Guardar nueva versión del tipo» pasa a «Guardar cambios».
+  - «Se reemplaza su contenido. Hasta 20.» pasa a «Se reemplazan las actividades de las reuniones elegidas. Hasta 20.»
+  - El aviso largo que empieza «Listo. Si nombraste a alguien» pasa a «Propuesta enviada. Falta que la persona acepte.»
+- **Cargar personas:** «ya está cargada» se sigue marcando al «Revisar», no mientras se escribe.
+- **Reportes, carga por persona:** se cuenta por reunión. Quien tiene un puesto y una parte del programa en la misma reunión suma 1.
+- **Pedidos de acceso:** se acepta por ahora que el nombre de una persona rechazada quede en los avisos internos después de la purga de 90 días, y que el tope de 20 pendientes no sea estricto ante envíos simultáneos.
+
+### Decisiones pendientes, tanda 6 (23/12/2026)
+
+**Respondida por el propietario** («Sí, fijos»).
+
+- **Límites de la base local:** los valores altos de `supabase/config.toml` quedan fijos, porque las pruebas automáticas dependen de ellos. Las direcciones `/crono` se quitan. Solo vale en la máquina local; producción no usa ese archivo.
+
+### Funciones de un Responsable (24/12/2026)
+
+**Respondida por el propietario** («Sí, hacelo así»). Surge de que todo Responsable figura en la lista de su equipo.
+
+- **Fechas:** quien asigna en el equipo ve las fechas en que el Responsable no puede, para no asignarlo mal.
+- **Funciones:** las del Responsable en su equipo, y su función principal, solo las cambian esa persona o Admin. Tampoco las cambia otro Responsable del mismo equipo ni el de Programa.
+- **Funciones de los demás:** las guarda quien asigna en el equipo, también el Responsable de Programa y un Integrante con «Asignar puestos» («Sí, que puedan guardar», 24/12/2026). Eso no les abre la lista del equipo.
+
+## Equipo nuevo de corrido — 24/12/2026
+
+Aprobado por el propietario con boceto y tabla de textos (tanda 5 de [PLAN-BAJAR-TOQUES.md](PLAN-BAJAR-TOQUES.md)). Sin migraciones ni permisos nuevos.
+
+- «Equipo nuevo» es la misma hoja en Personas y equipos › Equipos y en Equipo › Gestión: nombre, roles opcionales y, después de crear, «Sumar a {equipo}». «Crear sin personas» abre el equipo directamente.
+- **Nombre repetido:** no se crea «música» ni «Musica» si existe «Música». Lo controla la app; la base sigue frenando solo el nombre idéntico.
+- **A mitad de camino:** el equipo se crea primero. Si fallan los roles, se dice qué faltó y «Reintentar» no crea otro. Cerrar la hoja con el equipo ya creado lo abre.
+- «Activo» sale del alta y sigue al editar.
+- La lista para sumar personas aparece solo si la base deja editar la lista de ese equipo.
+
+## Enlace para una persona puntual — 24/12/2026
+
+**Aprobado por el propietario** («Sí, hacelo», a «¿Hago el enlace para una persona puntual?»). Surge de que entrar por el enlace o el QR general duplica a quien ya está en el directorio sin cuenta y sin correo cargado.
+
+- **Qué:** en alguien «Sin cuenta», «Enlace para esta persona» y su QR (lista del equipo y ficha). Quien entra lee «Vas a entrar como <nombre>», confirma con «Sí, soy yo» y queda vinculado a esa ficha, con sus puestos.
+- **Quién:** Admin, para cualquier ficha. Un Responsable, solo si la persona está en su equipo y en ningún otro. Se comprueba al crearlo y al canjearlo.
+- **Límites:** un solo uso; vence a los 30 días (QR: 10 minutos) y se anula como los enlaces de hoy. Da lo mismo que el enlace general: entra como Integrante del equipo del enlace.
+- **Se rechaza sin gastar el enlace** si la ficha ya tiene cuenta o está desactivada, si la cuenta que entra ya está vinculada o si su correo figura en otra ficha. Nunca se vincula por nombre; el enlace general no cambia.
+- **Antes de ingresar** no se muestra ningún dato de la persona.
+- **Sin equipo:** para una ficha que no está en ningún equipo, Admin elige en cuál entra.
+
+## «Equipo listo» y las tareas necesarias — 25/12/2026
+Decidido por el propietario; completa lo del 25/11 y el 05/12/2026.
+- Si después de marcar «Equipo listo» se reabre una tarea necesaria, o se suma otra, el equipo vuelve solo a «Armando», igual que cuando alguien se baja. Al terminarla, el Responsable lo marca de nuevo y al Coordinador le llega otro aviso.
+- No hay botón «Deshacer».
+- La base también impide marcarlo con tareas necesarias sin hacer. Las opcionales, las propuestas y las canceladas no cuentan.
+
+## Calendario: el mes y lo que sigue — 26/12/2026
+Decidido por el propietario sobre bocetos («Construila»).
+- El mes queda como vista principal, más compacto, y debajo se lista lo que sigue en ese mes. Tocar un día muestra ese día.
+- «Te toca» se marca pintando el número del día, no con un punto. Las demás reuniones llevan un punto hueco y «!» avisa que falta gente, solo a quien ve la cobertura.
+- Hoy se marca siempre. El filtro elegido se conserva al cambiar de mes.
+- Reemplaza el punto neutro del 10/12/2026 y, en parte, la salida de «Próximas reuniones» del 04/12/2026.
+- Para más adelante, porque pide cambiar la base: mostrar las reuniones terminadas y marcar «te toca» en días pasados.

@@ -65,6 +65,7 @@ export function rehearsalErrorCode(error: DbErrorLike | null | undefined) {
 }
 export const INVITATION_LABEL: Record<string, string> = {
   pending: "Invitación enviada",
+  again: "Falta que confirme la fecha nueva",
   accepted: "Aceptó",
   rejected: "Rechazó",
   cancelled: "Cancelada",
@@ -100,10 +101,7 @@ const REHEARSAL_ERRORS: [DbErrorKey, string][] = [
     "No se puede retirar a un equipo mientras el ensayo está en vivo.",
   ],
   ["meetingClosed", "El ensayo ya terminó o fue cancelado."],
-  [
-    "versionConflict",
-    "Otra persona cambió el ensayo; recargá e intentá de nuevo.",
-  ],
+  ["versionConflict", "Otra persona cambió el ensayo; recargá y reintentá."],
   ["invalidTeam", "Elegí otro equipo."],
 ];
 export function rehearsalError(error: DbErrorLike): string {

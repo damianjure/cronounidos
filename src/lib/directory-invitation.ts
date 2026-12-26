@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "./supabase/admin";
 import { appBaseUrl } from "./app-path";
 import { invitationAccess, invitationData } from "./invitation-roles";
-import type { FormResult } from "./ux-forms";
+import type { InvitationResult } from "./invitations";
 const claimSchema = z.object({
   ready: z.boolean(),
   status: z.string(),
@@ -17,7 +17,7 @@ export async function sendDirectoryInvitation(
   client: SupabaseClient,
   orgId: string,
   requestId: string,
-): Promise<FormResult> {
+): Promise<InvitationResult> {
   const request = await client
     .from("directory_access_requests")
     .select(
@@ -165,6 +165,7 @@ export async function sendDirectoryInvitation(
   if (registered && existingAccount)
     return {
       ok: true,
+      existingAccount: true,
       message: "Ya tiene cuenta: ve el acceso la próxima vez que entre.",
     };
   return registered

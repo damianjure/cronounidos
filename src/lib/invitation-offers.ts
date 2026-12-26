@@ -36,7 +36,7 @@ const messages: Record<string, string> = {
 export function offerAnswerMessage(reason: string | undefined) {
   return (
     (reason && messages[reason]) ||
-    "No pudimos registrar tu respuesta. Probá de nuevo."
+    "No pudimos registrar tu respuesta. Reintentá."
   );
 }
 
@@ -57,10 +57,15 @@ export function rehearsalResultMessage(code: string | undefined) {
     return { ok: true, text: "Aceptaste la invitación al ensayo." };
   if (code === "rechazado")
     return { ok: true, text: "Rechazaste la invitación al ensayo." };
+  if (code === "fecha")
+    return {
+      ok: false,
+      text: "El ensayo cambió de fecha mientras respondías. Mirá la fecha nueva y respondé de nuevo.",
+    };
   if (code === "error")
     return {
       ok: false,
-      text: "No se pudo registrar tu respuesta al ensayo. Probá de nuevo o abrí el ensayo.",
+      text: "No se pudo registrar tu respuesta al ensayo. Reintentá o abrí el ensayo.",
     };
   return null;
 }
@@ -74,7 +79,7 @@ export function responsibleResultMessage(code: string | undefined) {
   if (code === "aceptada")
     return {
       ok: true,
-      text: "Listo: ahora sos Responsable. Te dejamos un aviso con el resumen de las facultades de tus Integrantes para que lo revises.",
+      text: "Ya sos Responsable. En Bandeja tenés un aviso con lo que puede hacer cada Integrante.",
       links: [
         { href: "/bandeja?tab=leer", label: "Ver el resumen en la Bandeja" },
         {
@@ -110,7 +115,7 @@ export function responsibleResultMessage(code: string | undefined) {
   if (code === "error")
     return {
       ok: false,
-      text: "No pudimos registrar tu respuesta. Probá de nuevo.",
+      text: "No pudimos registrar tu respuesta. Reintentá.",
       links: [],
     };
   return null;

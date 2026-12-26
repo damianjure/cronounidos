@@ -3,7 +3,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 
-export type CrossTeamState = { error?: string; success?: string };
+export type CrossTeamState = {
+  error?: string;
+  /** Possible causes, listed under the error. */
+  reasons?: string[];
+  success?: string;
+};
 
 // E16 T9: a Responsable asks for one of their people to join another team. It
 // is a request, not a grant: the destination's Responsable decides and the
@@ -31,8 +36,13 @@ export async function requestTeamForPerson(
     });
     if (error)
       return {
-        error:
-          "No se pudo enviar el pedido. Puede que la persona ya esté en ese equipo, que ya haya un pedido, que no tenga cuenta o que la nota supere los 500 caracteres.",
+        error: "No se envió el pedido. Puede ser por esto:",
+        reasons: [
+          "ya está en ese equipo",
+          "ya hay un pedido",
+          "no tiene cuenta",
+          "la nota pasa los 500 caracteres",
+        ],
       };
   } catch {
     return { error: "No se pudo enviar el pedido. Reintentá." };
@@ -40,6 +50,6 @@ export async function requestTeamForPerson(
   revalidatePath("/mi-area/equipo");
   return {
     success:
-      "Pedido enviado. Lo resuelve el Responsable de ese equipo y, si lo aprueba, la persona recibe una invitación para aceptar.",
+      "Pedido enviado al Responsable. Si lo aprueba, la persona recibe la invitación.",
   };
 }

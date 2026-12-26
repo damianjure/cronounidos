@@ -91,6 +91,8 @@ const noticePayload = z.object({
   date: z.string(),
   time: z.string().optional(),
   team: z.string().optional(),
+  // The invited team said no to the new day of a rehearsal.
+  declined: z.boolean().optional(),
   role: z.string().optional(),
   activity: z.string().optional(),
   previousDate: z.string().optional(),
@@ -117,6 +119,8 @@ const noticePayload = z.object({
   daysLeft: z.number().optional(),
   // Why someone declined; only on planner_unavailable_response notices.
   reason: z.string().optional(),
+  // The post is open because the person was taken out of the team.
+  leftTeam: z.boolean().optional(),
   proposedPerson: z.string().optional(),
   // Live messages: the text and who it was addressed to.
   message: z.string().optional(),
@@ -334,7 +338,9 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "rehearsal_team_withdrawn":
       return {
-        title: `${p.team ?? "Tu equipo"} fue retirado del ensayo`,
+        title: p.declined
+          ? `${p.team ?? "Un equipo"} no va al ensayo`
+          : `${p.team ?? "Tu equipo"} fue retirado del ensayo`,
         detail: meeting,
       };
     case "live_replacement_needed":
@@ -424,11 +430,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           };
     case "planner_unavailable_response":
       return {
-        title: `${p.person ?? "Una persona"} respondió que no puede`,
+        title: `${p.person ?? "Una persona"} ${p.leftTeam ? "dejó el equipo" : "respondió que no puede"}`,
         detail: [
           p.role ?? p.activity,
           meeting,
-          p.reason && `Motivo: ${p.reason}`,
+          !p.leftTeam && p.reason && `Motivo: ${p.reason}`,
         ]
           .filter(Boolean)
           .join(" · "),

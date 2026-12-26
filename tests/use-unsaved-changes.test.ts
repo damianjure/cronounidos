@@ -100,8 +100,18 @@ let listeners: {
   beforeunload: Listener[];
   popstate: Listener[];
 };
-let historyState: unknown;
-let historyCalls: string[];
+// A small history stack: pushes are immediate, traversals land only on `land()`
+// (the browser dispatches popstate later), and going past either end does
+// nothing, like a tab opened straight on the screen.
+let entries: unknown[];
+let at: number;
+let queued: number[];
+// Where each traversal headed, and whether the screen before is another
+// document still loading (no popstate reaches this page).
+let targets: number[];
+let slowPrevious: boolean;
+let overlay: boolean;
+let back = false;
 let dialog: unknown;
 let unsaved = true;
 
@@ -125,7 +135,7 @@ function render() {
   rt.index = 0;
   rt.effectIndex = 0;
   // eslint-disable-next-line react-hooks/rules-of-hooks
-  dialog = useUnsavedChanges(unsaved);
+  dialog = useUnsavedChanges(unsaved, {}, back ? { back: unsaved } : {});
   flushEffects();
 }
 
@@ -188,9 +198,11 @@ const confirmButton = () => {
   const props = findProps(
     dialog,
     (props) =>
-      props.children === "Salir" && typeof props.onClick === "function",
+      props.children === "Cerrar sin guardar" &&
+      typeof props.onClick === "function",
   );
-  if (!props) throw new Error("el diálogo no tiene el botón «Salir»");
+  if (!props)
+    throw new Error("el diálogo no tiene el botón «Cerrar sin guardar»");
   return props;
 };
 
@@ -223,8 +235,13 @@ const settleMicrotasks = async () => {
 
 beforeEach(() => {
   listeners = { click: [], beforeunload: [], popstate: [] };
-  historyState = null;
-  historyCalls = [];
+  entries = ["previous", { __NA: true }];
+  at = 1;
+  queued = [];
+  targets = [];
+  slowPrevious = false;
+  overlay = false;
+  back = false;
   dialog = null;
   vi.useFakeTimers();
   vi.stubGlobal("Element", FakeElement);
@@ -238,6 +255,7 @@ beforeEach(() => {
   });
   vi.stubGlobal("document", {
     activeElement: null,
+    querySelector: () => (overlay ? {} : null),
     addEventListener: (type: string, handler: Listener) => {
       registry(type)?.push(handler);
     },
@@ -260,13 +278,17 @@ beforeEach(() => {
     clearTimeout: (id: number) => globalThis.clearTimeout(id),
     history: {
       get state() {
-        return historyState;
+        return entries[at];
       },
       pushState: (state: unknown) => {
-        historyState = state;
-        historyCalls.push("push");
+        entries = [...entries.slice(0, at + 1), state];
+        at++;
       },
-      back: () => historyCalls.push("back"),
+      replaceState: (state: unknown) => {
+        entries[at] = state;
+      },
+      back: () => queued.push(-1),
+      go: (delta: number) => queued.push(delta),
     },
     confirm: () => {
       throw new Error("no debe abrirse el confirm nativo del navegador");
@@ -290,14 +312,14 @@ describe("aviso al salir con cambios sin guardar", () => {
     expect(event.stopPropagation).toHaveBeenCalled();
     expect(root().open).toBe(true);
     const shown = texts(dialog);
-    expect(shown).toContain("¿Salir de la reunión?");
+    expect(shown).toContain("¿Cerrar sin guardar?");
     expect(shown).toContain("Hay cambios sin guardar o un guardado en curso.");
-    expect(shown).toContain("Salir");
+    expect(shown).toContain("Cerrar sin guardar");
     expect(shown).toContain("Seguir editando");
     expect(rt.pushes).toEqual([]);
   });
 
-  it("«Salir» navega al enlace que se tocó", async () => {
+  it("«Cerrar sin guardar» navega al enlace que se tocó", async () => {
     start(true);
     const event = clickOn(new FakeAnchor(`${OTHER}?d=2#paso`));
     const pressed = pressClick(event);
@@ -315,7 +337,24 @@ describe("aviso al salir con cambios sin guardar", () => {
     expect(rt.pushes).toEqual(["/reuniones/1?d=2#paso"]);
   });
 
-  it("«Salir» en un enlace de otro dominio navega a su URL completa, no a una ruta de este sitio", async () => {
+  it("«Cerrar sin guardar» con la app bajo /crono no repite el prefijo: el router ya lo agrega", async () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+    start(true);
+    const pressed = pressClick(
+      clickOn(new FakeAnchor("https://crono.test/crono/inicio?d=2#paso")),
+    );
+    const action = (confirmButton().onClick as (event: Props) => unknown)({
+      preventDefault: () => {},
+    });
+    await vi.advanceTimersByTimeAsync(600);
+    await action;
+    await pressed;
+    vi.unstubAllEnvs();
+
+    expect(rt.pushes).toEqual(["/inicio?d=2#paso"]);
+  });
+
+  it("«Cerrar sin guardar» en un enlace de otro dominio navega a su URL completa, no a una ruta de este sitio", async () => {
     const assigned: string[] = [];
     vi.stubGlobal("location", {
       href: HERE,
@@ -395,5 +434,192 @@ describe("aviso al salir con cambios sin guardar", () => {
     listeners.beforeunload[0](event);
     expect(event.defaultPrevented).toBe(true);
     expect(event.returnValue).toBe("");
+  });
+});
+
+/** Delivers the queued traversals the way a browser does, one popstate each. */
+async function land() {
+  while (queued.length) {
+    const to = at + queued.shift()!;
+    if (to < 0 || to >= entries.length) continue;
+    targets.push(to);
+    if (slowPrevious && to === 0) continue;
+    at = to;
+    for (const listener of [...listeners.popstate]) listener({});
+    await vi.advanceTimersByTimeAsync(0);
+  }
+}
+/** The phone or browser Back button. */
+async function pressBack() {
+  queued.push(-1);
+  await land();
+}
+async function startEditor(withChanges: boolean) {
+  back = true;
+  start(withChanges);
+  await vi.advanceTimersByTimeAsync(0);
+}
+async function edit(withChanges: boolean) {
+  unsaved = withChanges;
+  render();
+  await vi.advanceTimersByTimeAsync(0);
+  await land();
+}
+/** Where the person is: the screen before, or this one. */
+const onPreviousScreen = () => entries[at] === "previous";
+async function leave() {
+  const action = (confirmButton().onClick as (event: Props) => unknown)({
+    preventDefault: () => {},
+  });
+  await land();
+  await vi.advanceTimersByTimeAsync(600);
+  await land();
+  await action;
+  await vi.advanceTimersByTimeAsync(600);
+  await land();
+}
+async function keepEditing() {
+  (root().onOpenChange as (open: boolean) => void)(false);
+  await vi.advanceTimersByTimeAsync(0);
+  await land();
+}
+
+describe("atrás con cambios sin guardar", () => {
+  it("muestra la misma pregunta que los enlaces y no sale", async () => {
+    await startEditor(false);
+    await edit(true);
+    await pressBack();
+
+    expect(root().open).toBe(true);
+    const shown = texts(dialog);
+    expect(shown).toContain("¿Cerrar sin guardar?");
+    expect(shown).toContain("Seguir editando");
+    expect(onPreviousScreen()).toBe(false);
+  });
+
+  it("«Seguir editando» se queda, y el siguiente atrás vuelve a preguntar", async () => {
+    await startEditor(true);
+    await pressBack();
+    await keepEditing();
+
+    expect(root().open).toBe(false);
+    expect(onPreviousScreen()).toBe(false);
+    await pressBack();
+    expect(root().open).toBe(true);
+  });
+
+  it("«Cerrar sin guardar» vuelve a la pantalla anterior", async () => {
+    await startEditor(true);
+    await pressBack();
+    await leave();
+
+    expect(onPreviousScreen()).toBe(true);
+  });
+
+  it("después de guardar alcanza con un atrás y no pregunta", async () => {
+    await startEditor(false);
+    await edit(true);
+    await edit(false);
+    await pressBack();
+
+    expect(root().open).toBe(false);
+    expect(onPreviousScreen()).toBe(true);
+  });
+
+  it("guardar y volver a editar no acumula entradas", async () => {
+    await startEditor(false);
+    for (let turn = 0; turn < 3; turn++) {
+      await edit(true);
+      await edit(false);
+    }
+    await edit(true);
+    await pressBack();
+    await leave();
+
+    expect(onPreviousScreen()).toBe(true);
+  });
+
+  it("cerrar una hoja con atrás no pregunta", async () => {
+    await startEditor(false);
+    // A sheet of the editor owns one entry; typing inside it makes changes.
+    window.history.pushState(
+      { ...window.history.state, cronoDetail: { depth: 1 } },
+      "",
+    );
+    overlay = true;
+    await edit(true);
+    overlay = false;
+    await pressBack();
+
+    expect(root().open).toBe(false);
+    expect(onPreviousScreen()).toBe(false);
+    // With the sheet closed, Back asks.
+    await pressBack();
+    expect(root().open).toBe(true);
+  });
+
+  it("no le importa que Next reescriba la entrada al guardar", async () => {
+    await startEditor(true);
+    window.history.replaceState({ __NA: true }, "");
+    await edit(false);
+    await pressBack();
+
+    expect(root().open).toBe(false);
+    expect(onPreviousScreen()).toBe(true);
+  });
+
+  it("salir por un enlace no deja una entrada de más", async () => {
+    await startEditor(true);
+    const pressed = pressClick(clickOn(new FakeAnchor(OTHER)));
+    // The dialog is still on screen when the answer arrives.
+    overlay = true;
+    await leave();
+    await pressed;
+
+    expect(rt.pushes).toEqual(["/reuniones/1"]);
+    // Back on the entry the editor was opened on: nothing piled above it.
+    expect(at).toBe(1);
+  });
+
+  it("si el enlace no llega a navegar, atrás vuelve a preguntar", async () => {
+    await startEditor(true);
+    const pressed = pressClick(clickOn(new FakeAnchor(OTHER)));
+    await leave();
+    await pressed;
+    // The screen is still here: the navigation never happened.
+    await vi.advanceTimersByTimeAsync(3000);
+    await land();
+    await pressBack();
+
+    expect(root().open).toBe(true);
+  });
+
+  it("si la pantalla anterior tarda, no se lanza otro salto que compita", async () => {
+    await startEditor(true);
+    await pressBack();
+    slowPrevious = true;
+    await leave();
+
+    // The last traversal is the one that leaves; nothing overrides it.
+    expect(targets.at(-1)).toBe(0);
+  });
+
+  it("sin pantalla anterior, después de «Cerrar sin guardar» el aviso sigue armado", async () => {
+    entries = [{ __NA: true }];
+    at = 0;
+    await startEditor(true);
+    await pressBack();
+    await leave();
+    await vi.advanceTimersByTimeAsync(3000);
+    await land();
+    await pressBack();
+
+    expect(root().open).toBe(true);
+  });
+
+  it("sin pedirlo, las otras pantallas no tocan el historial", async () => {
+    start(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(entries).toHaveLength(2);
   });
 });

@@ -4,8 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { CalendarMonth } from "@/components/calendar/calendar-month";
 import { monthRange } from "@/lib/calendar/model";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 // Everything under the block that groups the desktop review fixes.
 const desktop = css.slice(css.indexOf("/* Desktop review 08/12/2026"));
 const shell = String.raw`\.shell:not\(\[data-preview="mobile"\]\) `;
@@ -27,7 +28,7 @@ it("a person row is one full-width link with hover feedback", () => {
 });
 
 it("team pills wrap instead of being cut", () => {
-  rule(String.raw`\.directory-pills`, "flex-wrap: wrap;");
+  rule(String.raw`\.filter-pills`, "flex-wrap: wrap;");
 });
 
 it("«no contact» is only claimed to whoever can read every contact", () => {
@@ -49,10 +50,6 @@ it("the legend sits under the month and the selected day stays in view", () => {
     String.raw`\.calendar-month-layout \.calendar-selected-day`,
     "position: sticky;",
   );
-  rule(
-    String.raw`\.calendar-selected-day \.calendar-meeting`,
-    "padding: var\\(--space-2\\) var\\(--space-3\\);",
-  );
 });
 
 it("a day with two meetings lists both without a fold", () => {
@@ -67,6 +64,7 @@ it("a day with two meetings lists both without a fold", () => {
       meetings,
       range: monthRange("2026-11"),
       canCreate: false,
+      today: "2026-11-01",
       initialDay: "2026-11-01",
     }),
   );

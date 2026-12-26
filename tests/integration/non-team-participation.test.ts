@@ -1,4 +1,3 @@
-import { readFileSync, readdirSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { actor, createDb, id } from "./support/e20-db";
@@ -51,12 +50,7 @@ const outside = block(8);
 const removable = block(9);
 
 async function boot(candidate: boolean) {
-  const db = await createDb();
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    if (candidate || file !== migration) {
-      await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-    }
-  }
+  const db = await createDb((file) => candidate || file !== migration);
   const primary = [
     admin,
     coordinator,

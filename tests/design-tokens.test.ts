@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { designTokens } from "@/lib/design-tokens";
+import { readAppCss } from "./helpers/app-css";
 
 // src/app/tokens.css is the design system's source of truth: colors live there
 // and everything else references them by name.
@@ -272,7 +273,7 @@ describe.each(Object.entries(palettes))(
   },
 );
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 it("defines spacing, text and status tokens for light and dark themes", () => {
   for (const token of [
     "--space-1",
@@ -289,9 +290,26 @@ it("defines spacing, text and status tokens for light and dark themes", () => {
 it("keeps every font size at 14px or more and the type scale at four body steps plus two display steps", () => {
   expect(css.match(/font-size:\s*1[0-3]px/g) ?? []).toEqual([]);
   expect(token("text-xs", ":root")).toBe("var(--text-sm)");
-  expect(block(":root")).toMatch(/--text-sm:\s*14px/);
-  expect(block(":root")).toMatch(/--text-xl:\s*(28px|1\.75rem)/);
+  expect(block(":root")).toMatch(/--text-sm:\s*0?\.875rem/);
+  expect(block(":root")).toMatch(/--text-md:\s*1rem/);
+  expect(block(":root")).toMatch(
+    /--text-xl:\s*min\(1\.75rem, max\(28px, 10vw\)\)/,
+  );
   expect(block(":root")).toMatch(/--text-2xl:\s*(36px|2\.25rem)/);
+});
+it("text follows the phone's font size and never goes below the design size", () => {
+  // Chrome for Android ignores the system font size unless the page opts in.
+  const layout = readFileSync("src/app/layout.tsx", "utf8");
+  expect(layout).toMatch(/"text-scale":\s*"scale"/);
+  // The floor: a phone set to small text keeps 14 and 16 px.
+  expect(css).toMatch(/html\s*\{[^}]*font-size:\s*var\(--text-root\)/);
+  expect(token("text-root", ":root")).toBe("max(16px, 100%)");
+  // A size or a line height in px would stay behind while the rest grows.
+  // Paper (print and the shared document) keeps its own fixed sizes.
+  const fixed = [
+    ...block(":root").matchAll(/--((?:text|leading)-[\w-]+):\s*[\d.]+px/g),
+  ].map((match) => match[1]);
+  expect(fixed.filter((name) => !/^text-doc-/.test(name))).toEqual([]);
 });
 it("defines a four-step line-height scale and uses no other unitless leading in titles", () => {
   for (const t of ["tight", "snug", "ui", "body"])

@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { prerender } from "react-dom/static";
 import { describe, expect, it } from "vitest";
@@ -7,8 +6,8 @@ import { teamTone } from "@/lib/team-tone";
 import { staffing } from "@/lib/staffing/model";
 import { teamCoverage } from "@/lib/staffing/positions-summary";
 
-// E5 · option 7: each team shows a ring «n/m», the faces of who is confirmed
-// and one dashed hole per place still open, with what is missing in words.
+// 22/12/2026: each team is one line: its name in its tone, what is missing in
+// words and «n de m». The ring and the faces of E5 were retired.
 const meeting = "10000000-0000-4000-8000-000000000001";
 const team = "20000000-0000-4000-8000-000000000001";
 const n = (i: number) =>
@@ -54,7 +53,10 @@ const view = (positions: ReturnType<typeof position>[]) =>
   });
 
 // 08/12/2026: the coverage row is now the folded head of each team.
-const render = async (teams: ReturnType<typeof teamCoverage>) => {
+const render = async (
+  teams: ReturnType<typeof teamCoverage>,
+  ready?: "ready" | "building",
+) => {
   const { prelude } = await prerender(
     createElement(
       "div",
@@ -64,13 +66,19 @@ const render = async (teams: ReturnType<typeof teamCoverage>) => {
           key: row.id,
           team: row,
           tone: teamTone(row.id),
+          ready: ready && {
+            teamId: row.id,
+            name: row.name,
+            state: ready,
+            confirmed: row.confirmed,
+            required: row.total,
+          },
         }),
       ),
     ),
   );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
-const count = (html: string, needle: string) => html.split(needle).length - 1;
 
 describe("team tone", () => {
   it("gives every team one of six tones, always the same for the same id", () => {
@@ -85,7 +93,7 @@ describe("team tone", () => {
 });
 
 describe("teamCoverage", () => {
-  it("lists who is confirmed and the open required places, leaving optional ones out", () => {
+  it("counts who is confirmed and lists the open required places, leaving optional ones out", () => {
     const [row] = teamCoverage(
       view([
         position(1, "Guitarra", "critical", "confirmed"),
@@ -97,131 +105,50 @@ describe("teamCoverage", () => {
       meeting,
     );
     expect(row).toMatchObject({ confirmed: 2, total: 4 });
-    // The same person in two posts is one face.
-    expect(row.faces).toEqual([{ id: n(201), name: "Persona 1" }]);
     expect(row.open).toEqual(["Bajo", "Teclado"]);
   });
 });
 
-describe("PersonasSummary · coverage rows", () => {
-  it("draws the ring in the team tone with the count also in words", async () => {
-    const html = await render(
-      teamCoverage(
-        view([
-          position(1, "Guitarra", "required", "confirmed"),
-          position(2, "Bajo", "required", "pending"),
-        ]),
-        meeting,
-      ),
-    );
-    expect(html).toContain('class="coverage-ring"');
+describe("team row", () => {
+  const row = (
+    posts: ReturnType<typeof position>[],
+    ready?: "ready" | "building",
+  ) => render(teamCoverage(view(posts), meeting), ready);
+
+  it("says the count and what is missing, in the team tone", async () => {
+    const html = await row([
+      position(1, "Guitarra", "required", "confirmed"),
+      position(2, "Bajo", "required", "pending"),
+    ]);
     expect(html).toContain(`data-team="${teamTone(team)}"`);
-    expect(html).toContain("--ring:50%");
-    expect(html).toMatch(/aria-hidden="true">1\/2</);
-    expect(html).toContain("1 de 2 confirmados");
+    expect(html).toContain("1 de 2");
     expect(html).toContain("Falta Bajo");
+    expect(html).toContain('data-tone="warn"');
   });
 
-  it("shows one face per confirmed person and one hole per open place", async () => {
-    const html = await render(
-      teamCoverage(
-        view([
-          position(1, "Guitarra", "required", "confirmed"),
-          position(2, "Bajo", "required", "pending"),
-          position(3, "Teclado", "required", null),
-        ]),
-        meeting,
-      ),
-    );
-    expect(count(html, "avatar avatar-sm")).toBe(1);
-    expect(count(html, 'class="coverage-hole"')).toBe(2);
+  it("says «Nadie confirmó» when nobody did", async () => {
+    const html = await row([
+      position(1, "Guitarra", "required", "pending"),
+      position(2, "Bajo", "required", null),
+    ]);
+    expect(html).toContain("Nadie confirmó");
+    expect(html).toContain("0 de 2");
   });
 
-  it("keeps four places at most and counts the rest", async () => {
-    const html = await render(
-      teamCoverage(
-        view(
-          Array.from({ length: 7 }, (_, i) =>
-            position(
-              i + 1,
-              `Puesto ${i + 1}`,
-              "required",
-              i < 2 ? "confirmed" : null,
-            ),
-          ),
-        ),
-        meeting,
-      ),
-    );
-    expect(count(html, "avatar avatar-sm")).toBe(2);
-    expect(count(html, 'class="coverage-hole"')).toBe(2);
-    expect(html).toContain("+3");
-    expect(html).toContain('class="coverage-faces" aria-hidden="true"');
+  it("complete is not «ready» until the team is marked", async () => {
+    const done = [position(1, "Guitarra", "required", "confirmed")];
+    expect(await row(done, "building")).toContain("Falta marcar «Listo»");
+    expect(await row(done, "ready")).toContain("Equipo listo");
+    // The ready state could not be read: it claims nothing about it.
+    const unknown = await row(done);
+    expect(unknown).toContain("Todos confirmados");
+    expect(unknown).toContain('data-tone="ok"');
   });
 
-  it("says the coverage words, and «Sin confirmados» when nobody did", async () => {
-    const full = await render(
-      teamCoverage(
-        view([position(1, "Guitarra", "required", "confirmed")]),
-        meeting,
-      ),
-    );
-    expect(full).toContain("Todos confirmados");
-    expect(full).not.toContain("coverage-hole");
-    const none = await render(
-      teamCoverage(
-        view([position(1, "Guitarra", "required", "pending")]),
-        meeting,
-      ),
-    );
-    expect(none).toContain("Sin confirmados");
-  });
-
-  it("keeps the coverage words for a missing critical post and names it", async () => {
-    const html = await render(
-      teamCoverage(
-        view([
-          position(1, "Guitarra", "required", "confirmed"),
-          position(3, "Voz 1", "required", "confirmed"),
-          position(4, "Voz 2", "required", "confirmed"),
-          position(5, "Bajo", "required", "confirmed"),
-          position(2, "Sonido", "critical", null),
-        ]),
-        meeting,
-      ),
-    );
-    expect(html).toContain("Falta confirmar un puesto crítico");
-    expect(html).toContain("Falta Sonido");
-  });
-});
-
-describe("coverage ring CSS", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
-  it("paints the ring with a conic gradient of the team tone, no raw colors", () => {
-    const block = css.slice(css.indexOf(".coverage-ring {"));
-    expect(block.slice(0, 600)).toMatch(/conic-gradient\(\s*var\(--ring-color/);
-    for (let i = 0; i < 6; i++)
-      expect(css).toContain(
-        `.coverage-ring[data-team="${i}"] { --ring-color: var(--team-${i}); }`,
-      );
-    expect(css).toMatch(/\.coverage-hole \{[^}]*dashed/);
-  });
-});
-
-describe("team section", () => {
-  it("marks each team section of Personas with the same tone dot as its ring", () => {
-    const source = readFileSync(
-      "src/components/meeting/positions-team.tsx",
-      "utf8",
-    );
-    expect(source).toMatch(
-      /className="team-tone-dot"\s+data-team=\{teamTone\(team\.id\)\}/,
-    );
-    const css = readFileSync("src/app/globals.css", "utf8");
-    for (let i = 0; i < 6; i++)
-      expect(css).toContain(
-        `.team-tone-dot[data-team="${i}"] { background: var(--team-${i}); }`,
-      );
+  it("without required posts there is no count", async () => {
+    const html = await row([position(1, "Luces", "optional", null)]);
+    expect(html).toContain("Sin puestos requeridos");
+    expect(html).not.toContain("0 de 0");
   });
 });
 

@@ -29,6 +29,7 @@ it("el enlace de la reunión empieza por la hora y el título visibles", () => {
         meetings: [meeting as never],
         range: monthRange("2026-11"),
         canCreate: false,
+        today: "2026-11-01",
         initialDay: "2026-11-15",
       }),
     ),

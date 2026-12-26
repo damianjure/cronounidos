@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
+import { readAll } from "@/lib/read-all";
 
 export type PendingAccount = {
   userId: string;
@@ -27,20 +28,32 @@ export async function loadPorAprobar(
 ) {
   const [pending, requests, accounts, teamRequests, personRequests] =
     await Promise.all([
-      client
-        .from("memberships")
-        .select("id,user_id,profiles(display_name,email,person_id)")
-        .eq("org_id", orgId)
-        .eq("status", "pending"),
-      client
-        .from("directory_access_requests")
-        .select("user_id,status")
-        .eq("org_id", orgId),
-      client
-        .from("memberships")
-        .select("user_id,status,profiles(display_name,email,person_id)")
-        .eq("org_id", orgId)
-        .in("status", ["approved", "suspended"]),
+      readAll(
+        () =>
+          client
+            .from("memberships")
+            .select("id,user_id,profiles(display_name,email,person_id)")
+            .eq("org_id", orgId)
+            .eq("status", "pending"),
+        ["id"],
+      ),
+      readAll(
+        () =>
+          client
+            .from("directory_access_requests")
+            .select("user_id,status")
+            .eq("org_id", orgId),
+        ["id"],
+      ),
+      readAll(
+        () =>
+          client
+            .from("memberships")
+            .select("user_id,status,profiles(display_name,email,person_id)")
+            .eq("org_id", orgId)
+            .in("status", ["approved", "suspended"]),
+        ["id"],
+      ),
       loadTeamRequestInbox(client, orgId, null),
       loadTeamPersonRequests(client, orgId, null),
     ]);

@@ -14,10 +14,8 @@ export function nextReachability(
   return ok ? "reachable" : "unreachable";
 }
 
-const NETWORK_COPY =
-  "Sin conexión con el servidor. Probá de nuevo en un momento.";
-const GENERIC_COPY =
-  "Fue un problema nuestro. Probá de nuevo en unos segundos.";
+const NETWORK_COPY = "Sin conexión con el servidor. Reintentá en un momento.";
+const GENERIC_COPY = "Fue un problema nuestro. Reintentá en unos segundos.";
 
 /** Copy for the error screen. Decided by connectivity state, never by
  *  `error.message` (Next hides it in production builds). */

@@ -20,6 +20,7 @@ import { loadMissing } from "@/lib/meeting-missing-read";
 import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { readSeries } from "@/lib/meeting-facts";
 import { loadMeetingContents, loadMeetingNav } from "@/lib/meeting-nav";
 import { ShareProgramLink } from "@/components/meeting/share-program-link";
 import { meetingOrigin } from "@/lib/meeting-origin";
@@ -47,6 +48,7 @@ import { teamPostsView } from "@/lib/editor/team-posts";
 import { slidesMarks as slidesMarksSchema } from "@/lib/music/repertoire";
 import { MeetingMissing } from "@/components/meeting/meeting-missing";
 import { Consultation } from "./ver/consultation";
+import { readAll } from "@/lib/read-all";
 
 export type EditorQuery = {
   block?: string;
@@ -199,10 +201,14 @@ export async function EditorContent({
     loadMeetingNav(id),
     // Future marked days only; RLS limits rows to people this session can assign.
     approved
-      ? approved.client
-          .from("person_unavailability")
-          .select("person_id,starts_on,ends_on")
-          .gte("ends_on", argentinaDate())
+      ? readAll(
+          () =>
+            approved.client
+              .from("person_unavailability")
+              .select("person_id,starts_on,ends_on")
+              .gte("ends_on", argentinaDate()),
+          ["id"],
+        )
       : { data: [], error: null },
     // «Crear persona» is offered only to who can already create people.
     approved
@@ -214,7 +220,7 @@ export async function EditorContent({
       : false,
     approved ? readParallel(approved, id) : null,
     approved ? readLive(approved, id) : null,
-    approved ? readSeries(approved, id) : null,
+    approved ? readMeetingSeries(approved, id) : null,
     // Alabanza (S9, S10): la lectura acotada del día, una sola vez para toda la
     // tarjeta cerrada. Trae solo posición, título, si tiene letra, los enlaces y
     // las voces como ids; una lectura fallida deja la tarjeta como hoy.
@@ -282,34 +288,42 @@ export async function EditorContent({
   const liveChanges = live?.changes ?? null;
   return (
     <>
-      <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
-      {series && (
-        <p className="muted meeting-series">
-          Serie: {series.title}
-          {series.number ? ` · N.º ${series.number}` : ""}
-        </p>
-      )}
-      {query.creada === "1" && (
-        <FlashToast message="Borrador creado" duration={3000} />
-      )}
-      <LeftFreeNotice data={leftFree} />
-      {query.principal && <ParallelCreated parentId={query.principal} />}
-      {query.guardada === "plantilla" && (
-        <FlashToast message="Plantilla guardada" />
-      )}
-      {query.guardada === "error" && (
-        <p className="notice error" role="alert">
-          No se guardó la plantilla. Recargá y probá de nuevo.
-        </p>
-      )}
-      {query.ensayo === "invitaciones" && (
-        <p className="notice error" role="alert">
-          El ensayo se creó, pero no se pudieron invitar todos los equipos.
-          Sumalos desde Personas.
-        </p>
-      )}
       <WorshipViewProvider value={worship}>
         <MeetingEditor
+          backLink={
+            <MeetingBack
+              id={id}
+              volver={volver}
+              date={snapshot.metadata.date}
+            />
+          }
+          series={series}
+          live={liveStatus === "running"}
+          headerNotes={
+            <>
+              {query.creada === "1" && (
+                <FlashToast message="Borrador creado" duration={3000} />
+              )}
+              <LeftFreeNotice data={leftFree} />
+              {query.principal && (
+                <ParallelCreated parentId={query.principal} />
+              )}
+              {query.guardada === "plantilla" && (
+                <FlashToast message="Plantilla guardada" />
+              )}
+              {query.guardada === "error" && (
+                <p className="notice error" role="alert">
+                  No se guardó la plantilla. Recargá y reintentá.
+                </p>
+              )}
+              {query.ensayo === "invitaciones" && (
+                <p className="notice error" role="alert">
+                  El ensayo se creó, pero no se pudieron invitar todos los
+                  equipos. Sumalos desde Personas.
+                </p>
+              )}
+            </>
+          }
           tabs={
             <MeetingNav
               id={id}
@@ -460,25 +474,16 @@ async function readLive(access: Approved, id: string) {
   };
 }
 
-/**
- * E19 T8: name and number of the series, together, in the internal view only
- * (the public agenda shows neither: P13). A failed read just hides it.
- */
-async function readSeries(access: Approved, id: string) {
+/** The row of the meeting says which series it is in; the title is another read. */
+async function readMeetingSeries(access: Approved, id: string) {
   const row = await access.client
     .from("meetings")
     .select("series_id,series_number")
     .eq("id", id)
     .maybeSingle();
-  if (!row.data?.series_id) return null;
-  const title = (
-    await access.client
-      .from("series")
-      .select("title")
-      .eq("id", row.data.series_id)
-      .maybeSingle()
-  ).data?.title as string | undefined;
-  return title
-    ? { title, number: row.data.series_number as number | null }
-    : null;
+  return readSeries(
+    access.client,
+    row.data?.series_id,
+    row.data?.series_number ?? null,
+  );
 }

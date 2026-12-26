@@ -30,14 +30,20 @@ describe("E2E auth teardown", () => {
     expect(sql.trim().endsWith("commit;")).toBe(true);
   });
 
-  it("removes the disposable users' dismissals before the ownership check", () => {
-    const sql = cleanupSql(org, [user]);
-    const dismissals = sql.indexOf(
-      "delete from public.first_steps_dismissals where user_id=any(",
-    );
-    expect(dismissals).toBeGreaterThan(-1);
-    expect(dismissals).toBeLessThan(sql.indexOf("do $owners$"));
-  });
+  // Tables keyed only by account: the org sweep never reaches them.
+  it.each([
+    "public.first_steps_dismissals",
+    "private.mail_outbox",
+    "private.mail_preferences",
+  ])(
+    "removes the disposable users' rows of %s before the ownership check",
+    (table) => {
+      const sql = cleanupSql(org, [user]);
+      const rows = sql.indexOf(`delete from ${table} where user_id=any(`);
+      expect(rows).toBeGreaterThan(-1);
+      expect(rows).toBeLessThan(sql.indexOf("do $owners$"));
+    },
+  );
 
   it("refuses cascades into other orgs before deleting auth users", () => {
     const sql = cleanupSql(org, [user]);

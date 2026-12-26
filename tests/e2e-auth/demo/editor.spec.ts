@@ -91,7 +91,7 @@ test("duplicar no copia notas si la casilla está desmarcada", async ({
   await (await privateNote(page)).fill("Nota privada ficticia");
   await finishMobileEdit(page);
   // The menu is an icon on mobile and a labelled button on desktop.
-  await page.locator("details.editor-secondary > summary").click();
+  await page.locator('summary[aria-label="Más acciones"]').click();
   await page
     .getByRole("button", { name: "Duplicar reunión", exact: true })
     .click();

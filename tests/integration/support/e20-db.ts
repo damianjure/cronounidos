@@ -1,4 +1,4 @@
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { migratedDb } from "./migrated-db";
 
 // Base común de las pruebas de E20: reproduce todas las migraciones sobre PGlite
@@ -25,12 +25,14 @@ export const ids = {
 
 const PRELUDE = `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`;
 
-/** Base vacía, para las pruebas que aplican una parte de las migraciones. */
-export async function createDb() {
-  const db = new PGlite();
-  await db.exec(PRELUDE);
-  return db;
-}
+/**
+ * Base con las migraciones (todas, o las que acepte `include`) y sin datos.
+ * Sale del volcado compartido: aplicarlas en cada archivo cuesta ~40 veces más y
+ * con la máquina cargada pasaba el límite de `beforeAll`. `extra` se suma al
+ * arranque, antes de las migraciones.
+ */
+export const createDb = (include?: (file: string) => boolean, extra = "") =>
+  migratedDb(PRELUDE + extra, include);
 
 /** Base con todas las migraciones y los datos ficticios de E20. */
 export async function createSeededDb() {

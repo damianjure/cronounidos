@@ -13,10 +13,12 @@ vi.mock("@/lib/rehearsal-meeting", () => ({
 }));
 import {
   CalendarLegend,
+  CalendarMonth,
   MeetingLink,
   calendarTypeKey,
 } from "@/components/calendar/calendar-month";
 import { replacesLink } from "@/components/calendar/calendar-subscription";
+import { monthRange } from "@/lib/calendar/model";
 import { loadMineIds } from "@/lib/cronograma-header";
 
 const meeting = {
@@ -39,15 +41,29 @@ const link = (over: object = {}, showCoverage = true) =>
   renderToStaticMarkup(
     h(MeetingLink, { meeting: { ...meeting, ...over }, showCoverage }),
   );
+const day = (over: object = {}, props: object = {}) =>
+  renderToStaticMarkup(
+    h(CalendarMonth, {
+      meetings: [{ ...meeting, ...over }],
+      range: monthRange("2026-12"),
+      canCreate: false,
+      today: "2026-12-01",
+      initialDay: "2026-12-10",
+      ...props,
+    }),
+  )
+    .split('class="calendar-selected-day"')[1]
+    .replaceAll("<!-- -->", "");
 
 describe("calendar day entry", () => {
   it("shows the stored title and the team, never «Sin tipo»", () => {
-    const html = link();
+    const html = day();
     expect(html).toContain("Reunión de Sonido");
     expect(html).not.toContain("Reunión de equipo ·");
     expect(html).not.toContain("Sin tipo");
-    expect(html).toContain("<small>Sonido · 50%");
-    expect(link({ teamName: null })).not.toContain("Sin tipo");
+    expect(html).toContain('<span class="calendar-line">Sonido</span>');
+    expect(html).toContain("Faltan 2 de 4 confirmaciones");
+    expect(day({ teamName: null })).not.toContain("Sin tipo");
   });
   it("names the dot of a team meeting", () => {
     expect(calendarTypeKey([meeting])).toEqual([
@@ -55,17 +71,21 @@ describe("calendar day entry", () => {
     ]);
   });
   it("leaves coverage out for whoever has no Puestos tab", () => {
-    const html = link({ draft: true }, false);
-    expect(html).not.toMatch(/50%|confirmados|puestos|data-coverage/i);
-    expect(html).toContain("<small>Sonido · Borrador</small>");
+    const hidden = /50%|confirma|puestos|data-coverage/i;
+    expect(link({ draft: true }, false)).not.toMatch(hidden);
+    const html = day({ draft: true }, { showCoverage: false });
+    expect(html).not.toMatch(hidden);
+    expect(html).toContain("Sonido · Borrador");
   });
 });
 
 it("tells a team Responsable the figures are their team's", () => {
-  const none = renderToStaticMarkup(
-    h(MeetingLink, { meeting: { ...meeting, total: 0 }, ownTeam: true }),
+  expect(day({ total: 0 }, { ownTeam: true })).toContain(
+    "Sin puestos de tu equipo",
   );
-  expect(none).toContain("Sin puestos de tu equipo");
+  expect(day({}, { ownTeam: true })).toContain(
+    "Faltan 2 de 4 confirmaciones de tu equipo",
+  );
   expect(renderToStaticMarkup(h(CalendarLegend, { ownTeam: true }))).toContain(
     "puestos requeridos de tu equipo",
   );

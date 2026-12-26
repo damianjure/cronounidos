@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
@@ -6,6 +5,7 @@ import { SortableBlock } from "@/components/editor/sortable-block";
 import { blockSchema } from "@/lib/editor/model";
 import { PUBLISH_BLOCKED_REASON } from "@/lib/editor/presentation";
 import { cssValue } from "./helpers/css-rules";
+import { readEditorSource } from "./helpers/editor-sources";
 
 const squash = (v?: string) => v?.replace(/\s+/g, " ").trim();
 const row = ".shell .editor-timeline .editor-block";
@@ -48,34 +48,20 @@ const html = renderToStaticMarkup(
 );
 
 // A2
-it("the bottom nav is 67px (two label lines) and both fixed bars sit on top of it", () => {
+it("the bottom nav is 67px (two label lines) and the live bar sits on top of it", () => {
   expect(cssValue(":root", "--bottom-nav-h")).toBe("67px");
   expect(cssValue(".bottom-nav", "padding")).toBe(
     "var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom))",
   );
   expect(cssValue(".bottom-nav a", "min-height")).toBe("48px");
-  expect(cssValue(".editor-actionbar", "bottom")).toBe(
-    "calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))",
-  );
   expect(cssValue(".live-actionbar", "bottom")).toBe(
     "calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))",
   );
 });
 
-// A3: 8 + 48 + 8 + 1px border = 65px
-it("the editor action bar is 65px with 48px buttons", () => {
-  expect(cssValue(".editor-actionbar", "padding")).toBe(
-    "var(--space-2) var(--space-4)",
-  );
-  expect(cssValue(".editor-actionbar > button", "min-height")).toBe("48px");
-});
-
 // A4 + B2: the move hint moved into «Cómo funciona» (12/12/2026).
 it("the editor explains moving in «Cómo funciona», not in a line above the list", () => {
-  const component = readFileSync(
-    "src/components/editor/meeting-editor.tsx",
-    "utf8",
-  );
+  const component = readEditorSource();
   expect(component).not.toMatch(/editor-hint/);
   expect(component).toMatch(/<summary>Cómo funciona<\/summary>/);
   expect(component).toMatch(/Arrastrá la manija/);
@@ -140,7 +126,6 @@ it("row controls keep a visible focus ring and tap-friendly touch action", () =>
   for (const sel of [
     `${row} .block-select`,
     `${row} .block-move-menu > summary`,
-    ".editor-actionbar > button",
     ".bottom-nav a",
   ]) {
     expect(cssValue(sel, "touch-action"), sel).toBe("manipulation");

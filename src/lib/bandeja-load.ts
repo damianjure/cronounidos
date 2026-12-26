@@ -7,6 +7,7 @@ import {
   type AvailabilityAskGroup,
   type AvailabilityRequest,
 } from "@/lib/availability/requests";
+import { loadTurnTimes } from "@/lib/confirmations/turn-times";
 import { isDbError } from "@/lib/db-errors";
 import { requestsIn } from "@/lib/entre-equipos";
 import { ownFeedbackRequests } from "@/lib/feedback/model";
@@ -37,8 +38,8 @@ import {
 } from "@/lib/respuestas";
 import { pendingReviewsSchema, type PendingReview } from "@/lib/review-inbox";
 import { argentinaDate } from "@/lib/schedule-list";
-import { coverageRange, matrixRows } from "@/lib/staffing/coverage";
-import { staffing } from "@/lib/staffing/model";
+import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
+import { coverageRanges, matrixRows } from "@/lib/staffing/coverage";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 
@@ -109,6 +110,8 @@ type BandejaGap = {
   date: string;
   /** Who stepped down; the posts themselves when that read fails. */
   names: string[];
+  /** Who was taken out of the team: they never said «no puede». */
+  left?: string[];
 };
 type BandejaReturned = {
   meetingId: string;
@@ -130,9 +133,9 @@ export type BandejaSwap = { notice: AssignmentNotice; date: string | null };
 export type BandejaLoad = {
   ownPersonId: string | null;
   ownName: string;
-  meetings: ConfirmMeeting[];
+  meetings: (ConfirmMeeting & { time?: string })[];
   /** Cards the person already answered: the fold at the bottom. */
-  answered: ConfirmMeeting[];
+  answered: (ConfirmMeeting & { time?: string })[];
   /** A meeting where the person may also answer for others. */
   managesMeeting: string | null;
   proposals: LiveProposal[];
@@ -156,39 +159,6 @@ export type BandejaLoad = {
   gaps: BandejaGap[];
   failed: BandejaSource[];
 };
-
-/**
- * A team with a Responsable assigns only its own people, so a gap or a swap of
- * that team is not the caller's to decide. One staffing read per meeting; a
- * read that fails keeps the item (the database still refuses what it must).
- */
-async function assignableOnly<T>(
-  rpc: OnceRpc,
-  items: T[],
-  at: (item: T) => { meetingId: string; teamId: string | null },
-): Promise<T[]> {
-  const meetings = [...new Set(items.map((i) => at(i).meetingId))];
-  const refused = new Set<string>();
-  await Promise.all(
-    meetings.map(async (meetingId) => {
-      try {
-        const read = await rpc("get_meeting_staffing", {
-          p_meeting: meetingId,
-        });
-        const view = staffing.safeParse(read.error ? null : read.data);
-        if (!view.success) return;
-        for (const team of view.data.teams)
-          if (team.canAssign === false) refused.add(`${meetingId}:${team.id}`);
-      } catch {
-        /* Keep the items of this meeting. */
-      }
-    }),
-  );
-  return items.filter((i) => {
-    const { meetingId, teamId } = at(i);
-    return !teamId || !refused.has(`${meetingId}:${teamId}`);
-  });
-}
 
 const notices = z.array(
   z.object({
@@ -249,6 +219,7 @@ export async function loadBandeja({
     accounts,
     gaps,
     swaps,
+    times,
   ] = await Promise.all([
     guard("turnos", null, async () => {
       const read = shared?.calendar
@@ -445,16 +416,9 @@ export async function loadBandeja({
         : [],
     ),
     guard("puestos", [] as BandejaGap[], async () => {
-      const ctx = await ctxRead;
-      const responsibleTeams = (ctx?.areas ?? []).filter(
-        (a) => a.level === "responsible",
-      );
-      const scope =
-        ctx && isProducer(ctx)
-          ? null
-          : new Set(responsibleTeams.map((t) => t.teamId));
+      const scope = coverScope(await ctxRead);
       if (scope && scope.size === 0) return [];
-      // The same four meetings Inicio looks at, in one coverage read of at most 42 days.
+      // Every upcoming meeting: a «No puedo» far ahead has to be seen too.
       const next = await client
         .from("meetings")
         .select("id,title,date")
@@ -462,7 +426,7 @@ export async function loadBandeja({
         .gte("date", today)
         .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
         .order("date")
-        .limit(4);
+        .limit(200);
       if (next.error) throw new Error("meetings");
       const list = (next.data ?? []) as {
         id: string;
@@ -470,14 +434,20 @@ export async function loadBandeja({
         date: string;
       }[];
       if (list.length === 0) return [];
-      const range = coverageRange(list[0].date);
-      const within = list.filter((m) => m.date < range.p_to);
-      const read = await rpc("coverage_matrix", { p_org: orgId, ...range });
-      const rows = matrixRows.safeParse(read.error ? null : read.data);
-      if (!rows.success) throw new Error("coverage");
+      const reads = await Promise.all(
+        coverageRanges(list.map((m) => m.date)).map((range) =>
+          rpc("coverage_matrix", { p_org: orgId, ...range }),
+        ),
+      );
+      const byId = new Map(list.map((m) => [m.id, m]));
+      const rows = reads.flatMap((read) => {
+        const parsed = matrixRows.safeParse(read.error ? null : read.data);
+        if (!parsed.success) throw new Error("coverage");
+        return parsed.data;
+      });
       const holes = new Map<string, BandejaGap & { posts: string[] }>();
-      for (const r of rows.data) {
-        const meeting = within.find((m) => m.id === r.meetingId);
+      for (const r of rows) {
+        const meeting = byId.get(r.meetingId);
         if (
           !meeting ||
           r.status !== "unavailable" ||
@@ -514,13 +484,13 @@ export async function loadBandeja({
           const names = steppedDownRows.safeParse(
             gone.error ? null : gone.data,
           );
-          return {
-            ...hole,
-            names:
-              names.success && names.data.length
-                ? names.data.map((n) => n.personName)
-                : posts,
-          };
+          if (!names.success || !names.data.length)
+            return { ...hole, names: posts };
+          const pick = (left: boolean) =>
+            names.data
+              .filter((n) => !!n.leftTeam === left)
+              .map((n) => n.personName);
+          return { ...hole, names: pick(false), left: pick(true) };
         }),
       );
     }),
@@ -592,11 +562,16 @@ export async function loadBandeja({
         teamId: teamOf.get(w.notice.assignment_id!) ?? null,
       }));
     }),
+    // Only cards show the time: whoever just counts does not read it.
+    shared?.calendar ? new Map<string, string>() : loadTurnTimes(client),
   ]);
 
   // A roles read that failed is named first, as when it was read up front.
   const rolesFailed = !(await ctxRead);
-  const meetings = confirmar?.meetings ?? [];
+  const meetings = (confirmar?.meetings ?? []).map((m) => ({
+    ...m,
+    time: times.get(m.meetingId),
+  }));
   return {
     ownPersonId: confirmar?.ownPersonId ?? null,
     ownName: meetings.find((m) => m.own.length)?.own[0]?.personName ?? "",

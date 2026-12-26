@@ -2,11 +2,15 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { DateTile } from "@/components/date-tile";
+import { TapList, TapRow } from "@/components/tap-row";
 import { useMobileLayout } from "@/components/use-mobile-layout";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { SUMMARY_ROWS } from "@/lib/list-cuts";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
+  missingPeople,
   monthRange,
   summary,
+  type CalendarFilter,
   type CalendarMeeting,
 } from "@/lib/calendar/model";
 // Theme-aware tokens from globals.css; the label always accompanies the color.
@@ -17,74 +21,65 @@ const dayLabel = (day: string) =>
     new Date(`${day}T12:00:00`),
   );
 
-// Colors are always named in words: the border is never the only signal. The
-// full line shows from tablet up; on a phone the same words sit inside a fold
-// so the month grid keeps the screen. Both come from `COVERAGE_LEGEND`.
-const COVERAGE_LEGEND = [
-  ["Verde", "90% o más y críticos confirmados"],
-  ["Naranja", "60–89% o falta un crítico"],
-  ["Rojo", "menos de 60%"],
-  ["Gris", "sin puestos"],
-] as const;
-
+// Colors are always named in words: the border is never the only signal. Only
+// from tablet up, where the cells draw each meeting with its border.
 export function CalendarLegend({ ownTeam = false }: { ownTeam?: boolean }) {
   // A team Responsable only receives the figures of the teams they lead.
   const what = `cobertura de puestos requeridos${ownTeam ? " de tu equipo" : ""}`;
   return (
-    <>
-      <p className="muted calendar-legend">
-        Borde = {what}:{" "}
-        {COVERAGE_LEGEND.map(
-          ([name, rule]) => `${name.toLowerCase()} ${rule}`,
-        ).join(" · ")}
-        . Punto = hay reuniones; en escritorio, el punto de cada reunión muestra
-        su tipo.
-      </p>
-      <details className="muted calendar-legend-fold">
-        <summary>¿Qué significan los colores?</summary>
-        <p>Borde = {what}</p>
-        <ul>
-          {COVERAGE_LEGEND.map(([name, rule]) => (
-            <li key={name}>
-              {name}: {rule}
-            </li>
-          ))}
-        </ul>
-        <p>
-          Punto = hay reuniones; en escritorio, el punto de cada reunión muestra
-          su tipo
-        </p>
-      </details>
-    </>
+    <p className="muted calendar-legend">
+      Borde = {what}: verde 90% o más y críticos confirmados · naranja 60–89% o
+      falta un crítico · rojo menos de 60% · gris sin puestos. El punto de cada
+      reunión muestra su tipo.
+    </p>
   );
 }
+const dayTitle = (day: string) =>
+  new Intl.DateTimeFormat("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  })
+    .format(new Date(`${day}T12:00:00Z`))
+    .replace(/^./, (letter) => letter.toUpperCase());
 // Chevrons and «Hoy»: short labels; the accessible names stay spelled out.
 export function MonthNav({
   previous,
   next,
+  filter = "all",
 }: {
   previous: string;
   next: string;
+  /** Kept when the month changes. */
+  filter?: CalendarFilter;
 }) {
+  const href = (month?: string) => {
+    const query = new URLSearchParams({
+      ...(month && { month }),
+      ...(filter !== "all" && { filtro: filter }),
+    }).toString();
+    return `/calendario${query && `?${query}`}`;
+  };
   return (
     <nav className="editor-toolbar" aria-label="Cambiar mes">
       <Link
         className="button button-outline"
-        href={`/calendario?month=${previous}`}
+        href={href(previous)}
         aria-label="Mes anterior"
       >
         <ChevronLeft size={20} aria-hidden="true" />
       </Link>
       <Link
         className="button button-outline"
-        href="/calendario"
+        href={href()}
         aria-label="Hoy, mes actual"
       >
         Hoy
       </Link>
       <Link
         className="button button-outline"
-        href={`/calendario?month=${next}`}
+        href={href(next)}
         aria-label="Mes siguiente"
       >
         <ChevronRight size={20} aria-hidden="true" />
@@ -120,16 +115,75 @@ export function CalendarTypeKey({ meetings }: { meetings: CalendarMeeting[] }) {
     </ul>
   );
 }
-// DECISIONS 10/12/2026: one neutral dot says the day has meetings; the
-// type and the coverage are read in the selected-day card, in words.
-function DayDots({ meetings }: { meetings: CalendarMeeting[] }) {
-  if (!meetings.length) return null;
+/**
+ * Phone marks under the day's number: a hollow dot per meeting that is not
+ * yours (yours paint the number) and «!» while people are missing. They repeat
+ * what the day button already says in words.
+ */
+function DayMarks({
+  meetings,
+  missing,
+}: {
+  meetings: CalendarMeeting[];
+  missing: boolean;
+}) {
+  const others = meetings.filter((meeting) => !meeting.mine).slice(0, 3);
+  if (!others.length && !missing) return null;
   return (
     <span className="calendar-day-dots" aria-hidden="true">
-      <span className="calendar-dot" />
+      {others.map((meeting) => (
+        <span className="calendar-dot" key={meeting.id} />
+      ))}
+      {missing && <span className="calendar-day-missing">!</span>}
     </span>
   );
 }
+/** What the marks mean, only for the ones this month shows. */
+function CalendarKey({
+  meetings,
+  missing,
+  today,
+}: {
+  meetings: CalendarMeeting[];
+  missing: boolean;
+  today: boolean;
+}) {
+  const mine = meetings.some((meeting) => meeting.mine);
+  const others = meetings.some((meeting) => !meeting.mine);
+  if (!meetings.length && !today) return null;
+  return (
+    <ul className="calendar-key" aria-label="Qué significa cada marca">
+      {mine && (
+        <li>
+          <span className="calendar-key-day" data-mine="true" />
+          Te toca
+        </li>
+      )}
+      {others && (
+        <li className="calendar-key-phone">
+          <span className="calendar-dot" />
+          {mine ? "Otra" : "Reunión"}
+        </li>
+      )}
+      {missing && (
+        <li className="calendar-key-phone">
+          <span className="calendar-day-missing" aria-hidden="true">
+            !
+          </span>
+          Falta gente
+        </li>
+      )}
+      {today && (
+        <li>
+          <span className="calendar-key-day" data-today="true" />
+          Hoy
+        </li>
+      )}
+    </ul>
+  );
+}
+const turnLabel = ({ mine }: CalendarMeeting) =>
+  `Te toca${mine?.post ? `: ${mine.post}` : ""}`;
 /** Same words as the compact card's link: time, name, coverage, draft, type. */
 function meetingLabel(
   meeting: CalendarMeeting,
@@ -149,6 +203,7 @@ function meetingLabel(
   const long = [
     meeting.teamName ?? meeting.typeName,
     showCoverage ? stateLabel : null,
+    meeting.mine ? turnLabel(meeting) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -182,48 +237,35 @@ function MeetingChip({
   );
 }
 
+/** A meeting inside its day's cell, from tablet up. */
 export function MeetingLink({
   meeting,
-  compact = false,
   showCoverage = true,
   ownTeam = false,
 }: {
   meeting: CalendarMeeting;
-  compact?: boolean;
   /** Coverage is for whoever has the Puestos tab. */
   showCoverage?: boolean;
   ownTeam?: boolean;
 }) {
   const state = summary(meeting);
-  const stateLabel =
-    ownTeam && state.percentage === null
-      ? "Sin puestos de tu equipo"
-      : state.label;
   // The name starts with exactly what is drawn (WCAG 2.5.3) and only then
-  // adds the detail that the compact card leaves out.
+  // adds the detail that the card leaves out.
   const detail = !showCoverage
     ? ""
     : state.percentage === null
       ? "Sin puestos"
       : `${Math.floor(state.percentage)}%`;
-  // A team meeting has no type: its team says what it is.
-  const long = [
-    meeting.teamName ?? meeting.typeName,
-    showCoverage ? stateLabel : null,
-  ]
+  const drawn = [detail, meeting.draft ? "Borrador" : ""]
     .filter(Boolean)
     .join(" · ");
-  const draft = meeting.draft ? "Borrador" : "";
-  const drawn = [compact ? detail : long, draft].filter(Boolean).join(" · ");
-  const title = meeting.title;
-  const label = `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${title}${drawn ? ` ${drawn}` : ""}${compact && long ? ` · ${long}` : ""}`;
   return (
     <Link
       className="calendar-meeting"
       data-coverage={showCoverage ? state.color : undefined}
-      title={title}
-      aria-label={label}
-      href={`/cronograma/${meeting.id}/ver?volver=calendario`}
+      title={meeting.title}
+      aria-label={meetingLabel(meeting, showCoverage, ownTeam)}
+      href={meetingHref(meeting)}
     >
       <span
         aria-hidden="true"
@@ -238,11 +280,115 @@ export function MeetingLink({
               <span className="calendar-time-sep"> · </span>
             </time>
           )}
-          {title}
+          {meeting.title}
         </strong>{" "}
         {drawn && <small>{drawn}</small>}
       </span>
     </Link>
+  );
+}
+const meetingHref = (meeting: CalendarMeeting) =>
+  `/cronograma/${meeting.id}/ver?volver=calendario`;
+
+/** How many confirmations are missing, in words; never a percentage. */
+function coverageText(
+  meeting: CalendarMeeting,
+  today: string,
+  ownTeam: boolean,
+) {
+  if (!meeting.total)
+    return ownTeam ? "Sin puestos de tu equipo" : "Sin puestos requeridos";
+  const missing = missingPeople(meeting, today);
+  // A past day has nothing left to complete: it only tells what there was.
+  if (!missing)
+    return meeting.confirmed >= meeting.total
+      ? "Todo confirmado"
+      : `${meeting.confirmed} de ${meeting.total} confirmaciones`;
+  const count =
+    meeting.total === 1
+      ? "Falta 1 confirmación"
+      : `${missing === 1 ? "Falta" : "Faltan"} ${missing} de ${meeting.total} confirmaciones`;
+  return `${count}${ownTeam ? " de tu equipo" : ""}${meeting.criticalMissing ? " · Falta un rol crítico" : ""}`;
+}
+
+type RowProps = {
+  meeting: CalendarMeeting;
+  today: string;
+  showCoverage: boolean;
+  ownTeam: boolean;
+};
+
+/** «Lo que sigue»: the date tile and one line with what needs an answer. */
+function UpcomingRow({ meeting, today, showCoverage }: RowProps) {
+  const missing = showCoverage ? missingPeople(meeting, today) : 0;
+  const notes = [
+    meeting.mine && <span className="calendar-turn">{turnLabel(meeting)}</span>,
+    missing > 0 && (
+      <span className="calendar-missing">
+        {missing === 1 ? "Falta" : "Faltan"} {missing}
+      </span>
+    ),
+    meeting.draft && "Borrador",
+  ].filter(Boolean);
+  const parts = [
+    meeting.startLocalTime,
+    ...(notes.length ? notes : [meeting.teamName ?? meeting.typeName]),
+  ].filter(Boolean);
+  return (
+    <TapRow
+      href={meetingHref(meeting)}
+      lead={
+        <span className="calendar-tile" data-mine={meeting.mine && true}>
+          <DateTile date={meeting.date} kind="weekday" />
+          <span className="visually-hidden">{dayLabel(meeting.date)}: </span>
+        </span>
+      }
+      title={meeting.title}
+      detail={parts.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && " · "}
+          {part}
+        </Fragment>
+      ))}
+    />
+  );
+}
+
+/** A meeting of the chosen day: your turn, your answer and what is missing. */
+function DayRow({ meeting, today, showCoverage, ownTeam }: RowProps) {
+  const missing = missingPeople(meeting, today) > 0;
+  const kind = [
+    meeting.teamName ?? meeting.typeName,
+    meeting.draft && "Borrador",
+    meeting.hasDraftChanges && "Con cambios sin publicar",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <TapRow
+      href={meetingHref(meeting)}
+      title={[meeting.startLocalTime, meeting.title]
+        .filter(Boolean)
+        .join(" · ")}
+      detail={
+        <>
+          {meeting.mine && (
+            <span className="calendar-line calendar-turn">
+              {turnLabel(meeting)} ·{" "}
+              {meeting.mine.pending ? "Sin responder" : "Confirmado"}
+            </span>
+          )}
+          {showCoverage && (
+            <span
+              className={`calendar-line${missing ? " calendar-missing" : ""}`}
+            >
+              {coverageText(meeting, today, ownTeam)}
+            </span>
+          )}
+          {kind && <span className="calendar-line">{kind}</span>}
+        </>
+      }
+    />
   );
 }
 
@@ -250,20 +396,25 @@ export function CalendarMonth({
   meetings,
   range,
   canCreate,
+  today,
   initialDay,
   showCoverage = true,
   ownTeam = false,
 }: {
+  /** In order (see `byDateAndTime`). */
   meetings: CalendarMeeting[];
   range: ReturnType<typeof monthRange>;
   canCreate: boolean;
-  initialDay: string;
+  today: string;
+  /** Without a day, what comes next is shown under the month. */
+  initialDay?: string;
   showCoverage?: boolean;
   ownTeam?: boolean;
 }) {
   const mobile = useMobileLayout();
-  const [selected, setSelected] = useState(initialDay);
+  const [selected, setSelected] = useState<string | null>(initialDay ?? null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const agenda = useRef<HTMLElement>(null);
   const shown = useRef(selected);
   // On a phone the agenda sits under the grid: bring its title into view after
   // a tap, only when it was off screen ("nearest" never moves what is visible).
@@ -286,15 +437,19 @@ export function CalendarMonth({
     }
     return days;
   }, [meetings]);
-  const dayTitle = new Intl.DateTimeFormat("es-AR", {
-    weekday: "long",
-    day: "numeric",
+  const dayMeetings = selected ? (grouped.get(selected) ?? []) : [];
+  // A month already over lists everything it had.
+  const isPast = range.to <= today;
+  const upcoming = isPast
+    ? meetings
+    : meetings.filter((meeting) => meeting.date >= today);
+  const monthName = new Intl.DateTimeFormat("es-AR", {
     month: "long",
     timeZone: "UTC",
-  })
-    .format(new Date(`${selected}T12:00:00Z`))
-    .replace(/^./, (letter) => letter.toUpperCase());
-  const dayMeetings = grouped.get(selected) ?? [];
+  }).format(new Date(`${range.from}T12:00:00Z`));
+  const row = { today, showCoverage, ownTeam };
+  const missingOn = (rows: CalendarMeeting[]) =>
+    showCoverage && rows.some((meeting) => missingPeople(meeting, today) > 0);
   return (
     <div
       className={`calendar-month-layout${mobile ? " calendar-month-mobile" : ""}`}
@@ -317,6 +472,8 @@ export function CalendarMonth({
                 key={day}
                 aria-label={day}
                 data-selected={day === selected}
+                data-past={day < today || undefined}
+                data-mine={rows.some((meeting) => meeting.mine) || undefined}
               >
                 <h3>
                   <button
@@ -328,12 +485,13 @@ export function CalendarMonth({
                         : ""
                     }`}
                     aria-pressed={day === selected}
+                    aria-current={day === today ? "date" : undefined}
                     onClick={() => setSelected(day)}
                   >
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
                 </h3>
-                {rows.length > 0 && <DayDots meetings={rows} />}
+                <DayMarks meetings={rows} missing={missingOn(rows)} />
                 {rows.length > 0 && (
                   <span
                     className="calendar-day-count"
@@ -366,7 +524,6 @@ export function CalendarMonth({
                         meeting={meeting}
                         showCoverage={showCoverage}
                         ownTeam={ownTeam}
-                        compact
                       />
                     ))}
                   </div>
@@ -381,7 +538,6 @@ export function CalendarMonth({
                         meeting={meeting}
                         showCoverage={showCoverage}
                         ownTeam={ownTeam}
-                        compact
                       />
                     ))}
                   </details>
@@ -392,7 +548,6 @@ export function CalendarMonth({
                       meeting={meeting}
                       showCoverage={showCoverage}
                       ownTeam={ownTeam}
-                      compact
                     />
                   ))
                 )}
@@ -415,56 +570,81 @@ export function CalendarMonth({
             );
           })}
         </div>
+        <CalendarKey
+          meetings={meetings}
+          missing={missingOn(meetings)}
+          today={range.days.includes(today)}
+        />
         <CalendarTypeKey meetings={meetings} />
       </div>
       <section
         className="calendar-selected-day"
-        aria-label="Agenda del día seleccionado"
+        ref={agenda}
+        tabIndex={-1}
+        aria-label={selected ? "Reuniones del día" : "Lo que sigue"}
       >
-        <div aria-live="polite" aria-atomic="true">
-          <div className="calendar-day-head">
-            <DateTile date={selected} kind="weekday" />
-            <div>
-              <h3 ref={heading}>{dayTitle}</h3>
-              <small className="muted">
-                {dayMeetings.length
-                  ? dayMeetings.length === 1
-                    ? "1 reunión"
-                    : `${dayMeetings.length} reuniones`
-                  : "Sin reuniones"}
-              </small>
+        {selected ? (
+          <>
+            <div aria-live="polite" aria-atomic="true">
+              <h3 ref={heading}>{dayTitle(selected)}</h3>
+              {dayMeetings.length ? (
+                <TapList>
+                  {dayMeetings.map((meeting) => (
+                    <DayRow key={meeting.id} meeting={meeting} {...row} />
+                  ))}
+                </TapList>
+              ) : (
+                <p className="muted">Sin reuniones</p>
+              )}
             </div>
-          </div>
-          {dayMeetings.length ? (
-            <ul className="member-list">
-              {dayMeetings.map((meeting) => (
-                <li key={meeting.id}>
-                  <MeetingLink
-                    meeting={meeting}
-                    showCoverage={showCoverage}
-                    ownTeam={ownTeam}
-                  />
-                  {meeting.hasDraftChanges && (
-                    <p className="muted">
-                      Hay cambios sin publicar; se muestra el plan vigente.
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            meetings.length > 0 && (
-              <p className="muted">Tocá un día con punto para ver su agenda</p>
-            )
-          )}
-        </div>
-        {canCreate && (
-          <Link
-            className="button button-outline"
-            href={`/cronograma/nueva?date=${selected}&volver=calendario`}
-          >
-            + Crear reunión para el {dayLabel(selected)}
-          </Link>
+            {canCreate && (
+              <Link
+                className="button button-outline"
+                href={`/cronograma/nueva?date=${selected}&volver=calendario`}
+              >
+                + Crear reunión para el {dayLabel(selected)}
+              </Link>
+            )}
+            <button
+              className="button button-text"
+              type="button"
+              onClick={() => {
+                setSelected(null);
+                // This button goes away: focus stays on what replaces it.
+                agenda.current?.focus({ preventScroll: true });
+              }}
+            >
+              Ver {isPast ? "todo el mes" : "lo que sigue"}
+            </button>
+          </>
+        ) : (
+          <>
+            <h3>
+              {isPast ? "Reuniones de" : "Lo que sigue en"} {monthName}
+            </h3>
+            {upcoming.length ? (
+              <TapList>
+                {upcoming.slice(0, SUMMARY_ROWS).map((meeting) => (
+                  <UpcomingRow key={meeting.id} meeting={meeting} {...row} />
+                ))}
+              </TapList>
+            ) : (
+              <p className="muted">
+                {meetings.length ? "No quedan" : "No hay"} reuniones en{" "}
+                {monthName}
+              </p>
+            )}
+            {upcoming.length > SUMMARY_ROWS && (
+              <details className="place-more">
+                <summary>Ver las {upcoming.length}</summary>
+                <TapList>
+                  {upcoming.slice(SUMMARY_ROWS).map((meeting) => (
+                    <UpcomingRow key={meeting.id} meeting={meeting} {...row} />
+                  ))}
+                </TapList>
+              </details>
+            )}
+          </>
         )}
       </section>
     </div>

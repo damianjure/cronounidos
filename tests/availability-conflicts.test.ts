@@ -6,7 +6,10 @@ const m = vi.hoisted(() => ({
   confirms: [] as { title: string; destructive?: boolean }[],
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: vi.fn() }));
 vi.mock("@/components/confirm-form", () => ({
@@ -149,7 +152,8 @@ it("asks before removing a blocked day", async () => {
   expect(m.confirms).toEqual([
     expect.objectContaining({
       title: expect.stringContaining("¿Quitar"),
-      destructive: true,
     }),
   ]);
+  // A blocked day can be marked again: the button is not red (25/12/2026).
+  expect(m.confirms[0].destructive).toBeFalsy();
 });

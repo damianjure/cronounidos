@@ -1,10 +1,10 @@
 import { resolveDesignTokens } from "./helpers/css-rules";
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // E7 · option 8: on stage, «Ahora» is the big violet card (tokens --live-now-*)
 // and the time left reads at 64 px at 360 px, heavy and tabular.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 describe("live stage card", () => {
   it("paints the running activity with the live tokens, not the emphasis navy", () => {

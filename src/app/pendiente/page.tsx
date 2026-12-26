@@ -112,7 +112,15 @@ export default async function Pending({
     (a.state === "pending" && a.membership === "pending");
   return (
     <section className="panel auth-form pending-account">
-      <h1>Estamos revisando tu cuenta</h1>
+      {/* The title never says «revisando» before the request exists: until
+          then nobody sees this account in «Por aprobar». */}
+      <h1>
+        {requested
+          ? "Estamos revisando tu cuenta"
+          : configured
+            ? "Falta pedir acceso"
+            : "Tu cuenta todavía no tiene acceso"}
+      </h1>
       {own?.profile_completed_at && a.state === "pending" && (
         <div className="profile-summary">
           <Avatar
@@ -139,7 +147,9 @@ export default async function Pending({
       <p>
         {requested
           ? "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar."
-          : "Admin tiene que aprobarla. Pedí acceso y, cuando lo haga, ya podés entrar."}
+          : configured
+            ? "Admin tiene que aprobar tu cuenta. Pedí acceso y, cuando lo haga, ya podés entrar."
+            : "Admin tiene que aprobar tu cuenta para que puedas entrar."}
       </p>
       {!configured || params.error === "configuracion" ? (
         <p role="status" className="form-message">

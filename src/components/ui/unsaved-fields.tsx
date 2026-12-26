@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useUnsavedChanges } from "@/components/editor/use-unsaved-changes";
 
-type Labels = { title?: string; description?: string; confirmLabel?: string };
+type Labels = { description?: string };
 
 /** Mounts the real guard only after someone typed: nothing to warn before that. */
-function Guard({ labels }: { labels: Labels }) {
+export function UnsavedGuard({ labels }: { labels: Labels }) {
   return <>{useUnsavedChanges(true, labels)}</>;
 }
 
@@ -16,9 +16,7 @@ function Guard({ labels }: { labels: Labels }) {
  * igual en formularios de servidor (notas, material) y de cliente.
  */
 export function UnsavedFields({
-  title = "¿Salir sin guardar?",
   description = "Lo que escribiste se pierde si salís ahora.",
-  confirmLabel = "Salir sin guardar",
 }: Labels) {
   const ref = useRef<HTMLSpanElement>(null);
   const [dirty, setDirty] = useState(false);
@@ -38,7 +36,7 @@ export function UnsavedFields({
   }, []);
   return (
     <span ref={ref} hidden>
-      {dirty && <Guard labels={{ title, description, confirmLabel }} />}
+      {dirty && <UnsavedGuard labels={{ description }} />}
     </span>
   );
 }

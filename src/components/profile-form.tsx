@@ -145,6 +145,7 @@ export function ProfileForm({
   volver,
   omitBirthDate = false,
   inReview = false,
+  asksAccess = false,
 }: {
   email: string | null;
   prefill: ProfilePrefill;
@@ -162,6 +163,8 @@ export function ProfileForm({
   omitBirthDate?: boolean;
   // The account is still waiting for Admin: say who looks at the data.
   inReview?: boolean;
+  // Saving also asks Admin for access, so the button says it.
+  asksAccess?: boolean;
 }) {
   const [state, action] = useActionState(completeProfile, { message: "" });
   const { ref, attrs, error } = useFormFeedback(state);
@@ -191,12 +194,14 @@ export function ProfileForm({
     </p>
   );
   return (
-    <form action={action} ref={ref}>
-      <UnsavedFields
-        title="¿Salir sin guardar tus datos?"
-        description="Lo que cargaste se pierde si salís ahora."
-        confirmLabel="Salir sin guardar"
-      />
+    <form
+      action={action}
+      ref={ref}
+      // React resets a form after its action: a refused save lost the text, and
+      // the next one saved the old values.
+      onReset={(event) => event.preventDefault()}
+    >
+      <UnsavedFields description="Lo que cargaste se pierde si salís ahora." />
       {!firstEntry && photo}
       {!firstEntry && <RequiredLegend />}
       {returnTo && <input type="hidden" name="from" value={returnTo} />}
@@ -257,7 +262,11 @@ export function ProfileForm({
         </p>
       )}
       <SubmitButton>
-        {returnTo ? "Guardar" : "Guardar y continuar"}
+        {returnTo
+          ? "Guardar"
+          : asksAccess
+            ? "Guardar y pedir acceso"
+            : "Guardar y continuar"}
       </SubmitButton>
     </form>
   );

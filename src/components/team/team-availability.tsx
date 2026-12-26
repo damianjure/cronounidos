@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { DayPicker } from "@/components/availability/day-picker";
+import { TapList, TapRow } from "@/components/tap-row";
 import { SubmitButton } from "@/components/submit-button";
 import {
   baseDates,
@@ -25,6 +26,7 @@ import { consultFormation } from "@/app/(interno)/mi-area/equipo/actions";
 import { requestTeamDays } from "@/components/team/request-days-action";
 import type { ApprovedAccess } from "@/lib/staffing/board";
 import type { TeamFormation } from "@/lib/formations";
+import { readAll } from "@/lib/read-all";
 
 const okMessages: Record<string, string> = {
   consultada: "Consulta enviada. Las respuestas aparecen acá.",
@@ -47,16 +49,20 @@ function okMessage(ok: string | undefined) {
   }
   return ok ? okMessages[ok] : undefined;
 }
+const NO_PERMISSION = "No tenés permiso para consultar a este equipo.";
+const NOT_SAVED =
+  "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
 const errorMessages: Record<string, string> = {
   fechas: "Elegí al menos una fecha que no haya pasado.",
-  permiso: "No tenés permiso para consultar a este equipo.",
-  guardar:
-    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+  permiso: NO_PERMISSION,
+  guardar: NOT_SAVED,
   asignada:
     "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
   noconsultada: "Esa fecha ya no está entre las consultas de esa persona.",
   formacion: "Elegí una formación con personas y al menos una fecha.",
   vacia: "Esa formación todavía no tiene personas.",
+  "dias-permiso": NO_PERMISSION,
+  "dias-guardar": NOT_SAVED,
   "dias-repetido": "Ya les pediste los días de ese mes a este equipo.",
   "dias-mes": "Elegí el mes actual o uno de los próximos.",
 };
@@ -150,12 +156,32 @@ export async function TeamAvailability({
   const managed = listed.success ? listed.data : [];
   const team = managed.find((t) => t.teamId === teamId) ?? managed[0];
   if (!team) notFound();
+  // «Pedir días» answers under its own button; the other forms, at the top.
+  const aboutDays = Boolean((ok ?? error)?.startsWith("dias-"));
+  const answer = (
+    <>
+      {okMessage(ok) && (
+        <p className="notice" role="status">
+          {okMessage(ok)}
+        </p>
+      )}
+      {error && errorMessages[error] && (
+        <p className="notice error" role="alert">
+          {errorMessages[error]}
+        </p>
+      )}
+    </>
+  );
   const href = (id: string) =>
     `/mi-area/equipo?tab=disponibilidad&equipo=${id}`;
-  const result = await access.client.rpc("team_availability", {
-    p_team: team.teamId,
-    p_dates: null,
-  });
+  const result = await readAll(
+    () =>
+      access.client.rpc("team_availability", {
+        p_team: team.teamId,
+        p_dates: null,
+      }),
+    ["date", "name", "person_id"],
+  );
   const rows = board.safeParse(result.data);
   const failed = !!result.error || !rows.success;
   // El aviso de cruce es un complemento: si falla, el tablero sigue igual.
@@ -305,22 +331,21 @@ export async function TeamAvailability({
         {usableBases.length > 0 && (
           <nav aria-label="Fechas de">
             <p className="muted">¿Para qué reunión?</p>
-            <ul className="team-pills">
+            <div className="filter-pills filter-pills-wrap">
               {sources.map((x) => (
-                <li key={x.id ?? "domingos"}>
-                  <Link
-                    aria-current={x.id === base?.id ? "true" : undefined}
-                    href={
-                      x.id
-                        ? `${href(team.teamId)}&desde=${x.id}`
-                        : href(team.teamId)
-                    }
-                  >
-                    {x.label}
-                  </Link>
-                </li>
+                <Link
+                  key={x.id ?? "domingos"}
+                  aria-current={x.id === base?.id ? "true" : undefined}
+                  href={
+                    x.id
+                      ? `${href(team.teamId)}&desde=${x.id}`
+                      : href(team.teamId)
+                  }
+                >
+                  {x.label}
+                </Link>
               ))}
-            </ul>
+            </div>
           </nav>
         )}
         {base && <p className="muted">Consultar no crea la reunión.</p>}
@@ -342,7 +367,11 @@ export async function TeamAvailability({
           </DayPicker>
         </form>
       </section>
-      <section className="panel" aria-labelledby="ask-days-title">
+      <section
+        className="panel"
+        id="pedir-dias"
+        aria-labelledby="ask-days-title"
+      >
         <h2 id="ask-days-title">Pedir días</h2>
         <p className="muted">Cada persona marca qué días puede servir.</p>
         <form action={requestTeamDays} className="field-grid">
@@ -365,6 +394,7 @@ export async function TeamAvailability({
             Pedir días
           </SubmitButton>
         </form>
+        {aboutDays && answer}
       </section>
       {wholeTeam.length > 0 && (
         <section className="panel" aria-labelledby="ask-formation-title">
@@ -466,21 +496,21 @@ export async function TeamAvailability({
             .join(", ");
         const counts = [
           {
-            tone: "success",
+            tone: "ok",
             sign: "✓",
             n: can.length,
             one: "puede",
             many: "pueden",
           },
           {
-            tone: "pending",
+            tone: "warn",
             sign: "?",
             n: by("pending").length,
             one: "sin responder",
             many: "sin responder",
           },
           {
-            tone: "alert",
+            tone: "bad",
             sign: "✕",
             n: by("cannot").length,
             one: "no puede",
@@ -498,7 +528,7 @@ export async function TeamAvailability({
               <strong>{weekdayDateLabel(date)}</strong>
               <span className="availability-counts">
                 {counts.map((c) => (
-                  <span key={c.tone} className="pill" data-tone={c.tone}>
+                  <span key={c.tone} className="st" data-tone={c.tone}>
                     <span aria-hidden="true">
                       {c.sign} {c.n}
                     </span>
@@ -548,7 +578,7 @@ export async function TeamAvailability({
                               <p className="notice">
                                 También sirve en{" "}
                                 {otherTeam.get(`${p.person_id}|${date}`)} ese
-                                día. Podés asignarla igual indicando un motivo.
+                                día. Podés asignar igual, con un motivo.
                               </p>
                             )}
                           </div>
@@ -593,69 +623,70 @@ export async function TeamAvailability({
   const missingNames = [
     ...new Map(remindable.map((r) => [r.person_id, r.name])).values(),
   ];
-  const noAccount = new Set(
-    missing.filter((r) => !r.has_account).map((r) => r.person_id),
-  ).size;
+  // Whoever sees this block may load their days: it takes the same «plan» or
+  // «assign on this team» that asking the team does.
+  const noAccount = new Map(
+    missing.filter((r) => !r.has_account).map((r) => [r.person_id, r.name]),
+  );
+  // The list goes under the row of the reminder, never inside it: it is a row of
+  // one text and one button.
   const reminder = missing.length > 0 && (
-    <form action={resendAvailability} className="availability-reminder">
-      <input type="hidden" name="teamId" value={team.teamId} />
-      {[...new Set(remindable.map((r) => r.date))].map((d) => (
-        <input key={d} type="hidden" name="date" value={d} />
-      ))}
-      <input type="hidden" name="reached" value={missingNames.length} />
+    <>
       {missingNames.length > 0 && (
-        <p>
-          {missingNames.length > 3
-            ? `Faltan responder ${missingNames.length} personas`
-            : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
-        </p>
+        <form action={resendAvailability} className="availability-reminder">
+          <input type="hidden" name="teamId" value={team.teamId} />
+          {[...new Set(remindable.map((r) => r.date))].map((d) => (
+            <input key={d} type="hidden" name="date" value={d} />
+          ))}
+          <input type="hidden" name="reached" value={missingNames.length} />
+          <p>
+            {missingNames.length > 3
+              ? `Faltan responder ${missingNames.length} personas`
+              : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
+          </p>
+          <SubmitButton variant="outline" pendingText="Enviando…">
+            Recordarles
+          </SubmitButton>
+        </form>
       )}
-      {noAccount > 0 && (
-        <p className="muted">
-          {`${noAccount} sin cuenta: respondé por ${noAccount === 1 ? "esa persona" : "ellas"} desde Bandeja › Responder por otras personas.`}
-        </p>
+      {noAccount.size > 0 && (
+        <>
+          <p className="muted">Sin cuenta, cargá vos sus días:</p>
+          <TapList>
+            {[...noAccount].map(([id, name]) => (
+              <TapRow
+                key={id}
+                href={`/disponibilidad?persona=${id}`}
+                title={name}
+              />
+            ))}
+          </TapList>
+        </>
       )}
-      {missingNames.length > 0 && (
-        <SubmitButton variant="outline" pendingText="Enviando…">
-          Recordarles
-        </SubmitButton>
-      )}
-    </form>
+    </>
   );
   return (
     <>
       {!titled && <h2>Disponibilidad de {team.name}</h2>}
       {managed.length > 1 && (
-        <nav aria-label="Equipos">
-          <ul className="team-pills">
-            {managed.map((t) => (
-              <li key={t.teamId}>
-                <Link
-                  aria-current={t.teamId === team.teamId ? "page" : undefined}
-                  href={href(t.teamId)}
-                >
-                  {t.teamId === programTeamId ? "Coordinación" : t.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav className="filter-pills filter-pills-wrap" aria-label="Equipos">
+          {managed.map((t) => (
+            <Link
+              key={t.teamId}
+              aria-current={t.teamId === team.teamId ? "page" : undefined}
+              href={href(t.teamId)}
+            >
+              {t.teamId === programTeamId ? "Coordinación" : t.name}
+            </Link>
+          ))}
         </nav>
       )}
-      {okMessage(ok) && (
-        <p className="notice" role="status">
-          {okMessage(ok)}
-        </p>
-      )}
-      {error && errorMessages[error] && (
-        <p className="notice error" role="alert">
-          {errorMessages[error]}
-        </p>
-      )}
+      {!aboutDays && answer}
       {sent && !failed ? (
         <>
           <details
             className="ask-fold"
-            open={!!base || !!(error && errorMessages[error])}
+            open={!!base || aboutDays || !!(error && errorMessages[error])}
           >
             <summary>Preguntar por más días</summary>
             {askForms}
@@ -700,11 +731,15 @@ async function upcomingPosts(
     .array(z.object({ id: z.uuid() }))
     .safeParse(
       (
-        await access.client
-          .from("meetings")
-          .select("id")
-          .eq("org_id", access.orgId)
-          .not("owner_team_id", "is", null)
+        await readAll(
+          () =>
+            access.client
+              .from("meetings")
+              .select("id")
+              .eq("org_id", access.orgId)
+              .not("owner_team_id", "is", null),
+          ["id"],
+        )
       ).data,
     );
   // A rehearsal does not take the answers of that day.

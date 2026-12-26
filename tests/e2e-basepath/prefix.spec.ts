@@ -47,7 +47,8 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
   ).json();
   expect(manifest).toMatchObject({
     id: "/crono/",
-    start_url: "/crono/",
+    // The installed app opens on Inicio; `id` keeps the identity.
+    start_url: "/crono/?ir=inicio",
     scope: "/crono/",
   });
   for (const icon of manifest.icons) {
@@ -92,9 +93,10 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
   await expect(
     page.getByRole("heading", { name: "Estás sin conexión" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Volver a intentar" }),
-  ).toHaveAttribute("href", "");
+  await expect(page.getByRole("link", { name: "Reintentar" })).toHaveAttribute(
+    "href",
+    "",
+  );
   await context.setOffline(false);
   expect(errors).toEqual([]);
 });
@@ -215,6 +217,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await expect(page).toHaveURL(/\/crono\/cronograma\/[0-9a-f-]{36}$/);
   const meetingId = page.url().split("/").at(-1)!;
   await page.goto(`${prefix}/cronograma`);
+  await page.getByRole("button", { name: "Buscar reunión" }).click();
   await page.getByRole("textbox", { name: "Buscar reunión" }).fill(meeting);
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page).toHaveURL(/\/crono\/cronograma\?/);

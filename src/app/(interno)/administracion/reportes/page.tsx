@@ -50,7 +50,7 @@ function figures(report: Report): Figure[] {
         },
     {
       state: "none",
-      text: `${assignments} ${assignments === 1 ? "asignación" : "asignaciones"}, ${declined} ${declined === 1 ? "respondió" : "respondieron"} «No puedo»`,
+      text: `${assignments} ${assignments === 1 ? "participación" : "participaciones"}, ${declined} ${declined === 1 ? "respondió" : "respondieron"} «No puedo»`,
     },
   ];
 }
@@ -80,6 +80,7 @@ export default async function Reports({
           <h1>Reportes</h1>
         </div>
       </div>
+      <AdminTabs current="reportes" />
       <details className="page-help">
         <summary>Cómo funciona</summary>
         <p className="muted">
@@ -91,7 +92,6 @@ export default async function Reports({
           lo previsto.
         </p>
       </details>
-      <AdminTabs current="reportes" />
       <form
         className="editor-toolbar report-range"
         aria-label="Período del reporte"
@@ -109,8 +109,7 @@ export default async function Reports({
       </form>
       {error || !report ? (
         <p className="notice error" role="alert">
-          No se pudo generar el reporte. Revisá que el período tenga hasta dos
-          años y que la fecha final no sea anterior a la inicial.
+          No se generó el reporte. Elegí un período de hasta dos años.
         </p>
       ) : (
         <>
@@ -161,13 +160,14 @@ export default async function Reports({
               <thead>
                 <tr>
                   <th scope="col">Persona</th>
-                  <th scope="col">Asignaciones</th>
+                  <th scope="col">Reuniones</th>
                   <th scope="col">Respondió «No puede»</th>
                 </tr>
               </thead>
               <tbody>
-                {report.people.map((row) => (
-                  <tr key={row.person}>
+                {/* Names repeat: the position keeps the key unique. */}
+                {report.people.map((row, index) => (
+                  <tr key={`${index}-${row.person}`}>
                     <td>{row.person}</td>
                     <td>{row.assignments}</td>
                     <td>{row.declined}</td>
@@ -178,6 +178,10 @@ export default async function Reports({
             {!report.people.length && (
               <p className="muted">Nadie tuvo asignaciones en el período.</p>
             )}
+            <p className="muted">
+              Cada reunión cuenta una vez por persona, aunque tenga más de una
+              tarea.
+            </p>
           </details>
         </>
       )}

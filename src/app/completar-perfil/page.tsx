@@ -1,4 +1,7 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { savingAsksAccess } from "@/lib/access-request";
+import { isLinkToken, LINK_COOKIE } from "@/lib/invitations";
 import { afterLoginPath } from "@/lib/session-expired";
 import { accessContext } from "@/lib/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
@@ -29,7 +32,7 @@ export default async function CompleteProfile({
   const { data } = await client
     .from("profiles")
     .select(
-      "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at",
+      "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at,person_id",
     )
     .eq("user_id", access.user.id)
     .maybeSingle();
@@ -53,12 +56,29 @@ export default async function CompleteProfile({
   // left out only when there is none saved, so saving never blanks a value.
   const omitBirthDate =
     !again && access.state !== "approved" && !data.birth_date;
+  const linkToken = (await cookies()).get(LINK_COOKIE)?.value;
+  const asksAccess = savingAsksAccess(access, linkToken);
+  // Whoever carries a team link joins straight away: nobody reviews them. Not
+  // the same as `asksAccess`: a request already sent is still reviewed.
+  const inReview = access.state !== "approved" && !isLinkToken(linkToken);
+  // Whoever came in through «Enlace para esta persona» already has a record with
+  // their name: offer it instead of asking for it again.
+  const record =
+    !again && data.person_id
+      ? (
+          await client
+            .from("people")
+            .select("first_name,last_name")
+            .eq("id", data.person_id)
+            .maybeSingle()
+        ).data
+      : null;
   const photo = (await avatarUrls(client, [data.avatar_path])).get(
     data.avatar_path ?? "",
   );
   return (
     <section className="panel auth-form">
-      {!again && access.state !== "approved" && (
+      {!again && !asksAccess && access.state !== "approved" && (
         <p className="auth-step">Paso 1 de 2</p>
       )}
       <h1>{again ? "Tus datos" : "Completá tus datos"}</h1>
@@ -67,17 +87,20 @@ export default async function CompleteProfile({
           ? "Podés corregirlos cuando quieras."
           : access.state === "approved"
             ? "Tu cuenta ya está aprobada. Con estos datos tu equipo te encuentra más fácil."
-            : "Admin los revisa. Podés cambiarlos después."}
+            : inReview
+              ? "Admin los revisa. Podés cambiarlos después."
+              : "Podés cambiarlos después."}
       </p>
       <ProfileForm
         email={access.user.email ?? null}
-        prefill={profilePrefill(data, provider)}
+        prefill={profilePrefill(data, provider, record)}
         provider={provider}
         avatarUrl={photo ?? null}
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
         photoShared={data.photo_shared === true}
         omitBirthDate={omitBirthDate}
-        inReview={access.state !== "approved"}
+        inReview={inReview}
+        asksAccess={asksAccess}
         volver={volver}
       />
       <TeamChoice notice={notice} />

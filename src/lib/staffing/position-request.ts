@@ -4,6 +4,11 @@ import { requestList } from "@/lib/music/repertoire";
 
 /** The text of the notice sent with each post Coordination asks for. */
 export function positionRequestBody(roleName: string, teamName: string) {
+  return `Hay 1 puesto nuevo de ${roleName} en ${teamName}. Falta elegir quién.`;
+}
+
+/** Notices sent before 26/12/2026 keep this text and must still be closed. */
+function previousRequestBody(roleName: string, teamName: string) {
   return `Pedí 1 puesto de ${roleName} en ${teamName}. Falta elegir quién.`;
 }
 
@@ -23,14 +28,17 @@ export async function answerPositionRequest(
     const list = await client.rpc("list_requests");
     const read = requestList.safeParse(list.data);
     if (list.error || !read.success) return failed();
-    const body = positionRequestBody(roleName, teamName);
+    const bodies = [
+      positionRequestBody(roleName, teamName),
+      previousRequestBody(roleName, teamName),
+    ];
     // The list comes newest first.
     const asked = read.data.findLast(
       (r) =>
         r.state === "pending" &&
         r.canAnswer &&
         r.meetingId === meetingId &&
-        r.body === body,
+        bodies.includes(r.body),
     );
     if (!asked) return;
     const { error } = await client.rpc("answer_request", {

@@ -8,6 +8,13 @@ export function appPath(path: string) {
     throw new Error("Expected an application-relative path");
   return `${appBasePath()}${path}`;
 }
+/** The app's own route of a native URL's path: Next's router adds the base again. */
+export function routePath(pathname: string) {
+  const base = appBasePath();
+  if (!base || (pathname !== base && !pathname.startsWith(`${base}/`)))
+    return pathname;
+  return pathname.slice(base.length) || "/";
+}
 export function appBaseUrl(value: string | undefined, path = appBasePath()) {
   if (!value) return null;
   try {

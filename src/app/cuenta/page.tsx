@@ -139,7 +139,7 @@ export default async function Account({
     [params.ok === "funcion", "Función principal guardada.", "status"],
     [
       params.error === "funcion",
-      "No se pudo guardar la función principal. Probá de nuevo.",
+      "No se pudo guardar la función principal. Reintentá.",
       "alert",
     ],
     [params.ok === "avisos", "Avisos guardados.", "status"],
@@ -192,6 +192,7 @@ export default async function Account({
       <ul className="tap-list" aria-label="Tu cuenta">
         <AccountSheet
           id="account-data"
+          guarded
           title="Mis datos"
           summary="Nombre, teléfono, cumpleaños"
           icon={<UserRound size={18} aria-hidden="true" />}
@@ -209,6 +210,7 @@ export default async function Account({
 
         <AccountSheet
           id="account-teams"
+          guarded
           title="Equipos y función"
           summary={teamsSummary}
           icon={<Music2 size={18} aria-hidden="true" />}
@@ -228,7 +230,7 @@ export default async function Account({
                 <input type="hidden" name="person" value={own[0].person_id} />
                 <p className="account-card-head">
                   <strong>{own[0].team_name}</strong>
-                  <span className="pill">{levelOf(own[0].team_name)}</span>
+                  <span className="st">{levelOf(own[0].team_name)}</span>
                 </p>
                 <label className="field">
                   <span className="field-label">Función principal</span>
@@ -252,15 +254,15 @@ export default async function Account({
             <div key={team} className="account-card">
               <p className="account-card-head">
                 <strong>{team}</strong>
-                <span className="pill">{levelOf(team)}</span>
+                <span className="st">{levelOf(team)}</span>
               </p>
               <p className="muted">Todavía no tenés funciones cargadas.</p>
             </div>
           ))}
           {teamIds.length > 0 && (
             <p className="muted">
-              Al decir que estás disponible para una reunión, se te asigna al
-              puesto de tu función principal si ya existe.
+              Si decís que podés, te asignamos al puesto de tu función
+              principal, si está libre.
             </p>
           )}
           <TeamChoice notice={params.equipos} />
@@ -268,6 +270,7 @@ export default async function Account({
 
         <AccountSheet
           id="account-access"
+          guarded
           title="Entrar a la aplicación"
           summary={withPassword ? "Correo y contraseña" : "Google"}
           icon={<KeyRound size={18} aria-hidden="true" />}
@@ -291,7 +294,7 @@ export default async function Account({
                 <p role="status" className="form-message">
                   Por seguridad, para agregar una contraseña tenés que haber
                   entrado con Google hace pocos minutos. Cerrá sesión, volvé a
-                  entrar con Google y probá de nuevo.
+                  entrar con Google y reintentá.
                 </p>
                 <LogoutForm>
                   <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
@@ -312,6 +315,7 @@ export default async function Account({
 
         <AccountSheet
           id="account-notices"
+          guarded
           title="Notificaciones"
           summary={mailSummary(muted, reminderHour)}
           openOnLoad={params.abrir === "notificaciones"}

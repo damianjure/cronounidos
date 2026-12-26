@@ -111,7 +111,9 @@ const renderWith = (
 it("Subir y Bajar están en el menú «···» de la hoja, no en una fila propia", () => {
   const html = render();
   expect(html).not.toContain("block-detail-move");
-  const panel = html.slice(html.indexOf('class="block-menu-panel"'));
+  const panel = html.slice(
+    html.indexOf('aria-label="Más acciones de actividad"'),
+  );
   expect(panel.slice(0, panel.indexOf("</details>"))).toMatch(
     /Subir[\s\S]*Bajar/,
   );

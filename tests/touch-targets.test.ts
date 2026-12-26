@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
+import { readAppCss } from "./helpers/app-css";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const read = (path: string) => readFileSync(path, "utf8");
 const rule = (selector: string) =>
   css.match(
@@ -20,6 +21,11 @@ it("gives standalone text links a 44px touch target", () => {
   // 04/12/2026): they are whole rows, buttons or the back chip.
   for (const file of [
     "src/app/(interno)/inicio/page.tsx",
+    "src/components/inicio/todo-rows.tsx",
+    "src/components/inicio/pending-view.tsx",
+    "src/components/inicio/home-notices.tsx",
+    "src/components/inicio/home-now.tsx",
+    "src/components/inicio/home-todo.tsx",
     "src/components/bandeja/feedback.tsx",
     "src/components/inicio/after-folds.tsx",
   ]) {
@@ -60,7 +66,6 @@ it("raises loose links, pills and forward links to 44px on phones", () => {
   const block = css.slice(css.lastIndexOf("/* Phones: loose text links"));
   expect(block).toMatch(/@media\s*\(max-width:\s*700px\)/);
   for (const selector of [
-    ".page-links a",
     ".forward-link",
     ".directory-summary-pending",
     "main p > a:only-child",

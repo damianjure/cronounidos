@@ -44,7 +44,7 @@ export async function saveNoticePreferences(form: FormData) {
   const parsed = hour.safeParse(form.get("hour"));
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");
-  const failed = { message: "No se pudo guardar. Probá de nuevo." };
+  const failed = { message: "No se pudo guardar. Reintentá." };
   if (!parsed.success) return failed;
   const muted = mutedFromChecked(
     form.getAll("shown").map(String),

@@ -21,6 +21,13 @@ const day = (date: string) =>
     timeZone: "UTC",
   }).format(new Date(`${date}T12:00:00Z`));
 
+const TONE = {
+  red: "bad",
+  yellow: "warn",
+  green: "ok",
+  gray: "neutral",
+} as const;
+
 function CoverageBadge({ rows }: { rows: MatrixRow[] }) {
   const cell = matrixSummary(rows);
   const Icon =
@@ -30,8 +37,8 @@ function CoverageBadge({ rows }: { rows: MatrixRow[] }) {
         ? CircleMinus
         : CircleAlert;
   return (
-    <span className="coverage-badge" data-coverage={cell.color}>
-      <Icon size={15} aria-hidden="true" />
+    <span className="st" data-tone={TONE[cell.color]}>
+      <Icon size={16} aria-hidden="true" />
       {cell.label}
     </span>
   );
@@ -52,7 +59,7 @@ function CoverageDot({ rows }: { rows: MatrixRow[] }) {
 
 function MeetingState({ rows }: { rows: MatrixRow[] }) {
   const state = meetingCoverageState(rows);
-  if (state.kind === "none") return <span className="pill">Sin puestos</span>;
+  if (state.kind === "none") return <span className="st">Sin puestos</span>;
   return state.kind === "complete" ? (
     <StatusPill tone="ok" icon="check">
       Completo
@@ -245,16 +252,16 @@ export function CoverageMatrix({
       <details className="panel page-help coverage-how">
         <summary>Cómo funciona</summary>
         <div className="coverage-legend" aria-label="Referencias de cobertura">
-          <span className="coverage-badge" data-coverage="red">
+          <span className="st" data-tone="bad">
             Menos de 60%
           </span>
-          <span className="coverage-badge" data-coverage="yellow">
+          <span className="st" data-tone="warn">
             60–89% o falta crítico
           </span>
-          <span className="coverage-badge" data-coverage="green">
+          <span className="st" data-tone="ok">
             ≥90% y críticos confirmados
           </span>
-          <span className="coverage-badge" data-coverage="gray">
+          <span className="st" data-tone="neutral">
             Sin requeridos
           </span>
         </div>

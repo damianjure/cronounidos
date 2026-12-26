@@ -109,9 +109,7 @@ it("«Faltan Bajo y Voz 2»: singular, plural y recorte", () => {
   expect(missingLine([])).toBe("Puestos cubiertos");
   expect(missingLine(["Bajo"])).toBe("Falta Bajo");
   expect(missingLine(["Bajo", "Voz 2"])).toBe("Faltan Bajo y Voz 2");
-  expect(missingLine(["A", "B", "C", "D", "E"])).toBe(
-    "Faltan A, B y C y 2 más",
-  );
+  expect(missingLine(["A", "B", "C", "D", "E"])).toBe("Faltan A, B, C y 2 más");
 });
 
 it("«Tus próximas fechas» va por fecha y no pierde la confirmada más cercana", () => {
@@ -151,6 +149,12 @@ it("«Ana se bajó de Bajo»: nadie, uno, varios y recorte", () => {
   expect(steppedDownLine([])).toBeNull();
   expect(steppedDownLine([s(1)])).toBe("P1 se bajó de R1");
   expect(steppedDownLine([s(1), s(2)])).toBe("Se bajaron: P1 (R1), P2 (R2)");
+  // Taken out of the team: nobody says they stepped down.
+  const left = { ...s(1), leftTeam: true };
+  expect(steppedDownLine([left])).toBe("P1 dejó el equipo (R1)");
+  expect(steppedDownLine([left, s(2)])).toBe(
+    "Se bajaron: P1 (R1, dejó el equipo), P2 (R2)",
+  );
   expect(steppedDownLine([s(1), s(2), s(3), s(4), s(5)])).toBe(
     "Se bajaron: P1 (R1), P2 (R2), P3 (R3) y 2 más",
   );

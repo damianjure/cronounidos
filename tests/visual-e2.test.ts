@@ -4,9 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EmptyState } from "@/components/empty-state";
 import { SkeletonTapList } from "@/components/page-skeleton";
+import { readAppCss } from "./helpers/app-css";
 
 // Visual improvements, stage E2, option 14 (docs/PLAN-MEJORAS-VISUALES.md).
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 const rule = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
@@ -33,9 +34,11 @@ describe("empty state with icon, hint and action", () => {
     expect(box).toMatch(/flex-direction:\s*column/);
     expect(box).toMatch(/text-align:\s*center/);
     expect(box).toMatch(/border:\s*0/);
-    expect(rule(".empty-state > h2")).toMatch(
-      /font-weight:\s*var\(--weight-heavy\)/,
-    );
+    expect(
+      rule(
+        ".empty-state > h2,\n.empty h2,\n.empty h3,\n.panel.empty > h3:first-child",
+      ),
+    ).toMatch(/font-weight:\s*var\(--weight-heavy\)/);
     expect(rule(".empty-icon")).toMatch(/background:\s*var\(--wash\)/);
   });
 });
@@ -119,7 +122,7 @@ describe("Mi servicio: an empty «Próximas» says what to do next", () => {
   });
   it("the first heading under the tabs sits 16 below them, not 32", () => {
     expect(
-      rule(".main > .admin-tabs + section > .section-heading:first-child"),
+      rule(".main > .section-tabs + section > .section-heading:first-child"),
     ).toMatch(/margin-top:\s*var\(--space-4\)/);
   });
   it("the page wires the action to the availability tab", () => {

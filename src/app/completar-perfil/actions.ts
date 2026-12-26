@@ -7,6 +7,7 @@ import {
   LINK_COOKIE,
   isLinkToken,
 } from "@/lib/invitations";
+import { accessRequestOrgSlug, savingAsksAccess } from "@/lib/access-request";
 import { accessContext } from "@/lib/auth";
 import { linkCookieOptions, redeemLinkAndRedirect } from "@/app/unirse/redeem";
 import { googlePictureUrl } from "@/lib/avatar";
@@ -23,7 +24,8 @@ import { serverClient } from "@/lib/supabase/server";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 
 // The account is always the caller's own: it comes from the session, never from
-// the form. Saving data does not approve the account or grant any access.
+// the form. Saving data does not approve the account or grant any access; an
+// account with no membership also asks for it here (the button says so).
 export async function completeProfile(
   _previous: FormResult,
   form: FormData,
@@ -132,11 +134,20 @@ export async function completeProfile(
     jar.set(LINK_CONSENT_COOKIE, "", { ...linkCookieOptions(), maxAge: 0 });
   if (isLinkToken(kept) && jar.get(LINK_COOKIE)?.value === kept)
     await redeemLinkAndRedirect(kept);
+  // The data is already saved: a request that fails says so on /pendiente, which
+  // keeps its own button to try again.
+  let asking = "";
+  if (savingAsksAccess(access, jar.get(LINK_COOKIE)?.value)) {
+    const asked = await client.rpc("request_access", {
+      p_slug: accessRequestOrgSlug(),
+    });
+    if (asked.error) asking = "&error=solicitud";
+  }
   // The page that asked for the data gets the person back, within this app.
   const back = form.get("volver");
   redirect(
     access.state === "approved"
       ? afterLoginPath(back)
-      : `/pendiente?perfil=1${photoFailed ? "&foto=error" : ""}`,
+      : `/pendiente?perfil=1${photoFailed ? "&foto=error" : ""}${asking}`,
   );
 }

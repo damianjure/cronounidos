@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readAppCss } from "./helpers/app-css";
 
 // Audit 2026-11-03 (M8, M3): visitors got an empty 244px gutter for a sidebar
 // they do not have, and pending accounts took three lines each on desktop.
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("reserves the sidebar gutter only when the sidebar exists", () => {
   // Every rule that sets the gutter must skip visitors: a later rule used to

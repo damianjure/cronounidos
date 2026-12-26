@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({
@@ -229,17 +229,15 @@ it("an Integrante does not get that link", async () => {
   expect(await render()).not.toContain('href="/mi-area"');
 });
 
-it("with the meeting running, the primary action is «Abrir en vivo» and the areas link stays secondary", async () => {
+it("with the meeting running, the only action is «Abrir en vivo»: nothing left to prepare", async () => {
   m.live = "running";
   const html = await render();
   expect(html).toContain("Reunión en curso");
   expect(html).toMatch(
     new RegExp(`href="/en-vivo/${M1}"[^>]*>[\\s\\S]*Abrir en vivo`),
   );
-  expect(html).toContain("Completar equipos pendientes");
-  expect(html.indexOf("Abrir en vivo")).toBeLessThan(
-    html.indexOf("Completar equipos pendientes"),
-  );
+  expect(html).not.toContain("Completar equipos pendientes");
+  expect(html).not.toContain("Sin empezar");
 });
 
 it("without a running meeting there is no «Abrir en vivo»", async () => {
@@ -261,4 +259,62 @@ it("with several pending teams the button opens the whole list", async () => {
   const html = await render();
   const button = html.match(/<a[^>]*>Completar equipos pendientes<\/a>/)?.[0];
   expect(button).toContain(`href="/cronograma/${M1}/personas"`);
+});
+
+const blockedMail = (blockedSince: string | null) => {
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, args: unknown) =>
+    name === "mail_provider_status"
+      ? {
+          data: {
+            blockedSince,
+            timezone: "America/Argentina/Buenos_Aires",
+            failed: 0,
+            review: 0,
+          },
+          error: null,
+        }
+      : base(name, args),
+  );
+};
+const BLOCKED_SENTENCE =
+  "El correo está frenado desde las 14:20: revisá la clave o el crédito del proveedor";
+
+const onDay = (iso: string) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(iso));
+};
+afterEach(() => vi.useRealTimers());
+
+it("says the day when the block did not start today", async () => {
+  onDay("2026-12-22T12:00:00Z");
+  blockedMail("2026-12-21T17:20:00Z");
+  expect(plain(await render())).toContain(
+    "El correo está frenado desde el lun 21 dic a las 14:20:",
+  );
+});
+
+it("tells Admin that mail is blocked, with the way to Diagnóstico", async () => {
+  onDay("2026-12-22T20:00:00Z");
+  blockedMail("2026-12-22T17:20:00Z");
+  const html = await render();
+  expect(plain(html)).toContain(BLOCKED_SENTENCE);
+  expect(html).toContain('href="/administracion/diagnostico"');
+});
+
+it("says nothing about mail while it is not blocked", async () => {
+  blockedMail(null);
+  expect(await render()).not.toContain("El correo está frenado");
+});
+
+it("never tells anyone else, nor even asks", async () => {
+  blockedMail("2026-12-22T17:20:00Z");
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, args: unknown) =>
+    name === "has_permission" ? { data: false, error: null } : base(name, args),
+  );
+  expect(await render()).not.toContain("El correo está frenado");
+  expect(m.rpc.mock.calls.map((c) => c[0])).not.toContain(
+    "mail_provider_status",
+  );
 });

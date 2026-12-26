@@ -5,7 +5,18 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   rpc: vi.fn(),
   revalidate: vi.fn(),
+  state: undefined as { error: string; reasons: string[] } | undefined,
 }));
+vi.mock("react", async (original) => {
+  const react = await original<typeof import("react")>();
+  return {
+    ...react,
+    useActionState: (...args: Parameters<typeof react.useActionState>) => {
+      const real = react.useActionState(...args);
+      return m.state ? [m.state, real[1], real[2]] : real;
+    },
+  };
+});
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 import { requestTeamForPerson } from "@/app/(interno)/cross-team-actions";
@@ -20,6 +31,7 @@ const form = (o: Record<string, string>) => {
 };
 beforeEach(() => {
   vi.resetAllMocks();
+  m.state = undefined;
   m.rpc.mockResolvedValue({ data: "req", error: null });
   m.access.mockResolvedValue({
     state: "approved",
@@ -39,7 +51,7 @@ it("asks the database to request the team for the person, with the trimmed note,
     p_team: T,
     p_note: "Canta bien",
   });
-  expect(r.success).toMatch(/Responsable de ese equipo/);
+  expect(r.success).toMatch(/enviado al Responsable/);
   expect(r.success).not.toMatch(/ya está|tiene acceso/i);
   expect(m.revalidate).toHaveBeenCalledWith("/mi-area/equipo");
 });
@@ -73,7 +85,21 @@ it("a refusal keeps an actionable error", async () => {
   });
   const r = await requestTeamForPerson({}, form({ person: P, team: T }));
   expect(r.error).toBeTruthy();
+  expect(r.reasons).toHaveLength(4);
   expect(m.revalidate).not.toHaveBeenCalled();
+});
+it("lists every possible cause under the refusal", () => {
+  m.state = {
+    error: "No se envió. Puede que:",
+    reasons: ["Causa A", "Causa B"],
+  };
+  const html = renderToStaticMarkup(
+    createElement(CrossTeamRequest, {
+      people: [{ id: P, name: "Ana Prueba" }],
+      teams: [{ id: T, name: "Voces" }],
+    }),
+  );
+  expect(html).toContain("<li>Causa A</li><li>Causa B</li>");
 });
 it("renders the form with people, other teams and an optional note; nothing without people or teams", () => {
   const html = renderToStaticMarkup(

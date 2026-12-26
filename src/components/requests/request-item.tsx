@@ -41,7 +41,11 @@ export function RequestItem({
       </div>
       <span className="request-item-text">
         <small>
-          {folder === "me-piden" ? "Para " : "A "}
+          {folder !== "me-piden"
+            ? "A "
+            : r.sender && !r.mine
+              ? `De ${r.sender} para `
+              : "Para "}
           {r.to}
           {` · ${r.meetingTitle}`}
         </small>

@@ -26,11 +26,11 @@ const plain = (text: string) =>
 
 // Coincide por el inicio de cualquier palabra: «ga» encuentra a Gabriela, no a
 // Quiroga.
-export function matchOptions(
-  options: PickOption[],
+export function matchOptions<T extends PickOption>(
+  options: T[],
   query: string,
   limit = SUGGESTIONS_MAX,
-): PickOption[] {
+): T[] {
   const words = plain(query.trim()).split(/\s+/).filter(Boolean);
   return options
     .filter((option) => {
@@ -55,6 +55,7 @@ export function PillPicker({
   marked,
   markedLabel = "Marcado",
   required = false,
+  allPills = mode === "multi",
 }: {
   options: PickOption[];
   value: string[];
@@ -73,6 +74,8 @@ export function PillPicker({
   marked?: string;
   markedLabel?: string;
   required?: boolean;
+  /** Every option as a pill while they are few; in «single» it must be asked. */
+  allPills?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -81,7 +84,7 @@ export function PillPicker({
   const nameOf = (id: string) =>
     options.find((option) => option.id === id)?.name ?? "—";
   const matches = matchOptions(options, query);
-  const showAll = !single && options.length <= ALL_PILLS_MAX;
+  const showAll = allPills && options.length <= ALL_PILLS_MAX;
   const pills = showAll
     ? options.map((option) => option.id)
     : value.filter((id) => options.some((option) => option.id === id));
@@ -93,7 +96,11 @@ export function PillPicker({
   };
   const toggle = (id: string) =>
     onChange(
-      value.includes(id) ? value.filter((each) => each !== id) : [...value, id],
+      value.includes(id)
+        ? value.filter((each) => each !== id)
+        : single
+          ? [id]
+          : [...value, id],
     );
   const showSearch = !single ? options.length > 0 : value.length === 0;
 
@@ -105,7 +112,7 @@ export function PillPicker({
             <input key={id} type="hidden" name={name} value={id} />
           ))
         : null}
-      {single && value.length ? (
+      {single && !showAll && value.length ? (
         <div className="team-leader">
           <strong>{nameOf(value[0])}</strong>
           <button
@@ -117,7 +124,7 @@ export function PillPicker({
           </button>
         </div>
       ) : null}
-      {!single && pills.length ? (
+      {(!single || showAll) && pills.length ? (
         <div className="team-pills">
           {pills.map((id) => {
             const on = value.includes(id);

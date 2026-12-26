@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { addBlockLink, type AccessClient } from "@/lib/music/block-link";
-import { rpcErrorCode } from "@/lib/music/errors";
+import { errorMessage, rpcErrorCode } from "@/lib/music/errors";
 
 const base = z.object({ meetingId: z.uuid(), blockKey: z.uuid() });
 const back = (id: string, flag: "ok" | "error", value: string) =>
@@ -18,10 +18,13 @@ async function run(
     input: Record<string, string>,
   ) => PromiseLike<{ error: { message: string } | null }>,
   ok: string,
+  // Answer a refusal to the form (see KeepForm), so what was typed stays.
+  keep = false,
 ) {
   const parsed = base.extend(extra).safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     const id = z.uuid().safeParse(form.get("meetingId"));
+    if (id.success && keep) return { message: errorMessage("datos") };
     return id.success
       ? back(id.data, "error", "datos")
       : redirect("/repertorio");
@@ -32,13 +35,14 @@ async function run(
     Object.entries(parsed.data).map(([k, v]) => [k, String(v)]),
   );
   const { error } = await call(access.client, data);
+  if (error && keep) return { message: errorMessage(rpcErrorCode(error)) };
   if (error) return back(data.meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/material/${data.meetingId}`);
   return back(data.meetingId, "ok", ok);
 }
 
 export async function markPrepared(form: FormData) {
-  return run(
+  await run(
     form,
     { contentVersion: z.string().regex(/^[0-9a-f]{32}$/) },
     (c, i) =>
@@ -66,6 +70,7 @@ export async function addNote(form: FormData) {
         p_lyrics: i.lyrics,
       }),
     "nota",
+    true,
   );
 }
 
@@ -74,7 +79,8 @@ export async function addLink(form: FormData) {
   if (access.state !== "approved") return redirect("/ingresar");
   const r = await addBlockLink(access.client, form);
   if (!r.meetingId) return redirect("/repertorio");
-  if (r.error) return back(r.meetingId, "error", r.error);
+  // Answered to the form (see KeepForm), so what was typed stays.
+  if (r.error) return { message: errorMessage(r.error) };
   revalidatePath(`/material/${r.meetingId}`);
   return back(r.meetingId, "ok", "enlace");
 }

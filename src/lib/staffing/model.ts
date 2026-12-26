@@ -4,6 +4,12 @@ const choice = z.object({ id: z.uuid(), name: z.string() });
 // and counts as pending, but it is its own status (the stale-answer check when
 // replacing a person compares the real one).
 const status = z.enum(["pending", "confirmed", "unavailable", "unsure"]);
+// «unavailable» also frees the posts of someone taken out of the team: nobody
+// answered «no puede» there. Optional: a payload from before still parses.
+const leftTeam = z.boolean().optional();
+/** Why a post is open again: «Ana no puede» or «Ana dejó el equipo». */
+export const steppedAwayText = (name: string, left?: boolean) =>
+  `${name} ${left ? "dejó el equipo" : "no puede"}`;
 export const staffing = z.object({
   meetingId: z.uuid(),
   title: z.string(),
@@ -30,6 +36,7 @@ export const staffing = z.object({
               personName: z.string(),
               status,
               respondedAt: z.string().nullable(),
+              leftTeam,
               // The manager's note; only whoever can assign for the team reads it.
               note: z.string().nullable().optional(),
             })
@@ -38,6 +45,7 @@ export const staffing = z.object({
             z.object({
               personName: z.string(),
               status,
+              leftTeam,
               replaced: z.boolean(),
               // Who took the place (optional: a payload from before the migration
               // still parses, and then the row only says «Reemplazado»).
@@ -111,7 +119,13 @@ export const blockStaffing = z.array(
     teamId: z.uuid().nullable(),
     roleName: z.string(),
     status,
+    leftTeam,
     note: z.string().nullable().optional(),
+    // Draft replacement not published yet: who the published version still
+    // names. Optional: a database that predates the migration does not send it.
+    replaces: z
+      .array(z.object({ id: z.uuid(), personName: z.string() }))
+      .optional(),
   }),
 );
 
@@ -121,7 +135,7 @@ export const staffingMessages: Record<string, string> = {
   conflicto:
     "La reunión cambió. Revisá los datos actualizados antes de reintentar.",
   disponibilidad:
-    "No está disponible ese día. Para asignarla igual, escribí el motivo.",
+    "No está disponible ese día. Para asignar igual, escribí el motivo.",
   motivo: "El motivo debe tener entre 3 y 300 caracteres.",
   justificacion: "El motivo va de 10 a 2000 caracteres.",
   confirmar: "Marcá la casilla de confirmación antes de guardar el cambio.",
@@ -129,11 +143,12 @@ export const staffingMessages: Record<string, string> = {
     "El pedido de reemplazo cambió mientras lo mirabas. Revisá su estado actual.",
   envivo:
     "El reemplazo en vivo solo se puede pedir mientras la reunión está en curso.",
-  datos:
-    "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar.",
+  datos: "Faltan datos o no son válidos. Revisá el formulario y reintentá.",
   nota: "La nota no se guardó: puede tener hasta 300 caracteres y la escribe quien asigna para el equipo.",
   cerrada: "La reunión está cerrada: ya no se puede dejar una nota.",
   notaAsignacion:
     "La persona quedó asignada, pero la nota no se guardó. Probá dejarla desde el puesto.",
+  lugar:
+    "Ya tenés un lugar en este equipo para la reunión. Liberalo antes de cambiar la respuesta.",
   guardar: "No se pudo guardar. Revisá permisos y pertenencia al equipo.",
 };

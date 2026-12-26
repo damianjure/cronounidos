@@ -64,11 +64,13 @@ export type ProfilePrefill = {
 export function profilePrefill(
   row: ProfileRow | null,
   provider: string | null | undefined,
+  // The directory record the account is linked to, when it already has one.
+  record?: { first_name: string; last_name: string } | null,
 ): ProfilePrefill {
   const guess = splitName(row?.display_name);
   const values: Record<ProfileFieldKey, string> = {
-    firstName: row?.first_name ?? guess.first,
-    lastName: row?.last_name ?? guess.last,
+    firstName: row?.first_name ?? record?.first_name ?? guess.first,
+    lastName: row?.last_name ?? record?.last_name ?? guess.last,
     phone: row?.phone ?? "",
     birthDate: row?.birth_date ?? "",
   };

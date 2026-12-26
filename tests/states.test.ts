@@ -4,12 +4,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { EmptyState } from "@/components/empty-state";
 import { errorCopy } from "@/lib/connectivity";
+import { readAppCss } from "./helpers/app-css";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
   usePathname: () => "/inicio",
 }));
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readAppCss();
 
 it("renders the empty state with title, hint and one action", () => {
   const html = renderToStaticMarkup(
@@ -38,7 +39,7 @@ it("renders the error state as an alert with a retry button and no jargon", asyn
   // network copy is covered by tests/connectivity.test.ts.
   expect(html).toContain(errorCopy({ reachable: true, onLine: true }));
   expect(html).toContain(
-    "Fue un problema nuestro. Probá de nuevo en unos segundos.",
+    "Fue un problema nuestro. Reintentá en unos segundos.",
   );
   expect(html).toContain("Reintentar");
   expect(html).not.toMatch(/error 5\d\d|exception|stack|undefined/i);

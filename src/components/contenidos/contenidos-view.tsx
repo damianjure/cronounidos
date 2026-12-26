@@ -35,6 +35,7 @@ import {
 } from "@/app/(interno)/cronograma/contenidos/upload";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 import { CatalogPicker } from "@/components/contenidos/catalog-picker";
+import { readAll } from "@/lib/read-all";
 
 type Item = Record<string, unknown> & { id: string; title: string };
 // Songs are not here: they are edited in «Canciones».
@@ -98,14 +99,22 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
   }
   const queries = await Promise.all([
     ...sections.map(({ kind }) =>
-      a.client.from(kind).select("*").eq("org_id", a.orgId).order("title"),
+      readAll(
+        () =>
+          a.client.from(kind).select("*").eq("org_id", a.orgId).order("title"),
+        ["id"],
+      ),
     ),
-    a.client
-      .from("people")
-      .select("id,first_name,last_name")
-      .eq("org_id", a.orgId)
-      .eq("active", true)
-      .order("first_name"),
+    readAll(
+      () =>
+        a.client
+          .from("people")
+          .select("id,first_name,last_name")
+          .eq("org_id", a.orgId)
+          .eq("active", true)
+          .order("first_name"),
+      ["id"],
+    ),
     query,
     a.client.rpc("message_preachers", { p_org: a.orgId }),
     a.client.rpc("preacher_controls", { p_org: a.orgId }),
@@ -384,6 +393,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                     description:
                       "Se borra de la biblioteca y no se puede deshacer.",
                     confirmLabel: "Eliminar",
+                    destructive: true,
                   }}
                 >
                   <input type="hidden" name="kind" value={kind} />

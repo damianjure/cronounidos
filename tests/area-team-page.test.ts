@@ -18,19 +18,39 @@ vi.mock("@/components/team-request-inbox", () => ({
 vi.mock("@/components/cross-team-request", () => ({
   CrossTeamRequest: () => null,
 }));
+// Pulls in a server action module; its own tests cover it.
+vi.mock("@/components/invitaciones/person-link", () => ({
+  PersonLink: () => null,
+}));
 vi.mock("@/components/team-invitations", () => ({
-  InviteByEmail: ({
-    roster,
-    invitable,
-  }: {
-    roster: { name: string }[];
-    invitable: { name: string }[];
-  }) =>
-    roster.length
-      ? `FORM-CORREO ${invitable.map((p) => p.name).join(",")}|`
-      : "FORM-CORREO",
-  InviteLink: () => "FORM-ENLACE",
   InvitationList: () => null,
+}));
+// Draws what the sheet would offer: name, note and action of each person.
+vi.mock("@/components/team/add-person-sheet", () => ({
+  AddPersonSheet: ({
+    people,
+    roles,
+    canCreate,
+  }: {
+    people: { name: string; note: string; action?: string }[];
+    roles: { name: string }[];
+    canCreate: boolean;
+  }) =>
+    `[AGREGAR nueva=${canCreate} funciones=${roles.map((r) => r.name).join("+")} ${people
+      .map((p) => `${p.name}:${p.note}:${p.action ?? "-"}`)
+      .join("|")}]`,
+}));
+vi.mock("@/components/team/invite-person-form", () => ({
+  InvitePersonForm: ({ person }: { person: string }) => `[INVITAR ${person}]`,
+}));
+vi.mock("@/components/directory/team-functions-form", () => ({
+  TeamFunctionsForm: ({
+    roles,
+    selected,
+  }: {
+    roles: { name: string }[];
+    selected: string[];
+  }) => `[FUNCIONES ${roles.map((r) => r.name).join("+")} de ${selected}]`,
 }));
 // The sheets only draw their content once opened: draw it all to read it.
 vi.mock("@/components/directory/person-sheet-rows", async () => {
@@ -43,26 +63,6 @@ vi.mock("@/components/directory/person-sheet-rows", async () => {
     }) =>
       rows.map((r) =>
         React.createElement("div", { key: r.id }, `[${r.label}]`, r.content),
-      ),
-  };
-});
-vi.mock("@/components/ui/sheet-menu", async () => {
-  const React = await import("react");
-  return {
-    SheetMenu: ({
-      label,
-      options,
-    }: {
-      label: string;
-      options: { id: string; label: string; content: React.ReactNode }[];
-    }) =>
-      React.createElement(
-        "div",
-        null,
-        `[${label}]`,
-        ...options.map((o) =>
-          React.createElement("div", { key: o.id }, `{${o.label}}`, o.content),
-        ),
       ),
   };
 });
@@ -86,6 +86,7 @@ vi.mock("@/components/team/team-availability", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);
   },
@@ -129,8 +130,9 @@ function mount(
   accountRows: unknown[] | null = [],
   editsMeetings = false,
   askable: { teamId: string; name: string }[] = [],
+  admin = true,
 ) {
-  m.nav.mockResolvedValue({ admin: true, areas: [] });
+  m.nav.mockResolvedValue({ admin, areas: [] });
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -257,7 +259,7 @@ it("labels the program area and its roles without changing the form values", asy
   const html = await render();
   expect(html).toContain("<h1>Equipo · Coordinación</h1>");
   expect(html).toContain("Controlar el vivo");
-  expect(html).toContain('class="pill">Coordinador de reunión</span>');
+  expect(html).toContain('class="st">Coordinador de reunión</span>');
   expect(html).toContain(`name="team" value="${teamId}"`);
   expect(html).toContain('name="program" value="1"');
 });
@@ -266,28 +268,64 @@ it("keeps the existing sections for an area with people", async () => {
   mount(teamData());
   const html = await render();
   expect(html).toContain("Equipo · Media");
-  for (const h of [
-    "Personas del equipo",
-    "[Agregar persona]",
-    "Gestión del equipo",
-  ])
+  for (const h of ["Personas del equipo", "[AGREGAR ", "Gestión del equipo"])
     expect(html).toContain(h);
   expect(html).toContain(">Guardar</");
 });
 
-it("offers the three ways to add someone under «Agregar persona»", async () => {
-  mount(teamData());
+it("offers in one search whoever has an account and whoever can be invited", async () => {
+  mount(teamData(), [], undefined, [], roster, accounts);
   const html = await render();
-  expect(html).toContain("{Ya tiene cuenta}");
-  expect(html).toContain("{Invitar por correo}FORM-CORREO");
-  expect(html).toContain("{Enlace o QR}FORM-ENLACE");
+  expect(html).toContain("Beto Ficticio:Tiene cuenta:join");
+  expect(html).toContain("Dora Ficticia:En el equipo, sin cuenta:invite");
 });
 
-it("drops «Ya tiene cuenta» when nobody is left to add", async () => {
-  mount(teamData({ candidates: [] }));
-  const html = await render();
-  expect(html).not.toContain("{Ya tiene cuenta}");
-  expect(html).toContain("{Invitar por correo}");
+it("loads a new person only for whoever may create one", async () => {
+  mount(teamData());
+  expect(await render()).toContain("nueva=true");
+  mount(teamData({ canManageMembers: false }));
+  expect(await render()).toContain("nueva=false");
+  // In Coordinación only Admin does, even with the team managed.
+  const program = { name: "Programa", areaKey: "program" };
+  const run = (admin: boolean) =>
+    mount(
+      teamData({ isProgramTeam: true }),
+      [],
+      program,
+      [],
+      {},
+      [],
+      false,
+      [],
+      admin,
+    );
+  run(false);
+  expect(await render()).toContain("nueva=false");
+  run(true);
+  expect(await render()).toContain("nueva=true");
+});
+
+it("offers only the active functions of this team, or of every team", async () => {
+  const role = (
+    n: number,
+    name: string,
+    team_id: string | null,
+    active = true,
+  ) => ({
+    id: uid(n),
+    name,
+    team_id,
+    active,
+  });
+  mount(teamData(), [], undefined, [], {
+    roles: [
+      role(60, "Cámara", teamId),
+      role(61, "General", null),
+      role(62, "Voz", uid(2)),
+      role(63, "Vieja", teamId, false),
+    ],
+  });
+  expect(await render()).toContain("funciones=Cámara+General ");
 });
 
 it("draws nothing for what is empty", async () => {
@@ -356,21 +394,23 @@ const accounts = [
 
 it("does not offer an email invitation to whoever already has an account", async () => {
   mount(teamData(), [], undefined, [], roster, accounts);
-  expect(await render()).toContain("FORM-CORREO Dora Ficticia|");
+  const html = await render();
+  expect(html).toContain("Dora Ficticia:En el equipo, sin cuenta:invite");
+  expect(html).not.toMatch(/(Ana|Eva) Ficticia:[^|]*:invite/);
 });
 
 // Whoever cannot add an account directly keeps it in the invitation list.
 it("keeps an outside account listed for whoever cannot add it", async () => {
   const team = teamData({ canManageMembers: false });
   mount(team, [], undefined, [], roster, accounts);
-  expect(await render()).toContain("FORM-CORREO Dora Ficticia,Eva Ficticia|");
+  expect(await render()).toContain("Eva Ficticia:En el equipo:invite");
 });
 
 it("lists everyone when the account read fails", async () => {
   mount(teamData(), [], undefined, [], roster, null);
-  expect(await render()).toContain(
-    "FORM-CORREO Ana Ficticia,Dora Ficticia,Eva Ficticia|",
-  );
+  const html = await render();
+  for (const name of ["Ana", "Dora", "Eva"])
+    expect(html).toContain(`${name} Ficticia:En el equipo:invite`);
 });
 
 const withoutAccount = (html: string) =>
@@ -395,6 +435,24 @@ it("lets whoever manages members take out someone without account", async () => 
   expect(only).toContain('name="confirmed"');
 });
 
+it("invites and gives functions from the row of someone without account", async () => {
+  mount(
+    teamData(),
+    [],
+    undefined,
+    [],
+    {
+      ...roster,
+      roles: [{ id: uid(60), name: "Cámara", team_id: teamId, active: true }],
+      team_member_roles: [{ person_id: uid(31), role_id: uid(60) }],
+    },
+    accounts,
+  );
+  const only = rowOf(await render(), "Dora Ficticia");
+  expect(only).toContain(`[INVITAR ${uid(31)}]`);
+  expect(only).toContain(`[FUNCIONES Cámara de ${uid(60)}]`);
+});
+
 it("lists people without account with no actions for whoever cannot manage members", async () => {
   mount(
     teamData({ canManageMembers: false }),
@@ -407,6 +465,7 @@ it("lists people without account with no actions for whoever cannot manage membe
   const only = rowOf(await render(), "Dora Ficticia");
   expect(only).toContain("Sin cuenta");
   expect(only).not.toContain("<form");
+  expect(only).not.toContain("[INVITAR");
   expect(only).not.toContain("<summary");
 });
 
@@ -471,7 +530,10 @@ it("says a person without account already has an invitation on the way", async (
     },
     accounts,
   );
-  expect(await render()).toContain("Sin cuenta · invitación pendiente");
+  const html = await render();
+  expect(html).toContain("Sin cuenta · invitación pendiente");
+  expect(html).toContain("Dora Ficticia:Invitación pendiente:-");
+  expect(html).not.toContain(`[INVITAR ${uid(31)}]`);
 });
 
 it("does not call the team empty when it only has people without account", async () => {
@@ -517,4 +579,31 @@ it("leaves habitual meetings to Ajustes for whoever can open it", async () => {
 it("offers no habitual meetings to whoever does not manage the team", async () => {
   mount(teamData({ canManageMembers: false }), [], undefined, [], bases);
   expect(await render()).not.toContain("Reuniones habituales");
+});
+
+// S14 (26/12/2026): two people with the same name are told apart.
+it("«Nombrar Responsable» adds the function only to a repeated name", async () => {
+  const [member] = teamData().members;
+  mount(
+    teamData({
+      members: [
+        { ...member, personId: uid(70), name: "Juan Pérez" },
+        { ...member, userId: uid(12), name: "Ana Ficticia" },
+      ],
+      candidates: [{ userId: uid(11), name: "Juan Pérez" }],
+    }),
+    [],
+    undefined,
+    [],
+    {
+      roles: [{ id: uid(80), team_id: teamId, name: "Cámara", active: true }],
+      team_member_roles: [{ person_id: uid(70), role_id: uid(80) }],
+    },
+  );
+  const html = await render();
+  expect(html).toContain(
+    `<option value="${uid(10)}">Juan Pérez · Cámara</option>`,
+  );
+  expect(html).toContain(`<option value="${uid(11)}">Juan Pérez</option>`);
+  expect(html).toContain(`<option value="${uid(12)}">Ana Ficticia</option>`);
 });

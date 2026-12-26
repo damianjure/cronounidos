@@ -111,9 +111,7 @@ export const accessContext = cache(async function accessContext() {
       .maybeSingle(),
   ]);
   if (membership.error)
-    throw new Error(
-      "No se pudo consultar tu acceso. Probá de nuevo en un rato.",
-    );
+    throw new Error("No se pudo consultar tu acceso. Reintentá en un rato.");
   const org = membership.data?.[0];
   const { data: profile, error: profileError } = profileResult;
   if (profileError) throw new Error("No se pudo consultar el perfil.");
