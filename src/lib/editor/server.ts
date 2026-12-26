@@ -172,6 +172,16 @@ export async function loadCatalog(): Promise<Catalog> {
     () => a.client.rpc("unreachable_people", { p_org: a.orgId }),
     ["person_id"],
   );
+  // Reusable block templates: optional, never blocks the editor if missing.
+  const templatesRead = readAll(
+    () =>
+      a.client
+        .from("block_templates")
+        .select("id,name,definition_json")
+        .eq("org_id", a.orgId)
+        .order("name"),
+    ["id"],
+  );
   const results = await Promise.all(
     specs.map(async ([table, columns]) => {
       const build = () => {
@@ -215,16 +225,7 @@ export async function loadCatalog(): Promise<Catalog> {
   const roles = items(2),
     blockTypes = items(3),
     resources = items(7);
-  // Reusable block templates: optional, never blocks the editor if missing.
-  const templates = await readAll(
-    () =>
-      a.client
-        .from("block_templates")
-        .select("id,name,definition_json")
-        .eq("org_id", a.orgId)
-        .order("name"),
-    ["id"],
-  );
+  const templates = await templatesRead;
   const blockTemplates = (templates.error ? [] : (templates.data ?? [])).map(
     (r) => ({
       id: String(r.id),

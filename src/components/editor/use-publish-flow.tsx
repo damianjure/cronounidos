@@ -1,10 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { useConfirm } from "@/components/ui/confirm-dialog";
-import {
-  loadPublishPreview,
-  loadPublishedBlocks,
-} from "@/app/(interno)/cronograma/actions";
+import { loadPublishCheck } from "@/app/(interno)/cronograma/actions";
 import { blocksToComplete } from "@/lib/editor/completion";
 import { diffBlocks } from "@/lib/editor/block-diff";
 import {
@@ -67,19 +64,18 @@ export function usePublishFlow({
         : [],
       facts: ["Los cambios reemplazan la agenda que ven los lectores."],
     };
-    // EDIT-13: both reads are independent, so they run together.
-    // Without a connection both calls reject instead of answering.
+    // EDIT-13: both reads travel in one call and run together there.
+    // Without a connection the call rejects instead of answering.
     const reads = demo
-      ? ([null, null] as const)
-      : await Promise.all([
-          loadPublishPreview(current.meetingId),
-          loadPublishedBlocks(current.meetingId),
-        ]).catch(() => "unreachable" as const);
+      ? { preview: null, published: null }
+      : await loadPublishCheck(current.meetingId).catch(
+          () => "unreachable" as const,
+        );
     if (reads === "unreachable") {
       if (await confirm(connectionRetry)) await askPublish();
       return;
     }
-    const [preview, published] = reads;
+    const { preview, published } = reads;
     const move =
       published?.ok &&
       published.date &&

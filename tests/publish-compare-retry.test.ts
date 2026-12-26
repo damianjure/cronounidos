@@ -35,7 +35,7 @@ describe("publicar sin conexión", () => {
       "src/components/editor/use-publish-flow.tsx",
       "utf8",
     );
-    expect(flow).toMatch(/\.catch\(\(\) => "unreachable" as const\)/);
+    expect(flow).toMatch(/\.catch\(\s*\(\) => "unreachable" as const,?\s*\)/);
     expect(flow).toContain("await confirm(connectionRetry)");
   });
 });

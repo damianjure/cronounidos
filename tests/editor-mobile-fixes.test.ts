@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { DEFAULT_TIMEZONE } from "@/lib/editor/model";
 import {
@@ -44,7 +45,13 @@ it("EDIT-5: crear persona reintenta con el mismo requestId y no se traga el fall
 });
 
 it("EDIT-13: la vista previa y los bloques publicados se piden en paralelo", () => {
-  expect(editor).toMatch(
-    /Promise\.all\(\[\s*loadPublishPreview\(current\.meetingId\),\s*loadPublishedBlocks\(current\.meetingId\),?\s*\]\)/,
+  // Next queues the actions of a page: two calls would wait for each other.
+  expect(editor.match(/loadPublishCheck\(current\.meetingId\)/g)).toHaveLength(
+    1,
+  );
+  expect(
+    readFileSync("src/app/(interno)/cronograma/actions.ts", "utf8"),
+  ).toMatch(
+    /Promise\.all\(\[\s*readPublishPreview\(client, meetingId\),\s*readPublishedBlocks\(client, meetingId\),?\s*\]\)/,
   );
 });
