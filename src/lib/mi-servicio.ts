@@ -4,25 +4,14 @@ import { z } from "zod";
 import { fetchMyTeamNames } from "@/app/cuenta/my-teams";
 import { accountTeamsSummary } from "@/lib/account-teams";
 
-const block = z.object({ revision_id: z.uuid() }).nullable();
-const assignmentRows = z.array(
+const serviceRows = z.array(
   z.object({
-    meeting_id: z.uuid(),
+    id: z.uuid(),
+    title: z.string(),
+    date: z.iso.date(),
+    startsAt: z.string(),
+    finished: z.boolean(),
     status: z.enum(["pending", "unsure", "confirmed", "unavailable"]),
-    position_id: z.uuid().nullable(),
-    anchor: block,
-    block_assignment_links: z.array(z.object({ block })),
-    meeting: z.object({
-      status: z.enum(["published", "finished"]),
-      title: z.string(),
-      date: z.iso.date(),
-      revision: z.object({
-        id: z.uuid(),
-        title: z.string().nullable(),
-        local_date: z.iso.date().nullable(),
-        scheduled_start: z.string(),
-      }),
-    }),
   }),
 );
 
@@ -38,71 +27,24 @@ export type ServiceDate = {
 export async function loadServiceDates(
   client: SupabaseClient,
   orgId: string,
-  personId: string | null,
   today: string,
 ) {
+  // The database says which turns are in the published program: a member cannot
+  // read the links that keep one given by activity in a later version.
+  const result = await client.rpc("my_service_dates", { p_org: orgId });
+  const parsed = serviceRows.safeParse(result.data);
+  if (result.error || !parsed.success) return null;
   const past = new Map<string, ServiceDate>();
   const upcoming = new Map<string, ServiceDate>();
-  if (personId) {
-    // Use the caller's RLS and the published revision, never a draft projection.
-    // The iCalendar RPC only returns upcoming rows, so it can't supply history.
-    const size = 500;
-    for (let offset = 0; ; offset += size) {
-      const result = await client
-        .from("assignments")
-        .select(
-          `meeting_id,status,position_id,
-          anchor:meeting_blocks!assignments_org_id_block_id_fkey(revision_id),
-          block_assignment_links(block:meeting_blocks(revision_id)),
-          meeting:meetings!inner(status,title,date,
-            revision:meeting_revisions!meetings_id_published_revision_id_fkey!inner(id,title,local_date,scheduled_start))`,
-        )
-        .eq("org_id", orgId)
-        .eq("person_id", personId)
-        .is("replaced_by_id", null)
-        .in("meeting.status", ["published", "finished"])
-        .order("id")
-        .range(offset, offset + size - 1);
-      const parsed = assignmentRows.safeParse(result.data);
-      if (result.error || !parsed.success) return null;
-      for (const row of parsed.data) {
-        const { meeting, status, anchor } = row;
-        if (status === "unavailable") continue;
-        const { revision } = meeting;
-        // A planner can also read draft anchors. Don't count those unless the
-        // assignment is linked into the published version. If the historic
-        // anchor is invisible, the assignment's own RLS already scopes its read.
-        if (
-          !row.position_id &&
-          anchor &&
-          anchor.revision_id !== revision.id &&
-          !row.block_assignment_links.some(
-            (link) => link.block?.revision_id === revision.id,
-          )
-        )
-          continue;
-        const date = revision.local_date ?? meeting.date;
-        const isPast =
-          date < today || (date === today && meeting.status === "finished");
-        if (isPast ? status !== "confirmed" : meeting.status !== "published")
-          continue;
-        const dates = isPast ? past : upcoming;
-        const previous = dates.get(row.meeting_id);
-        if (
-          previous &&
-          dateStatusOrder[previous.status] <= dateStatusOrder[status]
-        )
-          continue;
-        dates.set(row.meeting_id, {
-          id: row.meeting_id,
-          title: revision.title ?? meeting.title,
-          date,
-          startsAt: Date.parse(revision.scheduled_start),
-          status,
-        });
-      }
-      if (parsed.data.length < size) break;
-    }
+  for (const { id, title, date, startsAt, finished, status } of parsed.data) {
+    if (status === "unavailable") continue;
+    const isPast = date < today || (date === today && finished);
+    if (isPast ? status !== "confirmed" : finished) continue;
+    const dates = isPast ? past : upcoming;
+    const previous = dates.get(id);
+    if (previous && dateStatusOrder[previous.status] <= dateStatusOrder[status])
+      continue;
+    dates.set(id, { id, title, date, startsAt: Date.parse(startsAt), status });
   }
   const compare = (a: ServiceDate, b: ServiceDate) =>
     a.date.localeCompare(b.date) ||

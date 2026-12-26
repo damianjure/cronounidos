@@ -331,6 +331,8 @@ const reshapedLater = [
   "ask_states",
   // El calendario conserva las reuniones terminadas.
   "calendar_overview",
+  // «Mi servicio» le pide sus fechas a la base.
+  "my_service_dates",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

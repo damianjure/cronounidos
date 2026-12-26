@@ -12,44 +12,21 @@ const me = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
 const team = "00000000-0000-4000-8000-000000000003";
 const org = "00000000-0000-4000-8000-000000000004";
+// A row as my_service_dates returns it: only the caller's turns in a published
+// program (tests/integration/my-service-dates.test.ts).
 const row = (
   id: number,
   title: string,
   date: string,
   status: string,
-  options: {
-    person?: string;
-    cancelled?: boolean;
-    replaced?: boolean;
-    draft?: boolean;
-    time?: string;
-  } = {},
+  { finished = false, time = "15:00" } = {},
 ) => ({
-  meeting_id: `10000000-0000-4000-8000-${String(id).padStart(12, "0")}`,
-  org_id: org,
-  person_id: options.person ?? me,
-  replaced_by_id: options.replaced ? other : null,
-  position_id: team,
-  anchor: null,
-  block_assignment_links: [],
+  id: `10000000-0000-4000-8000-${String(id).padStart(12, "0")}`,
+  title,
+  date,
+  startsAt: `${date}T${time}:00+00:00`,
+  finished,
   status,
-  meeting: {
-    status: options.cancelled
-      ? "cancelled"
-      : options.draft
-        ? "draft"
-        : "published",
-    title: "Título alternativo",
-    date,
-    revision: options.draft
-      ? null
-      : {
-          id: team,
-          title,
-          local_date: date,
-          scheduled_start: `${date}T${options.time ?? "15:00"}:00Z`,
-        },
-  },
 });
 
 // A row as list_my_availability_requests returns it.
@@ -100,48 +77,34 @@ function setup(
           list_offered_days: [],
           list_askable_teams: [],
           my_participation_count: opts.participation ?? 0,
+          my_service_dates: opts.assignments ?? [],
         } as Record<string, unknown>
       )[name],
-      error: count && opts.participationFailed ? { message: "failed" } : null,
+      error:
+        (count && opts.participationFailed) ||
+        (name === "my_service_dates" && opts.failed)
+          ? { message: "failed" }
+          : null,
     };
   });
   const from = vi.fn((table: string) => {
-    const filters: Record<string, unknown> = {};
     const result = () => ({
-      error:
-        table === "assignments" && opts.failed ? { message: "failed" } : null,
+      error: null,
       data:
-        table === "assignments"
-          ? (opts.assignments ?? []).filter((item) =>
-              Object.entries(filters).every(([key, value]) =>
-                key === "meeting.status"
-                  ? (value as string[]).includes(item.meeting.status)
-                  : item[key as keyof typeof item] === value,
-              ),
-            )
-          : table === "team_memberships"
-            ? [{ team_id: team }, { team_id: other }]
-            : table === "teams"
-              ? [
-                  { id: team, name: "Música" },
-                  { id: other, name: "Multimedia" },
-                ]
-              : [],
+        table === "team_memberships"
+          ? [{ team_id: team }, { team_id: other }]
+          : table === "teams"
+            ? [
+                { id: team, name: "Música" },
+                { id: other, name: "Multimedia" },
+              ]
+            : [],
     });
     const query = {
       select: () => query,
-      eq: (key: string, value: unknown) => {
-        filters[key] = value;
-        return query;
-      },
-      is: (key: string, value: unknown) => {
-        filters[key] = value;
-        return query;
-      },
-      in: (key: string, value: unknown) => {
-        if (table === "assignments") filters[key] = value;
-        return query;
-      },
+      eq: () => query,
+      is: () => query,
+      in: () => query,
       order: () => query,
       range: async () => result(),
       then: (resolve: (value: unknown) => unknown) => resolve(result()),
@@ -193,14 +156,14 @@ it("lists only own current dates and confirmed past ones, and shows the particip
       row(2, "Confirmada este año", "2026-11-23", "confirmed"),
       row(2, "Confirmada este año", "2026-11-23", "confirmed"),
       row(3, "Pasada sin confirmar", "2026-11-22", "pending"),
-      row(4, "Otro servidor", "2026-11-23", "confirmed", { person: other }),
-      row(5, "Reemplazada", "2026-11-24", "confirmed", { replaced: true }),
-      row(6, "Cancelada", "2026-11-24", "confirmed", { cancelled: true }),
+      row(4, "Terminada hoy", "2026-11-24", "confirmed", { finished: true }),
+      row(5, "Terminada sin confirmar", "2026-11-24", "pending", {
+        finished: true,
+      }),
       row(7, "Rechazada", "2026-11-24", "unavailable"),
       row(8, "Confirmada futura", "2026-11-26", "confirmed"),
       row(9, "Primera fecha local", "2026-11-24", "pending"),
       row(9, "Primera fecha local", "2026-11-24", "unavailable"),
-      row(10, "Borrador privado", "2026-11-24", "confirmed", { draft: true }),
       row(11, "Segunda fecha local", "2026-11-24", "unsure", { time: "16:00" }),
     ],
   });
@@ -211,7 +174,7 @@ it("lists only own current dates and confirmed past ones, and shows the particip
   expect(html).toContain("Multimedia");
   expect(html).toContain("Función principal");
   expect(html).toContain("<dt>Este año</dt><dd>1</dd>");
-  expect(html).toContain("<dt>Última</dt><dd>23 nov</dd>");
+  expect(html).toContain("<dt>Última</dt><dd>24 nov</dd>");
   expect(html).toContain("<dt>Próxima</dt><dd>24 nov</dd>");
   expect(html).toContain("Cuentan las reuniones pasadas donde participaste");
   expect(rpc).toHaveBeenCalledWith("my_participation_count", {
@@ -219,6 +182,8 @@ it("lists only own current dates and confirmed past ones, and shows the particip
     p_year: 2026,
   });
   expect(html).toContain('aria-current="page" href="/mi-servicio"');
+  // The person comes from the session, never from the page.
+  expect(rpc).toHaveBeenCalledWith("my_service_dates", { p_org: org });
   expect(html.match(/Primera fecha local/g)).toHaveLength(1);
   expect(html.match(/Confirmada este año/g)).toHaveLength(1);
   expect(html.indexOf("Primera fecha local")).toBeLessThan(
@@ -227,16 +192,16 @@ it("lists only own current dates and confirmed past ones, and shows the particip
   expect(html.indexOf("Segunda fecha local")).toBeLessThan(
     html.indexOf("Confirmada futura"),
   );
+  expect(html.indexOf("Terminada hoy")).toBeLessThan(
+    html.indexOf("Confirmada este año"),
+  );
   expect(html.indexOf("Confirmada este año")).toBeLessThan(
     html.indexOf("Confirmada antigua"),
   );
   for (const hidden of [
     "Pasada sin confirmar",
-    "Otro servidor",
-    "Reemplazada",
-    "Cancelada",
+    "Terminada sin confirmar",
     "Rechazada",
-    "Borrador privado",
     "Te falta",
   ])
     expect(html).not.toContain(hidden);
