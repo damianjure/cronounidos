@@ -83,6 +83,23 @@ describe("who is in charge", () => {
     ]);
     expect(await people(U.soundCollab)).toEqual(["Ana Demo", "Sofía Demo"]);
   });
+  it("asks for the permissions once, whatever the number of people", async () => {
+    await x.w.db.exec("begin;set local track_functions='all'");
+    try {
+      expect(await people(U.programResp)).toHaveLength(3);
+      const { rows } = await x.w.db.query<{ name: string; calls: number }>(
+        `select funcname as name, calls::int from pg_stat_xact_user_functions
+          where funcname in ('editor_allowed','can_see_preacher','revision_visible') order by 1`,
+      );
+      expect(rows).toEqual([
+        { name: "can_see_preacher", calls: 1 },
+        { name: "editor_allowed", calls: 1 },
+        { name: "revision_visible", calls: 1 },
+      ]);
+    } finally {
+      await x.w.db.exec("rollback");
+    }
+  });
   it("keeps the hidden preacher from who may not know, and shows it to who may", async () => {
     expect(await people(U.soundCollab)).not.toContain("Pedro Sin cuenta");
     expect(await people(U.programResp)).toContain("Pedro Sin cuenta");
@@ -130,6 +147,16 @@ update public.meetings set published_revision_id='${revisions[i]}',status='publi
     expect(await people(U.soundCollab)).toEqual(["Sofía Demo"]);
     // Whoever edits still sees the gap, as before.
     expect(await people(U.programResp)).toContain("Ana Demo");
+  });
+  it("gives nothing of a version that is neither the draft nor the published one", async () => {
+    const set = (revision: string) =>
+      x.w.db.exec(
+        `update public.meetings set draft_revision_id=${revision} where id='${meeting}'`,
+      );
+    await set("null");
+    expect(await people(U.admin, draft)).toEqual([]);
+    expect(await people(U.admin)).toContain("Pedro Sin cuenta");
+    await set(`'${draft}'`);
   });
   it("gives nothing of a draft, of another organization or without a session", async () => {
     expect(await people(U.soundCollab, draft)).toEqual([]);
