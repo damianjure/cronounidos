@@ -66,6 +66,8 @@ const roles: RoleCase[] = [
       "/bandeja",
       "/cronograma",
       "/mi-servicio",
+      // 22/12/2026: Admin and Coordinación follow every team («Equipo»).
+      "/mi-area",
       "/recursos",
       "/personas",
       "/administracion/historial",
@@ -81,6 +83,7 @@ const roles: RoleCase[] = [
       "/inicio",
       "/bandeja",
       "/cronograma",
+      "/mi-area",
       "/recursos",
       "/personas",
       "/administracion/historial",

@@ -185,9 +185,9 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
       .poll(
         async () => {
           await own.goto("/inicio");
-          return own
-            .getByRole("link", { name: /feedback sin responder/ })
-            .count();
+          // Inicio counts it in the Bandeja row; this member has nothing else
+          // waiting.
+          return own.getByText("1 cosa espera tu respuesta").count();
         },
         { timeout: 30000, intervals: [500, 1000, 2000] },
       )

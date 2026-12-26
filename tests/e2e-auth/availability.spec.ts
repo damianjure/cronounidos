@@ -221,7 +221,26 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   try {
     const p = await planning.newPage();
     await login(p, "e2e-admin@cronounidos.invalid");
+    // While the required post stays uncovered it waits in «Responder», and the
+    // same matter is not repeated in «Leer».
+    await p.goto("/bandeja?tab=responder");
+    const gap = p.getByRole("link", {
+      name: new RegExp(`Disponible Ficticia ${suffix} no puede`),
+    });
+    await expect(gap).toBeVisible();
+    await expect(gap).toHaveAttribute(
+      "href",
+      `/cronograma/${meeting.meetingId}/personas`,
+    );
+    const declined = new RegExp(`Disponible Ficticia ${suffix} respondió que`);
     await p.goto("/bandeja?tab=leer");
+    await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(p.getByRole("link", { name: declined })).toHaveCount(0);
+    // An optional post is not listed in «Responder»: its notice stays in «Leer».
+    sql(
+      `update public.meeting_required_positions set priority='optional' where meeting_id='${meeting.meetingId}';`,
+    );
+    await p.reload();
     // La respuesta del integrante llega como aviso informativo: la fila entera
     // es el enlace a los puestos y su nombre accesible suma el detalle.
     const notice = p.getByRole("link", {

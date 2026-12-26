@@ -162,7 +162,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Volver al inicio", exact: true }),
-    ).toHaveAttribute("href", "/");
+    ).toHaveAttribute("href", "/?ir=inicio");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(
       await page.evaluate(

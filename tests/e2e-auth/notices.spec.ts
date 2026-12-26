@@ -104,7 +104,10 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
 
   await login(page, email);
   // The badge of the Bandeja (bar or menu) counts what waits for an answer.
-  const bar = page.getByRole("link", { name: "Bandeja, 1 espera respuesta" });
+  const bar = page.getByRole("link", {
+    name: "Bandeja, 1 espera respuesta",
+    exact: true,
+  });
   await expect(bar).toBeVisible();
   await bar.click();
   await expect(page).toHaveURL(/\/bandeja$/);
@@ -138,8 +141,14 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   await expect(
     page.getByText(`Te asignaron como Operador avisos ${suffix}`),
   ).toBeVisible();
+  // Answering in «Responder» does not open the notice, so it stays unread
+  // until it is opened (DECISIONS: «Abrir un aviso lo marca leído»): the bar
+  // shows the dot, not a number.
   await expect(
-    page.getByRole("link", { name: "Bandeja", exact: true }),
+    page.getByRole("link", {
+      name: "Bandeja, hay algo sin leer",
+      exact: true,
+    }),
   ).toBeVisible();
 
   sql(
@@ -154,7 +163,10 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Bandeja, hay algo sin leer" }),
+    page.getByRole("link", {
+      name: "Bandeja, hay algo sin leer",
+      exact: true,
+    }),
   ).toBeVisible();
   await page
     .getByRole("button", {
