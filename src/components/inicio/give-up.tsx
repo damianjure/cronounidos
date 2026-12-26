@@ -4,6 +4,10 @@ import {
   answerQuestion,
   AskButton,
 } from "@/components/confirmations/answer-button";
+import {
+  answerDetail,
+  type AnsweredMeeting,
+} from "@/components/confirmations/answer-detail";
 import type { OwnTurn } from "@/lib/home-turn";
 
 type Rows = NonNullable<OwnTurn["giveUp"]>["rows"];
@@ -12,7 +16,13 @@ type Rows = NonNullable<OwnTurn["giveUp"]>["rows"];
  * «Ya no puedo» inside the answer form. With one place it only says which one
  * is let go; with several it asks which, all of them ticked to begin with.
  */
-export function GiveUp({ rows }: { rows: Rows }) {
+export function GiveUp({
+  rows,
+  meeting,
+}: {
+  rows: Rows;
+  meeting?: AnsweredMeeting;
+}) {
   const [kept, setKept] = useState<string[]>([]);
   const leaving = rows.filter((row) => !kept.includes(row.id));
   const several = rows.length > 1;
@@ -36,12 +46,16 @@ export function GiveUp({ rows }: { rows: Rows }) {
         question={several ? "¿Qué dejás?" : answerQuestion("unavailable")}
         confirmLabel={several ? "Dejar lo marcado" : undefined}
         blocked={leaving.length === 0 ? "Marcá qué dejás." : undefined}
+        // The posts are named below, so the meeting line leaves them out.
         detail={
-          several ? (
-            <GiveUpChoice rows={rows} kept={kept} onKeep={setKept} />
-          ) : (
-            <p>Dejás: {rows[0].label}.</p>
-          )
+          <>
+            {answerDetail(meeting)}
+            {several ? (
+              <GiveUpChoice rows={rows} kept={kept} onKeep={setKept} />
+            ) : (
+              <p>Dejás: {rows[0].label}.</p>
+            )}
+          </>
         }
       >
         Ya no puedo

@@ -1,5 +1,6 @@
 import {
   expectedRows,
+  postNames,
   topActionRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
@@ -38,6 +39,10 @@ export async function loadInlineAnswer(
   const own = await loadOwnRows(meetingId);
   const rows = own?.rows.filter((row) => keep(row.status)) ?? [];
   return own && rows.length > 0
-    ? { personId: own.personId, expected: expectedRows(rows) }
+    ? {
+        personId: own.personId,
+        expected: expectedRows(rows),
+        posts: postNames(rows),
+      }
     : null;
 }

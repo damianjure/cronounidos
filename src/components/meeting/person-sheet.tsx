@@ -1,4 +1,8 @@
 import { AnswerButton } from "@/components/confirmations/answer-button";
+import {
+  answerDetail,
+  type AnsweredMeeting,
+} from "@/components/confirmations/answer-detail";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { SubmitButton } from "@/components/submit-button";
 import { respondAssignments } from "@/lib/confirmation-actions";
@@ -7,6 +11,7 @@ import {
   eventLabel,
   expectedRows,
   isWaiting,
+  postNames,
   toldHistory,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
@@ -108,7 +113,10 @@ export function PersonSheet({
   closed,
   asking,
   canReplace,
+  meeting,
 }: {
+  /** Named in the confirmation dialog, when the caller has it. */
+  meeting?: AnsweredMeeting;
   meetingId: string;
   person: PersonPlaces;
   closed: boolean;
@@ -122,7 +130,11 @@ export function PersonSheet({
     <div className="person-sheet">
       {bulk.length > 1 && (
         <Answer meetingId={meetingId} person={person} rows={bulk}>
-          <AnswerButton status="confirmed" who={person.name}>
+          <AnswerButton
+            status="confirmed"
+            who={person.name}
+            detail={answerDetail(meeting, postNames(bulk))}
+          >
             Confirmar los {bulk.length} pendientes
           </AnswerButton>
         </Answer>
@@ -133,10 +145,12 @@ export function PersonSheet({
           const waiting = isWaiting(place.status);
           const replace = canReplace(place);
           const canNote = !closed && (row ? row.canEditNote : true);
+          const detail = row && answerDetail(meeting, postNames([row]));
           const confirm = row && (
             <Answer meetingId={meetingId} person={person} rows={[row]}>
               <AnswerButton
                 status="confirmed"
+                detail={detail}
                 who={person.name}
                 variant={waiting && bulk.length === 1 ? "default" : "outline"}
               >
@@ -148,6 +162,7 @@ export function PersonSheet({
             <Answer meetingId={meetingId} person={person} rows={[row]}>
               <AnswerButton
                 status="unavailable"
+                detail={detail}
                 who={person.name}
                 variant="outline"
               >

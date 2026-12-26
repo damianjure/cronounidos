@@ -148,6 +148,19 @@ export const splitRows = (rows: ConfirmationRow[]) =>
   rows.some((r) => r.activity !== MEETING_POST);
 export const topActionRows = (rows: ConfirmationRow[]) =>
   splitRows(rows) ? rows.filter((r) => r.activity === MEETING_POST) : rows;
+/** What each row is called in one word: its role, else team, else activity. */
+export function postNames(rows: ConfirmationRow[]) {
+  return [
+    ...new Set(
+      rows.flatMap(
+        (row) =>
+          row.roleName ??
+          row.teamName ??
+          (row.activity === MEETING_POST ? [] : row.activity || []),
+      ),
+    ),
+  ];
+}
 export function expectedRows(rows: ConfirmationRow[]) {
   return rows.map(({ id, status, respondedAt }) => ({
     id,

@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { AfterAnswer } from "@/components/confirmations/after-answer";
+import { AnsweredLine } from "@/components/inicio/answered-line";
 import {
   AssignmentCard,
   type InlineAnswer,
@@ -6,19 +8,23 @@ import {
 import { requireAccess } from "@/lib/auth";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { timeLabel } from "@/lib/date-label";
-import { isWaiting } from "@/lib/confirmations/model";
+import { isWaiting, leftWithTeam } from "@/lib/confirmations/model";
 import {
   participationMeetings,
   type ParticipationMeeting,
 } from "@/lib/home-participation";
 import { loadHomeTurn, type OwnTurn } from "@/lib/home-turn";
-import { loadInlineAnswer } from "@/lib/own-answer";
+import { loadInlineAnswer, loadOwnRows } from "@/lib/own-answer";
 import { argentinaDate } from "@/lib/schedule-list";
 import { z } from "zod";
 
 export type TeToca =
   | { kind: "none" }
   | { kind: "failed" }
+  | {
+      kind: "declined";
+      meeting: Pick<ParticipationMeeting, "id" | "title" | "status">;
+    }
   | {
       kind: "own";
       assignment: ParticipationMeeting;
@@ -49,13 +55,20 @@ export const loadTeToca = cache(async (id: string): Promise<TeToca> => {
       argentinaDate(),
       (startsAt) => argentinaDate(new Date(startsAt)),
     );
-    // Declined rows are not in the calendar; anything else undecided or
-    // confirmed still has something to say from here.
-    if (
-      !assignment ||
-      (!assignment.pending && assignment.status !== "confirmed")
-    )
-      return NONE;
+    // Declined rows are not in the calendar: the saved rows say what happened.
+    if (!assignment) {
+      const own = await loadOwnRows(id);
+      return own?.all.every(
+        (row) => row.status === "unavailable" && !leftWithTeam(row),
+      )
+        ? {
+            kind: "declined",
+            meeting: { id, title: own.title, status: "unavailable" },
+          }
+        : NONE;
+    }
+    // Anything else undecided or confirmed still has something to say here.
+    if (!assignment.pending && assignment.status !== "confirmed") return NONE;
     // Only the viewer's own rows: the waiting ones to answer (never over a
     // «no puedo»), or the confirmed ones to give up.
     const inline = await loadInlineAnswer(
@@ -81,7 +94,6 @@ export function TeTocaCard({
   /** Editor only: the draft's start time, which may differ from the published one. */
   draftTime?: string;
 }) {
-  if (read.kind === "none") return null;
   if (read.kind === "failed")
     return (
       <p className="muted" role="status">
@@ -89,17 +101,31 @@ export function TeTocaCard({
       </p>
     );
   return (
-    <AssignmentCard
-      assignment={read.assignment}
-      inline={read.inline}
-      turn={read.turn}
-      volver="aqui"
-      answered={!read.assignment.pending}
-      draftTime={
-        draftTime !==
-        timeLabel(read.assignment.startsAt, "America/Argentina/Buenos_Aires")
-          ? draftTime
-          : undefined
+    <AfterAnswer
+      line={
+        read.kind === "declined" ? (
+          <AnsweredLine meeting={read.meeting} showTitle={false} />
+        ) : null
+      }
+      card={
+        read.kind === "own" ? (
+          <AssignmentCard
+            assignment={read.assignment}
+            inline={read.inline}
+            turn={read.turn}
+            volver="aqui"
+            answered={!read.assignment.pending}
+            draftTime={
+              draftTime !==
+              timeLabel(
+                read.assignment.startsAt,
+                "America/Argentina/Buenos_Aires",
+              )
+                ? draftTime
+                : undefined
+            }
+          />
+        ) : null
       }
     />
   );
