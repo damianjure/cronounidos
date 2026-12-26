@@ -117,6 +117,8 @@
 }
 /* Names never wrap: the row keeps its height, the full list is in title and the hidden text. */
 .block-meta-line {
+  /* Holds the hidden text inside the cut line: loose, it widened the page. */
+  position: relative;
   flex: 0 1 auto;
   min-width: 0;
   white-space: nowrap;

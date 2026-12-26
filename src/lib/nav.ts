@@ -203,20 +203,24 @@ const MEETING_PATH = /^\/(cronograma|repertorio|material)\/[0-9a-f-]{36}(\/|$)/;
 /**
  * The item of the bottom bar to mark (E4, option 6). Inside a meeting it is the
  * section you came from, the same one «‹» goes back to (`?volver=`, else the
- * Cronograma); when that section is not in the bar, «Más». Elsewhere, the
- * section that owns the path, as before.
+ * Cronograma). Elsewhere, the section that owns the path. A section that is not
+ * in the bar marks «Más», the item that leads to it.
  */
 export function bottomCurrent(
   navigation: { primary: NavItem[]; all: NavItem[] },
   path: string,
   volver?: string,
 ): string | undefined {
-  if (!MEETING_PATH.test(path)) return deepestOwner(navigation.all, path);
-  const origin = backTo(volver).href.split("?")[0];
-  const owner = deepestOwner(navigation.all, origin);
-  return owner && navigation.primary.some((entry) => entry.href === owner)
-    ? owner
-    : "/mas";
+  const meeting = MEETING_PATH.test(path);
+  const owner = deepestOwner(
+    navigation.all,
+    meeting ? backTo(volver).href.split("?")[0] : path,
+  );
+  if (navigation.primary.some((entry) => entry.href === owner)) return owner;
+  // «Mi cuenta» opens from «Más» without being a section of the menu.
+  return owner || meeting || path === "/mas" || path === "/cuenta"
+    ? "/mas"
+    : undefined;
 }
 
 export function navCrumbs(items: NavItem[], path: string) {

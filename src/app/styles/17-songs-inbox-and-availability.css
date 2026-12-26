@@ -363,7 +363,7 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 /* «Bandeja»: el número (o el punto) va sobre su enlace del menú y de la barra. */
 .sidebar nav a .nav-count { margin-left: auto; }
 .bottom-nav a { position: relative; }
-.bottom-nav a .nav-count { position: absolute; top: 2px; left: calc(50% + var(--space-2)); }
+.bottom-nav a .nav-count { position: absolute; top: 2px; left: calc(50% + var(--space-2)); font-size: inherit; line-height: var(--leading-fixed-box); }
 /* «Responder»: each thing is one card; 16 under the tabs, 8 between cards. */
 .main .bandeja-item { margin-top: var(--space-2); }
 .main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }

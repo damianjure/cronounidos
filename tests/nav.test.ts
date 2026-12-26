@@ -346,7 +346,7 @@ it("keeps every destination in one group and pointing to an existing page", () =
   }
 });
 
-it("bottom bar links carry their own accessible name and hide the label only on very large text", () => {
+it("bottom bar links carry their own accessible name and hide the label only when the page itself is zoomed", () => {
   const shell = readFileSync("src/components/shell.tsx", "utf8");
   // The name is the label, or «Bandeja, 4 esperan respuesta» when it has a number.
   expect(shell).toMatch(/aria-label=\{name\}/);
@@ -355,7 +355,11 @@ it("bottom bar links carry their own accessible name and hide the label only on 
   );
   const css = readAppCss();
   expect(css).toMatch(
-    /@media \(max-width: 18em\), \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
+    /@media \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
+  );
+  // The phone's font size never hides the labels: their size has a cap.
+  expect(css).toMatch(
+    /\.bottom-nav a \{[^}]*font-size: var\(--text-fixed-box\);/,
   );
 });
 
