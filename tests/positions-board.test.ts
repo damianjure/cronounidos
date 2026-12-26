@@ -44,6 +44,9 @@ function board({
   declined = ok([]),
   positions = [],
   service = ok([]),
+  status = "draft",
+  unreachable = ok([]),
+  people,
 }: {
   availability?: Record<string, Read>;
   offered?: Record<string, Read>;
@@ -55,6 +58,10 @@ function board({
   positions?: unknown[];
   /** «¿Vos también vas a servir?» */
   service?: Read;
+  status?: string;
+  unreachable?: Read;
+  /** The people of «Música», when Ana is not enough. */
+  people?: { id: string; name: string }[];
 }) {
   const query = (result: Read, whenDeclined = result) => {
     const chain: Record<string, unknown> = {
@@ -79,13 +86,18 @@ function board({
           version: 1,
           closed: false,
           teams: [
-            { ...team(MUSIC, "Música"), positions },
+            {
+              ...team(MUSIC, "Música"),
+              ...(people && { people }),
+              positions,
+            },
             team(MEDIA, "Multimedia"),
           ],
         });
       if (name === "team_availability")
         return availability[args.p_team] ?? ok([]);
       if (name === "meeting_lead_service") return service;
+      if (name === "unreachable_people") return unreachable;
       if (name === "team_offered_days") return offered[args.p_team] ?? ok([]);
       return ok([]);
     },
@@ -94,7 +106,7 @@ function board({
         table === "person_unavailability"
           ? ok(away)
           : table === "meetings"
-            ? ok({ date })
+            ? ok({ date, status })
             : ok([]),
         table === "assignments" ? declined : undefined,
       ),
@@ -359,5 +371,70 @@ describe("«¿Vos también vas a servir?»", () => {
       ["Equipo", "Cargó una ausencia"],
     ]);
     expect(rows(await board({ service: broken }), MUSIC)).toHaveLength(1);
+  });
+});
+
+// S14 + S15: people no notice can reach, asked about the day or not.
+describe("loadPositionsBoard people without a reachable account", () => {
+  const [BETO, CARO] = [5, 6].map(uuid);
+  const people = [
+    { id: ANA, name: "Ana Ficticia" },
+    { id: BETO, name: "Beto Ficticio" },
+    { id: CARO, name: "Caro Ficticia" },
+  ];
+  const unreachable = ok([
+    { person_id: BETO, reason: "none" },
+    { person_id: CARO, reason: "blocked" },
+  ]);
+  const asked = ok([
+    {
+      person_id: ANA,
+      answer: "can",
+      has_account: false,
+      role_name: "Cámara",
+    },
+  ]);
+  const offered = (value: Awaited<ReturnType<typeof board>>) =>
+    value
+      .assignGroups(MUSIC, uuid(8))
+      .flatMap((g) => g.people.map((p) => p.id))
+      .sort();
+
+  it("also marks who was never asked, and does not offer blocked accounts", async () => {
+    const value = await board({
+      status: "published",
+      people,
+      unreachable,
+      availability: { [MUSIC]: asked },
+    });
+    expect(value.withoutAccount(MUSIC)).toEqual(
+      new Map([
+        [ANA, "Cámara"],
+        [BETO, null],
+      ]),
+    );
+    expect(offered(value)).toEqual([ANA, BETO]);
+  });
+
+  it("does not offer blocked accounts in a draft, and tags nobody there", async () => {
+    const value = await board({
+      status: "draft",
+      people,
+      unreachable,
+      availability: { [MUSIC]: asked },
+    });
+    expect(value.withoutAccount(MUSIC)).toEqual(new Map([[ANA, "Cámara"]]));
+    expect(offered(value)).toEqual([ANA, BETO]);
+  });
+
+  it("stays as before with a failed read", async () => {
+    const value = await board({
+      status: "published",
+      unreachable: broken,
+      people,
+      availability: { [MUSIC]: asked },
+    });
+    expect(value.withoutAccount(MUSIC)).toEqual(new Map([[ANA, "Cámara"]]));
+    expect(offered(value)).toEqual([ANA, BETO, CARO]);
   });
 });

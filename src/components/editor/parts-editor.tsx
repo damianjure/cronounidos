@@ -2,7 +2,7 @@
 
 import { minutesLabel } from "@/lib/live/model";
 import { Button } from "@/components/ui/button";
-import type { EditorBlock } from "@/lib/editor/model";
+import { offerable, type EditorBlock } from "@/lib/editor/model";
 import {
   PREDEFINED_BLOCKS,
   mergeParts,
@@ -65,7 +65,7 @@ export function PartsEditor({
 }: {
   block: EditorBlock;
   teams: Item[];
-  people: Item[];
+  people: (Item & { blocked?: boolean })[];
   busy: boolean;
   onChange: (patch: Partial<EditorBlock>) => void;
 }) {
@@ -142,7 +142,7 @@ export function PartsEditor({
                   }
                 >
                   <option value="">Sin persona</option>
-                  {people.map((person) => (
+                  {offerable(people, [p.personId]).map((person) => (
                     <option key={person.id} value={person.id}>
                       {person.name}
                     </option>

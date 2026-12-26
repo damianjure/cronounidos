@@ -150,6 +150,11 @@ export async function loadCatalog(): Promise<Catalog> {
         .eq("org_id", a.orgId),
     ["person_id", "team_id"],
   );
+  // Optional too: without it everybody is offered, as before.
+  const unreachableRead = readAll(
+    () => a.client.rpc("unreachable_people", { p_org: a.orgId }),
+    ["person_id"],
+  );
   const results = await Promise.all(
     specs.map(async ([table, columns]) => {
       const build = () => {
@@ -167,6 +172,13 @@ export async function loadCatalog(): Promise<Catalog> {
     }),
   );
   const memberships = await membershipsRead;
+  const unreachable = await unreachableRead;
+  const blocked = new Set(
+    (Array.isArray(unreachable.data)
+      ? (unreachable.data as { person_id: string; reason: string }[])
+      : []
+    ).flatMap((row) => (row.reason === "blocked" ? row.person_id : [])),
+  );
   const teamsOf = new Map<string, string[]>();
   for (const row of (memberships.error
     ? []
@@ -206,7 +218,11 @@ export async function loadCatalog(): Promise<Catalog> {
   return {
     blockTemplates,
     teams: items(0),
-    people: items(1).map((p) => ({ ...p, teams: teamsOf.get(p.id) })),
+    people: items(1).map((p) => ({
+      ...p,
+      teams: teamsOf.get(p.id),
+      ...(blocked.has(p.id) && { blocked: true }),
+    })),
     roles: results[2].map((r, i) => ({
       ...roles[i],
       teamId: r.team_id as string | null,

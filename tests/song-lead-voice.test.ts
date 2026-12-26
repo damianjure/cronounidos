@@ -122,3 +122,39 @@ it("duplicating a meeting with songs keeps the lead voices", () => {
   expect(withSongs.blocks[0].songLeads).toEqual({ [uid(11)]: uid(1) });
   expect(without.blocks[0].songLeads).toEqual({});
 });
+
+// S14: a blocked account is offered only on the song it already leads.
+it("offers a blocked lead only where they already lead, and keeps their name", () => {
+  const out = renderToStaticMarkup(
+    h(SortableBlock, {
+      block: block({ songLeads: { [uid(11)]: uid(2) } }),
+      people: [
+        people[0],
+        { ...people[1], blocked: true },
+        { ...people[2], blocked: true },
+      ],
+      songs,
+      onSongLead: () => {},
+      time: { label: "10:35", dayOffset: 0 },
+      index: 0,
+      count: 3,
+      selected: false,
+      busy: false,
+      keyboardActive: false,
+      keyboardTarget: false,
+      onKeyboardToggle: () => {},
+      onKeyboardMove: () => {},
+      onKeyboardCancel: () => {},
+      onSelect: () => {},
+      onMove: () => {},
+    }),
+  );
+  const selects = [...out.matchAll(/<select.*?<\/select>/g)]
+    .map((x) => x[0])
+    .filter((x) => x.includes("Voz principal de"));
+  expect(selects).toHaveLength(2);
+  expect(selects[0]).toContain("Tomás B.");
+  expect(selects[1]).not.toContain("Tomás B.");
+  expect(selects.join("")).not.toContain("Sofi R.");
+  expect(out.split("<select")[0]).toContain("Tomás B.");
+});
