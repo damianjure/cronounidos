@@ -274,6 +274,52 @@ describe("loadBandeja", () => {
     expect(load.returned.map((r) => r.meetingId)).toEqual([id(50)]);
   });
 
+  it("asks who stepped down without waiting for the staffing read, and drops it for a team it may not decide", async () => {
+    m.nav.mockResolvedValue(ADMIN);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    let answer = () => {};
+    m.rpc.mockImplementation((name: string) => {
+      if (name === "coverage_matrix")
+        return Promise.resolve({
+          data: [70, 71].map((team) => ({
+            meetingId: id(60),
+            teamId: id(team),
+            teamName: "Sonido",
+            roleId: id(90),
+            roleName: "FOH",
+            priority: "required",
+            status: "unavailable",
+          })),
+          error: null,
+        });
+      if (name === "team_stepped_down")
+        return Promise.resolve({
+          data: [{ personName: "Ana", roleName: "FOH" }],
+          error: null,
+        });
+      if (name === "get_meeting_staffing")
+        return new Promise((resolve) => {
+          answer = () =>
+            resolve({
+              data: staffingFor(60, [
+                { id: id(70), canAssign: true },
+                { id: id(71), canAssign: false },
+              ]),
+              error: null,
+            });
+        });
+      return Promise.resolve({ data: [], error: null });
+    });
+    const loading = loadBandeja(reader);
+    await vi.waitFor(() => expect(calls("team_stepped_down")).toBe(2));
+    answer();
+    const load = await loading;
+    expect(load.failed).toEqual([]);
+    expect(load.gaps.map((g) => [g.teamId, g.names])).toEqual([
+      [id(70), ["Ana"]],
+    ]);
+  });
+
   it("«Alguien de tu equipo no puede»: unavailable posts of the next meetings, own teams only, no replacement", async () => {
     m.nav.mockResolvedValue(RESPONSIBLE);
     m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];

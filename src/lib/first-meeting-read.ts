@@ -6,22 +6,28 @@ const DEFAULT_TIME = "10:00";
 // Teams the roles screen suggests roles for: the ones worth naming.
 const WITH_ROLES = ["music", "sound", "multimedia", "stream"];
 
-/**
- * The «Tu primera reunión» card, or null once any meeting was published (or if
- * that cannot be read). Every read goes through the caller's own access.
- */
-export async function loadFirstMeeting(
-  client: SupabaseClient,
-  orgId: string,
-  today: string,
-) {
+/** Whether any meeting was ever published; `null` if that cannot be read. */
+export async function anyPublished(client: SupabaseClient, orgId: string) {
   const published = await client
     .from("meetings")
     .select("id", { count: "exact", head: true })
     .eq("org_id", orgId)
     .is("parent_meeting_id", null)
     .not("published_revision_id", "is", null);
-  if (published.error || published.count !== 0) return null;
+  return published.error ? null : published.count !== 0;
+}
+
+/**
+ * The «Tu primera reunión» card, or null once any meeting was published (or if
+ * that cannot be read; see `anyPublished`). Every read goes through the caller's own access.
+ */
+export async function loadFirstMeeting(
+  client: SupabaseClient,
+  orgId: string,
+  today: string,
+  published: boolean | null,
+) {
+  if (published !== false) return null;
   const [drafts, roles, people, teams, assign] = await Promise.all([
     client
       .from("meetings")

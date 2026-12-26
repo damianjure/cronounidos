@@ -469,18 +469,21 @@ export async function loadBandeja({
         holes.set(key, hole);
       }
       // Who stepped down is a nicety: a failed read names the posts instead.
-      const decidable = await assignableOnly(
-        rpc,
-        [...holes.values()],
-        (h) => h,
-      );
+      // Asked next to the staffing read; what this person may not decide is
+      // dropped with its answer.
+      const named = [...holes.values()].map((hole) => ({
+        ...hole,
+        gone: rpc("team_stepped_down", {
+          p_org: orgId,
+          p_team: hole.teamId,
+          p_meeting: hole.meetingId,
+        }),
+      }));
+      for (const { gone } of named) Promise.resolve(gone).catch(() => null);
+      const decidable = await assignableOnly(rpc, named, (h) => h);
       return Promise.all(
-        decidable.map(async ({ posts, ...hole }) => {
-          const gone = await rpc("team_stepped_down", {
-            p_org: orgId,
-            p_team: hole.teamId,
-            p_meeting: hole.meetingId,
-          });
+        decidable.map(async ({ posts, gone: read, ...hole }) => {
+          const gone = await read;
           const names = steppedDownRows.safeParse(
             gone.error ? null : gone.data,
           );
