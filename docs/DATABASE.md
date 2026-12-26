@@ -381,13 +381,14 @@ No cambian filas guardadas y pueden ir antes que el código.
 - `20270218131600`: escribir en `meeting_templates` y `template_area_tasks` pide `private.manages_general_bases` (Admin o el Coordinador); leerlas no cambia.
 - Pruebas: `live-previous`, `release-position` y `template-owners`, en `tests/integration/`.
 
-## Velocidad (migraciones `20270218131700` a `20270218131900`, 26/12/2026, sin aplicar al Supabase real)
+## Velocidad (migraciones `20270218131700` a `20270218132000`, 26/12/2026, sin aplicar al Supabase real)
 
 Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni datos, y el código funciona igual con o sin ellas, así que no importa el orden respecto de la publicación.
 
 - `20270218131700`: `private.is_member` y `private.can` pasan de `sql` a `plpgsql`, con la misma expresión, dueño y permisos. Una función `sql` con `SECURITY DEFINER` se vuelve a planificar en cada fila; una `plpgsql` guarda el plan en la conexión. `search_song_library` y `library_song_artists` pasan de invoker a **definer** y preguntan una sola vez `can_read_song_library`. **Ya no pasan por la política de `songs`: quien la restrinja tiene que restringir también `can_read_song_library`.**
 - `20270218131800`: `private.validate_meeting`, `private.validate_revision` y `private.write_editor_revision` aceptan `America/Argentina/Buenos_Aires` sin leer `pg_timezone_names`, que abre todos los archivos de zonas del servidor. Cualquier otra zona, o ninguna, se busca igual que antes y da el mismo error.
 - `20270218131900`: `get_program_people` pregunta los permisos una vez por versión del programa y no una vez por persona asignada. Mismos nombres para cada quien, incluido el predicador oculto.
+- `20270218132000`: `private.confirmation_current` busca primero la asignación con su reunión y después pregunta los permisos. Antes el permiso estaba en la condición y se revisaba en cada reunión de la tabla. Misma respuesta para cada quien; la usan `get_meeting_confirmations`, `confirmation_meetings`, `get_live_snapshot`, `respond_assignments` y `serves_in_live`.
 - **Descartado:** pasar a `plpgsql` todas las funciones de permisos. Unas lecturas mejoran hasta 2 veces, pero `get_meeting_confirmations` pasa de 7 a 33 ms.
 - **Al consultar lo asignado en un período, partir de `meetings`**, no de `assignments`: desde `assignments`, la política se revisa en todas las asignaciones de la historia antes de mirar la fecha.
 - Pruebas: `permisos-plan-guardado`, `zona-sin-leer-la-lista` y `program-people-and-songs`, en `tests/integration/`.

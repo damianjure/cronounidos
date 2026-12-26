@@ -358,6 +358,9 @@ const reshapedLater = [
   // programa_un_solo_permiso (26/12/2026): los permisos, una vez por versión. Lo
   // cuida program-people-and-songs.test.ts.
   "get_program_people",
+  // vigente_sin_recorrer_reuniones (26/12/2026): mira una sola reunión. Lo cuida
+  // permisos-plan-guardado.test.ts.
+  "confirmation_current",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
