@@ -194,6 +194,17 @@ describe("the leader's view separates who can answer from who has no account", (
     expect(html).not.toContain(`persona=${uid(101)}`);
   });
 
+  // The reminder is a row (text and button): a list inside it was squeezed to
+  // one letter per line at 360 px.
+  it("the people without an account are listed outside the reminder row", async () => {
+    const html = await screen(board);
+    const from = html.indexOf("availability-reminder");
+    const row = html.slice(from, html.indexOf("</form>", from));
+    expect(row).toContain("Recordarles");
+    expect(row).not.toContain("Sin cuenta");
+    expect(row).not.toContain("/disponibilidad?persona=");
+  });
+
   it("with no account to remind it offers no «Recordarles»", async () => {
     const html = await screen([row(3, { has_account: false })]);
     expect(html).not.toContain("Recordarles");

@@ -628,19 +628,26 @@ export async function TeamAvailability({
   const noAccount = new Map(
     missing.filter((r) => !r.has_account).map((r) => [r.person_id, r.name]),
   );
+  // The list goes under the row of the reminder, never inside it: it is a row of
+  // one text and one button.
   const reminder = missing.length > 0 && (
-    <form action={resendAvailability} className="availability-reminder">
-      <input type="hidden" name="teamId" value={team.teamId} />
-      {[...new Set(remindable.map((r) => r.date))].map((d) => (
-        <input key={d} type="hidden" name="date" value={d} />
-      ))}
-      <input type="hidden" name="reached" value={missingNames.length} />
+    <>
       {missingNames.length > 0 && (
-        <p>
-          {missingNames.length > 3
-            ? `Faltan responder ${missingNames.length} personas`
-            : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
-        </p>
+        <form action={resendAvailability} className="availability-reminder">
+          <input type="hidden" name="teamId" value={team.teamId} />
+          {[...new Set(remindable.map((r) => r.date))].map((d) => (
+            <input key={d} type="hidden" name="date" value={d} />
+          ))}
+          <input type="hidden" name="reached" value={missingNames.length} />
+          <p>
+            {missingNames.length > 3
+              ? `Faltan responder ${missingNames.length} personas`
+              : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
+          </p>
+          <SubmitButton variant="outline" pendingText="Enviando…">
+            Recordarles
+          </SubmitButton>
+        </form>
       )}
       {noAccount.size > 0 && (
         <>
@@ -656,12 +663,7 @@ export async function TeamAvailability({
           </TapList>
         </>
       )}
-      {missingNames.length > 0 && (
-        <SubmitButton variant="outline" pendingText="Enviando…">
-          Recordarles
-        </SubmitButton>
-      )}
-    </form>
+    </>
   );
   return (
     <>
