@@ -1,4 +1,3 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actor, createDb, id } from "./support/e20-db";
@@ -8,7 +7,6 @@ import { actor, createDb, id } from "./support/e20-db";
 // nada toca el Supabase real. La consulta de disponibilidad y la asignación son
 // las de siempre: una formación solo elige a quién se consulta y con qué
 // función, nunca asigna.
-const migration = "20261216150000_team_formations.sql";
 const org = id(100);
 const otherOrg = id(101);
 const sonido = id(200);
@@ -54,10 +52,6 @@ async function boot() {
       "select (current_date + 10)::text d, (current_date + 11)::text e",
     )
   ).rows[0]);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    if (file !== migration)
-      await database.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  }
   const local = everyone.filter((n) => n !== otherAdmin);
   await database.exec(`
 insert into public.organizations(id,name,slug) values ('${org}','Iglesia Ficticia','tf-a'),('${otherOrg}','Otra','tf-b');
@@ -165,17 +159,6 @@ const assignments = async () =>
 
 beforeAll(async () => {
   db = await boot();
-  // Sin la migración la base sigue en pie: cada regla falla por su motivo.
-  if (existsSync(`supabase/migrations/${migration}`))
-    await db.exec(readFileSync(`supabase/migrations/${migration}`, "utf8"));
-  // Como esta se aplica al final, sus funciones quedarían sin los códigos de
-  // error: se repite esa migración (no hace nada sobre lo ya codificado).
-  await db.exec(
-    readFileSync(
-      "supabase/migrations/20270218120300_codigos_error_estables.sql",
-      "utf8",
-    ),
-  );
 });
 afterAll(async () => {
   await db?.close();
