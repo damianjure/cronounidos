@@ -373,3 +373,10 @@ No cambian filas guardadas y pueden ir antes que el código.
 - `20270218131200`: `private.cancel_left_swaps()` pasa a `cancelled` los pedidos de cambio que ya no se pueden aprobar porque alguien salió del equipo. Corre al final de la transacción cuando cambia `team_memberships`, se retira un equipo de un ensayo o un puesto pasa a «No puedo», y una vez al aplicarla. **Es la única que cambia filas guardadas.**
 - `20270218131300`: eliminar una canción se lleva su historial de letra, la revisión de Multimedia, la copia de letra y las voces guardadas. `repertoire_items` y `block_songs` siguen impidiendo eliminar una canción en uso, y `private.keep_shared_song` hace lo mismo con la que solo está en un setlist ya compartido (`repertoire_shared.items`, JSON sin clave), que es lo que muestra una reunión terminada.
 - Pruebas: `mail-review`, `live-pending-changes`, `swap-leaves-team`, `swap-requests` y `song-delete-history`, en `tests/integration/`.
+
+## Volver en vivo, quitar del puesto y plantillas (migraciones `20270218131400` a `20270218131600`, 26/12/2026, sin aplicar)
+
+- `20270218131400`: `transition_live` acepta `previous`, que deshace el último avance; `get_live_snapshot` suma `previousStep` (actividad o parte anterior, o nulo). Pide tener el control.
+- `20270218131500`: `release_meeting_position(p_position, p_version, p_expected, p_status, p_responded_at)` deja vacío un puesto, con el mismo permiso que `staff_meeting_position`. **Una asignación quitada apunta a sí misma en `replaced_by_id`**: «vigente» sigue siendo `replaced_by_id is null`, y quien busque al reemplazo tiene que excluir la propia fila. Cancela los pedidos de cambio y los reemplazos en vivo pendientes de esa asignación. `get_meeting_staffing` suma `released` en el historial.
+- `20270218131600`: escribir en `meeting_templates` y `template_area_tasks` pide `private.manages_general_bases` (Admin o el Coordinador); leerlas no cambia.
+- Pruebas: `live-previous`, `release-position` y `template-owners`, en `tests/integration/`.

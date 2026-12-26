@@ -2,11 +2,11 @@
 
 ## Volver en vivo, puesto vacío y plantillas — 26/12/2026
 
-Decisión del propietario, sin construir todavía; las dos primeras esperan su boceto.
+Decisión del propietario, construida el mismo día con el boceto de las tres aprobado («Sí, aprobados»).
 
-- **En vivo:** se agrega «Volver» para corregir un «Finalizar y avanzar» tocado por error.
-- **Puestos:** se agrega «Quitar del puesto», que lo deja vacío sin anotar que la persona no puede.
-- **Plantillas de reunión:** crearlas, renombrarlas y eliminarlas es solo de Admin y el Coordinador. Aclara lo del 25/11/2026, que decía lo mismo pero lo ataba a `can_edit_meetings`, que incluye al Integrante de Coordinación.
+- **En vivo:** se agrega «Volver a «{actividad}»» para corregir un «Finalizar y avanzar» tocado por error. Retrocede un paso por vez y la actividad sigue con la hora en que había empezado. Solo lo usa quien tiene el control.
+- **Puestos:** se agrega «Quitar del puesto», que lo deja vacío sin anotar que la persona no puede. Pregunta antes y, si la reunión está publicada y la persona tiene cuenta, le avisa. Lo usa quien puede asignar en ese puesto.
+- **Plantillas de reunión:** crearlas, renombrarlas y eliminarlas es solo de Admin y el Coordinador. Aclara lo del 25/11/2026, que decía lo mismo pero lo ataba a `can_edit_meetings`, que incluye al Integrante de Coordinación. El Integrante las sigue eligiendo en «Nueva reunión». Las plantillas de actividad no cambian.
 
 ## «Responder» y «Avisos»: un nombre por lugar — 13/12/2026
 

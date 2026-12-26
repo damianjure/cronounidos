@@ -22,9 +22,6 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
 
 ## Por construir o arreglar (código)
 
-- [ ] En vivo, «Volver» a la actividad anterior después de un «Finalizar y avanzar» por error. Decidido por el propietario el 26/12/2026; falta el boceto. Pide migración. (prueba completa por rol, 24/12/2026)
-- [ ] «Quitar del puesto»: dejar vacío un puesto asignado, sin poner a otra persona ni marcar «No puede». Decidido por el propietario el 26/12/2026; falta el boceto. Pide migración. (prueba completa por rol, 24/12/2026)
-- [ ] Plantillas de reunión: crearlas, renombrarlas y eliminarlas queda solo para Admin y el Coordinador, en pantalla y en la base; un Integrante de Coordinación las sigue eligiendo en «Nueva reunión». Decidido por el propietario el 26/12/2026. Pide migración. (prueba completa por rol, 24/12/2026)
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «Se avisará a N personas» al publicar no dice a quiénes. Desde el 21/12/2026 nombra también a los Responsables de equipo y, al terminar, dice a cuántos se avisó; falta la lista de nombres. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Para quien no publica, la primera pantalla del editor no muestra actividades. (pasada por el cronograma, 12/12/2026)
