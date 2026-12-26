@@ -277,8 +277,9 @@ export const emptyCatalog: Catalog = {
 };
 export type Catalog = {
   teams: CatalogItem[];
-  /** `teams`: ids of the person's teams, to tell same names apart. */
-  people: (CatalogItem & { teams?: string[] })[];
+  /** `teams`: ids of the person's teams, to tell same names apart.
+   *  `blocked`: suspended or deleted account, so it is not offered. */
+  people: (CatalogItem & { teams?: string[]; blocked?: boolean })[];
   roles: (CatalogItem & { teamId: string | null })[];
   blockTypes: (CatalogItem & { fieldSchema: FieldDefinition[] })[];
   songs: (CatalogItem & {
@@ -379,6 +380,16 @@ export function splitFullName(full: string) {
     lastName: words[words.length - 1],
   };
 }
+
+/** Who a select offers: not blocked accounts, unless already chosen there. */
+export function offerable<T extends { id: string; blocked?: boolean }>(
+  people: T[],
+  chosen: Iterable<string | null> = [],
+) {
+  const kept = new Set(chosen);
+  return people.filter((p) => !p.blocked || kept.has(p.id));
+}
+
 // Directory suggestions while typing: accent and case insensitive.
 export function matchPeople<T extends { name: string }>(
   people: T[],

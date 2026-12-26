@@ -96,6 +96,27 @@ describe("editor catalog", () => {
     ]);
   });
 
+  it("marks the accounts no notice can reach because they are blocked", async () => {
+    signIn(
+      cappedClient(
+        {
+          people: many(3, person),
+          unreachable_people: [
+            { person_id: uuid(0), reason: "blocked" },
+            { person_id: uuid(1), reason: "none" },
+          ],
+        },
+        allowed,
+      ),
+    );
+    const catalog = await loadCatalog();
+    expect(catalog.people.map((p) => p.blocked ?? false)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   it("asks once per table when everything fits", async () => {
     const stub = cappedClient({ people: many(3, person) }, allowed);
     signIn(stub);
