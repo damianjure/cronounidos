@@ -77,6 +77,63 @@ async function peopleLike(
   );
 }
 
+/** What the block reads, so the ficha can ask for it with its own reads. */
+export const loadAccess = (
+  client: SupabaseClient,
+  orgId: string,
+  userId: string,
+) =>
+  Promise.all([
+    client
+      .from("memberships")
+      .select(
+        "status,profiles(display_name,first_name,last_name,email,person_id,phone)",
+      )
+      .eq("org_id", orgId)
+      .eq("user_id", userId)
+      .maybeSingle(),
+    readAll(
+      () =>
+        client
+          .from("people")
+          .select("id,first_name,last_name")
+          .eq("org_id", orgId)
+          .order("last_name"),
+      ["id"],
+    ),
+    // All teams: archived ones are not selectable, but roles held in them
+    // must travel with the form (see archivedRoles).
+    client
+      .from("teams")
+      .select("id,name,active,area_key")
+      .eq("org_id", orgId)
+      .order("name"),
+    client
+      .from("area_roles")
+      .select("team_id,level")
+      .eq("org_id", orgId)
+      .eq("user_id", userId),
+    client
+      .from("special_roles")
+      .select("role")
+      .eq("org_id", orgId)
+      .eq("user_id", userId)
+      .maybeSingle(),
+    client
+      .from("pastor_access")
+      .select("user_id")
+      .eq("org_id", orgId)
+      .eq("user_id", userId)
+      .maybeSingle(),
+    client
+      .from("permission_grants")
+      .select("id,permission,team_id,source")
+      .eq("org_id", orgId)
+      .eq("subject_user_id", userId),
+
+    client.rpc("account_deletion_preview", { p_org: orgId, p_user: userId }),
+  ]);
+
 // The «Acceso» block of the ficha (Admin only): approve and set the level in
 // each team, special role, suspend, and, folded under «Avanzado», the fine
 // permissions and «Eliminar cuenta». Every action is checked again by its own
@@ -88,6 +145,7 @@ export async function AccessBlock({
   userId,
   returnTo,
   deletePerson,
+  read = loadAccess(client, orgId, userId),
 }: {
   client: SupabaseClient;
   orgId: string;
@@ -96,56 +154,10 @@ export async function AccessBlock({
   returnTo?: string;
   /** «Eliminar persona», shown next to «Eliminar cuenta» in the unified ficha. */
   deletePerson?: React.ReactNode;
+  read?: ReturnType<typeof loadAccess>;
 }) {
-  const [member, people, teams, areaRoles, special, pastor, grants] =
-    await Promise.all([
-      client
-        .from("memberships")
-        .select(
-          "status,profiles(display_name,first_name,last_name,email,person_id,phone)",
-        )
-        .eq("org_id", orgId)
-        .eq("user_id", userId)
-        .maybeSingle(),
-      readAll(
-        () =>
-          client
-            .from("people")
-            .select("id,first_name,last_name")
-            .eq("org_id", orgId)
-            .order("last_name"),
-        ["id"],
-      ),
-      // All teams: archived ones are not selectable, but roles held in them
-      // must travel with the form (see archivedRoles).
-      client
-        .from("teams")
-        .select("id,name,active,area_key")
-        .eq("org_id", orgId)
-        .order("name"),
-      client
-        .from("area_roles")
-        .select("team_id,level")
-        .eq("org_id", orgId)
-        .eq("user_id", userId),
-      client
-        .from("special_roles")
-        .select("role")
-        .eq("org_id", orgId)
-        .eq("user_id", userId)
-        .maybeSingle(),
-      client
-        .from("pastor_access")
-        .select("user_id")
-        .eq("org_id", orgId)
-        .eq("user_id", userId)
-        .maybeSingle(),
-      client
-        .from("permission_grants")
-        .select("id,permission,team_id,source")
-        .eq("org_id", orgId)
-        .eq("subject_user_id", userId),
-    ]);
+  const [member, people, teams, areaRoles, special, pastor, grants, deletion] =
+    await read;
   if (
     member.error ||
     people.error ||
@@ -157,10 +169,7 @@ export async function AccessBlock({
   )
     throw new Error("No se pudo cargar la ficha.");
   if (!member.data || member.data.status === "deleted") notFound();
-  const { data: preview, error: previewError } = await client.rpc(
-    "account_deletion_preview",
-    { p_org: orgId, p_user: userId },
-  );
+  const { data: preview, error: previewError } = deletion;
   // A failed read is not «no consequences»: the delete form stays hidden until
   // the real effects can be shown.
   const previewFailed =

@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { canEditMeetings } from "@/lib/editor/server";
 import { requireAccess } from "@/lib/auth";
+import { warm, warmTabs } from "@/components/meeting/warm-tabs";
 import { loadMeetingNav } from "@/lib/meeting-nav";
 import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
 
@@ -31,6 +32,8 @@ export default async function TeamNotes({
     notFound();
   const a = await requireAccess();
   if (a.state !== "approved") notFound();
+  warmTabs(id);
+  warm(canEditMeetings());
   const notes = await loadTeamNotes(a, id, teamId);
   if (!notes) notFound();
   const { snapshot } = notes;

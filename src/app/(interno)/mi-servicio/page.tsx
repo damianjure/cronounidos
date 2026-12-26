@@ -42,24 +42,32 @@ export default async function MiServicio({
   const { client, orgId, user } = access;
   const { tab, ok, error, t } = await searchParams;
   const active = tabs.find(({ key }) => key === tab) ?? tabs[0];
-  const profile = await client
-    .from("profiles")
-    .select("person_id,first_name,last_name,display_name")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const today = argentinaDate();
+  const dated = active.key === "fechas";
+  const readProfile = async () =>
+    client
+      .from("profiles")
+      .select("person_id,first_name,last_name,display_name")
+      .eq("user_id", user.id)
+      .maybeSingle();
+  const profileRead = readProfile();
+  // Each tab reads only what it draws, and only the teams wait for the person.
+  const [profile, dates, roles, pending, participation] = await Promise.all([
+    profileRead,
+    dated ? loadServiceDates(client, orgId, today) : null,
+    active.key === "disponibilidad"
+      ? { teams: [], failed: false }
+      : profileRead.then((read) =>
+          loadServiceTeams(client, read.data?.person_id ?? null),
+        ),
+    loadDisponibilidadPending(client),
+    dated ? loadParticipationCount(client, orgId, today) : null,
+  ]);
   if (profile.error) return <ErrorState title="No se pudo cargar" page />;
   const data = profile.data;
-  const personId = data?.person_id ?? null;
   const name =
     [data?.first_name, data?.last_name].filter(Boolean).join(" ") ||
     data?.display_name;
-  const today = argentinaDate();
-  const [dates, roles, pending, participation] = await Promise.all([
-    loadServiceDates(client, orgId, today),
-    loadServiceTeams(client, personId),
-    loadDisponibilidadPending(client),
-    loadParticipationCount(client, orgId, today),
-  ]);
 
   return (
     <>
@@ -151,7 +159,12 @@ export default async function MiServicio({
         </>
       )}
       {active.key === "disponibilidad" && (
-        <AvailabilityView access={access} query={{ ok, error, t }} embedded />
+        <AvailabilityView
+          access={access}
+          query={{ ok, error, t }}
+          own={profile}
+          embedded
+        />
       )}
       {active.key === "funciones" &&
         (roles.failed ? (

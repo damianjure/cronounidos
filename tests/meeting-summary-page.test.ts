@@ -5,6 +5,8 @@ vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
 vi.mock("@/lib/meeting-nav", () => ({
   loadMeetingNav: async () => ({ kind: "failure" }),
 }));
+// Only starts early what the mocked tabs would ask for.
+vi.mock("@/components/meeting/warm-tabs", () => ({ warmTabs: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 import Summary from "../src/app/(interno)/cronograma/[id]/resumen/page";

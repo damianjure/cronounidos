@@ -12,7 +12,8 @@ import {
 import { ContactForm } from "@/components/directory/contact-form";
 import { DirectoryForm } from "@/components/directory/directory-form";
 import { DeleteForm } from "@/components/directory/delete-form";
-import { AccessBlock } from "@/components/personas/access-block";
+import { warm } from "@/components/meeting/warm-tabs";
+import { AccessBlock, loadAccess } from "@/components/personas/access-block";
 import {
   PersonTeams,
   type PersonAccount,
@@ -83,6 +84,49 @@ export default async function Ficha({
       p_permission: permission,
       p_team: team,
     });
+  const asAccount = query.cuenta === "1";
+  // Asked next to the permission, not after it: the database already limits
+  // each read to what this viewer may see, and nothing is drawn without it.
+  const readSheet = () =>
+    Promise.all([
+      a.client
+        .from("people")
+        .select("id,first_name,last_name,active")
+        .eq("org_id", a.orgId)
+        .eq("id", id)
+        .maybeSingle(),
+      a.client
+        .from("teams")
+        .select("id,name,active,area_key")
+        .eq("org_id", a.orgId)
+        .order("name"),
+      a.client
+        .from("roles")
+        .select("id,team_id,name,active")
+        .eq("org_id", a.orgId)
+        .order("name"),
+      a.client
+        .from("team_memberships")
+        .select("id,team_id,person_id")
+        .eq("org_id", a.orgId)
+        .eq("person_id", id),
+      a.client
+        .from("team_member_roles")
+        .select("team_id,person_id,role_id")
+        .eq("org_id", a.orgId)
+        .eq("person_id", id),
+      a.client
+        .from("person_contacts")
+        .select("email,phone")
+        .eq("org_id", a.orgId)
+        .eq("person_id", id)
+        .maybeSingle(),
+      rpc("assign"),
+      rpc("edit_roles"),
+      rpc("manage_contacts"),
+    ]);
+  const sheetRead = asAccount ? null : readSheet();
+  if (sheetRead) warm(sheetRead);
   const [viewResult, adminResult] = await Promise.all([
     a.client.rpc("can_view_people", { p_org: a.orgId }),
     rpc("administer"),
@@ -99,7 +143,7 @@ export default async function Ficha({
     </Link>
   );
 
-  if (query.cuenta === "1") {
+  if (!sheetRead) {
     if (!canAdmin) notFound();
     const [linked, member] = await Promise.all([
       a.client
@@ -154,73 +198,6 @@ export default async function Ficha({
   }
 
   if (!canView && !canAdmin) notFound();
-  const [
-    personResult,
-    teamsResult,
-    rolesResult,
-    membersResult,
-    functionsResult,
-    contactResult,
-    assignResult,
-    editResult,
-    contactsPermission,
-  ] = await Promise.all([
-    a.client
-      .from("people")
-      .select("id,first_name,last_name,active")
-      .eq("org_id", a.orgId)
-      .eq("id", id)
-      .maybeSingle(),
-    a.client
-      .from("teams")
-      .select("id,name,active,area_key")
-      .eq("org_id", a.orgId)
-      .order("name"),
-    a.client
-      .from("roles")
-      .select("id,team_id,name,active")
-      .eq("org_id", a.orgId)
-      .order("name"),
-    a.client
-      .from("team_memberships")
-      .select("id,team_id,person_id")
-      .eq("org_id", a.orgId)
-      .eq("person_id", id),
-    a.client
-      .from("team_member_roles")
-      .select("team_id,person_id,role_id")
-      .eq("org_id", a.orgId)
-      .eq("person_id", id),
-    a.client
-      .from("person_contacts")
-      .select("email,phone")
-      .eq("org_id", a.orgId)
-      .eq("person_id", id)
-      .maybeSingle(),
-    rpc("assign"),
-    rpc("edit_roles"),
-    rpc("manage_contacts"),
-  ]);
-  if (
-    personResult.error ||
-    teamsResult.error ||
-    rolesResult.error ||
-    membersResult.error ||
-    functionsResult.error ||
-    assignResult.error ||
-    editResult.error ||
-    contactsPermission.error
-  )
-    throw new Error("No se pudo cargar la ficha.");
-  const person = personResult.data;
-  if (!person) notFound();
-  const teams = teamsResult.data ?? [];
-  const roles = rolesResult.data ?? [];
-  const memberships = membersResult.data ?? [];
-  const functions = functionsResult.data ?? [];
-  const contact = contactResult.error ? null : contactResult.data;
-  const mayAssign = Boolean(assignResult.data);
-  const mayEditContacts = Boolean(contactsPermission.data);
   // The account of this person (Admin only): never read for anyone else.
   const readAccount = async () => {
     if (!canAdmin) return null;
@@ -249,6 +226,62 @@ export default async function Ficha({
       ),
     };
   };
+  const accountRead = readAccount();
+  const accessRead = accountRead.then(
+    (found) => found && loadAccess(a.client, a.orgId, found.userId),
+  );
+  // «Enlace para esta persona» (Admin, record without account): who it may be
+  // made for, and the ones still open. A failed read only hides them.
+  const linksRead = accountRead.then(async (found) =>
+    canAdmin && !found
+      ? Promise.all([
+          a.client.rpc("person_link_targets", {
+            p_org: a.orgId,
+            p_people: [id],
+          }),
+          a.client
+            .from("member_invite_links")
+            .select(
+              "id,created_at,expires_at,cancelled_at,redeemed_at,reference",
+            )
+            .eq("org_id", a.orgId)
+            .eq("person_id", id)
+            .order("created_at", { ascending: false }),
+        ])
+      : ([null, null] as const),
+  );
+  for (const read of [accountRead, accessRead, linksRead]) warm(read);
+  const [
+    personResult,
+    teamsResult,
+    rolesResult,
+    membersResult,
+    functionsResult,
+    contactResult,
+    assignResult,
+    editResult,
+    contactsPermission,
+  ] = await sheetRead;
+  if (
+    personResult.error ||
+    teamsResult.error ||
+    rolesResult.error ||
+    membersResult.error ||
+    functionsResult.error ||
+    assignResult.error ||
+    editResult.error ||
+    contactsPermission.error
+  )
+    throw new Error("No se pudo cargar la ficha.");
+  const person = personResult.data;
+  if (!person) notFound();
+  const teams = teamsResult.data ?? [];
+  const roles = rolesResult.data ?? [];
+  const memberships = membersResult.data ?? [];
+  const functions = functionsResult.data ?? [];
+  const contact = contactResult.error ? null : contactResult.data;
+  const mayAssign = Boolean(assignResult.data);
+  const mayEditContacts = Boolean(contactsPermission.data);
   // Four independent questions about the same person: one round.
   const [permissions, listPermissions, [referencesResult, ownResult], account] =
     await Promise.all([
@@ -276,7 +309,7 @@ export default async function Ficha({
               .eq("user_id", a.user.id)
               .maybeSingle(),
           ]),
-      readAccount(),
+      accountRead,
     ]);
   const canAssign = (teamId: string) =>
     Boolean(permissions.find((entry) => entry.id === teamId)?.assign);
@@ -297,39 +330,17 @@ export default async function Ficha({
       isSelf: ownResult?.data?.person_id === person.id,
       canAdmin,
     });
-  // «Enlace para esta persona» (Admin, record without account): who it may be
-  // made for, and the ones still open. A failed read only hides them.
-  const [targetsRead, personLinksRead, roleRows, proposals] = await Promise.all(
+  const [[targetsRead, personLinksRead], access, proposals] = await Promise.all(
     [
-      canAdmin && !account
-        ? a.client.rpc("person_link_targets", {
-            p_org: a.orgId,
-            p_people: [person.id],
-          })
-        : null,
-      canAdmin && !account
-        ? a.client
-            .from("member_invite_links")
-            .select(
-              "id,created_at,expires_at,cancelled_at,redeemed_at,reference",
-            )
-            .eq("org_id", a.orgId)
-            .eq("person_id", person.id)
-            .order("created_at", { ascending: false })
-        : null,
-      // The account's role in each team (Admin only: nobody else can read it).
-      account
-        ? a.client
-            .from("area_roles")
-            .select("team_id,level")
-            .eq("org_id", a.orgId)
-            .eq("user_id", account.userId)
-        : null,
+      linksRead,
+      accessRead,
       memberships.some((m) => canEditList(m.team_id))
         ? loadPendingProposals(a.client, a.orgId)
         : new Set<string>(),
     ],
   );
+  // The account's role in each team (Admin only: nobody else can read it).
+  const roleRows = access?.[3];
   if (roleRows?.error) throw new Error("No se pudo cargar la ficha.");
   const teamAccount: PersonAccount | null = account && {
     userId: account.userId,
@@ -451,6 +462,7 @@ export default async function Ficha({
             userId={account.userId}
             returnTo={fichaPath(person.id, account.userId)}
             deletePerson={unified && mayAssign ? deletePerson : undefined}
+            read={access ? Promise.resolve(access) : undefined}
           />
         ) : (
           <section className="panel personas-block" aria-label="Acceso">

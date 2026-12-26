@@ -85,21 +85,31 @@ type ApprovedAccess = Extract<
   { state: "approved" }
 >;
 
+type OwnProfile = {
+  data: { person_id: string | null; display_name?: string | null } | null;
+  error: unknown;
+};
+
 /** The day controls in Mi servicio, also used to manage someone else's days. */
 export async function AvailabilityView({
   access,
   query,
   embedded = false,
+  own: given,
 }: {
   access: ApprovedAccess;
   query: AvailabilityQuery;
   embedded?: boolean;
+  /** The viewer's own profile, when the page already read it. */
+  own?: OwnProfile;
 }) {
-  const own = await access.client
-    .from("profiles")
-    .select("person_id,display_name")
-    .eq("user_id", access.user.id)
-    .maybeSingle();
+  const own: OwnProfile =
+    given ??
+    (await access.client
+      .from("profiles")
+      .select("person_id,display_name")
+      .eq("user_id", access.user.id)
+      .maybeSingle());
   if (embedded && own.error) return <ErrorState title="No se pudo cargar" />;
   const requested = z.uuid().safeParse(query.persona);
   let ownPerson = own.data?.person_id as string | null | undefined;
@@ -234,24 +244,26 @@ export async function AvailabilityView({
       </>
     );
   }
-  const [listed, person] = await Promise.all([
+  // Five independent questions about the same person: one round.
+  const [listed, person, offeredRead, told, askable] = await Promise.all([
     access.client.rpc("list_unavailability", { p_person: personId }),
     access.client
       .from("people")
       .select("first_name,last_name")
       .eq("id", personId)
       .maybeSingle(),
+    access.client.rpc("list_offered_days", { p_person: personId }),
+    // The database only tells each person their own answers.
+    mine ? loadToldDays(access.client) : {},
+    mine
+      ? access.client.rpc("list_askable_teams", { p_org: access.orgId })
+      : null,
   ]);
   const days = rows.safeParse(listed.data);
   if (listed.error || !days.success) {
     if (embedded) return <ErrorState title="No se pudo cargar" />;
     throw new Error("No se pudo cargar la disponibilidad.");
   }
-  const [offeredRead, told] = await Promise.all([
-    access.client.rpc("list_offered_days", { p_person: personId }),
-    // The database only tells each person their own answers.
-    mine ? loadToldDays(access.client) : {},
-  ]);
   const offered = offeredRows.safeParse(offeredRead.data);
   // The database counts days in UTC: from 21:00 today can no longer be answered.
   const from = firstAskableDay();
@@ -264,9 +276,6 @@ export async function AvailabilityView({
           told,
         )
       : null;
-  const askable = mine
-    ? await access.client.rpc("list_askable_teams", { p_org: access.orgId })
-    : null;
   const canAsk = Array.isArray(askable?.data) && askable.data.length > 0;
   const name = person.data
     ? `${person.data.first_name} ${person.data.last_name}`

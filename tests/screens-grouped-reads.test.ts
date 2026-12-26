@@ -45,6 +45,10 @@ import { loadAreaPage } from "../src/lib/area-page-load";
 import { loadMeetingNav } from "../src/lib/meeting-nav";
 import { loadTeamNotes } from "../src/lib/staffing/team-notes-board";
 import Person from "../src/app/(interno)/personas/[id]/page";
+import Inbox from "../src/app/(interno)/bandeja/page";
+import Service from "../src/app/(interno)/mi-servicio/page";
+import { AvailabilityView } from "../src/components/respuestas/availability-view";
+import { loadCatalog } from "../src/lib/editor/server";
 import Schedule from "../src/app/(interno)/cronograma/page";
 
 const id = "60000000-0000-4000-8000-000000000001";
@@ -165,6 +169,54 @@ it("«Reuniones» asks for the list without waiting for one's own meetings", asy
   expect(started.find((r) => r.name === "meeting_list")?.at).toBe(0);
 });
 
+it("«Reuniones» draws the coverage without waiting for the number of «Mías»", async () => {
+  rows.can_edit_meetings = true;
+  rows.has_permission = true;
+  rows.profiles = { person_id: id };
+  rows.team_memberships = [{ team_id: id }];
+  rows.my_assignment_calendar = [];
+  rows.meetings = [{ id }];
+  rows.meeting_list = [
+    { id, title: "Culto ficticio", date: "2099-01-02", status: "published" },
+  ];
+  await Schedule(search());
+  const at = (name: string) => started.find((r) => r.name === name)?.at;
+  expect(at("my_assignment_calendar")).toBe(0);
+  expect(at("coverage_matrix")).toBe(1);
+  expect(at("get_meeting_confirmations")).toBe(1);
+  // The chain of the number is longer, and still finishes.
+  expect(started.map((r) => r.name)).toContain("team_memberships");
+  expect(rounds()).toBeLessThanOrEqual(5);
+});
+
+it("the editor's catalog is one round, the block templates included", async () => {
+  m.access.mockImplementation(async () => ({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client,
+  }));
+  rows.can_edit_meetings = true;
+  rows.has_permission = true;
+  for (const table of [
+    "teams",
+    "people",
+    "roles",
+    "block_types",
+    "songs",
+    "announcements",
+    "messages",
+    "resources",
+    "meeting_types",
+    "series",
+    "block_templates",
+  ])
+    rows[table] = [];
+  await loadCatalog();
+  const at = (name: string) => started.find((r) => r.name === name)?.at;
+  expect(at("block_templates")).toBe(at("teams"));
+});
+
 it("«Mi equipo» needs three rounds: teams, formations and the rest", async () => {
   rows.list_manageable_teams = [
     {
@@ -188,7 +240,7 @@ it("«Mi equipo» needs three rounds: teams, formations and the rest", async () 
   expect(rounds()).toBe(3);
 });
 
-it("a person's page needs five rounds at most for Admin", async () => {
+it("a person's page needs four rounds at most for Admin, the account included", async () => {
   rows.can_view_people = true;
   rows.has_permission = true;
   rows.people = { id, first_name: "Ana", last_name: "Pérez", active: true };
@@ -196,8 +248,76 @@ it("a person's page needs five rounds at most for Admin", async () => {
   rows.profiles = [{ user_id: "u2", approved_at: "x" }];
   rows.memberships = [{ user_id: "u2", status: "approved" }];
   await Person({ params: Promise.resolve({ id }), ...search() });
-  expect(started.map((r) => r.name)).toContain("area_roles");
-  expect(rounds()).toBeLessThanOrEqual(5);
+  expect(started.map((r) => r.name)).toEqual(
+    expect.arrayContaining(["area_roles", "account_deletion_preview"]),
+  );
+  expect(rounds()).toBeLessThanOrEqual(4);
+});
+
+it("a person's page never asks for the account when the viewer is not Admin", async () => {
+  rows.can_view_people = true;
+  rows.people = { id, first_name: "Ana", last_name: "Pérez", active: true };
+  rows.teams = [{ id, name: "Sonido", active: true, area_key: null }];
+  // It exists: a read made without the check would go on and find it.
+  rows.profiles = [{ user_id: id, approved_at: "2026-01-01" }];
+  rows.memberships = [{ user_id: id, status: "active" }];
+  await Person({ params: Promise.resolve({ id }), ...search() });
+  const names = started.map((r) => r.name);
+  for (const name of [
+    "memberships",
+    "area_roles",
+    "account_deletion_preview",
+    "person_link_targets",
+  ])
+    expect(names).not.toContain(name);
+});
+
+it("Bandeja reads what is unread once and asks for each tab with the list", async () => {
+  for (const tab of ["responder", "leer", "enviado"]) {
+    started = [];
+    tick = 0;
+    await Inbox(search({ tab }));
+    const at = (name: string) => started.find((r) => r.name === name)?.at;
+    expect(at("my_feedback_requests"), tab).toBe(0);
+    // The button on top and the tab in view do not wait for the list.
+    expect(at("list_team_notes"), tab).toBe(0);
+    expect(at("pastor_recipients"), tab).toBe(0);
+    expect(at("team_note_candidates"), tab).toBe(1);
+    if (tab === "enviado") expect(at("list_requests"), tab).toBe(0);
+    expect(
+      started.filter((r) => r.name === "action_history").length,
+      tab,
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
+it("«Mi servicio» reads only what its tab draws, in two rounds", async () => {
+  rows.profiles = { person_id: id, first_name: "Ana" };
+  await Service(search({ tab: "fechas" }));
+  expect(started.map((r) => r.name)).toContain("my_service_dates");
+  expect(rounds()).toBeLessThanOrEqual(2);
+  started = [];
+  tick = 0;
+  await Service(search({ tab: "disponibilidad" }));
+  expect(started.map((r) => r.name)).not.toContain("my_service_dates");
+  expect(rounds()).toBe(1);
+});
+
+it("the days of a person are asked together", async () => {
+  rows.people = { first_name: "Ana", last_name: "Pérez" };
+  rows.list_unavailability = [];
+  await AvailabilityView({
+    access: await m.access(),
+    query: {},
+    own: { data: { person_id: id }, error: null },
+  });
+  for (const name of [
+    "list_unavailability",
+    "people",
+    "list_offered_days",
+    "list_askable_teams",
+  ])
+    expect(started.find((r) => r.name === name)?.at, name).toBe(0);
 });
 
 it("«Mi área» needs three rounds: teams and meetings, the team, its notes", async () => {
