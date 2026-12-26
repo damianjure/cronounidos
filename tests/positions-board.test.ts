@@ -133,8 +133,9 @@ const rows = (value: Awaited<ReturnType<typeof board>>, teamId: string) =>
     .map((g) => [g.title, g.people[0].detail.split(" · ")[0]]);
 const ana = { id: ANA, name: "Ana Ficticia" };
 
-// Each read of `assignments` walks the whole table checking who may see each
-// row: once per team, eight teams took eight walks at the same time (26/12/2026).
+// A read that starts at `assignments` checks who may see every row of the
+// history before looking at the date, and there was one per team (26/12/2026).
+// Now it is one for all of them, starting at the meetings of the period.
 describe("loadPositionsBoard, who served before", () => {
   const past = (teamId: string, date: string, n: number) => ({
     id: uuid(n),
