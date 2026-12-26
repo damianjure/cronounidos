@@ -223,8 +223,11 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     });
     await card.getByRole("button", { name: "Enviar feedback" }).click();
     await expect(
-      own.getByRole("status").filter({ hasText: "Respuesta enviada" }),
-    ).toBeVisible();
+      own
+        .getByRole("status")
+        .filter({ hasText: "Feedback enviado. Lo leen Admin y vos." }),
+    ).toBeInViewport();
+    await own.locator("summary", { hasText: "Tu feedback" }).click();
     await expect(
       own.getByText("Respuesta enviada", { exact: true }),
     ).toBeVisible();

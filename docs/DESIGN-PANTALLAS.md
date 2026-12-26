@@ -1570,6 +1570,7 @@ El propietario los aprobó sobre dos imágenes de antes y después. Las reglas p
 - **Asignar en una reunión publicada:** «La reunión está publicada: al asignar se avisa a quien tiene cuenta.» y, en la fila de quien no tiene, «Cámara · Sin cuenta: avisale vos».
 - **Equipo › Disponibilidad:** «Sin cuenta, cargá vos sus días:» y una fila por persona que abre sus días.
 - **Pedidos:** el recibido dice quién lo manda («De Ana López para Multimedia · Culto dominical») y el de un puesto nuevo, «Hay 1 puesto nuevo de Cámara en Multimedia. Falta elegir quién.». Lo ya enviado conserva su texto.
+- **Feedback enviado:** la Bandeja vuelve arriba con «Feedback enviado. Lo leen Admin y vos.». Si se avisó a un equipo o a su responsable, dice solo «Feedback enviado.», porque también lo leen ellos.
 - **Nueva nota:** Nota, Para, Reunión (opcional) y «Mencionar a (opcional)» plegado; si vuelve un borrador con personas marcadas, se abre solo.
 - **Textos:** «Se agregó «Mensaje» al final.», «Nadie confirmó», «Motivo para asignar igual», «Podés asignar igual, con un motivo.» y «Se abre en el editor.». La línea «Los campos marcados con * son obligatorios» solo va donde hay un campo marcado.
 
