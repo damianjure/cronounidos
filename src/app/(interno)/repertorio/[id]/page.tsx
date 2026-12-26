@@ -100,10 +100,14 @@ export default async function RepertoirePage({
   const query = await searchParams;
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const found = await a.client.rpc("get_repertoire", { p_meeting: id });
+  // Independent reads, one round.
+  const [found, navOutcome, linksRaw] = await Promise.all([
+    a.client.rpc("get_repertoire", { p_meeting: id }),
+    loadMeetingNav(id),
+    a.client.rpc("list_block_links", { p_meeting: id }),
+  ]);
   const view = repertoireView.safeParse(found.data);
   // Read first: a refused save says why the meeting is locked.
-  const navOutcome = await loadMeetingNav(id);
   const nav = navOutcome.kind === "loaded" ? navOutcome.data : null;
   const message = (
     <>
@@ -127,9 +131,7 @@ export default async function RepertoirePage({
         <p className="notice">No tenés acceso al setlist de esta reunión.</p>
       </>
     );
-  const links = blockLinks.safeParse(
-    (await a.client.rpc("list_block_links", { p_meeting: id })).data,
-  );
+  const links = blockLinks.safeParse(linksRaw.data);
   const linkRows = links.success ? links.data : [];
   const data = view.data;
   if (navOutcome.kind === "failure")
@@ -273,14 +275,24 @@ async function MusicScreen({
   const editable = data.canWrite && !data.locked;
   // «Deshacer» el último guardado: la base lo bloquea con el vivo iniciado, y el
   // encabezado ya dice «Bloqueado: el vivo ya empezó».
-  const undoOffer = editable ? await repertoireUndoOffer(a.client, id) : null;
   // Alabanza (S4): la carga en Música. El equipo del día y quién lidera son
   // opcionales; las voces se leen de lo que ya guardó T2 y los enlaces de la
   // biblioteca (solo Música los ve). Nada de esto agrega permisos ni mueve
   // letras a otra área.
-  const [dayRaw, voicesRaw] = await Promise.all([
+  const [undoOffer, dayRaw, voicesRaw, songRows] = await Promise.all([
+    editable ? repertoireUndoOffer(a.client, id) : null,
     a.client.rpc("get_worship_day", { p_meeting: id }),
     a.client.rpc("get_song_lead_voices", { p_meeting: id }),
+    // The database decides who reads them: all of Música does.
+    data.items.length
+      ? a.client
+          .from("songs")
+          .select("id, youtube_url, spotify_url")
+          .in(
+            "id",
+            data.items.map((item) => item.songId),
+          )
+      : null,
   ]);
   const day = parseWorshipDay(dayRaw.data);
   const leads = parseSongLeadVoices(voicesRaw.data);
@@ -309,19 +321,7 @@ async function MusicScreen({
     youtube_url: string | null;
     spotify_url: string | null;
   };
-  const linkRows: SongLinkRow[] =
-    // The database decides who reads them: all of Música does.
-    data.items.length
-      ? ((
-          await a.client
-            .from("songs")
-            .select("id, youtube_url, spotify_url")
-            .in(
-              "id",
-              data.items.map((item) => item.songId),
-            )
-        ).data ?? [])
-      : [];
+  const linkRows: SongLinkRow[] = songRows?.data ?? [];
   const linkOf = new Map(linkRows.map((row) => [row.id, row]));
   const songLinks = (songId: string) =>
     (linkOf.get(songId)?.youtube_url ? 1 : 0) +

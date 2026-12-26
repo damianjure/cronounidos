@@ -21,15 +21,15 @@ import { loadMissing } from "@/lib/meeting-missing-read";
 import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { warm, warmTabs } from "@/components/meeting/warm-tabs";
 import { readSeries } from "@/lib/meeting-facts";
-import { loadMeetingContents, loadMeetingNav } from "@/lib/meeting-nav";
+import { loadMeetingNav } from "@/lib/meeting-nav";
 import { ShareProgramLink } from "@/components/meeting/share-program-link";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import {
   ProgramaTeamContent,
   loadTeamContentRows,
 } from "@/components/meeting/programa-team-content";
-import { loadTeToca } from "@/components/meeting/te-toca";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 import { LeftFreeNotice } from "@/components/editor/left-free-notice";
@@ -75,6 +75,8 @@ export async function EditorContent({
   // con la etiqueta del equipo y el editor en modo simple.
   const volver = await meetingOrigin(id, query.volver);
   if (!(await canEditMeetings())) {
+    // Drawn by the consult view and by the simple editor alike.
+    warmTabs(id);
     // Una lectura fallida del ensayo no se disfraza de «no existe», pero tampoco
     // se convierte en una pantalla vacía: se resuelve como reunión no visible.
     const [rehearsal, visible] = await Promise.all([
@@ -89,7 +91,6 @@ export async function EditorContent({
       if (!visible) return <MeetingMissing noindex />;
       return <Consultation id={id} query={{ volver: query.volver }} />;
     }
-    warmTabs(id);
     let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
     let access: Awaited<ReturnType<typeof requireAccess>>;
     try {
@@ -400,21 +401,6 @@ type Approved = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
   { state: "approved" }
 >;
-
-/** Starts a memoized read now; whoever awaits it later gets its outcome. */
-function warm(read: Promise<unknown>) {
-  read.catch(() => {});
-}
-
-/**
- * What the tabs (`MeetingNav`) will ask for: memoized per request, so starting
- * it here means the tabs find the answer on its way instead of starting last.
- */
-function warmTabs(id: string) {
-  warm(loadMeetingNav(id));
-  warm(loadTeToca(id));
-  warm(loadMeetingContents(id));
-}
 
 /**
  * Only a main program has parallel programs; a child answers Forbidden. The

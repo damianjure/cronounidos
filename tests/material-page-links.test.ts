@@ -17,6 +17,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
 // The page reads the meeting's name; this test is about links, not about it.
 vi.mock("@/lib/meeting-nav", () => ({
+  loadMeetingContents: async () => [],
   loadMeetingNav: async () => ({ kind: "not-found" }),
 }));
 vi.mock("@/components/copy-lyrics-button", () => ({

@@ -17,6 +17,7 @@ import { ErrorState } from "@/components/error-state";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { warmTabs } from "@/components/meeting/warm-tabs";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { MeetingRecap } from "@/components/meeting/meeting-recap";
 import { requireAccess } from "@/lib/auth";
@@ -71,6 +72,7 @@ export default async function Cierre({
   const { id } = await params;
   // Out now, read when the card is drawn: it adds no wait of its own.
   const facts = loadMeetingFacts(id);
+  warmTabs(id, "cierre");
   const query = (await searchParams) ?? {};
   const volver = await meetingOrigin(id, query.volver);
   const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>

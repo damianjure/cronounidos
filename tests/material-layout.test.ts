@@ -23,6 +23,7 @@ vi.mock("@/components/meeting/meeting-nav", () => ({
   MeetingNav: () => "meeting-nav-marker",
 }));
 vi.mock("@/lib/meeting-nav", () => ({
+  loadMeetingContents: async () => [],
   loadMeetingNav: m.nav,
   canShareProgram: () => false,
 }));

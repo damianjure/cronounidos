@@ -30,6 +30,7 @@ import {
   MeetingMore,
 } from "@/components/meeting/meeting-heading";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { warmTabs } from "@/components/meeting/warm-tabs";
 import { KeepForm } from "@/components/keep-form";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
@@ -56,10 +57,24 @@ export default async function Material({
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const facts = loadMeetingFacts(id);
+  warmTabs(id);
   const query = await searchParams;
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const found = await a.client.rpc("get_material", { p_meeting: id });
+  // MC-8: independent reads, one round.
+  const [found, meeting, linksRaw, reviewsRaw, capsRaw, changesRaw, slidesRaw] =
+    await Promise.all([
+      a.client.rpc("get_material", { p_meeting: id }),
+      // The heading is the meeting's, like on its other tabs (25/12/2026). Its
+      // status also tells why a refused save is locked.
+      loadMeetingNav(id),
+      a.client.rpc("list_block_links", { p_meeting: id }),
+      a.client.rpc("lyrics_review_status", { p_meeting: id }),
+      a.client.rpc("material_capabilities", { p_meeting: id }),
+      a.client.rpc("lyrics_review_changes", { p_meeting: id }),
+      // Only the link of the slides Coordinación passed on, never the message.
+      a.client.rpc("get_message_slides", { p_meeting: id }),
+    ]);
   const view = materialView.safeParse(found.data);
   const back = (
     <Link className="back-link" href="/recursos?tab=materiales">
@@ -77,20 +92,7 @@ export default async function Material({
         </p>
       </>
     );
-  // The heading is the meeting's, like on its other tabs (25/12/2026). Its
-  // status also tells why a refused save is locked.
-  const meeting = await loadMeetingNav(id);
   const nav = meeting.kind === "loaded" ? meeting.data : null;
-  // MC-8: independent reads, one round.
-  const [linksRaw, reviewsRaw, capsRaw, changesRaw, slidesRaw] =
-    await Promise.all([
-      a.client.rpc("list_block_links", { p_meeting: id }),
-      a.client.rpc("lyrics_review_status", { p_meeting: id }),
-      a.client.rpc("material_capabilities", { p_meeting: id }),
-      a.client.rpc("lyrics_review_changes", { p_meeting: id }),
-      // Only the link of the slides Coordinación passed on, never the message.
-      a.client.rpc("get_message_slides", { p_meeting: id }),
-    ]);
   const links = blockLinks.safeParse(linksRaw.data);
   const linkRows = links.success ? links.data : [];
   const slidesParsed = slidesRaw.error
