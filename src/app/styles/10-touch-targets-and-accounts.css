@@ -142,7 +142,7 @@
 .avatar-sm {
   width: 36px;
   height: 36px;
-  font-size: var(--text-sm);
+  font-size: var(--text-fixed-box);
 }
 .avatar-md {
   width: 56px;

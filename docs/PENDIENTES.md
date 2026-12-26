@@ -2,13 +2,13 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (26/12/2026):** 218 abiertos: 4 en «Ahora», 4 por decidir, 155 de código, 36 para probar en celular o cuenta real, 17 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. El 26/12/2026 se revisaron otra vez y el propietario aprobó sacar 102: hechos, repetidos y los que no conviene hacer. Ese día se hicieron además 18 de los arreglos elegidos para antes de los testers. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (26/12/2026):** 218 abiertos: 4 en «Ahora», 4 por decidir, 155 de código, 37 para probar en celular o cuenta real, 17 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. El 26/12/2026 se revisaron otra vez y el propietario aprobó sacar 102: hechos, repetidos y los que no conviene hacer. Ese día se hicieron además 18 de los arreglos elegidos para antes de los testers. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
 ## Ahora
 
-- [ ] Alta · Barra inferior con letra grande (alta; F8-04): zoom 200 % en celular. (Pasada F8 y F9, 19/11/2026) Aproximación en el Samsung (25/12/2026), solo con la letra de la página al 200 %: la barra no se corta, pero «Reuniones» queda debajo del botón «+» y «SÁB» se corta en Inicio. Falta con el ajuste del sistema.
+- [x] ~~Barra inferior con letra grande (F8-04).~~ Hecho el 26/12/2026: probado en el Samsung S23 con el ajuste del sistema a 1,3 y a 2; los nombres se ven enteros, el título no queda debajo de «+» y «SÁB» entra en su cuadro.
   - Repetido en otra sección: Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11). (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Es lo próximo: un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
 - [ ] Seguir con lo que encontró la pasada en el celular: los cinco puntos de prioridad alta están hechos (25/12/2026) y quedan los de prioridad media y baja, en «Pasada en el celular (25/12/2026)». Falta ver los cinco en un teléfono real, sobre todo el teclado. Resultado: [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado). (pasada en el celular, 25/12/2026)
@@ -259,9 +259,10 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Relevamiento de UI (capturas). (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Mirar esqueletos y fundidos de la tanda de fluidez ([PLAN-FLUIDEZ](PLAN-FLUIDEZ.md)). (prueba de fluidez, 15/12/2026) El 25/12/2026 no se pudo juzgar con capturas: hay que mirarlo en la mano.
 
-### En un iPhone (3)
+### En un iPhone (4)
 
 - [ ] iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio. (Segunda pasada corta en el celular, 19/11/2026)
+- [ ] Letra grande en iPhone: el texto de la app no sigue la letra del sistema (en Android sí, desde el 26/12/2026). Hay que probarlo en un iPhone real antes de decidir. (Letra grande, 26/12/2026)
 - [ ] H3: falta `viewportFit: "cover"` en src/app/layout.tsx mientras `env(safe-area-inset-*)` se usa en 10+ sitios. Nota 29/11: no conviene sin un iPhone real (hay que ajustar el área segura de arriba). (h:574) (Auditoría de sensación nativa, 18/11/2026)
 - [ ] Calendario: probar la suscripción con Google real y en iPhone. (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 

@@ -52,7 +52,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Pantalla `/respuestas` | Responder |
 | Rol especial de quien pastorea | Pastor (nunca «Consulta») |
 | Pestaña de `/personas` con las invitaciones | Invitaciones (nunca «Accesos») |
-| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Responder · Mi servicio · Equipo · Reuniones · Pedidos · Más |
+| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Responder · Mi servicio · Equipo · Reuniones · Pedidos · Más. Siempre queda marcada una: la sección abierta o, si no está en la barra, «Más» (26/12/2026) |
 | Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
 | Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 
@@ -140,6 +140,9 @@ Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen, y cinco 
 | Detalle | 14, siempre atenuado | Bajada, fecha, autor, ayuda |
 
 - No hay otros tamaños de título. Nada baja de 14 px.
+- **La letra sigue la del celular (26/12/2026).** Los números de la tabla valen con la letra normal. Si la persona la agranda en Android, todo el texto crece con ella (medido en el Samsung S23 hasta el doble); si la achica, se queda en estos números. Por eso ningún tamaño ni interlínea de texto se escribe en px: van en `rem`, y una caja que contiene texto no lleva alto fijo en px.
+- **Lo que tiene tope al crecer:** título de pantalla (36 px a 360 de ancho), días de la semana del calendario, barra de abajo con su número e iniciales de la foto. Comparten un ancho fijo y a más tamaño se pisan. Los nombres de la barra se ven siempre.
+- **Con letra grande nada se sale del ancho:** un botón o un estado largo pasa a dos líneas y, desde una vez y media, las dos respuestas van una debajo de la otra y «‹ destino» ocupa su propia fila.
 - El rótulo chico en mayúsculas (día de la semana, tarjeta de énfasis, vivo) es una etiqueta de 14 px, no un título.
 - Formularios: la pregunta de una tarjeta (`legend`) va en 16/600; la etiqueta de cada campo en 14/600; la pista debajo, en 14/400 atenuado.
 

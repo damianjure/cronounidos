@@ -152,7 +152,7 @@
 .live-note { border-color: var(--line); }
 
 /* Inicio: fecha ancla y asuntos dentro de la tarjeta (láminas 1A/1B). */
-.date-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; height: 52px; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); line-height: var(--leading-display); }
+.date-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 3rem; height: 3.25rem; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); line-height: var(--leading-display); }
 .date-tile > span { font-size: var(--text-xs); text-transform: uppercase; font-weight: var(--weight-bold); }
 .date-tile > strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
 /* Piezas comunes de la UI en el celular (24/11/2026): fila tocable entera con
