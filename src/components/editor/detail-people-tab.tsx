@@ -9,6 +9,7 @@ import {
   type Catalog,
   type EditorBlock,
   type EditorSnapshot,
+  offerable,
 } from "@/lib/editor/model";
 import { personLabel } from "@/lib/people-label";
 import { postsLinkLabel, type TeamPosts } from "@/lib/editor/team-posts";
@@ -79,8 +80,17 @@ export function DetailPeopleTab({
       ).slice(p.name.length),
     ]),
   );
+  // A suspended or deleted account is not offered; whoever is already in the
+  // activity stays listed, so it can be read and taken out.
+  const chosen = new Set(active.responsibles.map((r) => r.personId));
+  const shown = new Set(offerable(catalog.people, chosen).map((p) => p.id));
+  const hiddenIds = new Set(
+    catalog.people.flatMap((p) => (shown.has(p.id) ? [] : p.id)),
+  );
   const told = <T extends { id: string; name: string }>(people: T[]) =>
-    people.map((p) => ({ ...p, name: p.name + (suffixes.get(p.id) ?? "") }));
+    people
+      .filter((p) => !hiddenIds.has(p.id))
+      .map((p) => ({ ...p, name: p.name + (suffixes.get(p.id) ?? "") }));
   const picker = (
     <ResponsiblePicker
       key={listKey}
@@ -99,7 +109,7 @@ export function DetailPeopleTab({
       onTeam={(id) => setChosenTeam({ key: listKey, id })}
       day={snapshot.metadata.date}
       unavailable={unavailable}
-      selected={new Set(active.responsibles.map((r) => r.personId))}
+      selected={chosen}
       canCreatePerson={canCreatePerson}
       disabled={busy}
       onToggle={(id) => void toggle(id)}

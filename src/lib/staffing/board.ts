@@ -190,14 +190,25 @@ export async function loadPositionsBoard(
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
   const servedByTeam = new Map<string, ReturnType<typeof servedSummary>>();
-  // Who is known to have no account, with their function. Only the people asked
-  // about the day come with that fact: anybody else is unknown, not «sin cuenta».
+  // Who is known to have no account, with their function. The answers of the day
+  // carry it for the people asked; on a published meeting `unreachable_people`
+  // adds everybody else (without a function) and names the blocked accounts.
   const noAccountByTeam = new Map<string, Map<string, string | null>>();
   // Six months is enough to tell who has not served lately, and bounds the read.
   const since = day
     ? new Date(Date.parse(day) - 183 * 86_400_000).toISOString().slice(0, 10)
     : "";
-  const [away, , published] = await Promise.all([
+  // A «puedo» only confirms when the published date is that same day.
+  const meetingRead = day
+    ? Promise.resolve(
+        access.client
+          .from("meetings")
+          .select("date,start_local_time,status")
+          .eq("id", id)
+          .maybeSingle(),
+      )
+    : null;
+  const [away, , published, unreachable] = await Promise.all([
     day
       ? access.client
           .from("person_unavailability")
@@ -286,15 +297,21 @@ export async function loadPositionsBoard(
           }),
         )
       : null,
-    // A «puedo» only confirms when the published date is that same day.
-    day
-      ? access.client
-          .from("meetings")
-          .select("date,start_local_time")
-          .eq("id", id)
-          .maybeSingle()
-      : null,
+    meetingRead,
+    // Blocked accounts are never offered. Failing leaves what the answers of
+    // the day already say.
+    readAll(
+      () => access.client.rpc("unreachable_people", { p_org: access.orgId }),
+      ["person_id"],
+    ),
   ]);
+  const unreachableRows = Array.isArray(unreachable?.data)
+    ? (unreachable.data as { person_id: string; reason: string }[])
+    : [];
+  const reasonOf = new Map(
+    unreachableRows.map((row) => [row.person_id, row.reason]),
+  );
+  const reachable = (p: Person) => reasonOf.get(p.id) !== "blocked";
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const unavailable = day
     ? unavailableOn(away.data ?? [], day)
@@ -302,7 +319,10 @@ export async function loadPositionsBoard(
   const meetingRow = published?.data as {
     date?: string;
     start_local_time?: string;
+    status?: string;
   } | null;
+  // Only a published meeting notifies, so only then is «no account» told.
+  const notifies = meetingRow?.status === "published";
   const publishedDate = meetingRow?.date;
   const sameDay = publishedDate ? publishedDate === day : undefined;
   // The database only returns answers from today on.
@@ -335,10 +355,9 @@ export async function loadPositionsBoard(
     );
     if (people.error)
       throw new Error("No se pudieron consultar las personas autorizadas.");
-    unscopedPeople = (people.data ?? []).map((p) => ({
-      id: p.id,
-      name: `${p.first_name} ${p.last_name}`,
-    }));
+    unscopedPeople = (people.data ?? [])
+      .map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}` }))
+      .filter(reachable);
   }
   const coverage = coverageProgress(
     view.teams.flatMap((team): MatrixRow[] =>
@@ -407,7 +426,9 @@ export async function loadPositionsBoard(
         ]);
       }
       return assignList(
-        teamPeople(team).filter((p) => p.id !== position?.assignment?.personId),
+        teamPeople(team).filter(
+          (p) => p.id !== position?.assignment?.personId && reachable(p),
+        ),
         {
           ...teamFacts(teamId),
           asked: askedByTeam.get(teamId) ?? false,
@@ -420,8 +441,13 @@ export async function loadPositionsBoard(
       );
     },
     /** People of a team known to have no account, with their function. */
-    withoutAccount: (teamId: string) =>
-      noAccountByTeam.get(teamId) ?? new Map<string, string | null>(),
+    withoutAccount: (teamId: string) => {
+      const known = new Map<string, string | null>(noAccountByTeam.get(teamId));
+      for (const p of view.teams.find((t) => t.id === teamId)?.people ?? [])
+        if (notifies && reasonOf.get(p.id) === "none" && !known.has(p.id))
+          known.set(p.id, null);
+      return known;
+    },
     /** The list of an activity's «Responsables», per team. */
     pickerTeams: () =>
       view.teams.map((t) => ({

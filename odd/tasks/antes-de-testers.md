@@ -38,8 +38,8 @@ Grupo A: no cambia textos ni aspecto. Grupo B: cambia algo a la vista, necesita 
 - [x] T4 · S7–S11, S14 (homónimos), S15–S18, S21, S23 · en línea: antes y después para aprobar
 - [x] T5a · S9, S10, S11 · delegado (en paralelo): responder · ff36838
 - [x] T5b · S8, S14 (homónimos), S15, S16, S17, S18, S21, S23 (textos) · delegado (en paralelo) · 30b337d, 6e92f5e, d44df99
-- [ ] T6 · S7, S13, S14 (cuentas suspendidas y eliminadas) y los avisos dobles de S23: tocan la base, tanda aparte
-- [ ] T7 · recorrido en la app local por rol, a 360 px
+- [x] T6 · S7, S13, S14 (cuentas suspendidas y eliminadas) y los avisos dobles de S23: tocan la base, tanda aparte
+- [x] T7 · recorrido en la app local por rol, a 360 px
 
 ## Log
 
@@ -64,3 +64,5 @@ Grupo A: no cambia textos ni aspecto. Grupo B: cambia algo a la vista, necesita 
 - L8 (26/12/2026), propietario: «Sí, seguí» (terminar S9 y correcciones, detalles del lector de pantalla, pruebas y commit, recorrido por rol con capturas).
 - L9 (26/12/2026), recorrido a 360 px en la app local: aparecieron tres fallas que las pruebas no mostraban y se arreglaron: S12 seguía abriendo la Bandeja arriba porque la pantalla de carga hace perder el ancla (d44df99); la lista de S16 salía aplastada dentro de la fila del recordatorio (d44df99); en S6, pedir equipos desde Mi cuenta dejaba la pantalla sin responder, también en la versión publicada (eb29340).
 - L10 (26/12/2026): revisión independiente de permisos de T6: sin filtraciones. Un caso medio (cambio de fecha ida y vuelta después de un «No puedo») y dos bajos vuelven a T6 para corregirse.
+- L11 (26/12/2026): la segunda revisión de permisos encontró que un «No puedo» no contaba si a la persona la había puesto otro equipo, y que las excepciones agregadas para reemplazos y ensayos podían tapar un «No puedo» real. El propietario respondió «Sí, seguí»: cuenta en los dos casos y se sacaron las excepciones (ed82ed5). Prueba en rojo primero; 221 pruebas relacionadas en verde.
+- L12 (26/12/2026): S7, S13, S14, S15 y S23 comparados antes y después en la app y la base locales.

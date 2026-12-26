@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import type { Catalog, EditorBlock } from "@/lib/editor/model";
+import { offerable, type Catalog, type EditorBlock } from "@/lib/editor/model";
 import { CustomFields } from "./custom-fields";
 
 /** «Actividades en simultáneo», inside «Más». */
@@ -95,7 +95,7 @@ export function DetailParallel({
               }
             >
               <option value="">Sin responsable</option>
-              {catalog.people.map((person) => (
+              {offerable(catalog.people, [s.personId]).map((person) => (
                 <option key={person.id} value={person.id}>
                   {person.name}
                 </option>

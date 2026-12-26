@@ -9,6 +9,7 @@ import { BlockMoveMenu } from "./block-move-menu";
 import {
   isFreeBlock,
   isHeaderBlock,
+  offerable,
   type EditorBlock,
 } from "@/lib/editor/model";
 import { swipeReveal } from "@/lib/editor/swipe";
@@ -110,7 +111,7 @@ export function SortableBlock({
 }: {
   block: EditorBlock;
   typeName?: string;
-  people: { id: string; name: string }[];
+  people: { id: string; name: string; blocked?: boolean }[];
   /** Song catalog: with it, a block that has songs shows the lead-voice list. */
   songs?: { id: string; name: string }[];
   onSongLead?: (songId: string, personId: string | null) => void;
@@ -625,42 +626,48 @@ export function SortableBlock({
             )}
           </summary>
           <ol>
-            {leads.rows.map((song, n) => (
-              <li key={song.id}>
-                <span className="block-song-n">{n + 1}</span>
-                <label>
-                  <strong>{song.title}</strong>
-                  <select
-                    aria-label={`Voz principal de ${song.title}`}
-                    value={song.leadId ?? ""}
-                    disabled={busy || !onSongLead}
-                    onChange={(e) =>
-                      onSongLead?.(song.id, e.target.value || null)
-                    }
-                  >
-                    <option value="">Sin voz principal</option>
-                    {inBlock.length > 0 && (
-                      <optgroup label="En esta actividad">
-                        {inBlock.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                    {others.length > 0 && (
-                      <optgroup label="Otras personas">
-                        {others.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </select>
-                </label>
-              </li>
-            ))}
+            {leads.rows.map((song, n) => {
+              const offered = (list: typeof people) =>
+                offerable(list, [song.leadId]);
+              const here = offered(inBlock);
+              const rest = offered(others);
+              return (
+                <li key={song.id}>
+                  <span className="block-song-n">{n + 1}</span>
+                  <label>
+                    <strong>{song.title}</strong>
+                    <select
+                      aria-label={`Voz principal de ${song.title}`}
+                      value={song.leadId ?? ""}
+                      disabled={busy || !onSongLead}
+                      onChange={(e) =>
+                        onSongLead?.(song.id, e.target.value || null)
+                      }
+                    >
+                      <option value="">Sin voz principal</option>
+                      {here.length > 0 && (
+                        <optgroup label="En esta actividad">
+                          {here.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {rest.length > 0 && (
+                        <optgroup label="Otras personas">
+                          {rest.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </select>
+                  </label>
+                </li>
+              );
+            })}
           </ol>
         </details>
       )}

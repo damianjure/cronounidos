@@ -3,7 +3,12 @@ import type { Dispatch, SetStateAction } from "react";
 import { appPath } from "@/lib/app-path";
 import type { useConfirm } from "@/components/ui/confirm-dialog";
 import { setMessageSlidesShared } from "@/app/(interno)/cronograma/actions";
-import { safeUrl, type Catalog, type EditorBlock } from "@/lib/editor/model";
+import {
+  offerable,
+  safeUrl,
+  type Catalog,
+  type EditorBlock,
+} from "@/lib/editor/model";
 import { blockPresentation } from "@/lib/editor/presentation";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { DetailAdvanced } from "./detail-advanced";
@@ -92,7 +97,7 @@ export function DetailMoreTab({
           <>
             <NewMessage
               disabled={busy}
-              people={catalog.people}
+              people={offerable(catalog.people)}
               preacher={preacher}
               onCreate={async (input, savedId) => {
                 const created = await createMessage(input, savedId);
