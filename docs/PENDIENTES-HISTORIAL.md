@@ -2227,3 +2227,9 @@ No están hechos. Se retiran con el mismo criterio.
 ## Movido el 26/12/2026 desde PENDIENTES.md («Mi servicio»)
 
 - [x] ~~«Mi servicio» no muestra una fecha pasada si a la persona la asignaron por actividad y la reunión se volvió a publicar: `loadServiceDates` necesita leer `block_assignment_links`, que un integrante no puede leer. (reuniones terminadas, 26/12/2026)~~ Hecho el 26/12/2026 con la migración `20270218130900`; también pasaba con las próximas.
+
+## Movido el 26/12/2026 desde PENDIENTES.md (antes de los testers, tanda 2, base de datos)
+
+- [x] ~~Un pedido de cambio de alguien que dejó el equipo sigue en la Bandeja del Responsable; «Aprobar cambio» falla siempre y solo «Rechazar» lo saca.~~ Hecho el 26/12/2026 y visto en la app local a 360 px, antes y después. (antes en «Prueba completa por rol (24/12/2026)»)
+- [x] ~~Quien envía un borrador a revisión no recibe aviso cuando se lo aprueban y publican; si se lo devuelven, sí.~~ Hecho el 26/12/2026 y visto en la app local a 360 px, antes y después. (antes en «Prueba completa por rol (24/12/2026)»)
+- [x] ~~Una canción con letra guardada y nunca usada no se puede borrar: «está en uso».~~ Hecho el 26/12/2026 y visto en la app local a 360 px, antes y después. (antes en «Recorrido final por rol, antes de los testers (23/12/2026)»)

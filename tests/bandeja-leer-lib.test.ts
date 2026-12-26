@@ -60,6 +60,7 @@ describe("clasificación de los avisos", () => {
     for (const kind of [
       "meeting_cancelled",
       "swap_approved",
+      "review_published",
       "request_answered",
       "live_message",
       "invitation_accepted",

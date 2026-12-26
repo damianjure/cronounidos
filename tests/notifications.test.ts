@@ -406,6 +406,19 @@ it("review_returned carries the reason and leads to the editor", () => {
   );
 });
 
+it("review_published says the draft is out and opens the meeting", () => {
+  const n = notice("review_published");
+  expect(noticeText(n)).toEqual({
+    title: "Se publicó tu borrador",
+    detail: "Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
+  });
+  expect(noticeLink("review_published", n.meeting_id)).toEqual({
+    href: `/cronograma/${n.meeting_id}/ver`,
+    label: "Ver reunión",
+  });
+  expect(canRespond("review_published")).toBe(false);
+});
+
 it("does not repeat a date already in a review notice meeting title", () => {
   for (const kind of ["review_pending", "review_returned"]) {
     const detail = noticeText(

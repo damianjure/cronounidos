@@ -307,16 +307,23 @@ it("someone taken off the team cannot hand over the post; approval shows the pub
   await leave();
   await expect(
     as(5, `select public.decide_swap('${request}',true)`),
-  ).rejects.toThrow(/stale/i);
+  ).rejects.toThrow(/not pending/i);
   await system();
   await join();
+  await as(owner, `select public.request_swap('${current.id}','${mate}',null)`);
+  const second = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  await system();
   // A draft nobody has published never reaches the requester.
   const draft = id(311);
   await db.exec(
     `insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${draft}','${org}','${meeting}',2,'${id(3)}',now()+interval '9 days','Borrador secreto',current_date+9,'18:00');
      update public.meetings set draft_revision_id='${draft}' where id='${meeting}'`,
   );
-  await as(5, `select public.decide_swap('${request}',true)`);
+  await as(5, `select public.decide_swap('${second}',true)`);
   const [told] = await kinds(owner, "swap_approved");
   expect(told.payload_json).toMatchObject({ title: "Domingo", time: "10:00" });
 });

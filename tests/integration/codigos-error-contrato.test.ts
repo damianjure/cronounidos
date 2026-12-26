@@ -333,6 +333,12 @@ const reshapedLater = [
   "calendar_overview",
   // «Mi servicio» le pide sus fechas a la base.
   "my_service_dates",
+  // Antes de los testers, tanda 2: aviso al publicar lo enviado a revisión y
+  // los cambios pendientes de quien sale del equipo.
+  "clear_meeting_review",
+  "cancel_left_swaps",
+  "swaps_follow_team",
+  "keep_shared_song",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

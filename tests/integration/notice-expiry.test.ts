@@ -33,6 +33,7 @@ const OPERATIONAL = [
   "repertoire_shared",
   "lyrics_updated",
   "review_returned",
+  "review_published",
 ];
 // Contenido, invitaciones, cuentas y pedidos: nunca caducan por esta vía.
 const KEPT = [

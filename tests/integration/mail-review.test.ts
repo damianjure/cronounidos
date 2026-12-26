@@ -658,3 +658,86 @@ describe("the migration", () => {
     expect(await snapshot()).toBe(before);
   });
 });
+
+// T5 (S13): whoever sent the draft hears that somebody else published it.
+describe("«Se publicó tu borrador»", () => {
+  const draftOf = async (m: string) =>
+    (
+      await db().query<{ d: string }>(
+        `select draft_revision_id d from public.meetings where id='${m}'`,
+      )
+    ).rows[0].d;
+  const publish = async (m: string, by: number) =>
+    w.as(
+      by,
+      `select public.publish_revision('${m}','${await draftOf(m)}',${await version(m)})`,
+    );
+  const published = async () =>
+    (
+      await db().query<{
+        user_id: string;
+        meeting_id: string;
+        payload_json: Record<string, unknown>;
+      }>(
+        "select user_id,meeting_id,payload_json from public.assignment_notifications where kind::text='review_published'",
+      )
+    ).rows;
+  const allMail = async () =>
+    (
+      await db().query<{ n: number }>(
+        "select count(*)::int n from private.mail_outbox",
+      )
+    ).rows[0].n;
+
+  it("tells only the sender, with title, date and time, and mails nothing", async () => {
+    const m = await fresh();
+    await submit(m);
+    const queued = await allMail();
+    await publish(m, publisher);
+    expect(await published()).toEqual([
+      {
+        user_id: id(collab),
+        meeting_id: m,
+        payload_json: {
+          title: `Borrador ${seq}`,
+          date: "2026-12-27",
+          time: "10:00",
+        },
+      },
+    ]);
+    expect(await reviewRow(m)).toBeUndefined();
+    expect(await allMail()).toBe(queued);
+  });
+
+  it("also after the draft was returned and then published by another", async () => {
+    const m = await fresh();
+    await submit(m);
+    await giveBack(m);
+    await publish(m, admin);
+    expect((await published()).map((n) => n.user_id)).toEqual([id(collab)]);
+  });
+
+  it("says nothing when the sender publishes it", async () => {
+    const m = await fresh();
+    await submit(m, admin);
+    await publish(m, admin);
+    expect(await published()).toEqual([]);
+    expect(await reviewRow(m)).toBeUndefined();
+  });
+
+  it("says nothing about a draft nobody sent", async () => {
+    const m = await fresh();
+    await publish(m, admin);
+    expect(await published()).toEqual([]);
+  });
+
+  it("says nothing to an account that is no longer approved", async () => {
+    const m = await fresh();
+    await submit(m);
+    await db().exec(
+      `update public.memberships set status='suspended' where user_id='${id(collab)}'`,
+    );
+    await publish(m, admin);
+    expect(await published()).toEqual([]);
+  });
+});
