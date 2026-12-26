@@ -44,10 +44,13 @@ export default async function Observation({
   const nav = outcome.data;
   const closed = closedMessage[nav.status];
   // Solo Programa y Administración leen lo enviado; para el resto la base responde «Forbidden».
-  const list = await readMeetingObservations(access, id);
   // Activities of the program (free time is not one) and, while the live runs,
   // the one on now. The stored value stays the activity name.
-  const live = !closed && nav.published ? await readLive(id) : null;
+  const [list, live, facts] = await Promise.all([
+    readMeetingObservations(access, id),
+    !closed && nav.published ? readLive(id) : null,
+    loadMeetingFacts(id),
+  ]);
   const snapshot = live?.ok ? live.snapshot : null;
   const names = (snapshot?.blocks ?? [])
     .filter((b) => b.kind !== "free")
@@ -58,7 +61,7 @@ export default async function Observation({
       : undefined;
   return (
     <>
-      <MeetingHeading nav={nav} facts={await loadMeetingFacts(id)} />
+      <MeetingHeading nav={nav} facts={facts} />
       <MeetingNav id={id} moment="envivo" bare />
       {query.ok && (
         <p className="notice" role="status">

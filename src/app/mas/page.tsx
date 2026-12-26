@@ -35,6 +35,26 @@ export default async function More() {
   }
   if (access.state === "pending") redirect("/pendiente");
   if (access.state === "approved") await enforceProfileGate(access);
+  // The name is asked next to the roles: neither needs the other. A failed read
+  // falls back to «Mi cuenta»: the name is only a courtesy.
+  const nameRead =
+    access.state === "approved"
+      ? Promise.resolve()
+          .then(() =>
+            access.client
+              .from("profiles")
+              .select("display_name,first_name,last_name")
+              .eq("user_id", access.user.id)
+              .maybeSingle(),
+          )
+          .then(
+            ({ data: p }) =>
+              [p?.first_name, p?.last_name].filter(Boolean).join(" ") ||
+              p?.display_name ||
+              "",
+          )
+          .catch(() => "")
+      : "";
   // U2: «Más» lists what the bottom bar does not show for this person's roles.
   // Unknown roles fall back to today's menu (visitors, failed lookups).
   const context =
@@ -62,22 +82,7 @@ export default async function More() {
           context,
         ).catch(() => ({}) as MoreCounts)
       : ({} as MoreCounts);
-  let name = "";
-  if (access.state === "approved") {
-    try {
-      const { data: p } = await access.client
-        .from("profiles")
-        .select("display_name,first_name,last_name")
-        .eq("user_id", access.user.id)
-        .maybeSingle();
-      name =
-        [p?.first_name, p?.last_name].filter(Boolean).join(" ") ||
-        p?.display_name ||
-        "";
-    } catch {
-      // The header falls back to «Mi cuenta»: the name is only a courtesy.
-    }
-  }
+  const name = await nameRead;
   const role = roleLine(context);
   const support = access.state === "approved" ? supportWhatsappHref() : null;
   return (

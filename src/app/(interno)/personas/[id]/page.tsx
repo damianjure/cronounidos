@@ -221,34 +221,67 @@ export default async function Ficha({
   const contact = contactResult.error ? null : contactResult.data;
   const mayAssign = Boolean(assignResult.data);
   const mayEditContacts = Boolean(contactsPermission.data);
-  const permissions = await teamPermissions(
-    teams,
-    { assign: mayAssign, edit: Boolean(editResult.data) },
-    (teamId, permission) => rpc(permission, teamId),
-  );
+  // The account of this person (Admin only): never read for anyone else.
+  const readAccount = async () => {
+    if (!canAdmin) return null;
+    const profiles = await a.client
+      .from("profiles")
+      .select("user_id,approved_at")
+      .eq("org_id", a.orgId)
+      .eq("person_id", id);
+    if (profiles.error) throw new Error("No se pudo cargar la ficha.");
+    const ids = (profiles.data ?? []).map((p) => p.user_id as string);
+    if (!ids.length) return null;
+    const accounts = await a.client
+      .from("memberships")
+      .select("user_id,status")
+      .eq("org_id", a.orgId)
+      .in("user_id", ids)
+      .neq("status", "deleted");
+    if (accounts.error) throw new Error("No se pudo cargar la ficha.");
+    const first = accounts.data?.[0];
+    if (!first) return null;
+    return {
+      userId: first.user_id as string,
+      status: first.status as string,
+      approved: Boolean(
+        profiles.data?.find((p) => p.user_id === first.user_id)?.approved_at,
+      ),
+    };
+  };
+  // Four independent questions about the same person: one round.
+  const [permissions, listPermissions, [referencesResult, ownResult], account] =
+    await Promise.all([
+      teamPermissions(
+        teams,
+        { assign: mayAssign, edit: Boolean(editResult.data) },
+        (teamId, permission) => rpc(permission, teamId),
+      ),
+      // The team list (add and remove this person) follows the database's own
+      // rule. «Asignar» of the organization does not answer it: a faculty's
+      // derived «asignar» is not a roster right, so ask per team.
+      teamListPermissions(teams, false, (teamId) =>
+        a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
+      ),
+      // Who leads which team, for the functions only that person or
+      // Administración change. Administración needs neither read.
+      canAdmin
+        ? [null, null]
+        : Promise.all([
+            a.client.rpc("directory_team_references", { p_org: a.orgId }),
+            a.client
+              .from("profiles")
+              .select("person_id")
+              .eq("org_id", a.orgId)
+              .eq("user_id", a.user.id)
+              .maybeSingle(),
+          ]),
+      readAccount(),
+    ]);
   const canAssign = (teamId: string) =>
     Boolean(permissions.find((entry) => entry.id === teamId)?.assign);
-  // The team list (add and remove this person) follows the database's own rule.
-  // «Asignar» of the organization does not answer it: a faculty's derived
-  // «asignar» is not a roster right, so ask per team.
-  const listPermissions = await teamListPermissions(teams, false, (teamId) =>
-    a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
-  );
   const canEditList = (teamId: string) =>
     Boolean(listPermissions.find((entry) => entry.id === teamId)?.list);
-  // Who leads which team, for the functions only that person or Administración
-  // change. Administración needs neither read.
-  const [referencesResult, ownResult] = canAdmin
-    ? [null, null]
-    : await Promise.all([
-        a.client.rpc("directory_team_references", { p_org: a.orgId }),
-        a.client
-          .from("profiles")
-          .select("person_id")
-          .eq("org_id", a.orgId)
-          .eq("user_id", a.user.id)
-          .maybeSingle(),
-      ]);
   if (referencesResult?.error || ownResult?.error)
     throw new Error("No se pudo cargar la ficha.");
   const leads = new Set(
@@ -264,72 +297,47 @@ export default async function Ficha({
       isSelf: ownResult?.data?.person_id === person.id,
       canAdmin,
     });
-  // The account of this person (Admin only): never read for anyone else.
-  let account: { userId: string; status: string; approved: boolean } | null =
-    null;
-  if (canAdmin) {
-    const profiles = await a.client
-      .from("profiles")
-      .select("user_id,approved_at")
-      .eq("org_id", a.orgId)
-      .eq("person_id", id);
-    if (profiles.error) throw new Error("No se pudo cargar la ficha.");
-    const ids = (profiles.data ?? []).map((p) => p.user_id as string);
-    const accounts = ids.length
-      ? await a.client
-          .from("memberships")
-          .select("user_id,status")
-          .eq("org_id", a.orgId)
-          .in("user_id", ids)
-          .neq("status", "deleted")
-      : { data: [], error: null };
-    if (accounts.error) throw new Error("No se pudo cargar la ficha.");
-    const first = accounts.data?.[0];
-    if (first)
-      account = {
-        userId: first.user_id as string,
-        status: first.status as string,
-        approved: Boolean(
-          profiles.data?.find((p) => p.user_id === first.user_id)?.approved_at,
-        ),
-      };
-  }
-  // The account's role in each team (Admin only: nobody else can read it).
-  let teamAccount: PersonAccount | null = null;
-  if (account) {
-    const roleRows = await a.client
-      .from("area_roles")
-      .select("team_id,level")
-      .eq("org_id", a.orgId)
-      .eq("user_id", account.userId);
-    if (roleRows.error) throw new Error("No se pudo cargar la ficha.");
-    teamAccount = {
-      userId: account.userId,
-      editable: account.status === "approved",
-      roles: Object.fromEntries(
-        (roleRows.data ?? []).map((r) => [r.team_id, r.level]),
-      ),
-    };
-  }
   // «Enlace para esta persona» (Admin, record without account): who it may be
   // made for, and the ones still open. A failed read only hides them.
-  const [targetsRead, personLinksRead] =
-    canAdmin && !account
-      ? await Promise.all([
-          a.client.rpc("person_link_targets", {
+  const [targetsRead, personLinksRead, roleRows, proposals] = await Promise.all(
+    [
+      canAdmin && !account
+        ? a.client.rpc("person_link_targets", {
             p_org: a.orgId,
             p_people: [person.id],
-          }),
-          a.client
+          })
+        : null,
+      canAdmin && !account
+        ? a.client
             .from("member_invite_links")
             .select(
               "id,created_at,expires_at,cancelled_at,redeemed_at,reference",
             )
             .eq("org_id", a.orgId)
             .eq("person_id", person.id)
-            .order("created_at", { ascending: false }),
-        ])
-      : [null, null];
+            .order("created_at", { ascending: false })
+        : null,
+      // The account's role in each team (Admin only: nobody else can read it).
+      account
+        ? a.client
+            .from("area_roles")
+            .select("team_id,level")
+            .eq("org_id", a.orgId)
+            .eq("user_id", account.userId)
+        : null,
+      memberships.some((m) => canEditList(m.team_id))
+        ? loadPendingProposals(a.client, a.orgId)
+        : new Set<string>(),
+    ],
+  );
+  if (roleRows?.error) throw new Error("No se pudo cargar la ficha.");
+  const teamAccount: PersonAccount | null = account && {
+    userId: account.userId,
+    editable: account.status === "approved",
+    roles: Object.fromEntries(
+      (roleRows?.data ?? []).map((r) => [r.team_id, r.level]),
+    ),
+  };
   const linkTargets = (targetsRead?.data ?? []) as PersonLinkTarget[];
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
   const openLinks: LinkRow[] = (personLinksRead?.data ?? [])
@@ -341,9 +349,6 @@ export default async function Ficha({
       reference: l.reference as string | null,
     }))
     .filter((l) => l.state === "pending");
-  const proposals = memberships.some((m) => canEditList(m.team_id))
-    ? await loadPendingProposals(a.client, a.orgId)
-    : new Set<string>();
   // With an approved account the ficha is the unified one: roles live in
   // «Equipos» and «Eliminar persona» sits next to «Eliminar cuenta».
   const unified = account?.status === "approved";

@@ -67,46 +67,51 @@ export default async function Account({
   // An approved account still without its data finishes «Completá tus datos» first.
   await enforceProfileGate(access);
   const client = await serverClient();
-  const { data } = await client
-    .from("profiles")
-    .select(
-      "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at,person_id",
+  // None of these needs another's answer: one round instead of five.
+  const [{ data }, hourResult, fnResult, nav, mutedResult] = await Promise.all([
+    client
+      .from("profiles")
+      .select(
+        "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at,person_id",
+      )
+      .eq("user_id", access.user.id)
+      .maybeSingle(),
+    access.client.rpc("my_task_reminder_hour"),
+    access.client.rpc("my_team_functions"),
+    // Without it the cards just do not say the level.
+    loadNavContext(
+      access.client,
+      undefined,
+      access.user.id,
+      permissionAsker(access.client),
     )
-    .eq("user_id", access.user.id)
-    .maybeSingle();
+      .then((context) => context?.areas ?? [])
+      .catch(() => []),
+    access.client.rpc("my_mail_muted"),
+  ]);
   // Read failed or the migration is not applied yet: do not trap the person.
   if (!data) redirect("/inicio");
   const provider =
     access.user.app_metadata?.provider === "google" ? "google" : "email";
-  const photo = (await avatarUrls(client, [data.avatar_path])).get(
-    data.avatar_path ?? "",
-  );
+  const [photos, memberTeams] = await Promise.all([
+    avatarUrls(client, [data.avatar_path]),
+    fetchMyTeamNames(client, data.person_id),
+  ]);
+  const photo = photos.get(data.avatar_path ?? "");
 
   // The two lookups below degrade to «nothing to show», never to an error page.
-  const hourResult = await access.client.rpc("my_task_reminder_hour");
   const reminderHour =
     hourResult.error || typeof hourResult.data !== "number"
       ? 17
       : hourResult.data;
-  const fnResult = await access.client.rpc("my_team_functions");
   const rows: MyFunction[] =
     !fnResult.error && Array.isArray(fnResult.data) ? fnResult.data : [];
   const teamIds = [...new Set(rows.map((r) => r.team_id))];
   const summary = accountTeamsSummary({
     withFunction: rows.map((r) => r.team_name),
-    member: await fetchMyTeamNames(client, data.person_id),
+    member: memberTeams,
   });
 
-  // Without it the cards just do not say the level.
-  const nav = await loadNavContext(
-    access.client,
-    undefined,
-    access.user.id,
-    permissionAsker(access.client),
-  )
-    .then((context) => context?.areas ?? [])
-    .catch(() => []);
-  const mutedResult = await access.client.rpc("my_mail_muted");
   const muted: string[] =
     !mutedResult.error && Array.isArray(mutedResult.data)
       ? mutedResult.data.map(String)

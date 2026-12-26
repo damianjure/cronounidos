@@ -233,41 +233,67 @@ export default async function People({
   if (params.person && /^[0-9a-f-]{36}$/.test(params.person))
     redirect(fichaPath(params.person, params.person));
   // ADM-8: the three remaining reads do not depend on each other.
-  const [permissions, listPermissions, nav, accessResult, generalRolesResult] =
-    await Promise.all([
-      teamPermissions(
-        teams,
-        // Editing is asked team by team: a global «edit_roles» may come from a
-        // faculty that only reaches Programa and its teams.
-        { assign: Boolean(assignResult.data), edit: canAdmin },
-        (teamId, permission) =>
-          permission === "edit_roles"
-            ? a.client.rpc("can_edit_roles_in", {
-                p_org: a.orgId,
-                p_team: teamId,
-              })
-            : permissionRpc(a.client, "has_permission", {
-                p_org: a.orgId,
-                p_permission: permission,
-                p_team: teamId,
-              }),
-      ),
-      teamListPermissions(teams, false, (teamId) =>
-        a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
-      ),
-      loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
-      canAdmin
-        ? readAll(
-            () =>
-              a.client
-                .from("memberships")
-                .select("status,profiles(person_id,approved_at)")
-                .eq("org_id", a.orgId),
-            ["id"],
-          )
-        : null,
-      a.client.rpc("can_edit_roles_in", { p_org: a.orgId, p_team: null }),
-    ]);
+  const [
+    permissions,
+    listPermissions,
+    nav,
+    accessResult,
+    generalRolesResult,
+    proposals,
+    personRequests,
+    porAprobar,
+    naming,
+  ] = await Promise.all([
+    teamPermissions(
+      teams,
+      // Editing is asked team by team: a global «edit_roles» may come from a
+      // faculty that only reaches Programa and its teams.
+      { assign: Boolean(assignResult.data), edit: canAdmin },
+      (teamId, permission) =>
+        permission === "edit_roles"
+          ? a.client.rpc("can_edit_roles_in", {
+              p_org: a.orgId,
+              p_team: teamId,
+            })
+          : permissionRpc(a.client, "has_permission", {
+              p_org: a.orgId,
+              p_permission: permission,
+              p_team: teamId,
+            }),
+    ),
+    teamListPermissions(teams, false, (teamId) =>
+      a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
+    ),
+    loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
+    canAdmin
+      ? readAll(
+          () =>
+            a.client
+              .from("memberships")
+              .select("status,profiles(person_id,approved_at)")
+              .eq("org_id", a.orgId),
+          ["id"],
+        )
+      : null,
+    a.client.rpc("can_edit_roles_in", { p_org: a.orgId, p_team: null }),
+    view === "equipos"
+      ? loadPendingProposals(a.client, a.orgId)
+      : new Set<string>(),
+    view === "personas" && assignResult.data
+      ? loadTeamPersonRequests(a.client, a.orgId, null)
+      : null,
+    canAdmin ? loadPorAprobar(a.client, a.orgId, a.user.id) : null,
+    view === "equipos"
+      ? Promise.all(
+          teams.map(async (t) => {
+            const { data } = await a.client.rpc("responsible_naming_info", {
+              p_team: t.id,
+            });
+            return [t.id, namingInfo.safeParse(data)] as const;
+          }),
+        )
+      : [],
+  ]);
   if (generalRolesResult.error)
     throw new Error("No se pudieron verificar los permisos del equipo.");
   const mayEditGeneralRoles = Boolean(generalRolesResult.data);
@@ -304,17 +330,6 @@ export default async function People({
       });
     }
   }
-  const proposals =
-    view === "equipos"
-      ? await loadPendingProposals(a.client, a.orgId)
-      : new Set<string>();
-  const personRequests =
-    view === "personas" && mayAssign
-      ? await loadTeamPersonRequests(a.client, a.orgId, null)
-      : null;
-  const porAprobar = canAdmin
-    ? await loadPorAprobar(a.client, a.orgId, a.user.id)
-    : null;
   // ADM-5: look-ups by id instead of a scan per person and per team.
   const teamIdSet = new Set(teams.map((t) => t.id));
   const roleName = new Map(roles.map((r) => [r.id, r.name]));
@@ -358,20 +373,12 @@ export default async function People({
     string,
     { canName: boolean; accounts: Set<string> }
   >();
-  if (view === "equipos")
-    await Promise.all(
-      teams.map(async (t) => {
-        const { data } = await a.client.rpc("responsible_naming_info", {
-          p_team: t.id,
-        });
-        const parsed = namingInfo.safeParse(data);
-        if (parsed.success)
-          namingByTeam.set(t.id, {
-            canName: parsed.data.canName,
-            accounts: new Set(parsed.data.accounts ?? []),
-          });
-      }),
-    );
+  for (const [teamId, parsed] of naming)
+    if (parsed.success)
+      namingByTeam.set(teamId, {
+        canName: parsed.data.canName,
+        accounts: new Set(parsed.data.accounts ?? []),
+      });
   const responsibles: Record<string, string> = {};
   for (const team of teams) {
     const lead = references.find(

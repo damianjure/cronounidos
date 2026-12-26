@@ -61,11 +61,12 @@ export default async function Schedule({
   // The pill «Mis reuniones · Todas». The ids come from reads the person
   // already has (their own assignments); a failed read is never «none».
   const scope = scopeFrom(params, filters.view);
-  const mineIds =
+  const mineRead =
     filters.view === "upcoming"
-      ? await loadMineIds(a.client, a.orgId, filters.today, a.user?.id ?? "")
-      : null;
-  const scopeIds = scope === "mine" ? mineIds : undefined;
+      ? loadMineIds(a.client, a.orgId, filters.today, a.user?.id ?? "")
+      : Promise.resolve(null);
+  // Only «Mías» needs them to ask for the list; otherwise they just feed a count.
+  const scopeIds = scope === "mine" ? await mineRead : undefined;
   if (scopeIds === null) throw new Error("No se pudo consultar el cronograma.");
   let query = a.client
     .from("meeting_list")
@@ -96,20 +97,46 @@ export default async function Schedule({
       permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
       permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
       countUpcoming(a.client, a.orgId, filters.today),
-      mineIds
-        ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
-        : Promise.resolve(null),
+      mineRead.then((ids) =>
+        ids ? countUpcoming(a.client, a.orgId, filters.today, ids) : null,
+      ),
     ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
   // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
-  const teamLeader =
-    !permission.data &&
-    (await loadMyResponsibleTeams().then(
-      (teams) => teams.length > 0,
-      () => false,
-    ));
+  const listed = rows.data?.slice(0, pageSize) ?? [];
+  const [teamLeader, faces, live] = await Promise.all([
+    permission.data
+      ? false
+      : loadMyResponsibleTeams().then(
+          (teams) => teams.length > 0,
+          () => false,
+        ),
+    // The faces of who serves are read for whoever plans (they see every team);
+    // for everyone else the detail of other people is not theirs to read.
+    permission.data && filters.view === "upcoming"
+      ? loadFaces(
+          a.client,
+          a.orgId,
+          listed.filter(
+            (m) => m.status === "draft" || m.status === "published",
+          ),
+        )
+      : (new Map() as Awaited<ReturnType<typeof loadFaces>>),
+    // A meeting that already started live is frozen: the database refuses to
+    // cancel it, so the list must not offer it. A failed read keeps the button;
+    // the action then explains the refusal.
+    rows.data?.length
+      ? a.client
+          .from("meeting_live_state")
+          .select("meeting_id, status")
+          .in(
+            "meeting_id",
+            rows.data.map((row) => row.id),
+          )
+      : null,
+  ]);
   const editableTeams = z
     .array(z.object({ id: z.uuid(), name: z.string() }))
     .parse(noteTeams.data ?? []);
@@ -121,19 +148,6 @@ export default async function Schedule({
     Boolean(filters.q) ||
     filters.status !== "all" ||
     filters.page > 1;
-  const listed = rows.data?.slice(0, pageSize) ?? [];
-  // The faces of who serves are read for whoever plans (they see every team);
-  // for everyone else the detail of other people is not theirs to read.
-  const faces =
-    permission.data && filters.view === "upcoming"
-      ? await loadFaces(
-          a.client,
-          a.orgId,
-          listed.filter(
-            (m) => m.status === "draft" || m.status === "published",
-          ),
-        )
-      : (new Map() as Awaited<ReturnType<typeof loadFaces>>);
   // The same pill travels through period, search and pages.
   const withMonth = (url: string) =>
     selectedMonth
@@ -146,23 +160,11 @@ export default async function Schedule({
         over.view === "history" && scope === "mine" ? "all" : scope,
       ),
     );
-  // A meeting that already started live is frozen: the database refuses to
-  // cancel it, so the list must not offer it. A failed read keeps the button;
-  // the action then explains the refusal.
   const startedLive = new Set<string>();
   const interruptedLive = new Set<string>();
-  if (rows.data?.length) {
-    const live = await a.client
-      .from("meeting_live_state")
-      .select("meeting_id, status")
-      .in(
-        "meeting_id",
-        rows.data.map((row) => row.id),
-      );
-    for (const entry of live.data ?? []) {
-      startedLive.add(entry.meeting_id);
-      if (entry.status === "interrupted") interruptedLive.add(entry.meeting_id);
-    }
+  for (const entry of live?.data ?? []) {
+    startedLive.add(entry.meeting_id);
+    if (entry.status === "interrupted") interruptedLive.add(entry.meeting_id);
   }
   // With nothing upcoming, whoever plans gets one card: there is nothing to
   // switch, filter or cover. A church with past meetings also gets the way back

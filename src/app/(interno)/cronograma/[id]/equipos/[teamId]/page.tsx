@@ -35,9 +35,12 @@ export default async function TeamNotes({
   if (!notes) notFound();
   const { snapshot } = notes;
   // Cached per request: the tabs below read the same thing.
-  const meeting = await loadMeetingNav(id);
+  const [meeting, canEdit] = await Promise.all([
+    loadMeetingNav(id),
+    canEditMeetings(),
+  ]);
   // Back to the meeting this content belongs to, in the view the person can open.
-  const meetingHref = (await canEditMeetings())
+  const meetingHref = canEdit
     ? `/cronograma/${id}`
     : `/cronograma/${id}/ver${originQuery(query.volver)}`;
   return (
