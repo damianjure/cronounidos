@@ -102,6 +102,29 @@ describe("Cobertura (S1, S3)", () => {
     expect(page.metadata.title).toBe("Cobertura");
   });
 
+  it("counts only what can still be completed, never a finished meeting", async () => {
+    m.rpc.mockImplementation(async (name: string) => ({
+      data:
+        name === "calendar_overview"
+          ? {
+              meetings: [
+                ...meetings.slice(1),
+                { ...meetings[0], finished: true },
+              ],
+              upcoming: [],
+            }
+          : name === "coverage_matrix"
+            ? matrix
+            : name === "coverage_scope"
+              ? "org"
+              : [],
+      error: null,
+    }));
+    const html = await draw();
+    expect(html).toContain("Culto central");
+    expect(html).not.toContain("Culto temprano");
+  });
+
   it("says the month in one line under the navigation", async () => {
     const html = await draw();
     // 8 required: 4 confirmed; unavailable 1; pending = 8 - 4 - 1 = 3 (the

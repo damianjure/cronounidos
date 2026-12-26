@@ -329,6 +329,8 @@ const reshapedLater = [
   "declined_in_meeting",
   "reset_confirmations_on_date_change",
   "ask_states",
+  // El calendario conserva las reuniones terminadas.
+  "calendar_overview",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

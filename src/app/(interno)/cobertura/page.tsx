@@ -52,7 +52,11 @@ export default async function Coverage({
     if (isDbError(calendar.error ?? matrix.error, "forbidden")) notFound();
     throw new Error("No se pudo consultar la cobertura.");
   }
-  const meetings = calendarSnapshot.parse(calendar.data).meetings;
+  // The month also lists what already finished; here only what can still be
+  // completed counts.
+  const meetings = calendarSnapshot
+    .parse(calendar.data)
+    .meetings.filter((meeting) => !meeting.finished);
   // Participants and groups join as one «Participantes» row each; a failure
   // there leaves the positions matrix intact.
   const extra = participantCoverageRows.safeParse(participants.data);
