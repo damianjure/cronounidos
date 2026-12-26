@@ -18,9 +18,10 @@ Supuestos: las plantillas de actividad no cambian (la lámina no las toca).
 - [x] T1 · S1, S2 · inline · migración `volver_en_vivo` + consola (rojo: 9 pruebas; verde: las 9)
 - [x] T2 · S3, S4 · inline · migración `quitar_del_puesto` + hoja de la persona (rojo: 8 pruebas de base; verde)
 - [x] T3 · S5 · inline · migración `plantillas_solo_coordinador` + Ajustes, editor y «Nueva reunión»
-- [ ] T4 · todas · revisión de permisos (`rls-reviewer`), recorrido por rol con antes y después, documentos
+- [x] T4 · todas · revisión de permisos (`rls-reviewer`), recorrido por rol con antes y después, documentos (`ad722e1`, `e137d42`, `1f5b347`)
 - [ ] T5 · todas · `npm run verify` y PR
 
 ## Log
 
 - L1 (26/12/2026), pedido original: «Sí, vamos con las tres como recomendás»; sobre la lámina: «Sí, aprobados».
+- 26/12/2026: `rls-reviewer` sin fallas de permisos; cuatro hallazgos menores corregidos en `e137d42` (entre ellos: quien se quita del puesto no vuelve sola con un «Puedo» posterior a ese equipo). Revisión cruzada: siete hallazgos confirmados, corregidos en `1f5b347`. Ocho roturas a propósito: las pruebas notaron las ocho. Revisión nativa (riesgo y confiabilidad): aprobada; su única sugerencia, la prueba del texto «Volver a «…»», quedó agregada.

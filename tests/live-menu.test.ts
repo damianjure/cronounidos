@@ -1,5 +1,22 @@
-import { expect, it } from "vitest";
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import { LiveActionsMenu } from "@/components/live/live-actions-menu";
 import { liveMenu } from "@/lib/live/menu";
+
+// The menu closed renders nothing: here it is drawn open.
+vi.mock("@/components/ui/dropdown-menu", () => {
+  const open = ({ children }: { children?: ReactNode }) =>
+    createElement("div", null, children);
+  return {
+    DropdownMenu: open,
+    DropdownMenuContent: open,
+    DropdownMenuItem: open,
+    DropdownMenuLabel: open,
+    DropdownMenuSeparator: open,
+    DropdownMenuTrigger: open,
+  };
+});
 
 const base = {
   canLead: false,
@@ -70,6 +87,18 @@ it("offers going back first, only with the control, running and with somewhere t
     { running: false },
   ])
     expect(liveMenu({ ...back, ...no }).more).not.toContain("previous");
+});
+
+it("says which activity «Volver» reopens", () => {
+  const html = renderToStaticMarkup(
+    createElement(LiveActionsMenu, {
+      ...liveMenu({ ...base, canGoBack: true }),
+      previousName: "Bienvenida",
+      disabled: () => false,
+      onSelect: () => {},
+    }),
+  );
+  expect(html).toContain("Volver a «Bienvenida»");
 });
 
 it("puts «Vista escenario» in the menu of who has it, after message and note", () => {
