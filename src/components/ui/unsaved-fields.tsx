@@ -5,7 +5,7 @@ import { useUnsavedChanges } from "@/components/editor/use-unsaved-changes";
 type Labels = { description?: string };
 
 /** Mounts the real guard only after someone typed: nothing to warn before that. */
-function Guard({ labels }: { labels: Labels }) {
+export function UnsavedGuard({ labels }: { labels: Labels }) {
   return <>{useUnsavedChanges(true, labels)}</>;
 }
 
@@ -36,7 +36,7 @@ export function UnsavedFields({
   }, []);
   return (
     <span ref={ref} hidden>
-      {dirty && <Guard labels={{ description }} />}
+      {dirty && <UnsavedGuard labels={{ description }} />}
     </span>
   );
 }

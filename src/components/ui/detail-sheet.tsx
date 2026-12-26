@@ -143,6 +143,17 @@ export function useDetailStack<T>(
     },
   };
 }
+/**
+ * Android hands Back to the sheet even when a question is open over it: that
+ * Back closes the question and the sheet stays.
+ */
+export function closeOrDismiss(
+  top: Pick<History, "state" | "back">,
+  close: () => void,
+) {
+  if (topEntryOwner(top.state) === "dialog") top.back();
+  else close();
+}
 export function DetailSheet({
   title,
   subtitle,
@@ -289,7 +300,7 @@ export function DetailSheet({
         // Not cancelable: the browser closes it anyway and «close» follows.
         if (!event.cancelable) return;
         event.preventDefault();
-        (onBack ?? onClose)();
+        closeOrDismiss(history, onBack ?? onClose);
       }}
       // Android closes a dialog on its own when Back is pressed again with no
       // tap in between. The sheet decides when it closes: show it and ask it.
@@ -297,7 +308,7 @@ export function DetailSheet({
         const own = dialog.current;
         if (event.target !== own || own.open) return;
         own.showModal();
-        (onBack ?? onClose)();
+        closeOrDismiss(history, onBack ?? onClose);
       }}
     >
       {content}

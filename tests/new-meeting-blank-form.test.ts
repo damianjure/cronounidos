@@ -32,6 +32,9 @@ vi.mock("react", async (original) => {
     ],
   };
 });
+vi.mock("@/components/ui/confirm-dialog", () => ({
+  useConfirm: () => [null, vi.fn()],
+}));
 vi.mock("@/components/form-feedback", () => ({
   useFormFeedback: () => ({
     ref: { current: null },

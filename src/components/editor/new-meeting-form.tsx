@@ -32,6 +32,12 @@ import {
 } from "@/components/editor/new-meeting-source";
 import { NewMeetingTeams } from "@/components/editor/new-meeting-teams";
 import { useMeetingDay } from "@/components/editor/use-meeting-day";
+import {
+  type Step,
+  TYPED_IS_LOST,
+  useNewMeetingBack,
+} from "@/components/editor/use-new-meeting-back";
+import { UnsavedGuard } from "@/components/ui/unsaved-fields";
 import { defaultCopyOptions } from "@/lib/editor/model";
 import { argentinaDate } from "@/lib/schedule-list";
 import { weekdayDateLabel } from "@/lib/date-label";
@@ -55,8 +61,6 @@ export { NewRehearsalForm } from "@/components/editor/new-rehearsal-form";
  */
 const MEETING_STEPS = ["Programa", "Personas", "Publicar"] as const;
 export const MEETING_STEPS_LABEL = MEETING_STEPS.join(" · ");
-
-type Step = "source" | "when" | "teams";
 
 const DEFAULT_START = "10:00";
 
@@ -133,6 +137,14 @@ export function NewMeetingForm({
   });
   const [step, setStep] = useState<Step>("source");
   const [path, setPath] = useState<Path | null>(null);
+  // Something written by hand that leaving would lose.
+  const [typed, setTyped] = useState(false);
+  const leaveDialog = useNewMeetingBack({
+    step,
+    typed,
+    show: setStep,
+    discard: () => setTyped(false),
+  });
   // What was last picked: going back and picking it again keeps the edits.
   const [picked, setPicked] = useState("");
   const [open, setOpen] = useState<Path | null>(bases.length ? "base" : null);
@@ -193,8 +205,10 @@ export function NewMeetingForm({
     ...attrs(name),
     disabled: pending,
     value: values[name],
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setValues((v) => ({ ...v, [name]: e.target.value })),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      setTyped(true);
+      setValues((v) => ({ ...v, [name]: e.target.value }));
+    },
   });
   /** Takes what the chosen starting point brings and moves to «¿Cuándo?». */
   function choose(next: Path, id = "") {
@@ -203,6 +217,7 @@ export function NewMeetingForm({
     const key = `${next}:${id}`;
     if (key === picked) return;
     setPicked(key);
+    setTyped(false);
     const today = argentinaDate(new Date());
     const usual = next === "base" ? bases.find((b) => b.id === id) : undefined;
     const proposal = next === "blank" ? blank : null;
@@ -317,6 +332,10 @@ export function NewMeetingForm({
         ))}
       {header?.title}
       {step === "source" && intro}
+      {leaveDialog}
+      {typed && !pending && (
+        <UnsavedGuard labels={{ description: TYPED_IS_LOST }} />
+      )}
       <section className="auth-form new-meeting">
         <form
           action={action}
