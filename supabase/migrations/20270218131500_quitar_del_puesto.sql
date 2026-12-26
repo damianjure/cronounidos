@@ -57,8 +57,11 @@ begin
   -- What was still being asked about this post has nobody behind it any more.
   update public.swap_requests set status = 'cancelled', decided_at = clock_timestamp()
    where assignment_id = a.id and status = 'pending';
+  -- The accepted ones too: whoever covered the post is no longer there.
   update public.live_replacements set status = 'cancelled', decided_at = clock_timestamp()
-   where assignment_id = a.id and status in ('needed', 'proposed');
+   where position_id = p.id and status in ('needed', 'proposed', 'accepted');
+  -- Somebody left the team's plan: it goes back to «Armando», like a «no puedo».
+  delete from private.team_ready_marks where meeting_id = m.id and team_id = p.team_id;
   update public.meetings set version = version + 1 where id = m.id;
 end $$;
 revoke all on function public.release_meeting_position(uuid, integer, uuid, public.confirmation_status, timestamptz) from public, anon;

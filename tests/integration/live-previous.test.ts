@@ -177,6 +177,37 @@ describe("going back one activity", () => {
     ]);
   });
 
+  it("leaves an activity with parts from its first part, and opens it again whole", async () => {
+    let s = await running(true);
+    s = await go(s, "next");
+    s = await go(s, "previous");
+    expect(states(s)).toEqual(["running", "pending", "pending"]);
+    expect(s.activePartId).toBeNull();
+    expect(s.blocks[1].parts.map((p) => p.status)).toEqual([
+      "pending",
+      "pending",
+    ]);
+    s = await go(s, "next");
+    expect(s.blocks[1].parts.map((p) => p.status)).toEqual([
+      "running",
+      "pending",
+    ]);
+  });
+
+  it("stays in the activity when applied changes took away the running part", async () => {
+    let s = await running(true);
+    s = await go(s, "next");
+    s = await go(s, "next_part");
+    // What apply_live_changes leaves when the running part is no longer there.
+    await db.exec(`
+      delete from private.part_executions where meeting_id='${s.meetingId}' and part_id='${s.activePartId}';
+      update public.meeting_live_state set active_part_id=null where meeting_id='${s.meetingId}';`);
+    s = await go(s, "previous");
+    expect(s.activeBlockId).toBe(s.blocks[1].id);
+    expect(s.activePartId).toBe(s.blocks[1].parts[0].id);
+    expect(states(s)).toEqual(["finished", "running", "pending"]);
+  });
+
   it("is only for who holds the control, and only while it runs", async () => {
     const second = await go(await running(), "next");
     await expect(go(second, "previous", maria)).rejects.toThrow(

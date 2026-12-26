@@ -18,11 +18,12 @@ begin
   if live.status is distinct from 'running' then return; end if;
   select max(i.confirmed_at) into since from private.live_interruptions i
    where i.meeting_id = p_meeting and i.status = 'confirmed';
-  -- A part before the running one, in the same activity.
-  if live.active_part_id is not null then
+  -- A part before the running one, in the same activity. Applied changes may
+  -- have taken the running part away: the activity is still open.
+  if live.active_block_id is not null then
     select e.block_id, e.part_id, p.title, e.actual_ended_at into block_id, part_id, name, ended
       from private.part_executions e join public.block_parts p on p.id = e.part_id
-     where e.meeting_id = p_meeting and e.block_id = live.active_block_id and e.part_id <> live.active_part_id
+     where e.meeting_id = p_meeting and e.block_id = live.active_block_id and e.part_id is distinct from live.active_part_id
      order by e.actual_started_at desc limit 1;
   end if;
   -- Otherwise the activity before, on the part it was on (if it has parts).

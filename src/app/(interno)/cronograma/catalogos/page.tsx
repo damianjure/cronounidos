@@ -479,7 +479,7 @@ export default async function Catalogos({
           {messages[params.error] ?? "No se pudo completar la operación."}
         </p>
       )}
-      {meetingsCut && (
+      {generalBases && meetingsCut && (
         <p className="notice" role="status">
           Las listas de reuniones muestran solo las {MEETINGS_LIMIT} más
           recientes; las anteriores no aparecen para elegir acá.

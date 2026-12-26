@@ -68,6 +68,7 @@ function sheet({
   closed = false,
   published = true,
   accounts = true,
+  blocked = false,
   status = "confirmed" as "confirmed" | "unavailable",
 } = {}) {
   const held = post();
@@ -94,6 +95,7 @@ function sheet({
     assignGroups: () => [],
     nobodyAsked: () => false,
     unchecked: () => false,
+    accountBlocked: () => blocked,
     withoutAccount: () => new Map(accounts ? [] : [[hugo, null]]),
   } as unknown as PositionsBoard;
   const sheets = personasSheets({
@@ -137,12 +139,14 @@ it("promises a notice only when one goes out", () => {
   expect(ask(sheet({ status: "unavailable" }))!.detail).toBe(
     "El puesto queda vacío.",
   );
+  // Suspended or deleted: the notice would reach nobody.
+  expect(ask(sheet({ blocked: true }))!.detail).toBe("El puesto queda vacío.");
   expect(ask(sheet({ accounts: false }))!.detail).toBe(
     "El puesto queda vacío. Hugo no tiene cuenta: avisale vos.",
   );
   expect(
     releaseNote(
-      { withoutAccount: () => new Map() },
+      { withoutAccount: () => new Map(), accountBlocked: () => false },
       team,
       post().assignment!,
       true,

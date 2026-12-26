@@ -28,15 +28,20 @@ export function replaceKey(
 
 /**
  * What the person learns when taken off a post. A draft tells nobody, and who
- * already said «no puede» gets no notice either.
+ * already said «no puede» or whose account is suspended gets no notice either.
  */
 export function releaseNote(
-  board: Pick<PositionsBoard, "withoutAccount">,
+  board: Pick<PositionsBoard, "withoutAccount" | "accountBlocked">,
   teamId: string,
   assignment: { personId: string; personName: string; status: string },
   published: boolean,
 ) {
-  if (!published || assignment.status === "unavailable") return "";
+  if (
+    !published ||
+    assignment.status === "unavailable" ||
+    board.accountBlocked(assignment.personId)
+  )
+    return "";
   const name = assignment.personName.split(" ")[0];
   return board.withoutAccount(teamId).has(assignment.personId)
     ? `${name} no tiene cuenta: avisale vos.`

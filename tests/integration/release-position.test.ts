@@ -187,6 +187,31 @@ describe("releasing a post", () => {
       ).toEqual([{ status: "cancelled", decided: true }]);
   });
 
+  it("closes an accepted live replacement: nobody covers that post now", async () => {
+    await db.exec(
+      `insert into public.live_replacements(org_id,meeting_id,team_id,position_id,assignment_id,original_person_id,prior_status,requested_by,status,replacement_assignment_id) values('${org}','${meeting}','${sonido}','${position}','${assignment}','${cris}','confirmed','${id(4)}','accepted','${assignment}')`,
+    );
+    await release(5);
+    expect(
+      (await db.query("select status from public.live_replacements")).rows,
+    ).toEqual([{ status: "cancelled" }]);
+  });
+
+  it("the team is no longer «Listo», so marking it again tells Coordinación", async () => {
+    await db.exec(
+      `insert into private.team_ready_marks(org_id,meeting_id,team_id) values('${org}','${meeting}','${sonido}')`,
+    );
+    const state = async () =>
+      (
+        await db.query<{ state: string }>(
+          `select state from private.team_ready_state('${meeting}','${sonido}')`,
+        )
+      ).rows[0].state;
+    expect(await state()).toBe("ready");
+    await release(5);
+    expect(await state()).toBe("building");
+  });
+
   it("only who may assign in that team can do it", async () => {
     for (const user of [4, 7, 8, 9])
       await expect(release(user)).rejects.toThrow(/Forbidden/);
@@ -219,9 +244,11 @@ describe("releasing a post", () => {
         `select public.release_meeting_position('${position}',${await version()},null,null,null)`,
       ),
     ).rejects.toThrow(/Staffing conflict/);
-    await db.exec(
-      `update public.meetings set status='cancelled' where id='${meeting}'`,
-    );
-    await expect(release(5)).rejects.toThrow(/Meeting closed/);
+    for (const status of ["cancelled", "finished"]) {
+      await db.exec(
+        `update public.meetings set status='${status}',published_revision_id='${revision}' where id='${meeting}'`,
+      );
+      await expect(release(5)).rejects.toThrow(/Meeting closed/);
+    }
   });
 });

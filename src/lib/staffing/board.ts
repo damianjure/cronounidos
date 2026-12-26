@@ -448,6 +448,8 @@ export async function loadPositionsBoard(
           known.set(p.id, null);
       return known;
     },
+    /** Suspended or deleted account: a notice would reach nobody. */
+    accountBlocked: (personId: string) => reasonOf.get(personId) === "blocked",
     /** The list of an activity's «Responsables», per team. */
     pickerTeams: () =>
       view.teams.map((t) => ({
