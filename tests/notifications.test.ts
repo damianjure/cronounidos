@@ -561,3 +561,19 @@ it("a planner notice about one post leads to that post's assignment sheet", () =
   // A swap is decided on the notice itself: its link stays as it was.
   expect(noticeLink("planner_swap_request", meeting, assignment)).toBeNull();
 });
+
+it("«pidió que revisen su cuenta» opens that person's account", () => {
+  const user = "11111111-1111-4111-8111-111111111111";
+  expect(
+    noticeLink("account_review_requested", null, null, {
+      requested_by: user,
+    }),
+  ).toEqual({ href: `/personas/${user}?cuenta=1`, label: "Ver la cuenta" });
+  // Old notices without the account stay as they were: they only inform.
+  expect(noticeLink("account_review_requested", null, null, {})).toBeNull();
+  // The list keeps the account when it reads the notice from the database.
+  expect(
+    notice("account_review_requested", { requested_by: user }).payload_json
+      .requested_by,
+  ).toBe(user);
+});

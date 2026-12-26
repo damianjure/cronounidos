@@ -54,3 +54,37 @@ it("keeps the error redirect when the database refuses", async () => {
     "redirect:/canciones?error=permiso",
   );
 });
+
+it("says the song was already there when the database returns an existing one", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "suggest_library_songs"
+      ? { data: [{ id: SONG, title: "Santo Espíritu" }], error: null }
+      : { data: SONG, error: null },
+  );
+  await expect(addLibrarySong(form("santo espiritu"))).rejects.toThrow(
+    `song=${SONG}&ficha=letra&ok=ya-estaba`,
+  );
+  // Asked before adding: afterwards the new song would be on the list too.
+  expect(m.rpc.mock.calls.map(([name]) => name)).toEqual([
+    "suggest_library_songs",
+    "add_library_song",
+  ]);
+  expect(m.rpc).toHaveBeenCalledWith("suggest_library_songs", {
+    p_org: "org",
+    p_query: "santo espiritu",
+  });
+});
+
+it("a namesake by another artist does not hide that the song was added", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "suggest_library_songs"
+      ? {
+          data: [
+            { id: "40000000-0000-4000-8000-000000000009", title: "Santo" },
+          ],
+          error: null,
+        }
+      : { data: SONG, error: null },
+  );
+  await expect(addLibrarySong(form("Santo"))).rejects.toThrow("ok=agregada");
+});

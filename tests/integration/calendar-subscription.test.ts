@@ -1,4 +1,3 @@
-import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -61,12 +60,12 @@ const assignment = (
 let db: PGlite;
 
 async function boot() {
-  const database = await createDb();
   // La ruta del feed corre en el servidor con la clave de servicio: la función
   // no se otorga a anon ni a authenticated.
-  await database.exec("create role service_role nologin");
-  for (const file of readdirSync("supabase/migrations").sort())
-    await database.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  const database = await createDb(
+    undefined,
+    "create role service_role nologin;",
+  );
   await database.exec(`
 insert into public.organizations(id,name,slug) values ('${org}','Iglesia Ficticia','cs-a'),('${otherOrg}','Otra','cs-b');
 insert into auth.users(id) values ${[admin, coordinator, programMember, anaUser, noPerson, otherUser].map((n) => `('${id(n)}')`).join(",")};

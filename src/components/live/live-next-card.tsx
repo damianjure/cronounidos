@@ -44,7 +44,6 @@ export function LiveNextCard({
   nextSongs: ReturnType<typeof useBlockSongs>[string];
 }) {
   const {
-    canStartClose,
     focus,
     waiting,
     clock,
@@ -64,7 +63,8 @@ export function LiveNextCard({
       aria-label="Próxima actividad"
     >
       {waiting && <p className="live-ready">Lista para iniciar</p>}
-      {waiting && canStartClose && (
+      {/* Starting is not enough: the server gives this list to who leads. */}
+      {waiting && snapshot.canLead && (
         <label className="field">
           Suplente del control (opcional)
           <select

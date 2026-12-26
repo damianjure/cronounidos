@@ -817,3 +817,36 @@ it("«usada el…» lives in the open song's ficha, and only that song asks for 
     .at(-1)!;
   expect(call[1]).toMatchObject({ p_ids: [s.id] });
 });
+
+it("a song in use: says where in a toast and leaves «+ Agregar» closed", async () => {
+  mount({ songs: [song(1, "Camino")] });
+  const html = await render({
+    error: "uso",
+    donde: "Domingo completo (27 dic)",
+  });
+  expect(html).toContain('data-flash-toast="No se eliminó: está en uso"');
+  expect(html).toContain(
+    'data-flash-detail="Está en Domingo completo (27 dic)."',
+  );
+  expect(html).not.toMatch(/<details class="panel add-song"[^>]*\bopen\b/);
+  expect(html).not.toContain('role="alert"');
+  // Without the places it still says what to do.
+  expect(await render({ error: "uso" })).toContain(
+    'data-flash-detail="Quitala primero de sus reuniones."',
+  );
+});
+
+it("other refusals keep their notice and open «+ Agregar» with the form", async () => {
+  mount({ songs: [song(1, "Camino")] });
+  const html = await render({ error: "datos" });
+  expect(html).toMatch(/<details class="panel add-song"[^>]*\bopen\b/);
+  expect(html).toContain('role="alert"');
+});
+
+it("a song that was already there is not announced as added", async () => {
+  mount({ songs: [song(1, "Camino")] });
+  const html = await render({ ok: "ya-estaba" });
+  expect(html).toContain('data-flash-toast="Esa canción ya estaba"');
+  expect(html).toContain('data-flash-detail="No se agregó otra vez."');
+  expect(html).not.toContain("Canción agregada");
+});

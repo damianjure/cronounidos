@@ -437,3 +437,20 @@ it("moves «Vista escenario» into «Más» for who operates, and keeps the butt
   expect(render(true)).not.toContain("live-stage-open");
   expect(render(false)).toContain("live-stage-open");
 });
+
+it("offers the substitute only to who may choose one", () => {
+  const ready = (canLead: boolean) =>
+    renderToStaticMarkup(
+      h(LiveConsole, {
+        initial: {
+          ...snapshot(true, null, canLead, "ready"),
+          canStartClose: true,
+          startedAt: null,
+          activeBlockId: null,
+        },
+      }),
+    );
+  expect(ready(true)).toContain("Suplente del control (opcional)");
+  // May start and close, but the server refuses the list to them.
+  expect(ready(false)).not.toContain("Suplente del control");
+});

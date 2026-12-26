@@ -226,6 +226,7 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .add-song > summary::-webkit-details-marker { display: none; }
 .add-song[open] > summary { margin-bottom: var(--space-2); }
 .setlist-actionbar > * { flex: 1; min-height: 44px; }
+.song-listen { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; }
 .song-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .song-sheet-actions > :last-child { grid-column: 1 / -1; }
 .song-sheet-actions .button { width: 100%; min-height: 44px; }

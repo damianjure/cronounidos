@@ -64,3 +64,16 @@ it("con canTake=true o sin dato el botón sigue (compatibilidad)", () => {
   for (const canTake of [true, null])
     expect(button(render({ canTake }), "Tomar el control")).not.toBe("");
 });
+
+it("tells the substitute what they are and when they may take over", () => {
+  const html = render({ canTake: false, isSubstitute: true });
+  expect(html).toContain(
+    "Ana tiene el control: podés mirar, no avanzar. Sos suplente: si pierde la señal y confirmaste que venís, vas a poder tomarlo.",
+  );
+  expect(html).not.toContain("si quedás confirmado en esta reunión");
+  // Everyone else reads the same as before.
+  expect(render({ canTake: false })).toContain(
+    "Podrás tomarlo si quedás confirmado en esta reunión o si pierde la señal.",
+  );
+  expect(render({ canTake: false })).not.toContain("suplente");
+});

@@ -114,6 +114,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Documentos relacionados](#documentos-relacionados)
   - [Historial de la UI en el celular, Fases 0 a 7](#historial-de-la-ui-en-el-celular-fases-0-a-7)
   - [Arreglos antes de los testers — 26/12/2026](#arreglos-antes-de-los-testers-aprobados-el-26122026)
+  - [Antes de los testers, tanda 2 — 26/12/2026](#antes-de-los-testers-tanda-2-aprobados-el-26122026)
 
 ## Parte 1 · Principios y fuentes de verdad
 
@@ -960,6 +961,7 @@ Aprobado con boceto y Revisión de flujo; reemplaza lo anterior donde choque.
   - **Grilla del celular:** filas de 46 px separadas por una línea, sin cajas. El número y las marcas crecen con la letra hasta un tope (40 y 26 px).
   - **Debajo del mes:** sin día elegido, «Lo que sigue en enero» con cinco reuniones y «Ver las N»; un mes terminado dice «Reuniones de…». La ficha de la fecha va en ciruela si te toca. Al tocar un día se ven sus reuniones, por hora: tu puesto y tu respuesta, y cuántas confirmaciones faltan («Faltan 8 de 13 confirmaciones»), nunca un porcentaje. «Ver lo que sigue» vuelve.
   - Si no se pueden leer tus asignaciones, lo dice; no aparece como «no te toca».
+  - **Lo que ya pasó (26/12/2026):** una reunión terminada queda en su día, atenuado, con «Finalizada» en lugar de la cobertura (sin «!», sin color y sin confirmaciones) y no entra en «Lo que sigue», aunque sea de hoy. Un día pasado en el que serviste lleva el número pintado y dice «Te tocó: <puesto>», sin la respuesta. Cobertura no cuenta las terminadas.
   - **Escritorio:** conserva los chips; suma el aro de hoy, el número pintado y «Lo que sigue» en el panel del costado.
 - **Entrada de un día:** se muestra el título guardado de la reunión (el mismo que en Cronograma); una reunión de equipo agrega el nombre del equipo y no dice «Sin tipo». La cobertura (borde, porcentaje y leyenda) la ven Admin y Coordinación (toda la reunión) y cada Responsable de equipo (solo la de su equipo, y la pantalla lo dice: «de tu equipo»). Al resto los números no le llegan.
 - **Enlace del teléfono:** el primero se genera sin preguntar; reemplazar o quitar uno pide confirmación.
@@ -1579,6 +1581,19 @@ El propietario los aprobó sobre dos imágenes de antes y después. Las reglas p
 - **Feedback enviado:** la Bandeja vuelve arriba con «Feedback enviado. Lo leen Admin y vos.». Si se avisó a un equipo o a su responsable, dice solo «Feedback enviado.», porque también lo leen ellos.
 - **Nueva nota:** Nota, Para, Reunión (opcional) y «Mencionar a (opcional)» plegado; si vuelve un borrador con personas marcadas, se abre solo.
 - **Textos:** «Se agregó «Mensaje» al final.», «Nadie confirmó», «Motivo para asignar igual», «Podés asignar igual, con un motivo.» y «Se abre en el editor.». La línea «Los campos marcados con * son obligatorios» solo va donde hay un campo marcado.
+
+### Antes de los testers, tanda 2 (aprobados el 26/12/2026)
+
+El propietario los aprobó sobre tres imágenes de antes y después. La regla del campo obligatorio está en `DESIGN.md › Contratos de interacción`; acá, lo de cada pantalla:
+
+- **Actividad › Más › «+ Nuevo mensaje»:** «Escribí un título de hasta 200 caracteres.» va en rojo debajo de «Título».
+- **En vivo:** «Suplente del control (opcional)» se muestra solo a quien puede elegirlo. El suplente que todavía no puede tomar el control lee «Sos suplente: si pierde la señal y confirmaste que venís, vas a poder tomarlo.».
+- **Aprobar una cuenta:** «Teléfono: 11 5555 0142» debajo del correo, solo para Admin y solo si la persona lo cargó.
+- **Bandeja › Leer:** «Inés Vidal pidió que revisen su cuenta» abre esa cuenta.
+- **Equipos › Roles:** eliminar un rol en uso deja en Roles, con un solo cartel: «Este rol está en uso y no se puede eliminar. Podés desactivarlo desde Editar.». Un nombre repetido, aunque cambien tildes o mayúsculas, dice «Ya existe un rol con ese nombre en este equipo.».
+- **Canciones:** eliminar una en uso muestra el aviso flotante «No se eliminó: está en uso» con las reuniones donde está. Agregar una que ya estaba abre esa canción con «Esa canción ya estaba. No se agregó otra vez.».
+- **Setlist, hoja de una canción:** arriba, «Spotify» y «YouTube», cada uno solo si está cargado, para todo Música.
+- **Setlist vacío para Sonido y Sonido Stream:** tarjeta con «Todavía no hay canciones» y «Cuando Música las cargue, las ves acá.».
 
 ### Correos (aprobado el 21/12/2026)
 

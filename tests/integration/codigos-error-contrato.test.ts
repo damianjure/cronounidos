@@ -329,6 +329,8 @@ const reshapedLater = [
   "declined_in_meeting",
   "reset_confirmations_on_date_change",
   "ask_states",
+  // El calendario conserva las reuniones terminadas.
+  "calendar_overview",
   // Antes de los testers, tanda 2: aviso al publicar lo enviado a revisión y
   // los cambios pendientes de quien sale del equipo.
   "clear_meeting_review",

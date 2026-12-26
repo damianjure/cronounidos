@@ -63,6 +63,8 @@ export type SongsQuery = {
   interprete?: string;
   ok?: string;
   error?: string;
+  /** With `error=uso`: the meetings that use the song. */
+  donde?: string;
   /** La canción cuya ficha está abierta y qué pestaña de ella (7.4). */
   song?: string;
   ficha?: string;
@@ -126,7 +128,10 @@ export async function SongsLibrary({
         }[])
       : [];
   const addOpen =
-    Boolean(nuevo) || query.agregar === "1" || Boolean(query.error);
+    Boolean(nuevo) ||
+    query.agregar === "1" ||
+    // «En uso» is about deleting a song, not about this form.
+    Boolean(query.error && query.error !== "uso");
   const addPanel = canLoad ? (
     <details className="panel add-song" open={addOpen || undefined}>
       <summary>+ Agregar</summary>
@@ -184,7 +189,9 @@ export async function SongsLibrary({
               ? "Agregada a la reunión"
               : query.ok === "eliminada"
                 ? "Canción eliminada"
-                : "Canción agregada";
+                : query.ok === "ya-estaba"
+                  ? "Esa canción ya estaba"
+                  : "Canción agregada";
   const okDescription = !query.ok
     ? ""
     : query.ok === "letra-deshecha"
@@ -199,17 +206,28 @@ export async function SongsLibrary({
               ? "Quedó en la primera actividad de música de la próxima reunión."
               : query.ok === "eliminada"
                 ? "Ya no está en la biblioteca."
-                : "Quedó en la biblioteca.";
+                : query.ok === "ya-estaba"
+                  ? "No se agregó otra vez."
+                  : "Quedó en la biblioteca.";
   const flash = (
     <>
       {query.ok && !query.song && (
         <FlashToast message={okMessage} description={okDescription} />
       )}
-      {query.error && (
+      {query.error === "uso" && (
+        <FlashToast
+          tone="error"
+          message="No se eliminó: está en uso"
+          description={
+            query.donde
+              ? `Está en ${query.donde}.`
+              : "Quitala primero de sus reuniones."
+          }
+        />
+      )}
+      {query.error && query.error !== "uso" && (
         <p className="notice" role="alert">
-          {query.error === "uso"
-            ? "La canción está en uso: quitala primero de sus reuniones."
-            : (errorText[query.error] ?? errorText.datos)}
+          {errorText[query.error] ?? errorText.datos}
         </p>
       )}
     </>

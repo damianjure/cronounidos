@@ -2,6 +2,7 @@
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { safeUrl, type CatalogItem } from "@/lib/editor/model";
+import { showFieldError } from "@/lib/invalid-fields";
 import type { FormResult } from "@/lib/ux-forms";
 
 export type Preacher = { canSee: boolean; canHide: boolean };
@@ -75,9 +76,15 @@ export function NewMessage({
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const savedId = useRef<string | undefined>(undefined);
+  const titleField = useRef<HTMLInputElement>(null);
   async function add() {
     if (!title.trim() || title.trim().length > 200) {
-      setMessage("Escribí un título de hasta 200 caracteres.");
+      setMessage("");
+      if (titleField.current)
+        showFieldError(
+          titleField.current,
+          "Escribí un título de hasta 200 caracteres.",
+        );
       return;
     }
     if (slidesUrl.trim() && !safeUrl.safeParse(slidesUrl.trim()).success) {
@@ -115,6 +122,7 @@ export function NewMessage({
         <label className="field" htmlFor={ids[0]}>
           Título
           <input
+            ref={titleField}
             id={ids[0]}
             maxLength={200}
             value={title}

@@ -4,6 +4,7 @@ import { browserBarColor } from "@/lib/design-tokens";
 import { ThemeProvider, useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { watchInvalidFields } from "@/lib/invalid-fields";
 import { ensureOfflineShell } from "@/lib/pwa-shell";
 import { z } from "zod";
 import { DisplayModeProvider } from "./display-mode";
@@ -49,6 +50,7 @@ function BrowserThemeColor() {
 }
 export function Providers({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  useEffect(watchInvalidFields, []);
   useEffect(() => {
     ensureOfflineShell(path).catch(() => {});
   }, [path]);
