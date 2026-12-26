@@ -79,6 +79,17 @@ describe("deleting a song with saved lyrics", () => {
     );
   });
 
+  it("is refused while a shared setlist still shows it", async () => {
+    const song = await newSong();
+    await db.exec(
+      `insert into public.repertoire_shared(meeting_id,org_id,version,items) values('${meeting}','${org}',1,'[{"songId":"${song}","position":0}]')`,
+    );
+    expect(await remove(song)).toMatch(/Song in use/);
+    expect(await rows("public.songs", song, "id")).toBe(1);
+    await db.exec("delete from public.repertoire_shared");
+    expect(await remove(song)).toBe("ALLOWED");
+  });
+
   it("is refused while an activity has it", async () => {
     const song = await newSong();
     await db.exec(

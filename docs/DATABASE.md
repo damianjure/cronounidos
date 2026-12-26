@@ -360,3 +360,10 @@ No cambian filas guardadas y pueden ir antes que el código.
 - En lo que ya pasó, `served` trae el rol y el equipo que quien llama tenía confirmados, o nada. Usa la regla de `notice_visible_assignments` (asignación vigente y dentro del programa publicado); un integrante no puede deducirlo por RLS porque no lee `block_assignment_links`.
 - Solo entran las terminadas del rango pedido, para que el historial no pese en cada visita.
 - Pruebas: `tests/integration/calendar-finished-meetings.test.ts`.
+
+## Antes de los testers, tanda 2 (migraciones `20270218130900` a `20270218131200`, 26/12/2026, aplicadas)
+
+- `20270218130900` y `20270218131000`: aviso `review_published`. `private.clear_meeting_review` lo crea para quien mandó el borrador cuando otra persona lo publica; no sale por correo y vence como `review_returned`. Si `apply_live_changes` publica un borrador y queda otro posterior en revisión, esa revisión sigue y no hay aviso.
+- `20270218131100`: `private.cancel_left_swaps()` pasa a `cancelled` los pedidos de cambio que ya no se pueden aprobar porque alguien salió del equipo. Corre al final de la transacción cuando cambia `team_memberships`, se retira un equipo de un ensayo o un puesto pasa a «No puedo», y una vez al aplicarla. **Es la única que cambia filas guardadas.**
+- `20270218131200`: eliminar una canción se lleva su historial de letra, la revisión de Multimedia, la copia de letra y las voces guardadas. `repertoire_items` y `block_songs` siguen impidiendo eliminar una canción en uso, y `private.keep_shared_song` hace lo mismo con la que solo está en un setlist ya compartido (`repertoire_shared.items`, JSON sin clave), que es lo que muestra una reunión terminada.
+- Pruebas: `mail-review`, `live-pending-changes`, `swap-leaves-team`, `swap-requests` y `song-delete-history`, en `tests/integration/`.

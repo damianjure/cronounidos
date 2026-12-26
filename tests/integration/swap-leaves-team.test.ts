@@ -89,6 +89,18 @@ select private.take_team_off_rehearsal('${id(910)}',false);`);
   });
 });
 
+describe("a post answered «No puedo» after its holder left the list", () => {
+  it("cancels the request, which could not be approved any more", async () => {
+    await request();
+    await leave(ana);
+    expect(await swap()).toEqual(pending);
+    await db.exec(
+      `update public.assignments set status='unavailable' where id='${assignment}'`,
+    );
+    expect(await swap()).toEqual(cancelled);
+  });
+});
+
 describe("a swap that can still be approved", () => {
   it("stays pending through «No puedo» and is approved", async () => {
     await db.exec(

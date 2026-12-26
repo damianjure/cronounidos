@@ -1,14 +1,24 @@
 -- Whoever sent a draft to review is told when somebody else publishes it
 -- (owner decision 26/12/2026). Same trigger as before (meetings_clear_review):
--- the review row still goes away on every publish; if there was one, its sender
--- gets one in-app notice with title, date and time. No mail: no mail trigger
--- reacts to this kind. An account that is no longer approved gets none.
+-- the review row still goes away when its draft is published; if there was one,
+-- its sender gets one in-app notice with title, date and time. No mail: no mail
+-- trigger reacts to this kind. An account that is no longer approved gets none.
+-- apply_live_changes can publish one draft and leave a later one. If the one under
+-- review is the later one it is still waiting: its review stays, and moves with
+-- the version so it does not read as edited after being sent.
 -- Reverse: put back private.clear_meeting_review from 20261103091900.
 -- Re-runnable.
 create or replace function private.clear_meeting_review() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare r private.meeting_reviews;
 begin
+  if new.draft_revision_id is not null and not exists (
+    select 1 from private.meeting_reviews w
+    where w.meeting_id = new.id and w.revision_id = new.published_revision_id) then
+    update private.meeting_reviews set submitted_version = new.version
+    where meeting_id = new.id and submitted_version = old.version;
+    return null;
+  end if;
   delete from private.meeting_reviews where meeting_id = new.id returning * into r;
   if r.meeting_id is null or new.published_revision_id is null
     or auth.uid() is null or r.submitted_by = auth.uid() then

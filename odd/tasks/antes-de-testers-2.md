@@ -34,11 +34,14 @@ Fuera de alcance: «Compartir setlist» como botón principal para un Integrante
 - [x] T2 · 254abc4 · S3, S4 · en línea
 - [x] T3 · 176fa53 · S5, S6, S7, S8 · en línea
 - [x] T4 · be68899 · S9, S10, S11, S12 · en línea
-- [ ] T5 · S13, S14, S15 · delegada, en paralelo (superficies separadas), con revisión de `rls-reviewer`
-- [ ] T6 · recorrido en la app a 360 px, medición, documentos y verificación
+- [x] T5 · S13, S14, S15 · delegada, en paralelo (superficies separadas), con revisión de `rls-reviewer` · ed97dad y el commit siguiente
+- [x] T6 · recorrido en la app a 360 px, medición, documentos y verificación
 
 ## Log
 
 - L1 (26/12/2026): «Seguí con los pendientes que quedan»
 - L2 (26/12/2026): «Sí, aprobados» (los doce cambios de las láminas y los tres arreglos).
 - L3 (26/12/2026): pruebas en rojo antes del código (29 y 5 fallas, por lo esperado) y en verde después. Recorrido en la app local a 360 px con diez cuentas; 17 pantallas con formularios sin completar, todas con el mensaje debajo del campo. Aire medido en claro y oscuro: dentro de regla (el único «✗», en Canciones, es un texto oculto para lectores de pantalla que ya estaba).
+- L4 (26/12/2026): «Cuando estén los dos PR, fusionalos y publicá».
+- L5 (26/12/2026): base de datos. `rls-reviewer` encontró un aviso falso con cambios en vivo, un pedido que quedaba trabado y una canción de un setlist compartido que se podía borrar; los tres se corrigieron con su prueba en rojo primero, y una segunda vuelta encontró una revisión colgada que también se corrigió. Las tres fallas originales se reprodujeron en la app local antes de aplicar las migraciones y se repitieron después: el pedido imposible pasó a cancelado y el otro pendiente quedó igual; la canción sin uso se eliminó; quien mandó el borrador recibió «Se publicó tu borrador».
+- L6 (26/12/2026): «Sí, vamos con las tres como recomendás» (Volver en vivo, Quitar del puesto y plantillas solo de Admin y Coordinador). Va en otra tanda, con boceto antes.

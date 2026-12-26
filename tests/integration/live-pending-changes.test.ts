@@ -372,3 +372,65 @@ insert into private.part_executions(meeting_id,part_id,block_id,actual_started_a
   );
   expect(Number(open.rows[0].n)).toBe(0);
 });
+
+// S13: with several drafts around a live meeting, the review and its notice
+// follow the draft that was actually published.
+const underReview = async (m: string) => {
+  const { rows } = await db.query<{
+    notices: number;
+    reviews: number;
+    stale: boolean | null;
+  }>(
+    `select (select count(*)::int from public.assignment_notifications where meeting_id='${m}' and user_id='${carlos}' and kind::text='review_published') notices,
+      (select count(*)::int from private.meeting_reviews where meeting_id='${m}') reviews,
+      (select r.submitted_version<>x.version from private.meeting_reviews r join public.meetings x on x.id=r.meeting_id where r.meeting_id='${m}') stale`,
+  );
+  return rows[0];
+};
+const proposal = async (m: string, name: string) => {
+  const base = snapshotSchema.parse(
+    await rpc(carlos, "get_draft_snapshot", [m]),
+  );
+  return snapshotSchema.parse(
+    await rpc(carlos, "save_editor_snapshot", [
+      m,
+      base.version,
+      meta,
+      [{ ...base.blocks[0], name }, ...base.blocks.slice(1)],
+    ]),
+  ).version;
+};
+const applyLive = async (m: string) => {
+  const before = await revisions(m);
+  const p = await pendingOf(ana, m);
+  await rpc(ana, "apply_live_changes", [m, p.revisionId, false]);
+  expect((await revisions(m)).p).not.toBe(before.p);
+};
+
+it("aplicar un borrador en vivo no avisa ni cierra la revisión de otro posterior", async () => {
+  const { m, draft } = await live();
+  await save(m, draft, (b) => [{ ...b[0], name: "Primera cambiada" }, b[1]]);
+  await rpc(ana, "send_live_changes", [m]);
+  const v = await proposal(m, "Otra propuesta");
+  await rpc(carlos, "submit_meeting_for_review", [m, v]);
+  await applyLive(m);
+  expect(await underReview(m)).toEqual({
+    notices: 0,
+    reviews: 1,
+    stale: false,
+  });
+  // Y cuando ese también se aplica, sí se publicó.
+  await rpc(ana, "send_live_changes", [m]);
+  await applyLive(m);
+  expect(await underReview(m)).toEqual({ notices: 1, reviews: 0, stale: null });
+});
+
+it("aplicar en vivo el borrador en revisión la cierra y avisa, aunque haya otro sin enviar", async () => {
+  const { m } = await live();
+  const v = await proposal(m, "Propuesta enviada");
+  await rpc(carlos, "submit_meeting_for_review", [m, v]);
+  await rpc(ana, "send_live_changes", [m]);
+  await proposal(m, "Propuesta sin enviar");
+  await applyLive(m);
+  expect(await underReview(m)).toEqual({ notices: 1, reviews: 0, stale: null });
+});

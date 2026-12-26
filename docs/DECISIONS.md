@@ -1,5 +1,13 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Volver en vivo, puesto vacío y plantillas — 26/12/2026
+
+Decisión del propietario, sin construir todavía; las dos primeras esperan su boceto.
+
+- **En vivo:** se agrega «Volver» para corregir un «Finalizar y avanzar» tocado por error.
+- **Puestos:** se agrega «Quitar del puesto», que lo deja vacío sin anotar que la persona no puede.
+- **Plantillas de reunión:** crearlas, renombrarlas y eliminarlas es solo de Admin y el Coordinador. Aclara lo del 25/11/2026, que decía lo mismo pero lo ataba a `can_edit_meetings`, que incluye al Integrante de Coordinación.
+
 ## «Responder» y «Avisos»: un nombre por lugar — 13/12/2026
 
 El menú que abre `/respuestas` se llama «Responder»; la campana, que abre `/avisos`, se llama «Avisos» (antes el menú decía «Avisos» y la página de la campana «Notificaciones»). Origen: auditoría de gestión de personas; se aplica en la tanda 7 de [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md).

@@ -336,6 +336,7 @@ const reshapedLater = [
   "clear_meeting_review",
   "cancel_left_swaps",
   "swaps_follow_team",
+  "keep_shared_song",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
