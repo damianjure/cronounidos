@@ -19,14 +19,16 @@ beforeAll(async () => {
 afterAll(async () => await x?.w.db.close());
 
 const date = (offset: number) => `current_date+${offset}`;
-async function meeting(offset: number) {
+async function meeting(offset: number, block?: string) {
   const m = id(2000 + ++seq);
   const rev = id(2100 + seq);
   await db().exec(
     `insert into public.meetings(id,org_id,title,date,start_local_time)
        values('${m}','${org}','Reunión ${seq}',${date(offset)},'10:00');
-     insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
-       values('${rev}','${org}','${m}',1,'${id(U.admin)}',now()+interval '${offset} days','Reunión ${seq}',${date(offset)},'10:00',now());
+     insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time)
+       values('${rev}','${org}','${m}',1,'${id(U.admin)}',now()+interval '${offset} days','Reunión ${seq}',${date(offset)},'10:00');
+     ${block ? `insert into public.meeting_blocks(id,org_id,revision_id,name,sort_order,duration_seconds,team_id) values('${block}','${org}','${rev}','Alabanza',1,600,'${x.teams.music}');` : ""}
+     update public.meeting_revisions set published_at=now() where id='${rev}';
      update public.meetings set published_revision_id='${rev}',status='published' where id='${m}'`,
   );
   return m;
@@ -178,69 +180,23 @@ describe("moving the meeting after a «No puedo»", () => {
   });
 });
 
-describe("«unavailable» that is not the person's «No»", () => {
-  it("does not count a replacement asked for by somebody else", async () => {
-    await sayCan(60);
-    await sayCan(61);
-    const ask = async (offset: number, who: number) => {
-      const m = await meeting(offset);
-      const post = await assign(m);
+describe("an activity whose person was put there by another team", () => {
+  it("counts the «No puedo» all the same", async () => {
+    await sayCan(70);
+    const block = id(5000 + ++seq);
+    const m = await meeting(70, block);
+    const place = async () => {
+      const assignment = id(4000 + ++seq);
       await db().exec(
-        `insert into public.meeting_live_state(meeting_id,org_id,revision_id,status,started_at,version)
-           select id,org_id,published_revision_id,'running',now(),1 from public.meetings where id='${m}'`,
+        `insert into public.assignments(id,org_id,meeting_id,block_id,person_id,team_id)
+           values('${assignment}','${org}','${m}','${block}','${P.musicCollab}','${x.teams.sound}')`,
       );
-      await x.w.as(
-        who,
-        `select public.request_live_replacement('${post}','Prueba')`,
-      );
-      expect(await status(post)).toBe("unavailable");
-      return status(await assign(m));
+      return assignment;
     };
-    expect(await ask(60, U.musicResp)).toBe("confirmed");
-    expect(await ask(61, U.musicCollab)).toBe("pending");
-  });
-
-  it("does not count a team taken off a rehearsal, where auto-confirm works", async () => {
-    const day = 8;
-    await sayCan(day, x.teams.sound, P.soundCollab, U.soundCollab);
-    const rehearsal = (
-      await x.w.as<{ id: string }>(
-        U.musicResp,
-        `select (public.create_team_rehearsal('${x.teams.music}',
-           jsonb_build_object('title','Ensayo','date',(${date(day)})::text,
-             'startLocalTime','20:00','timezone','America/Argentina/Buenos_Aires'))->>'id') id`,
-      )
-    ).rows[0].id;
-    const join = async () => {
-      const invitation = (
-        await x.w.as<{ id: string }>(
-          U.musicResp,
-          `select public.invite_team_to_rehearsal('${rehearsal}','${x.teams.sound}') id`,
-        )
-      ).rows[0].id;
-      await x.w.as(
-        U.soundResp,
-        `select public.respond_rehearsal_invitation('${invitation}',true)`,
-      );
-      return invitation;
-    };
-    const place = () =>
-      assign(rehearsal, x.teams.sound, P.soundCollab, U.soundResp);
-    const invitation = await join();
     const first = await place();
     expect(await status(first)).toBe("confirmed");
-    await x.w.as(
-      U.musicResp,
-      `select public.withdraw_rehearsal_team('${invitation}')`,
-    );
-    expect(await status(first)).toBe("unavailable");
-    await join();
-    const second = await place();
-    expect(await status(second)).toBe("confirmed");
-    // Their own «No» after that still counts. A rehearsal that was never
-    // published takes no answer through the public call, so it is written as is.
     await db().exec(
-      `update public.assignments set status='unavailable', responded_at=clock_timestamp() where id='${second}'`,
+      `update public.assignments set status='unavailable', responded_at=clock_timestamp() where id='${first}'`,
     );
     expect(await status(await place())).toBe("pending");
   });

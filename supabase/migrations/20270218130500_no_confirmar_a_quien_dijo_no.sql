@@ -6,11 +6,11 @@
 -- the decline stands until they say «Puedo» for the day again (an answer to
 -- the team or an offered day).
 --
--- An «unavailable» the person did not say is not a decline, told apart with
--- what is already stored: leaving the team (20270218124700), a replacement
--- asked for by somebody else, and a team taken off a rehearsal (the withdrawal
--- is logged between the change of the post and its time). Anything else counts
--- as a decline, which only leaves the row pending.
+-- The team is either the one the person was put in with or the one that owns
+-- the post or activity: the callers use one or the other. Leaving the team is
+-- not a decline (20270218124700). Any other «unavailable» counts as one, also
+-- a replacement asked for by somebody else or a team taken off a rehearsal: it
+-- only leaves the row pending, so at worst the person is asked once more.
 --
 -- confirm_if_available: body of 20261115090000 with the date condition of
 -- 20270123100000 and the «Sí, voy a servir» of 20270218125400, plus that
@@ -24,21 +24,11 @@ create or replace function private.declined_in_meeting(p_meeting uuid, p_team uu
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.assignments a
+    left join public.meeting_required_positions p on p.id = a.position_id
+    left join public.meeting_blocks b on b.id = a.block_id
     where a.meeting_id = p_meeting and a.person_id = p_person and a.status = 'unavailable'
-      and private.assignment_team(a.id) = p_team
+      and (private.assignment_team(a.id) = p_team or coalesce(p.team_id, b.team_id) = p_team)
       and not private.left_with_team(a.id)
-      and not exists (
-        select 1 from public.live_replacements l
-        where l.assignment_id = a.id and l.status not in ('cancelled', 'returned')
-          and not exists (select 1 from public.profiles pr
-            where pr.user_id = l.requested_by and pr.person_id = a.person_id))
-      and not exists (
-        select 1 from public.rehearsal_invitation_events e
-        where e.meeting_id = a.meeting_id and e.team_id = p_team and e.event = 'withdrawn'
-          and e.at <= a.responded_at
-          and e.at >= (select max(v.at) from public.assignment_events v
-            where v.assignment_id = a.id and v.event = 'changed'
-              and v.details_json->>'status' = 'unavailable'))
       and not exists (
         select 1 from private.availability_requests r
         where r.team_id = p_team and r.person_id = p_person

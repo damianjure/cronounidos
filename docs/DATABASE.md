@@ -240,7 +240,7 @@ Cada fila de `history` de `get_meeting_staffing` suma `replacementPersonId` y `r
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:
 
 1. `search_path` fijado vacío (`set search_path=''`).
-2. Sin `EXECUTE` para `anon`, salvo `public_agenda`.
+2. Sin `EXECUTE` para `anon`, salvo la agenda pública y las lecturas mínimas que lista el test. `member_link_state` (26/12/2026) devuelve a quien ya tiene el token de un enlace una sola palabra con su estado; nunca la persona, el equipo, la organización ni el nivel.
 3. Si `anon` o `authenticated` pueden ejecutarla, su cuerpo llama a un helper `private.*(...)` o a `auth.uid()`. Excepción documentada: `public_agenda` (proyección pública mínima). Las funciones solo para `service_role` (worker de correo) no requieren guarda de usuario.
 
 4. En el schema `private`, ninguna función `SECURITY DEFINER` conserva el `EXECUTE` que Postgres concede a `PUBLIC` por defecto; los grants a `anon`/`authenticated` son explícitos. Desde `20261027090000_private_definer_revoke_public` (aplicada al Supabase compartido el 26/10/2026).
@@ -342,3 +342,13 @@ En orden: tipo de aviso `availability_asked` (solo el valor del enum); `private.
 - «No puedo» avisa solo a quien preguntó mientras pueda recibirlo; si no, a los destinatarios habituales.
 - Cambio de fecha, reemplazo o quitar a la persona borran la pregunta.
 - Pruebas: `tests/integration/assignment-asks.test.ts`.
+
+## Arreglos antes de los testers (migraciones `20270218130400` a `20270218130700`, 26/12/2026, **locales, sin aplicar**)
+
+No cambian filas guardadas y pueden ir antes que el código.
+
+- `20270218130400`: `public.member_link_state(token)`, estado de un enlace para quien no inició sesión.
+- `20270218130500`: `private.declined_in_meeting(reunión, equipo, persona, día)`. Un «No puedo» vale hasta que la persona vuelva a decir «Puedo» para ese día: no se la confirma sola al reasignarla ni al mover la fecha (`confirm_if_available`, `reset_confirmations_on_date_change`), y se le puede volver a preguntar (`ask_states`). Vale para esa reunión, no para otra del mismo día.
+- `20270218130600`: `public.unreachable_people(org)`, personas activas sin cuenta (`none`) o con la cuenta suspendida o eliminada (`blocked`). La lee quien puede editar reuniones; quien solo asigna, las de sus equipos.
+- `20270218130700`: al cancelar una reunión, un solo aviso por persona. El correo sigue nombrando todos sus puestos.
+- Pruebas: `anonymous-link-state`, `declined-not-autoconfirmed`, `unreachable-people` y `cancel-one-notice`, en `tests/integration/`.
