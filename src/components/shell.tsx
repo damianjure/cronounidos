@@ -277,6 +277,9 @@ export function Shell({
               href={href}
               aria-current={href === bottomOwner ? "page" : undefined}
               data-live-link={live ? "" : undefined}
+              // The stylesheet hides the visible label on very large text, so
+              // the name cannot come from it.
+              aria-label={mark ? undefined : label}
             >
               <Icon size={22} />
               {/* With a badge the link is named by the hidden text, not by

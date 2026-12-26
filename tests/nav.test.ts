@@ -361,10 +361,49 @@ it("bottom bar links carry their own accessible name and hide the label only on 
   );
 });
 
-// The name a screen reader computes from the content: what is not aria-hidden.
-// An aria-label would replace it, and axe flags one that skips the drawn number.
+it("every bottom bar link keeps a name when the stylesheet hides its label", () => {
+  mock.context = member;
+  for (const counts of [
+    { pending: 0, unread: 0 },
+    { pending: 4, unread: 0 },
+  ]) {
+    mock.counts = counts;
+    const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
+    const bar = html.slice(html.indexOf('class="bottom-nav"'));
+    const names = Array.from(
+      bar
+        .slice(0, bar.indexOf("</nav>"))
+        .matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g),
+      ([, attributes, content]) =>
+        attributes.match(/aria-label="([^"]*)"/)?.[1] ??
+        // display: none takes the label out of the accessibility tree too.
+        content
+          .replace(/<span class="bottom-nav-label"[^>]*>[\s\S]*?<\/span>/g, "")
+          .replace(
+            /<(svg|span)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g,
+            "",
+          )
+          .replace(/<[^>]+>/g, "")
+          .trim(),
+    );
+    expect(names.length).toBeGreaterThan(2);
+    expect(names.filter((name) => !name)).toEqual([]);
+    expect(names).toContain("Más");
+    expect(names).toContain(
+      counts.pending ? "Bandeja, 4 esperan respuesta" : "Bandeja",
+    );
+  }
+});
+
+// The name a screen reader computes: aria-label, else the content that is not
+// aria-hidden. An aria-label replaces the content and axe flags one that skips
+// a drawn number, so it is allowed only on a link with no mark drawn on it.
 function linkName({ tag, content }: { tag: string; content: string }) {
-  expect(tag.slice(0, tag.indexOf(">"))).not.toContain("aria-label");
+  const label = tag.slice(0, tag.indexOf(">")).match(/aria-label="([^"]*)"/);
+  if (label) {
+    expect(content).not.toMatch(/more-count|notice-dot/);
+    return label[1];
+  }
   return content
     .replace(/<(svg|span)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, "")
     .replace(/<[^>]+>/g, "")
