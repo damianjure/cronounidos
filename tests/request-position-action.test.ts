@@ -54,7 +54,7 @@ describe("requestPosition", () => {
       p_meeting: meeting,
       p_to_team: team,
       p_to_user: null,
-      p_body: "Pedí 1 puesto de Guitarra en Música. Falta elegir quién.",
+      p_body: "Hay 1 puesto nuevo de Guitarra en Música. Falta elegir quién.",
     });
   });
 

@@ -190,6 +190,9 @@ export async function loadPositionsBoard(
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
   const servedByTeam = new Map<string, ReturnType<typeof servedSummary>>();
+  // Who is known to have no account, with their function. Only the people asked
+  // about the day come with that fact: anybody else is unknown, not «sin cuenta».
+  const noAccountByTeam = new Map<string, Map<string, string | null>>();
   // Six months is enough to tell who has not served lately, and bounds the read.
   const since = day
     ? new Date(Date.parse(day) - 183 * 86_400_000).toISOString().slice(0, 10)
@@ -231,8 +234,21 @@ export async function loadPositionsBoard(
               error?: { code?: string; message: string } | null;
             }) => Boolean(read.error) && !isDbError(read.error, "forbidden");
             const answers = Array.isArray(r.data)
-              ? (r.data as { person_id: string; answer: string }[])
+              ? (r.data as {
+                  person_id: string;
+                  answer: string;
+                  has_account?: boolean;
+                  role_name?: string | null;
+                }[])
               : null;
+            noAccountByTeam.set(
+              t.id,
+              new Map(
+                (answers ?? [])
+                  .filter((x) => x.has_account === false)
+                  .map((x) => [x.person_id, x.role_name ?? null]),
+              ),
+            );
             // Either reading broken leaves the groups unproven.
             const unchecked = broke(r) || broke(o);
             if (unchecked) uncheckedTeams.add(t.id);
@@ -403,6 +419,9 @@ export async function loadPositionsBoard(
         },
       );
     },
+    /** People of a team known to have no account, with their function. */
+    withoutAccount: (teamId: string) =>
+      noAccountByTeam.get(teamId) ?? new Map<string, string | null>(),
     /** The list of an activity's «Responsables», per team. */
     pickerTeams: () =>
       view.teams.map((t) => ({

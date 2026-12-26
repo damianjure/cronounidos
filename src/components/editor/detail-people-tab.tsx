@@ -10,6 +10,7 @@ import {
   type EditorBlock,
   type EditorSnapshot,
 } from "@/lib/editor/model";
+import { personLabel } from "@/lib/people-label";
 import { postsLinkLabel, type TeamPosts } from "@/lib/editor/team-posts";
 import {
   toggleResponsible,
@@ -65,11 +66,34 @@ export function DetailPeopleTab({
   // A team with posts of its own fills them in Personas: the list of people is
   // not offered here, only the way to choose who leads (owner, 23/12/2026).
   const ownPosts = (teamPosts[active.teamId ?? ""]?.lines.length ?? 0) > 0;
+  // Two people with the same name read «Name · Team», in every list of the
+  // picker. The suffix goes after whatever the list added («(vos)»).
+  const teamNames = new Map(catalog.teams.map((t) => [t.id, t.name]));
+  const suffixes = new Map(
+    catalog.people.map((p) => [
+      p.id,
+      personLabel(
+        p.name,
+        catalog.people,
+        (p.teams ?? []).flatMap((id) => teamNames.get(id) ?? []),
+      ).slice(p.name.length),
+    ]),
+  );
+  const told = <T extends { id: string; name: string }>(people: T[]) =>
+    people.map((p) => ({ ...p, name: p.name + (suffixes.get(p.id) ?? "") }));
   const picker = (
     <ResponsiblePicker
       key={listKey}
-      people={catalog.people}
-      data={pickerData}
+      people={told(catalog.people)}
+      data={
+        pickerData && {
+          ...pickerData,
+          teams: pickerData.teams.map((t) => ({
+            ...t,
+            groups: t.groups.map((g) => ({ ...g, people: told(g.people) })),
+          })),
+        }
+      }
       teams={catalog.teams}
       teamId={team}
       onTeam={(id) => setChosenTeam({ key: listKey, id })}

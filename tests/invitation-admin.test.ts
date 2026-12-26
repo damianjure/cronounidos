@@ -97,3 +97,17 @@ it("the buttons for a live invitation, and the message for a cancelled one", () 
   expect(cancelled).toContain("Invitación cancelada");
   expect(cancelled).not.toContain("<button");
 });
+it("explains the mark of what is required only where a field has it", () => {
+  const html = (status: "draft" | "pending") =>
+    renderToStaticMarkup(
+      createElement(DirectoryRequestControls, {
+        id,
+        email: "a@example.invalid",
+        status,
+        userKnown: true,
+        summary: "Ana",
+      }),
+    );
+  expect(html("draft")).toContain("obligatori");
+  expect(html("pending")).not.toContain("obligatori");
+});

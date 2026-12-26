@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { savingAsksAccess } from "@/lib/access-request";
-import { LINK_COOKIE } from "@/lib/invitations";
+import { isLinkToken, LINK_COOKIE } from "@/lib/invitations";
 import { afterLoginPath } from "@/lib/session-expired";
 import { accessContext } from "@/lib/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
@@ -56,10 +56,11 @@ export default async function CompleteProfile({
   // left out only when there is none saved, so saving never blanks a value.
   const omitBirthDate =
     !again && access.state !== "approved" && !data.birth_date;
-  const asksAccess = savingAsksAccess(
-    access,
-    (await cookies()).get(LINK_COOKIE)?.value,
-  );
+  const linkToken = (await cookies()).get(LINK_COOKIE)?.value;
+  const asksAccess = savingAsksAccess(access, linkToken);
+  // Whoever carries a team link joins straight away: nobody reviews them. Not
+  // the same as `asksAccess`: a request already sent is still reviewed.
+  const inReview = access.state !== "approved" && !isLinkToken(linkToken);
   // Whoever came in through «Enlace para esta persona» already has a record with
   // their name: offer it instead of asking for it again.
   const record =
@@ -86,7 +87,9 @@ export default async function CompleteProfile({
           ? "Podés corregirlos cuando quieras."
           : access.state === "approved"
             ? "Tu cuenta ya está aprobada. Con estos datos tu equipo te encuentra más fácil."
-            : "Admin los revisa. Podés cambiarlos después."}
+            : inReview
+              ? "Admin los revisa. Podés cambiarlos después."
+              : "Podés cambiarlos después."}
       </p>
       <ProfileForm
         email={access.user.email ?? null}
@@ -96,7 +99,7 @@ export default async function CompleteProfile({
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
         photoShared={data.photo_shared === true}
         omitBirthDate={omitBirthDate}
-        inReview={access.state !== "approved"}
+        inReview={inReview}
         asksAccess={asksAccess}
         volver={volver}
       />

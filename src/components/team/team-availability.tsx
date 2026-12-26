@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { DayPicker } from "@/components/availability/day-picker";
+import { TapList, TapRow } from "@/components/tap-row";
 import { SubmitButton } from "@/components/submit-button";
 import {
   baseDates,
@@ -577,7 +578,7 @@ export async function TeamAvailability({
                               <p className="notice">
                                 También sirve en{" "}
                                 {otherTeam.get(`${p.person_id}|${date}`)} ese
-                                día. Podés asignarla igual indicando un motivo.
+                                día. Podés asignar igual, con un motivo.
                               </p>
                             )}
                           </div>
@@ -622,9 +623,11 @@ export async function TeamAvailability({
   const missingNames = [
     ...new Map(remindable.map((r) => [r.person_id, r.name])).values(),
   ];
-  const noAccount = new Set(
-    missing.filter((r) => !r.has_account).map((r) => r.person_id),
-  ).size;
+  // Whoever sees this block may load their days: it takes the same «plan» or
+  // «assign on this team» that asking the team does.
+  const noAccount = new Map(
+    missing.filter((r) => !r.has_account).map((r) => [r.person_id, r.name]),
+  );
   const reminder = missing.length > 0 && (
     <form action={resendAvailability} className="availability-reminder">
       <input type="hidden" name="teamId" value={team.teamId} />
@@ -639,10 +642,19 @@ export async function TeamAvailability({
             : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
         </p>
       )}
-      {noAccount > 0 && (
-        <p className="muted">
-          {`${noAccount} sin cuenta: respondé por ${noAccount === 1 ? "esa persona" : "ellas"} desde Bandeja › Responder por otras personas.`}
-        </p>
+      {noAccount.size > 0 && (
+        <>
+          <p className="muted">Sin cuenta, cargá vos sus días:</p>
+          <TapList>
+            {[...noAccount].map(([id, name]) => (
+              <TapRow
+                key={id}
+                href={`/disponibilidad?persona=${id}`}
+                title={name}
+              />
+            ))}
+          </TapList>
+        </>
       )}
       {missingNames.length > 0 && (
         <SubmitButton variant="outline" pendingText="Enviando…">

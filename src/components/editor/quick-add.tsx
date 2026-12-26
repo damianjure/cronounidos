@@ -41,7 +41,7 @@ export function QuickAdd({
     setWaiting(false);
     onAdd(clean, type);
     setText("");
-    setAnnounce(`${clean} agregada al final.`);
+    setAnnounce(`Se agregó «${clean}» al final.`);
     // The new row pushes the field down: keep it in view for the next one.
     requestAnimationFrame(() =>
       input.current?.scrollIntoView({ block: "nearest" }),

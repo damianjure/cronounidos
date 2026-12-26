@@ -110,7 +110,7 @@ export function DirectoryRequestControls({
         }
       }}
     >
-      <RequiredLegend />
+      {status === "draft" && <RequiredLegend />}
       <input type="hidden" name="requestId" value={id} />
       {status === "draft" && (
         <div className="field">

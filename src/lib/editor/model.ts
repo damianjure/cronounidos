@@ -277,7 +277,8 @@ export const emptyCatalog: Catalog = {
 };
 export type Catalog = {
   teams: CatalogItem[];
-  people: CatalogItem[];
+  /** `teams`: ids of the person's teams, to tell same names apart. */
+  people: (CatalogItem & { teams?: string[] })[];
   roles: (CatalogItem & { teamId: string | null })[];
   blockTypes: (CatalogItem & { fieldSchema: FieldDefinition[] })[];
   songs: (CatalogItem & {
