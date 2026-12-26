@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (26/12/2026):** 219 abiertos: 3 en «Ahora», 4 por decidir, 156 de código, 37 para probar en celular o cuenta real, 17 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. El 26/12/2026 se revisaron otra vez y el propietario aprobó sacar 102: hechos, repetidos y los que no conviene hacer. Ese día se hicieron además los 23 arreglos elegidos para antes de los testers. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (26/12/2026):** 208 abiertos: 3 en «Ahora», 4 por decidir, 144 de código, 38 para probar en celular o cuenta real, 17 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. El 26/12/2026 se revisaron otra vez y el propietario aprobó sacar 102: hechos, repetidos y los que no conviene hacer. Ese día se hicieron además los 23 arreglos elegidos para antes de los testers y doce cambios más de pantallas. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -36,12 +36,10 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
   - Unido el 26/12/2026: también en Inicio de Coordinación, la reunión de hoy va antes que la propia asignación. Hoy es lo que dice DESIGN-PANTALLAS («Ahora»): lo propio va primero solo si es de la próxima reunión; decidir si se cambia.
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
-### Pasada en el celular (25/12/2026) (11)
+### Pasada en el celular (25/12/2026) (9)
 
 Origen de todos: recorrido en el Samsung S23 con datos ficticios, versión `ec85cc2`. Resultado completo en [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado).
 
-- [ ] Actividad › Más › «+ Nuevo mensaje»: el error por título vacío queda tapado por el pie fijo (`new-message.tsx`). Visto una vez.
-- [ ] Campos obligatorios vacíos: sale el globo de Chrome «Completa este campo» o, con el teclado abierto, no se ve nada (Mis datos, Nueva nota, Cambiar contraseña, Nueva reunión, reunión de equipo). Todos los formularios con `required`, menos `auth-form.tsx`, usan el globo del navegador; falta el error propio de la app.
 - [ ] Baja · Ensayo › «Equipos invitados» ofrece el equipo propio y responde «No se pudo completar la acción.» Visto una vez.
 - [ ] Baja · Ficha de actividad: «Nombre» comparte fila con «Minutos» y se corta.
 - [ ] Baja · Actividad › Canciones: el buscador fijo tapa a medias las filas al desplazar.
@@ -52,7 +50,7 @@ Origen de todos: recorrido en el Samsung S23 con datos ficticios, versión `ec85
 - [ ] Baja · Cierre: quien condujo sin tener un puesto figura como «Trabajó», y arriba dice «Servidores 1» con 2 personas debajo. Sospecha: falta confirmar la regla.
 - [ ] Baja · En vivo: una integrante de Música sin puesto en la reunión no vio la lista de canciones, y quien conduce y la suplente sí. Sin investigar.
 
-### Prueba completa por rol (24/12/2026) (11)
+### Prueba completa por rol (24/12/2026) (3)
 
 Origen de todos: prueba con los datos ficticios en 360 px simulados, versión `5bd3dc0`, con Admin, Pastor, Coordinación, Responsables, Integrantes y cuentas sin acceso.
 
@@ -60,19 +58,11 @@ Origen de todos: prueba con los datos ficticios en 360 px simulados, versión `5
 - [x] ~~Alta · «No puedo» respondido en Inicio o Bandeja sigue «sin avisar» en Disponibilidad, y un toque lo pasa a «puedo». El 23/12 se resolvió solo para «Puedo» (`src/lib/availability/told-days.ts`).~~ Hecho el 24/12/2026. Los dos se ven. Si dos equipos preguntaron por el mismo día, un «Puedo» alcanza.
 - [x] ~~Alta · A quien ya no está en el equipo le siguen preguntando «¿Podés el…?»: responde, lee «Respuesta guardada» y el Responsable no lo ve. `list_my_availability_requests` no mira si sigue en el equipo; requiere una migración.~~ Hecho el 24/12/2026. La lista mira si sigue en el equipo (migración `20270218125800`); si vuelve, la pregunta vuelve.
 - [x] ~~Alta · Formularios que borran lo escrito cuando un campo tiene un error: Mis datos (el segundo «Guardar» deja el nombre viejo y dice «Datos guardados»), los links de una canción y «Agregar enlace» en el material de Multimedia. Ya existe `keep-form.tsx` para conservarlo. Revisar los que usan el mismo patrón, sin repetir en pantalla: `song-details-form`, `song-bpm-form`, `cross-team-request`, `parallel-program-form`, `my-message` y `program-invitations`.~~ Hecho el 24/12/2026. Mis datos, los tres formularios de una canción, «Tu mensaje», pedir un equipo, las invitaciones y los enlaces de Material y del setlist conservan lo escrito. `parallel-program-form` ya lo hacía.
-- [ ] Al aprobar una cuenta no se ve el teléfono que cargó la persona, aunque se le dijo que Admin lo ve al revisar: la ficha lee solo `person_contacts` (`personas/[id]/page.tsx`).
-- [ ] «Pedir que revisen mi caso» llega a Admin solo como aviso en Bandeja › Leer, sin enlace a la persona; no está en Responder ni en Inicio.
 - [ ] Un pedido de cambio de alguien que dejó el equipo sigue en la Bandeja del Responsable; «Aprobar cambio» falla siempre y solo «Rechazar» lo saca.
-- [ ] En vivo, quien opera y no es Coordinación ve «Suplente del control», pero al abrirlo dice «No tenés permiso para ver esta lista.» (`live-console.tsx`).
-- [ ] En vivo, la suplente ya confirmada lee «Podrás tomarlo si quedás confirmado» y nada le dice que es la suplente. Sigue igual en la pasada en el celular (25/12/2026).
 - [ ] Quien envía un borrador a revisión no recibe aviso cuando se lo aprueban y publican; si se lo devuelven, sí.
-- [ ] Roles de un equipo: acepta «anfitrion» existiendo «Anfitrión»; los equipos ya lo rechazan.
-- [ ] Eliminar un rol en uso saca del equipo, lleva a Personas y muestra dos carteles; debería quedarse en Roles y sugerir desactivarlo.
-- [ ] Borrar una canción usada: el error queda fuera de la vista. (El del enlace en Material se arregló el 24/12/2026.)
-- [ ] Baja · Una canción ya cargada responde «Canción agregada»; debería decir que ya estaba.
 - [ ] Baja · Quien no tiene equipo lee «Estás al día» en Inicio, sin decir qué falta.
 
-### Recorrido final por rol, antes de los testers (23/12/2026) (12)
+### Recorrido final por rol, antes de los testers (23/12/2026) (10)
 
 Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces. Los seis más urgentes ya se arreglaron ese día.
 
@@ -82,8 +72,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [x] ~~Alta · Días que puedo: los días marcados se pierden sin aviso al salir sin «Avisar»; y después de «Puedo» en Inicio el calendario dice «sin avisar».~~ Hecho el 23/12/2026: pregunta «¿Salir sin avisar?» y muestra como «puedo» lo respondido en Inicio o Bandeja.
 - [ ] Disponibilidad de otra persona (`/disponibilidad?persona=`): lo que respondió «Puedo» en Inicio o Bandeja sigue saliendo «sin avisar»; la base solo le dice a cada uno lo suyo y haría falta una migración. (leído en el código, 23/12/2026)
 - [ ] Una canción con letra guardada y nunca usada no se puede borrar: «está en uso».
-- [ ] Un Integrante de Música ve en el setlist la pantalla de armado con «Compartir setlist» como botón principal, y no tiene el enlace para escuchar.
-- [ ] Setlist de Sonido y Stream: solo «Lo ves desde la carga», sin canciones ni explicación.
 - [x] ~~Agregar una canción al setlist propone la actividad «Previa»; ahí no aparece en el Programa y no se puede mover.~~ Hecho el 23/12/2026: la primera vez se elige y después propone la última usada.
 - [ ] Asignar: la hoja no avisa si la persona ya sirve en otro equipo en la misma reunión. (Lo de marcar a quien ya dijo «No puedo» a un puesto se hizo el 23/12/2026.)
 - [x] ~~«Hacer responsable» no dice que mandó una propuesta; el botón queda igual.~~ Hecho el 23/12/2026: avisa «Propuesta enviada» y, mientras espera, la ficha dice «Falta que la acepte» en lugar del botón.
@@ -249,10 +237,11 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
-### En el Android (Samsung S23) (8)
+### En el Android (Samsung S23) (9)
 
 - [ ] En vivo con la pantalla apagada o con Chrome en segundo plano: ver si el reloj y el control siguen bien al volver. Necesita una persona con el teléfono. (pasada en el celular, 25/12/2026)
 - [ ] Escanear el QR de invitación con la cámara. El 25/12/2026 se leyó el código con un programa y se abrió esa misma dirección en el teléfono: funcionó. (pasada en el celular, 25/12/2026)
+- [ ] «Completá este campo.» en rojo debajo del campo: verlo en un teléfono real con el teclado abierto. (antes de los testers, tanda 2, 26/12/2026)
 - [ ] Aceptar «Instalar app» en Chrome. El chequeo de Chrome en el teléfono no dio ningún impedimento (25/12/2026). (pasada en el celular, 25/12/2026)
 - [ ] Arrastrar una fila del editor con el pulgar, con una actividad abierta. Con el arrastre por cable funcionó (25/12/2026). (pasada en el celular, 25/12/2026)
 - [ ] Lo que no llegó a probarse el 25/12/2026: enlace de invitación vencido, «mensaje + predicador» con el teclado, invitar a un equipo a un ensayo y aceptar desde ese equipo, «Consultar a esta formación», «Guardar e invitar», y en vivo «Interrumpir jornada», enviar un mensaje, la vista escenario, Imprimir y Descargar. (pasada en el celular, 25/12/2026)

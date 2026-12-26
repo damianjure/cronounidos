@@ -30,10 +30,10 @@ Fuera de alcance: «Compartir setlist» como botón principal para un Integrante
 
 ## Tasks
 
-- [ ] T1 · S1, S2 · en línea
-- [ ] T2 · S3, S4 · en línea
-- [ ] T3 · S5, S6, S7, S8 · en línea
-- [ ] T4 · S9, S10, S11, S12 · en línea
+- [x] T1 · 3918d90 · S1, S2 · en línea
+- [x] T2 · 254abc4 · S3, S4 · en línea
+- [x] T3 · 176fa53 · S5, S6, S7, S8 · en línea
+- [x] T4 · be68899 · S9, S10, S11, S12 · en línea
 - [ ] T5 · S13, S14, S15 · delegada, en paralelo (superficies separadas), con revisión de `rls-reviewer`
 - [ ] T6 · recorrido en la app a 360 px, medición, documentos y verificación
 
@@ -41,3 +41,4 @@ Fuera de alcance: «Compartir setlist» como botón principal para un Integrante
 
 - L1 (26/12/2026): «Seguí con los pendientes que quedan»
 - L2 (26/12/2026): «Sí, aprobados» (los doce cambios de las láminas y los tres arreglos).
+- L3 (26/12/2026): pruebas en rojo antes del código (29 y 5 fallas, por lo esperado) y en verde después. Recorrido en la app local a 360 px con diez cuentas; 17 pantallas con formularios sin completar, todas con el mensaje debajo del campo. Aire medido en claro y oscuro: dentro de regla (el único «✗», en Canciones, es un texto oculto para lectores de pantalla que ya estaba).
