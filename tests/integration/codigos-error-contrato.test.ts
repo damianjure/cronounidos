@@ -319,6 +319,16 @@ const reshapedLater = [
   "mark_team_ready",
   "set_area_state",
   "set_area_task_done",
+  // Antes de los testers: tres funciones nuevas, y la confirmación automática
+  // ya no pisa un «No puedo» de esa reunión.
+  "member_link_state",
+  "unreachable_people",
+  "single_cancel_notice",
+  "confirm_if_available",
+  // La regla del «No puedo» vale también al mover la fecha y al preguntar.
+  "declined_in_meeting",
+  "reset_confirmations_on_date_change",
+  "ask_states",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
