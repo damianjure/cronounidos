@@ -331,6 +331,8 @@ const reshapedLater = [
   "ask_states",
   // El calendario conserva las reuniones terminadas.
   "calendar_overview",
+  // «Mi servicio» le pide sus fechas a la base.
+  "my_service_dates",
   // Antes de los testers, tanda 2: aviso al publicar lo enviado a revisión y
   // los cambios pendientes de quien sale del equipo.
   "clear_meeting_review",

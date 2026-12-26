@@ -353,7 +353,13 @@ No cambian filas guardadas y pueden ir antes que el código.
 - `20270218130700`: al cancelar una reunión, un solo aviso por persona. El correo sigue nombrando todos sus puestos.
 - Pruebas: `anonymous-link-state`, `declined-not-autoconfirmed`, `unreachable-people` y `cancel-one-notice`, en `tests/integration/`.
 
-## Reuniones terminadas en el calendario (migración `20270218130800`, 26/12/2026, **sin aplicar**; va después del código)
+## Fechas propias en «Mi servicio» (migración `20270218130900`, 26/12/2026, **sin aplicar**; va antes que el código)
+
+- `my_service_dates(p_org)` devuelve las asignaciones vigentes de quien llama en reuniones publicadas o terminadas que puede abrir, una fila por asignación con su respuesta. La persona sale de la sesión; una cuenta de otra iglesia o sin aprobar recibe `Forbidden`.
+- Usa la regla de `notice_visible_assignments`: por puesto, o por una actividad que sigue en la versión publicada. La pantalla no podía deducirlo porque `block_assignment_links` pide permiso de asignar. No se amplió esa política: la agenda la usa para decir quién está a cargo y mostraría una lista incompleta.
+- Pruebas: `tests/integration/my-service-dates.test.ts`.
+
+## Reuniones terminadas en el calendario (migración `20270218130800`, 26/12/2026, aplicada)
 
 - `calendar_overview` devuelve también las terminadas, con `finished`; «upcoming» no las incluye. Las condiciones de quién ve cada reunión no cambian y las canceladas siguen fuera.
 - Se parchea sobre la definición vigente, porque `20270218120300` le agregó códigos de error que una copia del archivo anterior perdería.
@@ -361,9 +367,9 @@ No cambian filas guardadas y pueden ir antes que el código.
 - Solo entran las terminadas del rango pedido, para que el historial no pese en cada visita.
 - Pruebas: `tests/integration/calendar-finished-meetings.test.ts`.
 
-## Antes de los testers, tanda 2 (migraciones `20270218130900` a `20270218131200`, 26/12/2026, aplicadas)
+## Antes de los testers, tanda 2 (migraciones `20270218131000` a `20270218131300`, 26/12/2026, aplicadas)
 
-- `20270218130900` y `20270218131000`: aviso `review_published`. `private.clear_meeting_review` lo crea para quien mandó el borrador cuando otra persona lo publica; no sale por correo y vence como `review_returned`. Si `apply_live_changes` publica un borrador y queda otro posterior en revisión, esa revisión sigue y no hay aviso.
-- `20270218131100`: `private.cancel_left_swaps()` pasa a `cancelled` los pedidos de cambio que ya no se pueden aprobar porque alguien salió del equipo. Corre al final de la transacción cuando cambia `team_memberships`, se retira un equipo de un ensayo o un puesto pasa a «No puedo», y una vez al aplicarla. **Es la única que cambia filas guardadas.**
-- `20270218131200`: eliminar una canción se lleva su historial de letra, la revisión de Multimedia, la copia de letra y las voces guardadas. `repertoire_items` y `block_songs` siguen impidiendo eliminar una canción en uso, y `private.keep_shared_song` hace lo mismo con la que solo está en un setlist ya compartido (`repertoire_shared.items`, JSON sin clave), que es lo que muestra una reunión terminada.
+- `20270218131000` y `20270218131100`: aviso `review_published`. `private.clear_meeting_review` lo crea para quien mandó el borrador cuando otra persona lo publica; no sale por correo y vence como `review_returned`. Si `apply_live_changes` publica un borrador y queda otro posterior en revisión, esa revisión sigue y no hay aviso.
+- `20270218131200`: `private.cancel_left_swaps()` pasa a `cancelled` los pedidos de cambio que ya no se pueden aprobar porque alguien salió del equipo. Corre al final de la transacción cuando cambia `team_memberships`, se retira un equipo de un ensayo o un puesto pasa a «No puedo», y una vez al aplicarla. **Es la única que cambia filas guardadas.**
+- `20270218131300`: eliminar una canción se lleva su historial de letra, la revisión de Multimedia, la copia de letra y las voces guardadas. `repertoire_items` y `block_songs` siguen impidiendo eliminar una canción en uso, y `private.keep_shared_song` hace lo mismo con la que solo está en un setlist ya compartido (`repertoire_shared.items`, JSON sin clave), que es lo que muestra una reunión terminada.
 - Pruebas: `mail-review`, `live-pending-changes`, `swap-leaves-team`, `swap-requests` y `song-delete-history`, en `tests/integration/`.

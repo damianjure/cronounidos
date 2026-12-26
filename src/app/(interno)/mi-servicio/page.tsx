@@ -55,7 +55,7 @@ export default async function MiServicio({
     data?.display_name;
   const today = argentinaDate();
   const [dates, roles, pending, participation] = await Promise.all([
-    loadServiceDates(client, orgId, personId, today),
+    loadServiceDates(client, orgId, today),
     loadServiceTeams(client, personId),
     loadDisponibilidadPending(client),
     loadParticipationCount(client, orgId, today),
