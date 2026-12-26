@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "../helpers/local-browser";
+import { releaseResponsibleSeats } from "../helpers/release-seats";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -166,6 +167,7 @@ commit;`);
       }
     }
   } finally {
+    releaseResponsibleSeats(created);
     for (const id of created) await service.auth.admin.deleteUser(id);
   }
 });

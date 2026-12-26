@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "../helpers/local-browser";
+import { releaseResponsibleSeats } from "../helpers/release-seats";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -161,6 +162,7 @@ async function createAccount(role: RoleCase) {
   });
   expect(created.error).toBeNull();
   const userId = created.data.user!.id;
+  accounts.push(userId);
   localSql(`begin;
 select private.ensure_base_teams('${orgId}'::uuid);
 insert into public.memberships(org_id,user_id,status)
@@ -215,6 +217,9 @@ async function visibleMenu(page: Page) {
 
 const technicalWording =
   /\b(undefined|NaN|uuid|rpc|supabase|postgres|stack trace|digest)\b|\[object|null\b/i;
+
+const accounts: string[] = [];
+test.afterEach(() => releaseResponsibleSeats(accounts.splice(0)));
 
 for (const role of roles) {
   test(`${role.key}: ve su menú y cada pantalla abre sin error`, async ({
