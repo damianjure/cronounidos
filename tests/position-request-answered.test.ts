@@ -74,6 +74,27 @@ describe("a request for a post", () => {
     });
   });
 
+  it("does not hold back the question about overlapping meetings", async () => {
+    let release = () => {};
+    const slow = new Promise<void>((done) => (release = done));
+    const names: string[] = [];
+    m.rpc.mockImplementation(async (name: string) => {
+      names.push(name);
+      if (name === "list_requests") {
+        await slow;
+        return { data: requests, error: null };
+      }
+      return { data: null, error: null };
+    });
+    const saving = assign();
+    await vi.waitFor(() => expect(names).toContain("list_requests"));
+    expect(names).toContain("get_staffing_conflicts");
+    release();
+    await saving;
+    // The save still waits for the request to be answered.
+    expect(names).toContain("answer_request");
+  });
+
   it("closes one per post, the oldest first (the list comes newest first)", async () => {
     requests = [request(12), request(11)];
     await assign();
