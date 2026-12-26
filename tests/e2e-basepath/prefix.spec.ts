@@ -47,7 +47,8 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
   ).json();
   expect(manifest).toMatchObject({
     id: "/crono/",
-    start_url: "/crono/",
+    // The installed app opens on Inicio; `id` keeps the identity.
+    start_url: "/crono/?ir=inicio",
     scope: "/crono/",
   });
   for (const icon of manifest.icons) {
