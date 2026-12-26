@@ -353,7 +353,7 @@ No cambian filas guardadas y pueden ir antes que el código.
 - `20270218130700`: al cancelar una reunión, un solo aviso por persona. El correo sigue nombrando todos sus puestos.
 - Pruebas: `anonymous-link-state`, `declined-not-autoconfirmed`, `unreachable-people` y `cancel-one-notice`, en `tests/integration/`.
 
-## Reuniones terminadas en el calendario (migración `20270218130800`, 26/12/2026, **sin aplicar**; va después del código)
+## Reuniones terminadas en el calendario (migración `20270218130800`, 26/12/2026, aplicada)
 
 - `calendar_overview` devuelve también las terminadas, con `finished`; «upcoming» no las incluye. Las condiciones de quién ve cada reunión no cambian y las canceladas siguen fuera.
 - Se parchea sobre la definición vigente, porque `20270218120300` le agregó códigos de error que una copia del archivo anterior perdería.
