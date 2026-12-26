@@ -273,14 +273,17 @@
 }
 
 /* Calendario (24/11/2026, mezcla): leyenda de tipos a la vista, día elegido en
-   una ficha con su fecha y «Próximas reuniones» como filas tocables. */
+   su lista debajo y, sin día elegido, lo que sigue en el mes (26/12/2026). */
 .calendar-types { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: var(--space-3) 0 0; padding: 0; font-size: var(--text-sm); color: var(--muted); }
+/* The phone grid has no type colors: its own key explains the marks. */
+@media (max-width: 700px) {
+  .calendar-types { display: none; }
+}
+.shell[data-preview="mobile"] .calendar-types { display: none; }
 .calendar-types li { display: inline-flex; align-items: center; gap: var(--space-2); }
-.calendar-types .calendar-dot { flex: none; border-color: var(--line); }
-.calendar-day-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
-.calendar-day-head h3 { margin: 0; }
+.calendar-types .calendar-dot { width: 10px; height: 10px; border-color: var(--line); }
 .calendar-selected-day > .button { margin-top: var(--space-3); width: 100%; }
-.calendar-month-mobile .calendar-selected-day { padding: var(--space-4) 0 0; border-top: 1px solid var(--line); }
+.calendar-month-mobile .calendar-selected-day { padding: var(--space-3) 0 0; border-top: 1px solid var(--line); }
 
 /* Editor (24/11/2026): la duración de la fila es texto; se edita en el detalle.
    Un solo estado de guardado en una línea, con su ícono y texto. */

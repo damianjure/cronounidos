@@ -17,10 +17,12 @@ import { argentinaDate } from "@/lib/schedule-list";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import {
+  byDateAndTime,
   calendarFilter,
   calendarSnapshot,
   filterMeetings,
   monthRange,
+  ownTurns,
 } from "@/lib/calendar/model";
 import {
   participantCoverageFailed,
@@ -175,6 +177,7 @@ export default async function Calendar({
     { data: canCreate, error: permissionError },
     { data: canSeeCoverage },
     { data: coverageScope },
+    own,
   ] = await Promise.all([
     loadTimes(),
     loadTeams(),
@@ -186,7 +189,9 @@ export default async function Calendar({
     permissionRpc(access.client, "can_edit_meetings", { p_org: access.orgId }),
     access.client.rpc("can_view_coverage", { p_org: access.orgId }),
     access.client.rpc("coverage_scope", { p_org: access.orgId }),
+    access.client.rpc("my_assignment_calendar"),
   ]);
+  const turns = own.error ? null : ownTurns(own.data);
   const extra = participantCoverageRows.safeParse(participants.data);
   const participantsFailed = participantCoverageFailed(
     participants.error,
@@ -198,8 +203,8 @@ export default async function Calendar({
       ...meeting,
       startLocalTime: times.get(meeting.id),
       teamName: teamByMeeting.get(meeting.id) ?? null,
+      mine: turns?.get(meeting.id),
     }));
-  data.meetings = decorate(data.meetings);
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos del calendario.");
   // Whoever leads a team but does not plan creates that team's meeting from
@@ -210,7 +215,10 @@ export default async function Calendar({
       (teams) => teams.length > 0,
       () => false,
     ));
-  const shownMeetings = filterMeetings(data.meetings, filter);
+  const shownMeetings = filterMeetings(
+    decorate(data.meetings).sort(byDateAndTime),
+    filter,
+  );
   const filters = [
     ["all", "Todas"],
     ["main", "Principales"],
@@ -229,7 +237,6 @@ export default async function Calendar({
         {teamLeader && <TeamMeetingLink />}
       </div>
       <MeetingViews current="calendario" month={month} />
-      <MonthCoverage month={month} show={canSeeCoverage === true} />
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>
@@ -238,7 +245,11 @@ export default async function Calendar({
               Number(range.from.slice(5, 7)),
             )}
           </h2>
-          <MonthNav previous={range.previous} next={range.next} />
+          <MonthNav
+            previous={range.previous}
+            next={range.next}
+            filter={filter}
+          />
         </div>
         {canSeeCoverage === true && (
           <CalendarLegend ownTeam={coverageScope === "team"} />
@@ -263,13 +274,15 @@ export default async function Calendar({
           canCreate={Boolean(canCreate)}
           showCoverage={canSeeCoverage === true}
           ownTeam={coverageScope === "team"}
-          initialDay={
-            range.days.includes(argentinaDate())
-              ? argentinaDate()
-              : (data.meetings[0]?.date ?? range.from)
-          }
+          today={argentinaDate()}
         />
+        {!turns && (
+          <p className="muted" role="status">
+            No pudimos marcar cuáles te tocan. Reintentá.
+          </p>
+        )}
       </section>
+      <MonthCoverage month={month} show={canSeeCoverage === true} />
       {feeds && (
         <details className="page-help">
           <summary>Ver en el calendario del teléfono</summary>

@@ -65,7 +65,7 @@ export function MonthCoverage({
 }) {
   if (!show) return null;
   return (
-    <nav aria-label="Cobertura del mes">
+    <nav className="month-coverage" aria-label="Cobertura del mes">
       <p className="muted">Cobertura del mes</p>
       <TapList>
         <TapRow href={`/cobertura?month=${month}`} title="Cobertura" />

@@ -17,6 +17,7 @@ const render = (mobile: boolean) =>
         meetings: [],
         range,
         canCreate: true,
+        today: "2026-11-01",
         initialDay: "2026-11-13",
       }),
     ),
@@ -28,7 +29,7 @@ it("the day is chosen from the grid only, on a phone and on desktop", () => {
     const html = render(mobile);
     expect(html).not.toContain("<select");
     expect(html).not.toContain("Día seleccionado");
-    expect(html).toContain("Agenda del día seleccionado");
+    expect(html).toContain("Reuniones del día");
     expect(html).toContain("Ver reuniones del 13 de noviembre");
     expect(html).toContain("+ Crear reunión para el 13 de noviembre");
   }
@@ -59,6 +60,7 @@ it("the selected day's meetings dropdown arrives open", () => {
       meetings: three,
       range,
       canCreate: false,
+      today: "2026-11-01",
       initialDay: "2026-11-13",
     }),
   );

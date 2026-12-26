@@ -318,14 +318,6 @@
   margin: var(--space-3) 0 var(--space-4);
   font-size: var(--text-sm);
 }
-.calendar-legend-fold {
-  font-size: var(--text-sm);
-}
-@media (min-width: 701px) {
-  .calendar-legend-fold {
-    display: none;
-  }
-}
 .field-group {
   display: grid;
   gap: var(--space-1);
