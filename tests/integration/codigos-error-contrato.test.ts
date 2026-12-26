@@ -329,6 +329,11 @@ const reshapedLater = [
   "declined_in_meeting",
   "reset_confirmations_on_date_change",
   "ask_states",
+  // Antes de los testers, tanda 2: aviso al publicar lo enviado a revisión y
+  // los cambios pendientes de quien sale del equipo.
+  "clear_meeting_review",
+  "cancel_left_swaps",
+  "swaps_follow_team",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

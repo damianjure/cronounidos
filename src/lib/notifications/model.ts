@@ -37,6 +37,7 @@ export const noticeKind = z.enum([
   "request_answered",
   "review_pending",
   "review_returned",
+  "review_published",
   "note_received",
   "note_reply",
   "meeting_closed",
@@ -668,6 +669,8 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .filter(Boolean)
           .join(" · "),
       };
+    case "review_published":
+      return { title: "Se publicó tu borrador", detail: meeting };
     // E20 / observations / lyrics: the payload carries title, date and (lyrics) the song.
     case "feedback_mention":
       return {
@@ -762,6 +765,8 @@ export function noticeLink(
     case "review_pending":
     case "review_returned":
       return { href: `/cronograma/${meetingId}`, label: "Abrir el editor" };
+    case "review_published":
+      return { href: `/cronograma/${meetingId}/ver`, label: "Ver reunión" };
     case "meeting_observation":
       return {
         href: `/cronograma/${meetingId}/observacion`,

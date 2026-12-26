@@ -70,6 +70,7 @@ export const NOTICE_ROLE: Record<NoticeKind, NoticeRole> = {
   request_answered: L,
   review_pending: R,
   review_returned: R,
+  review_published: L,
   note_received: N,
   note_reply: N,
   meeting_closed: L,
