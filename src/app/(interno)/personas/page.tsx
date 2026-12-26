@@ -28,7 +28,7 @@ import { loadNavContext } from "@/lib/nav-context";
 import { ProgramInvitations } from "@/components/program-invitations";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
 import { NewTeamSheet } from "@/components/directory/new-team-sheet";
-import { PersonasNotices } from "@/components/personas/notices";
+import { PersonasNotices, ROLE_IN_USE } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
 import { PedidosDeAlta } from "@/components/personas/pedidos-de-alta";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
@@ -439,7 +439,13 @@ export default async function People({
         current={view}
         pending={porAprobar?.count ?? null}
       />
-      <PersonasNotices error={params.error} ok={params.ok} />
+      <PersonasNotices
+        // With a team open, its «Roles» say it: never two notices for one thing.
+        error={
+          params.error === "rol-uso" && params.team ? undefined : params.error
+        }
+        ok={params.ok}
+      />
       {view === "personas" && personRequests && (
         <PedidosDeAlta {...personRequests} responsibles={responsibles} />
       )}
@@ -708,6 +714,11 @@ export default async function People({
                   }
                   roles={
                     <section className="directory-team-section">
+                      {params.error === "rol-uso" && (
+                        <p role="alert" className="notice error">
+                          {ROLE_IN_USE}
+                        </p>
+                      )}
                       <h3>Roles del equipo</h3>
                       <ul className="directory-list">
                         {roles

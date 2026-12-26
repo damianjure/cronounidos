@@ -1,7 +1,11 @@
 const MEMBERSHIP =
   "No se borró la cuenta: no pudimos ver a qué equipos pertenece. Reintentá.";
 
+export const ROLE_IN_USE =
+  "Este rol está en uso y no se puede eliminar. Podés desactivarlo desde Editar.";
+
 const ERRORS: Record<string, string> = {
+  "rol-uso": ROLE_IN_USE,
   membresia: MEMBERSHIP,
   "membresia-huerfana": MEMBERSHIP,
   cambio:
