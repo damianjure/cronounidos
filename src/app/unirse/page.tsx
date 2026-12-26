@@ -45,6 +45,26 @@ export default async function Join({
       </section>
     );
   const a = await accessContext();
+  // Without a session only the state of the link is read: a link that no
+  // longer works says so before anybody creates an account.
+  if (a.state === "anonymous") {
+    const read = await (
+      await serverClient()
+    ).rpc("member_link_state", { p_token: token });
+    const state = read.error ? null : (read.data as string | null);
+    if (state && state !== "pending")
+      return (
+        <section className="panel auth-form">
+          <h1>Unirme a un equipo</h1>
+          <p className="muted">
+            {linkJoinMessage(state === "accepted" ? "used" : state)}
+          </p>
+          <Link href="/" className="button button-outline">
+            Ver agenda pública
+          </Link>
+        </section>
+      );
+  }
   if (a.state === "anonymous" || a.state === "unconfigured")
     return (
       <section className="panel auth-form">

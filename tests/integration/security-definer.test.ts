@@ -11,8 +11,13 @@ const anonAllowed = new Set([
   "public_now",
   "public_meeting_place",
   "public_meeting_header",
+  "member_link_state",
 ]);
 const guardExempt = new Map([
+  [
+    "member_link_state",
+    "solo el estado de un enlace cuyo token ya se tiene, sin equipo ni persona (antes de los testers, S7)",
+  ],
   [
     "public_meeting_header",
     "solo iglesia, título y serie de una reunión publicada (problema viejo 9, 08/12/2026)",
