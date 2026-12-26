@@ -4,9 +4,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { prerender } from "react-dom/static";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ editor: vi.fn(), nav: vi.fn() }));
+const m = vi.hoisted(() => ({
+  editor: vi.fn(),
+  nav: vi.fn(),
+  templates: vi.fn(),
+}));
 vi.mock("@/lib/editor/server", () => ({
   editorContext: m.editor,
+  managesTemplates: m.templates,
+  loadCatalog: async () => ({ roles: [] }),
   EditorPermissionDeniedError: class extends Error {},
 }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
@@ -58,6 +64,7 @@ vi.mock("@/components/submit-button", async () => {
   };
 });
 import Catalogos from "../src/app/(interno)/cronograma/catalogos/page";
+import NuevaPlantilla from "../src/app/(interno)/cronograma/catalogos/plantilla-nueva/page";
 import { saveTemplate } from "../src/app/(interno)/cronograma/catalogos/actions";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 
@@ -194,6 +201,32 @@ it("offers a team Responsable only their own team", async () => {
   expect(html).toContain("Solo Sonido</option>");
   expect(html).not.toContain("Solo Música</option>");
   expect(html).not.toContain("General (todo el programa)");
+});
+
+it("shows the templates only to Admin and the Coordinador", async () => {
+  for (const nav of [{ admin: true }, { programLevel: "responsible" }]) {
+    as(nav);
+    const html = await render();
+    expect(html).toContain("Plantillas de reunión</h2>");
+    expect(html).toContain("<dt>Plantillas</dt>");
+  }
+  // An Integrante de Coordinación edits meetings, not the templates.
+  as({ programLevel: "collaborator" });
+  const html = await render();
+  expect(html).toContain("Tipos de reunión</h2>");
+  expect(html).toContain("Cómo funciona");
+  expect(html).not.toContain("Plantillas de reunión");
+  expect(html).not.toContain("Plantilla en blanco");
+  expect(html).not.toContain("<dt>Plantillas</dt>");
+  expect(html).not.toContain("Aplicar a existentes");
+});
+
+it("«Nueva plantilla» does not open by its address to who may not keep them", async () => {
+  const open = () => NuevaPlantilla({ searchParams: Promise.resolve({}) });
+  m.templates.mockResolvedValue(false);
+  await expect(open()).rejects.toThrow("NOT_FOUND");
+  m.templates.mockResolvedValue(true);
+  await expect(open()).resolves.toBeTruthy();
 });
 
 it("offers no habitual actions to whoever may not use them", async () => {

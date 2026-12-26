@@ -18,12 +18,15 @@ import { seriesLabel, type MeetingSeries } from "@/lib/meeting-title";
 export function EditorSecondaryActions({
   shareAction,
   demo,
+  canSaveTemplate,
   meetingId,
   duplicateSheet,
   templateSheet,
 }: {
   shareAction?: ReactNode;
   demo: boolean;
+  /** Only Admin and the Coordinador keep templates. */
+  canSaveTemplate: boolean;
   meetingId: string;
   duplicateSheet: RefObject<HTMLDialogElement | null>;
   templateSheet: RefObject<HTMLDialogElement | null>;
@@ -48,7 +51,7 @@ export function EditorSecondaryActions({
       >
         Duplicar reunión
       </Button>
-      {!demo && (
+      {!demo && canSaveTemplate && (
         <Button
           variant="ghost"
           onClick={(event) => {

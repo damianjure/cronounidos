@@ -61,8 +61,15 @@ it("says the save state under the title, announced, before the tabs", () => {
   expect(html).not.toContain("editor-mobile-chip");
 });
 
+it("offers no template to who may not keep them (Integrante de Coordinación)", () => {
+  const html = draw({ canSaveTemplate: false });
+  expect(html).not.toContain("Guardar como plantilla</button>");
+  expect(html).not.toContain("sheet-plantilla");
+  expect(header(html)).toContain("Duplicar reunión");
+});
+
 it("keeps the template form in its own sheet, one row in «···»", () => {
-  const html = draw();
+  const html = draw({ canSaveTemplate: true });
   const row = header(html);
   expect(row).toContain("Guardar como plantilla</button>");
   expect(row).not.toContain("<form");

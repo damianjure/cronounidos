@@ -8,6 +8,7 @@ import {
   canEditMeetings,
   editorContext,
   loadCatalog,
+  managesTemplates,
 } from "@/lib/editor/server";
 import {
   loadActiveTeams,
@@ -125,6 +126,9 @@ export default async function NewMeeting({
       recent().gt("date", today).order("date").limit(50),
     ]);
   if (result.error) throw new Error("No se pudieron consultar las plantillas.");
+  // The ready-made example becomes a template: offered while there is none, to
+  // who may keep them.
+  const canAddTemplate = !result.data?.length && (await managesTemplates());
   // Bases are optional: a failed read says so and offers to retry.
   const bases = (baseRows.error ? [] : (baseRows.data ?? [])).map((b) => ({
     id: String(b.id),
@@ -233,7 +237,11 @@ export default async function NewMeeting({
       header={{ back: backLink, title }}
       intro={choice}
       defaultDate={defaultDate}
-      exampleHref={`/cronograma/catalogos/plantilla-nueva?${example}`}
+      exampleHref={
+        canAddTemplate
+          ? `/cronograma/catalogos/plantilla-nueva?${example}`
+          : undefined
+      }
       types={catalog.meetingTypes}
       series={catalog.series}
       templates={result.data ?? []}

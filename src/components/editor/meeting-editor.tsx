@@ -59,6 +59,7 @@ export function MeetingEditor({
   unavailability = [],
   canCreatePerson = demo,
   canPublish = true,
+  canSaveTemplate = false,
   canShare = false,
   pickerData = null,
   preacher = { canSee: true, canHide: false },
@@ -86,6 +87,8 @@ export function MeetingEditor({
   canCreatePerson?: boolean;
   // Drafting and publishing are separate permissions; the database enforces it.
   canPublish?: boolean;
+  /** «Guardar como plantilla»: Admin and the Coordinador. */
+  canSaveTemplate?: boolean;
   /** Whether «Compartir» is offered after publishing. */
   canShare?: boolean;
   // Who can, per team, for the saved date. Null without that reading.
@@ -322,6 +325,7 @@ export function MeetingEditor({
     <EditorSecondaryActions
       shareAction={shareAction}
       demo={demo}
+      canSaveTemplate={canSaveTemplate}
       meetingId={snapshot.meetingId}
       duplicateSheet={duplicateSheet}
       templateSheet={templateSheet}
@@ -484,7 +488,7 @@ export function MeetingEditor({
       </div>
       {mobile && demoNotice}
       {mobile && metadataPanel}
-      {!demo && (
+      {!demo && canSaveTemplate && (
         <TemplateSheet
           dialogRef={templateSheet}
           snapshot={snapshot}

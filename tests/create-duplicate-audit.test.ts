@@ -34,6 +34,7 @@ const query = (table: string) => {
 vi.mock("@/lib/editor/server", () => ({
   canEditMeetings: async () => true,
   editorContext: async () => ({ orgId: "o", client: { from: query } }),
+  managesTemplates: async () => true,
   loadCatalog: async () => ({ meetingTypes: [], series: [] }),
   EditorPermissionDeniedError: class extends Error {},
 }));
