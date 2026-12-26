@@ -119,3 +119,122 @@ it("keeps ?error=uso for other delete failures", async () => {
     "redirect:/personas?error=uso",
   );
 });
+
+const ROLE_ID = "22222222-2222-4222-8222-222222222222";
+const OTHER_ROLE = "33333333-3333-4333-8333-333333333333";
+const REPEATED = {
+  message: "Ya existe un rol con ese nombre en este equipo.",
+};
+function role(name: string, id?: string) {
+  const f = new FormData();
+  f.set("kind", "roles");
+  f.set("teamId", TEAM_ID);
+  f.set("name", name);
+  f.set("active", "on");
+  if (id) f.set("id", id);
+  return f;
+}
+/** The team's roles as read, and what each write received. */
+function rolesTable(rows: { id: string; name: string }[], error?: unknown) {
+  const filters: unknown[][] = [];
+  const update = vi.fn();
+  const read = Object.assign(
+    Promise.resolve(
+      error ? { data: null, error } : { data: rows, error: null },
+    ),
+    {
+      eq: (...args: unknown[]) => {
+        filters.push(args);
+        return read;
+      },
+    },
+  );
+  const write = {
+    eq: () => write,
+    select: () => ({
+      maybeSingle: async () => ({ data: { id: ROLE_ID }, error: null }),
+    }),
+  };
+  update.mockReturnValue(write);
+  m.from.mockReturnValue({ select: () => read, insert: m.insert, update });
+  return { filters, update };
+}
+it("refuses a role that only differs in accents or capitals", async () => {
+  const { filters } = rolesTable([{ id: OTHER_ROLE, name: "Anfitrión" }]);
+  expect(await saveDirectoryItem({ message: "" }, role("anfitrion"))).toEqual(
+    REPEATED,
+  );
+  expect(m.insert).not.toHaveBeenCalled();
+  // Only this team's roles count: another team may use the same name.
+  expect(filters).toEqual([
+    ["org_id", "org"],
+    ["team_id", TEAM_ID],
+  ]);
+});
+it("saves a role whose name is new in the team", async () => {
+  rolesTable([{ id: OTHER_ROLE, name: "Anfitrión" }]);
+  expect(await saveDirectoryItem({ message: "" }, role("Cámara"))).toEqual({
+    ok: true,
+    message: "Directorio actualizado.",
+  });
+  expect(m.insert).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "Cámara", team_id: TEAM_ID }),
+  );
+});
+it("refuses renaming a role into another one, not fixing its own accent", async () => {
+  const rows = [
+    { id: ROLE_ID, name: "Camara" },
+    { id: OTHER_ROLE, name: "Anfitrión" },
+  ];
+  const first = rolesTable(rows);
+  expect(
+    await saveDirectoryItem({ message: "" }, role("ANFITRION", ROLE_ID)),
+  ).toEqual(REPEATED);
+  expect(first.update).not.toHaveBeenCalled();
+  const second = rolesTable(rows);
+  expect(
+    await saveDirectoryItem({ message: "" }, role("Cámara", ROLE_ID)),
+  ).toMatchObject({ ok: true });
+  expect(second.update).toHaveBeenCalled();
+});
+it("still edits a role that was already repeated, such as to deactivate it", async () => {
+  const { update } = rolesTable([
+    { id: ROLE_ID, name: "anfitrion" },
+    { id: OTHER_ROLE, name: "Anfitrión" },
+  ]);
+  const f = role("anfitrion", ROLE_ID);
+  f.delete("active");
+  expect(await saveDirectoryItem({ message: "" }, f)).toMatchObject({
+    ok: true,
+  });
+  expect(update).toHaveBeenCalledWith(
+    expect.objectContaining({ active: false }),
+  );
+});
+it("does not save a role when the team's roles cannot be read", async () => {
+  rolesTable([], { message: "timeout" });
+  expect(
+    await saveDirectoryItem({ message: "" }, role("Cámara")),
+  ).toMatchObject({ message: expect.stringContaining("Tus datos siguen acá") });
+  expect(m.insert).not.toHaveBeenCalled();
+});
+it("stays in the team's Roles when a role in use cannot be deleted", async () => {
+  m.from.mockReturnValue(chain({ code: "23503", message: "foreign key" }));
+  const f = new FormData();
+  f.set("kind", "roles");
+  f.set("id", ROLE_ID);
+  f.set("teamId", TEAM_ID);
+  await expect(deleteDirectoryItem(f)).rejects.toThrow(
+    `redirect:/personas?error=rol-uso&view=equipos&team=${TEAM_ID}&section=roles`,
+  );
+});
+
+it("goes back to Equipos when a general role in use cannot be deleted", async () => {
+  m.from.mockReturnValue(chain({ code: "23503", message: "foreign key" }));
+  const f = new FormData();
+  f.set("kind", "roles");
+  f.set("id", ROLE_ID);
+  await expect(deleteDirectoryItem(f)).rejects.toThrow(
+    /redirect:\/personas\?error=rol-uso&view=equipos$/,
+  );
+});

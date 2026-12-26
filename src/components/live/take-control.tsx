@@ -9,6 +9,7 @@ export function TakeControl({
   controllerName,
   error = null,
   canTake = null,
+  isSubstitute = false,
   onAsk,
   onCancel,
   onConfirm,
@@ -21,6 +22,8 @@ export function TakeControl({
   error?: string | null;
   // false: the server would refuse (not confirmed, controller still active, ...).
   canTake?: boolean | null;
+  /** This person was chosen as the substitute of who leads. */
+  isSubstitute?: boolean;
   onAsk: () => void;
   onCancel: () => void;
   onConfirm: () => void;
@@ -39,8 +42,10 @@ export function TakeControl({
     return (
       <p role="status">
         {controllerName ?? "Otra persona"} tiene el control: podés mirar, no
-        avanzar. Podrás tomarlo si quedás confirmado en esta reunión o si pierde
-        la señal.
+        avanzar.{" "}
+        {isSubstitute
+          ? "Sos suplente: si pierde la señal y confirmaste que venís, vas a poder tomarlo."
+          : "Podrás tomarlo si quedás confirmado en esta reunión o si pierde la señal."}
       </p>
     );
   return confirming ? (

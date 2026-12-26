@@ -154,8 +154,9 @@ export function DirectoryForm({
 // compete with the inline result of the current form.
 export function DirectoryNotice() {
   const params = useSearchParams();
-  // «responsable» is explained by PersonasNotices.
-  if (params.get("error") === "responsable") return null;
+  // Explained by PersonasNotices or next to the team's roles.
+  if (["responsable", "rol-uso"].includes(params.get("error") ?? ""))
+    return null;
   if (params.get("error"))
     return (
       <p className="notice error" role="alert">

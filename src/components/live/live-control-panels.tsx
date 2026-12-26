@@ -105,6 +105,7 @@ export function LiveControlPanels({
                 controllerName={control?.controllerName ?? null}
                 error={controlError}
                 canTake={canTake}
+                isSubstitute={relay?.isSubstitute}
                 onAsk={() => setConfirmTake(true)}
                 onCancel={() => setConfirmTake(false)}
                 onConfirm={() => void changeControl("take")}

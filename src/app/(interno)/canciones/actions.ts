@@ -27,6 +27,15 @@ export async function addLibrarySong(form: FormData) {
   if (!p.success) return redirect("/canciones?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
+  // The database answers with the song that was already there instead of adding
+  // it twice; only a look before tells one case from the other.
+  const before = await access.client.rpc("suggest_library_songs", {
+    p_org: access.orgId,
+    p_query: [p.data.title, p.data.artist].filter(Boolean).join(" "),
+  });
+  const known: string[] = Array.isArray(before.data)
+    ? before.data.map((song: { id: string }) => song.id)
+    : [];
   const { data, error } = await access.client.rpc("add_library_song", {
     p_org: access.orgId,
     p_title: p.data.title,
@@ -43,7 +52,7 @@ export async function addLibrarySong(form: FormData) {
         q: p.data.title,
         song: String(data),
         ficha: "letra",
-        ok: "agregada",
+        ok: known.includes(String(data)) ? "ya-estaba" : "agregada",
       }),
     );
   return redirect("/canciones?ok=agregada");

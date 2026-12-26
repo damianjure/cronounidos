@@ -13,6 +13,7 @@ import {
   teamMemberInput,
   teamMembersInput,
 } from "@/lib/directory-input";
+import { normalizeDirectorySearch } from "@/lib/directory-presentation";
 import { permissionRpc } from "@/lib/permission-rpc";
 
 type Kind = "people" | "teams" | "roles";
@@ -37,6 +38,12 @@ const LOCKED_TEAM_MESSAGE =
 
 function fail(code: string): never {
   redirect(`/personas?error=${code}`);
+}
+/** Stays where the roles are: the team's «Roles», or Equipos for a general one. */
+function roleInUse(teamId: string | null): never {
+  redirect(
+    `/personas?error=rol-uso&view=equipos${teamId ? `&team=${teamId}&section=roles` : ""}`,
+  );
 }
 function done(
   view: "personas" | "equipos" = "personas",
@@ -162,6 +169,26 @@ export async function saveDirectoryItem(
       };
     if (!admin.data) delete (values as { active?: boolean }).active;
   }
+  if (target === "roles" && teamId && "name" in values) {
+    // The database only refuses the very same spelling.
+    const roles = await a.client
+      .from("roles")
+      .select("id,name")
+      .eq("org_id", a.orgId)
+      .eq("team_id", teamId);
+    if (roles.error)
+      return {
+        message:
+          "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+      };
+    const wanted = normalizeDirectorySearch(values.name);
+    const same = (roles.data ?? []).filter(
+      (role) => normalizeDirectorySearch(role.name) === wanted,
+    );
+    // A role that keeps its name can still be edited, repeated or not.
+    if (same.length && !same.some((role) => role.id === id?.data))
+      return { message: DUPLICATE_MESSAGES.roles ?? "" };
+  }
   if (id?.success) {
     const { data, error } = await a.client
       .from(target)
@@ -218,6 +245,9 @@ export async function deleteDirectoryItem(form: FormData) {
     .select("id")
     .maybeSingle();
   if (isLockedTeam(error)) fail("bloqueado");
+  // 23503: posts or assignments still name the role.
+  if (kind.data === "roles" && error?.code === "23503")
+    roleInUse(String(teamId || "") || null);
   if (error || !data) fail("uso");
   done(
     kind.data === "people" ? "personas" : "equipos",
