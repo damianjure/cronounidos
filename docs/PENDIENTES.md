@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (26/12/2026):** 207 abiertos: 4 en «Ahora», 2 por decidir, 143 de código, 38 para probar en celular o cuenta real, 18 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. El 26/12/2026 se revisaron otra vez y el propietario aprobó sacar 102: hechos, repetidos y los que no conviene hacer. Ese día se hicieron además los 23 arreglos elegidos para antes de los testers y doce cambios más de pantallas. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (27/12/2026):** 209 abiertos: 4 en «Ahora», 2 por decidir, 144 de código, 39 para probar en celular o cuenta real, 18 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. El 26/12/2026 se revisaron otra vez y el propietario aprobó sacar 102: hechos, repetidos y los que no conviene hacer. Ese día se hicieron además los 23 arreglos elegidos para antes de los testers y doce cambios más de pantallas. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -112,7 +112,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 - [ ] «Cerrar reunión» a 360 px, con las actividades finalizadas: al abrirlo, los dos botones se salen del borde de la tarjeta y «…» queda estirado a lo alto. Ya estaba; falta mostrar antes y después. (carteles y textos, 25/12/2026)
   - Unido el 26/12/2026: sin margen contra el borde de la tarjeta (pasada en el celular, 25/12/2026).
-- [ ] Baja · En vivo: en escritorio el botón dice «Siguiente:Alabanza», sin espacio. ~~Con la reunión cerrada, la tarjeta «Mensaje en escenario» queda pegada al resumen.~~ (27/12/2026) (división de archivos grandes, 24/12/2026)
 - [ ] «En vivo» abre pantallas distintas según de dónde se toque: la barra y el aviso abren la consola para todos; Inicio manda a quien no edita a la vista de seguimiento (`nav.ts`, `inicio/meeting-cards.tsx`). (auditoría general, 22/12/2026)
 - [ ] Material de Sonido (hallazgo 4 del recorrido por equipo 19/12/2026, **sin decidir**): una nota como «Ver la lista de canales en el material» manda a un Material que Sonido y streaming no ven; falta un lugar para el material de Sonido. Informe: docs/auditoria-flujos/recorrido-equipos-19-12.md.
 - [ ] Personas de una reunión (`/cronograma/<id>/personas`), fila de «Choques de horario»: la página mide 372 px a 360 px de pantalla (12 px de desborde horizontal; la lista `.member-list` y la ayuda «Cómo se detectan»). Ya pasaba antes de renombrar los textos. Comprobado el 19/12/2026 con la reunión de prueba del recorrido por equipos.
@@ -121,8 +120,9 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] En vivo: una jornada interrumpida no se muestra como tal en Inicio. (E15 T6/T7, primera carga 12/11/2026)
 - [ ] Reemplazo en vivo: Puestos y Confirmaciones sí; sin aviso en consola ni al original (h:137). Avance 14/12/2026: la consola En vivo ya muestra el estado del reemplazo; falta el aviso a quien fue reemplazado. (primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)
 - [ ] **El mensaje de escenario antes de iniciar no avisa (medido el 27/12/2026):** se puede enviar con la reunión sin empezar, pero las otras pantallas lo ven recién en su lectura de seguridad, hasta 45 s después. `send_live_message` avisa actualizando `meeting_live_state`, que todavía no existe. Necesita una migración: avisar por el canal privado, como las interrupciones (`20261231100000`).
-- [ ] **El cartel de mensaje en vivo no se va con «Marcar avisos leídos» (27/12/2026):** el aviso queda leído, pero el cartel sigue en la Bandeja hasta cambiar de página (`live-message-banner.tsx`).
-- [ ] **Lo que quedó de la revisión de En vivo (27/12/2026):** antes de iniciar, la hora sale dos veces en la primera actividad; los nombres de «Quiénes intervienen» llevan sangría sin viñeta; el título de la próxima actividad mide distinto para quien opera y para quien mira; «Planificado vs. real» mide 20 y el estándar del 22/12 pide 18. Sin recorrer: jornada interrumpida, sin conexión, tiempo excedido, ceder y tomar el control, y un celular real.
+- [ ] **Quien solo mira no se entera de que la jornada está interrumpida (recorrido, 27/12/2026):** le llega el aviso a la Bandeja y el reloj se congela, pero En vivo sigue diciendo «Ahora» y la Vista escenario tampoco lo dice; solo lo dice «En vivo» de la reunión (`live-follow.tsx`). A quien opera se lo dice abajo de todo. Falta mostrar antes y después.
+- [ ] Pedir la interrupción cuando uno mismo tiene el control pregunta dos veces qué pasó con la actividad («Terminó / Se interrumpió» y «Qué pasa con la actividad en curso»), y el recuadro queda pegado a «Planificado vs. real»; lo mismo «Jornada interrumpida» con la barra de botones. Falta mostrar antes y después. (recorrido, 27/12/2026)
+- [ ] Baja · La oferta de «Ceder el control» tardó 5,4 s en llegarle a la otra persona (una medición local); vence a los 2 minutos. Las respuestas de control sí avisan al instante. (recorrido, 27/12/2026)
 
 ### Personas, equipos y permisos (20)
 
@@ -236,8 +236,9 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
-### En el Android (Samsung S23) (9)
+### En el Android (Samsung S23) (10)
 
+- [ ] En vivo publicado el 27/12/2026 (PR 647 y lo que siguió): iniciar, mensaje de escenario, Vista escenario, ceder el control e interrumpir. Visto solo en la app local a 360 px. (velocidad y En vivo, 27/12/2026)
 - [ ] En vivo con la pantalla apagada o con Chrome en segundo plano: ver si el reloj y el control siguen bien al volver. Necesita una persona con el teléfono. (pasada en el celular, 25/12/2026)
 - [ ] Escanear el QR de invitación con la cámara. El 25/12/2026 se leyó el código con un programa y se abrió esa misma dirección en el teléfono: funcionó. (pasada en el celular, 25/12/2026)
 - [ ] «Completá este campo.» en rojo debajo del campo: verlo en un teléfono real con el teclado abierto. (antes de los testers, tanda 2, 26/12/2026)
