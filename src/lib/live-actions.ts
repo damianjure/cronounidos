@@ -131,7 +131,7 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
               ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
               : denied
                 ? "No tenés permiso para operar esta reunión."
-                : `${FAILED[p.command]} Probá de nuevo.`,
+                : `${FAILED[p.command]} Reintentá.`,
       denied,
     };
   }

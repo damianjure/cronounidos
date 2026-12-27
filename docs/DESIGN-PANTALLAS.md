@@ -1304,7 +1304,7 @@ Aprobado por el propietario sobre un boceto de antes y después («Sí, aplicá 
 
 - **Al iniciar no hay falsa alarma:** «El vivo está sin controlador» solo sale si lo dice una lectura hecha después de iniciar.
 - **Vista escenario:** el estado de la actividad nunca se corta. Si es largo («Programada para otro día»), ocupa dos renglones en un recuadro (`--radius`); los cortos siguen en pastilla.
-- **Errores de los botones:** dicen qué no se pudo y qué hacer: «No se pudo iniciar. Probá de nuevo.», «No se pudo avanzar. …», «No se pudo volver atrás. …», «No se pudo finalizar la actividad. …», «No se pudo cerrar la reunión. …».
+- **Errores de los botones:** dicen qué no se pudo y qué hacer: «No se pudo iniciar. Reintentá.», «No se pudo avanzar. …», «No se pudo volver atrás. …», «No se pudo finalizar la actividad. …», «No se pudo cerrar la reunión. …».
 - **«Mensaje en escenario»** va arriba de «Ahora», para quien opera y para quien mira. Con la reunión cerrada va debajo del resumen.
 - **Confirmar inicio:** quedan el aviso de otro día, «Cancelar» y «Confirmar inicio». El «···» vuelve al cancelar. Lo que falta responder se lee solo en el aviso bajo la cabecera; reemplaza la repetición decidida el 03/12/2026 (H3, opción B) y construida el 14/12/2026 (F15A).
 - **«Enviar mensaje»:** sin tarjeta dentro de la ventana, con la ayuda a 8 px del campo y 12 del botón. Las opciones se ven oscuras aunque la persona use el tema claro: `color-scheme` también se fuerza en las pantallas de En vivo.

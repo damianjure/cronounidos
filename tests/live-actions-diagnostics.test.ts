@@ -99,16 +99,16 @@ it("keeps a technical transition failure distinct from access denial", async () 
   expect(await operateLive(command)).toMatchObject({
     ok: false,
     denied: false,
-    message: "No se pudo avanzar. Probá de nuevo.",
+    message: "No se pudo avanzar. Reintentá.",
   });
 });
 
 it.each([
-  ["start", "No se pudo iniciar. Probá de nuevo."],
-  ["next_part", "No se pudo avanzar. Probá de nuevo."],
-  ["previous", "No se pudo volver atrás. Probá de nuevo."],
-  ["finish_block", "No se pudo finalizar la actividad. Probá de nuevo."],
-  ["close", "No se pudo cerrar la reunión. Probá de nuevo."],
+  ["start", "No se pudo iniciar. Reintentá."],
+  ["next_part", "No se pudo avanzar. Reintentá."],
+  ["previous", "No se pudo volver atrás. Reintentá."],
+  ["finish_block", "No se pudo finalizar la actividad. Reintentá."],
+  ["close", "No se pudo cerrar la reunión. Reintentá."],
 ])("a failed «%s» says what failed and what to do", async (name, message) => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "transition_live"
