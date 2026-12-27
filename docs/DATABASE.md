@@ -392,3 +392,11 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - **Descartado:** pasar a `plpgsql` todas las funciones de permisos. Unas lecturas mejoran hasta 2 veces, pero `get_meeting_confirmations` pasa de 7 a 33 ms.
 - **Al consultar lo asignado en un período, partir de `meetings`**, no de `assignments`: desde `assignments`, la política se revisa en todas las asignaciones de la historia antes de mirar la fecha.
 - Pruebas: `permisos-plan-guardado`, `zona-sin-leer-la-lista` y `program-people-and-songs`, en `tests/integration/`.
+
+## Mantener activa la app (migración `20270218132100`, 27/12/2026; se aplica al Supabase real al fusionar)
+
+- `private.keep_app_awake()` pide la portada pública cada cinco minutos (trabajo `crono-unidos-keep-awake` de pg_cron), para que el servidor no se duerma. No cambia datos de la app; pg_net guarda cada respuesta unas horas y la borra solo.
+- La dirección sale de `crono_unidos_feedback_worker_url` (Vault), la misma del correo, y acepta las mismas formas. No manda la clave ni el bypass. Sin esa dirección, como en local, no visita nada. **Si se cambia o se borra esa dirección, también cambia o se corta esta visita.**
+- Solo la corre el dueño de la base: `anon`, `authenticated` y `service_role` no pueden.
+- Para apagarla: `select cron.unschedule('crono-unidos-keep-awake');`.
+- Pruebas: `tests/integration/keep-app-awake.test.ts`.
