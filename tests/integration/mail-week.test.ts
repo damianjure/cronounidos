@@ -301,12 +301,6 @@ describe("04 week", () => {
     expect(await queued(U.musicCollab)).toHaveLength(1);
   });
 
-  it("a later run in the week leaves out what already happened", async () => {
-    // The Sunday evening after the meeting: it is past.
-    expect(await week(`${at()} + interval '6 days 12 hours'`)).toBe(0);
-    expect(await queued(U.musicCollab)).toEqual([]);
-  });
-
   it("a muted person is queued but the worker never claims it", async () => {
     await x.w.as(
       U.musicCollab,
@@ -443,11 +437,12 @@ describe("04 week: what the app also decides", () => {
   });
 
   // A published meeting of its own on a given day, with Ana (no other place) in it.
-  const sundayMeeting = async (day: string) => {
-    const m = id(950),
-      r = id(951),
-      p = id(952),
-      a = id(953);
+  // The undo leaves the meeting as a draft: each test needs its own first id.
+  const meetingOn = async (day: string, first: number) => {
+    const m = id(first),
+      r = id(first + 1),
+      p = id(first + 2),
+      a = id(first + 3);
     await db().exec(`
       insert into public.meetings(id,org_id,title,date,start_local_time) values('${m}','${org}','Domingo de borde',${day},'10:00');
       insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
@@ -469,7 +464,7 @@ describe("04 week: what the app also decides", () => {
     `((${day})::timestamp + time '${time}') at time zone 'America/Argentina/Buenos_Aires'`;
 
   it("the Sunday is part of the week, up to 23:59 in Buenos Aires; Monday 00:00 starts the next one", async () => {
-    const undo = await sundayMeeting(`(${MONDAY})+6`);
+    const undo = await meetingOn(`(${MONDAY})+6`, 950);
     try {
       // Monday 00:00 (still this week) and Sunday 23:59 both mail Ana for this Monday.
       expect(await week(bsas(MONDAY, "00:00"))).toBeGreaterThanOrEqual(1);
@@ -485,6 +480,23 @@ describe("04 week: what the app also decides", () => {
       // Monday 00:00 of the next week: that Sunday is over.
       await db().exec("delete from private.mail_outbox");
       await week(bsas(`(${MONDAY})+7`, "00:00"));
+      expect(await queued(U.plain)).toEqual([]);
+    } finally {
+      await undo();
+    }
+  });
+
+  it("a later run in the week leaves out what already happened", async () => {
+    // A Wednesday, whatever day the suite runs: the shared meeting falls on
+    // current_date+14, which is the last day of its week on a Sunday.
+    const undo = await meetingOn(`(${MONDAY})+2`, 990);
+    try {
+      // Late that same Wednesday it still counts.
+      await week(bsas(`(${MONDAY})+2`, "23:59"));
+      expect(await queued(U.plain)).toHaveLength(1);
+      // On Thursday it is past.
+      await db().exec("delete from private.mail_outbox");
+      await week(bsas(`(${MONDAY})+3`, "00:00"));
       expect(await queued(U.plain)).toEqual([]);
     } finally {
       await undo();
