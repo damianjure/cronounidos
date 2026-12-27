@@ -31,7 +31,7 @@ Gracias por ayudar. Son unos 15 minutos, desde el celular. No hay respuestas mal
 - ¿Qué buscaste y no encontraste?
 - ¿Qué palabra no se entiende?
 
-Si algo falla o se te ocurre una mejora, avisá por WhatsApp desde la app: en el celular, «Más» › «Escribinos por WhatsApp»; en la computadora, al final del menú. Mandá una captura y contá:
+Si algo falla o se te ocurre una mejora, avisá por WhatsApp desde la app: en el celular, «Más» › «Escribinos por WhatsApp»; en la computadora, al final del menú. Se abre un mensaje empezado: completalo, sumá una captura y contá:
 
 1. Qué querías hacer.
 2. Qué pasó, o qué cambiarías.
