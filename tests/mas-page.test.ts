@@ -170,7 +170,13 @@ it("«Escribinos por WhatsApp» shows only with a valid number configured", asyn
   vi.stubEnv("SUPPORT_WHATSAPP", "+54 9 11 0000-0000");
   const html = await render();
   expect(html).toContain("Escribinos por WhatsApp");
-  expect(html).toContain('href="https://wa.me/5491100000000"');
+  const link = new URL(html.match(/href="(https:\/\/wa\.me\/[^"]+)"/)![1]);
+  expect(link.origin + link.pathname).toBe("https://wa.me/5491100000000");
+  // The chat opens with the two questions written and nothing about the person.
+  expect([...link.searchParams.keys()]).toEqual(["text"]);
+  expect(link.searchParams.get("text")).toBe(
+    "Hola, estoy probando Crono US.\nQuería hacer: \nPasó esto, o cambiaría: ",
+  );
   vi.unstubAllEnvs();
 });
 
