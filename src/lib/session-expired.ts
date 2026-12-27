@@ -14,6 +14,51 @@ export const PATH_HEADER = "x-crono-path";
  * anónima aunque traiga un token firmado (sesión cerrada en otro lado).
  */
 export const SESSION_HEADER = "x-crono-session";
+/**
+ * Third value of `SESSION_HEADER`: there is a session, but nobody asked Auth
+ * yet. The page asks (`getUser()`) while it reads, instead of after it, and
+ * shows nothing until Auth answers. Only for the screens in `asksWhileReading`.
+ */
+export const SESSION_UNCHECKED = "unchecked";
+/**
+ * Inicio is what opens first, often after a while without use, when Auth takes
+ * 0.7 s to answer. Exact path and GET only: actions keep the check up front.
+ */
+export function asksWhileReading(method: string, url: URL | string) {
+  const { pathname, searchParams } = new URL(url, "http://crono.invalid");
+  return (
+    method === "GET" && pathname === "/inicio" && !searchParams.has(CHECK_FIRST)
+  );
+}
+const CHECK_FIRST = "comprobar";
+/** The same address, asking the proxy to check with Auth before anything. */
+export function checkFirst(path: string | null) {
+  const url = new URL(path || "/inicio", "http://crono.invalid");
+  url.searchParams.set(CHECK_FIRST, "1");
+  return url.pathname + url.search;
+}
+
+/**
+ * The account a token names, WITHOUT checking its signature. Never proof of who
+ * is asking: only good to start reads that the database authorizes by itself.
+ */
+export function unverifiedSubject(token: string | null | undefined) {
+  try {
+    const payload = (token ?? "").split(".")[1] ?? "";
+    const claims: unknown = JSON.parse(
+      new TextDecoder().decode(
+        Uint8Array.from(
+          atob(payload.replaceAll("-", "+").replaceAll("_", "/")),
+          (c) => c.charCodeAt(0),
+        ),
+      ),
+    );
+    const sub = (claims as { sub?: unknown } | null)?.sub;
+    return typeof sub === "string" && sub ? sub : null;
+  } catch {
+    return null;
+  }
+}
 /** Cookie corta que lleva la ruta de vuelta durante el ingreso con Google. */
 export const RETURN_COOKIE = "crono-volver";
 

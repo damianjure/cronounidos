@@ -10,7 +10,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [x] ~~Barra inferior con letra grande (F8-04).~~ Hecho el 26/12/2026: probado en el Samsung S23 con el ajuste del sistema a 1,3 y a 2; los nombres se ven enteros, el título no queda debajo de «+» y «SÁB» entra en su cuadro.
   - Repetido en otra sección: Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11). (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Velocidad: repetir la medida en la app publicada, con sesión y en un celular real. El código (PR 643) y las cuatro migraciones ya están en producción. (velocidad, 26/12/2026)
+- [ ] Velocidad: medir en el celular, con sesión, la entrada a Inicio después de publicar la comprobación de sesión en paralelo. Antes de ese cambio: 2,1 a 2,5 s tras unos 5 minutos sin uso. (velocidad, 27/12/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Es lo próximo: un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
 - [ ] Seguir con lo que encontró la pasada en el celular: los cinco puntos de prioridad alta están hechos (25/12/2026) y quedan los de prioridad media y baja, en «Pasada en el celular (25/12/2026)». Falta ver los cinco en un teléfono real, sobre todo el teclado. Resultado: [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado). (pasada en el celular, 25/12/2026)
 - [ ] Rediseño de escritorio, punto 7: Cronograma como tabla compacta (fecha, reunión, estado, confirmados, ⋯) con la Table de shadcn. Es lo próximo a construir, después de la pasada en el celular (decisión del propietario, 25/12/2026); siguen el 8 (Recursos) y el 9 (Inicio en dos columnas), en «Diseño, textos y pantallas». (Rediseño de escritorio, 07/12/2026)
@@ -18,6 +18,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por decidir (tuyo)
 
 - [ ] Velocidad, dos opciones que cambian algo más que el código: (1) validar la sesión sin preguntarle a Supabase en cada pedido: ahorra un viaje en todas las pantallas, pero una sesión cerrada en otro aparato seguiría valiendo hasta que venza; (2) recordar unos segundos las pantallas ya vistas: cambia cuánto tarda en verse un dato nuevo. (velocidad, 26/12/2026)
+- [ ] Velocidad: despertar también a Supabase, con un pedido por minuto a su dirección pública. La visita actual despierta al servidor de la app, no a la puerta de entrada de Supabase, que tras unos minutos sin uso suma cerca de 0,5 s a la primera pantalla. Necesita una migración y guardar la dirección y la clave pública en Vault. (velocidad, 27/12/2026)
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
 
 Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).

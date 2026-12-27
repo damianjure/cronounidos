@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 // One Inicio render asks each read once, even though Inicio and the Bandeja
 // both need it (same name, same arguments).
 const m = vi.hoisted(() => ({
+  early: vi.fn(),
   access: vi.fn(),
   rpc: vi.fn(),
   roles: vi.fn(),
@@ -13,6 +14,7 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/early-session", () => ({ earlySession: m.early }));
 vi.mock("@/lib/auth-pages", () => ({ resumeMemberLink: vi.fn() }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/lib/my-invitations", () => ({ loadInvitations: m.invitations }));
@@ -140,4 +142,32 @@ it("each read of the page happens once per render, with the same arguments", asy
   expect(m.roles).toHaveBeenCalledTimes(1);
   expect(m.invitations).toHaveBeenCalledTimes(1);
   expect(m.asks).toHaveBeenCalledTimes(1);
+});
+
+it("what was started before the access check is used, not asked again", async () => {
+  const { client } = await m.access();
+  m.early.mockResolvedValue({ client, token: "t", userId: "user" });
+  renderToStaticMarkup(await Inicio({}));
+  expect(m.invitations).toHaveBeenCalledExactlyOnceWith(client, "user");
+  expect(m.asks).toHaveBeenCalledTimes(1);
+  const names = m.rpc.mock.calls.map((c) => c[0]);
+  expect(names.filter((name) => name === "my_welcome")).toHaveLength(1);
+});
+
+it("what was read for another account never reaches the screen", async () => {
+  const { client } = await m.access();
+  m.early.mockResolvedValue({ client, token: "t", userId: "somebody-else" });
+  renderToStaticMarkup(await Inicio({}));
+  expect(m.invitations.mock.calls.map((call) => call[1])).toEqual([
+    "somebody-else",
+    "user",
+  ]);
+});
+
+it("nobody sees Inicio when the access check sends them away", async () => {
+  const { client } = await m.access();
+  m.early.mockResolvedValue({ client, token: "t", userId: "user" });
+  m.access.mockRejectedValue(new Error("redirect:/ingresar"));
+  await expect(Inicio({})).rejects.toThrow("redirect:/ingresar");
+  expect(m.roles).not.toHaveBeenCalled();
 });

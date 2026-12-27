@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
 import { createServerClient } from "@supabase/ssr";
 import { config, proxy } from "@/proxy";
+import { offlineIdentityCookie } from "@/lib/offline/identity";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
@@ -113,7 +114,7 @@ it("con sesión vigente no hay marca de vencida", async () => {
       getUser: async () => ({ data: { user: { id: "u1" } }, error: null }),
     },
   } as never);
-  const response = await withCookie("/inicio", {
+  const response = await withCookie("/cronograma", {
     cookie: "sb-proj-auth-token=base64-xyz",
   });
   expect(forwarded(response, "x-crono-expired")).toBeNull();
@@ -160,4 +161,93 @@ it("sin Supabase configurado tampoco deja pasar la cabecera del navegador", asyn
     }),
   );
   expect(sessionPassed(response)).toBeNull();
+});
+
+// Inicio asks Auth itself while it reads: the proxy only renews the token.
+const signedCookie = { cookie: "sb-proj-auth-token=base64-xyz" };
+const tokenFor = (claims: object) =>
+  `h.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.s`;
+const held = (
+  token: string | null,
+  error: { name: string; status: number } | null = null,
+) => {
+  const getUser = vi.fn(async () => ({
+    data: { user: { id: "u1" } },
+    error: null,
+  }));
+  vi.mocked(createServerClient).mockReturnValue({
+    auth: {
+      getUser,
+      getSession: async () => ({
+        data: { session: token ? { access_token: token } : null },
+        error,
+      }),
+    },
+  } as never);
+  return getUser;
+};
+it("Inicio sale sin esperar a Auth y sin afirmar que la sesión vale", async () => {
+  const getUser = held(tokenFor({ sub: "u1" }));
+  const response = await withCookie("/inicio?pendientes=1", signedCookie);
+  expect(sessionPassed(response)).toBe("unchecked");
+  expect(forwarded(response, "x-crono-expired")).toBeNull();
+  expect(getUser).not.toHaveBeenCalled();
+});
+it.each([
+  "/inicio/",
+  "/inicio/otra",
+  "/iniciox",
+  "/cronograma",
+  "/api/bandeja",
+])("%s sigue consultando a Auth antes de seguir", async (path) => {
+  const getUser = held(tokenFor({ sub: "u1" }));
+  expect(sessionPassed(await withCookie(path, signedCookie))).toBe("valid");
+  expect(getUser).toHaveBeenCalledOnce();
+});
+it("una acción enviada a Inicio también consulta a Auth primero", async () => {
+  const getUser = held(tokenFor({ sub: "u1" }));
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable");
+  const response = await proxy(
+    new NextRequest("http://localhost/inicio", {
+      method: "POST",
+      headers: signedCookie,
+    }),
+  );
+  expect(sessionPassed(response)).toBe("valid");
+  expect(getUser).toHaveBeenCalledOnce();
+});
+it("Inicio con la sesión ya vencida y sin renovar: «none» y la marca de vencida", async () => {
+  held(null, { name: "AuthApiError", status: 400 });
+  const response = await withCookie("/inicio", signedCookie);
+  expect(sessionPassed(response)).toBe("none");
+  expect(forwarded(response, "x-crono-expired")).toBe("1");
+});
+it("Inicio con Auth caído al renovar responde 503, como antes", async () => {
+  held(null, { name: "AuthRetryableFetchError", status: 0 });
+  expect((await withCookie("/inicio", signedCookie)).status).toBe(503);
+});
+it.each(["no-es-un-token", "a.b.c", tokenFor({}), tokenFor({ sub: 7 })])(
+  "Inicio con un token que no nombra a nadie (%s) es «none»",
+  async (token) => {
+    held(token);
+    expect(sessionPassed(await withCookie("/inicio", signedCookie))).toBe(
+      "none",
+    );
+  },
+);
+it("Inicio borra la copia sin conexión de otra cuenta", async () => {
+  held(tokenFor({ sub: "u1" }));
+  const marker = offlineIdentityCookie().name;
+  const cleared = async (owner: string) =>
+    (
+      await withCookie("/inicio", {
+        cookie: `${signedCookie.cookie}; ${marker}=${owner}:x`,
+      })
+    ).headers
+      .getSetCookie()
+      .some((cookie) => cookie.startsWith(`${marker}=;`));
+  expect(await cleared("u1")).toBe(false);
+  expect(await cleared("u2")).toBe(true);
 });

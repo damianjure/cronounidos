@@ -11,7 +11,10 @@ import {
   EXPIRED_HEADER,
   PATH_HEADER,
   SESSION_HEADER,
+  SESSION_UNCHECKED,
+  asksWhileReading,
   hasAuthCookie,
+  unverifiedSubject,
 } from "@/lib/session-expired";
 // Pages that work without a session: a 503 here would block the login itself.
 const PUBLIC_PATHS = new Set([
@@ -21,6 +24,16 @@ const PUBLIC_PATHS = new Set([
   "/registro",
   "/confirmar-enlace",
 ]);
+type AuthClient = ReturnType<typeof createServerClient>;
+async function sessionChecked(client: AuthClient) {
+  const { data, error } = await client.auth.getUser();
+  return { user: data.user, error };
+}
+async function sessionHeld(client: AuthClient) {
+  const { data, error } = await client.auth.getSession();
+  const id = unverifiedSubject(data.session?.access_token);
+  return { user: id ? { id } : null, error };
+}
 export async function proxy(request: NextRequest) {
   if (appBasePath() && new URL(request.url).pathname === appBasePath()) {
     const canonical = new URL(appPath("/"), request.url);
@@ -34,7 +47,7 @@ export async function proxy(request: NextRequest) {
   let expired = false;
   let revokeOffline = false;
   // Lo que se sabe de la sesión; null = no se pudo saber (la página pregunta).
-  let session: "valid" | "none" | null = null;
+  let session: "valid" | "none" | typeof SESSION_UNCHECKED | null = null;
   const c = supabaseConfig();
   if (c) {
     const supabase = createServerClient(c.url, c.key, {
@@ -47,16 +60,23 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
+    // Inicio asks Auth itself, next to its reads (see accessContext). Here only
+    // an expired token is renewed, which is the part a page cannot do.
+    const deferred =
+      asksWhileReading(
+        request.method,
+        request.nextUrl.pathname + request.nextUrl.search,
+      ) && hasAuthCookie(request.cookies.getAll());
+    const { user, error } = deferred
+      ? await sessionHeld(supabase)
+      : await sessionChecked(supabase);
     if (authUnavailable(error) && !PUBLIC_PATHS.has(request.nextUrl.pathname))
       return new NextResponse("No se pudo verificar la sesión. Reintentá.", {
         status: 503,
         headers: { "Cache-Control": "private, no-store" },
       });
-    if (!authUnavailable(error)) session = user ? "valid" : "none";
+    if (!authUnavailable(error))
+      session = !user ? "none" : deferred ? SESSION_UNCHECKED : "valid";
     expired =
       !user &&
       !authUnavailable(error) &&

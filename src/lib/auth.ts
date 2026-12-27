@@ -6,9 +6,10 @@ import { headers } from "next/headers";
 import {
   EXPIRED_HEADER,
   PATH_HEADER,
-  SESSION_HEADER,
+  checkFirst,
   signInUrl,
 } from "./session-expired";
+import { earlySession, proxySession } from "./early-session";
 import { profileCompletion } from "./profile";
 import { authUnavailable } from "./auth-errors";
 import { supabaseConfig } from "./env";
@@ -47,15 +48,6 @@ export type SessionUser = Pick<
   "id" | "email" | "app_metadata" | "user_metadata"
 >;
 
-async function proxySession() {
-  try {
-    const value = (await headers()).get(SESSION_HEADER);
-    return value === "valid" || value === "none" ? value : null;
-  } catch {
-    return null; // Sin pedido del que leer cabeceras.
-  }
-}
-
 // El proxy ya consultó a Auth en este mismo pedido (getUser). Si dijo que la
 // sesión vale, alcanza con verificar la firma del token, que con las claves
 // asimétricas del proyecto no sale a la red: un viaje a Supabase menos en cada
@@ -83,33 +75,69 @@ async function sessionUser(
       error: null,
     };
   }
-  const { data, error } = await client.auth.getUser();
-  return { user: data.user, error };
+  return askAuth(client);
 }
 
-export const accessContext = cache(async function accessContext() {
-  if (!supabaseConfig()) return { state: "unconfigured" as const };
-  const client = await serverClient();
-  const { user, error } = await sessionUser(client);
-  if (authUnavailable(error))
-    throw new Error("No se pudo verificar la sesión.");
-  if (!user) return { state: "anonymous" as const };
-  const [membership, profileResult] = await Promise.all([
+/** The full check: Auth says whether the session is still good. */
+async function askAuth(
+  client: Awaited<ReturnType<typeof serverClient>>,
+  token?: string,
+) {
+  const { data, error } = await client.auth.getUser(token);
+  return { user: data.user as SessionUser | null, error };
+}
+
+/** The person's own membership and profile: what decides whether they enter. */
+function accessRows(
+  client: Awaited<ReturnType<typeof serverClient>>,
+  userId: string,
+) {
+  return Promise.all([
     client
       .from("memberships")
       // area_roles also links memberships and organizations, so PostgREST
       // needs the FK named or it rejects the embed as ambiguous (PGRST201).
       .select("org_id,status,organizations!memberships_org_id_fkey(name)")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .eq("status", "approved")
       // Keep in sync with primaryMembership (nav-context.ts): lowest org id wins.
       .order("org_id"),
     client
       .from("profiles")
       .select("approved_at,profile_completed_at")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .maybeSingle(),
   ]);
+}
+
+class SessionUnverified extends Error {
+  constructor() {
+    super("No se pudo verificar la sesión.");
+  }
+}
+
+export const accessContext = cache(async function accessContext() {
+  if (!supabaseConfig()) return { state: "unconfigured" as const };
+  // Inicio: Auth is asked here, at the same time as the two reads. Nothing they
+  // bring is used before Auth confirms the session, and only for that account.
+  const early = await earlySession();
+  const client = early?.client ?? (await serverClient());
+  const started = early ? accessRows(client, early.userId) : null;
+  started?.catch(() => null); // awaited below, only if the session is good
+  const { user, error } = early
+    ? await askAuth(client, early.token)
+    : await sessionUser(client);
+  if (authUnavailable(error)) throw new SessionUnverified();
+  // «Expired» as the proxy says it on the other screens: Auth refused the
+  // session, unless it was closed elsewhere (its cookie is just cleared).
+  if (!user)
+    return early && error?.name !== "AuthSessionMissingError"
+      ? { state: "anonymous" as const, expired: true }
+      : { state: "anonymous" as const };
+  const [membership, profileResult] = await (started &&
+  user.id === early?.userId
+    ? started
+    : accessRows(client, user.id));
   if (membership.error)
     throw new Error("No se pudo consultar tu acceso. Reintentá en un rato.");
   const org = membership.data?.[0];
@@ -139,13 +167,20 @@ function exemptFromProfile(path: string) {
   return PROFILE_EXEMPT.test(path.split(/[?#]/, 1)[0]);
 }
 export async function requireAccess() {
-  const access = await accessContext();
+  const access = await accessContext().catch(async (error: unknown) => {
+    // Auth did not answer while Inicio was being read: ask again through the
+    // proxy, which answers what it answers on every other screen.
+    if (error instanceof SessionUnverified && (await earlySession()))
+      redirect(checkFirst(await currentPath()));
+    throw error;
+  });
   if (access.state === "anonymous") {
     // Preserve the requested internal page, but only say a session expired when it did.
     let target = "/ingresar";
     try {
       const h = await headers();
-      target = signInUrl(h.get(PATH_HEADER), h.get(EXPIRED_HEADER) === "1");
+      const expired = h.get(EXPIRED_HEADER) === "1" || "expired" in access;
+      target = signInUrl(h.get(PATH_HEADER), expired);
     } catch {
       // No request to read headers from: the plain login.
     }

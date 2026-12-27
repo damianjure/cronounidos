@@ -114,3 +114,31 @@ En el navegador, a 360 px con el procesador frenado 4 veces: abrir la ventana de
 - **Sin mejora:** Mi servicio en sus otras pestañas, Nueva reunión para quien no la puede crear, y Reuniones, En vivo e Inicio del Integrante. Ya estaban cerca del mínimo: tres viajes en fila, unos 230 ms.
 - **Se probó y se deshizo:** adelantar «a quién preguntarle» en Personas de la reunión (no acortaba la espera) y el equipo del día en Repertorio (casi no ganaba y sumaba consultas rechazadas a quien no es de Música).
 - **Única diferencia de comportamiento:** en la Bandeja de Admin, si falla la lectura de las cuentas ya aprobadas, las pendientes se muestran igual. Antes toda la parte de cuentas daba error, aunque esa lectura no se usa ahí.
+
+## Nota del 27/12/2026: la primera entrada a Inicio
+
+**Dónde se iban los 2 segundos.** Con la visita automática activa, entrar a Inicio tras casi 5 minutos sin uso tardaba 2,1 y 2,5 s en un Samsung S23. Los registros de Supabase de esas dos entradas muestran que casi todo era Supabase despertándose, no la conexión del celular:
+
+| Paso, uno detrás de otro | Tras ~5 min sin uso | Con uso reciente |
+|---|---|---|
+| Comprobar la sesión | 683 y 781 ms | 95 ms |
+| Leer el acceso de la persona | 302 y 385 ms | 140 ms |
+| La tanda grande de Inicio (unas 25 lecturas) | 353 y 422 ms | 181 ms |
+
+Supabase se duerme de a poco. Mediana de lo que tardó en contestar según el tiempo sin pedidos, en 23 horas de registros: 145 ms con 5 a 15 s, 320 con 30 a 60 s, 720 con 2 a 5 minutos y más de 1000 con más de 5. Son pocas muestras por tramo (de 4 a 20).
+
+**Qué cambió.** En Inicio, y solo al abrirlo (no en las acciones), el proxy ya no espera a Auth: la página lo consulta con `getUser()` mientras lee el acceso y todo lo que no depende de la iglesia ni de un permiso. `requireAccess()` no deja pasar nada hasta que Auth contesta, y lo leído se descarta si la sesión no vale o es de otra cuenta. Cada lectura la sigue autorizando la base con RLS.
+
+**Medida local.** Builds de producción de las dos versiones, alternados, dos o tres repeticiones. Supabase dormido se imita con los tiempos de arriba: 560 ms para despertar y 340 por abrir cada conexión, hasta 10. Respuesta del servidor, en ms:
+
+| Rol | Dormida, antes | Dormida, después | Despierta (45 ms por viaje), antes | Después |
+|---|---|---|---|---|
+| Admin | 1735 | 1205 | 378 | 274 |
+| Programa | 2080 | 1564 | 723 | 636 |
+| Responsable de Música | 2004 | 1459 | 672 | 564 |
+| Integrante | 1629 | 1118 | 326 | 210 |
+
+La pantalla sale idéntica y con la misma cantidad de pedidos. Es una simulación: falta repetirla publicada.
+
+- **Dos diferencias:** si Auth está caído, Inicio vuelve a pedirse una vez (`?comprobar=1`) y muestra el mismo mensaje que antes. Si la sesión se cerró en otro aparato, la cookie de sesión y la copia sin conexión se borran al pasar a Ingresar, un pedido después que antes; si la conexión se corta justo en el medio, quedan hasta el próximo pedido que llegue al servidor.
+- **Se probó y se deshizo:** adelantar el pedido de la página mientras arranca `sw.js` (navigation preload). En Chrome de escritorio no hubo diferencia clara (68 contra 61 ms).

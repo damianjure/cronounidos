@@ -30,8 +30,61 @@ import { loadMeetingAsks } from "@/lib/availability/asks";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
 import { loadMailProviderStatus } from "@/lib/mail/provider-status";
 
+/**
+ * The reads of Inicio that need only the session: not the church, nor any
+ * permission. They can start before the access check answers (`earlySession`);
+ * the database limits each one to the person's own rows, none of them writes,
+ * and nothing is shown until `requireAccess()` lets the person in.
+ */
+export function startHomeReads({
+  client,
+  userId,
+}: {
+  client: ApprovedAccess["client"];
+  userId: string;
+}) {
+  const reads = {
+    invitations: loadInvitations(client, userId),
+    // A Supabase builder asks again every time it is awaited: keep its promise.
+    availability: Promise.resolve(client.rpc("list_my_availability_requests")),
+    asks: loadMeetingAsks(client),
+    requests: Promise.resolve().then(() => client.rpc("list_requests")),
+    // Only the caller's own published assignments, never the meetings an
+    // administrator can confirm for others.
+    calendar: Promise.resolve(client.rpc("my_assignment_calendar")),
+    intro: Promise.resolve(client.rpc("my_welcome")),
+    // Decoration only: a failed read just drops the greeting.
+    profile: Promise.resolve(
+      client
+        .from("profiles")
+        .select("display_name,avatar_path,profile_completed_at,person_id")
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ),
+    // Asked for everyone and used only where the old condition held (below):
+    // whether the card was dismissed is one row by primary key.
+    dismissal: Promise.resolve()
+      .then(() =>
+        client
+          .from("first_steps_dismissals")
+          .select("user_id")
+          .eq("user_id", userId)
+          .maybeSingle(),
+      )
+      .catch(() => null), // shown as before
+  };
+  // Whoever is sent elsewhere never awaits them: never leave one unhandled.
+  for (const read of Object.values(reads))
+    (read as Promise<unknown>).catch(() => null);
+  return reads;
+}
+
 /** Everything Inicio reads for an approved account, in two rounds. */
-export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
+export async function loadHome(
+  access: ApprovedAccess,
+  showingAll: boolean,
+  started = startHomeReads({ client: access.client, userId: access.user.id }),
+) {
   // Rendering Inicio never writes: claiming a pending invitation and creating
   // the account's own person run once per visit, after the page is on screen
   // (AccountSync → syncMyAccount), never on a prefetch.
@@ -46,22 +99,14 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     access.user.id,
     permissionAsker(access.client),
   );
-  const invitationsRead = loadInvitations(access.client, access.user.id);
-  // A Supabase builder asks again every time it is awaited: keep its promise.
-  const availabilityRead = Promise.resolve(
-    access.client.rpc("list_my_availability_requests"),
-  );
-  const asksRead = loadMeetingAsks(access.client);
-  const requestsStarted = Promise.resolve().then(() =>
-    access.client.rpc("list_requests"),
-  );
-  // Only read below when Inicio shows its own list; never left unhandled.
-  requestsStarted.catch(() => null);
-  // Only the caller's own published assignments, never the meetings an
-  // administrator can confirm for others.
-  const calendarRead = Promise.resolve(
-    access.client.rpc("my_assignment_calendar"),
-  );
+  const {
+    invitations: invitationsRead,
+    availability: availabilityRead,
+    asks: asksRead,
+    // Only read below when Inicio shows its own list.
+    requests: requestsStarted,
+    calendar: calendarRead,
+  } = started;
   const rpcOnce = onceRpc(access.client);
   // What the Bandeja's number counts. It takes several rounds of its own and
   // only its number is used, at the end: it runs next to both rounds below and
@@ -114,13 +159,8 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
       .order("id")
       .limit(4),
     calendarRead,
-    access.client.rpc("my_welcome"),
-    // Decoration only: a failed read just drops the greeting.
-    access.client
-      .from("profiles")
-      .select("display_name,avatar_path,profile_completed_at,person_id")
-      .eq("user_id", access.user.id)
-      .maybeSingle(),
+    started.intro,
+    started.profile,
     // V2 · etapa 4: consultas de disponibilidad por responder.
     availabilityRead,
     // «¿Podés el …?» of a meeting; a failed read counts as unknown, not as none.
@@ -129,17 +169,7 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     access.client.rpc("my_open_tasks", { p_org: access.orgId }),
     invitationsRead,
     showingAll ? null : Promise.resolve(requestsStarted).catch(() => null),
-    // Asked for everyone and used only where the old condition held (below):
-    // whether the card was dismissed is one row by primary key.
-    Promise.resolve()
-      .then(() =>
-        access.client
-          .from("first_steps_dismissals")
-          .select("user_id")
-          .eq("user_id", access.user.id)
-          .maybeSingle(),
-      )
-      .catch(() => null), // shown as before
+    started.dismissal,
   ]);
   const dateAsks = (meetingAsked ?? []).filter((a) => a.answer === "pending");
   // «Completá tus datos» is enforced once, in requireAccess, for every page.
