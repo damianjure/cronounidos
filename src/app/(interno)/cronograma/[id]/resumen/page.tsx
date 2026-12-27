@@ -15,6 +15,7 @@ import {
 } from "@/components/cierre/summary";
 import { requireAccess } from "@/lib/auth";
 import { shortDayLabel } from "@/lib/home-emphasis";
+import { warmTabs } from "@/components/meeting/warm-tabs";
 import { loadMeetingNav } from "@/lib/meeting-nav";
 import {
   loadAttentionRows,
@@ -33,6 +34,7 @@ export default async function MeetingSummary({
   if (!z.uuid().safeParse(id).success) notFound();
   const access = await requireAccess();
   if (access.state !== "approved") return null;
+  warmTabs(id, "cierre");
   const result = await readMeetingSummary(access, id);
   if (result.kind === "forbidden") notFound();
   if (result.kind !== "loaded")

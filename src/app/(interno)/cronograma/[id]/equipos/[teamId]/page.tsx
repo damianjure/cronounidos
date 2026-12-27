@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { canEditMeetings } from "@/lib/editor/server";
 import { requireAccess } from "@/lib/auth";
+import { warm, warmTabs } from "@/components/meeting/warm-tabs";
 import { loadMeetingNav } from "@/lib/meeting-nav";
 import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
 
@@ -31,13 +32,18 @@ export default async function TeamNotes({
     notFound();
   const a = await requireAccess();
   if (a.state !== "approved") notFound();
+  warmTabs(id);
+  warm(canEditMeetings());
   const notes = await loadTeamNotes(a, id, teamId);
   if (!notes) notFound();
   const { snapshot } = notes;
   // Cached per request: the tabs below read the same thing.
-  const meeting = await loadMeetingNav(id);
+  const [meeting, canEdit] = await Promise.all([
+    loadMeetingNav(id),
+    canEditMeetings(),
+  ]);
   // Back to the meeting this content belongs to, in the view the person can open.
-  const meetingHref = (await canEditMeetings())
+  const meetingHref = canEdit
     ? `/cronograma/${id}`
     : `/cronograma/${id}/ver${originQuery(query.volver)}`;
   return (

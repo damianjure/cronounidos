@@ -19,8 +19,12 @@ import {
   ScopedAgenda,
   type ViewTasks,
 } from "@/components/agenda/scoped-agenda";
-import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
+import {
+  loadTeamContentRows,
+  ProgramaTeamContent,
+} from "@/components/meeting/programa-team-content";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { warm, warmTabs } from "@/components/meeting/warm-tabs";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 import { OverflowMenu } from "@/components/overflow-menu";
@@ -61,22 +65,34 @@ export async function Consultation({
   const volver = await meetingOrigin(id, query.volver);
   const origin = originQuery(volver);
   const facts = loadMeetingFacts(id);
-  const agenda = await loadAgenda(id);
   const access = await requireAccess();
-  // CRONO-10: the two reads below do not depend on each other.
-  const [tasksResult, notesResult, messagesResult] = await Promise.all([
-    access.client && agenda.viewer
-      ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
-      : null,
-    // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
-    access.client
-      ? access.client.rpc("list_team_notes", { p_org: access.orgId })
-      : null,
-    // Only a Pastor who preaches here gets rows; everybody else, none.
-    access.client && agenda.viewer
-      ? access.client.rpc("my_meeting_messages", { p_meeting: id })
-      : null,
-  ]);
+  // Drawn further down; they start here so React does not find them pending.
+  warmTabs(id);
+  warm(loadTeamContentRows(id));
+  // CRONO-10: none of these reads depends on another.
+  const [agenda, tasksRead, notesResult, messagesRead, rehearsal, navRead] =
+    await Promise.all([
+      loadAgenda(id),
+      access.client
+        ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
+        : null,
+      // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
+      access.client
+        ? access.client.rpc("list_team_notes", { p_org: access.orgId })
+        : null,
+      // Only a Pastor who preaches here gets rows; everybody else, none.
+      access.client
+        ? access.client.rpc("my_meeting_messages", { p_meeting: id })
+        : null,
+      // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
+      // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
+      // desde acá (modo simple); el resto lo ve como agenda publicada.
+      loadRehearsalInfo(id).catch(() => null),
+      loadMeetingNav(id),
+    ]);
+  // Both are about the person: an account without one has nothing here.
+  const tasksResult = agenda.viewer ? tasksRead : null;
+  const messagesResult = agenda.viewer ? messagesRead : null;
   // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Lo mío». Las
   // filas ya vienen filtradas por la política de lectura de las tareas.
   let tasks: ViewTasks | undefined;
@@ -110,11 +126,6 @@ export async function Consultation({
   const meetingNotes = parsedNotes.success
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
     : [];
-  // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
-  // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
-  // desde acá (modo simple); el resto lo ve como agenda publicada.
-  const rehearsal = await loadRehearsalInfo(id).catch(() => null);
-  const navRead = await loadMeetingNav(id);
   const canShare = navRead.kind === "loaded" && canShareProgram(navRead.data);
   return (
     <>

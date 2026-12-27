@@ -48,10 +48,12 @@ export default async function NewMeeting({
   // planificación para crear el ensayo de su equipo, así que la puerta del
   // editor no es la única. Quien no edita reuniones y no responde ningún equipo
   // no tiene nada que hacer acá.
+  const teamsRead = loadMyResponsibleTeams();
+  teamsRead.catch(() => null); // read below
   const canEdit = await canEditMeetings();
   let rehearsalTeams: { id: string; name: string }[] = [];
   try {
-    rehearsalTeams = await loadMyResponsibleTeams();
+    rehearsalTeams = await teamsRead;
   } catch (error) {
     // Una lectura fallida de tus equipos no se disfraza de «no sos Responsable»:
     // si además podés editar reuniones, la pantalla sigue con el alta común.
@@ -60,10 +62,11 @@ export default async function NewMeeting({
   if (!canEdit && rehearsalTeams.length === 0) notFound();
   // A failed read is said on screen: the meeting can still be created and the
   // teams invited later from «Personas».
-  const invitable = rehearsalTeams.length
-    ? await loadActiveTeams().catch(() => null)
+  const invitableRead = rehearsalTeams.length
+    ? loadActiveTeams().catch(() => null)
     : [];
-  if (!canEdit)
+  if (!canEdit) {
+    const invitable = await invitableRead;
     return (
       <>
         {backLink}
@@ -78,6 +81,7 @@ export default async function NewMeeting({
         />
       </>
     );
+  }
   let a: Awaited<ReturnType<typeof editorContext>>;
   try {
     a = await editorContext();
@@ -96,7 +100,7 @@ export default async function NewMeeting({
       .neq("status", "cancelled")
       .is("owner_team_id", null)
       .is("parent_meeting_id", null);
-  const [catalog, result, baseRows, teamRows, pastRows, aheadRows] =
+  const [catalog, result, baseRows, teamRows, pastRows, aheadRows, invitable] =
     await Promise.all([
       loadCatalog(),
       a.client
@@ -124,6 +128,7 @@ export default async function NewMeeting({
         .order("date", { ascending: false })
         .limit(200),
       recent().gt("date", today).order("date").limit(50),
+      invitableRead,
     ]);
   if (result.error) throw new Error("No se pudieron consultar las plantillas.");
   // The ready-made example becomes a template: offered while there is none, to

@@ -51,22 +51,20 @@ export async function loadTeamNotes(
   if (error || !parsed.success) return null;
   const snapshot = parsed.data;
   // The scoped RPC authorizes this team before we read its display name.
-  const team = await access.client
-    .from("teams")
-    .select("name")
-    .eq("id", teamId)
-    .maybeSingle();
+  const [team, permissions] = await Promise.all([
+    access.client.from("teams").select("name").eq("id", teamId).maybeSingle(),
+    Promise.all(
+      ["assign", "read_people"].map((permission) =>
+        permissionRpc(access.client, "has_permission", {
+          p_org: access.orgId,
+          p_permission: permission,
+          p_team: teamId,
+        }),
+      ),
+    ),
+  ]);
   if (team.error) throw new Error("No se pudo consultar el nombre del equipo.");
   if (!team.data) return null;
-  const permissions = await Promise.all(
-    ["assign", "read_people"].map((permission) =>
-      permissionRpc(access.client, "has_permission", {
-        p_org: access.orgId,
-        p_permission: permission,
-        p_team: teamId,
-      }),
-    ),
-  );
   if (permissions.some((result) => result.error))
     throw new Error("No se pudieron verificar los permisos de asignación.");
   let responsibles = null;

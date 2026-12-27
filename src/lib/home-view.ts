@@ -73,6 +73,7 @@ export async function buildHome(
     teamMarks,
     takingPart,
     dismissed,
+    published,
     steps,
     summary,
     missingRead,
@@ -321,9 +322,12 @@ export async function buildHome(
       ahora === "prepare-new" ||
       ahora === "up-to-date" ||
       ahora === null)
-      ? await loadFirstMeeting(access.client, access.orgId, today).catch(
-          () => null,
-        )
+      ? await loadFirstMeeting(
+          access.client,
+          access.orgId,
+          today,
+          published,
+        ).catch(() => null)
       : null;
   // Its four steps are not repeated in «Primeros pasos».
   const foldSteps = firstRun

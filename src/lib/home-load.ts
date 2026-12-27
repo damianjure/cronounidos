@@ -23,6 +23,7 @@ import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema, areaTeamSchema } from "@/lib/area-prep";
 import { firstName } from "@/lib/home-admin";
+import { anyPublished } from "@/lib/first-meeting-read";
 import { loadMissing } from "@/lib/meeting-missing-read";
 import { loadTeamReady } from "@/lib/team-ready";
 import { loadMeetingAsks } from "@/lib/availability/asks";
@@ -62,8 +63,24 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     access.client.rpc("my_assignment_calendar"),
   );
   const rpcOnce = onceRpc(access.client);
+  // What the Bandeja's number counts. It takes several rounds of its own and
+  // only its number is used, at the end: it runs next to both rounds below and
+  // neither waits for it. A failed read is never a zero (see bandejaRow).
+  const bandejaRead = loadBandeja({
+    client: access.client,
+    orgId: access.orgId,
+    userId: access.user.id,
+    shared: {
+      navContext: navRead,
+      invitations: invitationsRead,
+      availability: availabilityRead,
+      asks: asksRead,
+      requests: requestsStarted,
+      calendar: calendarRead,
+      rpc: rpcOnce,
+    },
+  }).catch(() => null);
   const [
-    bandejaLoad,
     edit,
     admin,
     upcoming,
@@ -78,23 +95,6 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     requestsRead,
     dismissalRaw,
   ] = await Promise.all([
-    // What the Bandeja's number counts, read at the same time as everything
-    // else so Inicio does not wait for it after the rest; a failed read is
-    // never a zero (see bandejaRow).
-    loadBandeja({
-      client: access.client,
-      orgId: access.orgId,
-      userId: access.user.id,
-      shared: {
-        navContext: navRead,
-        invitations: invitationsRead,
-        availability: availabilityRead,
-        asks: asksRead,
-        requests: requestsStarted,
-        calendar: calendarRead,
-        rpc: rpcOnce,
-      },
-    }).catch(() => null),
     permissionRpc(access.client, "can_edit_meetings", {
       p_org: access.orgId,
     }),
@@ -159,10 +159,6 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
   const permissionsFailed = !!edit.error || !!admin.error;
   const canEdit = !edit.error && !!edit.data;
   const canAdmin = !admin.error && !!admin.data;
-  const bandejaPending =
-    bandejaLoad && bandejaLoad.failed.length === 0
-      ? bandejaList(bandejaLoad).length
-      : null;
   const today = listFilters({}).today;
   const nextMeeting = upcoming.data?.[0];
   const personalEarly = !canAdmin && !admin.error;
@@ -189,6 +185,8 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     openPostsRead,
     mailStatus,
     canPublish,
+    bandejaLoad,
+    published,
   ] = await Promise.all([
     // A failed read just keeps the planned label.
     nextMeeting
@@ -317,7 +315,17 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     canEdit && nextMeeting?.status === "published"
       ? readCanPublish(access.client, access.orgId)
       : undefined,
+    bandejaRead,
+    // «Tu primera reunión» is only for a church that never published: asked
+    // here, whoever has published waits for nothing more.
+    canEdit && !dismissalRead?.data
+      ? anyPublished(access.client, access.orgId).catch(() => null)
+      : null,
   ]);
+  const bandejaPending =
+    bandejaLoad && bandejaLoad.failed.length === 0
+      ? bandejaList(bandejaLoad).length
+      : null;
   // A failed read just keeps the planned label.
   const nextCard = nextMeeting
     ? {
@@ -419,6 +427,7 @@ export async function loadHome(access: ApprovedAccess, showingAll: boolean) {
     summary,
     missingRead,
     mailStatus,
+    published,
   };
 }
 

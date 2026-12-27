@@ -12,8 +12,14 @@ vi.mock("@/components/requests/mark-notices-read", () => ({
   markRequestNoticesRead: vi.fn(),
 }));
 vi.mock("@/components/bandeja/leer", () => ({ BandejaLeer: () => null }));
-vi.mock("@/components/bandeja/enviado", () => ({ BandejaEnviado: () => null }));
-vi.mock("@/components/bandeja/nuevo", () => ({ BandejaNuevo: () => null }));
+vi.mock("@/components/bandeja/enviado", () => ({
+  BandejaEnviado: () => null,
+  loadEnviado: async () => [],
+}));
+vi.mock("@/components/bandeja/nuevo", () => ({
+  BandejaNuevo: () => null,
+  loadNuevo: async () => [],
+}));
 vi.mock("@/app/(interno)/pedidos/actions", () => ({
   answerRequest: vi.fn(),
   sendRequest: vi.fn(),

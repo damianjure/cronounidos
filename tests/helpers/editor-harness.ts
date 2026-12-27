@@ -155,7 +155,17 @@ export const mocks = {
   sonner: () => ({ toast: env.toast }),
   mobileLayout: () => ({ useMobileLayout: () => env.mobile }),
   worship: () => ({ useWorshipView: () => null }),
-  actions: () => env.actions,
+  actions: () => ({
+    ...env.actions,
+    // One action with both parts: each test still answers them apart.
+    loadPublishCheck: async (id: string) => {
+      const [preview, published] = await Promise.all([
+        env.actions.loadPublishPreview(id),
+        env.actions.loadPublishedBlocks(id),
+      ]);
+      return { preview, published };
+    },
+  }),
   catalogActions: () => env.catalogActions,
   contentActions: () => env.contentActions,
   confirmDialog: async () => {

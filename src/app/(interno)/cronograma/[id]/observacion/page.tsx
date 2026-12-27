@@ -10,6 +10,7 @@ import { ReceivedObservations } from "@/components/cierre/observations";
 import { readMeetingObservations } from "@/lib/cierre-observations";
 import { readLive } from "@/lib/live-actions";
 import { loadMeetingFacts } from "@/lib/meeting-facts";
+import { warm, warmTabs } from "@/components/meeting/warm-tabs";
 import { loadMeetingNav } from "@/lib/meeting-nav";
 import { sendObservation } from "./actions";
 
@@ -39,15 +40,23 @@ export default async function Observation({
   if (access.state !== "approved") return null;
   // The same read the other meeting tabs use: heading and status. A failed
   // read shows the standard problem; the database still decides on send.
+  const listRead = readMeetingObservations(access, id);
+  const factsRead = loadMeetingFacts(id);
+  warm(listRead);
+  warm(factsRead);
+  warmTabs(id, "envivo");
   const outcome = await loadMeetingNav(id);
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const closed = closedMessage[nav.status];
   // Solo Programa y Administración leen lo enviado; para el resto la base responde «Forbidden».
-  const list = await readMeetingObservations(access, id);
   // Activities of the program (free time is not one) and, while the live runs,
   // the one on now. The stored value stays the activity name.
-  const live = !closed && nav.published ? await readLive(id) : null;
+  const [list, live, facts] = await Promise.all([
+    listRead,
+    !closed && nav.published ? readLive(id) : null,
+    factsRead,
+  ]);
   const snapshot = live?.ok ? live.snapshot : null;
   const names = (snapshot?.blocks ?? [])
     .filter((b) => b.kind !== "free")
@@ -58,7 +67,7 @@ export default async function Observation({
       : undefined;
   return (
     <>
-      <MeetingHeading nav={nav} facts={await loadMeetingFacts(id)} />
+      <MeetingHeading nav={nav} facts={facts} />
       <MeetingNav id={id} moment="envivo" bare />
       {query.ok && (
         <p className="notice" role="status">

@@ -16,7 +16,10 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/editor/server", () => {
-  const context = async () => ({ orgId: "org", client: { rpc: m.rpc } });
+  const context = async () => ({
+    orgId: "org",
+    client: { rpc: m.rpc, from: unreadableTable },
+  });
   return { editorContext: context, meetingEditorContext: context };
 });
 import { z } from "zod";
@@ -27,9 +30,10 @@ import { sendObservation } from "@/app/(interno)/cronograma/[id]/observacion/act
 import { setCierreParticipation } from "@/app/(interno)/cronograma/[id]/cierre/attendance-actions";
 import {
   createMeeting,
-  loadPublishPreview,
+  loadPublishCheck,
 } from "@/app/(interno)/cronograma/actions";
 import type { DbErrorKey } from "@/lib/db-errors";
+import { unreadableTable } from "./helpers/unreadable-table";
 import { dbErrorVariants, otherDbError } from "./helpers/db-error-variants";
 
 const meeting = "11111111-1111-4111-8111-111111111111";
@@ -146,7 +150,7 @@ describe("setCierreParticipation (cierre/attendance-actions.ts)", () => {
   });
 });
 
-describe("loadPublishPreview (cronograma/actions.ts)", () => {
+describe("loadPublishCheck (cronograma/actions.ts)", () => {
   const summary = {
     recipients: 3,
     positions: { unassigned: 1, pending: 2, criticalUnassigned: 0 },
@@ -162,14 +166,14 @@ describe("loadPublishPreview (cronograma/actions.ts)", () => {
   for (const { label, error } of dbErrorVariants("forbidden")) {
     it(`sin permiso de planificar por ${label} → «forbidden»`, async () => {
       answers(error, { data: null, error });
-      expect(await loadPublishPreview(meeting)).toEqual({
+      expect((await loadPublishCheck(meeting)).preview).toEqual({
         ok: false,
         message: "forbidden",
       });
     });
     it(`sin permiso para ver solapamientos por ${label} → no los inventa`, async () => {
       answers(null, { data: null, error });
-      expect(await loadPublishPreview(meeting)).toEqual({
+      expect((await loadPublishCheck(meeting)).preview).toEqual({
         ok: true,
         preview: summary,
       });
@@ -177,7 +181,9 @@ describe("loadPublishPreview (cronograma/actions.ts)", () => {
   }
   it("un error ajeno en los solapamientos pide reintentar", async () => {
     answers(null, { data: null, error: otherDbError });
-    expect(await loadPublishPreview(meeting)).toMatchObject({ ok: false });
+    expect((await loadPublishCheck(meeting)).preview).toMatchObject({
+      ok: false,
+    });
   });
 });
 

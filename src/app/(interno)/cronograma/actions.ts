@@ -63,6 +63,7 @@ async function editorAccess() {
 // Plan 4.3: el Responsable del equipo dueño edita su ensayo con el mismo editor
 // (`can_edit_rehearsal`); el resto de las reuniones sigue pidiendo el permiso de
 // siempre. Misma forma de respuesta para no cambiar el cliente.
+type EditorClient = Awaited<ReturnType<typeof editorContext>>["client"];
 async function meetingEditorAccess(meetingId: string) {
   try {
     return { ok: true as const, access: await meetingEditorContext(meetingId) };
@@ -133,18 +134,16 @@ export async function readEditorSnapshot(
 }
 // V2 · etapa 7: lo que la ventana de publicación muestra. Una lectura fallida
 // no se disfraza de «sin pendientes»: el editor pide reintentar antes de publicar.
-export async function loadPublishPreview(
+async function readPublishPreview(
+  client: EditorClient,
   meetingId: string,
 ): Promise<
   { ok: true; preview: PublishPreview } | { ok: false; message: string }
 > {
-  const id = z.uuid().safeParse(meetingId);
-  if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await meetingEditorAccess(id.data);
-  if (!editor.ok) return editor;
-  const [{ data, error }, clashes] = await Promise.all([
-    editor.access.client.rpc("meeting_summary", { p_meeting: id.data }),
-    editor.access.client.rpc("get_staffing_conflicts", { p_meeting: id.data }),
+  const [{ data, error }, clashes, teamsWithoutPositions] = await Promise.all([
+    client.rpc("meeting_summary", { p_meeting: meetingId }),
+    client.rpc("get_staffing_conflicts", { p_meeting: meetingId }),
+    readTeamsWithoutPositions(client, meetingId),
   ]);
   // Quien publica sin poder planificar no recibe el resumen: se publica con el
   // aviso de siempre, sin inventar números.
@@ -163,10 +162,6 @@ export async function loadPublishPreview(
       message:
         "No pudimos leer los pendientes de la reunión. Reintentá antes de publicar.",
     };
-  const teamsWithoutPositions = await readTeamsWithoutPositions(
-    editor.access.client,
-    id.data,
-  );
   const withTeams = { ...parsed.data, teamsWithoutPositions };
   if (!found.success) return { ok: true, preview: withTeams };
   const overlaps = found.data.filter((c) => !c.justification).length;
@@ -191,7 +186,7 @@ export async function loadPublishNotified(
 // Teams of the meeting (meeting_teams) with no position at all. A read that
 // fails only drops this line of the notice: it never blocks publishing.
 async function readTeamsWithoutPositions(
-  client: Awaited<ReturnType<typeof editorContext>>["client"],
+  client: EditorClient,
   meetingId: string,
 ): Promise<string[] | undefined> {
   try {
@@ -219,7 +214,10 @@ async function readTeamsWithoutPositions(
   }
 }
 // Lámina 7A: los bloques de la versión publicada, para mostrar qué cambia.
-export async function loadPublishedBlocks(meetingId: string): Promise<
+async function readPublishedBlocks(
+  client: EditorClient,
+  meetingId: string,
+): Promise<
   | {
       ok: true;
       blocks: { clientKey: string; name: string; durationSeconds: number }[];
@@ -228,15 +226,10 @@ export async function loadPublishedBlocks(meetingId: string): Promise<
     }
   | { ok: false; message: string }
 > {
-  const id = z.uuid().safeParse(meetingId);
-  if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await meetingEditorAccess(id.data);
-  if (!editor.ok) return editor;
-  const client = editor.access.client;
   const meeting = await client
     .from("meetings")
     .select("published_revision_id,date")
-    .eq("id", id.data)
+    .eq("id", meetingId)
     .maybeSingle();
   if (meeting.error) return { ok: false, message: "No se pudo leer." };
   if (!meeting.data?.published_revision_id) return { ok: true, blocks: [] };
@@ -256,6 +249,24 @@ export async function loadPublishedBlocks(meetingId: string): Promise<
       durationSeconds: r.duration_seconds,
     })),
   };
+}
+/**
+ * What the publish window asks before opening. One action, not two: Next runs
+ * the actions of a page one after another, so two calls waited in line and
+ * checked the same permission twice.
+ */
+export async function loadPublishCheck(meetingId: string) {
+  const id = z.uuid().safeParse(meetingId);
+  const editor = id.success
+    ? await meetingEditorAccess(id.data)
+    : { ok: false as const, message: "Reunión inválida." };
+  if (!editor.ok) return { preview: editor, published: editor };
+  const client = editor.access.client;
+  const [preview, published] = await Promise.all([
+    readPublishPreview(client, meetingId),
+    readPublishedBlocks(client, meetingId),
+  ]);
+  return { preview, published };
 }
 type ReviewResult =
   { ok: true; review: MeetingReview } | { ok: false; message: string };

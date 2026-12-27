@@ -98,7 +98,7 @@ export const loadMeetingNav = cache((id: string) =>
     if (parsed.org_id !== a.orgId) return null;
 
     // Do not infer membership or existence from permissions RPCs.
-    const [plan, share, staff, editable, canPublish] = await Promise.all([
+    const [plan, share, staff, editable, canPublish, live] = await Promise.all([
       permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
       permissionRpc(a.client, "can_share_program", { p_org: a.orgId }),
       permissionRpc(a.client, "can_staff_meeting", { p_meeting: id }),
@@ -106,17 +106,13 @@ export const loadMeetingNav = cache((id: string) =>
       parsed.status === "published"
         ? readCanPublish(a.client, a.orgId)
         : undefined,
+      readLive(a.client, id, parsed.published_revision_id !== null),
     ]);
     for (const result of [plan, share, staff, editable]) {
       if (result.error) throw result.error;
     }
     const boolean = z.boolean();
     const canPlan = boolean.parse(plan.data);
-    const { liveRunning, liveStarted } = await readLive(
-      a.client,
-      id,
-      parsed.published_revision_id !== null,
-    );
     return {
       title: parsed.title,
       date: parsed.date ?? "",
@@ -129,8 +125,7 @@ export const loadMeetingNav = cache((id: string) =>
       canShare: boolean.parse(share.data),
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
-      liveRunning,
-      liveStarted,
+      ...live,
     };
   }),
 );
@@ -266,23 +261,32 @@ export const loadPersonasNav = cache((id: string) =>
       parsed.draft_revision_id,
       parsed.published_revision_id,
     ].filter((value): value is string => value !== null);
-    const [revisions, plan, share, staff, editable, confirmations, canPublish] =
-      await Promise.all([
-        revisionIds.length
-          ? a.client
-              .from("meeting_revisions")
-              .select("id,title,local_date,start_local_time")
-              .in("id", revisionIds)
-          : { data: [], error: null },
-        permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
-        permissionRpc(a.client, "can_share_program", { p_org: a.orgId }),
-        permissionRpc(a.client, "can_staff_meeting", { p_meeting: id }),
-        permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
-        loadConfirmationScope(id),
-        parsed.status === "published"
-          ? readCanPublish(a.client, a.orgId)
-          : undefined,
-      ]);
+    const [
+      revisions,
+      plan,
+      share,
+      staff,
+      editable,
+      confirmations,
+      canPublish,
+      live,
+    ] = await Promise.all([
+      revisionIds.length
+        ? a.client
+            .from("meeting_revisions")
+            .select("id,title,local_date,start_local_time")
+            .in("id", revisionIds)
+        : { data: [], error: null },
+      permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
+      permissionRpc(a.client, "can_share_program", { p_org: a.orgId }),
+      permissionRpc(a.client, "can_staff_meeting", { p_meeting: id }),
+      permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
+      loadConfirmationScope(id),
+      parsed.status === "published"
+        ? readCanPublish(a.client, a.orgId)
+        : undefined,
+      readLive(a.client, id, parsed.published_revision_id !== null),
+    ]);
     for (const result of [revisions, plan, share, staff, editable]) {
       if (result.error) throw result.error;
     }
@@ -299,11 +303,6 @@ export const loadPersonasNav = cache((id: string) =>
       : undefined;
     // Same projection as `meeting_list`: published first, else the draft.
     const shown = published ?? draft;
-    const { liveRunning, liveStarted } = await readLive(
-      a.client,
-      id,
-      parsed.published_revision_id !== null,
-    );
     return {
       title: shown?.title ?? parsed.title,
       date: shown?.local_date ?? parsed.date ?? "",
@@ -317,8 +316,7 @@ export const loadPersonasNav = cache((id: string) =>
       canShare: boolean.parse(share.data),
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
-      liveRunning,
-      liveStarted,
+      ...live,
       canConfirm: confirmations.manages,
       revisionId: parsed.draft_revision_id ?? parsed.published_revision_id,
       // Same day the database checks: draft, else published, else the meeting.
@@ -564,7 +562,7 @@ export const loadMeetingContents = cache(
       }));
       const has = (tab: ContenidoTab) =>
         teams.some((team) => team.areaKey === CONTENT_AREA[tab]);
-      const [counts, material, links, slides] = await Promise.all([
+      const [counts, material, links, slides, canOpen] = await Promise.all([
         has("musica")
           ? a.client.rpc("repertoire_song_counts", { p_meetings: [id] })
           : null,
@@ -577,6 +575,9 @@ export const loadMeetingContents = cache(
         has("material")
           ? a.client.rpc("get_message_slides", { p_meeting: id })
           : null,
+        has("material")
+          ? null
+          : a.client.rpc("can_open_material", { p_org: a.orgId }),
       ]);
       let songs = 0;
       // A row for the meeting means the setlist is readable, whatever `songs` says.
@@ -606,9 +607,6 @@ export const loadMeetingContents = cache(
           slideRows?.success ? slideRows.data.map((r) => r.blockKey) : [],
         );
       }
-      const canOpen = has("material")
-        ? null
-        : await a.client.rpc("can_open_material", { p_org: a.orgId });
       const open = (list: ContenidoTab[]) =>
         withMaterialAccess(list, canOpen?.data === true, has("material"));
       return {

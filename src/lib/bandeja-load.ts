@@ -27,7 +27,7 @@ import {
 } from "@/lib/my-invitations";
 import { requestList } from "@/lib/music/repertoire";
 import { permissionAsker } from "@/lib/permission-rpc";
-import { loadPorAprobar, type PendingAccount } from "@/lib/por-aprobar";
+import { loadPendingAccounts, type PendingAccount } from "@/lib/por-aprobar";
 import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
 import {
   isAnsweredCard,
@@ -411,22 +411,23 @@ export async function loadBandeja({
       return [...found.values()];
     }),
     guard("cuentas", [] as PendingAccount[], async () =>
-      (await ctxRead)?.admin
-        ? (await loadPorAprobar(client, orgId, userId)).pendingAccounts
-        : [],
+      (await ctxRead)?.admin ? await loadPendingAccounts(client, orgId) : [],
     ),
     guard("puestos", [] as BandejaGap[], async () => {
-      const scope = coverScope(await ctxRead);
+      const [ctx, next] = await Promise.all([
+        ctxRead,
+        // Every upcoming meeting: a «No puedo» far ahead has to be seen too.
+        client
+          .from("meetings")
+          .select("id,title,date")
+          .is("parent_meeting_id", null)
+          .gte("date", today)
+          .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
+          .order("date")
+          .limit(200),
+      ]);
+      const scope = coverScope(ctx);
       if (scope && scope.size === 0) return [];
-      // Every upcoming meeting: a «No puedo» far ahead has to be seen too.
-      const next = await client
-        .from("meetings")
-        .select("id,title,date")
-        .is("parent_meeting_id", null)
-        .gte("date", today)
-        .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
-        .order("date")
-        .limit(200);
       if (next.error) throw new Error("meetings");
       const list = (next.data ?? []) as {
         id: string;
@@ -469,18 +470,21 @@ export async function loadBandeja({
         holes.set(key, hole);
       }
       // Who stepped down is a nicety: a failed read names the posts instead.
-      const decidable = await assignableOnly(
-        rpc,
-        [...holes.values()],
-        (h) => h,
-      );
+      // Asked next to the staffing read; what this person may not decide is
+      // dropped with its answer.
+      const named = [...holes.values()].map((hole) => ({
+        ...hole,
+        gone: rpc("team_stepped_down", {
+          p_org: orgId,
+          p_team: hole.teamId,
+          p_meeting: hole.meetingId,
+        }),
+      }));
+      for (const { gone } of named) Promise.resolve(gone).catch(() => null);
+      const decidable = await assignableOnly(rpc, named, (h) => h);
       return Promise.all(
-        decidable.map(async ({ posts, ...hole }) => {
-          const gone = await rpc("team_stepped_down", {
-            p_org: orgId,
-            p_team: hole.teamId,
-            p_meeting: hole.meetingId,
-          });
+        decidable.map(async ({ posts, gone: read, ...hole }) => {
+          const gone = await read;
           const names = steppedDownRows.safeParse(
             gone.error ? null : gone.data,
           );

@@ -42,7 +42,14 @@ describe("menu resolved on the server (no layout shift on first paint)", () => {
     const layout = readFileSync("src/app/layout.tsx", "utf8");
     const shell = readFileSync("src/components/shell.tsx", "utf8");
     const hook = readFileSync("src/components/use-nav-context.ts", "utf8");
-    expect(layout).toMatch(/<Shell\s+initialNav=\{initialNav\}/);
+    // Handed over as a promise: awaiting it here would keep the page itself from
+    // starting its reads until the menu is ready.
+    expect(layout).toMatch(/const start = loadShellStart\(\);/);
+    expect(layout).not.toMatch(/\bawait\b.*;/);
+    expect(layout).toMatch(/<Shell start=\{start\}>/);
+    expect(shell).toMatch(
+      /const \{ initialNav, supportHref \} = start \? use\(start\)/,
+    );
     expect(shell).toMatch(/useNavContext\(path, initialNav\)/);
     // The browser reuses the server's answer instead of asking again.
     expect(hook).toMatch(/lastNav = \{\s*userId: initial\.userId/);

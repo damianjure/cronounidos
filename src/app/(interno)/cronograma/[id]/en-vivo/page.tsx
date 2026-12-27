@@ -7,6 +7,7 @@ import {
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { warmTabs } from "@/components/meeting/warm-tabs";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { readLive } from "@/lib/live-actions";
 import { integranteView } from "@/lib/live/now-next";
@@ -38,6 +39,7 @@ export default async function EnVivo({
   const { id } = await params;
   // Out now, read when the card is drawn: it adds no wait of its own.
   const facts = loadMeetingFacts(id);
+  warmTabs(id, "envivo");
   const query = (await searchParams) ?? {};
   const volver = await meetingOrigin(id, query.volver);
   const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
@@ -45,14 +47,14 @@ export default async function EnVivo({
   );
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
-  const live = nav.published ? await readLive(id) : null;
-  const snapshot = live?.ok ? live.snapshot : null;
-  const [mine, teamNames] = snapshot
+  const [live, mine, teamNames] = nav.published
     ? await Promise.all([
+        readLive(id),
         loadMyLiveBlocks(id),
         nav.canPlan ? loadTeamNames() : null,
       ])
-    : [null, null];
+    : [null, null, null];
+  const snapshot = live?.ok ? live.snapshot : null;
   const view =
     snapshot && mine
       ? integranteView(snapshot, mine, undefined, teamNames)

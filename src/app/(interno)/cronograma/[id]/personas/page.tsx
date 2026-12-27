@@ -9,6 +9,7 @@ import { renderLoadProblem } from "@/components/load-state";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingMissing } from "@/components/meeting/meeting-missing";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { warmTabs } from "@/components/meeting/warm-tabs";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import {
   AutoLoadedCard,
@@ -158,8 +159,10 @@ export default async function Personas({
   // pantalla se abre también para el Responsable del equipo dueño.
   // Una lectura fallida del ensayo no se disfraza de «no es un ensayo», pero
   // tampoco tumba la pantalla: el resto de «Personas» sigue su curso.
-  const rehearsal = await loadRehearsalInfo(id).catch(() => null);
-  const navRead = await loadPersonasNav(id);
+  const [rehearsal, navRead] = await Promise.all([
+    loadRehearsalInfo(id).catch(() => null),
+    loadPersonasNav(id),
+  ]);
   const outcome = withLoadPermission(
     navRead,
     (value) => hasPersonasScreen(value) || Boolean(rehearsal?.manages),
@@ -168,27 +171,10 @@ export default async function Personas({
   if (outcome.kind === "not-found") return <MeetingMissing noindex />;
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
+  // Only for a meeting this person can see: another one asks nothing else.
+  warmTabs(id);
   const access = await requireAccess();
   const volver = await meetingOrigin(id, query.volver);
-  // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
-  // no puede ver contenido, la fila simplemente no lo dice.
-  // Se reusa el cliente de la sesión: sin sesión no hay nada que preguntar.
-  // Staffing-only never had this line: it is not asked for.
-  const contentRows =
-    access.client && !nav.staffingOnly
-      ? await access.client.rpc("meeting_content_by_team", { p_meeting: id })
-      : { data: [] as unknown };
-  const contentByTeam = new Map<string, { songs: number; material: string }>();
-  if (Array.isArray(contentRows.data))
-    for (const row of contentRows.data as {
-      teamId: string;
-      songs: number;
-      material: string;
-    }[])
-      contentByTeam.set(row.teamId, {
-        songs: row.songs,
-        material: row.material,
-      });
   if (access.state !== "approved") return null;
   const back = "personas" as const;
   const day = nav.day ?? undefined;
@@ -204,6 +190,7 @@ export default async function Personas({
     chosenRead,
     loadedRead,
     freeRead,
+    contentRows,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
     // Without the meeting there are no blocks to read: an empty list would
@@ -252,7 +239,24 @@ export default async function Personas({
           return peopleMatrix.parse(read.data);
         })
       : null,
+    // Estado de contenido por equipo (opción C). Si la lectura falla o esta
+    // persona no puede ver contenido, la fila simplemente no lo dice.
+    // Staffing-only never had this line: it is not asked for.
+    nav.staffingOnly
+      ? null
+      : access.client.rpc("meeting_content_by_team", { p_meeting: id }),
   ]);
+  const contentByTeam = new Map<string, { songs: number; material: string }>();
+  if (Array.isArray(contentRows?.data))
+    for (const row of contentRows.data as {
+      teamId: string;
+      songs: number;
+      material: string;
+    }[])
+      contentByTeam.set(row.teamId, {
+        songs: row.songs,
+        material: row.material,
+      });
   const chosen = new Set(
     ((chosenRead?.data ?? []) as { team_id: string }[]).map((t) => t.team_id),
   );
@@ -267,20 +271,20 @@ export default async function Personas({
   const tones = orgTeamsRead?.data?.length
     ? teamTones(orgTeamsRead.data)
     : null;
-  const asksRead =
+  const [asksRead, coordination] = await Promise.all([
     board && !board.view.closed && access.client
-      ? await loadAskStates(access.client, id)
-      : [];
+      ? loadAskStates(access.client, id)
+      : [],
+    // Who plans sees what each Responsable still has to do, instead of loading
+    // people into their teams.
+    board && nav.canPlan && !nav.staffingOnly && access.client
+      ? loadCoordination(access, board.view)
+      : new Map<string, TeamCoordination>(),
+  ]);
   const asks = asksRead ?? [];
   const askable = askCount(asks);
   const asking = askLabels(asks);
   const readyByTeam = new Map(ready.map((row) => [row.teamId, row]));
-  // Who plans sees what each Responsable still has to do, instead of loading
-  // people into their teams.
-  const coordination =
-    board && nav.canPlan && !nav.staffingOnly && access.client
-      ? await loadCoordination(access, board.view)
-      : new Map<string, TeamCoordination>();
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
     participantsRead && "failed" in participantsRead && "los participantes",

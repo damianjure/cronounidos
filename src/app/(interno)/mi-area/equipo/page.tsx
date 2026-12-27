@@ -110,17 +110,13 @@ export default async function AreaTeam({
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const params = await searchParams;
-  const ctx = await loadNavContext(
-    a.client,
-    a.orgId,
-    a.user.id,
-    permissionAsker(a.client),
-  );
+  const [ctx, manageable] = await Promise.all([
+    loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
+    a.client.rpc("list_manageable_teams", { p_org: a.orgId }),
+  ]);
   // The database says which teams this person manages (Responsable, Admin, or
   // Programa for the teams it runs).
-  const listed = manageableTeamsSchema.safeParse(
-    (await a.client.rpc("list_manageable_teams", { p_org: a.orgId })).data,
-  );
+  const listed = manageableTeamsSchema.safeParse(manageable.data);
   const managed = listed.success ? listed.data : [];
   const canCreateTeams =
     Boolean(ctx?.admin) || ctx?.programLevel === "responsible";
@@ -251,45 +247,39 @@ export default async function AreaTeam({
     );
   }
   if (!area) notFound();
-  const result = await a.client.rpc("list_area_team", { p_team: area.teamId });
-  const team = areaTeamSchema.safeParse(result.data);
-  if (result.error || !team.success)
-    throw new Error("No se pudo cargar el equipo.");
-  const teamRequests = await loadTeamRequestInbox(
-    a.client,
-    a.orgId,
-    area.teamId,
-  );
-  const personRequests = await loadTeamPersonRequests(
-    a.client,
-    a.orgId,
-    area.teamId,
-  );
-  const t = team.data;
-  const historyRead = facultyHistorySchema.safeParse(
-    (await a.client.rpc("list_faculty_history", { p_team: area.teamId })).data,
-  );
-  const history = historyRead.success ? historyRead.data : [];
-  // Plan 6.1: lo que necesitan las dos secciones nuevas. Las formaciones y el
-  // «equipo listo» son del Responsable; para cualquier otra persona quedan
-  // vacíos y no se dibujan.
-  const candidates = isResponsible
-    ? await loadFormationCandidates(a, area.teamId)
-    : [];
-  const readyMeetings = isResponsible
-    ? ((await loadTeamReadyMeetings(a, area.teamId)) ?? [])
-    : [];
+  // Every read below needs only the team, so they go out in one round.
   // Invitations of this team. A failed read just leaves the panel empty: RLS
   // already limits each list to what this person may manage.
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
   const [
+    result,
+    teamRequests,
+    personRequests,
+    historyResult,
+    // Plan 6.1: lo que necesitan las dos secciones nuevas. Las formaciones y el
+    // «equipo listo» son del Responsable; para cualquier otra persona quedan
+    // vacíos y no se dibujan.
+    candidates,
+    readyRead,
+    accounts,
     rosterRead,
     requestsRead,
     linksRead,
     offersRead,
     rolesRead,
     functionsRead,
+    teamsRead,
+    proposalRead,
+    askableRead,
+    editsRead,
   ] = await Promise.all([
+    a.client.rpc("list_area_team", { p_team: area.teamId }),
+    loadTeamRequestInbox(a.client, a.orgId, area.teamId),
+    loadTeamPersonRequests(a.client, a.orgId, area.teamId),
+    a.client.rpc("list_faculty_history", { p_team: area.teamId }),
+    isResponsible ? loadFormationCandidates(a, area.teamId) : [],
+    isResponsible ? loadTeamReadyMeetings(a, area.teamId) : [],
+    a.client.rpc("team_invite_accounts", { p_team: area.teamId }),
     a.client
       .from("team_memberships")
       .select("person_id,people(first_name,last_name)")
@@ -328,7 +318,29 @@ export default async function AreaTeam({
       .select("person_id,role_id")
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId),
+    // E16 T9: the other active teams a Responsable can ask for their people.
+    a.client
+      .from("teams")
+      .select("id,name,active")
+      .eq("org_id", a.orgId)
+      .eq("active", true),
+    // R-11: who was proposed as Responsable and has not answered yet.
+    a.client
+      .from("team_responsible_proposals")
+      .select("id,user_id")
+      .eq("team_id", area.teamId)
+      .eq("status", "pending"),
+    // Tanda 6: «Consultar» from a row, only for whoever may ask this team.
+    a.client.rpc("list_askable_teams", { p_org: a.orgId }),
+    permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
   ]);
+  const team = areaTeamSchema.safeParse(result.data);
+  if (result.error || !team.success)
+    throw new Error("No se pudo cargar el equipo.");
+  const t = team.data;
+  const historyRead = facultyHistorySchema.safeParse(historyResult.data);
+  const history = historyRead.success ? historyRead.data : [];
+  const readyMeetings = readyRead ?? [];
   const offerStatuses = offerStatusesById(
     (offersRead.error ? [] : (offersRead.data ?? [])).map((o) => ({
       id: (o.request_id ?? o.link_id) as string | null,
@@ -374,9 +386,6 @@ export default async function AreaTeam({
   // No email invitation for whoever already has an account: a member of this
   // team has nothing to receive, and an outside account is added directly by
   // whoever can. If the read fails, everyone stays listed.
-  const accounts = await a.client.rpc("team_invite_accounts", {
-    p_team: area.teamId,
-  });
   const withAccount = new Set(
     ((accounts.data ?? []) as { person_id: string; is_member: boolean }[])
       .filter((x) => x.is_member || t.canManageMembers)
@@ -434,42 +443,20 @@ export default async function AreaTeam({
     until: day(l.expires_at as string),
     reference: (l.reference as string | null) ?? null,
   }));
-  // E16 T9: the other active teams a Responsable can ask for their people.
-  const otherTeams = (
-    (
-      await a.client
-        .from("teams")
-        .select("id,name,active")
-        .eq("org_id", a.orgId)
-        .eq("active", true)
-    ).data ?? []
-  )
+  const otherTeams = (teamsRead.data ?? [])
     .filter((x) => x.id !== area.teamId)
     .map((x) => ({ id: x.id as string, name: x.name as string }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
-  // R-11: who was proposed as Responsable and has not answered yet.
-  const proposalRead = await a.client
-    .from("team_responsible_proposals")
-    .select("id,user_id")
-    .eq("team_id", area.teamId)
-    .eq("status", "pending");
   const pendingProposal =
     ((proposalRead.data ?? []) as { id: string; user_id: string }[])[0] ?? null;
   const faculties = facultiesFor(t.isProgramTeam);
-  // Tanda 6: «Consultar» from a row, only for whoever may ask this team.
-  const askableRead = await a.client.rpc("list_askable_teams", {
-    p_org: a.orgId,
-  });
   const canAsk = ((askableRead.data ?? []) as { teamId: string }[]).some(
     (x) => x.teamId === area.teamId,
   );
   const askDays = upcomingSundays(firstAskableDay(), 4);
   // Whoever cannot open Ajustes de reuniones manages the team's own habitual
   // meetings here.
-  const editsMeetings = t.canManageMembers
-    ? (await permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }))
-        .data === true
-    : false;
+  const editsMeetings = t.canManageMembers && editsRead.data === true;
   const basesRead =
     t.canManageMembers && !editsMeetings
       ? await a.client

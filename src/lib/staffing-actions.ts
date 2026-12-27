@@ -132,19 +132,20 @@ export async function staffPosition(
         .find((position) => position.id === p.positionId);
       return !post || (post.assignment?.id ?? null) !== p.expected;
     });
-  // Only a vacant post answers its request: replacing someone does not.
-  if (!p.expected && p.roleName && p.teamName)
-    await answerPositionRequest(
-      access.client,
-      p.meetingId,
-      p.roleName,
-      p.teamName,
-    );
-  // Saved. If the person is also in another meeting at that time, the page says
-  // which one; a failed read keeps the plain «saved».
-  const read = await access.client.rpc("get_staffing_conflicts", {
-    p_meeting: p.meetingId,
-  });
+  const [read] = await Promise.all([
+    // Saved. If the person is also in another meeting at that time, the page
+    // says which one; a failed read keeps the plain «saved».
+    access.client.rpc("get_staffing_conflicts", { p_meeting: p.meetingId }),
+    // Only a vacant post answers its request: replacing someone does not.
+    !p.expected && p.roleName && p.teamName
+      ? answerPositionRequest(
+          access.client,
+          p.meetingId,
+          p.roleName,
+          p.teamName,
+        )
+      : null,
+  ]);
   const found = conflicts.safeParse(read.data);
   const busy =
     !read.error && found.success && overlapNotice(found.data, p.personId);

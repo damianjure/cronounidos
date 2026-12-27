@@ -7,10 +7,15 @@ vi.mock("@/lib/editor/server", () => {
   const context = async () => ({ client: { rpc: m.rpc, from: m.from } });
   return { editorContext: context, meetingEditorContext: context };
 });
-import { loadPublishPreview } from "../src/app/(interno)/cronograma/actions";
+import { unreadableTable } from "./helpers/unreadable-table";
+import { loadPublishCheck } from "../src/app/(interno)/cronograma/actions";
 
 const id = "11111111-1111-4111-8111-111111111111";
-beforeEach(() => vi.resetAllMocks());
+// Tables the case does not set cannot be read: only the summary is under test.
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.from.mockImplementation(unreadableTable);
+});
 const summary = {
   recipients: 3,
   positions: { unassigned: 1, pending: 2, criticalUnassigned: 0 },
@@ -32,43 +37,47 @@ const answers = (conflicts: { data: unknown; error: unknown }) =>
   );
 it("devuelve destinatarios, pendientes y solapamientos sin excepción", async () => {
   answers({ data: [overlap(null), overlap("Motivo ficticio")], error: null });
-  expect(await loadPublishPreview(id)).toEqual({
+  expect((await loadPublishCheck(id)).preview).toEqual({
     ok: true,
     preview: { ...summary, overlaps: 1 },
   });
 });
 it("sin permiso para ver solapamientos no los inventa", async () => {
   answers({ data: null, error: { code: "42501", message: "Forbidden" } });
-  expect(await loadPublishPreview(id)).toEqual({ ok: true, preview: summary });
+  expect((await loadPublishCheck(id)).preview).toEqual({
+    ok: true,
+    preview: summary,
+  });
 });
 it("si no puede leer los solapamientos pide reintentar", async () => {
   answers({ data: null, error: { message: "boom" } });
-  expect(await loadPublishPreview(id)).toMatchObject({ ok: false });
+  expect((await loadPublishCheck(id)).preview).toMatchObject({ ok: false });
 });
 it("una lectura fallida pide reintentar y no inventa ceros", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
-  const r = await loadPublishPreview(id);
+  const r = (await loadPublishCheck(id)).preview;
   expect(r).toMatchObject({ ok: false });
   expect((r as { message: string }).message).toContain("Reintentá");
   m.rpc.mockResolvedValue({ data: { recipients: "x" }, error: null });
-  expect(await loadPublishPreview(id)).toMatchObject({ ok: false });
+  expect((await loadPublishCheck(id)).preview).toMatchObject({ ok: false });
 });
 it("sin permiso de planificar no se bloquea: avisa con «forbidden»", async () => {
   m.rpc.mockResolvedValue({
     data: null,
     error: { code: "42501", message: "Forbidden" },
   });
-  expect(await loadPublishPreview(id)).toEqual({
+  expect((await loadPublishCheck(id)).preview).toEqual({
     ok: false,
     message: "forbidden",
   });
-  expect(await loadPublishPreview("x")).toMatchObject({ ok: false });
+  expect((await loadPublishCheck("x")).preview).toMatchObject({ ok: false });
 });
 
 // 18/12/2026: «<equipos> sin puestos» = equipos de la reunión sin ningún puesto.
 const tables = (rows: Record<string, { data: unknown; error: unknown }>) =>
   m.from.mockImplementation((table: string) => ({
-    select: () => ({ eq: async () => rows[table] }),
+    select: () =>
+      table in rows ? { eq: async () => rows[table] } : unreadableTable(),
   }));
 const noClashes = () => answers({ data: [], error: null });
 it("lista los equipos de la reunión que no tienen ningún puesto, por nombre", async () => {
@@ -84,7 +93,7 @@ it("lista los equipos de la reunión que no tienen ningún puesto, por nombre", 
     },
     meeting_required_positions: { data: [{ team_id: "t2" }], error: null },
   });
-  expect(await loadPublishPreview(id)).toEqual({
+  expect((await loadPublishCheck(id)).preview).toEqual({
     ok: true,
     preview: {
       ...summary,
@@ -99,7 +108,7 @@ it("si no puede leer los equipos, publica igual sin esa línea", async () => {
     meeting_teams: { data: null, error: { message: "boom" } },
     meeting_required_positions: { data: [], error: null },
   });
-  const r = await loadPublishPreview(id);
+  const r = (await loadPublishCheck(id)).preview;
   expect(r).toMatchObject({ ok: true });
   expect(
     (r as { preview: { teamsWithoutPositions?: string[] } }).preview

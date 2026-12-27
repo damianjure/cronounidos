@@ -81,6 +81,13 @@ const group = (title: string, count: number, children: React.ReactNode) => (
   </section>
 );
 
+/** My requests and notes, so the page can ask for them with its own reads. */
+export const loadEnviado = (access: BandejaAccess) =>
+  Promise.all([
+    access.client.rpc("list_requests"),
+    access.client.rpc("list_team_notes", { p_org: access.orgId }),
+  ]);
+
 /**
  * «Enviado»: my notes and my requests with their state. Resolved ones and the
  * requests of other teams (only what the database already shows this person)
@@ -89,14 +96,13 @@ const group = (title: string, count: number, children: React.ReactNode) => (
 export async function BandejaEnviado({
   access,
   query,
+  read = loadEnviado(access),
 }: {
   access: BandejaAccess;
   query: BandejaQuery;
+  read?: ReturnType<typeof loadEnviado>;
 }) {
-  const [requestRead, noteRead] = await Promise.all([
-    access.client.rpc("list_requests"),
-    access.client.rpc("list_team_notes", { p_org: access.orgId }),
-  ]);
+  const [requestRead, noteRead] = await read;
   const requests = requestList.safeParse(requestRead.data);
   const notes = noteList.safeParse(noteRead.data);
   const requestsFailed = !!requestRead.error || !requests.success;

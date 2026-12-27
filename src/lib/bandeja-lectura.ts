@@ -402,18 +402,22 @@ export async function loadLeerData(
  * Unread items that Leer would show: notices and notes. `null` when any
  * read fails; a number that could be wrong is never shown as zero.
  */
-export async function loadUnreadCount(
-  client: SupabaseClient,
-  orgId: string,
-  userId: string,
-): Promise<number | null> {
-  const data = await loadLeerData(client, orgId, userId);
+export function unreadCount(data: LeerData): number | null {
   if (data.failed.notices || data.failed.state || data.failed.notes)
     return null;
   return (
     data.notices.filter((n) => !n.notice.read_at).length +
     data.notes.filter((n) => n.unread).length
   );
+}
+
+/** The same number for whoever does not draw the list. */
+export async function loadUnreadCount(
+  client: SupabaseClient,
+  orgId: string,
+  userId: string,
+): Promise<number | null> {
+  return unreadCount(await loadLeerData(client, orgId, userId));
 }
 
 export const noticeOkMessages: Record<string, string> = {

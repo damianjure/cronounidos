@@ -344,6 +344,23 @@ const reshapedLater = [
   "transition_live",
   "validate_replacement_chain",
   "release_meeting_position",
+  // permisos_plan_guardado (26/12/2026): misma respuesta con el plan guardado;
+  // la biblioteca pregunta el permiso una vez. Lo cuida
+  // permisos-plan-guardado.test.ts.
+  "can",
+  "is_member",
+  "library_song_artists",
+  // zona_sin_leer_la_lista (26/12/2026): la zona de siempre se acepta sin leer
+  // la lista del servidor. Lo cuida zona-sin-leer-la-lista.test.ts.
+  "validate_meeting",
+  "validate_revision",
+  "write_editor_revision",
+  // programa_un_solo_permiso (26/12/2026): los permisos, una vez por versión. Lo
+  // cuida program-people-and-songs.test.ts.
+  "get_program_people",
+  // vigente_sin_recorrer_reuniones (26/12/2026): mira una sola reunión. Lo cuida
+  // permisos-plan-guardado.test.ts.
+  "confirmation_current",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

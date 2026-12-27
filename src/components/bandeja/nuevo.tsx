@@ -10,16 +10,26 @@ import {
 } from "@/components/requests/new-request-form";
 import type { BandejaAccess } from "@/lib/bandeja-lectura";
 
+/** What the button needs, so the page can ask for it with its own reads. */
+export const loadNuevo = (access: BandejaAccess) =>
+  Promise.all([
+    loadNoteSheetData(access.client, access.orgId),
+    loadRequestSheetData(access.client, access.orgId),
+  ]);
+
 /**
  * The button on top of the Bandeja. Who can send comes from the database, like
  * the old screens: team_note_candidates for notes, pastor_recipients for
  * requests. A failed read hides that option; none left, no button.
  */
-export async function BandejaNuevo({ access }: { access: BandejaAccess }) {
-  const [notes, requests] = await Promise.all([
-    loadNoteSheetData(access.client, access.orgId),
-    loadRequestSheetData(access.client, access.orgId),
-  ]);
+export async function BandejaNuevo({
+  access,
+  read = loadNuevo(access),
+}: {
+  access: BandejaAccess;
+  read?: ReturnType<typeof loadNuevo>;
+}) {
+  const [notes, requests] = await read;
   const both = notes.canSend && requests.canSend;
   const only = notes.canSend ? "nueva-nota" : "nuevo-pedido";
   return (

@@ -71,14 +71,13 @@ export const loadTeToca = cache(async (id: string): Promise<TeToca> => {
     if (!assignment.pending && assignment.status !== "confirmed") return NONE;
     // Only the viewer's own rows: the waiting ones to answer (never over a
     // «no puedo»), or the confirmed ones to give up.
-    const inline = await loadInlineAnswer(
-      id,
-      assignment.pending ? isWaiting : (status) => status === "confirmed",
-    );
-    const turn = await loadHomeTurn(
-      id,
-      assignment.pending ? "waiting" : "confirmed",
-    );
+    const [inline, turn] = await Promise.all([
+      loadInlineAnswer(
+        id,
+        assignment.pending ? isWaiting : (status) => status === "confirmed",
+      ),
+      loadHomeTurn(id, assignment.pending ? "waiting" : "confirmed"),
+    ]);
     return { kind: "own", assignment, inline, turn };
   } catch {
     return { kind: "failed" };

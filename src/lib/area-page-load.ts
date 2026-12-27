@@ -19,25 +19,32 @@ export async function loadAreaPage(
   a: ApprovedAccess,
   params: Record<string, string | undefined>,
 ) {
-  const ctx = await loadNavContext(
-    a.client,
-    a.orgId,
-    a.user.id,
-    permissionAsker(a.client),
-  );
+  const today = listFilters({}).today;
+  // Three reads that only need the session, in one round.
+  const [ctx, teamsRead, upcoming] = await Promise.all([
+    loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
+    // Every active team: Admin and the Programa Responsable follow all of them,
+    // and everyone needs the area_key to know which one is Programa.
+    a.client
+      .from("teams")
+      .select("id,name,area_key")
+      .eq("org_id", a.orgId)
+      .eq("active", true)
+      .order("name"),
+    a.client
+      .from("meeting_list")
+      .select("id,title,date,status")
+      .eq("org_id", a.orgId)
+      .gte("date", today)
+      .in("status", ["draft", "published"])
+      .order("date")
+      .order("start_local_time")
+      .order("id")
+      .limit(6),
+  ]);
   const privileged = !!ctx && isProducer(ctx);
   const mine = ctx?.areas ?? [];
-  // Every active team: Admin and the Programa Responsable follow all of them,
-  // and everyone needs the area_key to know which one is Programa.
-  const teamRows =
-    (
-      await a.client
-        .from("teams")
-        .select("id,name,area_key")
-        .eq("org_id", a.orgId)
-        .eq("active", true)
-        .order("name")
-    ).data ?? [];
+  const teamRows = teamsRead.data ?? [];
   const teams = privileged ? teamRows : [];
   const programTeamId =
     teamRows.find((t) => t.area_key === "program")?.id ?? null;
@@ -45,18 +52,6 @@ export async function loadAreaPage(
     (ctx?.programLevel === "responsible" ||
       ctx?.programLevel === "collaborator") &&
     programTeamId !== null;
-  // Only who can publish gets the inbox. A failed query is reported, not shown
-  // as an empty inbox.
-  const inboxResult = privileged
-    ? await a.client.rpc("list_pending_reviews", { p_org: a.orgId })
-    : null;
-  const inbox = inboxResult
-    ? pendingReviewsSchema.safeParse(inboxResult.data)
-    : null;
-  const inboxFailed =
-    inbox !== null && (!inbox.success || !!inboxResult?.error);
-  const pendingReviews =
-    inbox?.success && !inboxResult?.error ? inbox.data : [];
   // Admin and the Programa Responsable follow every area; the rest only their own.
   // Their own teams come first, so the page opens where they work and not on
   // whichever team sorts first.
@@ -85,17 +80,6 @@ export async function loadAreaPage(
     );
   if (areas.length === 0) return null;
   const area = areas.find((x) => x.id === params.area) ?? areas[0];
-  const today = listFilters({}).today;
-  const upcoming = await a.client
-    .from("meeting_list")
-    .select("id,title,date,status")
-    .eq("org_id", a.orgId)
-    .gte("date", today)
-    .in("status", ["draft", "published"])
-    .order("date")
-    .order("start_local_time")
-    .order("id")
-    .limit(6);
   // A failed read is an error, never an empty list.
   const listFailed = !!upcoming.error;
   const listed = listFailed ? [] : (upcoming.data ?? []);
@@ -104,17 +88,41 @@ export async function loadAreaPage(
   let meeting = params.meeting
     ? listed.find((m) => m.id === params.meeting)
     : listed[0];
-  if (!params.meeting && listed.length > 1) {
-    const ids = listed.map((m) => m.id);
-    const takesPart = await Promise.all(
-      ["meeting_teams", "meeting_required_positions"].map((table) =>
-        a.client
-          .from(table)
-          .select("meeting_id")
-          .eq("team_id", area.id)
-          .in("meeting_id", ids),
-      ),
-    );
+  const responsible =
+    mine.find((x) => x.teamId === area.id)?.level === "responsible";
+  const ids = listed.map((m) => m.id);
+  // What depends on the team and nothing else, in one round.
+  const [takesPart, inboxResult, joins, people] = await Promise.all([
+    !params.meeting && listed.length > 1
+      ? Promise.all(
+          ["meeting_teams", "meeting_required_positions"].map((table) =>
+            a.client
+              .from(table)
+              .select("meeting_id")
+              .eq("team_id", area.id)
+              .in("meeting_id", ids),
+          ),
+        )
+      : null,
+    // Only who can publish gets the inbox. A failed query is reported, not
+    // shown as an empty inbox.
+    privileged
+      ? a.client.rpc("list_pending_reviews", { p_org: a.orgId })
+      : null,
+    responsible ? loadTeamRequestInbox(a.client, a.orgId, area.id) : null,
+    responsible ? loadTeamPersonRequests(a.client, a.orgId, area.id) : null,
+  ]);
+  const inbox = inboxResult
+    ? pendingReviewsSchema.safeParse(inboxResult.data)
+    : null;
+  const inboxFailed =
+    inbox !== null && (!inbox.success || !!inboxResult?.error);
+  const pendingReviews =
+    inbox?.success && !inboxResult?.error ? inbox.data : [];
+  const waitingRequests =
+    (joins?.rows.length ?? 0) +
+    (people?.rows.filter((r) => r.status === "pending").length ?? 0);
+  if (takesPart) {
     const inTeam = new Set(
       takesPart.flatMap((read) =>
         (read.data ?? []).map((r) => r.meeting_id as string),
@@ -174,29 +182,21 @@ export async function loadAreaPage(
           canDecide: false,
         }));
   }
-  const responsible =
-    mine.find((x) => x.teamId === area.id)?.level === "responsible";
-  let waitingRequests = 0;
-  if (responsible) {
-    const [joins, people] = await Promise.all([
-      loadTeamRequestInbox(a.client, a.orgId, area.id),
-      loadTeamPersonRequests(a.client, a.orgId, area.id),
-    ]);
-    waitingRequests =
-      joins.rows.length +
-      people.rows.filter((r) => r.status === "pending").length;
-  }
   // Música and Multimedia prepare something for the meeting: link to it.
   const prepLink =
     meeting && !proposalOnly
       ? preparationLink(
           (
-            await a.client
-              .from("teams")
-              .select("area_key")
-              .eq("id", area.id)
-              .maybeSingle()
-          ).data?.area_key ?? null,
+            teamRows.find((t) => t.id === area.id) ??
+            // An own team that is no longer active is not in the list above.
+            (
+              await a.client
+                .from("teams")
+                .select("area_key")
+                .eq("id", area.id)
+                .maybeSingle()
+            ).data
+          )?.area_key ?? null,
           meeting.id,
         )
       : null;

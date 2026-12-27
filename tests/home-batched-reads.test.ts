@@ -66,3 +66,31 @@ it("CONF-10: Inicio lee en dos rondas: lo que solo pide la sesión, y lo que nec
   ])
     expect(reads).toContain(call);
 });
+
+it("Inicio does not wait for the Bandeja to start its second round", () => {
+  // The Bandeja takes several rounds of its own and only gives a number.
+  const one = src.indexOf("CONF-10 (round 1)");
+  const two = src.indexOf("CONF-10 (round 2)");
+  const round1 = src.slice(
+    src.indexOf("await Promise.all([", one),
+    src.indexOf("\n  ]);\n", one),
+  );
+  const round2 = src.slice(two, src.indexOf("\n  ]);\n", two));
+  expect(src).toContain("const bandejaRead = loadBandeja(");
+  expect(src).not.toContain("await bandejaRead");
+  expect(round1).not.toContain("andejaRead");
+  expect(round1).not.toContain("loadBandeja(");
+  expect(round2).toContain("\n    bandejaRead,");
+});
+
+it("whether anything was published is asked with the second round, not after it", () => {
+  const two = src.indexOf("CONF-10 (round 2)");
+  const round2 = src.slice(two, src.indexOf("\n  ]);\n", two));
+  expect(round2).toContain("anyPublished(access.client, access.orgId)");
+  // The card itself reads nothing before that answer.
+  const card = readFileSync("src/lib/first-meeting-read.ts", "utf8");
+  const body = card.slice(card.indexOf("function loadFirstMeeting"));
+  expect(body.indexOf("published !== false")).toBeLessThan(
+    body.indexOf("await "),
+  );
+});

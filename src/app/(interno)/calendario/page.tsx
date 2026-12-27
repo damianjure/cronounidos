@@ -48,16 +48,6 @@ export default async function Calendar({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const query = await searchParams;
-  // La suscripción se lee aparte del calendario: sin la migración aplicada, la
-  // pantalla sigue mostrando el mes y solo omite las tarjetas de enlaces.
-  const subscription = await access.client.rpc("calendar_subscription_status", {
-    p_org: access.orgId,
-  });
-  const subscriptionData = subscriptionStatus.safeParse(subscription.data);
-  const feeds =
-    subscription.error || !subscriptionData.success
-      ? null
-      : subscriptionData.data;
   // formatToParts avoids locale-dependent separators when choosing the current month.
   const parts = new Intl.DateTimeFormat("en", {
     year: "numeric",
@@ -74,11 +64,21 @@ export default async function Calendar({
   } catch {
     notFound();
   }
-  const response = await access.client.rpc("calendar_overview", {
-    p_org: access.orgId,
-    p_from: range.from,
-    p_to: range.to,
-  });
+  // La suscripción se lee aparte del calendario: sin la migración aplicada, la
+  // pantalla sigue mostrando el mes y solo omite las tarjetas de enlaces.
+  const [subscription, response] = await Promise.all([
+    access.client.rpc("calendar_subscription_status", { p_org: access.orgId }),
+    access.client.rpc("calendar_overview", {
+      p_org: access.orgId,
+      p_from: range.from,
+      p_to: range.to,
+    }),
+  ]);
+  const subscriptionData = subscriptionStatus.safeParse(subscription.data);
+  const feeds =
+    subscription.error || !subscriptionData.success
+      ? null
+      : subscriptionData.data;
   if (response.error) {
     if (isDbError(response.error, "forbidden"))
       return (
@@ -179,6 +179,7 @@ export default async function Calendar({
     { data: canSeeCoverage },
     { data: coverageScope },
     own,
+    leadsTeam,
   ] = await Promise.all([
     loadTimes(),
     loadTeams(),
@@ -191,6 +192,11 @@ export default async function Calendar({
     access.client.rpc("can_view_coverage", { p_org: access.orgId }),
     access.client.rpc("coverage_scope", { p_org: access.orgId }),
     access.client.rpc("my_assignment_calendar"),
+    // A failed read only leaves the button out.
+    loadMyResponsibleTeams().then(
+      (teams) => teams.length > 0,
+      () => false,
+    ),
   ]);
   const turns = own.error ? null : ownTurns(own.data);
   const extra = participantCoverageRows.safeParse(participants.data);
@@ -209,13 +215,8 @@ export default async function Calendar({
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos del calendario.");
   // Whoever leads a team but does not plan creates that team's meeting from
-  // here too. A failed read only leaves the button out.
-  const teamLeader =
-    canCreate !== true &&
-    (await loadMyResponsibleTeams().then(
-      (teams) => teams.length > 0,
-      () => false,
-    ));
+  // here too.
+  const teamLeader = canCreate !== true && leadsTeam;
   const shownMeetings = filterMeetings(
     decorate(data.meetings).sort(byDateAndTime),
     filter,

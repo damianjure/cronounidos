@@ -27,54 +27,48 @@ export default async function Home({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const state = await sessionState();
-  // The installed app and «Volver al inicio» ask for one's own home.
-  if (
-    state === "approved" &&
-    (await searchParams)[OWN_HOME_PARAM] === OWN_HOME_VALUE
-  )
-    redirect("/inicio");
   const client = publicClient();
-  const result = client
-    ? await client.rpc("public_agenda", { p_meeting: null })
-    : null;
+  const session = sessionState();
+  // The agenda does not depend on who is looking: it goes out together with the
+  // session check. Only an address asking for one's own home waits for it.
+  const ownHome = (await searchParams)[OWN_HOME_PARAM] === OWN_HOME_VALUE;
+  // The installed app and «Volver al inicio» ask for one's own home.
+  if (ownHome && (await session) === "approved") redirect("/inicio");
+  const [state, result, now] = await Promise.all([
+    session,
+    client ? client.rpc("public_agenda", { p_meeting: null }) : null,
+    client ? client.rpc("public_now", { p_meeting: null }) : null,
+  ]);
   const rows = (result?.data ?? []) as PublicRow[];
-  const now = client
-    ? await client.rpc("public_now", { p_meeting: null })
-    : null;
   const { next, later } = summarizeMeetings(
     rows,
     parsePublicNow(now?.data),
     new Date().getTime(),
   );
-  // The church address enables «Cómo llegar»; a failed read just hides it.
-  const place =
+  const readHeader = async (id: string) => {
+    if (!client) return null;
+    const res = await client.rpc("public_meeting_header", { p_meeting: id });
+    return parseMeetingHeader(res.error ? null : res.data);
+  };
+  const [place, header, heads] = await Promise.all([
+    // The church address enables «Cómo llegar»; a failed read just hides it.
     client && next
-      ? await client.rpc("public_meeting_place", { p_meeting: next.id })
-      : null;
+      ? client.rpc("public_meeting_place", { p_meeting: next.id })
+      : null,
+    // Church, title and series of the next meeting; a failed read hides them.
+    next ? readHeader(next.id) : null,
+    // The title of each following meeting, when it has one; a failed read
+    // leaves that row with day and time only.
+    Promise.all(
+      later
+        .slice(0, 6)
+        .map(async (m) => [m.id, await readHeader(m.id)] as const),
+    ),
+  ]);
   const address =
     typeof place?.data === "string" && !place.error ? place.data : null;
-  // Church, title and series of the next meeting; a failed read just hides them.
-  const head =
-    client && next
-      ? await client.rpc("public_meeting_header", { p_meeting: next.id })
-      : null;
-  const header = parseMeetingHeader(head?.error ? null : head?.data);
-  // The title of each following meeting, when it has one; a failed read
-  // leaves that row with day and time only.
   const laterTitles: Record<string, string> = {};
-  if (client) {
-    const heads = await Promise.all(
-      later.slice(0, 6).map(async (m) => {
-        const res = await client.rpc("public_meeting_header", {
-          p_meeting: m.id,
-        });
-        return [m.id, parseMeetingHeader(res.error ? null : res.data)] as const;
-      }),
-    );
-    for (const [id, head] of heads)
-      if (head?.title) laterTitles[id] = head.title;
-  }
+  for (const [id, head] of heads) if (head?.title) laterTitles[id] = head.title;
   const guest = state !== "approved" && state !== "pending";
   return (
     <>

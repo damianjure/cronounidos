@@ -55,6 +55,17 @@ export async function FeedbackCard({
   );
 }
 
+/** What the fold needs, so the page can ask for it with its own reads. */
+export const loadFeedbackHistory = (client: SupabaseClient, orgId: string) =>
+  Promise.all([
+    client.rpc("my_mentioned_feedback", { p_org: orgId }),
+    permissionRpc(client, "has_permission", {
+      p_org: orgId,
+      p_permission: "administer",
+      p_team: null,
+    }),
+  ]);
+
 /**
  * What was already sent and where the person was mentioned, folded at the foot
  * of «Responder»; for Admin, the link to the feedback panel.
@@ -64,23 +75,18 @@ export async function FeedbackHistory({
   orgId,
   sent,
   anchor,
+  read = loadFeedbackHistory(client, orgId),
 }: {
   client: SupabaseClient;
   orgId: string;
+  read?: ReturnType<typeof loadFeedbackHistory>;
   sent: BandejaFeedbackSent[];
   /** Carry the `#feedback` anchor: no open request has taken it. */
   anchor: boolean;
 }) {
-  const mentionedResult = await client.rpc("my_mentioned_feedback", {
-    p_org: orgId,
-  });
+  const [mentionedResult, admin] = await read;
   const mentioned = mentionedFeedbackRows.safeParse(mentionedResult.data);
   const mentionedFailed = Boolean(mentionedResult.error) || !mentioned.success;
-  const admin = await permissionRpc(client, "has_permission", {
-    p_org: orgId,
-    p_permission: "administer",
-    p_team: null,
-  });
   const isAdmin = !admin.error && !!admin.data;
   const mentions = mentioned.success ? mentioned.data : [];
   if (!sent.length && !mentionedFailed && !mentions.length && !isAdmin)

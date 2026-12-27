@@ -261,11 +261,12 @@ export async function loadMineIds(
   today: string,
   userId: string,
 ): Promise<string[] | null> {
-  const teams = await adminOwnTeams(client, orgId, userId);
-  if (teams === null) return null;
+  // One's own assignments do not depend on the teams: only the rehearsals do.
   const [assigned, rehearsals] = await Promise.all([
     client.rpc("my_assignment_calendar"),
-    loadEnsayoIds(client, orgId, today, teams),
+    adminOwnTeams(client, orgId, userId).then((teams) =>
+      teams === null ? null : loadEnsayoIds(client, orgId, today, teams),
+    ),
   ]);
   if (assigned.error || rehearsals === null) return null;
   const rows = mineRows.safeParse(assigned.data);

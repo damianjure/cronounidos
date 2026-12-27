@@ -12,6 +12,7 @@ import {
   noticeOkMessages,
   type BandejaAccess,
   type BandejaQuery,
+  type LeerData,
 } from "@/lib/bandeja-lectura";
 import type { TeamNote } from "@/lib/team-notes";
 import { noteErrorText } from "@/lib/team-notes";
@@ -83,15 +84,14 @@ function days(items: Item[]) {
 export async function BandejaLeer({
   access,
   query,
+  data = loadLeerData(access.client, access.orgId, access.user.id),
 }: {
   access: BandejaAccess;
   query: BandejaQuery;
+  /** The read the number of the tab is counted from, when the page made it. */
+  data?: Promise<LeerData>;
 }) {
-  const { notices, notes, archived, failed } = await loadLeerData(
-    access.client,
-    access.orgId,
-    access.user.id,
-  );
+  const { notices, notes, archived, failed } = await data;
   const items: Item[] = [
     ...notices.map((n) => ({
       key: n.notice.id,

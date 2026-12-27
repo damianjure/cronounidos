@@ -33,7 +33,10 @@ import {
   createPeople,
 } from "@/app/(interno)/personas/cargar/actions";
 import { createTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
-import { loadFirstMeeting } from "@/lib/first-meeting-read";
+import {
+  anyPublished,
+  loadFirstMeeting as loadCard,
+} from "@/lib/first-meeting-read";
 import { EXAMPLE_TEMPLATE } from "@/lib/editor/template-form";
 import { EditorPermissionDeniedError } from "@/lib/editor/server";
 
@@ -47,6 +50,12 @@ function signIn(user: number | null) {
       ? null
       : { state: "approved", orgId: org, client: clientOf(user) };
 }
+/** As Inicio does it: whether anything was published is asked first. */
+const loadFirstMeeting = async (
+  client: Parameters<typeof loadCard>[0],
+  orgId: string,
+  today: string,
+) => loadCard(client, orgId, today, await anyPublished(client, orgId));
 const card = (user: number) =>
   loadFirstMeeting(clientOf(user) as never, org, TODAY);
 const rows = async <T = Record<string, unknown>>(sql: string) =>

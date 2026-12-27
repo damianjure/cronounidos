@@ -1,15 +1,16 @@
 import "server-only";
 import { accessContext } from "./auth";
 import { loadNavContext } from "./nav-context";
-import { toInitialNav, type InitialNav } from "./nav-initial";
+import { toInitialNav, type InitialNav, type ShellStart } from "./nav-initial";
 import { permissionAsker } from "./permission-rpc";
+import { supportWhatsappHref } from "./support-whatsapp";
 
 /**
  * Reuses the request's cached access check (the internal layout asks the
  * same), then the same role queries the browser used to run after loading.
  * Any failure returns undefined and the browser loads the menu as before.
  */
-export async function loadInitialNav(): Promise<InitialNav | undefined> {
+async function loadInitialNav(): Promise<InitialNav | undefined> {
   try {
     const access = await accessContext();
     if (access.state !== "approved") return toInitialNav(access, null);
@@ -23,4 +24,14 @@ export async function loadInitialNav(): Promise<InitialNav | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/** What the shell needs to draw. The support chat only travels to members. */
+export async function loadShellStart(): Promise<ShellStart> {
+  const initialNav = await loadInitialNav();
+  return {
+    initialNav,
+    supportHref:
+      initialNav?.access === "approved" ? supportWhatsappHref() : null,
+  };
 }
