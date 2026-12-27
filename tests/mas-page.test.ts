@@ -175,7 +175,7 @@ it("«Escribinos por WhatsApp» shows only with a valid number configured", asyn
   // The chat opens with the two questions written and nothing about the person.
   expect([...link.searchParams.keys()]).toEqual(["text"]);
   expect(link.searchParams.get("text")).toBe(
-    "Hola, estoy probando Crono US.\nQuería hacer: \nPasó esto, o cambiaría: ",
+    "Hola, estoy probando Crono US.\nQuería hacer: \nPasó esto, o cambiaría: \n(Si tenés capturas, mandalas después de este mensaje)",
   );
   vi.unstubAllEnvs();
 });
