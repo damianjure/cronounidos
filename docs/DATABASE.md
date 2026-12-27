@@ -381,7 +381,7 @@ No cambian filas guardadas y pueden ir antes que el código.
 - `20270218131600`: escribir en `meeting_templates` y `template_area_tasks` pide `private.manages_general_bases` (Admin o el Coordinador); leerlas no cambia.
 - Pruebas: `live-previous`, `release-position` y `template-owners`, en `tests/integration/`.
 
-## Velocidad (migraciones `20270218131700` a `20270218132000`, 26/12/2026, sin aplicar al Supabase real)
+## Velocidad (migraciones `20270218131700` a `20270218132000`, aplicadas al Supabase real el 26/12/2026)
 
 Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni datos, y el código funciona igual con o sin ellas, así que no importa el orden respecto de la publicación.
 

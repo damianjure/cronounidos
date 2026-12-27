@@ -24,7 +24,8 @@ Objetivo: que Crono US responda mucho más rápido haciendo exactamente lo mismo
 - [x] T5 · S9 · Verificar, subir y abrir el PR · PR 643, `172cb93`
 - [x] T6 · S1, S2, S5, S10 · Segunda tanda: lo que no se había medido y lo que había quedado · en línea
 - [x] T7 · S7, S8, S10 · Romper la segunda tanda, `rls-reviewer` y recorrido por rol
-- [ ] T8 · S9 · Verificar de nuevo y actualizar el PR 643
+- [x] T8 · S9 · Verificar de nuevo y actualizar el PR 643 · `2c72c04`
+- [x] T9 · Fusionar y aplicar las cuatro migraciones · `a823120`
 
 ## Lista (lo que nota quien usa la app)
 
@@ -81,3 +82,6 @@ Necesitan otra decisión del propietario: mantener tibia la base (tras un minuto
 - **Corregido.** Se había anotado que 16 archivos de prueba rearman la base en cada prueba. Es falso: la preparan una vez y solo reponen datos. El pendiente se borró.
 - **Pausa y sí del propietario (26/12/2026).** Cuatro fallas seguidas al ampliar la prueba de la migración, por datos inventados que la base rechazaba. «Sí, seguí con esos tres pasos».
 - **Risk: item 2 (permisos).** `20270218132000` toca una comprobación de permisos: commit propio y `rls-reviewer`. El resto: Risk: none.
+- **Sí del propietario para fusionar y aplicar (26/12/2026).** «Dale y fusiona», en respuesta a la pregunta por el PR 643 y las cuatro migraciones.
+- **Producción (26/12/2026).** Antes: 509 migraciones y las funciones viejas idénticas a las del repositorio. Después: 513, con el mismo historial que los archivos, y cada función igual a su archivo, con el mismo dueño y los mismos permisos. Quien no tiene sesión sigue viendo 0 filas. La publicación terminó bien y no hay errores nuevos en los registros. No se recorrió con sesión.
+- **Revisión de Gentle AI.** Commit `6d0d486` (migración `20270218132000`), riesgo y confiabilidad: aprobada sin hallazgos. La rama entera supera el tamaño que admite.
