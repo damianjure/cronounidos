@@ -908,6 +908,72 @@ it("emite un broadcast privado por transición con el estado en el payload", asy
   ).rows.length;
   expect(after).toBe(before);
 });
+it("un mensaje de escenario antes de iniciar avisa por el canal privado, sin llevar el texto", async () => {
+  await db.exec(
+    `create schema if not exists realtime;create table if not exists realtime.sent(payload jsonb,event text,topic text,is_private boolean);create or replace function realtime.send(payload jsonb,event text,topic text,private boolean default true) returns void language sql as $$insert into realtime.sent values(payload,event,topic,private)$$;delete from realtime.sent;`,
+  );
+  const m = await meeting();
+  const sent = async () => {
+    const rows = (
+      await db.query<{
+        payload: unknown;
+        event: string;
+        topic: string;
+        is_private: boolean;
+      }>("select * from realtime.sent where topic=$1", [
+        `meeting-live:${m.meetingId}`,
+      ])
+    ).rows;
+    await db.exec("delete from realtime.sent");
+    return rows;
+  };
+  const send = (target: string, body: string) =>
+    rpc(operator, "send_live_message", [m.meetingId, target, null, body]);
+  await sent();
+  await send("stage", "Estirar 2 min");
+  expect(await sent()).toEqual([
+    {
+      payload: { message: true },
+      event: "live_control",
+      topic: `meeting-live:${m.meetingId}`,
+      is_private: true,
+    },
+  ]);
+  // Replacing it takes the old one off and puts the new one.
+  await send("stage", "Ir cerrando");
+  expect((await sent()).map((r) => r.event)).toEqual([
+    "live_control",
+    "live_control",
+  ]);
+  await rpc(operator, "clear_live_message", [m.meetingId]);
+  expect(await sent()).toHaveLength(1);
+  // Nothing shown: clearing again changes nothing.
+  await rpc(operator, "clear_live_message", [m.meetingId]);
+  expect(await sent()).toHaveLength(0);
+  // A message for the teams is a notice, not something on this screen.
+  await send("all", "Subir al escenario");
+  expect(await sent()).toHaveLength(0);
+  // Once it runs, the live state already announces it: no second one.
+  await transition(await snapshot(operator, m.meetingId), "start");
+  await sent();
+  await send("stage", "Cortar ya");
+  expect((await sent()).map((r) => r.event)).toEqual(["live_state"]);
+});
+it("un fallo del aviso nunca impide enviar el mensaje antes de iniciar", async () => {
+  await db.exec(
+    `create schema if not exists realtime;create or replace function realtime.send(payload jsonb,event text,topic text,private boolean default true) returns void language plpgsql as $$begin raise exception 'realtime down';end$$;`,
+  );
+  const m = await meeting();
+  await rpc(operator, "send_live_message", [
+    m.meetingId,
+    "stage",
+    null,
+    "Estirar 2 min",
+  ]);
+  expect((await snapshot(operator, m.meetingId)).stageMessage?.body).toBe(
+    "Estirar 2 min",
+  );
+});
 it("un fallo de realtime.send nunca aborta la transición", async () => {
   await db.exec(
     `create or replace function realtime.send(payload jsonb,event text,topic text,private boolean default true) returns void language plpgsql as $$begin raise exception 'realtime down';end$$;`,
