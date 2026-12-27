@@ -21,11 +21,41 @@ type RoleCase = {
   workHref: string;
   /** Menu entries (by destination) the role must see, bottom bar plus «Más». */
   menu: string[];
+  /** Tour the visual guide opens on (`HELP_GUIDE_URL` + «#tour»). */
+  tour: string;
+  /** Pastor is its own access, not a team level. */
+  pastor?: boolean;
 };
 
 const roles: RoleCase[] = [
   {
+    key: "programa-integrante",
+    tour: "coordinacion",
+    team: "program",
+    level: "collaborator",
+    workHref: "/cronograma",
+    menu: [
+      "/inicio",
+      "/bandeja",
+      "/cronograma",
+      "/mi-servicio",
+      "/recursos",
+      "/personas",
+      "/cuenta",
+    ],
+  },
+  {
+    key: "pastor",
+    tour: "pastor",
+    team: null,
+    level: null,
+    pastor: true,
+    workHref: "/cronograma",
+    menu: ["/inicio", "/bandeja", "/cronograma", "/recursos", "/cuenta"],
+  },
+  {
     key: "integrante",
+    tour: "integrante",
     team: "music",
     level: "collaborator",
     // The bar's third slot is «Reuniones» for everybody; «Mi servicio» is in «Más».
@@ -42,6 +72,7 @@ const roles: RoleCase[] = [
   },
   {
     key: "responsable",
+    tour: "responsable",
     team: "music",
     level: "responsible",
     workHref: "/mi-area",
@@ -59,6 +90,7 @@ const roles: RoleCase[] = [
   },
   {
     key: "programa",
+    tour: "coordinacion",
     team: "program",
     level: "responsible",
     workHref: "/cronograma",
@@ -77,6 +109,7 @@ const roles: RoleCase[] = [
   },
   {
     key: "admin",
+    tour: "admin",
     team: null,
     level: null,
     workHref: "/cronograma",
@@ -138,7 +171,7 @@ async function login(page: Page, email: string, password: string) {
 async function createAccount(role: RoleCase) {
   const url = process.env.E2E_SUPABASE_URL!;
   const password = process.env.E2E_TEST_PASSWORD!;
-  if (!role.team || !role.level) return { email: adminEmail, userId: null };
+  if (!role.pastor && !role.team) return { email: adminEmail, userId: null };
   const asAdmin = createClient(url, process.env.E2E_PUBLISHABLE_KEY!, options);
   const signedIn = await asAdmin.auth.signInWithPassword({
     email: adminEmail,
@@ -169,7 +202,9 @@ insert into public.memberships(org_id,user_id,status)
   values('${orgId}'::uuid,'${userId}'::uuid,'approved');
 update public.profiles set approved_at=now(), profile_completed_at=now()
   where user_id='${userId}'::uuid;
+${role.pastor ? `insert into public.pastor_access(org_id,user_id) values('${orgId}'::uuid,'${userId}'::uuid);` : ""}
 commit;`);
+  if (role.pastor) return { email, userId };
   const teams = await service
     .from("teams")
     .select("id")
@@ -240,6 +275,25 @@ for (const role of roles) {
     }
     const menu = await visibleMenu(page);
     expect(menu).toEqual([...role.menu].sort());
+
+    // The visual guide opens outside the app on this role's tour: from «Más» on
+    // the phone, from the end of the sidebar on a computer.
+    await page.goto(
+      testInfo.project.name.startsWith("mobile") ? "/mas" : "/inicio",
+    );
+    await page
+      .context()
+      .route("https://guia.example/**", (route) =>
+        route.fulfill({ contentType: "text/html", body: "<h1>Guía</h1>" }),
+      );
+    const [guide] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.getByRole("link", { name: "Cómo se usa Crono US" }).click(),
+    ]);
+    await expect(guide).toHaveURL(
+      `https://guia.example/como-se-usa#${role.tour}`,
+    );
+    await guide.close();
 
     // DECISIONS 10/12/2026 (#368): «Calendario» is no longer a menu entry but
     // the other view of «Reuniones»; it must still open for every role.

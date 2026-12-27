@@ -48,7 +48,7 @@ describe("menu resolved on the server (no layout shift on first paint)", () => {
     expect(layout).not.toMatch(/\bawait\b.*;/);
     expect(layout).toMatch(/<Shell start=\{start\}>/);
     expect(shell).toMatch(
-      /const \{ initialNav, supportHref \} = start \? use\(start\)/,
+      /const \{ initialNav, supportHref, guideHref \} = start\s+\? use\(start\)/,
     );
     expect(shell).toMatch(/useNavContext\(path, initialNav\)/);
     // The browser reuses the server's answer instead of asking again.
