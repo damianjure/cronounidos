@@ -5,7 +5,10 @@
 -- It uses the event control changes and interruptions already use on the same
 -- private channel: the screens answer it by reading everything again. The text
 -- is not in the payload. Once the meeting runs, meeting_live_state announces it.
-create function private.broadcast_waiting_stage_message() returns trigger
+--
+-- Reverse: drop trigger live_message_broadcast on public.live_messages;
+--          drop function private.broadcast_waiting_stage_message();
+create or replace function private.broadcast_waiting_stage_message() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   begin
@@ -25,7 +28,7 @@ end $$;
 revoke all on function private.broadcast_waiting_stage_message()
   from public, anon, authenticated;
 
-create trigger live_message_broadcast
+create or replace trigger live_message_broadcast
   after insert or update of cleared_at on public.live_messages
   for each row when (new.target = 'stage')
   execute function private.broadcast_waiting_stage_message();
