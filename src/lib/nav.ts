@@ -55,7 +55,7 @@ export const isProducer = (
   context: Pick<NavContext, "admin" | "programLevel">,
 ) => context.admin || context.programLevel === "responsible";
 
-type MenuRole =
+export type MenuRole =
   | "admin"
   | "coordinator"
   | "teamLead"
@@ -112,9 +112,9 @@ const roleMenu: Record<MenuRole, MenuProfile> = {
   },
 };
 
-/** Highest role picks the work slot; every matching profile adds its links. */
-function profilesFor(context: NavContext | null): MenuProfile[] {
-  if (!context) return [roleMenu.unknown];
+/** The person's roles, highest first; never empty. */
+export function menuRoles(context: NavContext | null): MenuRole[] {
+  if (!context) return ["unknown"];
   const roles: MenuRole[] = [];
   if (context.admin) roles.push("admin");
   if (context.programLevel === "responsible") roles.push("coordinator");
@@ -128,10 +128,12 @@ function profilesFor(context: NavContext | null): MenuProfile[] {
   if (context.areas.some((a) => a.level === "collaborator"))
     roles.push("member");
   if (context.special === "consulta") roles.push("pastor");
-  return roles.length
-    ? roles.map((role) => roleMenu[role])
-    : [roleMenu.unassigned];
+  return roles.length ? roles : ["unassigned"];
 }
+
+/** Highest role picks the work slot; every matching profile adds its links. */
+const profilesFor = (context: NavContext | null): MenuProfile[] =>
+  menuRoles(context).map((role) => roleMenu[role]);
 
 // When menu reads fail for a signed-in user, don't offer «Ingresar».
 export type NavAccess =

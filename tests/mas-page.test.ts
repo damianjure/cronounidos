@@ -192,3 +192,82 @@ it("«Equipo» goes with the people, not with the meetings", async () => {
   expect(people).toBeGreaterThan(-1);
   expect(html.indexOf('href="/mi-area"')).toBeGreaterThan(people);
 });
+
+// The guide opens on the tour of whoever taps it (owner, 27/12/2026).
+const program = (level: string) => ({ teamId: "p", name: "Programa", level });
+const music = (level: string) => ({ teamId: "t", name: "Música", level });
+const person = { admin: false, special: null, programLevel: null, areas: [] };
+it.each([
+  ["Admin", { ...person, admin: true }, "admin"],
+  [
+    "Responsable de Coordinación",
+    {
+      ...person,
+      programLevel: "responsible",
+      programTeamId: "p",
+      areas: [program("responsible")],
+    },
+    "coordinacion",
+  ],
+  [
+    "Integrante de Coordinación",
+    {
+      ...person,
+      programLevel: "collaborator",
+      programTeamId: "p",
+      areas: [program("collaborator")],
+    },
+    "coordinacion",
+  ],
+  [
+    "Responsable de equipo",
+    { ...person, areas: [music("responsible")] },
+    "responsable",
+  ],
+  ["Integrante", { ...person, areas: [music("collaborator")] }, "integrante"],
+  ["Pastor", { ...person, special: "consulta" }, "pastor"],
+  ["sin rol", person, "integrante"],
+  ["roles sin leer", null, "integrante"],
+  // Several roles: the highest one, as in the menu, whatever the order of rows.
+  [
+    "Integrante y Responsable",
+    {
+      ...person,
+      areas: [music("collaborator"), { ...music("responsible"), teamId: "u" }],
+    },
+    "responsable",
+  ],
+])("«Cómo se usa Crono US» opens the tour of: %s", async (_, context, tour) => {
+  m.context.mockResolvedValue(context);
+  vi.stubEnv("SUPPORT_WHATSAPP", "5491100000000");
+  vi.stubEnv("HELP_GUIDE_URL", "https://guia.example/como-se-usa");
+  const html = await render();
+  vi.unstubAllEnvs();
+  expect(html).toContain(`href="https://guia.example/como-se-usa#${tour}"`);
+  // First the guide, then writing to us, in the same «Ayuda» card.
+  const help = html.slice(html.indexOf('aria-label="Ayuda"'));
+  expect(help.indexOf("Cómo se usa Crono US")).toBeGreaterThan(-1);
+  expect(help.indexOf("Cómo se usa Crono US")).toBeLessThan(
+    help.indexOf("Escribinos por WhatsApp"),
+  );
+});
+
+it("«Cómo se usa Crono US» shows only with a valid https address", async () => {
+  m.context.mockResolvedValue(person);
+  vi.stubEnv("SUPPORT_WHATSAPP", "");
+  for (const address of [
+    "",
+    "guia",
+    "http://x.example",
+    "javascript:alert(1)",
+  ]) {
+    vi.stubEnv("HELP_GUIDE_URL", address);
+    const html = await render();
+    expect(html).not.toContain("Cómo se usa");
+    expect(html).not.toContain('aria-label="Ayuda"');
+  }
+  // It does not depend on the WhatsApp number.
+  vi.stubEnv("HELP_GUIDE_URL", "https://guia.example/x");
+  expect(await render()).toContain('aria-label="Ayuda"');
+  vi.unstubAllEnvs();
+});
