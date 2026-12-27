@@ -46,7 +46,6 @@ export function LiveNextCard({
   const {
     focus,
     waiting,
-    clock,
     nextName,
     nextTag,
     nextWhen,
@@ -118,11 +117,6 @@ export function LiveNextCard({
             </li>
           ))}
         </ol>
-      )}
-      {waiting && (
-        <p className="live-planned-start" aria-label="Inicio previsto">
-          {clock(Date.parse(next.plannedStart))}
-        </p>
       )}
       {nextPeople && (
         <div className="live-people">
