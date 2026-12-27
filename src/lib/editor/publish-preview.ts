@@ -108,7 +108,8 @@ export function describePublish(
     facts.push(
       `${without} y no ${noAccount === 1 ? "recibe" : "reciben"} aviso.`,
     );
-  if (p.onPublicAgenda) facts.push("Va a aparecer en la agenda pública.");
+  if (p.onPublicAgenda)
+    facts.push("Quien tenga el enlace público va a ver el programa.");
   return {
     review,
     facts,

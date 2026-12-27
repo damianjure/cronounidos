@@ -22,11 +22,7 @@ test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta",
     .getByRole("textbox", { name: "Correo electrónico" })
     .fill("persona@cronounidos.invalid");
   await expect(page.getByLabel("Contraseña", { exact: true })).toBeVisible();
-  await expectWideLinks([
-    "Crear cuenta",
-    "Olvidé mi contraseña",
-    "Ver agenda de reuniones",
-  ]);
+  await expectWideLinks(["Crear cuenta", "Olvidé mi contraseña"]);
   await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
   await expect(page.getByText(rule)).toBeVisible();
   await expect(

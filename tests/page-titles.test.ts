@@ -12,6 +12,8 @@ function find(dir: string, name: string): string[] {
   });
 }
 const pages = find("src/app", "page.tsx");
+// These name themselves after what they show.
+const dynamic = new Set(["src/app/reuniones/[id]/page.tsx"]);
 const title = /export const metadata = \{\s*title:\s*"([^"]+)"/;
 
 describe("page titles", () => {
@@ -19,6 +21,10 @@ describe("page titles", () => {
   for (const page of pages) {
     it(`${page} has its own title`, () => {
       const own = readFileSync(page, "utf8");
+      if (dynamic.has(page)) {
+        expect(own).toContain("export async function generateMetadata");
+        return;
+      }
       const layout = page.replace("page.tsx", "layout.tsx");
       let text = title.exec(own)?.[1];
       if (!text) {

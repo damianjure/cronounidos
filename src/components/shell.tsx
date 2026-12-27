@@ -101,11 +101,7 @@ export function Shell({
           Saltar al contenido
         </a>
         <header className="auth-header">
-          <Link
-            href="/"
-            className="logo"
-            aria-label="Crono US · agenda pública"
-          >
+          <Link href="/" className="logo" aria-label="Crono US · ir a Inicio">
             <span className="brand-mark">
               <Clock size={25} aria-hidden="true" />
             </span>
@@ -190,7 +186,7 @@ export function Shell({
         <Link
           href={guest ? "/" : "/inicio"}
           className="logo"
-          aria-label={guest ? "Crono US · agenda pública" : undefined}
+          aria-label={guest ? "Crono US · ir a Inicio" : undefined}
         >
           <span className="brand-mark">
             <Clock size={23} aria-hidden={guest || undefined} />

@@ -3,15 +3,15 @@ import { Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { appBasePath } from "@/lib/app-path";
 import { publicAgendaUrl, whatsappShareUrl } from "@/lib/share";
-// Opens WhatsApp with a message that points at the public agenda.
+// Opens WhatsApp with a message that points at the meeting's public page.
 export function ShareWhatsApp({
   meetingId,
   title,
-  date,
+  when,
 }: {
   meetingId: string;
   title: string;
-  date: string;
+  when: string;
 }) {
   function share() {
     const link = publicAgendaUrl(
@@ -20,7 +20,7 @@ export function ShareWhatsApp({
       meetingId,
     );
     window.open(
-      whatsappShareUrl({ title, date, link }),
+      whatsappShareUrl({ title, when, link }),
       "_blank",
       "noopener,noreferrer",
     );

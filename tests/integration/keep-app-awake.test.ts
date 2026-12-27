@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 
 let db: PGlite;
 const migration = "supabase/migrations/20270218132100_mantener_activa.sql";
+// Later it asks for the sign-in page: the front page only redirects.
+const update =
+  "supabase/migrations/20270218132300_enlace_publico_sin_lista.sql";
 const worker = "/api/internal/feedback-email";
 
 beforeAll(async () => {
@@ -20,6 +23,12 @@ beforeAll(async () => {
       insert into net.calls(url,params,headers) values(url,params,headers) returning id into result;return result;end$$;
   `);
   await db.exec(readFileSync(migration, "utf8"));
+  const later = readFileSync(update, "utf8");
+  const start = later.indexOf(
+    "create or replace function private.keep_app_awake",
+  );
+  expect(start).toBeGreaterThan(-1);
+  await db.exec(later.slice(start));
 });
 afterAll(async () => {
   await db.close();
@@ -50,9 +59,9 @@ async function calls() {
 }
 
 it.each([
-  ["https://unidos.digital/crono", "https://unidos.digital/crono/"],
-  ["https://preview.example.com", "https://preview.example.com/"],
-])("visits the public front page of %s and sends no key", async (app, page) => {
+  ["https://unidos.digital/crono", "https://unidos.digital/crono/ingresar"],
+  ["https://preview.example.com", "https://preview.example.com/ingresar"],
+])("visits the sign-in page of %s and sends no key", async (app, page) => {
   await target(app + worker);
   expect(await visit()).not.toBeNull();
   // Exact call: the worker secret and the bypass must never travel here.

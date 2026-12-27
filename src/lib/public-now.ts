@@ -15,7 +15,7 @@ export type PublicNow = z.infer<typeof publicNowRows>;
 export const nowKey = (meetingId: string, sortOrder: number) =>
   `${meetingId}:${sortOrder}`;
 
-export function nowKeys(rows: PublicNow) {
+function nowKeys(rows: PublicNow) {
   return new Set(rows.map((r) => nowKey(r.meeting_id, r.sort_order)));
 }
 

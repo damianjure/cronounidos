@@ -51,7 +51,7 @@ Personas usuarias: administrador, planificador, responsable de equipo, integrant
 - Supabase Auth por email desde MVP, alta por administrador, invitación vía email y autorregistro con aprobación posterior. Google OAuth previsto para etapa 2.
 - Permisos configurables por usuario/equipo/acción: administrar, planificar, asignar personas, editar roles, confirmar, consultar notas/contenidos, operar en vivo.
 - Integrante puede aceptar/rechazar sus asignaciones; responsables autorizados gestionan las de su equipo. El acceso a otros equipos depende de los permisos.
-- **Invitado sin login:** página pública de próximas reuniones publicadas y enlace individual. Se muestra SOLO actividad, hora y duración; nunca personas, predicador, canciones, notas, recursos ni estados de confirmación.
+- **Sin cuenta:** la portada lleva al ingreso y no hay lista de reuniones (27/12/2026; reemplaza la página pública de próximas reuniones). El enlace individual de una reunión publicada abre sin ingresar y muestra SOLO iglesia, título, serie, actividades, horario, duración y última actualización; si terminó o se canceló, lo dice y no muestra el programa. Nunca personas, predicador, canciones, notas, recursos ni estados de confirmación.
 - Aplicar autorización en servidor y RLS, no solamente ocultar elementos de UI.
 
 ## 7. Asignaciones, confirmaciones y cobertura

@@ -1,8 +1,5 @@
 /**
- * The public agenda, or «Inicio» for who already has an approved account.
- * The installed app and «Volver al inicio» open this, so a member does not
- * land on the public agenda and a guest does not land on the login.
+ * One's own home: the proxy takes it to «Inicio» with a session and to the
+ * sign-in without one. The query stays because the installed app starts here.
  */
-export const OWN_HOME_PARAM = "ir";
-export const OWN_HOME_VALUE = "inicio";
-export const OWN_HOME = `/?${OWN_HOME_PARAM}=${OWN_HOME_VALUE}`;
+export const OWN_HOME = "/?ir=inicio";

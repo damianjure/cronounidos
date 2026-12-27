@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // Decisión del 29/11/2026 (33): la dirección de la iglesia se carga una vez en
-// los ajustes y la agenda pública la usa en «Cómo llegar». Solo Administración
+// los ajustes y el enlace público la usa en «Agendar». Solo Administración
 // la cambia; el anónimo la lee solo a través de una reunión publicada.
 let db: PGlite;
 let as: ReturnType<typeof actor>["as"];

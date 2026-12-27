@@ -36,7 +36,7 @@ Leé este archivo y el índice `docs/README.md` ANTES de empezar; de ahí, lo es
 
 ## Seguridad
 - Supabase Auth con aprobación de usuarios nuevos, autorización granular por equipo/acción y Row Level Security en todas las tablas expuestas.
-- Separar acceso `anon` público del usuario autenticado; el invitado solo ve actividades, horario y duración de reuniones publicadas.
+- Separar acceso `anon` público del usuario autenticado; sin cuenta no se ve ninguna lista de reuniones. Solo quien tiene el enlace de una reunión publicada ve sus actividades, horario y duración, más la iglesia, el título, la serie y la última actualización; si terminó o se canceló, solo eso con su título, iglesia, día y hora. Nunca personas (27/12/2026).
 - Prohibido exponer `service_role`, secretos o tokens en cliente, GitHub o `NEXT_PUBLIC_*`; usar variables seguras del servidor.
 - Crear migraciones reproducibles en `supabase/migrations/` y pruebas RLS; no modificar los Supabase de caja-chica ni docu-media-us.
 - No copiar datos reales de personas, teléfonos, notas o feedback en semillas; usar datos ficticios.

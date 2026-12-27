@@ -1,17 +1,17 @@
 import { z } from "zod";
-// Sharing is a plain link to the existing public agenda (activities, times
-// and durations only). No WhatsApp integration, no data leaves the app beyond
-// the title, the date and that public URL.
+// Sharing is a plain link to the meeting's public page (activities, times and
+// durations only). No WhatsApp integration, no data leaves the app beyond the
+// title, the day and time, and that public URL.
 export function publicAgendaUrl(origin: string, basePath: string, id: string) {
   return `${origin}${basePath}/reuniones/${z.uuid().parse(id)}`;
 }
 export function whatsappShareUrl(input: {
   title: string;
-  date: string;
+  /** «Domingo 17 de enero, 10:00». */
+  when: string;
   link: string;
 }) {
-  const date = input.date.split("-").reverse().join("/");
-  const text = `${input.title} · ${date}\n${input.link}`;
+  const text = `${input.title} · ${input.when}\n${input.link}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 

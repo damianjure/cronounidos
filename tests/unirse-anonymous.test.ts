@@ -38,7 +38,7 @@ it("shows a used link as used, with only the way to the public agenda", async ()
   expect(html).toContain(
     "Este enlace ya se usó. Pedí uno nuevo a quien te invitó.",
   );
-  expect(html).toContain("Ver agenda pública");
+  expect(html).toContain("Ir a Inicio");
   expect(html).not.toContain("Crear cuenta");
 });
 

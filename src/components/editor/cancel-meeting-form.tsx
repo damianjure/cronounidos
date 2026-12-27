@@ -56,7 +56,7 @@ export function CancelMeetingForm({
     const ok = await confirm({
       title: "¿Cancelar esta reunión?",
       description:
-        "Deja de verse en la agenda pública. No se puede deshacer; queda en el historial.",
+        "Quien tenga el enlace público va a ver que se canceló. No se puede deshacer; queda en el historial.",
       confirmLabel: "Cancelar reunión",
       destructive: true,
       cancelLabel: "Volver",

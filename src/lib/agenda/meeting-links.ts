@@ -4,13 +4,6 @@ const stamp = (ms: number) =>
     .replace(/[-:]/g, "")
     .replace(/\.\d{3}/, "");
 
-/** «Cómo llegar»: the map search for the church address; none without one. */
-export function directionsLink(address: string | null | undefined) {
-  const clean = address?.trim();
-  if (!clean) return null;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean)}`;
-}
-
 /** «Agendar»: a Google Calendar event for one public meeting (times in UTC). */
 export function calendarLink(meeting: {
   startsAt: string;

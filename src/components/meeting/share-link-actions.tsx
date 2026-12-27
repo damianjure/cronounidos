@@ -6,16 +6,16 @@ import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { appBasePath } from "@/lib/app-path";
 import { publicAgendaUrl } from "@/lib/share";
 
-// The public agenda link in the two ways people use it: copied, or sent over
+// The meeting's public link in the two ways people use it: copied, or sent over
 // WhatsApp (the same message as always, from ShareWhatsApp).
 export function ShareLinkActions({
   meetingId,
   title,
-  date,
+  when,
 }: {
   meetingId: string;
   title: string;
-  date: string;
+  when: string;
 }) {
   const [status, setStatus] = useState("");
   async function copy() {
@@ -35,7 +35,7 @@ export function ShareLinkActions({
         <Button type="button" variant="outline" onClick={copy}>
           <Link2 aria-hidden="true" /> Copiar enlace
         </Button>
-        <ShareWhatsApp meetingId={meetingId} title={title} date={date} />
+        <ShareWhatsApp meetingId={meetingId} title={title} when={when} />
       </div>
       <p className="muted" role="status">
         {status}

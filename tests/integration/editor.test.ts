@@ -133,7 +133,11 @@ it("borrador no entrega asignaciones ni notas al integrante", async () => {
     rpc(member, "get_editor_snapshot", [current.meetingId]),
   ).rejects.toThrow(/Forbidden/);
   expect(
-    (await actor(null, "select * from public.public_agenda(null)")).rows,
+    (
+      await actor(null, "select * from public.public_agenda($1)", [
+        current.meetingId,
+      ])
+    ).rows,
   ).toEqual([]);
 });
 it("publicar guarda y publica atómicamente sin duplicar confirmaciones", async () => {
@@ -2592,11 +2596,11 @@ it("agenda próxima filtra por fecha real sin ocultar el enlace publicado explí
       ),
     );
   }
-  const listed = (
-    await actor(null, "select meeting_id from public.public_agenda(null)")
-  ).rows;
-  expect(listed).not.toContainEqual({ meeting_id: meetings[0].meetingId });
-  expect(listed).toContainEqual({ meeting_id: meetings[1].meetingId });
+  // Sin cuenta no hay lista de reuniones, ni siquiera de las futuras.
+  expect(
+    (await actor(null, "select meeting_id from public.public_agenda(null)"))
+      .rows,
+  ).toEqual([]);
   expect(
     (
       await actor(null, "select activity from public.public_agenda($1)", [

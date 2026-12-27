@@ -309,7 +309,6 @@ export function AuthForm({
             <span className="muted">
               ¿No tenés cuenta? <Link href="/registro">Crear cuenta</Link>
             </span>
-            <Link href="/">Ver agenda de reuniones</Link>
           </>
         )}
       </div>

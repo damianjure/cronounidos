@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OWN_HOME } from "@/lib/own-home";
 import { cookies } from "next/headers";
 import { accessContext } from "@/lib/auth";
 import { LINK_COOKIE, isLinkToken, linkJoinMessage } from "@/lib/invitations";
@@ -39,8 +40,8 @@ export default async function Join({
           Este enlace no es válido. Revisá que esté completo o pedí uno nuevo a
           quien te invitó.
         </p>
-        <Link href="/" className="button button-outline">
-          Ver agenda pública
+        <Link href={OWN_HOME} className="button button-outline">
+          Ir a Inicio
         </Link>
       </section>
     );
@@ -59,8 +60,8 @@ export default async function Join({
           <p className="muted">
             {linkJoinMessage(state === "accepted" ? "used" : state)}
           </p>
-          <Link href="/" className="button button-outline">
-            Ver agenda pública
+          <Link href={OWN_HOME} className="button button-outline">
+            Ir a Inicio
           </Link>
         </section>
       );

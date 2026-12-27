@@ -509,10 +509,6 @@
 .history-row + .history-row { border-top: 1px solid var(--line); }
 .history-row > time { flex: none; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 
-/* Agenda pública (Fase 5c, pantalla 15): «Después» con ficha de fecha, y el acceso de servidores, chico y abajo. */
-.upcoming-later-title { color: var(--muted); margin-bottom: var(--space-2); }
-.agenda-signin { font-size: var(--text-sm); color: var(--muted); }
-
 /* No encontrado / sin acceso (Fase 5c, pantalla 17): ícono, título y una sola salida. */
 .empty-state-page { flex-direction: column; align-items: center; text-align: center; border-style: solid; border-color: var(--line); background: var(--panel); padding: var(--space-5) var(--space-3); font-size: var(--text-md); }
 .empty-state-page h1 { font-size: var(--text-lg); color: var(--text); }

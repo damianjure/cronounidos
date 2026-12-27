@@ -12,16 +12,16 @@ it("builds the public agenda link under the app base path", () => {
 it("refuses ids that are not UUIDs so no other page can be shared", () => {
   expect(() => publicAgendaUrl("https://x.invalid", "", "../inicio")).toThrow();
 });
-it("shares only title, date and the public link through wa.me", () => {
+it("shares only title, day, time and the public link through wa.me", () => {
   const url = whatsappShareUrl({
     title: "Reunión & domingo",
-    date: "2029-10-07",
+    when: "Domingo 7 de octubre, 10:00",
     link: `https://unidos.example.invalid/reuniones/${id}`,
   });
   const parsed = new URL(url);
   expect(parsed.origin + parsed.pathname).toBe("https://wa.me/");
   expect(parsed.searchParams.get("text")).toBe(
-    `Reunión & domingo · 07/10/2029\nhttps://unidos.example.invalid/reuniones/${id}`,
+    `Reunión & domingo · Domingo 7 de octubre, 10:00\nhttps://unidos.example.invalid/reuniones/${id}`,
   );
 });
 it("asks for a link through wa.me with only the account's display name", async () => {

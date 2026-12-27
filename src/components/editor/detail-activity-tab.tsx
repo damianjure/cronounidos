@@ -136,7 +136,7 @@ export function DetailActivityTab({
                 })
               }
             />{" "}
-            Mostrar en la agenda pública como «Libre»
+            Mostrar en el enlace público como «Libre»
           </label>
         )}
         {!activeLean && (
@@ -165,7 +165,7 @@ export function DetailActivityTab({
                   })
                 }
               >
-                <option value="public">Agenda pública</option>
+                <option value="public">Enlace público</option>
                 <option value="internal">Solo agenda interna</option>
               </select>
             </label>

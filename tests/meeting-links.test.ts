@@ -1,13 +1,5 @@
 import { expect, it } from "vitest";
-import { calendarLink, directionsLink } from "@/lib/agenda/meeting-links";
-
-it("«Cómo llegar» abre el mapa con la dirección, y no existe sin dirección", () => {
-  expect(directionsLink("Av. Siempre Viva 742, Springfield")).toBe(
-    "https://www.google.com/maps/search/?api=1&query=Av.%20Siempre%20Viva%20742%2C%20Springfield",
-  );
-  expect(directionsLink("   ")).toBeNull();
-  expect(directionsLink(null)).toBeNull();
-});
+import { calendarLink } from "@/lib/agenda/meeting-links";
 
 it("«Agendar» arma el evento con inicio y fin en UTC, título y lugar", () => {
   const url = new URL(
