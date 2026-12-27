@@ -1260,7 +1260,7 @@ Decisión del propietario: «En vivo va siempre oscuro».
 - **La barra del navegador también va oscura (14/12/2026).** Sigue el color de la pantalla que se ve, no el tema guardado, y se repinta en cada navegación.
 - **El aviso de control va arriba del programa (14/12/2026):** «Tomar el control», la oferta y «Ya no tenés el control» quedan entre la cabecera y «Ahora», porque la oferta vence en 2 minutos. Si te ofrecen el control, se ve solo la oferta. 16 px arriba y abajo; 8 px entre texto y botones.
 - **Excepción a la regla de títulos:** en el celular, el título de la consola («En vivo · Domingo completo») mide 16 px y va en una línea que se corta con «…». La regla general pide 28 px. Lo decidió el propietario el 08/12/2026 (opción B): en el escenario, lo que importa es el reloj, y cada píxel arriba de él cuenta. `scripts/auditar-diseno.mjs` lo sigue marcando como `texto-titulo`; en esta pantalla no es una falla.
-- **«Planificado vs. real»** (panel lateral de la consola) es un título de sección: 20 px y peso 800, como pide la regla 11. Antes el `<strong>` dentro del resumen de peso 600 llegaba a 900, que está fuera de la escala. Decisión del propietario del 08/12/2026, opción A.
+- **«Planificado vs. real»** (panel lateral de la consola) es un título de sección: 18 px y peso 800, como los demás desde el estándar del 22/12/2026 (hasta el 27/12/2026 medía 20). Antes el `<strong>` dentro del resumen de peso 600 llegaba a 900, que está fuera de la escala. Decisión del propietario del 08/12/2026, opción A.
 - **Auditoría, regla 6 (acento):** `scripts/auditar-diseno.mjs` cuenta el amarillo y el rojo como una sola familia, la de urgencia, como pide la sección Urgencia. Ya no marca `acento-familias` en el resumen de Personas. Decisión del propietario del 08/12/2026, opción A.
 
 
@@ -1310,6 +1310,7 @@ Aprobado por el propietario sobre un boceto de antes y después («Sí, aplicá 
 - **«Enviar mensaje»:** sin tarjeta dentro de la ventana, con la ayuda a 8 px del campo y 12 del botón. Las opciones se ven oscuras aunque la persona use el tema claro: `color-scheme` también se fuerza en las pantallas de En vivo.
 - **Aire:** 16 px entre la cabecera, los avisos, las tarjetas y «Después» (en escritorio, 24 bajo la cabecera); 12 entre «Suplente del control» y la primera actividad; 8 entre la hora y el punto de «En línea».
 - **«Pantalla completa ›»** y «Ver cierre ›» miden 44 px de alto para tocar.
+- **Después (27/12/2026, «Termina esos pendientes»):** antes de iniciar, la hora de la primera actividad sale una vez, en su etiqueta; los nombres de «Quiénes intervienen» se alinean con su título; «Siguiente: {actividad}» lleva el espacio en escritorio. El título de la próxima actividad es más grande para quien solo mira, a propósito.
 
 ### Ceder el control, después de publicar y enviar a revisión — 14/12/2026
 

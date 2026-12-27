@@ -133,8 +133,8 @@
   .main .emphasis-card .home-step-actions.answer-stack .button { width: auto; min-width: 12rem; padding-inline: var(--space-5); }
 }
 
-/* «Planificado vs. real» is a section title (rule 11): 20/800, not the 900 a <strong> inside the 600 summary computed to. */
-.live-plan-fold > summary > strong { font-size: var(--text-lg); font-weight: var(--weight-heavy); }
+/* «Planificado vs. real» is a section title: 18/800, not the 900 a <strong> inside the 600 summary computed to. */
+.live-plan-fold > summary > strong { font-size: var(--text-section); font-weight: var(--weight-heavy); }
 
 /* Desktop review 08/12/2026: person rows, month cells and the selected day. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
@@ -523,6 +523,7 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 /* «Siguiente: {actividad}» on the action bar: on a narrow bar the word gives
    way to «»» and the name ellipsizes on one line (09/12/2026). */
 .live-next-label { display: flex; align-items: baseline; justify-content: center; min-width: 0; max-width: 100%; }
+.live-next-word { flex: none; margin-inline-end: var(--space-inline-icon); }
 .live-next-mark { display: none; flex: none; margin-inline-end: var(--space-inline-icon); }
 .live-next-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 400px) {

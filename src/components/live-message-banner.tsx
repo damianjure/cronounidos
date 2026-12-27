@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { useBandejaCounts } from "@/components/bandeja/count-badge";
 import { Button } from "@/components/ui/button";
 import { browserClient } from "@/lib/supabase/browser";
 import {
@@ -17,6 +18,8 @@ export function LiveMessageBanner() {
   const [notice, setNotice] = useState<AssignmentNotice | null>(null);
   const [failed, setFailed] = useState(false);
   const pathname = usePathname();
+  const unread = useBandejaCounts(pathname)?.unread;
+  const shown = notice?.id;
   // COMP-5: after «Entendido» the next waiting message is loaded (without it, it
   // would only appear on the next INSERT).
   const reload = useRef<() => Promise<void>>(async () => {});
@@ -97,9 +100,13 @@ export function LiveMessageBanner() {
   useEffect(() => {
     void reload.current().catch(() => {});
   }, [pathname]);
+  // «Marcar avisos leídos» stays on the same path: the unread number changes.
+  useEffect(() => {
+    if (shown) void reload.current().catch(() => {});
+  }, [unread, shown]);
   if (!notice) return null;
   async function acknowledge() {
-    const shown = notice!;
+    const current = notice!;
     setFailed(false);
     setNotice(null);
     // COMP-5: if the mark did not save (no connection), the message comes back
@@ -107,13 +114,13 @@ export function LiveMessageBanner() {
     const saved = await browserClient()
       .from("assignment_notifications")
       .update({ read_at: new Date().toISOString() })
-      .eq("id", shown.id)
+      .eq("id", current.id)
       .then(
         ({ error }) => !error,
         () => false,
       );
     if (!saved) {
-      setNotice(shown);
+      setNotice(current);
       setFailed(true);
       return;
     }

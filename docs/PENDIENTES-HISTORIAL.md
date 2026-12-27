@@ -2233,3 +2233,9 @@ No están hechos. Se retiran con el mismo criterio.
 - [x] ~~Un pedido de cambio de alguien que dejó el equipo sigue en la Bandeja del Responsable; «Aprobar cambio» falla siempre y solo «Rechazar» lo saca.~~ Hecho el 26/12/2026 y visto en la app local a 360 px, antes y después. (antes en «Prueba completa por rol (24/12/2026)»)
 - [x] ~~Quien envía un borrador a revisión no recibe aviso cuando se lo aprueban y publican; si se lo devuelven, sí.~~ Hecho el 26/12/2026 y visto en la app local a 360 px, antes y después. (antes en «Prueba completa por rol (24/12/2026)»)
 - [x] ~~Una canción con letra guardada y nunca usada no se puede borrar: «está en uso».~~ Hecho el 26/12/2026 y visto en la app local a 360 px, antes y después. (antes en «Recorrido final por rol, antes de los testers (23/12/2026)»)
+
+## Movido el 27/12/2026 desde PENDIENTES.md (En vivo)
+
+- [x] ~~Baja · En vivo: en escritorio el botón dice «Siguiente:Alabanza», sin espacio; y con la reunión cerrada, la tarjeta «Mensaje en escenario» queda pegada al resumen.~~ Hecho el 27/12/2026 y visto en la app local.
+- [x] ~~El cartel de mensaje en vivo no se va con «Marcar avisos leídos».~~ Hecho el 27/12/2026: se va solo, 1,3 s después de tocar el botón en la app local.
+- [x] ~~Lo que quedó de la revisión de En vivo (27/12/2026).~~ Hecho el 27/12/2026: la hora sale una vez, los nombres van sin sangría y «Planificado vs. real» mide 18. El título de la próxima actividad sigue más grande para quien solo mira: es a propósito (vivo por área, 28/10/2026). Recorrido en local: jornada interrumpida y reanudada, sin conexión, tiempo excedido, y ceder, soltar y tomar el control. Lo que apareció está en «En vivo» de PENDIENTES.

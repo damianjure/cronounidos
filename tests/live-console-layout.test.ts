@@ -274,7 +274,7 @@ it("keeps the planned start before the meeting starts, without a running delay",
     actualEnd: null,
   }));
   const html = renderToStaticMarkup(h(LiveConsole, { initial }));
-  expect(html).toContain('aria-label="Inicio previsto">10:00');
+  expect(html).toMatch(/Primera actividad · (<!-- -->)?10:00/);
   expect(html).not.toContain(" · demorado ");
 });
 
@@ -354,12 +354,14 @@ it("before starting, the planned time is secondary and the real time stands out"
     actualEnd: null,
   }));
   const html = renderToStaticMarkup(h(LiveConsole, { initial }));
-  expect(html).toContain(
-    'class="live-planned-start" aria-label="Inicio previsto">10:00',
-  );
+  // Once, next to «Primera actividad»: it used to be repeated below the length.
+  expect(html).toMatch(/class="live-tag">Primera actividad · (<!-- -->)?10:00/);
+  const card = html.slice(html.indexOf('aria-label="Próxima actividad"'));
+  expect(
+    card.slice(0, card.indexOf("</section>")).match(/10:00/g),
+  ).toHaveLength(1);
   expect(html).not.toContain('class="live-timer"');
   expect(html).toMatch(/class="muted live-clock" data-waiting="true"/);
-  expect(cssValue(".live-planned-start", "font-size")).toBe("var(--text-lg)");
   expect(cssValue(".live-clock[data-waiting]", "font-size")).toBe(
     "var(--text-xl)",
   );
