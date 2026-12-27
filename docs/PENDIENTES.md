@@ -108,7 +108,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; «Equipo › Cambiar» muestra solo 6 reuniones. (repaso en celular, 14/12/2026)
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. (revisión de código, 14/12/2026)
 
-### En vivo (8)
+### En vivo (10)
 
 - [ ] «Cerrar reunión» a 360 px, con las actividades finalizadas: al abrirlo, los dos botones se salen del borde de la tarjeta y «…» queda estirado a lo alto. Ya estaba; falta mostrar antes y después. (carteles y textos, 25/12/2026)
   - Unido el 26/12/2026: sin margen contra el borde de la tarjeta (pasada en el celular, 25/12/2026).
@@ -120,6 +120,8 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 - [ ] En vivo: una jornada interrumpida no se muestra como tal en Inicio. (E15 T6/T7, primera carga 12/11/2026)
 - [ ] Reemplazo en vivo: Puestos y Confirmaciones sí; sin aviso en consola ni al original (h:137). Avance 14/12/2026: la consola En vivo ya muestra el estado del reemplazo; falta el aviso a quien fue reemplazado. (primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)
+- [ ] **El mensaje de escenario antes de iniciar no avisa (medido el 27/12/2026):** se puede enviar con la reunión sin empezar, pero las otras pantallas lo ven recién en su lectura de seguridad, hasta 45 s después. `send_live_message` avisa actualizando `meeting_live_state`, que todavía no existe. Necesita una migración: avisar por el canal privado, como las interrupciones (`20261231100000`).
+- [ ] **El cartel de mensaje en vivo no se va con «Marcar avisos leídos» (27/12/2026):** el aviso queda leído, pero el cartel sigue en la Bandeja hasta cambiar de página (`live-message-banner.tsx`).
 
 ### Personas, equipos y permisos (20)
 
