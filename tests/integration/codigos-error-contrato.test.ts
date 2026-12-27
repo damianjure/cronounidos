@@ -361,6 +361,9 @@ const reshapedLater = [
   // vigente_sin_recorrer_reuniones (26/12/2026): mira una sola reunión. Lo cuida
   // permisos-plan-guardado.test.ts.
   "confirmation_current",
+  // mantener_activa (27/12/2026): función nueva que visita la portada. La cuida
+  // keep-app-awake.test.ts.
+  "keep_app_awake",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
