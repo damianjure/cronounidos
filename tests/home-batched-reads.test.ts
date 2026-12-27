@@ -22,15 +22,27 @@ it("CONF-10: Inicio lee en dos rondas: lo que solo pide la sesión, y lo que nec
   expect(end1).toBeLessThan(two);
   const round1 = src.slice(one, end1);
   const round2 = src.slice(two, end2);
+  for (const call of ["loadNavContext(", '"my_open_tasks"'])
+    expect(round1).toContain(call);
+  // What needs only the session goes out even before, all at once: nothing in
+  // that function waits, and round 1 only collects it.
+  const start = src.indexOf("export function startHomeReads(");
+  expect(start).toBeGreaterThan(-1);
+  const early = src.slice(start, src.indexOf("\n}\n", start));
+  expect(early).not.toMatch(/\bawait\b/);
   for (const call of [
-    "loadNavContext(",
     "loadMeetingAsks(",
-    '"my_open_tasks"',
     "loadInvitations(",
     '"list_requests"',
     '"first_steps_dismissals"',
-  ])
-    expect(round1).toContain(call);
+    '"list_my_availability_requests"',
+    '"my_assignment_calendar"',
+    '"my_welcome"',
+  ]) {
+    expect(early).toContain(call);
+    expect(src.replace(early, "")).not.toContain(call);
+  }
+  expect(round1).toContain("} = started;");
   for (const call of [
     '"meeting_live_state"',
     '"onboarding_counts"',

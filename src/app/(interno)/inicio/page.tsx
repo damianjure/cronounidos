@@ -15,7 +15,8 @@ import { HomeNotices } from "@/components/inicio/home-notices";
 import { HomeNow } from "@/components/inicio/home-now";
 import { HomeTodo } from "@/components/inicio/home-todo";
 import { PendingView } from "@/components/inicio/pending-view";
-import { loadHome } from "@/lib/home-load";
+import { earlySession } from "@/lib/early-session";
+import { loadHome, startHomeReads } from "@/lib/home-load";
 import { buildHome } from "@/lib/home-view";
 export const metadata = { title: "Inicio" };
 
@@ -37,12 +38,20 @@ export default async function Dashboard({
 }) {
   const query = await searchParams;
   const showingAll = query?.pendientes === "1";
+  // Started while the access is still being checked; used only once it passed.
+  const early = await earlySession();
+  const started = early ? startHomeReads(early) : undefined;
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
   const home = await buildHome(
     access,
-    await loadHome(access, showingAll),
+    // Only what was read for the very account that was let in.
+    await loadHome(
+      access,
+      showingAll,
+      early?.userId === access.user.id ? started : undefined,
+    ),
     query,
     showingAll,
   );
