@@ -2241,3 +2241,7 @@ No están hechos. Se retiran con el mismo criterio.
 - [x] ~~Lo que quedó de la revisión de En vivo (27/12/2026).~~ Hecho el 27/12/2026: la hora sale una vez, los nombres van sin sangría y «Planificado vs. real» mide 18. El título de la próxima actividad sigue más grande para quien solo mira: es a propósito (vivo por área, 28/10/2026). Recorrido en local: jornada interrumpida y reanudada, sin conexión, tiempo excedido, y ceder, soltar y tomar el control. Lo que apareció está en «En vivo» de PENDIENTES.
 - [x] ~~El mensaje de escenario antes de iniciar no avisa.~~ Hecho el 27/12/2026 con la migración `20270218132200`: en la app local llega a las otras pantallas en 0,7 s; antes, hasta 45 s.
 - [x] ~~«Escribinos por WhatsApp» en el menú: falta el número.~~ Hecho el 27/12/2026: el propietario dio el número y quedó en `SUPPORT_WHATSAPP` (Vercel, producción), nunca en el repositorio, que es público. El sistema de reportes completo sigue esperando a ver cuánto se usa.
+
+## Movido el 27/12/2026 desde PENDIENTES.md (Ayuda y manual por rol)
+
+- [x] ~~Ayuda y manual de uso para personas nuevas: escribir la ayuda de la app y un manual por rol.~~ Hecho el 27/12/2026 (pedido del propietario en la revisión con celular, 09/12/2026): la guía visual animada «Cómo se usa Crono US», con un recorrido por rol, se abre desde «Ayuda», en «Más» y en el menú lateral, en el recorrido del rol de quien toca (PR 652). El propietario la compartió y la probó en producción con otra cuenta. Es una página aparte; su dirección está en `HELP_GUIDE_URL` (Vercel, producción).
