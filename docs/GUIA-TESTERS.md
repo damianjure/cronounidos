@@ -31,9 +31,11 @@ Gracias por ayudar. Son unos 15 minutos, desde el celular. No hay respuestas mal
 - ¿Qué buscaste y no encontraste?
 - ¿Qué palabra no se entiende?
 
-Si algo falla o se te ocurre una mejora, avisá por WhatsApp desde la app: en el celular, «Más» › «Escribinos por WhatsApp»; en la computadora, al final del menú. Se abre un mensaje empezado: completalo, sumá una captura y contá:
+Si algo falla o se te ocurre una mejora, avisá por WhatsApp desde la app:
 
-1. Qué querías hacer.
-2. Qué pasó, o qué cambiarías.
+1. Sacá la captura ahí mismo, antes de salir de esa pantalla.
+2. Tocá «Escribinos por WhatsApp»: en el celular está en «Más»; en la computadora, al final del menú.
+3. Se abre un mensaje empezado. Completá qué querías hacer y qué pasó, o qué cambiarías, y mandalo.
+4. Después mandá la captura con el clip (en iPhone, el «+»). Pueden ser varias.
 
-Tapá los correos y teléfonos de otras personas.
+Tapá los correos y teléfonos de otras personas, y mandá las capturas solo a ese chat, no a grupos.
