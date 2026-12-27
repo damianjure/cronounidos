@@ -372,7 +372,7 @@ export function useLiveSync(
         })
         .on("broadcast", { event: "live_state" }, ({ payload }) => {
           if (!mounted.current) return;
-          if (!liveBroadcastAdvance(payload, latest.current.version)) return;
+          if (!liveBroadcastAdvance(payload, latest.current)) return;
           later(Math.random() * BROADCAST_JITTER_MS);
         })
         .on("broadcast", { event: "live_control" }, () => {

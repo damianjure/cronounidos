@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   effects: [] as (() => void | (() => void))[],
   channels: [] as { name: string; removed: boolean }[],
   handlers: [] as (() => void)[],
+  announced: (() => {}) as (message: { payload: unknown }) => void,
   removed: [] as string[],
   sessions: [] as (() => void)[],
   refresh: 0,
@@ -50,7 +51,8 @@ vi.mock("@/lib/supabase/browser", () => {
     const entry = { name, removed: false };
     m.channels.push(entry);
     const chain: Record<string, unknown> = {};
-    chain.on = (_type: string, _filter: unknown, cb?: () => void) => {
+    chain.on = (_type: string, filter: { event?: string }, cb?: () => void) => {
+      if (filter.event === "live_state" && cb) m.announced = cb;
       if (typeof cb === "function") m.handlers.push(cb);
       return chain;
     };
@@ -147,6 +149,41 @@ it("al desmontar se cancelan los refrescos con demora que quedaban", async () =>
     await vi.advanceTimersByTimeAsync(5_000);
     expect(m.refresh).toBe(before);
   } finally {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  }
+});
+
+// The stage message does not raise the version. It used to wait for the slow
+// notice, spread over 2.5 s; the fast one spreads the reads over 0.4 s.
+it.each([
+  ["a message sent after the last read is read at once", 1, 30, true],
+  ["a change this screen already read asks for nothing", 1, -30, false],
+  ["a new activity is read at once, as before", 2, 30, true],
+  ["an older state asks for nothing", 0, 30, false],
+])("%s", async (_, version, seconds, reads) => {
+  const cleanup = renderOnce("m1")() as () => void;
+  m.sessions[0]();
+  await settle();
+  vi.useFakeTimers();
+  try {
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    const before = m.refresh;
+    m.announced({
+      payload: {
+        version,
+        status: "running",
+        activeBlockId: null,
+        serverNow: new Date(
+          Date.parse("2099-01-01T10:00:00Z") + seconds * 1000,
+        ).toISOString(),
+        startedAt: "2099-01-01T09:00:00+00:00",
+      },
+    });
+    await vi.advanceTimersByTimeAsync(400);
+    expect(m.refresh - before).toBe(reads ? 1 : 0);
+  } finally {
+    cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
   }

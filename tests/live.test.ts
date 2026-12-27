@@ -329,7 +329,11 @@ it("el snapshot en vivo trae los invitados de cada actividad", () => {
   // Older snapshots without guests still parse.
   expect(parsed.blocks[1].guests).toEqual([]);
 });
-it("broadcast: solo una versión más nueva y bien formada dispara la lectura", () => {
+it("broadcast: solo algo más nuevo y bien formado dispara la lectura", () => {
+  const read = (version: number, serverNow = "2029-10-01T13:00:05.000Z") => ({
+    version,
+    serverNow,
+  });
   const payload = {
     version: 5,
     status: "running",
@@ -337,17 +341,29 @@ it("broadcast: solo una versión más nueva y bien formada dispara la lectura", 
     serverNow: "2029-10-01T13:00:00+00:00",
     startedAt: "2029-10-01T13:00:00+00:00",
   };
-  expect(liveBroadcastAdvance(payload, 4)).toBe(true);
-  expect(liveBroadcastAdvance(payload, 5)).toBe(false);
-  expect(liveBroadcastAdvance(payload, 9)).toBe(false);
-  expect(liveBroadcastAdvance({ ...payload, version: "5" }, 4)).toBe(false);
-  expect(liveBroadcastAdvance(null, 4)).toBe(false);
-  expect(liveBroadcastAdvance({ ...payload, status: "weird" }, 4)).toBe(false);
+  expect(liveBroadcastAdvance(payload, read(4))).toBe(true);
+  expect(liveBroadcastAdvance(payload, read(5))).toBe(false);
+  expect(liveBroadcastAdvance(payload, read(9))).toBe(false);
+  expect(liveBroadcastAdvance({ ...payload, version: "5" }, read(4))).toBe(
+    false,
+  );
+  expect(liveBroadcastAdvance(null, read(4))).toBe(false);
+  expect(liveBroadcastAdvance({ ...payload, status: "weird" }, read(4))).toBe(
+    false,
+  );
+  // A stage message changes the meeting without a new version: the hour of the
+  // announcement says whether this screen already read it.
+  expect(
+    liveBroadcastAdvance(payload, read(5, "2029-10-01T12:59:59.900+00:00")),
+  ).toBe(true);
+  expect(
+    liveBroadcastAdvance(payload, read(9, "2029-10-01T12:59:59.900+00:00")),
+  ).toBe(false);
   // VIVO-5: the trigger also sends the interrupted status.
   expect(
     liveBroadcastAdvance(
       { ...payload, status: "interrupted", activeBlockId: null },
-      4,
+      read(4),
     ),
   ).toBe(true);
 });

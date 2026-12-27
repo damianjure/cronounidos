@@ -312,9 +312,20 @@ const liveBroadcast = z.object({
   serverNow: instant,
   startedAt: instant,
 });
-export function liveBroadcastAdvance(payload: unknown, currentVersion: number) {
+// A stage message changes the meeting without raising its version: then the
+// hour of the announcement tells whether this screen already read it.
+export function liveBroadcastAdvance(
+  payload: unknown,
+  current: Pick<LiveSnapshot, "version" | "serverNow">,
+) {
   const parsed = liveBroadcast.safeParse(payload);
-  return parsed.success && parsed.data.version > currentVersion;
+  if (!parsed.success) return false;
+  const { version, serverNow } = parsed.data;
+  return (
+    version > current.version ||
+    (version === current.version &&
+      Date.parse(serverNow) > Date.parse(current.serverNow))
+  );
 }
 // Who may operate: one controller at a time (null holder = anyone who operates).
 export const liveControl = z.object({
