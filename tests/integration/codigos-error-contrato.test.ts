@@ -364,6 +364,8 @@ const reshapedLater = [
   // mantener_activa (27/12/2026): función nueva que visita la portada. La cuida
   // keep-app-awake.test.ts.
   "keep_app_awake",
+  // El mensaje de escenario avisa también antes de iniciar: función nueva.
+  "broadcast_waiting_stage_message",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
