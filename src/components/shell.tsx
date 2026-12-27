@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { use, useSyncExternalStore } from "react";
 import { usesPageStandard } from "@/lib/pantalla-estandar";
-import { Clock, MessageCircle } from "lucide-react";
+import { BookOpen, Clock, MessageCircle } from "lucide-react";
 import { NavMenuIcon } from "@/components/ui-icons";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
@@ -55,7 +55,11 @@ function useVolver() {
   return new URLSearchParams(search).get("volver") ?? undefined;
 }
 
-const NO_START: ShellStart = { initialNav: undefined, supportHref: null };
+const NO_START: ShellStart = {
+  initialNav: undefined,
+  supportHref: null,
+  guideHref: null,
+};
 
 export function Shell({
   children,
@@ -65,7 +69,7 @@ export function Shell({
   /** Without it the browser loads the menu on its own. */
   start?: Promise<ShellStart>;
 }) {
-  const { initialNav, supportHref } = start ? use(start) : NO_START;
+  const { initialNav, supportHref, guideHref } = start ? use(start) : NO_START;
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
   // U2: the sidebar lists every authorized option (no «Más»); the bottom bar
@@ -175,12 +179,20 @@ export function Shell({
                 </div>
               );
             })}
-            {supportHref && (
+            {(guideHref || supportHref) && (
               <div className="sidebar-group">
-                <a href={supportHref} target="_blank" rel="noreferrer">
-                  <MessageCircle size={18} aria-hidden="true" />
-                  Escribinos por WhatsApp
-                </a>
+                {guideHref && (
+                  <a href={guideHref} target="_blank" rel="noreferrer">
+                    <BookOpen size={18} aria-hidden="true" />
+                    Cómo se usa Crono US
+                  </a>
+                )}
+                {supportHref && (
+                  <a href={supportHref} target="_blank" rel="noreferrer">
+                    <MessageCircle size={18} aria-hidden="true" />
+                    Escribinos por WhatsApp
+                  </a>
+                )}
               </div>
             )}
           </nav>

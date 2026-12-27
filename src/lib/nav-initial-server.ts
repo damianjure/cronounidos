@@ -1,5 +1,6 @@
 import "server-only";
 import { accessContext } from "./auth";
+import { helpGuideHref } from "./help-guide";
 import { loadNavContext } from "./nav-context";
 import { toInitialNav, type InitialNav, type ShellStart } from "./nav-initial";
 import { permissionAsker } from "./permission-rpc";
@@ -26,12 +27,13 @@ async function loadInitialNav(): Promise<InitialNav | undefined> {
   }
 }
 
-/** What the shell needs to draw. The support chat only travels to members. */
+/** What the shell needs to draw. The help links only travel to members. */
 export async function loadShellStart(): Promise<ShellStart> {
   const initialNav = await loadInitialNav();
+  const member = initialNav?.access === "approved";
   return {
     initialNav,
-    supportHref:
-      initialNav?.access === "approved" ? supportWhatsappHref() : null,
+    supportHref: member ? supportWhatsappHref() : null,
+    guideHref: member ? helpGuideHref(initialNav.context) : null,
   };
 }
