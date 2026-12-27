@@ -24,3 +24,7 @@ it("«Mensaje enviado.» se anuncia junto al botón de envío, antes de «En esc
 it("el texto no promete que el mensaje queda en Notificaciones", () => {
   expect(src).not.toContain("queda en Notificaciones");
 });
+
+it("la ventana ya es la tarjeta: el compositor no dibuja otra adentro", () => {
+  expect(src).not.toMatch(/className="[^"]*\bpanel\b/);
+});

@@ -108,11 +108,11 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; «Equipo › Cambiar» muestra solo 6 reuniones. (repaso en celular, 14/12/2026)
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. (revisión de código, 14/12/2026)
 
-### En vivo (8)
+### En vivo (11)
 
 - [ ] «Cerrar reunión» a 360 px, con las actividades finalizadas: al abrirlo, los dos botones se salen del borde de la tarjeta y «…» queda estirado a lo alto. Ya estaba; falta mostrar antes y después. (carteles y textos, 25/12/2026)
   - Unido el 26/12/2026: sin margen contra el borde de la tarjeta (pasada en el celular, 25/12/2026).
-- [ ] Baja · En vivo: en escritorio el botón dice «Siguiente:Alabanza», sin espacio; y con la reunión cerrada, la tarjeta «Mensaje en escenario» queda pegada al resumen. (división de archivos grandes, 24/12/2026)
+- [ ] Baja · En vivo: en escritorio el botón dice «Siguiente:Alabanza», sin espacio. ~~Con la reunión cerrada, la tarjeta «Mensaje en escenario» queda pegada al resumen.~~ (27/12/2026) (división de archivos grandes, 24/12/2026)
 - [ ] «En vivo» abre pantallas distintas según de dónde se toque: la barra y el aviso abren la consola para todos; Inicio manda a quien no edita a la vista de seguimiento (`nav.ts`, `inicio/meeting-cards.tsx`). (auditoría general, 22/12/2026)
 - [ ] Material de Sonido (hallazgo 4 del recorrido por equipo 19/12/2026, **sin decidir**): una nota como «Ver la lista de canales en el material» manda a un Material que Sonido y streaming no ven; falta un lugar para el material de Sonido. Informe: docs/auditoria-flujos/recorrido-equipos-19-12.md.
 - [ ] Personas de una reunión (`/cronograma/<id>/personas`), fila de «Choques de horario»: la página mide 372 px a 360 px de pantalla (12 px de desborde horizontal; la lista `.member-list` y la ayuda «Cómo se detectan»). Ya pasaba antes de renombrar los textos. Comprobado el 19/12/2026 con la reunión de prueba del recorrido por equipos.
@@ -120,6 +120,9 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 - [ ] En vivo: una jornada interrumpida no se muestra como tal en Inicio. (E15 T6/T7, primera carga 12/11/2026)
 - [ ] Reemplazo en vivo: Puestos y Confirmaciones sí; sin aviso en consola ni al original (h:137). Avance 14/12/2026: la consola En vivo ya muestra el estado del reemplazo; falta el aviso a quien fue reemplazado. (primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)
+- [ ] **El mensaje de escenario antes de iniciar no avisa (medido el 27/12/2026):** se puede enviar con la reunión sin empezar, pero las otras pantallas lo ven recién en su lectura de seguridad, hasta 45 s después. `send_live_message` avisa actualizando `meeting_live_state`, que todavía no existe. Necesita una migración: avisar por el canal privado, como las interrupciones (`20261231100000`).
+- [ ] **El cartel de mensaje en vivo no se va con «Marcar avisos leídos» (27/12/2026):** el aviso queda leído, pero el cartel sigue en la Bandeja hasta cambiar de página (`live-message-banner.tsx`).
+- [ ] **Lo que quedó de la revisión de En vivo (27/12/2026):** antes de iniciar, la hora sale dos veces en la primera actividad; los nombres de «Quiénes intervienen» llevan sangría sin viñeta; el título de la próxima actividad mide distinto para quien opera y para quien mira; «Planificado vs. real» mide 20 y el estándar del 22/12 pide 18. Sin recorrer: jornada interrumpida, sin conexión, tiempo excedido, ceder y tomar el control, y un celular real.
 
 ### Personas, equipos y permisos (20)
 

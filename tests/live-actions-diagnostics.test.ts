@@ -99,8 +99,25 @@ it("keeps a technical transition failure distinct from access denial", async () 
   expect(await operateLive(command)).toMatchObject({
     ok: false,
     denied: false,
-    message:
-      "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+    message: "No se pudo avanzar. Reintentá.",
+  });
+});
+
+it.each([
+  ["start", "No se pudo iniciar. Reintentá."],
+  ["next_part", "No se pudo avanzar. Reintentá."],
+  ["previous", "No se pudo volver atrás. Reintentá."],
+  ["finish_block", "No se pudo finalizar la actividad. Reintentá."],
+  ["close", "No se pudo cerrar la reunión. Reintentá."],
+])("a failed «%s» says what failed and what to do", async (name, message) => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "transition_live"
+      ? { error: { message: "database unavailable" } }
+      : { error: null },
+  );
+  expect(await operateLive({ ...command, command: name })).toMatchObject({
+    ok: false,
+    message,
   });
 });
 

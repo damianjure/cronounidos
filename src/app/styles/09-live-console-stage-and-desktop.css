@@ -139,9 +139,14 @@
      it gives way before the tag does. */
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* It wraps rather than being cut (owner, 10/12/2026). */
+  white-space: normal;
+}
+/* Two lines read as a box, not as a pill. */
+.live-stage-status[data-long] {
+  padding-block: var(--space-2);
+  border-radius: var(--radius);
+  line-height: var(--leading-tight);
 }
 .live-stage-status[data-state="late"],
 .live-stage-status[data-state="over"],

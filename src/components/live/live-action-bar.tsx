@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { LiveSnapshot } from "@/lib/live/model";
-import { prestartSummary } from "@/lib/live/presentation";
 import type { liveMenu, LiveMenuAction } from "@/lib/live/menu";
 import { LiveActionsMenu } from "./live-actions-menu";
 import { LiveCloseConfirm } from "./live-close-confirm";
@@ -26,7 +25,6 @@ export function LiveActionBar({
   confirmStart,
   setConfirmStart,
   operate,
-  answersHref,
   advance,
 }: {
   snapshot: LiveSnapshot;
@@ -42,10 +40,11 @@ export function LiveActionBar({
   confirmStart: boolean;
   setConfirmStart: (open: boolean) => void;
   operate: ReturnType<typeof useLiveCommands>["operate"];
-  answersHref: string;
   advance: ReactNode;
 }) {
   const { canStartClose, active, allDone } = view;
+  const canStart =
+    snapshot.status === "ready" && canStartClose && canTake !== false;
   return (
     <>
       {snapshot.status === "running" && !canStartClose && !allDone && (
@@ -59,18 +58,21 @@ export function LiveActionBar({
             {startWarning}
           </p>
         )}
-        <LiveActionsMenu
-          everyone={menu.everyone}
-          leaders={menu.leaders}
-          more={menu.more}
-          previousName={snapshot.previousStep?.name}
-          disabled={(action) =>
-            action === "message" || action === "note"
-              ? action === "message" && !online
-              : !online || pending || (action === "finish_block" && !active)
-          }
-          onSelect={chooseMenuAction}
-        />
+        {/* Confirming is one decision: the menu comes back on «Cancelar». */}
+        {!(canStart && confirmStart) && (
+          <LiveActionsMenu
+            everyone={menu.everyone}
+            leaders={menu.leaders}
+            more={menu.more}
+            previousName={snapshot.previousStep?.name}
+            disabled={(action) =>
+              action === "message" || action === "note"
+                ? action === "message" && !online
+                : !online || pending || (action === "finish_block" && !active)
+            }
+            onSelect={chooseMenuAction}
+          />
+        )}
         {allDone && canStartClose && (
           <details
             onToggle={(e) => {
@@ -100,8 +102,6 @@ export function LiveActionBar({
         ) : snapshot.status === "ready" ? (
           confirmStart ? (
             <LiveStartConfirm
-              summary={prestartSummary(snapshot.confirmations)}
-              answersHref={answersHref}
               disabled={pending || !online || !snapshot.blocks.length}
               onCancel={() => setConfirmStart(false)}
               onConfirm={() => {

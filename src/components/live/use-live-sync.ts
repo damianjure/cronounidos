@@ -111,6 +111,10 @@ export function useLiveSync(
       return;
     const previous = latest.current;
     latest.current = next;
+    // Before the start nobody holds the control. That answer says nothing about
+    // the live that has just begun: wait for the next read instead of alarming.
+    if (previous.status === "ready" && next.status === "running")
+      setControl(null);
     setSnapshot(next);
     setLastSyncAt(Date.now());
     const local = performance.now();
@@ -372,7 +376,7 @@ export function useLiveSync(
         })
         .on("broadcast", { event: "live_state" }, ({ payload }) => {
           if (!mounted.current) return;
-          if (!liveBroadcastAdvance(payload, latest.current.version)) return;
+          if (!liveBroadcastAdvance(payload, latest.current)) return;
           later(Math.random() * BROADCAST_JITTER_MS);
         })
         .on("broadcast", { event: "live_control" }, () => {

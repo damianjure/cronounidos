@@ -142,3 +142,18 @@ La pantalla sale idéntica y con la misma cantidad de pedidos. Es una simulació
 
 - **Dos diferencias:** si Auth está caído, Inicio vuelve a pedirse una vez (`?comprobar=1`) y muestra el mismo mensaje que antes. Si la sesión se cerró en otro aparato, la cookie de sesión y la copia sin conexión se borran al pasar a Ingresar, un pedido después que antes; si la conexión se corta justo en el medio, quedan hasta el próximo pedido que llegue al servidor.
 - **Se probó y se deshizo:** adelantar el pedido de la página mientras arranca `sw.js` (navigation preload). En Chrome de escritorio no hubo diferencia clara (68 contra 61 ms).
+
+## Nota del 27/12/2026: el mensaje de escenario
+
+**Qué pasaba.** Cada cambio del vivo sale por dos avisos: uno rápido (la pantalla lee en hasta 0,4 s) y uno lento, repartido en hasta 2,5 s para que no lean todos los aparatos juntos. Un mensaje no sube la versión de la reunión, así que las pantallas descartaban el rápido y esperaban el lento. Ahora comparan también la hora del aviso con la de su última lectura.
+
+**Medida local.** Dos builds de producción, 45 ms por viaje, 7 mensajes por versión, del toque a verlo en pantalla:
+
+| Pantalla | Antes, mediana (rango) | Después |
+|---|---|---|
+| En vivo | 1608 ms (726 a 2912) | 467 ms (352 a 557) |
+| Vista escenario | 1683 ms (533 a 3092) | 568 ms (399 a 743) |
+| Quitar el mensaje, Vista escenario (una sola medida) | 2263 ms | 629 ms |
+
+- **Costo:** cada pantalla abierta lee una vez más por mensaje, porque el aviso lento sigue llegando. Es lo mismo que ya pasaba al avanzar de actividad.
+- **Los mensajes a equipos no cambiaron:** se confirman en 0,24 s y llegan en unos 0,7 s.

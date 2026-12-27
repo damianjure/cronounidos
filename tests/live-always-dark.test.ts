@@ -27,3 +27,13 @@ describe("live screens are always dark", () => {
     expect(readFileSync(file, "utf8")).toContain("<ForceDarkTheme />");
   });
 });
+
+// The theme script writes «color-scheme: light» inline on <html>, and an inline
+// style beats the token file: native radios and selects stayed white in En vivo.
+it("native controls go dark too, over the inline color-scheme", () => {
+  const tokens = readFileSync("src/app/tokens.css", "utf8");
+  const forced = tokens.slice(tokens.indexOf(":root:has([data-force-dark])"));
+  expect(forced.slice(0, forced.indexOf("}"))).toContain(
+    "color-scheme: dark !important;",
+  );
+});

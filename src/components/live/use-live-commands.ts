@@ -92,7 +92,8 @@ export function useLiveCommands({
           valueMs: Math.round(performance.now() - started),
         });
       request.current = null;
-      if (!result.ok) await refresh();
+      // The start gives the control to who pressed it: read it now.
+      if (!result.ok || command === "start") await refresh();
     } catch {
       sendClientEvent("live_action_error", {
         area: "transition",

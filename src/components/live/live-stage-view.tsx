@@ -90,6 +90,9 @@ export function LiveStageView({
           {active && status && rhythm && (
             <span
               className="live-stage-status"
+              data-long={
+                (stageRhythm?.short ?? rhythm).length > 16 || undefined
+              }
               data-state={stageRhythmState(
                 active.deviationSeconds,
                 overtime,

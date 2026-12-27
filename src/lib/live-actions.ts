@@ -84,6 +84,14 @@ export async function readLive(
   }
   return { ok: true, snapshot: snapshot.data };
 }
+const FAILED: Record<z.infer<typeof liveCommand>["command"], string> = {
+  start: "No se pudo iniciar.",
+  next: "No se pudo avanzar.",
+  next_part: "No se pudo avanzar.",
+  previous: "No se pudo volver atrás.",
+  finish_block: "No se pudo finalizar la actividad.",
+  close: "No se pudo cerrar la reunión.",
+};
 export async function operateLive(input: unknown): Promise<LiveResult> {
   const parsed = liveCommand.safeParse(input);
   if (!parsed.success)
@@ -123,7 +131,7 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
               ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
               : denied
                 ? "No tenés permiso para operar esta reunión."
-                : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+                : `${FAILED[p.command]} Reintentá.`,
       denied,
     };
   }

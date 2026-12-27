@@ -404,3 +404,68 @@ it("opens and closes the stage view", async () => {
   await screen.call(stage(), "onClose");
   expect(stage()).toBeUndefined();
 });
+
+// 27/12/2026: the control read before the start says «nobody»; it says nothing
+// about the live that has just begun.
+const ready = {
+  status: "ready",
+  version: 0,
+  activeBlockId: null,
+  startedAt: null,
+};
+const ALARM = "El vivo está sin controlador";
+
+async function started(after: ReturnType<typeof deferred<unknown>>) {
+  world.parts = {
+    ...noParts(),
+    control: { hasController: false, isMe: false, takenAt: null },
+    canTake: true,
+  };
+  const screen = await console_(ready);
+  world.actions.operateLive.mockImplementation(async () => {
+    world.read.mockReturnValueOnce(after.promise);
+    return {
+      ok: true,
+      snapshot: liveSnapshot.parse({ ...world.snapshot, ...runningNow() }),
+    };
+  });
+  await screen.press("Iniciar reunión");
+  await screen.call(screen.stubs("LiveStartConfirm")[0], "onConfirm");
+  await screen.settle();
+  return screen;
+}
+const runningNow = () => ({
+  status: "running",
+  version: 1,
+  activeBlockId: uid(10),
+  startedAt: "2099-11-01T13:06:00Z",
+  serverNow: "2099-11-01T13:06:00Z",
+});
+
+it("starting does not raise a false «sin controlador» while the control is read", async () => {
+  const after = deferred<unknown>();
+  const screen = await started(after);
+  expect(screen.nowHeading()).toBe("Apertura");
+  expect(screen.text()).not.toContain(ALARM);
+  world.parts = controlling();
+  after.resolve(answer(runningNow()));
+  await screen.settle();
+  expect(screen.text()).not.toContain(ALARM);
+});
+
+it("still raises «sin controlador» when the server says so after the start", async () => {
+  const after = deferred<unknown>();
+  const screen = await started(after);
+  after.resolve(answer(runningNow()));
+  await screen.settle();
+  expect(screen.text()).toContain(ALARM);
+});
+
+it("while confirming the start, the menu leaves the bar and comes back on cancel", async () => {
+  const screen = await console_(ready);
+  expect(screen.stubs("LiveActionsMenu")).toHaveLength(1);
+  await screen.press("Iniciar reunión");
+  expect(screen.stubs("LiveActionsMenu")).toHaveLength(0);
+  await screen.call(screen.stubs("LiveStartConfirm")[0], "onCancel");
+  expect(screen.stubs("LiveActionsMenu")).toHaveLength(1);
+});

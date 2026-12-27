@@ -64,7 +64,7 @@ export function LiveMessageComposer({
     }
   }
   return (
-    <div className="panel live-compose">
+    <div className="live-compose">
       <fieldset>
         <legend>Para</legend>
         <div className="live-targets">

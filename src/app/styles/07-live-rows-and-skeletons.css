@@ -1,6 +1,9 @@
 /* U11 · Live by area. Phone: Ahora on top, Sigue big below with its note visible,
    the plan folded. Desktop (Producción): Ahora and Sigue side by side. */
 .live-columns { display:grid; gap:0 var(--space-4); }
+/* A grid does not collapse margins: the block above already leaves the 16. */
+.live-columns > :first-child { margin-top:0; }
+.live-heading ~ .notice { margin-bottom:var(--space-4); }
 @media (min-width:1024px) { .live-columns { grid-template-columns:1fr 1fr; align-items:start; } .live-columns > .live-after { grid-column:1 / -1; } }
 .live-next[data-big] h2 { font-size:var(--text-xl); }
 .live-next[data-big] .live-note p { font-size:var(--text-lg); }
