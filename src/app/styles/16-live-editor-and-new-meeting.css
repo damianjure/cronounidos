@@ -1,7 +1,7 @@
 /* En vivo review 09/12/2026: the title takes its own line with «Salir»; below
    it one muted line «HH:MM · termina HH:MM · En línea»; «Vista escenario» shows
    its text on a full-width row; 16 px before the layout. */
-.live-meta { display: block; }
+.live-meta { display: block; column-gap: var(--space-2); }
 .live-meta p { white-space: nowrap; }
 @media (max-width: 1023px) {
   .live-heading { margin-bottom: var(--space-4); row-gap: var(--space-2); }

@@ -121,6 +121,53 @@ it("gives the stage message its own, larger type instead of the next-activity si
   );
 });
 
+// Review of En vivo, 27/12/2026.
+it("shows the stage message above «Ahora», for who watches and who operates", () => {
+  for (const canOperate of [false, true]) {
+    const html = render(canOperate, "Estirar 2 min");
+    const message = html.indexOf("Mensaje en escenario: «Estirar 2 min»");
+    expect(message).toBeGreaterThan(-1);
+    expect(message).toBeLessThan(
+      html.indexOf('aria-label="Actividad en curso"'),
+    );
+  }
+});
+
+it("once closed, the stage message goes after the summary and apart from it", () => {
+  const initial = snapshot(false, "Estirar 2 min");
+  const html = renderToStaticMarkup(
+    h(LiveConsole, {
+      initial: {
+        ...initial,
+        status: "finished",
+        activeBlockId: null,
+        closedAt: "2099-11-01T13:05:00Z",
+      },
+    }),
+  );
+  expect(html.match(/Mensaje en escenario/g)).toHaveLength(1);
+  expect(html.indexOf("Mensaje en escenario")).toBeGreaterThan(
+    html.indexOf('class="live-columns"'),
+  );
+  expect(cssValue(".live-columns + .live-stage-message", "margin-top")).toBe(
+    "var(--space-4)",
+  );
+});
+
+it("keeps the console blocks 16 px apart and its controls apart from the text", () => {
+  expect(cssValue(".live-columns > :first-child", "margin-top")).toBe("0");
+  expect(cssValue(".live-after-list", "margin-top")).toBe("var(--space-4)");
+  expect(cssValue(".live-stage-message", "margin")).toBe("0 0 var(--space-4)");
+  expect(cssValue(".live-heading ~ .notice", "margin-bottom")).toBe(
+    "var(--space-4)",
+  );
+  expect(cssValue(".live-next > .field", "margin-bottom")).toBe(
+    "var(--space-3)",
+  );
+  expect(cssValue(".live-meta", "column-gap")).toBe("var(--space-2)");
+  expect(cssValue(".follow-now > .list-action", "min-height")).toBe("44px");
+});
+
 // C-01 supersedes A3d: one rhythm verdict, not health plus start offset.
 it("shows a single rhythm verdict without a duplicate on-time status", () => {
   const html = render(true);

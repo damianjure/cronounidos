@@ -91,6 +91,11 @@ it("the stage tag never wraps and the status badge is compact", () => {
   expect(cssValue(".live-stage .live-tag", "flex-shrink")).toBe("0");
   expect(cssValue(".live-stage-status", "min-height")).toBe("40px");
   expect(cssValue(".live-stage-status", "min-width")).toBe("0");
-  expect(cssValue(".live-stage-status", "white-space")).toBe("nowrap");
-  expect(cssValue(".live-stage-status", "text-overflow")).toBe("ellipsis");
+  // A long status wraps: it is never cut (owner, 10/12/2026 and 27/12/2026).
+  expect(cssValue(".live-stage-status", "white-space")).toBe("normal");
+  expect(cssValue(".live-stage-status", "overflow")).toBeUndefined();
+  expect(cssValue(".live-stage-status", "text-overflow")).toBeUndefined();
+  expect(cssValue(".live-stage-status[data-long]", "border-radius")).toBe(
+    "var(--radius)",
+  );
 });

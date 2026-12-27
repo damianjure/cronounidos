@@ -93,6 +93,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Inicio del vivo en otro día — 03/12/2026](#inicio-del-vivo-en-otro-día--03122026)
   - [Mejoras visuales, etapa E7 (Vivo) — 07/12/2026](#mejoras-visuales-etapa-e7-vivo--07122026)
   - [Vivo, revisión 09/12/2026 y 10/12/2026](#vivo-revisión-09122026-y-10122026)
+  - [En vivo: nueve arreglos — 27/12/2026](#en-vivo-nueve-arreglos--27122026)
 - [Parte 9 · Música y Recursos](#parte-9--música-y-recursos)
   - [Canciones: letra e íconos — 16/11/2026](#canciones-letra-e-íconos--16112026)
   - [Recursos › Canciones: filtros (aprobado 06/12/2026)](#recursos--canciones-filtros-aprobado-06122026)
@@ -1296,6 +1297,19 @@ Aprobado por el propietario sobre el recorrido por equipo (hallazgos 6, 7 y 8).
 Movido desde «Alcance y excepciones del Estándar».
 
 - **Vivo, revisión 09/12/2026 (decidido):** control: título en una línea y debajo «19:16 · termina 21:01 · En línea»; «Vista escenario» con texto; el reloj dice «quedan 7:59 de 8 min»; en «Sigue» la voz de cada canción solo si hay alguien asignado (nunca «Sin voz»); «Después» alineado con el margen interno de las tarjetas; «Soltar el control» pasa al ⋮ de la barra de abajo. Vista escenario: el desfase dice «+27 min» / «−5 min» para entrar a 360 px. Aire 16 entre secciones en el control y en la pantalla de quien sigue el vivo. Si en la barra de abajo no entra «Siguiente: {actividad}», el botón muestra «» {actividad}» (el nombre accesible sigue diciendo «Siguiente: …»). Cuando la actividad se pasa de tiempo, «AHORA» usa `--live-over-tag-fg` sobre el rojo (blanco en claro, fondo en oscuro) para llegar a 4.5:1; lo que sigue y arranca ya dice «ya», nunca «en 0 min»; «Prepararse» es un recuadro de esquinas chicas (`--radius-sm`), no una pastilla. En la vista escenario, ir atrasado un minuto o más pinta la pastilla de ritmo en rojo (estado «late»), nunca en verde. Construido 09/12/2026. En la vista escenario «Ahora» va en su propio recuadro (fondo `--panel`, borde `--card-edge`, esquinas `--radius`, 16 por dentro; si se pasa de tiempo, borde `--live-over-line`) y «Sigue» queda afuera, más quieto (10/12/2026). **10/12/2026:** en la vista escenario, si la pastilla del ritmo («Pasado 4 h 31 min») no entra junto a «AHORA», baja a su propia línea y se lee entera; nunca se corta. En el ⋮ de la barra, «Cerrar reunión» va sola bajo su propio separador y en `--danger`, y el grupo de «Finalizar actividad sin avanzar», «Sincronizar ahora» y «Soltar el control» lleva el rótulo «Control». Construido 10/12/2026. **26/12/2026:** ese grupo empieza con «Volver a «{actividad}»» (ícono ↶), solo si hay una actividad anterior.
+
+### En vivo: nueve arreglos — 27/12/2026
+
+Aprobado por el propietario sobre un boceto de antes y después («Sí, aplicá los nueve arreglos de pantalla»).
+
+- **Al iniciar no hay falsa alarma:** «El vivo está sin controlador» solo sale si lo dice una lectura hecha después de iniciar.
+- **Vista escenario:** el estado de la actividad nunca se corta. Si es largo («Programada para otro día»), ocupa dos renglones en un recuadro (`--radius`); los cortos siguen en pastilla.
+- **Errores de los botones:** dicen qué no se pudo y qué hacer: «No se pudo iniciar. Probá de nuevo.», «No se pudo avanzar. …», «No se pudo volver atrás. …», «No se pudo finalizar la actividad. …», «No se pudo cerrar la reunión. …».
+- **«Mensaje en escenario»** va arriba de «Ahora», para quien opera y para quien mira. Con la reunión cerrada va debajo del resumen.
+- **Confirmar inicio:** quedan el aviso de otro día, «Cancelar» y «Confirmar inicio». El «···» vuelve al cancelar. Lo que falta responder se lee solo en el aviso bajo la cabecera; reemplaza la repetición decidida el 03/12/2026 (H3, opción B) y construida el 14/12/2026 (F15A).
+- **«Enviar mensaje»:** sin tarjeta dentro de la ventana, con la ayuda a 8 px del campo y 12 del botón. Las opciones se ven oscuras aunque la persona use el tema claro: `color-scheme` también se fuerza en las pantallas de En vivo.
+- **Aire:** 16 px entre la cabecera, los avisos, las tarjetas y «Después» (en escritorio, 24 bajo la cabecera); 12 entre «Suplente del control» y la primera actividad; 8 entre la hora y el punto de «En línea».
+- **«Pantalla completa ›»** y «Ver cierre ›» miden 44 px de alto para tocar.
 
 ### Ceder el control, después de publicar y enviar a revisión — 14/12/2026
 

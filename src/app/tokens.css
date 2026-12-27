@@ -344,5 +344,6 @@
   --team-4-bg: #29253e;
   --team-5: #cf78d5;
   --team-5-bg: #342135;
-  color-scheme: dark;
+  /* Over the inline value the theme script leaves on <html>. */
+  color-scheme: dark !important;
 }

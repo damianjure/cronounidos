@@ -245,6 +245,12 @@ export function LiveConsole({
     online,
     operate,
   });
+  // Above «Ahora» while it matters; once closed, the summary goes first.
+  const stageMessage = snapshot.stageMessage && (
+    <p className="notice live-stage-message" role="status">
+      Mensaje en escenario: «{snapshot.stageMessage.body}»
+    </p>
+  );
   return (
     <>
       <LiveAnnouncer
@@ -292,6 +298,7 @@ export function LiveConsole({
       />
       <div className="live-layout">
         <div className="live-primary">
+          {!view.finished && stageMessage}
           <div className="live-columns">
             {/* Before the start, the first activity card is the hero: a separate
           «Lista para iniciar» card would only repeat its time. */}
@@ -316,11 +323,7 @@ export function LiveConsole({
             )}
             <LiveAfter view={view} />
           </div>
-          {snapshot.stageMessage && (
-            <p className="notice live-stage-message" role="status">
-              Mensaje en escenario: «{snapshot.stageMessage.body}»
-            </p>
-          )}
+          {view.finished && stageMessage}
         </div>
         <div className="live-side">
           {showsLiveReplacements(snapshot.status) && (
@@ -404,7 +407,6 @@ export function LiveConsole({
           confirmStart={confirmStart}
           setConfirmStart={setConfirmStart}
           operate={operate}
-          answersHref={answersHref}
           advance={advance}
         />
       )}
