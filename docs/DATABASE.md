@@ -401,7 +401,7 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - Para apagarla: `select cron.unschedule('crono-unidos-keep-awake');`.
 - Pruebas: `tests/integration/keep-app-awake.test.ts`.
 
-## Lectura para una pantalla externa (migración `20270218132300`, 28/12/2026, aplicada)
+## Lectura para una pantalla externa (migración `20270218132400`, 28/12/2026, aplicada)
 
 La usa `GET /api/pantalla/reunion`, que consulta ProDeck. Sigue el modelo del calendario suscripto.
 
