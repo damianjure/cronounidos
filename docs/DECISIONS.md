@@ -1747,3 +1747,10 @@ Decidido por el propietario sobre bocetos («Construila»).
 - Hoy se marca siempre. El filtro elegido se conserva al cambiar de mes.
 - Reemplaza el punto neutro del 10/12/2026 y, en parte, la salida de «Próximas reuniones» del 04/12/2026.
 - **Reuniones terminadas (26/12/2026, pedido del propietario):** quedan en el calendario, para las mismas personas que ya las veían antes de terminar. Dicen «Finalizada» y no muestran confirmaciones. Las canceladas siguen fuera. En los días pasados que serviste, el número va pintado y dice «Te tocó»; con el puesto; cuentan solo los confirmados.
+
+## ProDeck lee la reunión de Crono US — 28/12/2026
+Decidido por el propietario.
+- ProDeck, la app de escritorio de la cabina, consulta a Crono US cada pocos segundos con una clave. Crono US solo responde: ProDeck no controla el vivo.
+- Hay una clave por iglesia. Solo Admin la crea, la regenera o la anula, y se muestra una sola vez.
+- La clave va en **Administración › Iglesia**, no en Calendario: no todos van a usar ProDeck y no tiene que ocupar una pantalla de uso diario.
+- Nunca salen borradores, notas, indicaciones, nombres de personas o invitados, mensajes, anuncios, archivos ni enlaces internos.

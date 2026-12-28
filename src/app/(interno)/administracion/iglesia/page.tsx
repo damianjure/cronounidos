@@ -1,6 +1,9 @@
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { requireAdminPage } from "@/lib/admin-page";
 import { SubmitButton } from "@/components/submit-button";
+import { ProDeckKey } from "@/components/admin/prodeck-key";
+import { appBaseUrl } from "@/lib/app-path";
+import { screenKeyStatus } from "@/lib/external-screen/model";
 import { saveChurchAddress } from "./actions";
 
 export const metadata = { title: "Iglesia" };
@@ -13,11 +16,17 @@ export default async function Iglesia({
   const query = (await searchParams) ?? {};
   const access = await requireAdminPage();
   if (!access) return null;
-  const { data, error } = await access.client
-    .from("organizations")
-    .select("address")
-    .eq("id", access.orgId)
-    .maybeSingle();
+  const [{ data, error }, status] = await Promise.all([
+    access.client
+      .from("organizations")
+      .select("address")
+      .eq("id", access.orgId)
+      .maybeSingle(),
+    access.client.rpc("screen_key_status", { p_org: access.orgId }),
+  ]);
+  // If its status cannot be read, only the ProDeck card is missing.
+  const screenKey = screenKeyStatus.safeParse(status.data);
+  const base = appBaseUrl(process.env.APP_URL);
   const address = typeof data?.address === "string" ? data.address : "";
   return (
     <>
@@ -27,7 +36,6 @@ export default async function Iglesia({
         </div>
       </div>
       <AdminTabs current="iglesia" />
-      <p className="muted">Datos que ve la agenda pública.</p>
       {query.ok === "guardado" && (
         <p className="notice" role="status">
           Guardamos la dirección.
@@ -63,6 +71,16 @@ export default async function Iglesia({
           </p>
           <SubmitButton>Guardar</SubmitButton>
         </form>
+      )}
+      {!status.error && screenKey.success && base && (
+        <details className="page-help">
+          <summary>Conectar ProDeck</summary>
+          <ProDeckKey
+            orgId={access.orgId}
+            createdAt={screenKey.data.createdAt}
+            address={`${base}/api/pantalla/reunion`}
+          />
+        </details>
       )}
     </>
   );

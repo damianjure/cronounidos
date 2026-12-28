@@ -1476,6 +1476,13 @@ Debajo de cada selector de rol (nivel por equipo y «Rol especial» en la ficha 
 - **«El programa» a la vista:** debajo, las actividades públicas de esa reunión con su hora (800, tabular), separadas por líneas finas, y «Ver horario completo» como botón de texto. Salen de la misma lectura pública de antes (`public_agenda`): ni personas ni notas internas. Las reuniones siguientes quedan en una fila cada una.
 - **Iglesia, título y serie (08/12/2026):** el rótulo dice «Próxima reunión · {iglesia}»; debajo va el título de la reunión en 20/800, con la serie en gris claro al lado («· Serie»). Salen de `public_meeting_header`, solo de reuniones publicadas; si la lectura falla, la tarjeta queda como antes. «Agendar» usa el título.
 
+### «Conectar ProDeck» en Administración › Iglesia — 28/12/2026
+
+- **Lugar:** plegado al final de Iglesia, que solo ve Admin (pedido del propietario: no va en Calendario, porque no todos usan ProDeck). Usa el mismo pliegue que las ayudas de página (`page-help`).
+- **Sin clave:** una frase, «Todavía no hay una clave.» y «Crear clave».
+- **Recién creada:** la dirección y la clave, cada una con su botón para copiar, y el aviso de que la clave se muestra una sola vez.
+- **Con clave:** desde cuándo está activa, la dirección para copiar, «Regenerar clave» y «Anular clave»; las dos preguntan antes y dicen que ProDeck deja de leer.
+
 
 ## Parte 11 · Proceso, historial y referencias
 
