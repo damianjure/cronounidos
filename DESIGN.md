@@ -95,6 +95,7 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 | «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#e7e0f7` / `#6d28d9` / `#6d28d9` | `#473f55` / `#c4a5ff` / `#c4a5ff` |
 | «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#24232b` / `#f8f9fb` | `#ece8ed` / `#211b20` |
 | Tarjeta de énfasis (fondo/texto/borde) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-edge` | `#4a2b3f` / `#fbf4f7` / igual al fondo | `#46303e` / `#fbf4f7` / `#8f6f82` |
+| Dato bueno sobre la tarjeta de énfasis | `--emphasis-good` | `#a9ecbd` | igual |
 | Tono de persona N (0–5, fondo/texto) | `--avatar-N-bg` / `--avatar-N-fg` | tintes suaves con texto del mismo tono | tintes oscuros con texto claro del mismo tono |
 | Tono de equipo N (0–5, texto/tinte) | `--team-N` / `--team-N-bg` | cian, rosa, azul petróleo, azul, violeta, ciruela | los mismos, aclarados |
 

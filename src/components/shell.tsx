@@ -100,7 +100,13 @@ export function Shell({
   ].includes(path);
   if (authPage)
     return (
-      <div className="shell auth-shell">
+      <div
+        className={
+          path === "/ingresar"
+            ? "shell auth-shell login-shell"
+            : "shell auth-shell"
+        }
+      >
         <a className="skip-link" href="#contenido">
           Saltar al contenido
         </a>

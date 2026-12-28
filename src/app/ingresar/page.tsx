@@ -21,30 +21,33 @@ export default async function Login({
   return (
     <>
       <OfflineSweep />
-      {!supabaseConfig() && <SetupNotice />}
-      {sessionNotice(params.aviso) && (
-        <p className="notice" role="status">
-          {sessionNotice(params.aviso)}
-        </p>
-      )}
-      {params.error && (
-        <p className="notice error" role="alert">
-          {params.error === "configuracion"
-            ? "No se pudo verificar el enlace por ahora. Avisá a Admin."
-            : params.error === "servicio"
-              ? "No pudimos verificar el enlace. Sigue sirviendo: reintentá en un momento."
-              : params.error === "google"
-                ? "No se completó el acceso con Google. Reintentá o usá tu correo."
-                : "El enlace no es válido o venció."}
-          {!["configuracion", "google", "servicio"].includes(params.error) && (
-            <>
-              {" "}
-              <Link href="/recuperar">Pedir un enlace nuevo</Link>
-            </>
-          )}
-        </p>
-      )}
-      <AuthForm googleEnabled={googleAuthEnabled()} returnTo={params.volver} />
+      <AuthForm googleEnabled={googleAuthEnabled()} returnTo={params.volver}>
+        {!supabaseConfig() && <SetupNotice />}
+        {sessionNotice(params.aviso) && (
+          <p className="notice" role="status">
+            {sessionNotice(params.aviso)}
+          </p>
+        )}
+        {params.error && (
+          <p className="notice error" role="alert">
+            {params.error === "configuracion"
+              ? "No se pudo verificar el enlace por ahora. Avisá a Admin."
+              : params.error === "servicio"
+                ? "No pudimos verificar el enlace. Sigue sirviendo: reintentá en un momento."
+                : params.error === "google"
+                  ? "No se completó el acceso con Google. Reintentá o usá tu correo."
+                  : "El enlace no es válido o venció."}
+            {!["configuracion", "google", "servicio"].includes(
+              params.error,
+            ) && (
+              <>
+                {" "}
+                <Link href="/recuperar">Pedir un enlace nuevo</Link>
+              </>
+            )}
+          </p>
+        )}
+      </AuthForm>
     </>
   );
 }

@@ -10,6 +10,7 @@ import { passwordVisibility } from "@/lib/password-visibility";
 import { valuesAfterAnswer, type AuthValues } from "@/lib/auth-form-values";
 import { useHandSubmit } from "./action-form";
 import { authAction, googleSignIn } from "@/app/auth/actions";
+import { LoginField } from "./login-field";
 import { Button } from "./ui/button";
 function revokeCopy() {
   try {
@@ -23,6 +24,7 @@ export function AuthForm({
   googleEnabled = false,
   returnTo,
   accountEmail,
+  children,
 }: {
   mode?: "login" | "signup" | "recover" | "update";
   googleEnabled?: boolean;
@@ -30,6 +32,8 @@ export function AuthForm({
   returnTo?: string;
   /** «Elegir nueva contraseña»: the account the link belongs to (display only). */
   accountEmail?: string | null;
+  /** Login only: what the page has to say, shown above the form. */
+  children?: React.ReactNode;
 }) {
   const [values, setValues] = useState<AuthValues>({
     email: "",
@@ -54,6 +58,7 @@ export function AuthForm({
     }
     return answer;
   });
+  const google = useActionState(googleSignIn, { message: "" });
   // An answer is about what was sent: editing a field puts its error away, and
   // «Usar otro correo» puts the «check your mail» screen away.
   const [edited, setEdited] = useState<Record<string, typeof state>>({});
@@ -137,8 +142,8 @@ export function AuthForm({
         />
       </form>
     );
-  return (
-    <section className="panel auth-form">
+  const form = (
+    <section className={mode === "login" ? "auth-form" : "panel auth-form"}>
       {mode !== "login" && (
         <Link href="/ingresar" className="auth-back">
           <ChevronLeft size={18} aria-hidden="true" /> Ingresar
@@ -157,7 +162,7 @@ export function AuthForm({
         </p>
       )}
       {mode === "login" && googleEnabled && (
-        <GoogleSignInButton lead returnTo={returnTo} />
+        <GoogleSignInButton lead flow={google} returnTo={returnTo} />
       )}
       <form
         method="post"
@@ -299,10 +304,18 @@ export function AuthForm({
         {/* The message sits with the button, so it is in view after sending. */}
         <div className={mode === "login" ? "auth-actions" : "auth-actions bar"}>
           {message}
-          <Button disabled={pending}>{buttonText}</Button>
+          {/* One filled button per screen: with Google on, Google is it. */}
+          <Button
+            variant={mode === "login" && googleEnabled ? "outline" : "default"}
+            disabled={pending}
+          >
+            {buttonText}
+          </Button>
         </div>
       </form>
-      {googleEnabled && mode === "signup" && <GoogleSignInButton />}
+      {googleEnabled && mode === "signup" && (
+        <GoogleSignInButton flow={google} />
+      )}
       <div className="auth-links">
         {mode === "login" && (
           <>
@@ -313,6 +326,16 @@ export function AuthForm({
         )}
       </div>
     </section>
+  );
+  if (mode !== "login") return form;
+  return (
+    <div className="login">
+      <LoginField email={values.email} entering={pending || google[2]} />
+      <div className="login-side">
+        {children}
+        {form}
+      </div>
+    </div>
   );
 }
 
@@ -427,14 +450,14 @@ function GoogleMark() {
 
 function GoogleSignInButton({
   lead = false,
+  flow: [state, action, pending],
   returnTo,
 }: {
   lead?: boolean;
+  /** Held by the form: the login's field also shows that Google is opening. */
+  flow: [{ message: string }, (form: FormData) => void, boolean];
   returnTo?: string;
 }) {
-  const [state, action, pending] = useActionState(googleSignIn, {
-    message: "",
-  });
   return (
     <form
       onSubmit={revokeCopy}
@@ -453,8 +476,9 @@ function GoogleSignInButton({
         </p>
       )}
       <p className="muted">
-        {lead ? "Un toque. Sin contraseña que recordar. " : ""}
-        Google comparte tu nombre, correo y foto. No pedimos nada más.
+        {lead
+          ? "Google solo nos da tu nombre, correo y foto."
+          : "Google comparte tu nombre, correo y foto. No pedimos nada más."}
       </p>
       {lead ? <p className="auth-divider muted">o con tu correo</p> : null}
     </form>
