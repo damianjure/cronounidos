@@ -117,6 +117,18 @@ it("only /ingresar uses the full-screen account shell", () => {
   }
 });
 
+// A face that fades in shows its initials with too little contrast on the way.
+it("the faces land at full opacity from their first moving frame", () => {
+  const frames: string[] = [];
+  postcss.parse(readAppCss()).walkAtRules("keyframes", (rule) => {
+    if (rule.params !== "login-land") return;
+    rule.walkDecls("opacity", (decl) => {
+      frames.push(`${(decl.parent as postcss.Rule).selector} ${decl.value}`);
+    });
+  });
+  expect(frames).toEqual(["from 0", "1% 1"]);
+});
+
 // WCAG 2.2.2: what moves by itself stops within five seconds, and «reducir
 // movimiento» leaves the finished picture from the start.
 it("the login animations end within 5 s and stop with reduced motion", () => {

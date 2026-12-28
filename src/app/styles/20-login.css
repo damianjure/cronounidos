@@ -84,7 +84,7 @@
   .login-side .auth-form h1 { margin-bottom: var(--space-4); }
 }
 @keyframes login-tally { from { --confirmed: 0; } }
-@keyframes login-land { from { opacity: 0; transform: translateY(-14px) scale(0.6); } 40% { opacity: 1; } }
+@keyframes login-land { from { opacity: 0; transform: translateY(-14px) scale(0.6); } 1% { opacity: 1; } }
 @keyframes login-call { from { opacity: 0.8; } to { opacity: 0; transform: scale(1.6); } }
 @keyframes login-draw { from { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) {
