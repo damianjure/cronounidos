@@ -4,7 +4,16 @@ import postcss from "postcss";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const at = vi.hoisted(() => ({ path: "/ingresar" }));
-const sending = vi.hoisted(() => ({ pending: false }));
+const sending = vi.hoisted(() => ({ pending: false, google: false }));
+vi.mock("react", async (load) => ({
+  ...(await load<typeof import("react")>()),
+  // The only action state on these screens is Google's.
+  useActionState: (action: unknown, initial: unknown) => [
+    initial,
+    action,
+    sending.google,
+  ],
+}));
 vi.mock("next/navigation", () => ({ usePathname: () => at.path }));
 vi.mock("@/components/use-nav-context", () => ({
   useNavContext: () => ({ access: "anonymous", context: null }),
@@ -37,6 +46,7 @@ const primaries = (html: string) => html.match(/button-primary/g)?.length ?? 0;
 beforeEach(() => {
   at.path = "/ingresar";
   sending.pending = false;
+  sending.google = false;
 });
 
 // «Tu lugar» (owner, 28/12/2026): a sample meeting with one place left.
@@ -49,7 +59,7 @@ it("the field shows eight confirmed people and the place for you", () => {
 });
 
 it("typing the email puts its first letter in the place", () => {
-  expect(slot(field("  damian@example.test"))).toBe("D");
+  expect(slot(field("  dora@example.test"))).toBe("D");
   expect(field("d")).toContain('data-state="typed"');
   // Erasing it leaves the place open again.
   expect(slot(field("   "))).toBe("Vos");
@@ -61,6 +71,15 @@ it("the team is complete only while entering: a rejected password reopens it", (
   sending.pending = true;
   expect(form("login")).toContain('data-state="complete"');
   sending.pending = false;
+  expect(form("login")).toContain('data-state="open"');
+});
+
+it("opening Google completes the team too, and coming back reopens it", () => {
+  sending.google = true;
+  const html = form("login");
+  expect(html).toContain('data-state="complete"');
+  expect(html).toContain("Abriendo Google…");
+  sending.google = false;
   expect(form("login")).toContain('data-state="open"');
 });
 
@@ -119,7 +138,7 @@ it("the login animations end within 5 s and stop with reduced motion", () => {
       )
       .match(/\d+(?=ms)/g)!
       .map(Number);
-    const times = Number(decl.value.match(/ms (\d+) /)?.[1] ?? 1);
+    const times = Number(decl.value.match(/ms (\d+)(?=\s|$)/)?.[1] ?? 1);
     expect(ms[0] * times + (ms[1] ?? 0)).toBeLessThan(5000);
   });
   expect(moving.size).toBeGreaterThan(2);
