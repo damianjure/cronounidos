@@ -420,6 +420,8 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   );
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
+  // Leaving before the answer would cancel the save.
+  await expect(addType).toBeHidden();
   // Guardar un tipo vuelve a «Reuniones»: la lista vive en la otra pestaña y
   // cada fila abre su hoja.
   await page.goto("/cronograma/catalogos?vista=tipos");
