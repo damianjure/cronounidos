@@ -1,4 +1,9 @@
 import { dateLabel, dateTimeLabel, timeLabel } from "@/lib/date-label";
+import {
+  meetingDayLabel,
+  meetingWhen,
+  upperFirst,
+} from "@/lib/agenda/public-summary";
 import { durationText } from "@/lib/editor/presentation";
 import { minutesLabel } from "@/lib/live/model";
 // «Compartir programa» (A42–A49, A56–A58). The published snapshot below is the
@@ -139,6 +144,17 @@ function timed(program: PublishedProgram): Timed[] {
     return { ...block, startsAt, endsAt: cursor };
   });
 }
+/**
+ * When the shared message says the meeting is: the day and the start of its
+ * first public activity. With only internal ones, just the day: the internal
+ * call time does not leave the app.
+ */
+export function publicWhen(program: PublishedProgram) {
+  const first = timed(program).find((b) => b.visibility === "public");
+  return first
+    ? meetingWhen(new Date(first.startsAt).toISOString(), program.timezone)
+    : upperFirst(meetingDayLabel(program.scheduledStart, program.timezone));
+}
 const blockName = (block: PublishedBlock) =>
   block.free ? "Libre" : block.name;
 function fileName(kind: ProgramDocument["kind"], date: string) {
@@ -149,7 +165,7 @@ function totalSeconds(program: PublishedProgram) {
 }
 
 // Public PDF: only public blocks with their title, time and duration — the
-// same safe list the anonymous agenda shows. Never names, internal blocks,
+// same safe list the public link shows. Never names, internal blocks,
 // subactivities, songs or the meeting's internal title.
 export function publicDocument(program: PublishedProgram): ProgramDocument {
   const rows = timed(program)

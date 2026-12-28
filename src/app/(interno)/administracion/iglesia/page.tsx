@@ -27,7 +27,6 @@ export default async function Iglesia({
         </div>
       </div>
       <AdminTabs current="iglesia" />
-      <p className="muted">Datos que ve la agenda pública.</p>
       {query.ok === "guardado" && (
         <p className="notice" role="status">
           Guardamos la dirección.
@@ -58,8 +57,8 @@ export default async function Iglesia({
             />
           </label>
           <p className="muted">
-            La ve cualquiera en la agenda pública, en «Cómo llegar». Si la dejás
-            vacía, el botón no aparece.
+            Va en el evento que crea «Agendar», en el enlace público de cada
+            reunión. Si la dejás vacía, el evento queda sin lugar.
           </p>
           <SubmitButton>Guardar</SubmitButton>
         </form>

@@ -66,7 +66,7 @@ it("shows the handoff copy and actions with no organization field", async () => 
     "Admin tiene que aprobar tu cuenta. Pedí acceso y, cuando lo haga, ya podés entrar.",
   );
   expect(html).toContain("Solicitar acceso");
-  expect(html).toContain('href="/">Ver agenda pública</a>');
+  expect(html).not.toContain("agenda");
   expect(html).toContain("Cerrar sesión");
   expect(html).not.toContain("Identificador de la organización");
   expect(html).not.toContain('name="slug"');
@@ -83,7 +83,6 @@ it.each(["", "BAD"])(
       "Todavía no podemos enviar tu solicitud. Escribile a tu líder y puede invitarte.",
     );
     expect(html).not.toContain("Solicitar acceso");
-    expect(html).toContain("Ver agenda pública");
     expect(html).toContain("Cerrar sesión");
   },
 );

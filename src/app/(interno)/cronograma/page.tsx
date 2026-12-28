@@ -296,7 +296,7 @@ export default async function Schedule({
       )}
       {params.cancelled && (
         <p className="notice" role="status">
-          Reunión cancelada. Ya no aparece en la agenda pública.
+          Reunión cancelada. El enlace público ahora lo dice.
         </p>
       )}
       {nothingUpcoming ? (

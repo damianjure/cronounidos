@@ -249,28 +249,9 @@
   margin: 0;
 }
 
-/* Access audit: a readable public activity and evenly spaced pending actions. */
-.public-agenda .agenda-row { display: grid; grid-template-columns: 75px minmax(0, 1fr) auto; cursor: default; }
+/* Access audit: evenly spaced pending actions. */
 .pending-account { display: grid; gap: var(--space-4); }
 .pending-account form { margin-top: 0; }
-/* The activity leads (16/600); time and length are secondary (14, muted) and
-   sit in aligned columns on every width. A free slot shows a range, so it
-   keeps the stacked layout on phones. */
-.public-agenda .agenda-row { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: baseline; }
-.public-agenda .agenda-row time,
-.public-agenda .agenda-row > .muted {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
-  color: var(--muted);
-}
-.public-agenda .agenda-row > span:not(.muted) {
-  font-weight: var(--weight-strong);
-  line-height: var(--leading-snug);
-}
-@media (max-width: 767px) {
-  .public-agenda .agenda-row.is-free { grid-template-columns: 1fr auto; }
-  .public-agenda .agenda-row.is-free > span:not(.muted) { grid-column: 1 / -1; grid-row: 2; }
-}
 
 /* Audit C: keep explanatory copy available without pushing the work down. */
 .page-help { margin-block: var(--space-4); }

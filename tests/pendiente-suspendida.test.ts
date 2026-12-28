@@ -64,8 +64,8 @@ it("a suspended account sees its own screen: it can ask for a review, never for 
   expect(html).not.toContain("Solicitud registrada");
   expect(html).not.toContain("Solicitud enviada");
   expect(html).not.toContain("Estamos revisando tu cuenta");
-  // It can still read the public agenda and leave.
-  expect(html).toContain('href="/">Ver agenda pública</a>');
+  // It can leave, and is offered no list of meetings.
+  expect(html).not.toContain("agenda");
   expect(html).toContain("Cerrar sesión");
 });
 

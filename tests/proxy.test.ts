@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
 import { createServerClient } from "@supabase/ssr";
@@ -22,7 +22,7 @@ it("canonicaliza solo /crono, conserva query y no consulta Auth antes del redire
 it("en raíz no introduce un redirect ni hace público el cache de documentos", async () => {
   vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
-  const response = await proxy(new NextRequest("http://localhost/"));
+  const response = await proxy(new NextRequest("http://localhost/ingresar"));
   expect(response.status).toBe(200);
   expect(response.headers.get("location")).toBeNull();
   expect(response.headers.get("cache-control")).toContain("private, no-store");
@@ -52,7 +52,7 @@ it("una sesión inválida (400) sigue su camino: la página decide redirigir al 
   const response = await authRequest();
   expect(response.status).toBe(200);
 });
-it.each(["/", "/ingresar", "/recuperar", "/registro", "/confirmar-enlace"])(
+it.each(["/ingresar", "/recuperar", "/registro", "/confirmar-enlace"])(
   "con Auth caído la ruta pública %s no se bloquea con un 503 de texto plano (AUTH-5)",
   async (path) => {
     authError({ name: "AuthApiError", status: 503 });
@@ -250,4 +250,51 @@ it("Inicio borra la copia sin conexión de otra cuenta", async () => {
       .some((cookie) => cookie.startsWith(`${marker}=;`));
   expect(await cleared("u1")).toBe(false);
   expect(await cleared("u2")).toBe(true);
+});
+
+// 27/12/2026 (propietario): sin cuenta no se ve ninguna lista de reuniones. La
+// portada no muestra nada propio: sin sesión es el ingreso y con sesión, Inicio.
+describe("la portada", () => {
+  const to = (response: Response) =>
+    new URL(response.headers.get("location")!).pathname +
+    new URL(response.headers.get("location")!).search;
+  it.each(["/", "/?ir=inicio"])(
+    "sin cuenta, %s va al ingreso",
+    async (path) => {
+      authError(null);
+      const response = await authRequest(path);
+      expect(response.status).toBe(307);
+      expect(to(response)).toBe("/ingresar");
+      expect(response.headers.get("cache-control")).toContain("no-store");
+    },
+  );
+  it("con sesión va a Inicio", async () => {
+    authUser({ id: "u1" });
+    expect(to(await authRequest("/"))).toBe("/inicio");
+  });
+  it("con la sesión vencida lo dice", async () => {
+    authError(null);
+    const response = await withCookie("/", {
+      cookie: "sb-proj-auth-token=base64-xyz",
+    });
+    expect(to(response)).toBe("/ingresar?aviso=sesion");
+  });
+  it("con Auth caído o sin configurar va al ingreso, no a un 503", async () => {
+    authError({ name: "AuthApiError", status: 503 });
+    expect(to(await authRequest("/"))).toBe("/ingresar");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    expect(to(await proxy(new NextRequest("http://localhost/")))).toBe(
+      "/ingresar",
+    );
+  });
+  it("bajo /crono conserva el prefijo", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+    const response = await proxy(
+      new NextRequest("http://localhost/crono/", {
+        nextConfig: { basePath: "/crono" },
+      }),
+    );
+    expect(to(response)).toBe("/crono/ingresar");
+  });
 });

@@ -37,7 +37,7 @@ vi.mock("next/navigation", () => ({
   },
   unstable_rethrow: () => {},
 }));
-import Home from "../src/app/page";
+import PublicMeetingPage from "../src/app/reuniones/[id]/page";
 import Account from "../src/app/cuenta/page";
 import Calendar from "../src/app/(interno)/calendario/page";
 import Team from "../src/app/(interno)/mi-area/equipo/page";
@@ -122,23 +122,26 @@ const search = (value: Record<string, string> = {}) => ({
   searchParams: Promise.resolve(value),
 });
 
-it("the public agenda needs two rounds, whatever follows the next meeting", async () => {
-  const day = (n: number) => new Date(Date.now() + n * 86_400_000);
-  rows.public_agenda = [1, 2, 3].map((n) => ({
-    meeting_id: id.slice(0, -1) + n,
-    activity: "Alabanza",
-    starts_at: day(n).toISOString(),
-    duration_seconds: 3600,
-    timezone: "America/Argentina/Buenos_Aires",
-    sort_order: 0,
-    is_free: false,
-  }));
-  await Home(search());
-  expect(started.map((r) => r.name)).toContain("public_meeting_place");
-  expect(
-    started.filter((r) => r.name === "public_meeting_header"),
-  ).toHaveLength(3);
-  expect(rounds()).toBe(2);
+it("the shared link of a meeting needs one round", async () => {
+  rows.public_meeting_card = [
+    {
+      status: "published",
+      church: "Iglesia",
+      title: "Reunión",
+      series: null,
+      address: null,
+      starts_at: new Date().toISOString(),
+      timezone: "America/Argentina/Buenos_Aires",
+      updated_at: new Date().toISOString(),
+    },
+  ];
+  await PublicMeetingPage({ params: Promise.resolve({ id }) });
+  expect(started.map((r) => r.name).sort()).toEqual([
+    "public_agenda",
+    "public_meeting_card",
+    "public_now",
+  ]);
+  expect(rounds()).toBe(1);
 });
 
 it("«Mi cuenta» needs two rounds", async () => {

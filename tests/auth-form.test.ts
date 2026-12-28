@@ -109,11 +109,11 @@ it("login labels the fields «Correo» and «Contraseña»", () => {
   expect(html).toContain('aria-label="Correo electrónico"');
 });
 
-it("login keeps the sign-up and agenda links", () => {
+it("login keeps the sign-up link and offers no list of meetings", () => {
   const first = login();
   expect(first).toContain("¿No tenés cuenta?");
   expect(first).toContain('href="/registro">Crear cuenta</a>');
-  expect(first).toContain('href="/">Ver agenda de reuniones</a>');
+  expect(first).not.toContain("agenda");
   // The long «¿Primera vez? Si te invitaron…» note is gone from the login.
   expect(text(first)).not.toContain("Admin revisa tu cuenta");
   expect(first).toContain('href="/recuperar">Olvidé mi contraseña</a>');

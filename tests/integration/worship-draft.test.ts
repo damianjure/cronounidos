@@ -438,7 +438,7 @@ describe("lo público y lo que Música no gana", () => {
     ).rows[0].id;
     const agenda = await w.as<{ meeting_id: string }>(
       null,
-      `select meeting_id from public.public_agenda(null)`,
+      `select meeting_id from public.public_agenda('${made}')`,
     );
     expect(agenda.rows.map((r) => r.meeting_id)).not.toContain(made);
     // El anónimo no lee la tabla de reuniones: el borrador no está en ningún lado.

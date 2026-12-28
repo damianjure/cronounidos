@@ -1,5 +1,5 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function Loading() {
-  return <PageSkeleton label="Cargando la agenda" panels={[3, 3]} />;
+  return <PageSkeleton label="Cargando la página" panels={[3, 3]} />;
 }

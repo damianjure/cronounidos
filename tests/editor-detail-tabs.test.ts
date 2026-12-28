@@ -127,8 +127,8 @@ it("Nombre y Minutos comparten fila, con «−» y «+» de a 5, y Datos no se p
   expect(datos).toContain(">Nombre<");
   expect(datos).toContain(">Minutos<");
   expect(datos).not.toContain("<details");
-  expect(datos).toContain("Agenda pública");
-  expect(datos).not.toContain("Actividad visible en agenda pública");
+  expect(datos).toContain("Enlace público");
+  expect(datos).not.toContain("Actividad visible en");
 });
 
 it("la nota privada vacía es «+ Nota privada» y con texto el campo ya está abierto", () => {

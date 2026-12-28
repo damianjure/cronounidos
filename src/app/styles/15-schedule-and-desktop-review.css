@@ -100,20 +100,33 @@
 .live-now[data-active][data-free] { --emphasis-fg: var(--text); --emphasis-muted: var(--muted); }
 .live-now .live-timer { font-size: var(--text-live-hero-timer); font-weight: var(--weight-heavy); line-height: var(--leading-flat); }
 .live-now[data-active] .live-timer-caption { color: var(--emphasis-muted); }
-/* E8 · option 16: the public agenda opens with the navy emphasis header and the program in view. */
-.upcoming-next { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-edge); }
-.upcoming-next .now-badge, .upcoming-next p { color: var(--emphasis-fg); }
-.upcoming-kicker { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--emphasis-muted); }
-.upcoming-next .upcoming-kicker { color: var(--emphasis-muted); }
-.main .upcoming-next .upcoming-actions a[href] { display: inline-flex; align-items: center; min-height: 44px; color: var(--emphasis-fg); font-weight: var(--weight-strong); }
-.upcoming-program h2 { margin: 0 0 var(--space-2); }
-.upcoming-program ol { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
-.upcoming-program li { display: flex; gap: var(--space-3); align-items: baseline; padding-block: var(--space-2); border-top: 1px solid var(--line); }
-.upcoming-program time { flex: none; min-width: 3.5rem; font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
-.upcoming-program li > span { overflow-wrap: anywhere; }
-/* Rule 11 on the screens of E6 and E8: section titles 20/800 in sentence case. */
-.notice-group > h2, .upcoming-later-title, .upcoming-program h2 { color: var(--text); }
-.upcoming-program .button-text { margin-inline-start: calc(var(--space-2) * -1); }
+/* Public link of a meeting (owner, 27/12/2026): the emphasis card, the program
+   and, once it finished or was cancelled, a plain card that says so. */
+.public-card, .public-closed { display: grid; gap: var(--space-2); justify-items: start; }
+.public-card { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-edge); }
+.public-card p, .public-closed p { margin: 0; }
+.public-card h1, .public-closed h1 { margin: 0; font-size: var(--text-title); line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.public-card .public-card-church { font-size: var(--text-sm); font-weight: var(--weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--emphasis-muted); }
+.public-card .public-card-quiet { color: var(--emphasis-muted); }
+.public-card > .public-card-quiet { font-size: var(--text-sm); }
+.public-card-when { font-size: var(--text-section); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.public-card-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); width: 100%; }
+.public-card-actions .button { padding-inline: var(--space-3); }
+.main .public-card-actions .button-primary { flex: 1 1 auto; background: var(--emphasis-btn-bg); color: var(--emphasis-btn-fg); border-color: var(--emphasis-btn-bg); }
+.main .public-card-actions .button-outline { background: transparent; color: var(--emphasis-fg); border-color: var(--emphasis-fg); }
+.public-program { margin-top: var(--space-group); }
+.public-program-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); margin-bottom: var(--space-2); }
+.public-program-head h2 { margin: 0; font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.public-program-head .muted, .public-program li > .muted, .public-updated { font-size: var(--text-sm); }
+.public-program ol { list-style: none; margin: 0; padding-block: 0; padding-inline: var(--space-3); }
+.public-program li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding-block: var(--space-2-half); }
+.public-program li + li { border-top: 1px solid var(--line); }
+.public-program time { font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+.public-program li > span { overflow-wrap: anywhere; }
+.public-updated { margin: var(--space-3) 0 0; }
+.public-closed-exit { width: 100%; margin-top: var(--space-3); }
+/* Rule 11 on the screens of E6: section titles 20/800 in sentence case. */
+.notice-group > h2 { color: var(--text); }
 /* E5: the three answer chips of Personas stay on one line at 360 px, like the program chips. */
 #personas-estado { flex-wrap: nowrap; gap: var(--space-1); }
 #personas-estado a { flex: 1 1 auto; justify-content: center; padding-inline: var(--space-2); font-size: var(--text-sm); white-space: nowrap; }
@@ -269,10 +282,6 @@
 /* Respuestas by day (old issue 8, 08/12/2026): the day title over its cards. */
 .respuestas-day { display: grid; gap: var(--space-2); }
 .respuestas-day > .notice-day { margin-block: 0; }
-/* Public agenda header (old issue 9, 08/12/2026): the meeting title under the
-   kicker, the series quieter beside it. */
-.upcoming-next .upcoming-title { margin: 0; line-height: var(--leading-tight); }
-.upcoming-next .upcoming-series { font-weight: var(--weight-strong); color: var(--emphasis-muted); }
 .main.estandar > .respuestas-day { margin-top: var(--space-4); }
 /* Inicio «Después» (old issue 7, 08/12/2026): each step's arrow sits on the
    right edge, like the fold chevrons, instead of after its text. */

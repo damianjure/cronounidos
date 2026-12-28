@@ -78,11 +78,12 @@ update public.meetings set published_revision_id='${rev}',status='published' whe
 afterAll(async () => await db.close());
 
 it("regla 1: el hijo no aparece como reunión aparte (anon, listados, calendario)", async () => {
-  const anon = await ids(
-    null,
-    `select distinct meeting_id from public.public_agenda(null)`,
-  );
-  expect(anon).toEqual([main]);
+  // Sin cuenta: ni lista, ni el hijo con su id exacto; la principal sí.
+  const anon = (of: string) =>
+    ids(null, `select distinct meeting_id from public.public_agenda(${of})`);
+  expect(await anon("null")).toEqual([]);
+  expect(await anon(`'${child}'`)).toEqual([]);
+  expect(await anon(`'${main}'`)).toEqual([main]);
   const list = await ids(3, `select id from public.meeting_list`);
   expect(list).toEqual([main]);
   const cal = await db
@@ -188,7 +189,7 @@ it("regla 4: cancelar el principal cancela los hijos y no quedan huérfanos visi
   expect(
     await ids(
       null,
-      `select distinct meeting_id from public.public_agenda(null)`,
+      `select distinct meeting_id from public.public_agenda('${main}')`,
     ),
   ).toEqual([]);
 });

@@ -175,8 +175,7 @@ export function NewRehearsalForm({
         <dl className="facts">
           <dt>Quién la ve</dt>
           <dd>
-            Tu equipo y los que acepten la invitación. No aparece en la agenda
-            pública.
+            Tu equipo y los que acepten la invitación. No tiene enlace público.
           </dd>
           <dt>Invitaciones</dt>
           <dd>
