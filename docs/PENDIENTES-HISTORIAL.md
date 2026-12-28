@@ -2245,3 +2245,7 @@ No están hechos. Se retiran con el mismo criterio.
 ## Movido el 27/12/2026 desde PENDIENTES.md (Ayuda y manual por rol)
 
 - [x] ~~Ayuda y manual de uso para personas nuevas: escribir la ayuda de la app y un manual por rol.~~ Hecho el 27/12/2026 (pedido del propietario en la revisión con celular, 09/12/2026): la guía visual animada «Cómo se usa Crono US», con un recorrido por rol, se abre desde «Ayuda», en «Más» y en el menú lateral, en el recorrido del rol de quien toca (PR 652). El propietario la compartió y la probó en producción con otra cuenta. Es una página aparte; su dirección está en `HELP_GUIDE_URL` (Vercel, producción).
+
+## Movido el 28/12/2026 desde PENDIENTES.md (enlace de una reunión)
+
+- [x] ~~Compartir una reunión publicada en un chat de WhatsApp real y ver la imagen, el título y el horario.~~ Hecho el 28/12/2026: el propietario mandó el enlace por WhatsApp y la imagen sale bien, después de corregir su dirección repetida (PR 657). (enlace de una reunión, 27/12/2026)
