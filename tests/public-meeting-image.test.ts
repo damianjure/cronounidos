@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -7,6 +7,9 @@ vi.mock("@/lib/supabase/public", () => ({
   publicClient: () => ({ rpc: m.rpc }),
 }));
 import Image from "../src/app/reuniones/[id]/opengraph-image";
+import { generateMetadata } from "../src/app/reuniones/[id]/page";
+
+afterEach(() => vi.unstubAllEnvs());
 
 // The image is drawn while it is sent: an error in the drawing only shows when
 // its bytes are read, so the test reads them.
@@ -39,4 +42,16 @@ it.each([
   const bytes = await draw(cards);
   expect([...bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
   expect(bytes.length).toBeGreaterThan(5_000);
+});
+
+it("anchors the image at the origin: Next already adds /crono", async () => {
+  // With /crono here too, the published page announced /crono/crono/… and
+  // WhatsApp got no image (28/12/2026).
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+  vi.stubEnv("APP_URL", "https://app.example.com/crono");
+  await draw([card("published", "Reunión de domingo")]);
+  const metadata = await generateMetadata({
+    params: Promise.resolve({ id }),
+  });
+  expect(String(metadata.metadataBase)).toBe("https://app.example.com/");
 });

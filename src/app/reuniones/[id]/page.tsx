@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = publicDescription(meeting.card, meeting.rows);
   const base = appBaseUrl(process.env.APP_URL);
   return {
-    ...(base ? { metadataBase: new URL(base) } : {}),
+    // Next adds the base path (/crono) to the image on its own: only the origin.
+    ...(base ? { metadataBase: new URL(new URL(base).origin) } : {}),
     title,
     description,
     robots,
