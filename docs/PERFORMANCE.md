@@ -157,3 +157,16 @@ La pantalla sale idéntica y con la misma cantidad de pedidos. Es una simulació
 
 - **Costo:** cada pantalla abierta lee una vez más por mensaje, porque el aviso lento sigue llegando. Es lo mismo que ya pasaba al avanzar de actividad.
 - **Los mensajes a equipos no cambiaron:** se confirman en 0,24 s y llegan en unos 0,7 s.
+
+## Lectura para ProDeck — 28/12/2026
+
+`GET /api/pantalla/reunion` hace una sola consulta a la base por pedido. Medido en la Mac contra la compilación de producción y la base local, con una iglesia inventada de 152 reuniones y una en vivo de cinco actividades. La respuesta pesa 1,1 KB.
+
+| Caso | Pedidos | Mediana | p95 | Máximo |
+|---|---:|---:|---:|---:|
+| Un pedido cada 5 s, como ProDeck | 12 | 48 ms | 57 ms | 57 ms |
+| Pedidos seguidos | 200 | 6,3 ms | 10,5 ms | 20,3 ms |
+| Sin clave (401, no consulta la base) | 100 | 1,1 ms | 1,9 ms | 3,9 ms |
+| Solo la función de la base, conexión nueva | 30 | 9,3 ms | 14,2 ms | 14,7 ms |
+
+Publicado hay que sumar la red entre la cabina, Vercel y Supabase: falta medirlo.

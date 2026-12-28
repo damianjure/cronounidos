@@ -126,4 +126,5 @@ it("keeps owner, grants, security and settings of the three functions", async ()
   } finally {
     await before.db.close();
   }
-});
+  // Rebuilds the database: under a loaded full run it has taken 48 s.
+}, 120_000);

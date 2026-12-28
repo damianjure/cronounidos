@@ -1487,6 +1487,15 @@ Aprobado por el propietario sobre boceto. Es `/reuniones/[id]`, lo que abre «Co
 - **En el chat:** el mensaje dice título, día y hora. La vista previa lleva una imagen con la fecha, el título y el horario, en los colores de la tarjeta de énfasis. La página pide a los buscadores que no la muestren.
 - **Portada:** `/` lleva al ingreso o a Inicio. «Ver agenda pública» se quitó del ingreso, de la salida, de la espera de aprobación y de la invitación; en el resto de la app se dice «enlace público».
 
+### «Conectar ProDeck» en Administración › Iglesia — 28/12/2026
+
+- **Lugar:** plegado al final de Iglesia, que solo ve Admin (pedido del propietario: no va en Calendario, porque no todos usan ProDeck). Usa el mismo pliegue que las ayudas de página (`page-help`).
+- **Sin clave:** una frase, «Todavía no hay una clave.» y «Crear clave».
+- **Recién creada:** la dirección y la clave, cada una con su botón para copiar, y el aviso de que la clave se muestra una sola vez.
+- **Con clave:** desde cuándo está activa, la dirección para copiar, «Regenerar clave» y «Anular clave»; las dos preguntan antes y dicen que ProDeck deja de leer. Si una falla, la clave recién creada sigue a la vista.
+- **Texto que salió:** «Datos que ve la agenda pública.», arriba de Iglesia: con la clave en la misma pantalla ya no vale para todo, y la tarjeta de la dirección ya lo dice.
+
+
 ## Parte 11 · Proceso, historial y referencias
 
 Cómo se revisa una pantalla, auditorías, referencias, documentos relacionados y el enlace al historial de la UI en el celular de noviembre.

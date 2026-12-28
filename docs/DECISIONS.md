@@ -1754,3 +1754,10 @@ Decidido por el propietario sobre boceto («No quiero que vean próximas reunion
 - **El enlace de una reunión sigue abriendo sin ingresar.** Es para pastores, líderes y colaboradores que sirven en ella, no para visitas; por eso muestra los minutos. No es privado: lo abre cualquiera que lo reciba, así que nunca lleva nombres. «Ver personas» abre el programa completo y pide la cuenta.
 - **Terminada o cancelada:** el enlace lo dice, en vez de «No encontramos esta reunión». No muestra el programa ni lleva a otras reuniones.
 - El detalle de la pantalla está en [DESIGN-PANTALLAS](DESIGN-PANTALLAS.md#enlace-de-una-reunión--27122026).
+
+## ProDeck lee la reunión de Crono US — 28/12/2026
+Decidido por el propietario.
+- ProDeck, la app de escritorio de la cabina, consulta a Crono US cada pocos segundos con una clave. Crono US solo responde: ProDeck no controla el vivo.
+- Hay una clave por iglesia. Solo Admin la crea, la regenera o la anula, y se muestra una sola vez.
+- La clave va en **Administración › Iglesia**, no en Calendario: no todos van a usar ProDeck y no tiene que ocupar una pantalla de uso diario.
+- Nunca salen borradores, notas, indicaciones, nombres de personas o invitados, mensajes, anuncios, archivos ni enlaces internos.

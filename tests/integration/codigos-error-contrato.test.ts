@@ -371,6 +371,12 @@ const reshapedLater = [
   "public_meeting_card",
   // El mensaje de escenario avisa también antes de iniciar: función nueva.
   "broadcast_waiting_stage_message",
+  // lectura_pantalla_externa (28/12/2026): funciones nuevas, para ProDeck. Las
+  // cuida external-screen.test.ts.
+  "external_screen",
+  "regenerate_screen_key",
+  "revoke_screen_key",
+  "screen_key_status",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
