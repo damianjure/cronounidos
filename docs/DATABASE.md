@@ -401,14 +401,14 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - Para apagarla: `select cron.unschedule('crono-unidos-keep-awake');`.
 - Pruebas: `tests/integration/keep-app-awake.test.ts`.
 
-## Lectura para una pantalla externa (migración `20270218132300`, 28/12/2026; NO aplicada al Supabase real)
+## Lectura para una pantalla externa (migración `20270218132300`, 28/12/2026, aplicada)
 
 La usa `GET /api/pantalla/reunion`, que consulta ProDeck. Sigue el modelo del calendario suscripto.
 
 - `private.external_screen_keys`: una fila por iglesia con el hash de la clave; el texto de la clave no se guarda. RLS activo y sin permisos para `anon`, `authenticated` ni `service_role`.
 - `regenerate_screen_key(p_org)`, `revoke_screen_key(p_org)` y `screen_key_status(p_org)`: solo Admin de esa iglesia; cualquier otra cuenta recibe `42501`.
 - `external_screen(p_token)`: de solo lectura (`stable`) y ejecutable solo por `service_role`. Clave desconocida o anulada: `null`, y la ruta contesta 401 igual que sin clave.
-- **Qué reunión devuelve, en orden:** la que está en vivo; la próxima de hoy que todavía no debería haber terminado; la terminada hoy; la próxima publicada. Las fechas usan la zona horaria de la iglesia. Quedan afuera las reuniones de equipo y las paralelas, y un vivo sin cerrar deja de contar a las 24 horas. «Terminada hoy» mira la fecha de la reunión: si empezó a la noche y se cierra pasada la medianoche, deja de salir al cerrarla.
+- **Qué reunión devuelve, en orden:** la que está en vivo; la próxima de hoy que todavía no debería haber terminado; la terminada hoy; la próxima publicada. Las fechas usan la zona horaria de la iglesia. Quedan afuera las reuniones de equipo y las paralelas, y un vivo sin cerrar deja de contar a las 24 horas. «Terminada hoy» vale también para la de ayer que se cierra pasada la medianoche.
 - **Estados:** `running`, `interrupted` y `finished` son los mismos de `meeting_live_state`. Una interrupción pedida y sin confirmar sigue siendo `running`. Al reanudar, `blockStartedAt` se corre para no contar la pausa. Sin empezar, `live` es `null`.
 - **Bloques:** los de la revisión publicada o, en vivo, la que se está usando; sin los encabezados. Un tiempo libre se llama «Libre». `activeBlockId` es `null` si la actividad activa pasó a ser un encabezado. Las canciones salen solo de `repertoire_shared`.
 - **Dos listas cerradas de campos:** la función arma campo por campo y `src/lib/external-screen/model.ts` descarta cualquier otro. Para agregar un campo hay que tocar las dos.

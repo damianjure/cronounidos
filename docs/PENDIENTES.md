@@ -268,7 +268,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ### En producción o con cuenta real (17)
 
-- [ ] ProDeck: con el OK del propietario, aplicar la migración `20270218132300` al Supabase real antes de publicar, crear la clave en Administración › Iglesia y ver el orden y el bloque en vivo en el ProDeck de la cabina. (lectura para ProDeck, 28/12/2026)
+- [ ] ProDeck: cuando incorpore la lectura de Crono US (hoy no la tiene), crear la clave en Administración › Iglesia, ver el orden y el bloque en vivo en la cabina y medir cuánto tarda en producción. (lectura para ProDeck, 28/12/2026)
 - [ ] Probar una invitación por correo real de punta a punta en `/registro` (la plantilla quedó pegada en el Supabase real el 21/12/2026). (Pasada F1, 18/11/2026)
 - [ ] Probar en producción el alta con aprobación (#410) de punta a punta: que un Responsable (no admin) pida una persona y Administración la apruebe y la rechace. El 12/12/2026 ya se comprobó sin guardar nada: ingreso, vista de lectura (responsables y canciones) y editor sobre un borrador; no había pedidos pendientes. (cierre y prueba en producción, 12/12/2026)
 - [ ] Autor de las 326 canciones importadas con «Crédito pendiente»: completar desde `Creditos.csv` cuando se verifique. (importación del repertorio, 11/12/2026)

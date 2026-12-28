@@ -618,6 +618,26 @@ describe("the live", () => {
       live: null,
     });
   });
+
+  it("one of yesterday closed after midnight still shows as finished", async () => {
+    const { token } = await createKey();
+    await published("La que viene", 2);
+    const m = await published("Vigilia", -1, "22:00");
+    await step(await start(m.meetingId), "close");
+    expect(await read(token)).toMatchObject({
+      meeting: { title: "Vigilia" },
+      live: { status: "finished" },
+    });
+    // The next day it gives way to the next meeting.
+    await db.query(
+      "update public.meeting_live_state set closed_at = closed_at - interval '1 day' where meeting_id = $1",
+      [m.meetingId],
+    );
+    expect(await read(token)).toMatchObject({
+      meeting: { title: "La que viene" },
+      live: null,
+    });
+  });
 });
 
 it("the read cannot write: Postgres runs it as STABLE", async () => {

@@ -94,7 +94,8 @@ begin
 
   -- Main meetings only, like the church calendar. In this order: the one that is
   -- live (one nobody closed stops counting after a day); the next of today; the
-  -- one that finished today; and then by date.
+  -- one that finished today, also when it was yesterday's and closed after
+  -- midnight; and then by date.
   select c.* into m from (
     select mt.id, coalesce(r.title, mt.title) as title, r.id as revision_id, r.scheduled_start,
       l.status, l.active_block_id, l.started_at,
@@ -108,7 +109,7 @@ begin
       and (
         (l.status in ('running', 'interrupted') and l.started_at > now() - interval '24 hours')
         or (l.meeting_id is null and mt.status = 'published' and coalesce(r.local_date, mt.date) >= v_today)
-        or (l.status = 'finished' and coalesce(r.local_date, mt.date) = v_today))
+        or (l.status = 'finished' and v_today in (coalesce(r.local_date, mt.date), (l.closed_at at time zone v_zone)::date)))
   ) c
   order by case
       when c.status in ('running', 'interrupted') then 0
