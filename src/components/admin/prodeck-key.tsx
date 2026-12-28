@@ -59,14 +59,16 @@ export function ProDeckKey({
   const [dialog, confirm] = useConfirm();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ProDeckKeyResult | null>(null);
+  // Kept apart: a later failure must not take away a key shown only once.
+  const [done, setDone] = useState<ProDeckKeyResult | null>(null);
   const run = (action: typeof regenerateProDeckKey) =>
     startTransition(async () => {
-      setResult(
-        await action(orgId).catch(() => ({
-          ok: false,
-          message: "No se pudo completar. Revisá la conexión y reintentá.",
-        })),
-      );
+      const answer = await action(orgId).catch(() => ({
+        ok: false,
+        message: "No se pudo completar. Revisá la conexión y reintentá.",
+      }));
+      setResult(answer);
+      if (answer.ok) setDone(answer);
     });
   const regenerate = async () => {
     const ok = await confirm({
@@ -89,7 +91,7 @@ export function ProDeckKey({
     if (ok) run(revokeProDeckKey);
   };
   // The answer of this visit is newer than what the page loaded with.
-  const active = result?.ok ? result.key !== undefined : createdAt !== null;
+  const active = done ? done.key !== undefined : createdAt !== null;
   return (
     <section
       className="panel stack-compact"
@@ -100,7 +102,7 @@ export function ProDeckKey({
       <p className="muted">
         Muestra en la cabina el orden de la reunión y la actividad en vivo.
       </p>
-      {!result?.ok && (
+      {!done && (
         <p className="muted">
           {createdAt
             ? `Clave activa desde el ${since(createdAt)}.`
@@ -108,7 +110,7 @@ export function ProDeckKey({
         </p>
       )}
       {active && <Copyable label="Dirección" value={address} />}
-      {result?.key && <Copyable label="Clave" value={result.key} />}
+      {done?.key && <Copyable label="Clave" value={done.key} />}
       {result && (
         <p
           className={result.ok ? "form-message" : "form-message error"}

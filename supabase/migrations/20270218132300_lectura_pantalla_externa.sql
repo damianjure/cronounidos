@@ -18,19 +18,19 @@
 -- drop function public.regenerate_screen_key(uuid);
 -- drop table private.external_screen_keys;
 
-create table private.external_screen_keys (
+create table if not exists private.external_screen_keys (
   org_id uuid primary key references public.organizations(id) on delete cascade,
   token_hash text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
   version integer not null default 1 check (version > 0),
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
-create index external_screen_keys_created_by_idx on private.external_screen_keys(created_by);
+create index if not exists external_screen_keys_created_by_idx on private.external_screen_keys(created_by);
 alter table private.external_screen_keys enable row level security;
 revoke all on private.external_screen_keys from public, anon, authenticated;
 
 -- Creates or replaces the key. The token is returned this once.
-create function public.regenerate_screen_key(p_org uuid) returns jsonb
+create or replace function public.regenerate_screen_key(p_org uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   v_token text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
@@ -49,7 +49,7 @@ end $$;
 revoke all on function public.regenerate_screen_key(uuid) from public, anon;
 grant execute on function public.regenerate_screen_key(uuid) to authenticated;
 
-create function public.revoke_screen_key(p_org uuid) returns boolean
+create or replace function public.revoke_screen_key(p_org uuid) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
   if not private.is_member(p_org) or not private.can(p_org, 'administer') then
@@ -62,7 +62,7 @@ revoke all on function public.revoke_screen_key(uuid) from public, anon;
 grant execute on function public.revoke_screen_key(uuid) to authenticated;
 
 -- For the settings screen: since when there is a key, never the hash.
-create function public.screen_key_status(p_org uuid) returns jsonb
+create or replace function public.screen_key_status(p_org uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not private.is_member(p_org) or not private.can(p_org, 'administer') then
@@ -74,7 +74,7 @@ end $$;
 revoke all on function public.screen_key_status(uuid) from public, anon;
 grant execute on function public.screen_key_status(uuid) to authenticated;
 
-create function public.external_screen(p_token text) returns jsonb
+create or replace function public.external_screen(p_token text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v_org uuid;

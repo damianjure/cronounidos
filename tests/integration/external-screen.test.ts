@@ -493,6 +493,9 @@ describe("what it says", () => {
     expect(applied.meeting?.blocks.map((b) => b.id)).toContain(
       applied.live?.activeBlockId,
     );
+    // The activity keeps the time it had: it did not start again.
+    expect(live.live?.blockStartedAt).toBeTruthy();
+    expect(applied.live?.blockStartedAt).toBe(live.live?.blockStartedAt);
   });
 });
 
@@ -578,10 +581,23 @@ describe("the live", () => {
       m.meetingId,
       "interrupt",
     ]);
-    expect((await read(token))?.live).toMatchObject({
+    const paused = (await read(token))?.live;
+    expect(paused).toMatchObject({
       status: "interrupted",
       activeBlockId: s.activeBlockId,
     });
+    expect(paused?.blockStartedAt).toBeTruthy();
+    // Resuming moves the start forward by the pause, so it is never counted.
+    await new Promise((done) => setTimeout(done, 1100));
+    await rpc(coordinator, "resume_live", [m.meetingId, s.activeBlockId, null]);
+    const resumed = (await read(token))?.live;
+    expect(resumed).toMatchObject({
+      status: "running",
+      activeBlockId: s.activeBlockId,
+    });
+    expect(Date.parse(resumed!.blockStartedAt!)).toBeGreaterThan(
+      Date.parse(paused!.blockStartedAt!),
+    );
   });
 
   it("finished shows until another one of today takes its place", async () => {
