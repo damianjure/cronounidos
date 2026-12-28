@@ -9,10 +9,12 @@
  *
  * Light theme on :root; .dark overrides only what changes. Tokens not redefined
  * under .dark keep the same value in both themes. ::backdrop is listed because
- * dialog backdrops do not inherit custom properties in every browser.
+ * dialog backdrops do not inherit custom properties in every browser, and
+ * .login-field because the login's plum side looks the same in both themes.
  */
 :root,
-::backdrop {
+::backdrop,
+.login-field {
   /* Grafito y Ciruela, adjusted: DECISIONS.md, 13/12/2026. */
   --bg: #ebeef2;
   --panel: #f8f9fb;
@@ -72,6 +74,10 @@
   --text-weekday: min(1rem, max(16px, 4.6vw));
   --text-fixed-box: min(0.875rem, max(14px, 4.5vw));
   --text-2xl: 2.25rem;
+  /* The login's greeting (28/12/2026): 36 px on a phone, capped like the
+     titles, and up to 64 px beside the form. */
+  --text-login-hero: min(2.25rem, max(36px, 10vw));
+  --text-login-hero-wide: clamp(3rem, 5.4vw, 4rem);
   --text-title: 1.75rem;
   --text-coverage-total: 1.6rem;
   --text-print-body: 11pt;
@@ -153,6 +159,7 @@
   /* Activity type icon beside titles in the editor and the block picker. */
   --icon-size-block: 19px;
   /* Google sign-in mark: fixed brand colors, same in every theme. */
+  --google-surface: #ffffff;
   --google-red: #ea4335;
   --google-blue: #4285f4;
   --google-yellow: #fbbc05;
@@ -192,6 +199,7 @@
   --emphasis-bg: #4a2b3f;
   --emphasis-fg: #fbf4f7;
   --emphasis-muted: #dcc5d2;
+  --emphasis-good: #a9ecbd;
   --emphasis-btn-bg: #fbf4f7;
   --emphasis-btn-fg: #4a2b3f;
   /* Edge of the emphasis card: invisible in light, a 3:1 line in dark. */

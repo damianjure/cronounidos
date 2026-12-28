@@ -784,9 +784,19 @@ El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de l
 **Lectura de la copia (25/12/2026).** Arriba van la pastilla «Sin conexión · Solo lectura», el título, «Copia guardada el {fecha}, {hora}. Para responder o ver el vivo necesitás conexión.» (sin copia usable, solo la segunda frase) y «Reintentar». «Lo mío» tiene una tarjeta por reunión con una fila por asignación: actividad, «función · equipo» y estado a la derecha. «Programas guardados» tiene una tarjeta por reunión con hora, nombre y duración en columnas, y el Setlist con canción y artista. Aire: 12 en la tarjeta, 8 entre tarjetas y 20 entre grupos.
 
 
-### Ingreso en un solo paso — 12/12/2026
+### Ingreso: «Tu lugar» — 28/12/2026
 
-`/ingresar` muestra correo y contraseña juntos y un único botón «Ingresar» (sin «Continuar con mi correo»). «Olvidé mi contraseña» va en la fila de la etiqueta «Contraseña» y «Mostrar/Ocultar» es un ojo de 44 px dentro del campo. El aviso «Ingresá un correo válido.» sale al tocar «Ingresar». El encabezado de las pantallas sin sesión dice «Crono Unidos» (sin «Unidos para Servir»); el resto de la app sigue con «Crono US» hasta que el propietario unifique el nombre. Decisión en DECISIONS.md.
+Aprobado por el propietario sobre tres bocetos animados ([wireframes/ingreso-animado](wireframes/ingreso-animado/index.html), opción A). Reemplaza en `/ingresar` la tarjeta centrada del 12/12/2026; registro, recuperar, clave nueva y salida siguen con su tarjeta.
+
+- **La idea:** una reunión de ejemplo con ocho personas confirmadas y un puesto vacío, «Vos». Son iniciales inventadas; nunca muestra datos reales. Es un adorno (`aria-hidden`), salvo «Hay un lugar para vos.», que se lee.
+- **Celular y tablet (hasta 1023 px):** franja ciruela arriba con la marca, la frase, «Domingo 19:00», «8 de 9 confirmados» y la fila de caras; debajo, el formulario. Marca, frase y formulario comparten una columna de hasta 380 px. El título «Entrá a tu equipo» queda para lectores de pantalla.
+- **Escritorio (desde 1024 px):** dos columnas, 1,25 y 1. A la izquierda, el programa en su línea de tiempo; a la derecha, el formulario con su título.
+- **El ciruela no cambia entre claro y oscuro:** `.login-field` usa siempre los tokens claros (`tokens.css`).
+- **Formulario:** correo y contraseña juntos, sin paso intermedio. «Continuar con Google» es el único botón relleno; «Ingresar» va con borde (relleno solo si Google está apagado). Bajo Google: «Google solo nos da tu nombre, correo y foto.» «Olvidé mi contraseña» va en la fila de la etiqueta y el ojo de 44 px, dentro del campo. «Ingresá un correo válido.» sale al tocar «Ingresar».
+- **Movimiento:** se dibuja la línea, llegan las ocho caras una por una, la cuenta sube con ellas y el puesto vacío llama dos veces. Termina antes de 5 s y no se repite. El formulario se usa desde el primer instante y nada lo demora.
+- **El puesto responde:** al escribir el correo muestra su primera letra. Mientras se ingresa lleva un tilde y la cuenta dice «Equipo completo» (300 ms después, para que un rechazo inmediato no lo muestre). Si el ingreso falla, vuelve a «8 de 9 confirmados».
+- **Con «reducir movimiento»** aparece terminado, sin animación.
+- **Medidas propias, solo acá:** frase de 36 px en el celular y hasta 64 en escritorio (`--text-login-hero`), caras de 28 y 36 px, puesto de 48. Botones de 44 px y nada bajo 14 px, como en el resto de la app. `medir-aire.mjs` marca sangría porque la franja va de borde a borde: es a propósito.
 
 
 ### Componentes y bibliotecas preparados
@@ -798,7 +808,7 @@ El [bootstrap de octubre](BOOTSTRAP-DESIGN.md) es un registro histórico. Los co
 
 Ingreso, registro, recuperar y clave nueva. Aprobado por el propietario el 12/12/2026.
 
-- **Ingreso en un paso:** correo y contraseña juntos, «Olvidé mi contraseña» en la fila de la etiqueta.
+- **Ingreso:** desde el 28/12/2026 tiene su propio diseño, «Ingreso: «Tu lugar»» (arriba).
 - **Contraseña:** el ojo va dentro del campo (ingreso y clave nueva). El registro conserva la casilla «Mostrar contraseñas».
 - **Errores:** el de un campo se dice una sola vez, debajo del campo, y se borra al editarlo. El recuadro del formulario queda para lo que no es de un campo.
 - **Recuperar:** al enviar, «Revisá tu correo» reemplaza al formulario, con «Reenviar en 60 s», «Usar otro correo» y «Volver a Ingresar».
@@ -1348,7 +1358,7 @@ Se prueba en estas dos pantallas antes de llevarlo al resto de la app (reemplaza
 - **Contenidos con un solo selector** (reemplaza «Por reunión · Catálogo» y las cuatro pastillas): «Por reunión» y, bajo «Catálogo», Series, Anuncios, Mensajes y Recursos (`CatalogPicker`), con «＋» en la misma fila. Sin el título «Contenidos reutilizables» (queda para lectores de pantalla) ni la cantidad. Elegir no vuelve a pedir nada y lo escrito se conserva.
 - **Al apretar:** las filas se tiñen y las pestañas y botones además se achican, al instante y volviendo despacio. **Lo ancho no se achica** (botones a todo el ancho, filas de «Más» y de listas, pliegues): el borde se corre del dedo y el toque se pierde. Las filas se tiñen y los botones anchos se oscurecen (`--press-dim`, 0,92). La fila de canción no lleva flecha: toda la fila abre.
 - **Lo elegido en un conmutador gris** (Calendario/Lista, Puestos/Personas, secciones de la reunión, pestañas de Recursos) lleva un borde de acento de 1 px, no una caja más clara (15/12/2026). Los subrayados de las pestañas de contenido y los filtros rellenos no cambian.
-- **Animaciones (15/12/2026):** una sola por acción, de hasta 360 ms, y nada que mueva el contenido bajo el dedo. Lo que se abre dentro de una pantalla (contenido de un pliegue) entra con fundido de opacidad, `--duration-fade` (150 ms); la pantalla ya entra con `RouteArrival` y no se duplica. El texto «Guardado» cambia de color con el mismo tiempo. **Sin animación:** la consola En vivo, las matrices y tablas, las listas al desplazarse y el ingreso. Con «reducir movimiento» no hay ninguna.
+- **Animaciones (15/12/2026):** una sola por acción, de hasta 360 ms, y nada que mueva el contenido bajo el dedo. Lo que se abre dentro de una pantalla (contenido de un pliegue) entra con fundido de opacidad, `--duration-fade` (150 ms); la pantalla ya entra con `RouteArrival` y no se duplica. El texto «Guardado» cambia de color con el mismo tiempo. **Sin animación:** la consola En vivo, las matrices y tablas y las listas al desplazarse. El ingreso salió de esta lista el 28/12/2026: tiene una entrada propia de menos de 5 s que no toca el formulario («Ingreso: «Tu lugar»»). Con «reducir movimiento» no hay ninguna.
 - **Filas del Catálogo:** 12 px arriba y abajo, título y detalle juntos; 16 px entre las pestañas de Recursos y el selector.
 
 ### Mi cuenta y orden de canciones (wireframes aprobados 15/12/2026)

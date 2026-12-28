@@ -1,5 +1,15 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Ingreso con movimiento: «Tu lugar» — 28/12/2026
+
+El propietario pidió una pantalla de ingreso con más carácter, mirando la de caja chica, y eligió la opción A de tres bocetos animados («Construí «Tu lugar»»).
+
+- **Qué es:** una reunión de ejemplo a la que le falta una persona, vos. Al escribir el correo, tu inicial ocupa el puesto. Detalle en [DESIGN-PANTALLAS](DESIGN-PANTALLAS.md), «Ingreso: «Tu lugar»».
+- **Reemplaza** la regla del 15/12/2026 que dejaba el ingreso sin animación. Sigue sin demoras: el formulario se usa desde el primer instante.
+- **Un solo botón relleno:** «Continuar con Google». «Ingresar» pasa a llevar borde.
+- **La nota de Google es una línea:** «Google solo nos da tu nombre, correo y foto.»
+- **El logo se hace después** y no traba esta pantalla: solo cambia la marca de arriba a la izquierda.
+
 ## Volver en vivo, puesto vacío y plantillas — 26/12/2026
 
 Decisión del propietario, construida el mismo día con el boceto de las tres aprobado («Sí, aprobados»).
