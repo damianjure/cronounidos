@@ -69,7 +69,7 @@ describe("publishing", () => {
       mailFrom8: false,
     });
     const screen = await open({ canShare: true, publicAgenda: false });
-    expect(screen.textContent()).not.toContain("Ver agenda pública");
+    expect(screen.textContent()).not.toContain("Ver enlace público");
     await click(screen, "Publicar");
     expect(env.confirm.mock.calls[0][0]).toMatchObject({
       title: "¿Publicar la reunión?",
@@ -88,7 +88,7 @@ describe("publishing", () => {
     });
     expect(env.toast.dismiss).toHaveBeenCalledWith("editor-save");
     expect(env.toast.success).not.toHaveBeenCalled();
-    expect(screen.textContent()).toContain("Ver agenda pública");
+    expect(screen.textContent()).toContain("Ver enlace público");
     expect(onPublished).not.toHaveBeenCalled();
   });
 

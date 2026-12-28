@@ -8,6 +8,7 @@ import { ShareLinkActions } from "@/components/meeting/share-link-actions";
 import { appBasePath, appPath } from "@/lib/app-path";
 import { publicAgendaUrl } from "@/lib/share";
 import {
+  publicWhen,
   activeCount,
   defaultTeamOptions,
   lockedTeamFields,
@@ -178,7 +179,7 @@ export function ShareProgram({
       <ShareLinkActions
         meetingId={program.meetingId}
         title={program.title}
-        date={program.date}
+        when={publicWhen(program)}
       />
       {!preview ? (
         <div className="share-program-config no-print">

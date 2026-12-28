@@ -107,6 +107,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Mi área, hoy «Equipo» (`/mi-area`) — revisada entera el 02/12/2026](#mi-área-hoy-equipo-mi-area--revisada-entera-el-02122026)
   - [Descripción del rol al elegirlo — etapa 6.2 (25/11/2026)](#descripción-del-rol-al-elegirlo--etapa-62-25112026)
   - [Mejoras visuales, etapa E8 (Agenda pública) — 07/12/2026](#mejoras-visuales-etapa-e8-agenda-pública--07122026)
+  - [Enlace de una reunión — 27/12/2026](#enlace-de-una-reunión--27122026)
 - [Parte 11 · Proceso, historial y referencias](#parte-11--proceso-historial-y-referencias)
   - [Revisión de flujo — antes de tocar una pantalla (aprobada el 03/12/2026)](#revisión-de-flujo--antes-de-tocar-una-pantalla-aprobada-el-03122026)
   - [Auditoría de CSS y componentes — 20/11/2026](#auditoría-de-css-y-componentes--20112026)
@@ -1472,9 +1473,19 @@ Debajo de cada selector de rol (nivel por equipo y «Rol especial» en la ficha 
 
 ### Mejoras visuales, etapa E8 (Agenda pública) — 07/12/2026
 
-- **Cabecera (opción 16):** la próxima reunión va en la tarjeta de énfasis, con el rótulo «PRÓXIMA REUNIÓN» (mayúscula permitida dentro de la tarjeta de énfasis), el día, la hora de inicio y «Agendar» / «Cómo llegar» en la letra de la tarjeta. Sigue sin mostrar cuánto dura la reunión.
-- **«El programa» a la vista:** debajo, las actividades públicas de esa reunión con su hora (800, tabular), separadas por líneas finas, y «Ver horario completo» como botón de texto. Salen de la misma lectura pública de antes (`public_agenda`): ni personas ni notas internas. Las reuniones siguientes quedan en una fila cada una.
-- **Iglesia, título y serie (08/12/2026):** el rótulo dice «Próxima reunión · {iglesia}»; debajo va el título de la reunión en 20/800, con la serie en gris claro al lado («· Serie»). Salen de `public_meeting_header`, solo de reuniones publicadas; si la lectura falla, la tarjeta queda como antes. «Agendar» usa el título.
+Reemplazada el 27/12/2026: la portada ya no muestra reuniones. Lo vigente es lo que sigue.
+
+### Enlace de una reunión — 27/12/2026
+
+Aprobado por el propietario sobre boceto. Es `/reuniones/[id]`, lo que abre «Copiar enlace» y «Compartir por WhatsApp». Se ve sin cuenta y es para quienes sirven en la reunión.
+
+- **Publicada:** tarjeta de énfasis con la iglesia en rótulo, el título (28), la serie, el día y «10:00 a 11:30». Dos botones: «Ver personas» (lleno; abre el programa completo y pide la cuenta) y «Agendar» (contorno), con «Los nombres se ven con tu cuenta.» debajo. Sin «Cómo llegar»: quien sirve ya sabe dónde es; la dirección va en el evento de «Agendar».
+- **«El programa»:** al lado del título, cuántas actividades y cuánto dura todo; en cada fila, hora, actividad y minutos. «Ahora» marca la que está en curso.
+- **Última actualización:** día y hora de la última publicación, al pie, para saber si el enlace que se mandó antes cambió.
+- **Hora:** la de la primera actividad pública. La citación interna no se muestra ni se manda por WhatsApp.
+- **Terminada o cancelada:** tarjeta común con «Esta reunión ya terminó» o «Esta reunión se canceló», título, día y hora, iglesia y «Ir a Inicio». Sin programa ni otras reuniones.
+- **En el chat:** el mensaje dice título, día y hora. La vista previa lleva una imagen con la fecha, el título y el horario, en los colores de la tarjeta de énfasis. La página pide a los buscadores que no la muestren.
+- **Portada:** `/` lleva al ingreso o a Inicio. «Ver agenda pública» se quitó del ingreso, de la salida, de la espera de aprobación y de la invitación; en el resto de la app se dice «enlace público».
 
 ### «Conectar ProDeck» en Administración › Iglesia — 28/12/2026
 

@@ -2,6 +2,7 @@
 
 - **Objetivo:** que el Pastor vea el programa y pida algo a un equipo, y que una persona sin cuenta vea la agenda.
 - **Rol:** Pastor (Consulta) y visitante sin cuenta.
+- **Al 27/12/2026:** sin cuenta ya no se ve la agenda. La portada lleva al ingreso y solo abre el enlace de una reunión ([DECISIONS](../DECISIONS.md)). Lo del «visitante sin cuenta» que sigue es histórico.
 - **Estado:** «Antes» = implementado (leído en el código el 24/11/2026). «Después» = **propuesta, no aprobada**.
 - **Fuente:** `src/app/(interno)/inicio/page.tsx`, `src/app/(interno)/pedidos/page.tsx`, `src/lib/nav.ts`, `src/app/page.tsx`, `src/app/ingresar`
 

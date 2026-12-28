@@ -204,7 +204,7 @@ Las siguientes decisiones son requisitos cerrados (17 preguntas):
 4. Permisos granulares configurables por equipo y acción.
 5. Roles/puestos por plantilla editables por reunión: críticos, obligatorios y opcionales.
 6. Invitado: solo horarios, nombres de actividades y duración.
-7. Página pública de reuniones publicadas y enlace individual por reunión.
+7. Enlace individual por reunión. La página pública con la lista se quitó el 27/12/2026 (ver «Sin cuenta no hay lista de reuniones»).
 8. Lectura interna de equipos, canciones, recursos y notas definida por permisos.
 9. Duplicación con casillas para elegir estructura, responsables, canciones, anuncios, notas y recursos.
 10. Confirmaciones duplicadas vuelven SIEMPRE a pendiente.
@@ -1747,6 +1747,13 @@ Decidido por el propietario sobre bocetos («Construila»).
 - Hoy se marca siempre. El filtro elegido se conserva al cambiar de mes.
 - Reemplaza el punto neutro del 10/12/2026 y, en parte, la salida de «Próximas reuniones» del 04/12/2026.
 - **Reuniones terminadas (26/12/2026, pedido del propietario):** quedan en el calendario, para las mismas personas que ya las veían antes de terminar. Dicen «Finalizada» y no muestran confirmaciones. Las canceladas siguen fuera. En los días pasados que serviste, el número va pintado y dice «Te tocó»; con el puesto; cuentan solo los confirmados.
+
+## Sin cuenta no hay lista de reuniones — 27/12/2026
+Decidido por el propietario sobre boceto («No quiero que vean próximas reuniones»; «está hecho para las personas que están dentro de la gestión de la reunión»).
+- **La portada (`/`) no muestra nada propio:** sin sesión lleva al ingreso; con sesión, a Inicio. Reemplaza la «Agenda» con «Reuniones abiertas a todos» (E8, 07/12/2026). La base tampoco entrega la lista a quien no tiene cuenta.
+- **El enlace de una reunión sigue abriendo sin ingresar.** Es para pastores, líderes y colaboradores que sirven en ella, no para visitas; por eso muestra los minutos. No es privado: lo abre cualquiera que lo reciba, así que nunca lleva nombres. «Ver personas» abre el programa completo y pide la cuenta.
+- **Terminada o cancelada:** el enlace lo dice, en vez de «No encontramos esta reunión». No muestra el programa ni lleva a otras reuniones.
+- El detalle de la pantalla está en [DESIGN-PANTALLAS](DESIGN-PANTALLAS.md#enlace-de-una-reunión--27122026).
 
 ## ProDeck lee la reunión de Crono US — 28/12/2026
 Decidido por el propietario.

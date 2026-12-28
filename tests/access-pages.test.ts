@@ -24,12 +24,11 @@ import System from "@/app/demo/sistema/page";
 import Agenda from "@/app/demo/cronograma/page";
 import Editor from "@/app/demo/editor/page";
 
-it("offers sign in and the public agenda after sign out", () => {
+it("offers only to sign in again after sign out", () => {
   const html = renderToStaticMarkup(createElement(LogoutCleanup));
   expect(html).toContain('href="/ingresar"');
-  expect(html).toContain('href="/"');
   expect(html).toMatch(/button-primary[^>]*>Ingresar/);
-  expect(html).toMatch(/button-outline[^>]*>Ver agenda pública/);
+  expect(html).not.toContain("agenda");
 });
 
 beforeEach(() => {

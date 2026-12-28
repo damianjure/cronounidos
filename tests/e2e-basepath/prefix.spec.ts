@@ -168,7 +168,7 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
     .click();
   await expect(page).toHaveURL(/\/crono\/salida$/);
   await expect(
-    page.getByText("Ya podés volver a la agenda pública."),
+    page.getByText("Borramos la copia guardada en este dispositivo."),
   ).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => caches.keys()))
@@ -258,7 +258,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   );
   expect(publicResponse.status()).toBe(200);
   const publicHtml = await publicResponse.text();
-  expect(publicHtml).toContain("Agenda de la reunión");
+  expect(publicHtml).toContain("El programa");
   expect(publicHtml).toContain(activity);
   expect(publicHtml).not.toContain(noteText);
   await page.goto(`${prefix}/cronograma/${meetingId}/ver`);

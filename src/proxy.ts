@@ -14,6 +14,7 @@ import {
   SESSION_UNCHECKED,
   asksWhileReading,
   hasAuthCookie,
+  signInUrl,
   unverifiedSubject,
 } from "@/lib/session-expired";
 // Pages that work without a session: a 503 here would block the login itself.
@@ -48,6 +49,7 @@ export async function proxy(request: NextRequest) {
   let revokeOffline = false;
   // Lo que se sabe de la sesión; null = no se pudo saber (la página pregunta).
   let session: "valid" | "none" | typeof SESSION_UNCHECKED | null = null;
+  const frontPage = request.nextUrl.pathname === "/";
   const c = supabaseConfig();
   if (c) {
     const supabase = createServerClient(c.url, c.key, {
@@ -94,7 +96,17 @@ export async function proxy(request: NextRequest) {
   if (session) headers.set(SESSION_HEADER, session);
   headers.set(PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   if (expired) headers.set(EXPIRED_HEADER, "1");
-  const response = NextResponse.next({ request: { headers } });
+  // The front page shows nothing of its own (owner, 27/12/2026): without a
+  // session it is the sign-in, with one it is Inicio. Decided here and not in
+  // the page, which would first show its loading skeleton.
+  const response = frontPage
+    ? NextResponse.redirect(
+        new URL(
+          appPath(session === "valid" ? "/inicio" : signInUrl(null, expired)),
+          request.url,
+        ),
+      )
+    : NextResponse.next({ request: { headers } });
   authCookies.forEach(({ name, value, options }) =>
     response.cookies.set(name, value, options),
   );

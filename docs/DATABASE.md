@@ -273,6 +273,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 | `20261029090600_live_participants` | Aditiva: `get_live_snapshot` suma `participants` por bloque (`kind`, `name`, `role`). El nombre de una persona solo para Producción, `read_people` o la propia persona; un grupo solo por su nombre; los «No disponible» no salen |
 | `20261029090700_admin_report_participants` | Aditiva: `admin_report` suma una fila «Participantes» en `teams` (participantes y grupos del período, un grupo = uno; confirmados aparte). La carga por persona sigue contando solo asignaciones |
 | `20270101100000_public_meeting_header` | `public_meeting_header(p_meeting)` ejecutable por `anon`: devuelve solo el nombre de la iglesia, el título y la serie de la revisión **publicada** de una reunión publicada (nada más; problema viejo 9, 08/12/2026) |
+| `20270218132300_enlace_publico_sin_lista` | **Aplicada al Supabase real el 27/12/2026.** Sin cambios de datos. `public_agenda` y `public_now` responden solo por id exacto: sin id, nada (antes, todas las publicadas). Nueva `public_meeting_card(p_meeting)`, ejecutable por `anon`: estado, iglesia, título, serie, dirección, inicio de la primera actividad pública, zona y última publicación; terminada o cancelada, solo estado, iglesia, título, inicio y zona. Nada por borradores, ensayos, programas paralelos ni reuniones con todas sus actividades internas. La visita automática pide `/ingresar`. Va antes que el código |
 | `20270207100000_live_counts_and_public_scope` | **Aplicada al Supabase real el 14/12/2026.** Sin cambios de datos. `get_live_snapshot`: «Antes de empezar» cuenta con `private.confirmation_current` (el programa publicado y los puestos), igual que Personas; antes sumaba también las asignaciones del borrador. `public_meeting_header` y `public_meeting_place` dejan de responder por ensayos de equipo y programas paralelos publicados, igual que `public_agenda` y `public_now` |
 
 - `participant_coverage` rechaza con SQLSTATE `42501` (`Forbidden`); la app distingue ese código del resto de las fallas en vez de leer el texto. `meeting_list` no cuenta puestos (solo metadatos), así que no cambia.
@@ -395,7 +396,7 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 
 ## Mantener activa la app (migración `20270218132100`, 27/12/2026; se aplica al Supabase real al fusionar)
 
-- `private.keep_app_awake()` pide la portada pública cada cinco minutos (trabajo `crono-unidos-keep-awake` de pg_cron), para que el servidor no se duerma. No cambia datos de la app; pg_net guarda cada respuesta unas horas y la borra solo.
+- `private.keep_app_awake()` pide el ingreso cada cinco minutos (trabajo `crono-unidos-keep-awake` de pg_cron), para que el servidor no se duerma. No cambia datos de la app; pg_net guarda cada respuesta unas horas y la borra solo.
 - La dirección sale de `crono_unidos_feedback_worker_url` (Vault), la misma del correo, y acepta las mismas formas. No manda la clave ni el bypass. Sin esa dirección, como en local, no visita nada. **Si se cambia o se borra esa dirección, también cambia o se corta esta visita.**
 - Solo la corre el dueño de la base: `anon`, `authenticated` y `service_role` no pueden.
 - Para apagarla: `select cron.unschedule('crono-unidos-keep-awake');`.

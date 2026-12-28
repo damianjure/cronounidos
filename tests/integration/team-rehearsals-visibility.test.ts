@@ -169,13 +169,17 @@ it("anon no ve el ensayo publicado en public_agenda ni public_now; la general sÃ
       )
     ).rows[0],
   ).toEqual({ status: "published" });
-  const ag = await as(
-    null,
-    `select distinct meeting_id from public.public_agenda()`,
+  expect((await as(null, `select * from public.public_agenda()`)).rows).toEqual(
+    [],
   );
-  const ids = ag.rows.map((r) => (r as { meeting_id: string }).meeting_id);
-  expect(ids).toContain(general);
-  expect(ids).not.toContain(rehearsal);
+  expect(
+    (await as(null, `select * from public.public_agenda('${general}')`)).rows
+      .length,
+  ).toBeGreaterThan(0);
+  expect(
+    (await as(null, `select * from public.public_meeting_card('${rehearsal}')`))
+      .rows,
+  ).toEqual([]);
   expect(
     (await as(null, `select * from public.public_agenda('${rehearsal}')`)).rows,
   ).toEqual([]);

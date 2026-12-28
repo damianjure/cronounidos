@@ -508,7 +508,7 @@ export function MeetingEditor({
           className="button button-ghost public-agenda-link"
           href={`/reuniones/${snapshot.meetingId}`}
         >
-          Ver agenda pública
+          Ver enlace público
         </Link>
       )}
       {confirmDialog}

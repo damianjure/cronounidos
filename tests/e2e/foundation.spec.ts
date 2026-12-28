@@ -1,28 +1,24 @@
 import { test, expect } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
-test("agenda pública y navegación sin desbordes", async ({
+test("la portada lleva al ingreso, sin lista de reuniones ni desbordes", async ({
   page,
   isMobile,
 }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
+  await expect(page).toHaveURL(/\/ingresar$/);
   await expect(
-    page.getByRole("heading", { name: "Agenda", exact: true }),
+    page.getByRole("heading", { name: "Entrá a tu equipo", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Falta configurar el servicio")).toBeVisible();
+  await expect(page.locator('a[href*="/reuniones/"]')).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "Navegación principal" }),
   ).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "Navegación móvil" }),
   ).toHaveCount(0);
-  await expect(
-    page.getByRole("banner").getByRole("link", {
-      name: "Ingresar",
-      exact: true,
-    }),
-  ).toBeVisible();
   if (isMobile)
     await expect(page.getByRole("button", { name: /Vista/ })).toHaveCount(0);
   await expect
@@ -33,15 +29,15 @@ test("agenda pública y navegación sin desbordes", async ({
     )
     .toBe(true);
   await page.screenshot({
-    path: testInfo.outputPath("agenda.png"),
+    path: testInfo.outputPath("portada.png"),
     fullPage: true,
   });
   expect(errors).toEqual([]);
 });
-test("la agenda pública no ofrece selector de vista en el encabezado", async ({
+test("el enlace de una reunión no ofrece selector de vista en el encabezado", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/reuniones/invalid");
   await expect(
     page.getByRole("banner").getByRole("button", { name: /Vista/ }),
   ).toHaveCount(0);

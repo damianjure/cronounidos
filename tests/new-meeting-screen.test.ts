@@ -143,9 +143,9 @@ describe("short texts", () => {
   it("the team form says one thing and folds the rest", () => {
     const html = rehearsal();
     expect(beforeFold(html)).toContain("Armá una reunión para tu equipo.");
-    expect(beforeFold(html)).not.toContain("agenda pública");
+    expect(beforeFold(html)).not.toMatch(/enlace\s+público/);
     expect(html).toContain("Cómo funciona");
-    expect(html).toContain("agenda pública");
+    expect(html).toMatch(/enlace\s+público/);
     expect(html).not.toContain("¿Desde dónde?");
     expect(html).not.toContain("2 · ");
     expect(html).toContain("¿A quién invitás?");

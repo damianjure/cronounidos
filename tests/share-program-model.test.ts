@@ -3,6 +3,7 @@ import {
   activeCount,
   defaultTeamOptions,
   publicDocument,
+  publicWhen,
   teamDocument,
   type PublishedProgram,
 } from "@/lib/share-program/model";
@@ -208,4 +209,13 @@ describe("team document", () => {
     expect(activeCount(options, "blocks")).toBe(6);
     expect(activeCount(options, "footer")).toBe(2);
   });
+});
+
+it("the shared message gives the start of the first public activity, never the internal call time", () => {
+  // The meeting opens at 10:00 with a 30 min internal rehearsal.
+  expect(publicWhen(program)).toBe("Jueves 8 de noviembre, 10:30");
+  const internal = program.blocks.filter((b) => b.visibility === "internal");
+  expect(publicWhen({ ...program, blocks: internal })).toBe(
+    "Jueves 8 de noviembre",
+  );
 });

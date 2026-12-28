@@ -247,6 +247,6 @@ test("compartir por WhatsApp: abre wa.me con el enlace público de la reunión",
   expect(target.origin + target.pathname).toBe("https://wa.me/");
   const text = target.searchParams.get("text")!;
   expect(text).toContain(`Compartir ${info.project.name}`);
-  expect(text).toContain("18/11/2029");
+  expect(text).toContain("18 de noviembre");
   expect(text).toContain(`/reuniones/${meetingId}`);
 });

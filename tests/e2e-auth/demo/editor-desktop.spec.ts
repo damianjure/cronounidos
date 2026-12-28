@@ -356,7 +356,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(page.getByLabel("Nombre (opcional)")).toHaveValue(
     "Tiempo libre",
   );
-  const show = page.getByLabel("Mostrar en la agenda pública como «Libre»");
+  const show = page.getByLabel("Mostrar en el enlace público como «Libre»");
   await expect(show).toBeChecked();
   for (const hidden of [
     "Equipo principal",

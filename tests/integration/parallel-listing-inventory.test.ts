@@ -180,12 +180,12 @@ it("con una hija testigo, ningún listado de la organización la devuelve como r
   ).not.toContain(WITNESS);
   expect(
     JSON.stringify(
-      (await as(null, `select * from public.public_agenda(null)`)).rows,
+      (await as(null, `select * from public.public_agenda('${childId}')`)).rows,
     ),
   ).not.toContain(WITNESS);
   expect(
     JSON.stringify(
-      (await as(null, `select * from public.public_now(null)`)).rows,
+      (await as(null, `select * from public.public_now('${childId}')`)).rows,
     ),
   ).not.toContain(WITNESS);
 });

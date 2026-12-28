@@ -18,11 +18,11 @@ const render = (publicAgenda?: boolean | null) => {
   );
 };
 
-it("offers the public agenda only when it can be opened", () => {
-  expect(render(true)).toContain("Ver agenda pública");
-  // Published once, then finished or cancelled: /reuniones/[id] answers 404.
-  expect(render(false)).not.toContain("Ver agenda pública");
-  // Rehearsals and parallel programs never have a public agenda.
-  expect(render(null)).not.toContain("Ver agenda pública");
-  expect(render()).not.toContain("Ver agenda pública");
+it("offers the public link only when it opens the program", () => {
+  expect(render(true)).toContain("Ver enlace público");
+  // Published once, then finished or cancelled: /reuniones/[id] has no program.
+  expect(render(false)).not.toContain("Ver enlace público");
+  // Rehearsals and parallel programs never have a public link.
+  expect(render(null)).not.toContain("Ver enlace público");
+  expect(render()).not.toContain("Ver enlace público");
 });

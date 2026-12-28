@@ -180,7 +180,13 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
     await expectNotFound(randomUUID());
     const publicResponse = await page.request.get(`/reuniones/${id}`);
     expect(publicResponse.status()).toBe(200);
-    expect(await publicResponse.text()).not.toContain(block.notes);
+    const shared = await publicResponse.text();
+    expect(shared).not.toContain(block.notes);
+    // The chat preview names the meeting; nobody without an account gets a list.
+    expect(shared).toContain('property="og:title"');
+    expect(shared).toContain('content="noindex, nofollow"');
+    const list = await service.rpc("public_agenda", { p_meeting: null });
+    expect(list.data).toEqual([]);
   } finally {
     // Only this test-created local identity; the global domain teardown remains scoped.
     await service.auth.admin.deleteUser(uid);

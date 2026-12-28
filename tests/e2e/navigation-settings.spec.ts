@@ -12,7 +12,8 @@ test("navegación gráfica: espera real, sin Abriendo, sin bloquear clicks y con
     await route.continue();
   });
   try {
-    await page.goto("/");
+    // Any screen of someone without an account has «Ingresar» in the header.
+    await page.goto("/reuniones/invalid");
     await page
       .getByRole("banner")
       .getByRole("link", { name: "Ingresar", exact: true })

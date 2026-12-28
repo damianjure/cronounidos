@@ -11,14 +11,14 @@ it("uses a generic message for any unknown address", () => {
   const page = html(NotFound);
   expect(page).toContain("No encontramos esta página");
   expect(page).not.toContain("reunión");
-  // «Inicio» for who has an account, the public agenda for the rest.
+  // «Inicio» for who has an account, the sign-in for the rest.
   expect(page).toContain('href="/?ir=inicio"');
 });
 it("keeps the meeting message on the public meeting page", () => {
   const page = html(MeetingNotFound);
   expect(page).toContain("No encontramos esta reunión");
   expect(page).toContain("Puede que todavía no esté publicada");
-  expect(page).toContain('href="/"');
+  expect(page).toContain('href="/?ir=inicio"');
 });
 it("explains a missing meeting inside the schedule and live mode", () => {
   for (const page of [html(InternalMeetingNotFound), html(LiveNotFound)]) {

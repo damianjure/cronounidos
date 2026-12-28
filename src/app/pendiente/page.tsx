@@ -29,7 +29,7 @@ export default async function Pending({
   if (a.state === "anonymous") redirect("/ingresar");
   // A suspended account is not «waiting for approval»: it gets its own screen
   // with no request button, and never claims an invitation (nothing here may
-  // reactivate it). It can still read the public agenda and sign out.
+  // reactivate it). It can ask for a review and sign out.
   if (a.state === "pending" && a.membership === "suspended")
     return (
       <section className="panel auth-form pending-account">
@@ -60,9 +60,6 @@ export default async function Pending({
             Pedir que revisen mi caso
           </SubmitButton>
         </form>
-        <Link href="/" className="button button-outline">
-          Ver agenda pública
-        </Link>
         <LogoutForm>
           <SubmitButton variant="ghost" className="auth-logout">
             Cerrar sesión
@@ -203,9 +200,6 @@ export default async function Pending({
           <SubmitButton>Solicitar acceso</SubmitButton>
         </form>
       )}
-      <Link href="/" className="button button-outline">
-        Ver agenda pública
-      </Link>
       <LogoutForm>
         <SubmitButton variant="ghost" className="auth-logout">
           Cerrar sesión

@@ -71,9 +71,6 @@ export default function LogoutCleanup() {
       >
         Ingresar
       </Link>
-      <Link href="/" className="button button-outline">
-        Ver agenda pública
-      </Link>
     </section>
   );
 }

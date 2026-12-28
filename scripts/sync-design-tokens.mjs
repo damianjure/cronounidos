@@ -36,6 +36,7 @@ export const designTokens = {
   background: { light: ${color("bg", light)}, dark: ${color("bg", dark)} },
   browserChrome: ${color("browser-chrome", light)},
   paper: ${color("paper", light)},
+  emphasis: { bg: ${color("emphasis-bg", light)}, fg: ${color("emphasis-fg", light)} },
 } as const;
 
 /** Phone browser bar: the color of the screen shown, not of the saved theme. */

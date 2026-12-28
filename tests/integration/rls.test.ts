@@ -151,7 +151,10 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
     );
   });
   it("anon solo ve DTO allowlist de agenda publicada", async () => {
-    const r = await asUser(null, "select * from public.public_agenda(null)");
+    const r = await asUser(
+      null,
+      `select * from public.public_agenda('${meeting}')`,
+    );
     expect(r.rows).toHaveLength(1);
     expect(Object.keys(r.rows[0] as object).sort()).toEqual([
       "activity",
@@ -350,8 +353,12 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
       `update public.meeting_blocks set name='Nuevo borrador' where id='${draftBlock}'`,
     ); // Trusted fixture edit; authenticated writes use editor RPCs.
     expect(
-      (await asUser(null, "select activity from public.public_agenda(null)"))
-        .rows,
+      (
+        await asUser(
+          null,
+          `select activity from public.public_agenda('${meeting}')`,
+        )
+      ).rows,
     ).toEqual([{ activity: "Actividad pública" }]);
   });
   it("rechaza publicación con versión obsoleta", async () => {
@@ -365,8 +372,12 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
       `select public.publish_revision('${meeting}','${draft}',1)`,
     );
     expect(
-      (await asUser(null, "select activity from public.public_agenda(null)"))
-        .rows,
+      (
+        await asUser(
+          null,
+          `select activity from public.public_agenda('${meeting}')`,
+        )
+      ).rows,
     ).toEqual([{ activity: "Nuevo borrador" }]);
     expect(
       (await asUser(4, "select id from public.meeting_revisions")).rows,
