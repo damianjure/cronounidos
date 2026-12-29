@@ -12,13 +12,14 @@ Se leen y se actualizan con cada cambio.
 
 | Documento | Para qué sirve |
 | --- | --- |
-| [STATUS.md](STATUS.md) | Estado actual: lo publicado, lo fusionado y lo probado, con su verificación. |
-| [PENDIENTES.md](PENDIENTES.md) | Lista única de lo que falta: «Ahora», temas y «Por verificar». |
+| [STATUS.md](STATUS.md) | Estado actual en una página: qué está publicado, qué está encendido y qué falta comprobar. El detalle de cada cambio está en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md). |
+| [PENDIENTES.md](PENDIENTES.md) | Lista única de lo que falta: «Ahora», «Por decidir», lo de código por tema y lo que se prueba con celular o cuenta real. Lo terminado, en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). |
 | [DECISIONS.md](DECISIONS.md) | Decisiones del propietario y su motivo. |
 | [PRD.md](PRD.md) | Alcance aprobado del MVP. |
 | [ROADMAP-V2.md](ROADMAP-V2.md) | Dirección aprobada para lo que sigue (el [ROADMAP.md](ROADMAP.md) original se conserva como historial de sprints). |
 | [ROLES-V2.md](ROLES-V2.md) | Roles y accesos vigentes, con diagramas. |
-| [../DESIGN.md](../DESIGN.md) | Sistema de diseño y reglas de UI; único documento de diseño. Los valores servidos están en `src/app/tokens.css`. |
+| [../DESIGN.md](../DESIGN.md) | Reglas de diseño para toda la app. Los valores servidos están en `src/app/tokens.css`. |
+| [DESIGN-PANTALLAS.md](DESIGN-PANTALLAS.md) | Qué se decidió en cada pantalla, con fecha. Si choca con DESIGN.md, manda DESIGN.md. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Arquitectura de la aplicación. |
 | [Contexto](architecture/c4-context.md) y [contenedores](architecture/c4-containers.md) | Quién usa Crono, cómo se conectan sus partes y dónde empieza cada módulo en el código. |
 | [DATABASE.md](DATABASE.md) | Esquema, migraciones y funciones de la base. |
