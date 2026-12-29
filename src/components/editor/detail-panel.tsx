@@ -13,22 +13,22 @@ import type { PickerData } from "@/lib/staffing/responsible-list";
 import type { TeamPosts } from "@/lib/editor/team-posts";
 import type { NewLink } from "./paste-link";
 import type { MessageInput, NewMessageResult, Preacher } from "./new-message";
-import { blockPresentation } from "@/lib/editor/presentation";
+import {
+  blockPresentation,
+  contentTabs,
+  type ContentTab,
+} from "@/lib/editor/presentation";
 import type { TemplateSaveState } from "@/lib/editor/template-save";
 import { DetailActivityTab } from "./detail-activity-tab";
+import { DetailAnnouncementsTab } from "./detail-announcements-tab";
 import { DetailMenu } from "./detail-menu";
+import { DetailMessageTab, type SlidesShare } from "./detail-message-tab";
 import { DetailMoreTab } from "./detail-more-tab";
+import type { Conduct } from "./no-notice";
 import { DetailPeopleTab, type CreatePerson } from "./detail-people-tab";
 import { DetailSongsTab } from "./detail-songs-tab";
 import { useDetailResponsibles } from "./use-detail-responsibles";
-// Presentation only: every section stays mounted, the tab just hides the rest.
-const DETAIL_TABS = [
-  ["datos", "Datos"],
-  ["personas", "Personas"],
-  ["canciones", "Canciones"],
-  ["mas", "Más"],
-] as const;
-export type DetailTab = (typeof DETAIL_TABS)[number][0];
+export type DetailTab = "datos" | "personas" | ContentTab | "mas";
 
 export function DetailPanel({
   active,
@@ -46,7 +46,7 @@ export function DetailPanel({
   createPerson,
   currentType,
   demo,
-  detailTab,
+  detailTab: askedTab,
   edit,
   editSub,
   onMove,
@@ -98,7 +98,7 @@ export function DetailPanel({
   /** The team's posts of the meeting, by team: read only, from Personas. */
   teamPosts?: Record<string, TeamPosts>;
   /** Who may pass message slides to Multimedia: marked keys, saved keys. */
-  slides?: { meetingId: string; marked: string[]; savedKeys: string[] } | null;
+  slides?: SlidesShare | null;
   requestDelete: (key: string) => void;
   selectBlock: (key: string) => void;
   setConverting: (index: number | null) => void;
@@ -137,6 +137,32 @@ export function DetailPanel({
     snapshot,
     unavailable,
   });
+  // Which content tabs there are depends on the activity. The one being looked
+  // at stays while the person is on it, even if they empty it.
+  const [kept, setKept] = useState("");
+  const offered = active ? contentTabs(active, currentType?.name) : [];
+  const here = `${active?.clientKey}:${askedTab}`;
+  if (offered.some(([tab]) => tab === askedTab) && kept !== here) setKept(here);
+  const contents =
+    active && kept === here
+      ? contentTabs(active, currentType?.name, askedTab)
+      : offered;
+  const tabs: [DetailTab, string][] = [
+    ["datos", "Datos"],
+    ["personas", "Personas"],
+    ...contents,
+    ["mas", "Más"],
+  ];
+  const detailTab = tabs.some(([tab]) => tab === askedTab) ? askedTab : "datos";
+  const has = (tab: ContentTab) => contents.some(([other]) => other === tab);
+  const conduct: Conduct = {
+    chosen: new Set(active?.responsibles.map((r) => r.personId)),
+    add: async (personId) => {
+      const name = catalog.people.find((p) => p.id === personId)?.name;
+      if (await responsibles.toggle(personId))
+        announce(`${name} quedó entre quienes conducen.`);
+    },
+  };
   // «+ Nota para el equipo» opens the field; it stays open once the person asked for
   // it, even if they empty it again. Reset by block, like the template notice.
   const [noteFor, setNoteFor] = useState<string | null>(null);
@@ -192,7 +218,7 @@ export function DetailPanel({
             className="section-tabs detail-section-nav"
             aria-label="Secciones de la actividad"
           >
-            {DETAIL_TABS.map(([tab, label]) => (
+            {tabs.map(([tab, label]) => (
               <button
                 type="button"
                 key={tab}
@@ -236,29 +262,49 @@ export function DetailPanel({
                 teamPosts={teamPosts}
                 unavailable={unavailable}
               />
-              <DetailSongsTab
-                active={active}
-                busy={busy}
-                catalog={catalog}
-                edit={edit}
-                hidden={detailTab !== "canciones"}
-              />
+              {has("canciones") && (
+                <DetailSongsTab
+                  active={active}
+                  catalog={catalog}
+                  hidden={detailTab !== "canciones"}
+                />
+              )}
+              {has("mensaje") && (
+                <DetailMessageTab
+                  active={active}
+                  busy={busy}
+                  catalog={catalog}
+                  conduct={conduct}
+                  createMessage={createMessage}
+                  demo={demo}
+                  edit={edit}
+                  hidden={detailTab !== "mensaje"}
+                  preacher={preacher}
+                  setSharedSlides={setSharedSlides}
+                  sharedSlides={sharedSlides}
+                  slides={slides}
+                />
+              )}
+              {has("anuncios") && (
+                <DetailAnnouncementsTab
+                  active={active}
+                  busy={busy}
+                  catalog={catalog}
+                  edit={edit}
+                  hidden={detailTab !== "anuncios"}
+                />
+              )}
               <DetailMoreTab
                 active={active}
                 busy={busy}
                 catalog={catalog}
+                conduct={conduct}
                 confirm={confirm}
                 createLink={createLink}
-                createMessage={createMessage}
                 currentType={currentType}
-                demo={demo}
                 edit={edit}
                 editSub={editSub}
                 hidden={detailTab !== "mas"}
-                preacher={preacher}
-                setSharedSlides={setSharedSlides}
-                sharedSlides={sharedSlides}
-                slides={slides}
               />
             </>
           )}

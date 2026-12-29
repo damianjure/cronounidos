@@ -15,7 +15,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
   saveDayAnswers: vi.fn(),
 }));
-import { addLink, addNote } from "../src/app/(interno)/material/[id]/actions";
+import { addLink } from "../src/app/(interno)/material/[id]/actions";
+import { saveGroupSong } from "../src/app/(interno)/repertorio/[id]/actions";
 import { DayAnswers } from "@/components/availability/day-answers";
 
 const id = "00000000-0000-4000-8000-0000000000a1";
@@ -36,7 +37,6 @@ it.each([
   "src/components/profile-form.tsx",
   "src/components/songs/song-media-form.tsx",
   "src/components/songs/song-details-form.tsx",
-  "src/components/songs/song-bpm-form.tsx",
   "src/components/meeting/my-message.tsx",
   "src/components/cross-team-request.tsx",
   "src/components/program-invitations.tsx",
@@ -60,12 +60,12 @@ describe("Material: a refusal is answered to the form", () => {
     expect(m.redirect).not.toHaveBeenCalled();
   });
 
-  it("does the same with the song and lyrics of a guest", async () => {
+  it("does the same with the song of a group, now in the Setlist", async () => {
     m.rpc.mockResolvedValueOnce({
       error: { code: "42501", message: "Forbidden" },
     });
     await expect(
-      addNote(form({ title: "Tema", lyrics: "Letra" })),
+      saveGroupSong(form({ title: "Tema", lyrics: "Letra" })),
     ).resolves.toEqual({ message: "No tenés permiso para hacer esto." });
     expect(m.redirect).not.toHaveBeenCalled();
   });

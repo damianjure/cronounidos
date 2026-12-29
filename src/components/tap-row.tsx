@@ -26,9 +26,9 @@ export function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
 }
 
 /**
- * A row that is one link end to end, with an arrow at the right: the whole
- * row is the touch target, so there is no small «Ver» next to it. `lead` is a
- * date tile or an icon, `trail` is a status chip.
+ * A row that is one link (or, without `href`, one button) end to end, with an
+ * arrow at the right: the whole row is the touch target, so there is no small
+ * «Ver» next to it. `lead` is a date tile or an icon, `trail` is a status chip.
  */
 export function TapRow({
   href,
@@ -38,7 +38,7 @@ export function TapRow({
   trail,
   onOpen,
 }: {
-  href: string;
+  href?: string;
   title: React.ReactNode;
   detail?: React.ReactNode;
   lead?: React.ReactNode;
@@ -46,17 +46,28 @@ export function TapRow({
   /** Runs when the row is opened (a client caller only); never blocks the link. */
   onOpen?: () => void;
 }) {
+  const row = (
+    <>
+      {lead}
+      <span className="tap-row-text">
+        <strong>{title}</strong>
+        {detail && <small>{detail}</small>}
+      </span>
+      {trail}
+      <ChevronRight size={18} aria-hidden="true" className="tap-row-arrow" />
+    </>
+  );
   return (
     <li className="tap-row">
-      <Link href={href} onClick={onOpen}>
-        {lead}
-        <span className="tap-row-text">
-          <strong>{title}</strong>
-          {detail && <small>{detail}</small>}
-        </span>
-        {trail}
-        <ChevronRight size={18} aria-hidden="true" className="tap-row-arrow" />
-      </Link>
+      {href === undefined ? (
+        <button type="button" onClick={onOpen}>
+          {row}
+        </button>
+      ) : (
+        <Link href={href} onClick={onOpen}>
+          {row}
+        </Link>
+      )}
     </li>
   );
 }

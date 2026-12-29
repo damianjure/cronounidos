@@ -2,6 +2,8 @@ import { MeetingNotes } from "@/components/meeting/meeting-notes";
 import { logEvent } from "@/lib/log";
 import { MyMessage } from "@/components/meeting/my-message";
 import { myMessages } from "@/lib/my-message";
+import { groupSongsView, mySongBlocks } from "@/lib/music/editor-setlist";
+import { TapList, TapRow } from "@/components/tap-row";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -70,26 +72,37 @@ export async function Consultation({
   warmTabs(id);
   warm(loadTeamContentRows(id));
   // CRONO-10: none of these reads depends on another.
-  const [agenda, tasksRead, notesResult, messagesRead, rehearsal, navRead] =
-    await Promise.all([
-      loadAgenda(id),
-      access.client
-        ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
-        : null,
-      // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
-      access.client
-        ? access.client.rpc("list_team_notes", { p_org: access.orgId })
-        : null,
-      // Only a Pastor who preaches here gets rows; everybody else, none.
-      access.client
-        ? access.client.rpc("my_meeting_messages", { p_meeting: id })
-        : null,
-      // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
-      // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
-      // desde acá (modo simple); el resto lo ve como agenda publicada.
-      loadRehearsalInfo(id).catch(() => null),
-      loadMeetingNav(id),
-    ]);
+  const [
+    agenda,
+    tasksRead,
+    notesResult,
+    messagesRead,
+    rehearsal,
+    navRead,
+    groupsRead,
+  ] = await Promise.all([
+    loadAgenda(id),
+    access.client
+      ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
+      : null,
+    // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
+    access.client
+      ? access.client.rpc("list_team_notes", { p_org: access.orgId })
+      : null,
+    // Only a Pastor who preaches here gets rows; everybody else, none.
+    access.client
+      ? access.client.rpc("my_meeting_messages", { p_meeting: id })
+      : null,
+    // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
+    // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
+    // desde acá (modo simple); el resto lo ve como agenda publicada.
+    loadRehearsalInfo(id).catch(() => null),
+    loadMeetingNav(id),
+    // Who sings in a group or a special number loads its song: the way in.
+    access.client
+      ? access.client.rpc("get_group_songs", { p_meeting: id })
+      : null,
+  ]);
   // Both are about the person: an account without one has nothing here.
   const tasksResult = agenda.viewer ? tasksRead : null;
   const messagesResult = agenda.viewer ? messagesRead : null;
@@ -122,6 +135,9 @@ export async function Consultation({
   // Said in the log, not to everybody who opens a meeting and never preaches.
   if (messagesResult?.error || !ownMessages.success)
     logEvent("warn", "my_meeting_messages_failed", { operation: "read" });
+  const mySongs = agenda.viewer
+    ? mySongBlocks(groupSongsView.safeParse(groupsRead?.data).data ?? null)
+    : [];
   const parsedNotes = noteList.safeParse(notesResult?.data ?? []);
   const meetingNotes = parsedNotes.success
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
@@ -200,6 +216,24 @@ export async function Consultation({
             <MyMessage key={message.id} meetingId={id} message={message} />
           ))}
         </div>
+      )}
+      {mySongs.length > 0 && (
+        <TapList label="Tu canción">
+          {mySongs.map((block) => (
+            <TapRow
+              key={block.blockKey}
+              href={`/repertorio/${id}#grupos`}
+              title={`Tu canción en ${block.name}`}
+              detail={
+                !block.songs.length
+                  ? "Cargá la canción y la letra"
+                  : block.songs.some((song) => !song.lyrics)
+                    ? "Falta la letra"
+                    : "Ya está cargada"
+              }
+            />
+          ))}
+        </TapList>
       )}
       <section className="agenda-page" aria-label="Actividades">
         <ScopedAgenda

@@ -8,20 +8,14 @@ import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actio
 import { DELIVERY_NOTE } from "@/lib/invitations";
 import type { AccessOption } from "@/lib/program-invites";
 
-/** Personas: the Responsable de Programa invites Pastor, Responsables and Integrantes. */
+/** «Agregar persona»: Coordinación invites a Pastor or names who leads a team it runs. */
 export function ProgramInvitations({
   people,
   options,
-  title = "Invitar con acceso",
-  intro = "Invitás a Pastor, a Responsables o a Integrantes, también de Coordinación.",
-  open,
   selectedPerson,
 }: {
   people: { id: string; name: string }[];
   options: AccessOption[];
-  title?: string;
-  intro?: string;
-  open?: boolean;
   selectedPerson?: string;
 }) {
   const id = useId();
@@ -32,13 +26,9 @@ export function ProgramInvitations({
     message: "",
   });
   const { ref, attrs, error } = useFormFeedback(state);
-  const only = options.length === 1 ? options[0] : null;
   return (
-    <details className="panel" open={open}>
-      <summary>{title}</summary>
-      <p className="muted">
-        {intro} {DELIVERY_NOTE}
-      </p>
+    <>
+      <p className="muted">{DELIVERY_NOTE}</p>
       <form
         ref={ref}
         action={action}
@@ -61,24 +51,19 @@ export function ProgramInvitations({
           noMatch="Nadie coincide."
           required
         />
-        {only ? (
-          <input type="hidden" name="access" value={only.value} />
-        ) : (
-          <label className="field">
-            Acceso
-            <select name="access" required defaultValue="">
-              <option value="" disabled>
-                Elegí el acceso
+        <label className="field">
+          Acceso
+          <select name="access" required defaultValue="">
+            <option value="" disabled>
+              Elegí el acceso
+            </option>
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
               </option>
-              {options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {only && <p className="muted">Acceso: {only.label}</p>}
+            ))}
+          </select>
+        </label>
         <div className="field">
           <label htmlFor={`${id}-email`}>
             <RequiredLabel>Correo</RequiredLabel>
@@ -109,6 +94,6 @@ export function ProgramInvitations({
           </p>
         )}
       </form>
-    </details>
+    </>
   );
 }

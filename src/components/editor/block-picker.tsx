@@ -4,7 +4,7 @@ import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Catalog } from "@/lib/editor/model";
+import { DEFAULT_SECONDS, type Catalog } from "@/lib/editor/model";
 import { blockPresentation, searchText } from "@/lib/editor/presentation";
 import { BlockIcon } from "./block-icon";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
@@ -21,7 +21,7 @@ export function BlockPicker({
   const [query, setQuery] = useState("");
   const [typeId, setTypeId] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [minutes, setMinutes] = useState("5");
+  const [minutes, setMinutes] = useState("");
   const mobile = useMobileLayout();
   // Back closes the picker like any dialog; leaving by a button first retires
   // the entry it pushed, so no dead entry is left in the history.
@@ -106,6 +106,14 @@ export function BlockPicker({
                   onClick={() => {
                     setTypeId(type.id);
                     setName(type.id ? type.name : "Actividad personalizada");
+                    // The minutes of the last meeting that used the type, in
+                    // the half minutes the field takes.
+                    const seconds =
+                      types.find((t) => t.id === type.id)?.lastSeconds ??
+                      DEFAULT_SECONDS;
+                    setMinutes(
+                      String(Math.max(1, Math.round(seconds / 30)) / 2),
+                    );
                   }}
                 >
                   <BlockIcon name={type.name} />

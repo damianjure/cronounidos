@@ -1,49 +1,67 @@
+"use client";
+import { useState } from "react";
 import { StatusPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
+import { missingResponsiblesLabel } from "@/lib/editor/completion";
 import type { MissingItem } from "@/lib/meeting-missing";
 
-/** Each thing that is missing, as one row that opens where it gets fixed. */
-function MissingRows({
-  items,
-  label,
-}: {
-  items: MissingItem[];
-  label: string;
-}) {
-  return (
-    <TapList label={label}>
-      {items.map((item) => (
-        <TapRow
-          key={item.key}
-          href={item.href}
-          title={item.title}
-          detail={item.detail}
-          trail={
-            item.critical ? (
-              <StatusPill tone="bad" icon="alert">
-                Crítico
-              </StatusPill>
-            ) : null
-          }
-        />
-      ))}
-    </TapList>
-  );
-}
+/** An activity without anybody in charge, opened in the editor itself. */
+export type LackingActivity = { key: string; name: string; onOpen: () => void };
 
-/** Above the activities (boceto G): whether the meeting is ready. */
-export function MissingCard({ items }: { items: MissingItem[] }) {
-  const title =
-    items.length === 1 ? "Falta 1 cosa" : `Faltan ${items.length} cosas`;
+/**
+ * Above the activities (boceto G): everything the meeting still lacks, said
+ * once. Each row opens where it gets fixed. `items` is null when the posts and
+ * tasks are not known: then it only counts the activities.
+ */
+export function MissingCard({
+  items,
+  activities = [],
+}: {
+  items: MissingItem[] | null;
+  activities?: LackingActivity[];
+}) {
+  const count = (items?.length ?? 0) + activities.length;
+  // Only how it starts: a count that changes never opens or folds it.
+  const [open] = useState(count <= 5);
+  if (count === 0) return null;
+  const title = !items
+    ? missingResponsiblesLabel(count)
+    : count === 1
+      ? "Falta 1 cosa"
+      : `Faltan ${count} cosas`;
   return (
-    <details className="panel missing-card" open={items.length <= 5}>
+    <details className="panel missing-card" open={open}>
       <summary>
         <strong>{title}</strong>{" "}
         <span className="muted">
-          {items.length === 1 ? "No impide publicar" : "No impiden publicar"}
+          {count === 1 ? "No impide publicar" : "No impiden publicar"}
         </span>
       </summary>
-      <MissingRows items={items} label={title} />
+      <TapList label={title}>
+        {items?.map((item) => (
+          <TapRow
+            key={item.key}
+            href={item.href}
+            title={item.title}
+            detail={item.detail}
+            trail={
+              item.critical ? (
+                <StatusPill tone="bad" icon="alert">
+                  Crítico
+                </StatusPill>
+              ) : null
+            }
+          />
+        ))}
+        {activities.map((activity) => (
+          <TapRow
+            key={activity.key}
+            title={`${activity.name} sin responsable`}
+            detail="Actividad"
+            onOpen={activity.onOpen}
+          />
+        ))}
+      </TapList>
     </details>
   );
 }

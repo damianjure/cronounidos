@@ -13,19 +13,24 @@ const KEYBOARD_MS = 300;
 /**
  * 7.4 · El cifrado de una canción, una sola vez para todas las reuniones. El
  * tono que se elige acá es el del papel («cómo está escrito»); el de cada
- * reunión se elige en el repertorio.
+ * reunión se elige en el repertorio. Sin cifrado todavía, el BPM se puede
+ * guardar solo.
  */
 export function SongChordsForm({
   songId,
   initial,
   initialKey,
   label,
+  media,
   keep = {},
 }: {
   songId: string;
   initial: string;
   initialKey: string | null;
   label: string;
+  /** El BPM se guarda con el mismo botón. La base lo escribe junto con los
+   *  enlaces, así que ellos viajan sin cambios. */
+  media: { bpm: string; spotifyUrl: string; youtubeUrl: string };
   /** La búsqueda, los filtros y la página a los que vuelve la ficha. */
   keep?: Record<string, string>;
 }) {
@@ -37,11 +42,26 @@ export function SongChordsForm({
       {Object.entries(keep).map(([k, v]) => (
         <input key={k} type="hidden" name={`keep_${k}`} value={v} />
       ))}
+      <input type="hidden" name="id" value={songId} />
+      <input type="hidden" name="bpmBefore" value={media.bpm} />
+      <input type="hidden" name="spotifyUrl" value={media.spotifyUrl} />
+      <input type="hidden" name="youtubeUrl" value={media.youtubeUrl} />
+      <label className="field">
+        BPM (opcional)
+        <input
+          type="number"
+          inputMode="numeric"
+          name="bpm"
+          min={20}
+          max={300}
+          defaultValue={media.bpm}
+        />
+      </label>
       <label className="field">
         Cifrado
         <textarea
           name="chords"
-          required
+          required={Boolean(initial)}
           rows={8}
           maxLength={MAX_CHORDS}
           defaultValue={initial}
@@ -63,8 +83,12 @@ export function SongChordsForm({
       </label>
       <label className="field">
         Tono en que está escrito
-        <select name="key" required defaultValue={initialKey ?? ""}>
-          <option value="" disabled>
+        <select
+          name="key"
+          required={Boolean(initial)}
+          defaultValue={initialKey ?? ""}
+        >
+          <option value="" disabled={Boolean(initial)}>
             Elegí el tono
           </option>
           {SONG_KEYS.map((key) => (

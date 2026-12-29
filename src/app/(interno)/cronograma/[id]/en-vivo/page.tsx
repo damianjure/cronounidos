@@ -59,7 +59,7 @@ export default async function EnVivo({
     snapshot && mine
       ? integranteView(snapshot, mine, undefined, teamNames)
       : null;
-  const songs = view?.turn ? await loadBlockSongTitles(view.turn.id) : [];
+  const songs = view?.turn ? await loadBlockSongTitles(view.turn.id, id) : [];
   // A closed meeting says so, whatever the live read answers (no false error).
   const finished = view?.status === "finished" || nav.status === "finished";
   return (

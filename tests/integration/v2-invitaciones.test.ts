@@ -143,22 +143,37 @@ describe("who invites what", () => {
     ).toBeTruthy();
   });
 
-  it("Responsable de Programa invites Integrantes, Responsables, Integrantes de Programa and Pastor", async () => {
+  it("Coordinación invites Responsables and Integrantes of the teams it runs, its own Integrantes and Pastor; elsewhere the team confirms", async () => {
     // Responsables only in the teams Programa runs (owner decision 10/12/2026).
     const managed = id(910);
     await w.db.exec(
       `insert into public.teams(id,org_id,name,program_managed) values('${managed}','${org}','Acogida',true)`,
     );
+    const alone = id(911);
+    await w.db.exec(
+      `insert into public.teams(id,org_id,name,program_managed) values('${alone}','${org}','Café',true)`,
+    );
     for (const [p, special, lv] of [
-      [10, null, levels([t.music, "collaborator"])],
+      [10, null, levels([alone, "collaborator"])],
       [11, null, levels([managed, "responsible"])],
       [12, null, levels([t.program, "collaborator"])],
       [13, "consulta", "[]"],
-      [14, "consulta", levels([t.music, "collaborator"])],
+      [14, "consulta", levels([alone, "collaborator"])],
     ] as const) {
       await newPerson(p);
       expect(await invite(U.programResp, p, mail(p), special, lv)).toBeTruthy();
     }
+    // 29/12/2026: a team that has a Responsable, or that Coordinación does not run.
+    await newPerson(15);
+    for (const [special, lv] of [
+      [null, levels([t.music, "collaborator"])],
+      [null, levels([t.sound, "collaborator"])],
+      ["consulta", levels([t.music, "collaborator"])],
+      [null, levels([alone, "collaborator"], [t.music, "collaborator"])],
+    ] as const)
+      await expect(
+        invite(U.programResp, 15, mail(15), special, lv),
+      ).rejects.toThrow(/Team confirmation required/);
   });
 
   it("Responsable de Programa cannot invite Administración, production or Responsable de Programa", async () => {
@@ -607,13 +622,13 @@ describe("an invitation to an account that already exists", () => {
       `select public.save_member_access('${org}','${user(90)}',null,null,'${levels([t.sound, "collaborator"])}'::jsonb)`,
     );
     const req = await invite(
-      U.programResp,
+      U.admin,
       90,
       mail(90),
       "consulta",
       levels([t.music, "collaborator"]),
     );
-    await send(U.programResp, req, 90);
+    await send(U.admin, req, 90);
     expect(await claim(90)).toMatchObject({ approved: true });
     expect(await rolesOf(90)).toEqual(["sound:collaborator"]);
     expect((await offerRows(90)).map((o) => o.team)).toEqual(["music"]);
@@ -633,13 +648,13 @@ describe("an invitation to an account that already exists", () => {
       `select public.save_member_access('${org}','${user(91)}',null,'admin','${levels([t.music, "responsible"])}'::jsonb)`,
     );
     const req = await invite(
-      U.programResp,
+      U.admin,
       91,
       mail(91),
       null,
       levels([t.music, "collaborator"]),
     );
-    await send(U.programResp, req, 91);
+    await send(U.admin, req, 91);
     expect(await claim(91)).toMatchObject({ approved: true });
     expect(await rolesOf(91)).toEqual(["music:responsible"]);
     expect(await has(91, "special_roles")).toBe(true);
@@ -720,8 +735,11 @@ describe("the one-use link for Integrantes", () => {
       )
     ).rows[0].s;
 
-  it("Administración, Responsable de Programa and the team's Responsable create it; nobody else", async () => {
-    for (const by of [U.admin, U.programResp, U.musicResp])
+  it("Administración and the team's Responsable create it, Coordinación only where nobody else confirms; nobody else", async () => {
+    await expect(make(U.programResp, t.music)).rejects.toThrow(
+      /Team confirmation required/,
+    );
+    for (const by of [U.admin, U.musicResp])
       expect((await make(by, t.music)).token.length).toBeGreaterThanOrEqual(32);
     for (const by of [U.soundResp, U.musicCollab, U.programCollab, U.pastor])
       await expect(make(by, t.music)).rejects.toThrow();

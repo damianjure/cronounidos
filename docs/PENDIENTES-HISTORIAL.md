@@ -2299,6 +2299,10 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 - [x] ~~Revisar los toasts (avisos que aparecen y desaparecen: «Borrador creado», «Actividad agregada…», errores): ya usan solo tokens (`src/components/ui/sonner.tsx:31-34`); falta comprobar el contraste y el color por tipo (éxito, aviso, error), en claro y oscuro. Pedido del propietario el 12/12/2026. (Lista de Reuniones, 11/12/2026)~~ Hecho con el diseño Tinta (PR 661): borde verde si salió bien y amarillo si no se pudo; `tests/design-tokens.test.ts` exige 4,5:1 en el texto y 3:1 en el borde, en claro y oscuro.
 - [x] ~~Manija de arrastre de 28 px de ancho (regla: 44). (Pasada por el cronograma, 12/12/2026)~~ Hecho con el diseño Tinta (PR 661): medida el 29/12/2026 a 360 px en cinco reuniones, 44 × 44.
 
+## Movido el 29/12/2026 desde PENDIENTES.md (plan antes de los testers, entregas 7 a 9)
+
+- [x] ~~**Plan antes de los testers:** nueve entregas aprobadas el 29/12/2026, en [PLAN-ANTES-DE-TESTERS](PLAN-ANTES-DE-TESTERS.md). (cuatro revisiones por rol, 29/12/2026)~~ Las nueve publicadas. (29/12/2026)
+
 ## Movido el 29/12/2026 desde PENDIENTES.md (plan antes de los testers, entregas 2 a 6)
 
 - [x] ~~Alta · «Pedir {rol}» (Personas de la reunión): que le llegue solo al Responsable (sin Responsable con cuenta, a Coordinación) y se cierre al cubrirse el puesto. Hoy le llega a todo el equipo, también con la reunión en borrador, y sigue «Esperando» cuando el puesto ya tiene persona. Decidido el 29/12/2026; entrega 2 de [PLAN-ANTES-DE-TESTERS](PLAN-ANTES-DE-TESTERS.md). Lleva migración.~~ Le llega solo al Responsable, o a Coordinación si no tiene; se cierra al cubrirse y vuelve si esa persona se baja. (entrega 2, 29/12/2026)

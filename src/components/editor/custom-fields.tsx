@@ -1,27 +1,22 @@
 "use client";
-import { useId } from "react";
-import { Button } from "@/components/ui/button";
 import type { EditorBlock, FieldDefinition } from "@/lib/editor/model";
-import { hasPendingField } from "@/lib/editor/field-draft";
-import { useFieldDraft } from "./use-field-draft";
-import { useReportPendingField } from "./use-pending-fields";
+
+/**
+ * Fills in the fields an activity already has. Which fields there are is
+ * decided only in Ajustes, on the activity's type.
+ */
 export function CustomFields({
   schema,
   values,
-  onSchema,
   onValues,
   disabled,
-  allowSchemaEditing = true,
 }: {
   schema: FieldDefinition[];
   values: EditorBlock["customFields"];
-  onSchema: (s: FieldDefinition[]) => void;
   onValues: (v: EditorBlock["customFields"]) => void;
   disabled: boolean;
-  allowSchemaEditing?: boolean;
 }) {
-  const { draft, set, error, submit } = useFieldDraft();
-  useReportPendingField(useId(), hasPendingField(draft));
+  if (!schema.length) return null;
   return (
     <fieldset disabled={disabled} className="editor-fields">
       <legend>Campos de esta actividad</legend>
@@ -75,74 +70,6 @@ export function CustomFields({
           )}
         </label>
       ))}
-      {allowSchemaEditing && (
-        <details>
-          <summary>Agregar campo personalizado</summary>
-          <div className="field-grid">
-            <label className="field">
-              Identificador
-              <input
-                value={draft.key}
-                onChange={(e) => set({ key: e.target.value })}
-                placeholder="ejemplo_campo"
-              />
-            </label>
-            <label className="field">
-              Etiqueta
-              <input
-                value={draft.label}
-                onChange={(e) => set({ label: e.target.value })}
-              />
-            </label>
-            <label className="field">
-              Tipo
-              <select
-                value={draft.type}
-                onChange={(e) =>
-                  set({ type: e.target.value as FieldDefinition["type"] })
-                }
-              >
-                {[
-                  ["text", "Texto"],
-                  ["number", "Número"],
-                  ["url", "Enlace HTTPS"],
-                  ["date", "Fecha"],
-                  ["select", "Selección"],
-                  ["checkbox", "Casilla"],
-                ].map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {draft.type === "select" && (
-              <label className="field">
-                Opciones, separadas por coma
-                <input
-                  value={draft.options}
-                  onChange={(e) => set({ options: e.target.value })}
-                />
-              </label>
-            )}
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              const field = submit(schema);
-              if (field) onSchema([...schema, field]);
-            }}
-          >
-            Agregar campo
-          </Button>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-        </details>
-      )}
     </fieldset>
   );
 }

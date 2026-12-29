@@ -19,7 +19,7 @@ export type UsualMeeting = {
   teamIds?: string[];
 };
 
-export type Path = "copy" | "base" | "template" | "blank";
+export type Path = "copy" | "base" | "template" | "example" | "blank";
 
 const EXAMPLE_ACTIVITIES = EXAMPLE_TEMPLATE.activities.split("\n").length;
 
@@ -28,7 +28,7 @@ export function NewMeetingSource({
   bases,
   basesFailed,
   choose,
-  exampleHref,
+  example,
   heading,
   hidden,
   open,
@@ -39,7 +39,8 @@ export function NewMeetingSource({
   bases: UsualMeeting[];
   basesFailed: boolean;
   choose: (next: Path, id?: string) => void;
-  exampleHref?: string;
+  /** Whether the ready-made example is offered. */
+  example: boolean;
   heading: React.ReactNode;
   hidden: boolean;
   open: Path | null;
@@ -118,16 +119,13 @@ export function NewMeetingSource({
       {(bases.length > 0 || basesFailed) && usualCard}
       {templates.length > 0 &&
         card("template", "Plantilla", "Actividades y puestos", templates)}
-      {templates.length === 0 && exampleHref && (
-        <div className="panel source-card">
-          <Link className="source-pick" href={exampleHref}>
-            <strong>Ejemplo «{EXAMPLE_TEMPLATE.name}»</strong>
-            <span className="muted">
-              {EXAMPLE_ACTIVITIES} actividades y sus puestos
-            </span>
-          </Link>
-        </div>
-      )}
+      {templates.length === 0 &&
+        example &&
+        card(
+          "example",
+          `Ejemplo «${EXAMPLE_TEMPLATE.name}»`,
+          `${EXAMPLE_ACTIVITIES} actividades y sus puestos`,
+        )}
       {card("blank", "En blanco", "Sin actividades ni puestos")}
       {bases.length === 0 && !basesFailed && usualCard}
     </div>

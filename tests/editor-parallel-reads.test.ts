@@ -26,7 +26,10 @@ vi.mock("@/lib/editor/server", async (original) => ({
     meetingId: "m",
     metadata: { date: "2026-11-22" },
   })),
-  loadCatalog: vi.fn(async () => ({})),
+  loadCatalog: vi.fn(async () => ({ blockTypes: [], messages: [] })),
+}));
+vi.mock("@/lib/editor/last-minutes", () => ({
+  loadLastSeconds: async () => new Map(),
 }));
 import { EditorContent } from "../src/app/(interno)/cronograma/[id]/editor-content";
 

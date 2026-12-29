@@ -13,7 +13,7 @@ import {
 type PanelProps = ComponentProps<typeof DetailPanel>;
 
 /**
- * The detail of the selected activity (Datos, Personas, Canciones, Más): a
+ * The detail of the selected activity (Datos, Personas, its content, Más): a
  * column on desktop, the «Editar actividad» sheet on phones.
  */
 export function BlockDetailSheet({

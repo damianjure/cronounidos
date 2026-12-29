@@ -166,7 +166,6 @@ const initial = {
 } as unknown as EditorSnapshot;
 
 let snapshot: EditorSnapshot;
-let pendingField: boolean;
 const setSnapshot = (next: unknown) => {
   snapshot =
     typeof next === "function"
@@ -191,7 +190,6 @@ const view = () =>
       selectBlock: vi.fn(),
       persist: persistence.persist,
       move: persistence.move,
-      pendingField,
       dropRejected: persistence.dropRejected,
     });
     return { persistence, sheet };
@@ -219,7 +217,6 @@ async function cancelar() {
 beforeEach(() => {
   hooks.state.slots = [];
   snapshot = initial;
-  pendingField = false;
   Object.assign(sheetStack, { asked: 0, answer: true, current: null });
   save.mockReset();
   save.mockImplementation((next: EditorSnapshot) =>
@@ -227,31 +224,8 @@ beforeEach(() => {
   );
 });
 
-describe("a custom field typed and not added", () => {
-  it("makes «Cancelar» ask, even with nothing else changed", async () => {
-    await openSheet();
-    pendingField = true;
-    sheetStack.answer = false;
-    await cancelar();
-    expect(sheetStack.asked).toBe(1);
-    expect(sheetStack.current).not.toBeNull();
-  });
-  it("makes «Guardar actividad» save and then ask before closing", async () => {
-    await openSheet();
-    rename("Alabanza");
-    pendingField = true;
-    sheetStack.answer = false;
-    await guardar();
-    expect(save).toHaveBeenCalledOnce();
-    expect(sheetStack.asked).toBe(1);
-    expect(sheetStack.current).not.toBeNull();
-    // What was saved stays: discarding the typed field later keeps it.
-    sheetStack.answer = true;
-    await cancelar();
-    expect(snapshot.blocks[0].name).toBe("Alabanza");
-    expect(snapshot.version).toBe(2);
-  });
-  it("keeps closing without a question when nothing was typed", async () => {
+describe("closing the sheet", () => {
+  it("asks nothing when there is nothing to lose", async () => {
     await openSheet();
     await cancelar();
     await openSheet();

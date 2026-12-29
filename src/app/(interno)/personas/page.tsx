@@ -1,13 +1,14 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
-import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import {
   canRemoveFromRoster,
   functionsLocked,
   teamListPermissions,
   teamPermissions,
 } from "@/lib/team-permissions";
-import { PersonCreatePanel } from "@/components/directory/person-create-panel";
+import { AddPersonSheet } from "@/components/team/add-person-sheet";
+import { addableTeams } from "@/lib/add-person";
 import { loadPendingProposals, proposalKey } from "@/lib/remove-from-team";
 import { TeamMemberManage } from "@/components/directory/team-member-manage";
 import {
@@ -15,7 +16,6 @@ import {
   DirectoryNotice,
 } from "@/components/directory/directory-form";
 import { TeamPanels } from "@/components/directory/team-panels";
-import { AddMembers } from "@/components/directory/add-members";
 import { notFound, redirect } from "next/navigation";
 import { DirectoryView } from "@/components/directory/directory-view";
 import {
@@ -25,7 +25,6 @@ import {
 } from "@/lib/directory-presentation";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
-import { ProgramInvitations } from "@/components/program-invitations";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
 import { NewTeamSheet } from "@/components/directory/new-team-sheet";
 import { PersonasNotices, ROLE_IN_USE } from "@/components/personas/notices";
@@ -48,8 +47,6 @@ import {
   canInviteProgramAccess,
   type ProgramInviteTeam,
 } from "@/lib/program-invites";
-import { SubmitButton } from "@/components/submit-button";
-import { addTeamMember, setTeamResponsibleForPerson } from "./actions";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
 import { readAll } from "@/lib/read-all";
 
@@ -244,6 +241,7 @@ export default async function People({
     porAprobar,
     naming,
     readable,
+    addable,
   ] = await Promise.all([
     teamPermissions(
       teams,
@@ -309,6 +307,8 @@ export default async function People({
           }),
         )
       : [],
+    // Where this account adds people, and where somebody else confirms.
+    a.client.rpc("list_addable_teams", { p_org: a.orgId }),
   ]);
   // The same rules as the database: functions go by «read_people» on the team
   // (policy of `roles`); people, by that permission for the whole church or by
@@ -327,16 +327,8 @@ export default async function People({
   // The roster (add and remove people) follows the database's own rule.
   const canList = (teamId: string) =>
     Boolean(listPermissions.find((entry) => entry.id === teamId)?.list);
-  // Only the Responsable de Programa gets this panel; the database decides
-  // again (private.user_may_invite) when an invitation is created.
-  const invitePanel = canInviteProgramAccess(nav) ? (
-    <ProgramInvitations
-      people={people
-        .filter((p) => p.active)
-        .map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}` }))}
-      options={accessOptions(teams)}
-    />
-  ) : null;
+  // Failing to read them hides the sheet's teams, never the page.
+  const addTeams = addableTeams(addable.error ? [] : addable.data);
   // Account metadata is consulted only after a server-side admin check. Never
   // fetch Auth identities or emails to decorate a directory visible to leaders.
   const accountRows: { personId: string | null; account: DirectoryAccount }[] =
@@ -402,31 +394,46 @@ export default async function People({
         canName: parsed.data.canName,
         accounts: new Set(parsed.data.accounts ?? []),
       });
-  const responsibles: Record<string, string> = {};
-  for (const team of teams) {
-    const lead = references.find(
-      (r) => r.label === `Responsable · ${team.name}`,
-    );
-    const person = lead && people.find((p) => p.id === lead.person_id);
-    if (person)
-      responsibles[team.id] = `${person.first_name} ${person.last_name}`;
-  }
-  // Coordinación asks the Responsable for a new person of their team; who may
-  // add directly (Administración, or the team's own roster rule) just creates.
-  const requestTeams =
-    !canAdmin && canInviteProgramAccess(nav)
-      ? Object.fromEntries(
-          teams
-            .filter(
-              (t) =>
-                t.active &&
-                t.area_key !== "program" &&
-                !canList(t.id) &&
-                t.id in responsibles,
-            )
-            .map((t) => [t.id, responsibles[t.id]!]),
-        )
-      : {};
+  // Coordinación also invites a Pastor or who leads a team it runs; the
+  // database decides again (private.user_may_invite).
+  const direct = new Set(
+    addTeams.filter((t) => t.mode === "direct").map((t) => t.id),
+  );
+  const addPerson = (icon?: ReactNode) => (
+    <AddPersonSheet
+      teams={addTeams}
+      icon={icon}
+      access={
+        canInviteProgramAccess(nav)
+          ? {
+              people: people
+                .filter((p) => p.active)
+                .map((p) => ({
+                  id: p.id,
+                  name: `${p.first_name} ${p.last_name}`,
+                })),
+              options: accessOptions(teams),
+            }
+          : undefined
+      }
+      full={
+        mayAssign
+          ? {
+              teams: teams.filter((t) => canAdmin || direct.has(t.id)),
+              roles,
+              canContact: mayEditContacts,
+              canAdmin,
+              canPrivate: canAdmin,
+              people: people.map((person) => ({
+                id: person.id,
+                name: `${person.first_name} ${person.last_name}`,
+                email: contactOf.get(person.id)?.email ?? null,
+              })),
+            }
+          : undefined
+      }
+    />
+  );
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
@@ -434,23 +441,9 @@ export default async function People({
         <div>
           <h1>Personas y equipos</h1>
         </div>
-        {view === "personas" && mayAssign && (
+        {view === "personas" && (mayAssign || addTeams.length > 0) && (
           <div className="directory-add">
-            <PersonCreatePanel
-              label="Agregar persona"
-              icon={<UserPlus size={20} aria-hidden="true" />}
-              teams={teams}
-              roles={roles}
-              canContact={mayEditContacts}
-              canAdmin={canAdmin}
-              canPrivate={canAdmin}
-              requestTeams={requestTeams}
-              people={people.map((person) => ({
-                id: person.id,
-                name: `${person.first_name} ${person.last_name}`,
-                email: contactOf.get(person.id)?.email ?? null,
-              }))}
-            />
+            {addPerson(<UserPlus size={20} aria-hidden="true" />)}
           </div>
         )}
       </div>
@@ -477,7 +470,7 @@ export default async function People({
         ok={params.ok}
       />
       {view === "personas" && personRequests && (
-        <PedidosDeAlta {...personRequests} responsibles={responsibles} />
+        <PedidosDeAlta {...personRequests} />
       )}
       {view === "por-aprobar" && porAprobar && (
         <PorAprobar data={porAprobar} orgId={a.orgId} />
@@ -486,29 +479,12 @@ export default async function People({
         <Invitaciones
           client={a.client}
           orgId={a.orgId}
-          invite={
-            mayAssign ? (
-              <PersonCreatePanel
-                label="Invitar a alguien"
-                teams={teams}
-                roles={roles}
-                canContact={mayEditContacts}
-                canAdmin={canAdmin}
-                canPrivate={canAdmin}
-                people={people.map((person) => ({
-                  id: person.id,
-                  name: `${person.first_name} ${person.last_name}`,
-                  email: contactOf.get(person.id)?.email ?? null,
-                }))}
-              />
-            ) : null
-          }
+          invite={mayAssign ? addPerson() : null}
         />
       )}
       {showDirectory && (
         <>
           <DirectoryNotice />
-          {invitePanel}
           {contactsResult.error && (
             <p className="notice error" role="alert">
               No se pudieron cargar los contactos. Por ahora no se pueden
@@ -692,58 +668,8 @@ export default async function People({
                           Sin integrantes visibles para tu cuenta.
                         </p>
                       )}
-                      {canList(team.id) && (
-                        <AddMembers
-                          teamId={team.id}
-                          teamName={team.name}
-                          people={people.map((p) => ({
-                            id: p.id,
-                            name: `${p.first_name} ${p.last_name}`,
-                            active: p.active,
-                            member: memberKeys.has(`${team.id}:${p.id}`),
-                          }))}
-                        >
-                          <details>
-                            <summary>Agregar integrante</summary>
-                            <form
-                              action={addTeamMember}
-                              className="editor-fields"
-                            >
-                              <RequiredLegend />
-                              <input
-                                type="hidden"
-                                name="teamId"
-                                value={team.id}
-                              />
-                              <label className="field">
-                                <RequiredLabel>
-                                  Persona para agregar
-                                </RequiredLabel>
-                                <select
-                                  name="personId"
-                                  required
-                                  defaultValue=""
-                                >
-                                  <option value="" disabled>
-                                    Elegí una persona
-                                  </option>
-                                  {people
-                                    .filter(
-                                      (p) =>
-                                        p.active &&
-                                        !memberKeys.has(`${team.id}:${p.id}`),
-                                    )
-                                    .map((p) => (
-                                      <option key={p.id} value={p.id}>
-                                        {p.first_name} {p.last_name}
-                                      </option>
-                                    ))}
-                                </select>
-                              </label>
-                              <SubmitButton>Agregar al equipo</SubmitButton>
-                            </form>
-                          </details>
-                        </AddMembers>
+                      {addTeams.some((t) => t.id === team.id) && (
+                        <AddPersonSheet teams={addTeams} team={team.id} />
                       )}
                     </section>
                   }

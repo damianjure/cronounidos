@@ -174,6 +174,7 @@ export async function addSongToNextMeeting(form: FormData) {
       songId: i.songId,
       blockKey: i.blockKey,
       key: i.key ?? null,
+      partKey: i.partKey ?? undefined,
     })),
     { songId: p.data.songId, blockKey: next.blockKey, key: null },
   );

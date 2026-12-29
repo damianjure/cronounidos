@@ -1756,3 +1756,31 @@ Entrega 6 del [plan](PLAN-ANTES-DE-TESTERS.md).
 - Si la lectura falla: «No se pudieron cargar. Recargá la página para verlos o cambiarlos.», sin nada para editar: guardar vacío borra.
 - «Acceso», sin cuenta: «Invitación enviada el 20/12 · vence el 27/12», «Invitación vencida el 27/12» o «Todavía sin cuenta». El estado no confirma que el correo haya llegado.
 - **Funciones:** «Sin funciones» solo lo lee quien puede verlas; a los demás no se les dice nada.
+
+### Ficha de la actividad: una pestaña según el tipo (aprobado el 29/12/2026)
+
+Entrega 7 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza Mensaje y Anuncios como pliegues de «Más».
+
+- Datos, Personas, la del tipo (Canciones, Mensaje o Anuncios) y Más. También aparece la que ya tiene contenido. Una actividad de otro tipo y sin contenido no las ofrece.
+- **«No le llega aviso»** en partes, simultáneas y predicador, donde se elige a la persona, con «Sumar a quienes conducen». Solo «Conduce» y los puestos avisan.
+- **Un solo aviso de faltantes:** «Faltan N cosas» junta puestos, tareas y actividades sin responsable; cada renglón de actividad abre su pestaña Personas. Se retira «Faltan N responsables».
+- **Campos personalizados:** se definen solo en Ajustes. En la ficha se completan los que existen.
+- **Minutos:** una actividad nueva arranca con los de la última reunión que usó ese tipo; sin dato, 5.
+- **Ejemplo «Culto dominical»:** pide fecha y hora y crea el borrador con actividades, puestos y equipos.
+
+### Una sola lista de canciones (aprobado el 29/12/2026)
+
+Entrega 8 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza la carga de canciones en la actividad.
+
+- **Se cargan solo en el Setlist.** La pestaña Canciones de la actividad las muestra y lleva al Setlist: «Cargar en el Setlist» a quien puede cargar y «Ver el Setlist» a los demás.
+- **«En qué parte se toca»** se elige en el Setlist. Una canción repetida en otra actividad lleva «también en {actividad}».
+- **«Grupos y especiales»** es un bloque del Setlist: coro, quinteto o quien cante algo especial. Se puede guardar solo el título; «Falta la letra» queda a la vista hasta completarla en el mismo lugar.
+- **Música sin Responsable con cuenta:** carga el Coordinador. Acordes y notas internas siguen siendo de Música.
+
+### «Agregar persona», una sola hoja (aprobado el 29/12/2026)
+
+Entrega 9 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza «Agregar integrantes», «Invitar con acceso» e «Invitar a alguien» como caminos separados: todas las entradas abren la misma hoja.
+
+- La hoja dice quién confirma: «Lo confirma Carla.» o «Lo confirma Admin.». Con confirmación, el botón es «Pedir»; sin ella, agrega.
+- La invitación sale cuando el Responsable acepta. Quien pidió ve el estado y recibe el aviso.
+- El formulario largo queda en «Cargar con todos los datos», y la carga múltiple, en «Sumar varias».

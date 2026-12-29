@@ -3,7 +3,8 @@ import type { PGlite } from "@electric-sql/pglite";
 // A small Supabase-shaped client over PGlite, so server actions and readers can
 // run against every migration with the row-level policies of one user. It
 // covers only the builder calls those actions use: select (with exact counts),
-// insert, eq/is/not-is/gte/in filters, order, limit, maybeSingle and rpc.
+// insert, delete, eq/neq/is/not-is/gte/lte/gt/in filters, order, limit,
+// maybeSingle and rpc.
 // Every statement runs as `authenticated` with that user's id, one at a time
 // (a lock keeps a `Promise.all` from mixing two users' roles).
 
@@ -66,6 +67,7 @@ export function pgliteClient(db: PGlite, userId: string) {
     private sort: string[] = [];
     private max: number | null = null;
     private one = false;
+    private removing = false;
 
     constructor(private table: string) {}
 
@@ -83,12 +85,28 @@ export function pgliteClient(db: PGlite, userId: string) {
       this.rows = Array.isArray(rows) ? rows : [rows];
       return this;
     }
+    delete() {
+      this.removing = true;
+      return this;
+    }
     eq(column: string, v: unknown) {
       this.where.push(`${quote(column)} = ${this.param(v)}`);
       return this;
     }
     gte(column: string, v: unknown) {
       this.where.push(`${quote(column)} >= ${this.param(v)}`);
+      return this;
+    }
+    neq(column: string, v: unknown) {
+      this.where.push(`${quote(column)} <> ${this.param(v)}`);
+      return this;
+    }
+    lte(column: string, v: unknown) {
+      this.where.push(`${quote(column)} <= ${this.param(v)}`);
+      return this;
+    }
+    gt(column: string, v: unknown) {
+      this.where.push(`${quote(column)} > ${this.param(v)}`);
       return this;
     }
     is(column: string, v: null) {
@@ -140,6 +158,10 @@ export function pgliteClient(db: PGlite, userId: string) {
       const where = this.where.length
         ? ` where ${this.where.join(" and ")}`
         : "";
+      if (this.removing) {
+        await run(`delete from ${table}${where}`, this.params);
+        return { data: null, error: null };
+      }
       let count: number | null = null;
       if (this.count) {
         const r = await run(
@@ -177,9 +199,24 @@ export function pgliteClient(db: PGlite, userId: string) {
       const keys = Object.keys(args);
       const call = keys.map((k, i) => `${quote(k)} => $${i + 1}`).join(",");
       try {
+        const params = keys.map((k) => value(args[k]));
+        // «returns table» answers a list of rows, as PostgREST does.
+        const table = await serial(() =>
+          db.query(
+            "select 1 from pg_proc where pronamespace='public'::regnamespace and proname=$1 and proretset and prorettype='record'::regtype",
+            [name],
+          ),
+        );
+        if (table.rows.length) {
+          const r = await run(
+            `select * from public.${quote(name)}(${call})`,
+            params,
+          );
+          return { data: r.rows, error: null } as Answer;
+        }
         const r = await run(
           `select public.${quote(name)}(${call}) as result`,
-          keys.map((k) => value(args[k])),
+          params,
         );
         return { data: r.rows[0]?.result ?? null, error: null } as Answer;
       } catch (e) {

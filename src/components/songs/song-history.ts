@@ -1,11 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { readAll } from "@/lib/read-all";
+import {
+  loadSetlistSongs,
+  type SetlistSongRow,
+} from "@/lib/music/setlist-songs";
 
 /**
  * «Ficha de canción, tramo 1» (DECISIONS 25/11/2026): el historial son las
  * reuniones donde la canción se usó, y sale del repertorio —en la base, las
- * canciones de los bloques de la revisión publicada—. Solo cuenta lo publicado:
+ * canciones del Setlist y las cargadas antes en el programa publicado—. Solo
+ * cuenta lo publicado:
  * un borrador todavía no es historial. Lee lo que la persona ya puede leer
  * (`read_content` por bloque), así que no amplía ningún acceso.
  */
@@ -40,7 +45,11 @@ const entry = z.object({
 });
 
 /** Por canción, sus reuniones de la más nueva a la más vieja, sin repetir. */
-export function songHistory(rows: unknown, limit = HISTORY_LIMIT) {
+export function songHistory(
+  rows: unknown,
+  limit = HISTORY_LIMIT,
+  setlist: SetlistSongRow[] = [],
+) {
   const history = new Map<string, SongHistoryEntry[]>();
   const parsed = z.array(z.unknown()).safeParse(rows);
   if (!parsed.success) return history;
@@ -64,6 +73,17 @@ export function songHistory(rows: unknown, limit = HISTORY_LIMIT) {
     });
     history.set(row.data.song_id, list);
   }
+  for (const row of setlist) {
+    if (!row.published) continue;
+    const byMeeting = seen.get(row.song_id) ?? new Set<string>();
+    if (byMeeting.has(row.meeting_id)) continue;
+    byMeeting.add(row.meeting_id);
+    seen.set(row.song_id, byMeeting);
+    history.set(row.song_id, [
+      ...(history.get(row.song_id) ?? []),
+      { meetingId: row.meeting_id, title: row.title, date: row.meeting_date },
+    ]);
+  }
   for (const [songId, list] of history)
     history.set(
       songId,
@@ -86,19 +106,21 @@ export async function loadSongHistory(
 ) {
   if (!ids.length) return new Map<string, SongHistoryEntry[]>();
   try {
-    const { data, error } = await readAll(
-      () =>
-        client
-          .from("block_songs")
-          .select(
-            "song_id,meeting_blocks(meeting_revisions(meeting_id,local_date,published_at,meetings(title,date)))",
-          )
-          .eq("org_id", orgId)
-          .in("song_id", ids),
-      ["id"],
-    );
-    if (error) return new Map<string, SongHistoryEntry[]>();
-    return songHistory(data);
+    const [{ data, error }, setlist] = await Promise.all([
+      readAll(
+        () =>
+          client
+            .from("block_songs")
+            .select(
+              "song_id,meeting_blocks(meeting_revisions(meeting_id,local_date,published_at,meetings(title,date)))",
+            )
+            .eq("org_id", orgId)
+            .in("song_id", ids),
+        ["id"],
+      ),
+      loadSetlistSongs(client, orgId, { songs: ids }).catch(() => null),
+    ]);
+    return songHistory(error ? [] : data, HISTORY_LIMIT, setlist ?? []);
   } catch {
     return new Map<string, SongHistoryEntry[]>();
   }

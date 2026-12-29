@@ -5,6 +5,10 @@ type Place = { title: string; date: string };
 // Only what the lookup needs from the signed-in client; RLS applies as usual.
 type Client = {
   from: (table: string) => unknown;
+  /** The meetings that have the song in their Setlist. */
+  setlistMeetings?: () => Promise<
+    { id: string; title: string; date: string }[]
+  >;
 };
 type Rows = PromiseLike<{ data: unknown[] | null; error: unknown }>;
 type Query = {
@@ -73,7 +77,24 @@ export async function whereUsed(
         .join(" y ") || null
     );
   }
+  const inSetlists =
+    kind === "songs" ? ((await client.setlistMeetings?.()) ?? []) : [];
   const { table: linkTable, column } = links[kind];
+  const linked = await linkedMeetings(table, linkTable, column, id);
+  const places = new Map([...linked, ...inSetlists].map((m) => [m.id, m]));
+  return placesText(
+    [...places.values()]
+      .map((m) => ({ title: m.title, date: m.date }))
+      .sort((a, b) => a.date.localeCompare(b.date)),
+  );
+}
+
+async function linkedMeetings(
+  table: (name: string) => Query,
+  linkTable: string,
+  column: string,
+  id: string,
+) {
   const blockIds = [
     ...new Set(
       (
@@ -81,23 +102,18 @@ export async function whereUsed(
       ).map((r) => r.block_id),
     ),
   ];
-  if (!blockIds.length) return null;
+  if (!blockIds.length) return [];
   const blocks = await rows(
     table("meeting_blocks").select("id,revision_id").in("id", blockIds),
   );
   const revisionIds = [...new Set(blocks.map((b) => b.revision_id))];
-  if (!revisionIds.length) return null;
+  if (!revisionIds.length) return [];
   const revisions = await rows(
     table("meeting_revisions").select("id,meeting_id").in("id", revisionIds),
   );
   const meetingIds = [...new Set(revisions.map((r) => r.meeting_id))];
-  if (!meetingIds.length) return null;
-  const meetings = await rows(
+  if (!meetingIds.length) return [];
+  return (await rows(
     table("meetings").select("id,title,date").in("id", meetingIds),
-  );
-  return placesText(
-    meetings
-      .map((m) => ({ title: m.title, date: m.date }))
-      .sort((a, b) => a.date.localeCompare(b.date)),
-  );
+  )) as { id: string; title: string; date: string }[];
 }

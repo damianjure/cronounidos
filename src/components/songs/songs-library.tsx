@@ -31,7 +31,6 @@ import {
   fichaTab,
 } from "@/components/songs/ficha";
 import { FichaTabs } from "@/components/songs/ficha-tabs";
-import { SongBpmForm } from "@/components/songs/song-bpm-form";
 import { CatalogForm } from "@/components/catalog/catalog-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import { deleteCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
@@ -193,13 +192,15 @@ export async function SongsLibrary({
           ? "Letra guardada"
           : query.ok === "cifrado"
             ? "Cifrado guardado"
-            : query.ok === "agregada-reunion"
-              ? "Agregada a la reunión"
-              : query.ok === "eliminada"
-                ? "Canción eliminada"
-                : query.ok === "ya-estaba"
-                  ? "Esa canción ya estaba"
-                  : "Canción agregada";
+            : query.ok === "bpm"
+              ? "BPM guardado"
+              : query.ok === "agregada-reunion"
+                ? "Agregada a la reunión"
+                : query.ok === "eliminada"
+                  ? "Canción eliminada"
+                  : query.ok === "ya-estaba"
+                    ? "Esa canción ya estaba"
+                    : "Canción agregada";
   const okDescription = !query.ok
     ? ""
     : query.ok === "letra-deshecha"
@@ -208,15 +209,17 @@ export async function SongsLibrary({
         ? "Volvieron el cifrado y el tono anteriores."
         : query.ok === "letra"
           ? "Llega a todas las reuniones que usan la canción."
-          : query.ok === "cifrado"
-            ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
-            : query.ok === "agregada-reunion"
-              ? "Quedó en la primera actividad de música de la próxima reunión."
-              : query.ok === "eliminada"
-                ? "Ya no está en la biblioteca."
-                : query.ok === "ya-estaba"
-                  ? "No se agregó otra vez."
-                  : "Quedó en la biblioteca.";
+          : query.ok === "bpm"
+            ? "El cifrado se puede cargar después."
+            : query.ok === "cifrado"
+              ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
+              : query.ok === "agregada-reunion"
+                ? "Quedó en la primera actividad de música de la próxima reunión."
+                : query.ok === "eliminada"
+                  ? "Ya no está en la biblioteca."
+                  : query.ok === "ya-estaba"
+                    ? "No se agregó otra vez."
+                    : "Quedó en la biblioteca.";
   const flash = (
     <>
       {query.ok && !query.song && (
@@ -471,7 +474,7 @@ export async function SongsLibrary({
       <LyricsForm
         songId={s.id}
         initial={initial}
-        label="Guardar letra"
+        label="Guardar"
         keep={fichaBase}
       />
     );
@@ -480,7 +483,8 @@ export async function SongsLibrary({
         songId={s.id}
         initial={initial}
         initialKey={chordsKey}
-        label="Guardar cifrado"
+        label="Guardar"
+        media={media}
         keep={fichaBase}
       />
     );
@@ -531,16 +535,12 @@ export async function SongsLibrary({
                   {canWrite && (
                     <details className="song-data">
                       <summary>Editar acordes y BPM</summary>
-                      <SongBpmForm {...media} />
                       {chordsForm(chords)}
                     </details>
                   )}
                 </>
               ) : canWrite ? (
-                <>
-                  <SongBpmForm {...media} />
-                  {chordsForm("")}
-                </>
+                chordsForm("")
               ) : (
                 <p className="muted">Los acordes son de Música.</p>
               )}
@@ -575,6 +575,17 @@ export async function SongsLibrary({
               {!links.length && !externalChart && (
                 <p className="muted">Todavía no hay links.</p>
               )}
+              {/* Quien edita reuniones los cambia en «Editar canción». */}
+              {Boolean(canWrite) &&
+                !canEdit &&
+                (links.length ? (
+                  <details className="song-data">
+                    <summary>Editar links</summary>
+                    <SongMediaForm {...media} />
+                  </details>
+                ) : (
+                  <SongMediaForm {...media} />
+                ))}
             </>
           ),
           historial:
@@ -666,15 +677,12 @@ export async function SongsLibrary({
                     }}
                   />
                 ) : (
-                  <>
-                    <SongDetailsForm
-                      songId={s.id}
-                      title={s.title}
-                      artist={s.artist ?? ""}
-                      tag={metaById.get(s.id)?.area_tag ?? "music"}
-                    />
-                    {Boolean(canWrite) && <SongMediaForm {...media} />}
-                  </>
+                  <SongDetailsForm
+                    songId={s.id}
+                    title={s.title}
+                    artist={s.artist ?? ""}
+                    tag={metaById.get(s.id)?.area_tag ?? "music"}
+                  />
                 )}
                 {canDeleteSong === true && (
                   <ConfirmForm

@@ -129,10 +129,11 @@ export function proposedBlank(
   };
 }
 
-const COPY_PART_NAMES: Record<keyof CopyOptions, string> = {
+/** What a copy may bring. Songs are not one of them (29/12/2026). */
+export type CopyPart = Exclude<keyof CopyOptions, "songs">;
+const COPY_PART_NAMES: Record<CopyPart, string> = {
   structure: "estructura",
   responsibles: "responsables",
-  songs: "canciones",
   announcements: "anuncios",
   notes: "notas y mensaje",
   resources: "recursos",
@@ -140,7 +141,7 @@ const COPY_PART_NAMES: Record<keyof CopyOptions, string> = {
 
 /** «Todo menos notas y mensaje»: what a copy brings, in one line. */
 export function copyOptionsSummary(options: CopyOptions) {
-  const keys = Object.keys(COPY_PART_NAMES) as (keyof CopyOptions)[];
+  const keys = Object.keys(COPY_PART_NAMES) as CopyPart[];
   const left = keys
     .filter((key) => !options[key])
     .map((k) => COPY_PART_NAMES[k]);
@@ -168,15 +169,6 @@ export function canLeaveWhenStep(form: HTMLFormElement) {
     return false;
   }
   return true;
-}
-
-/** «Nueva reunión» again, keeping only a well formed date and a known origin. */
-export function newMeetingHref(date?: string, volver?: string) {
-  const query = new URLSearchParams();
-  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) query.set("date", date);
-  if (volver === "inicio") query.set("volver", volver);
-  const text = query.toString();
-  return text ? `/cronograma/nueva?${text}` : "/cronograma/nueva";
 }
 
 /** «Nueva reunión»: what a failed create may claim (boceto J, 13/12/2026). */

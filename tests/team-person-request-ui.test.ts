@@ -1,15 +1,10 @@
 import { createElement } from "react";
 import { expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-vi.mock("@/app/(interno)/personas/create-actions", () => ({
-  createPerson: vi.fn(),
-}));
 vi.mock("@/app/(interno)/team-person-request-actions", () => ({
-  requestTeamPerson: vi.fn(),
   cancelTeamPersonRequest: vi.fn(),
   resolveTeamPersonRequest: vi.fn(),
 }));
-import { PersonCreateForm } from "../src/components/directory/person-create-panel";
 import { PedidosDeAlta } from "../src/components/personas/pedidos-de-alta";
 import { PersonRequestInbox } from "../src/components/personas/person-request-inbox";
 import {
@@ -17,49 +12,6 @@ import {
   type TeamPersonRequestRow,
 } from "@/lib/team-person-requests";
 import { noticeLink } from "@/lib/notifications/model";
-
-const props = {
-  teams: [
-    { id: "t-son", name: "Sonido", active: true },
-    { id: "t-lib", name: "Libre", active: true },
-  ],
-  roles: [{ id: "r1", name: "Consola", team_id: "t-son", active: true }],
-  canContact: true,
-  canAdmin: false,
-  requestTeams: { "t-son": "Ana Ficticia" },
-  onDirty: () => {},
-  onBusy: () => {},
-  onCancel: () => {},
-  onAnother: () => {},
-};
-const render = (teamIds: string[]) =>
-  renderToStaticMarkup(
-    createElement(PersonCreateForm, {
-      ...props,
-      initialValues: { firstName: "Luis", lastName: "Ficticio", teamIds },
-    }),
-  );
-
-it("marks a team with a Responsable in the selector", () => {
-  const html = render([]);
-  expect(html.match(/Lo habilita su Responsable/g)).toHaveLength(1);
-  expect(html).toContain('value="save"');
-});
-it("asks for the person instead of creating it, with only name and note", () => {
-  const html = render(["t-son"]);
-  expect(html).toContain("Pedir alta");
-  expect(html).toContain('name="requestNote"');
-  expect(html).toContain('name="requestTeam" value="t-son"');
-  expect(html).not.toContain("Guardar persona");
-  expect(html).not.toContain('name="email"');
-  expect(html).not.toContain("Funciones en Sonido");
-});
-it("does not mix a team that needs a request with other teams", () => {
-  const html = render(["t-son", "t-lib"]);
-  expect(html).toContain("Dejá marcado solo Sonido");
-  expect(html).not.toContain('name="requestTeam"');
-  expect(html).toMatch(/<button[^>]*disabled[^>]*>Pedir alta/);
-});
 
 const row: TeamPersonRequestRow = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -76,16 +28,24 @@ const row: TeamPersonRequestRow = {
   decisionNote: null,
   decidedAt: null,
   waitingDays: 2,
+  email: null,
+  existing: false,
+  confirmer: "Ana Ficticia",
 };
 it("says who it is waiting for and since when", () => {
-  expect(requestStateText(row, "Ana Ficticia")).toBe(
-    "Esperando a Ana Ficticia · hace 2 días",
+  expect(requestStateText(row)).toBe("Esperando a Ana Ficticia · hace 2 días");
+  expect(requestStateText({ ...row, confirmer: null, waitingDays: 1 })).toBe(
+    "Esperando a Admin · hace 1 día",
   );
-  expect(requestStateText({ ...row, waitingDays: 1 })).toBe(
-    "Esperando respuesta · hace 1 día",
+  const dropped = { ...row, status: "cancelled" as const, void: true };
+  expect(requestStateText(dropped)).toBe(
+    "Sin efecto: ya no hacía falta confirmarlo.",
   );
-  expect(requestStateText({ ...row, waitingDays: 0 })).toBe(
-    "Esperando respuesta · hoy",
+  expect(requestStateText({ ...dropped, confirmer: null })).toMatch(
+    /ya no tiene Responsable/,
+  );
+  expect(requestStateText({ ...row, confirmer: null, waitingDays: 0 })).toBe(
+    "Esperando a Admin · hoy",
   );
 });
 it("counts the pending ones and shows nothing when there is no request", () => {
@@ -94,7 +54,6 @@ it("counts the pending ones and shows nothing when there is no request", () => {
       createElement(PedidosDeAlta, {
         rows,
         error: null,
-        responsibles: { "t-son": "Ana Ficticia" },
       }),
     );
   expect(list([])).toBe("");
@@ -107,6 +66,10 @@ it("links each request notice to where it is handled", () => {
   expect(noticeLink("team_person_requested", null)?.href).toBe(
     "/mi-area/equipo",
   );
+  // Admin confirms where nobody leads: the notice names the team to open.
+  expect(
+    noticeLink("team_person_requested", null, null, { teamId: "t-1" })?.href,
+  ).toBe("/mi-area/equipo?area=t-1&tab=personas");
   for (const kind of [
     "team_person_accepted",
     "team_person_rejected",
@@ -126,4 +89,17 @@ it("asks for a reason only after choosing to reject", () => {
   expect(html).toContain("Aceptar");
   expect(html).toContain("Rechazar");
   expect(html).not.toContain('name="note"');
+});
+
+it("tells who confirms that it already exists and where the invitation goes", () => {
+  const html = renderToStaticMarkup(
+    createElement(PersonRequestInbox, {
+      rows: [
+        { ...row, mine: false, existing: true, email: "luis@example.invalid" },
+      ],
+      error: null,
+    }),
+  );
+  expect(html).toContain("Ya está en el directorio.");
+  expect(html).toContain("Al aceptar, se invita a luis@example.invalid.");
 });

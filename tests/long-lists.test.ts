@@ -114,6 +114,12 @@ describe("editor catalog", () => {
       false,
       false,
     ]);
+    // Nobody without an account hears from the app either: said apart.
+    expect(catalog.people.map((p) => p.noAccount ?? false)).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 
   it("asks once per table when everything fits", async () => {

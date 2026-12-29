@@ -17,17 +17,13 @@ export const canInviteProgramAccess = (
   ctx: Pick<NavContext, "programLevel"> | null | undefined,
 ) => ctx?.programLevel === "responsible";
 
+/** What is not asked to a team: Pastor, and who leads a team Coordinación runs. */
 export function accessOptions(teams: ProgramInviteTeam[]): AccessOption[] {
-  const active = teams.filter((t) => t.active);
   return [
     { value: "pastor", label: "Pastor" },
-    ...active.map((t) => ({
-      value: `collaborator:${t.id}`,
-      label: `Integrante de ${t.area_key === "program" ? "Coordinación" : t.name}`,
-    })),
     // Programa names a Responsable only in its own teams, never a base one.
-    ...active
-      .filter((t) => t.program_managed && t.area_key === null)
+    ...teams
+      .filter((t) => t.active && t.program_managed && t.area_key === null)
       .map((t) => ({
         value: `responsible:${t.id}`,
         label: `Responsable de ${t.name}`,

@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { demoEditor } from "@/lib/editor/demo";
-import { cssValue } from "./helpers/css-rules";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/components/use-mobile-layout", () => ({
@@ -105,11 +104,4 @@ it("says why publishing is blocked next to the state", () => {
   const html = draw({ initial: { ...snapshot, blocks: [] } });
   expect(header(html)).toContain('aria-describedby="publish-reason"');
   expect(html).toContain('id="publish-reason"');
-});
-
-it("«Faltan N responsables» is a plain link row, not a card", () => {
-  expect(cssValue(".editor-to-complete", "border")).toBe("0");
-  expect(cssValue(".editor-to-complete", "background")).toBe("transparent");
-  expect(cssValue(".editor-to-complete", "color")).toBe("var(--status-yellow)");
-  expect(cssValue(".editor-to-complete", "min-height")).toBe("44px");
 });

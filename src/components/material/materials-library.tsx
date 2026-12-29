@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { shortDayLabelYear } from "@/lib/home-emphasis";
 import { EmptyState } from "@/components/empty-state";
+import { TapList, TapRow } from "@/components/tap-row";
 import { z } from "zod";
 import {
   blockLinks,
@@ -12,9 +13,11 @@ import {
 } from "@/lib/music/repertoire";
 import { argentinaDate } from "@/lib/schedule-list";
 
-// Pestaña «Materiales» de «Recursos»: las próximas reuniones con su repertorio y
-// su material, que es la biblioteca que antes era la entrada «Música por
-// reunión». Cada destino sigue chequeando el rol de quien entra.
+// Pestaña «Materiales» de «Recursos»: la próxima reunión arriba, con sus dos
+// destinos a la vista; las demás en una fila cada una y las pasadas plegadas
+// (29/12/2026). Cada destino sigue chequeando el rol de quien entra.
+const UPCOMING = 12;
+const PAST = 12;
 const countRows = z.array(
   z.object({
     meeting_id: z.string(),
@@ -28,22 +31,35 @@ export async function MaterialsLibrary() {
   if (a.state !== "approved") return null;
   const today = argentinaDate();
   const thisYear = today.slice(0, 4);
-  const found = await a.client
-    .from("meetings")
-    .select("id,title,date")
-    .is("parent_meeting_id", null)
-    .gte("date", today)
-    .neq("status", "cancelled")
-    .order("date")
-    .limit(12);
-  if (found.error) throw new Error("No se pudieron cargar las reuniones.");
+  const [found, before] = await Promise.all([
+    a.client
+      .from("meetings")
+      .select("id,title,date")
+      .is("parent_meeting_id", null)
+      .gte("date", today)
+      .neq("status", "cancelled")
+      .order("date")
+      .limit(UPCOMING),
+    a.client
+      .from("meetings")
+      .select("id,title,date")
+      .is("parent_meeting_id", null)
+      .lt("date", today)
+      .neq("status", "cancelled")
+      .order("date", { ascending: false })
+      .limit(PAST),
+  ]);
+  if (found.error || before.error)
+    throw new Error("No se pudieron cargar las reuniones.");
   // One call for every meeting: repertoire_song_counts runs get_repertoire as the
   // caller and returns only the counts, not lyrics, chords or notes (MC-7). A
   // meeting the caller cannot read, or a failed call, just has no count.
   const meetings = found.data ?? [];
-  const counted = meetings.length
+  const past = before.data ?? [];
+  const all = [...meetings, ...past];
+  const counted = all.length
     ? await a.client.rpc("repertoire_song_counts", {
-        p_meetings: meetings.map((m) => m.id),
+        p_meetings: all.map((m) => m.id),
       })
     : { data: [], error: null };
   const parsed = counted.error ? null : countRows.safeParse(counted.data);
@@ -86,6 +102,74 @@ export async function MaterialsLibrary() {
       (row) => [row.meeting_id, songCountText(row.songs, row.shared)] as const,
     ),
   );
+  type Meeting = (typeof all)[number];
+  const [next, ...others] = meetings;
+  const detailOf = (m: Meeting) => (
+    <>
+      {shortDayLabelYear(m.date, thisYear)}
+      {counts.get(m.id) ? ` · ${counts.get(m.id)}` : ""}
+      {states.get(m.id) ? (
+        <>
+          {" · "}
+          <span className="song-nowrap">{states.get(m.id)}</span>
+        </>
+      ) : null}
+    </>
+  );
+  const canOpenSetlist = (m: Meeting) => readable?.has(m.id) ?? true;
+  const destinations = (m: Meeting) => (
+    <nav className="editor-toolbar" aria-label={`Contenido de ${m.title}`}>
+      {canOpenSetlist(m) && (
+        <Link className="button button-outline" href={`/repertorio/${m.id}`}>
+          Setlist
+        </Link>
+      )}
+      {canOpenMaterial === true && (
+        <Link className="button button-outline" href={`/material/${m.id}`}>
+          <span className="visually-hidden">Material de </span>
+          Multimedia
+        </Link>
+      )}
+    </nav>
+  );
+  // One row per meeting. Who also opens Multimedia unfolds it to choose; for
+  // the rest the row is the Setlist itself.
+  const list = (rows: Meeting[], label: string) =>
+    canOpenMaterial === true ? (
+      <div className="fold-list song-rows" role="group" aria-label={label}>
+        {rows.map((m) => (
+          <details className="fold-row" key={m.id}>
+            <summary>
+              <strong>{m.title}</strong>
+              <small>{detailOf(m)}</small>
+            </summary>
+            {destinations(m)}
+          </details>
+        ))}
+      </div>
+    ) : (
+      <TapList label={label}>
+        {rows.map((m) =>
+          canOpenSetlist(m) ? (
+            <TapRow
+              key={m.id}
+              href={`/repertorio/${m.id}`}
+              title={m.title}
+              detail={detailOf(m)}
+            />
+          ) : (
+            <li className="tap-row" key={m.id}>
+              <span className="tap-row-static">
+                <span className="tap-row-text">
+                  <strong>{m.title}</strong>
+                  <small>{detailOf(m)}</small>
+                </span>
+              </span>
+            </li>
+          ),
+        )}
+      </TapList>
+    );
   return (
     <>
       <div className="page-heading">
@@ -97,51 +181,37 @@ export async function MaterialsLibrary() {
           </p>
         </div>
       </div>
-      <ul className="list-clean">
-        {meetings.map((m) => (
-          <li className="material-meeting" key={m.id}>
-            <DateTile date={m.date} />
-            <h3>{m.title}</h3>
-            <p className="muted">
-              {shortDayLabelYear(m.date, thisYear)}
-              {counts.get(m.id) ? ` · ${counts.get(m.id)}` : ""}
-              {states.get(m.id) ? (
-                <>
-                  {" · "}
-                  <span className="song-nowrap">{states.get(m.id)}</span>
-                </>
-              ) : null}
-            </p>
-            <nav
-              className="editor-toolbar"
-              aria-label={`Contenido de ${m.title}`}
-            >
-              {(readable?.has(m.id) ?? true) && (
-                <Link
-                  className="button button-outline"
-                  href={`/repertorio/${m.id}`}
-                >
-                  Setlist
-                </Link>
-              )}
-              {canOpenMaterial === true && (
-                <Link
-                  className="button button-outline"
-                  href={`/material/${m.id}`}
-                >
-                  <span className="visually-hidden">Material de </span>
-                  Multimedia
-                </Link>
-              )}
-            </nav>
-          </li>
-        ))}
-      </ul>
-      {!meetings.length && (
+      {next ? (
+        <section className="panel" aria-label="Próxima reunión">
+          <div className="material-meeting">
+            <DateTile date={next.date} />
+            <h3>{next.title}</h3>
+            <p className="muted">{detailOf(next)}</p>
+            {destinations(next)}
+          </div>
+        </section>
+      ) : (
         <EmptyState
           title="No hay reuniones próximas"
           hint="Cuando haya una, vas a poder armar su setlist."
         />
+      )}
+      {others.length > 0 && (
+        <>
+          <h3 className="section-heading">Después</h3>
+          {list(others, "Reuniones siguientes")}
+        </>
+      )}
+      {past.length > 0 && (
+        <details className="panel song-fold">
+          <summary>
+            <h3>Pasadas</h3>
+            <span className="muted">
+              {past.length === 1 ? "1 reunión" : `${past.length} reuniones`}
+            </span>
+          </summary>
+          {list(past, "Reuniones pasadas")}
+        </details>
       )}
     </>
   );

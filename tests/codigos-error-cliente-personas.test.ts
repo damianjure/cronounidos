@@ -16,7 +16,7 @@ import { createTeam } from "@/app/(interno)/personas/new-team-actions";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
 import {
   cancelTeamPersonRequest,
-  requestTeamPerson,
+  askTeamPerson,
   resolveTeamPersonRequest,
 } from "@/app/(interno)/team-person-request-actions";
 import {
@@ -65,10 +65,15 @@ const create = () => createTeam({ name: "Equipo nuevo", roles: [] });
 const ready = () =>
   markTeamReady(form({ team, meeting, confirmed: "1", back: "equipo" }));
 const ask = () =>
-  requestTeamPerson(
-    {},
-    form({ team, first: "Ana", last: "Ficticia", note: "", request }),
-  );
+  askTeamPerson({
+    team,
+    person: null,
+    firstName: "Ana",
+    lastName: "Ficticia",
+    note: "",
+    email: null,
+    request,
+  });
 const cancel = () => cancelTeamPersonRequest({}, form({ request }));
 const resolve = () =>
   resolveTeamPersonRequest({}, form({ request, decision: "accept", note: "" }));
@@ -78,10 +83,10 @@ const cases: Case[] = [
   ["createTeam", "forbidden", create, /No tenés permiso para este cambio/],
   ["markTeamReady", "meetingClosed", ready, /error=cerrada/],
   ["markTeamReady", "forbidden", ready, /error=permiso/],
-  ["requestTeamPerson", "teamWithoutResponsible", ask, /no tiene Responsable/],
-  ["requestTeamPerson", "requestAlreadyExists", ask, /pedido pendiente/],
-  ["requestTeamPerson", "tooManyPendingRequests", ask, /demasiados pedidos/],
-  ["requestTeamPerson", "forbidden", ask, /No tenés permiso para esto/],
+  ["askTeamPerson", "teamWithoutResponsible", ask, /no hace falta pedir/],
+  ["askTeamPerson", "requestAlreadyExists", ask, /pedido pendiente/],
+  ["askTeamPerson", "tooManyPendingRequests", ask, /demasiados pedidos/],
+  ["askTeamPerson", "forbidden", ask, /No tenés permiso para esto/],
   [
     "cancelTeamPersonRequest",
     "forbidden",

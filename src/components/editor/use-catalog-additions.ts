@@ -6,7 +6,7 @@ import {
 } from "@/app/(interno)/cronograma/actions";
 import { saveCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
 import { submitMessage, type MessageInput, type Preacher } from "./new-message";
-import type { Catalog, CatalogItem } from "@/lib/editor/model";
+import type { Catalog } from "@/lib/editor/model";
 
 /**
  * The catalog plus what was created from the editor (people, links and
@@ -24,7 +24,7 @@ export function useCatalogAdditions({
   setError: (message: string) => void;
 }) {
   // People created from the editor join the catalog without a reload.
-  const [createdPeople, setCreatedPeople] = useState<CatalogItem[]>([]);
+  const [createdPeople, setCreatedPeople] = useState<Catalog["people"]>([]);
   // Links pasted into a block join the catalog without a reload.
   const [createdLinks, setCreatedLinks] = useState<Catalog["resources"]>([]);
   // Messages created in an activity join the catalog the same way.
@@ -106,7 +106,20 @@ export function useCatalogAdditions({
     if ("added" in result)
       setCreatedMessages((list) => [
         ...list,
-        { id: result.added.id, name: result.added.name },
+        {
+          id: result.added.id,
+          name: result.added.name,
+          ...(input.preacherId && {
+            preacher: {
+              messageId: result.added.id,
+              hidden: input.hidden,
+              personId: input.preacherId,
+              name:
+                catalog.people.find((p) => p.id === input.preacherId)?.name ??
+                null,
+            },
+          }),
+        },
       ]);
     return result;
   }
@@ -139,7 +152,7 @@ export function useCatalogAdditions({
     }
     setCreatedPeople((list) => [
       ...list,
-      { id: created.personId, name: created.name },
+      { id: created.personId, name: created.name, noAccount: true },
     ]);
     return created;
   }

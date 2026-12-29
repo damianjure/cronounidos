@@ -45,6 +45,7 @@ ${[
   "live_control_loss",
   "live_handover_offers",
   "meeting_live_events",
+  "setlist_adopted",
 ]
   .map(
     (table) => `delete from private.${table} where meeting_id in(${meetings});`,

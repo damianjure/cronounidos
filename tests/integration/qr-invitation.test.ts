@@ -255,10 +255,10 @@ describe("quién genera un QR y con qué rol", () => {
     ).toMatch(/Forbidden/);
   });
 
-  it("el Coordinador genera Integrante, tampoco roles altos", async () => {
-    expect((await createQr(U.programResp, t.music, "collaborator")).level).toBe(
-      "collaborator",
-    );
+  it("el Coordinador genera Integrante de Coordinación; en un equipo con Responsable lo pide, y nunca roles altos", async () => {
+    expect(
+      await fail(createQr(U.programResp, t.music, "collaborator")),
+    ).toMatch(/Forbidden/);
     expect(
       (await createQr(U.programResp, t.program, "collaborator")).level,
     ).toBe("collaborator");
@@ -308,7 +308,8 @@ describe("quién genera un QR y con qué rol", () => {
 
   it("las opciones que ve la pantalla son las que el servidor permite", async () => {
     expect(await options(U.musicResp, t.music)).toEqual(["collaborator"]);
-    expect(await options(U.programResp, t.music)).toEqual(["collaborator"]);
+    expect(await options(U.programResp, t.music)).toEqual([]);
+    expect(await options(U.programResp, t.program)).toEqual(["collaborator"]);
     expect(await options(U.admin, t.music)).toEqual([
       "collaborator",
       "responsible",

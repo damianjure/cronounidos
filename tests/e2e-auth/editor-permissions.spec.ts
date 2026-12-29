@@ -150,7 +150,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
       page.getByRole("heading", { name: "Personas y equipos", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Agregar persona", { exact: true }),
+      page.getByRole("button", { name: "Agregar persona", exact: true }),
     ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Guardar contacto", exact: true }),

@@ -261,17 +261,17 @@ describe("withdrawing, voiding and expiring", () => {
     expect(await notices("team_person_expired", U.programResp)).toBe(1);
     expect(await notices("team_person_expired", U.admin)).toBe(1);
   });
-  it("a team that loses its Responsable voids its pending requests and tells Coordinación", async () => {
+  it("a team that loses its Responsable voids its pending requests where Coordinación may now add directly", async () => {
+    await w.db.exec(
+      `update public.teams set program_managed=true where id='${t.sound}'`,
+    );
     const r = (await request(U.programResp, t.sound, "Vera", "Vacante", 9))
       .rows[0].r;
     await w.as(
       U.admin,
       `select public.set_team_responsible('${t.sound}','${id(U.soundResp)}',false)`,
     );
-    await w.as(
-      U.programResp,
-      `select * from public.list_team_person_requests('${org}',null)`,
-    );
+    await list(U.programResp);
     expect(await status(r)).toBe("cancelled");
     expect(await notices("team_person_void", U.programResp)).toBe(1);
     expect(await people("Vera")).toBe(0);
@@ -342,23 +342,25 @@ describe("after the requester loses access, and on a team Coordinación does not
       `update public.memberships set status='approved' where org_id='${org}' and user_id='${id(U.programResp)}'`,
     );
   });
-  it("the void notice offers to add directly only where Coordinación can", async () => {
+  it("on a team Coordinación does not run the request stays and Admin is told once", async () => {
     await w.save(U.soundResp, null, [{ team: t.sound, level: "responsible" }]);
     await w.db.exec(
       `update public.teams set program_managed=false where id='${t.sound}'`,
     );
-    await request(U.programResp, t.sound, "Nora", "Ajena", 21);
+    const before = await notices("team_person_requested", U.admin);
+    const r = (await request(U.programResp, t.sound, "Nora", "Ajena", 21))
+      .rows[0].r;
+    expect(await notices("team_person_requested", U.admin)).toBe(before);
     await w.as(
       U.admin,
       `select public.set_team_responsible('${t.sound}','${id(U.soundResp)}',false)`,
     );
     await list(U.programResp);
-    const titles = await w.db.query<{ title: string }>(
-      `select payload_json->>'title' title from public.assignment_notifications where kind='team_person_void' and payload_json->>'title' like '%Nora%'`,
-    );
-    expect(titles.rows).toHaveLength(1);
-    expect(titles.rows[0].title).toContain("quedó sin efecto");
-    expect(titles.rows[0].title).not.toContain("directo");
+    await list(U.programResp);
+    expect(await status(r)).toBe("pending");
+    expect(await notices("team_person_requested", U.admin)).toBe(before + 1);
+    await resolve(U.admin, r, true);
+    expect(await people("Nora")).toBe(1);
   });
 });
 

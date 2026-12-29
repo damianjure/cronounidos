@@ -14,6 +14,10 @@ const worshipSong = z.object({
   spotifyUrl: z.string().optional(),
   // Hasta tres voces principales, como ids y en orden (S3).
   leadIds: z.array(z.uuid()).max(3).default([]),
+  // La actividad del Setlist a la que pertenece, si está en el programa.
+  blockId: z.uuid().optional(),
+  // Las otras actividades del programa donde también se toca.
+  alsoBlockIds: z.array(z.uuid()).optional(),
 });
 export const worshipView = z.object({
   date: z.string(),
@@ -28,6 +32,9 @@ export const worshipView = z.object({
   }),
   // De dónde salieron las canciones; las dos fuentes nunca se mezclan.
   source: z.enum(["shared", "block_songs"]).nullable().default(null),
+  /** Falso: el Setlist ya se guardó y compartió, y lo cargado antes en el
+   *  programa no cuenta en ninguna actividad. */
+  programSongs: z.boolean().default(true),
   leaderName: z.string().nullable().default(null),
   songs: z.array(worshipSong).max(60).default([]),
 });
@@ -48,6 +55,24 @@ export function worshipForBlock(
 ): WorshipView | null {
   if (!view || !view.hasBlock || !blockTypeId) return null;
   return view.blockTypeId === blockTypeId ? view : null;
+}
+
+/** Las canciones compartidas de una actividad: la de Alabanza muestra las del
+ *  día; las demás, las que el Setlist puso en ellas y las que además se tocan
+ *  ahí. */
+export function sharedSongsOf(view: WorshipView, blockId: string) {
+  if (view.source !== "shared") return [];
+  return view.blockId === blockId
+    ? view.songs
+    : view.songs.filter(
+        (song) =>
+          song.blockId === blockId || song.alsoBlockIds?.includes(blockId),
+      );
+}
+
+/** Si la actividad todavía puede mostrar las canciones cargadas en el programa. */
+export function countsProgramSongs(view: WorshipView | null) {
+  return view?.source !== "shared" || view.programSongs;
 }
 
 /** «M sin voz principal»: las canciones que todavía no tienen ninguna voz. */

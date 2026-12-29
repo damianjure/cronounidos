@@ -89,6 +89,7 @@ describe("actividades en simultáneo, en minutos", () => {
         active: { ...emptyBlock("Alabanza"), subactivities: [sub] },
         busy: false,
         catalog,
+        conduct: { chosen: new Set(), add: vi.fn() },
         edit: vi.fn(),
         editSub,
       }),

@@ -9,7 +9,6 @@ import { BlockMoveMenu } from "./block-move-menu";
 import {
   isFreeBlock,
   isHeaderBlock,
-  offerable,
   type EditorBlock,
 } from "@/lib/editor/model";
 import { swipeReveal } from "@/lib/editor/swipe";
@@ -18,11 +17,11 @@ import {
   partStartLabels,
   rowPeople,
   shortName,
-  songLeadRows,
-  songNamesOfPart,
   durationText,
 } from "@/lib/editor/presentation";
 import { useWorshipView } from "@/lib/worship/context";
+import { blockSetlist } from "@/lib/music/editor-setlist";
+import { useSetlist } from "./setlist-context";
 import {
   missingVoiceCount,
   voiceLabel,
@@ -100,7 +99,6 @@ export function SortableBlock({
   people,
   teams = [],
   songs = [],
-  onSongLead,
   onAddPart,
   partsOpenToken = 0,
   onDuration,
@@ -125,9 +123,8 @@ export function SortableBlock({
   people: { id: string; name: string; blocked?: boolean }[];
   /** Team catalog: with it, the capsule takes the color of its team. */
   teams?: { id: string; name: string }[];
-  /** Song catalog: with it, a block that has songs shows the lead-voice list. */
+  /** Song catalog: the titles of the songs the programme already had. */
   songs?: { id: string; name: string }[];
-  onSongLead?: (songId: string, personId: string | null) => void;
   /** Appends a part to the block; the block duration follows the sum. */
   onAddPart?: () => void;
   /** Changes each time a part is added from outside: the parts open. */
@@ -199,7 +196,7 @@ export function SortableBlock({
   const free = isFreeBlock(block);
   const header = isHeaderBlock(block);
   const who = rowPeople(block, people);
-  const leads = songLeadRows(block, songs, people);
+  const setlistSongs = blockSetlist(useSetlist(), block, songs).songs;
   // Alabanza (S9, S10): la lectura acotada del día, solo para la actividad del
   // tipo propio (S2). Nunca trae letra, artista ni acordes; las voces vienen
   // como ids y el nombre se resuelve con el catálogo que esta sesión ya puede
@@ -209,10 +206,6 @@ export function SortableBlock({
   const worshipShared = worship !== null && worship.source === "shared";
   const worshipSongs = worship?.songs ?? [];
   const worshipMissingVoices = missingVoiceCount(worshipSongs);
-  // The people of the block come first: the lead voice is usually one of them.
-  const blockPeople = new Set(block.responsibles.map((r) => r.personId));
-  const inBlock = people.filter((p) => blockPeople.has(p.id));
-  const others = people.filter((p) => !blockPeople.has(p.id));
   return (
     <li
       ref={setNodeRef}
@@ -610,13 +603,13 @@ export function SortableBlock({
                             {shortName(person.name)}
                           </small>
                         )}
-                        {songNamesOfPart(block, songs, part.clientKey).map(
-                          (name, i) => (
-                            <small className="muted block-part-song" key={i}>
-                              ♪ {name}
+                        {setlistSongs
+                          .filter((s) => s.partKey === part.clientKey)
+                          .map((s) => (
+                            <small className="muted block-part-song" key={s.id}>
+                              ♪ {s.title}
                             </small>
-                          ),
-                        )}
+                          ))}
                       </span>
                       <span className="block-part-duration">
                         {durationText(part.durationSeconds)}
@@ -639,59 +632,27 @@ export function SortableBlock({
           )}
         </details>
       )}
-      {leads.rows.length > 0 && !header && !free && !worshipShared && (
-        <details className="block-songs">
+      {/* Read only: the songs are loaded in the Setlist. */}
+      {setlistSongs.length > 0 && !header && !free && !worshipShared && (
+        <details className="block-songs" data-setlist-songs="true">
           <summary>
-            {countLabel(leads.rows.length, "canción", "canciones")}
-            {leads.missing > 0 && (
-              <span className="block-songs-missing">
-                {` · ${leads.missing} sin voz principal`}
-              </span>
-            )}
+            {countLabel(setlistSongs.length, "canción", "canciones")}
           </summary>
           <ol>
-            {leads.rows.map((song, n) => {
-              const offered = (list: typeof people) =>
-                offerable(list, [song.leadId]);
-              const here = offered(inBlock);
-              const rest = offered(others);
-              return (
-                <li key={song.id}>
-                  <span className="block-song-n">{n + 1}</span>
-                  <label>
-                    <strong>{song.title}</strong>
-                    <select
-                      aria-label={`Voz principal de ${song.title}`}
-                      value={song.leadId ?? ""}
-                      disabled={busy || !onSongLead}
-                      onChange={(e) =>
-                        onSongLead?.(song.id, e.target.value || null)
-                      }
-                    >
-                      <option value="">Sin voz principal</option>
-                      {here.length > 0 && (
-                        <optgroup label="En esta actividad">
-                          {here.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                      {rest.length > 0 && (
-                        <optgroup label="Otras personas">
-                          {rest.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                    </select>
-                  </label>
-                </li>
-              );
-            })}
+            {setlistSongs.map((song, n) => (
+              <li key={song.id}>
+                <span className="block-song-n">{n + 1}</span>
+                <span>
+                  <strong>{song.title}</strong>
+                  {song.key && (
+                    <>
+                      <br />
+                      <small className="muted">Tono {song.key}</small>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
           </ol>
         </details>
       )}

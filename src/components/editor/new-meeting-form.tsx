@@ -24,6 +24,7 @@ import {
   PastDueChoice,
   WarningChoice,
 } from "@/components/editor/creation-notices";
+import { EXAMPLE_TEMPLATE } from "@/lib/editor/template-form";
 import { NewMeetingOptions } from "@/components/editor/new-meeting-options";
 import {
   NewMeetingSource,
@@ -77,10 +78,13 @@ export function NewMeetingForm({
   teamsFailed = false,
   header,
   intro,
-  exampleHref,
+  example = false,
+  startWithExample = false,
 }: {
-  /** The example template, offered while the church has none of its own. */
-  exampleHref?: string;
+  /** The ready-made example, offered while the church has no template. */
+  example?: boolean;
+  /** Opens on the date of the example: that was already chosen, in Ajustes. */
+  startWithExample?: boolean;
   defaultDate?: string;
   types: CatalogItem[];
   series: CatalogItem[];
@@ -125,7 +129,7 @@ export function NewMeetingForm({
   const [state, action, pending] = useActionState(create, { message: "" });
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [values, setValues] = useState<Record<string, string>>({
-    title: "",
+    title: startWithExample ? EXAMPLE_TEMPLATE.name : "",
     date: defaultDate ?? "",
     startLocalTime: DEFAULT_START,
     meetingTypeId: "",
@@ -135,8 +139,10 @@ export function NewMeetingForm({
     copySource: "",
     repeatUntil: "",
   });
-  const [step, setStep] = useState<Step>("source");
-  const [path, setPath] = useState<Path | null>(null);
+  const [step, setStep] = useState<Step>(startWithExample ? "when" : "source");
+  const [path, setPath] = useState<Path | null>(
+    startWithExample ? "example" : null,
+  );
   // Something written by hand that leaving would lose.
   const [typed, setTyped] = useState(false);
   const leaveDialog = useNewMeetingBack({
@@ -146,7 +152,7 @@ export function NewMeetingForm({
     discard: () => setTyped(false),
   });
   // What was last picked: going back and picking it again keeps the edits.
-  const [picked, setPicked] = useState("");
+  const [picked, setPicked] = useState(startWithExample ? "example:" : "");
   const [open, setOpen] = useState<Path | null>(bases.length ? "base" : null);
   const [options, setOptions] = useState(defaultCopyOptions);
   const [teamIds, setTeamIds] = useState<string[]>([]);
@@ -164,7 +170,7 @@ export function NewMeetingForm({
   }
   // The button that moved on is hidden now: the new question takes the focus,
   // unless a refused field already has it.
-  const shown = useRef<Step>("source");
+  const shown = useRef<Step>(step);
   useEffect(() => {
     if (shown.current === step) return;
     shown.current = step;
@@ -174,7 +180,8 @@ export function NewMeetingForm({
     current?.querySelector("h2")?.focus();
   }, [step, formRef]);
   const copying = path === "copy";
-  const total = copying ? 2 : 3;
+  // What it brings is already decided: the date is the only question left.
+  const oneQuestion = copying || path === "example";
   // Where the proposal comes from, said only while it is still untouched.
   const proposed = path === "blank" ? blank : null;
   const proposedWhen =
@@ -227,7 +234,13 @@ export function NewMeetingForm({
       ...v,
       baseId: usual?.id ?? "",
       copySource: from?.id ?? "",
-      title: from?.title ?? (usual ? usual.title || usual.name : ""),
+      title:
+        from?.title ??
+        (usual
+          ? usual.title || usual.name
+          : next === "example"
+            ? EXAMPLE_TEMPLATE.name
+            : ""),
       date:
         defaultDate ??
         (usual
@@ -265,13 +278,11 @@ export function NewMeetingForm({
     setStep("teams");
   }
   const count = (n: Step) => (n === "source" ? 1 : n === "when" ? 2 : 3);
-  // No «Paso N de M» before a way was chosen, nor for a copy (one screen).
+  // No «Paso N de M» before a way was chosen, nor when there is one screen.
   const question = (text: string) => (
     <>
-      {path && !copying && step !== "source" && (
-        <p className="muted step-count">
-          Paso {count(step)} de {total}
-        </p>
+      {path && !oneQuestion && step !== "source" && (
+        <p className="muted step-count">Paso {count(step)} de 3</p>
       )}
       <h2 tabIndex={-1}>{text}</h2>
     </>
@@ -296,7 +307,7 @@ export function NewMeetingForm({
     : retrying
       ? "Reintentar"
       : `${copying ? "Crear copia" : "Crear borrador"}${there.length ? " igual" : ""}`;
-  const final = copying ? "when" : "teams";
+  const final = oneQuestion ? "when" : "teams";
   const check = (label: string) => (
     <CreationCheck
       active={step === final}
@@ -307,6 +318,7 @@ export function NewMeetingForm({
         teamIds,
         structure: options.structure,
         responsibles: options.responsibles,
+        example: path === "example",
       }}
       teams={teams}
       pending={pending}
@@ -352,6 +364,9 @@ export function NewMeetingForm({
         >
           <input type="hidden" name="baseId" value={values.baseId} />
           <input type="hidden" name="copySource" value={values.copySource} />
+          {path === "example" && (
+            <input type="hidden" name="example" value="1" />
+          )}
           {/* The only zone is Buenos Aires: sent as a fixed value. */}
           <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
 
@@ -359,7 +374,7 @@ export function NewMeetingForm({
             bases={bases}
             basesFailed={basesFailed}
             choose={choose}
-            exampleHref={exampleHref}
+            example={example}
             heading={question("¿Desde dónde arrancás?")}
             hidden={step !== "source"}
             open={open}
@@ -374,6 +389,9 @@ export function NewMeetingForm({
               <p className="muted">
                 De «{source.title}» · {weekdayDateLabel(source.date)}
               </p>
+            )}
+            {path === "example" && (
+              <p className="muted">Ejemplo «{EXAMPLE_TEMPLATE.name}»</p>
             )}
             {proposed && proposedWhen && (
               <p className="muted">
@@ -420,6 +438,8 @@ export function NewMeetingForm({
                     onChange={setOptions}
                   />
                 </>
+              ) : oneQuestion ? (
+                titleField
               ) : (
                 <details
                   className="page-help"
@@ -457,9 +477,13 @@ export function NewMeetingForm({
                 onMove={() => undefined}
               />
             )}
-            {copying ? (
+            {oneQuestion ? (
               <>
                 {problem}
+                <PastDueChoice
+                  fieldErrors={state.fieldErrors}
+                  pending={pending}
+                />
                 <DuplicateChoice
                   id={state.fieldErrors?.duplicate}
                   pending={pending}
@@ -477,7 +501,7 @@ export function NewMeetingForm({
             )}
           </div>
 
-          {!copying && (
+          {!oneQuestion && (
             <div className="new-step" hidden={step !== "teams"}>
               {question("¿Qué equipos participan?")}
               <NewMeetingTeams

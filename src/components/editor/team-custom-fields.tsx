@@ -36,10 +36,8 @@ export function TeamCustomFields({
       <CustomFields
         schema={schema}
         values={values}
-        onSchema={() => {}}
         onValues={setValues}
         disabled={false}
-        allowSchemaEditing={false}
       />
       <SubmitButton variant="outline" pendingText="Guardando…">
         Guardar campos

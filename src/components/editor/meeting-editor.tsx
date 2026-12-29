@@ -18,7 +18,6 @@ import {
   type EditorSnapshot,
 } from "@/lib/editor/model";
 import { useUnsavedChanges } from "./use-unsaved-changes";
-import { PendingFields, usePendingFields } from "./use-pending-fields";
 import { useLocalCopy } from "./use-local-copy";
 import {
   useEditorPersistence,
@@ -40,6 +39,9 @@ import { EditorErrorNotice } from "./editor-notices";
 import { EditorHeader, EditorSecondaryActions } from "./editor-header";
 import { ReviewPanel } from "./review-panel";
 import { PublishedNext } from "./published-next";
+import { MissingCard } from "@/components/meeting/missing-rows";
+import { blocksToComplete } from "@/lib/editor/completion";
+import type { MissingItem } from "@/lib/meeting-missing";
 import type { MeetingReview } from "@/lib/editor/review";
 import type { MeetingSeries } from "@/lib/meeting-title";
 import { editorViewState } from "./editor-view-state";
@@ -73,6 +75,7 @@ export function MeetingEditor({
   headerNotes,
   shareAction,
   statusLine,
+  missing = null,
   userId = null,
   simple = false,
   publicAgenda = null,
@@ -114,6 +117,8 @@ export function MeetingEditor({
   shareAction?: React.ReactNode;
   /** «Qué falta»: the coverage line under the title (Preparar › Programa). */
   statusLine?: React.ReactNode;
+  /** Open posts and tasks; null when they are not known (or in the demo). */
+  missing?: MissingItem[] | null;
   // Signed-in person: keys the local copy of unsaved changes. Null in the demo.
   userId?: string | null;
   // Marked days of people the session can assign (dates only, no notes).
@@ -195,12 +200,7 @@ export function MeetingEditor({
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const reorder = useBlockReorder({ snapshot, requestMove });
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
-  const { pendingField, report: reportPendingField } = usePendingFields();
-  const leaveDialog = useUnsavedChanges(
-    dirty || busy || pendingField,
-    {},
-    { back: dirty || pendingField },
-  );
+  const leaveDialog = useUnsavedChanges(dirty || busy, {}, { back: dirty });
   const sheet = useEditSheet({
     snapshot,
     setSnapshot,
@@ -210,7 +210,6 @@ export function MeetingEditor({
     selectBlock,
     persist,
     move,
-    pendingField,
     dropRejected,
   });
   const { openEdit } = sheet;
@@ -379,6 +378,25 @@ export function MeetingEditor({
         leaveDialog={leaveDialog}
       />
     );
+  const pickPeople = (key: string) => {
+    if (mobile) openEdit(key, "personas");
+    else selectBlock(key, "personas");
+  };
+  // One notice of what is missing: the posts and tasks the server read plus
+  // the activities nobody leads, counted live.
+  const lacking = blocksToComplete(snapshot.blocks, coveredByWorship).map(
+    (block) => ({
+      key: block.clientKey,
+      name: block.name,
+      onOpen: () => {
+        document
+          .querySelector(`[data-drag-key="${block.clientKey}"]`)
+          ?.scrollIntoView({ block: "center" });
+        pickPeople(block.clientKey);
+      },
+    }),
+  );
+  const lacksSomething = lacking.length > 0 || !!missing?.length;
   const publishedNext = justPublished &&
     !dirty &&
     snapshot.revisionId === snapshot.publishedRevisionId && (
@@ -403,7 +421,12 @@ export function MeetingEditor({
         series={series}
         headerNotes={headerNotes}
         tabs={tabs}
-        statusLine={statusLine}
+        statusLine={
+          <>
+            {(!missing || !lacksSomething) && statusLine}
+            <MissingCard items={missing} activities={lacking} />
+          </>
+        }
         metadataPanel={metadataPanel}
         reviewNode={reviewNode}
         publishedNext={publishedNext}
@@ -438,53 +461,51 @@ export function MeetingEditor({
           selected={selected}
           reorder={reorder}
           actions={actions}
-          coveredByWorship={coveredByWorship}
           openEdit={openEdit}
           selectBlock={selectBlock}
+          pickPeople={pickPeople}
           move={move}
           openSheet={openSheet}
           endForecast={headingSummary.endForecast}
         />
-        <PendingFields.Provider value={reportPendingField}>
-          <BlockDetailSheet
-            mobile={mobile}
-            open={sheet.open}
-            error={error}
-            onClose={sheet.closeEdit}
-            onSave={sheet.saveEdit}
-            selected={selected}
-            askReason={askReason}
-            busy={busy}
-            canCreatePerson={canCreatePerson}
-            catalog={catalog}
-            confirm={confirm}
-            converting={converting}
-            createPerson={createPerson}
-            createLink={createLink}
-            createMessage={createMessage}
-            demo={demo}
-            detailTab={detailTab}
-            edit={edit}
-            onMove={sheet.moveFromSheet}
-            pickerData={pickerData}
-            preacher={preacher}
-            teamPosts={teamPosts}
-            slides={
-              slidesShare && {
-                ...slidesShare,
-                savedKeys: lastSaved.blocks.map((b) => b.clientKey),
-              }
+        <BlockDetailSheet
+          mobile={mobile}
+          open={sheet.open}
+          error={error}
+          onClose={sheet.closeEdit}
+          onSave={sheet.saveEdit}
+          selected={selected}
+          askReason={askReason}
+          busy={busy}
+          canCreatePerson={canCreatePerson}
+          catalog={catalog}
+          confirm={confirm}
+          converting={converting}
+          createPerson={createPerson}
+          createLink={createLink}
+          createMessage={createMessage}
+          demo={demo}
+          detailTab={detailTab}
+          edit={edit}
+          onMove={sheet.moveFromSheet}
+          pickerData={pickerData}
+          preacher={preacher}
+          teamPosts={teamPosts}
+          slides={
+            slidesShare && {
+              ...slidesShare,
+              savedKeys: lastSaved.blocks.map((b) => b.clientKey),
             }
-            requestDelete={requestDelete}
-            selectBlock={selectBlock}
-            setConverting={setConverting}
-            setDetailTab={setDetailTab}
-            setError={setError}
-            setSnapshot={setSnapshot}
-            snapshot={snapshot}
-            unavailable={unavailable}
-          />
-        </PendingFields.Provider>
+          }
+          requestDelete={requestDelete}
+          selectBlock={selectBlock}
+          setConverting={setConverting}
+          setDetailTab={setDetailTab}
+          setError={setError}
+          setSnapshot={setSnapshot}
+          snapshot={snapshot}
+          unavailable={unavailable}
+        />
         <AgendaDetails stack={details} onEdit={sheet.editFromSummary} />
       </div>
       {mobile && demoNotice}

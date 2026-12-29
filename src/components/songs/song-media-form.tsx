@@ -76,7 +76,7 @@ export function SongMediaForm({
         </p>
       )}
       <Button type="submit" variant="outline" disabled={pending}>
-        {pending ? "Guardando…" : "Guardar links"}
+        {pending ? "Guardando…" : "Guardar"}
       </Button>
     </form>
   );

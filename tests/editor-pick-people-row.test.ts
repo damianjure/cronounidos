@@ -78,29 +78,12 @@ it("the button is at least 44 px tall", () => {
   const height = cssValue(".block-people-pick", "min-height") ?? "0";
   expect(height).toBe("44px");
 });
-it("the row button and «Para completar» open the activity on «Personas»", () => {
-  expect(editor).toContain('openEdit(key, "personas")');
-  expect(editor).toContain('selectBlock(key, "personas")');
-  expect(editor).toContain("onPickPeople={() => pickPeople(b.clientKey)}");
-  expect(editor).toMatch(
-    /goToComplete[\s\S]{0,700}pickPeople\(target\.clientKey\)/,
-  );
-  // Tapping the rest of the row still opens «Datos».
-  expect(editor).toContain('tab: DetailTab = "datos"');
-});
-it("the editor button says what is missing, like «Armado»", () => {
-  expect(editor).toContain(
-    "const missingLabel = missingResponsiblesLabel(toComplete.length)",
-  );
-  expect(editor).toContain("<span>{missingLabel}</span>");
-  expect(editor).not.toContain("Para completar:");
-});
-it("the publish count is the same one «Para completar» uses", () => {
+it("the publish count is the same one the notice of what is missing uses", () => {
   expect(editor).toMatch(
     /const withoutResponsible = blocksToComplete\(\s*current\.blocks,\s*coveredByWorship,\s*\)\.length/,
   );
   expect(editor).toContain(
-    "const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship)",
+    "blocksToComplete(snapshot.blocks, coveredByWorship)",
   );
 });
 it("autosave does not run in the demo, after a failed save or when unconfirmed", () => {

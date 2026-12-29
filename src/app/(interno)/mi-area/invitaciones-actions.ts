@@ -1,8 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { isDbError } from "@/lib/db-errors";
+import { DB_ERRORS, isDbError } from "@/lib/db-errors";
 import { z } from "zod";
-import { requireApprovedAccess, settle } from "@/lib/action-guards";
+import {
+  requireApprovedAccess,
+  settle,
+  type ApprovedAccess,
+} from "@/lib/action-guards";
 import { appBaseUrl } from "@/lib/app-path";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
 import {
@@ -12,11 +16,13 @@ import {
 } from "@/lib/invitations";
 import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
 import { QR_READY_NOTE, parseQrLevel, type QrLevel } from "@/lib/qr-invitation";
+import { findPersonMatches } from "@/lib/person-matches";
+import { readAll } from "@/lib/read-all";
 import type { FormResult } from "@/lib/ux-forms";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may invite what (private.user_may_invite); nothing here grants anything.
-// Inviting to a team goes through «Invitar con acceso» (personas/invitaciones-actions).
+// Inviting to a team goes through inviteProgramAccess (personas/invitaciones-actions).
 // The QR (plan 6.3) is the same one-use link with a 10-minute cap and the role
 // the database allows the caller to give: see createQrLink below.
 export type LinkResult = FormResult & { url?: string };
@@ -253,6 +259,8 @@ const personInput = z.object({
   email: z.string().trim().pipe(z.email().max(254)).nullable(),
   roles: z.array(z.uuid()).max(20),
   allowDuplicate: z.boolean().optional(),
+  /** Coordinación stores them through the directory (AddableTeam.create). */
+  create: z.enum(["team", "directory"]).optional(),
   /** What an earlier try already stored: the retry does only the rest. */
   saved: z
     .object({
@@ -275,7 +283,8 @@ export type NewTeamPersonResult =
 /**
  * A new person of the team, with functions and invitation, in one step. Each
  * part only forwards to its own function, and the database decides who may:
- * create_team_person (the Responsable or Admin; it refuses duplicates),
+ * create_team_person (the Responsable or Admin; it refuses duplicates) or
+ * create_directory_person (Coordinación, in the teams where it adds directly),
  * set_person_team_functions and invite_person_access, always as Integrante.
  */
 export async function addTeamPerson(
@@ -294,17 +303,20 @@ export async function addTeamPerson(
   if (!a) return { ok: false, message: "Volvé a ingresar." };
   let personId = saved?.personId;
   if (!personId) {
-    const created = await settle(
-      a.client.rpc("create_team_person", {
-        p_org: a.orgId,
-        p_team: team,
-        p_first: firstName,
-        p_last: lastName,
-        p_email: email,
-        p_allow_duplicate: parsed.data.allowDuplicate === true,
-      }),
-      { data: null, error: { message: "" } },
-    );
+    const created =
+      parsed.data.create === "directory"
+        ? await createInDirectory(a, parsed.data)
+        : await settle(
+            a.client.rpc("create_team_person", {
+              p_org: a.orgId,
+              p_team: team,
+              p_first: firstName,
+              p_last: lastName,
+              p_email: email,
+              p_allow_duplicate: parsed.data.allowDuplicate === true,
+            }),
+            { data: null, error: { message: "" } },
+          );
     if (created.error || typeof created.data !== "string")
       return isDbError(created.error, "duplicate")
         ? {
@@ -342,6 +354,7 @@ export async function addTeamPerson(
     invitation = await inviteProgramAccess({ message: "" }, form);
   }
   revalidatePath("/mi-area/equipo");
+  revalidatePath("/personas");
   if (functions && invitation.ok)
     return {
       ok: true,
@@ -365,6 +378,45 @@ export async function addTeamPerson(
   };
 }
 
+/** The directory function does not look for duplicates: this does, by name. */
+async function createInDirectory(
+  a: ApprovedAccess,
+  person: z.output<typeof personInput>,
+) {
+  if (!person.allowDuplicate) {
+    const people = await readAll(
+      () =>
+        a.client
+          .from("people")
+          .select("id,first_name,last_name")
+          .eq("org_id", a.orgId),
+      ["id"],
+    );
+    if (people.error) return { data: null, error: { message: "" } };
+    const known = (people.data ?? []).map((p) => ({
+      id: p.id as string,
+      name: `${p.first_name} ${p.last_name}`,
+      email: null,
+    }));
+    if (findPersonMatches(known, { ...person, email: "" }).length)
+      return { data: null, error: { code: DB_ERRORS.duplicate.code } };
+  }
+  return settle(
+    a.client.rpc("create_directory_person", {
+      p_org: a.orgId,
+      p_request: crypto.randomUUID(),
+      p_data: {
+        firstName: person.firstName,
+        lastName: person.lastName,
+        active: true,
+        teams: [{ teamId: person.team, roleIds: [] }],
+        access: null,
+      },
+    }),
+    { data: null, error: { message: "" } },
+  );
+}
+
 /** Adds an existing account as Integrante; the database decides who may. */
 export async function joinTeamAccount(input: {
   team: string;
@@ -384,5 +436,6 @@ export async function joinTeamAccount(input: {
   );
   if (error) return false;
   revalidatePath("/mi-area/equipo");
+  revalidatePath("/personas");
   return true;
 }

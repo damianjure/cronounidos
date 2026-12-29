@@ -56,14 +56,21 @@ const mount = (views: Record<string, unknown>) => {
       rpc: (name: string, args: unknown) => m.rpc(name, args),
       from: () => {
         const c: Record<string, unknown> = {};
+        let past = false;
         for (const k of ["select", "gte", "neq", "order", "is"]) c[k] = () => c;
+        c.lt = () => {
+          past = true;
+          return c;
+        };
         c.limit = () =>
           Promise.resolve({
-            data: [
-              { id: uuid(1), title: "Encuentro A", date: "2099-11-01" },
-              { id: uuid(2), title: "Encuentro B", date: "2099-11-08" },
-              { id: uuid(3), title: "Encuentro C", date: "2099-11-15" },
-            ],
+            data: past
+              ? []
+              : [
+                  { id: uuid(1), title: "Encuentro A", date: "2099-11-01" },
+                  { id: uuid(2), title: "Encuentro B", date: "2099-11-08" },
+                  { id: uuid(3), title: "Encuentro C", date: "2099-11-15" },
+                ],
             error: null,
           });
         return c;

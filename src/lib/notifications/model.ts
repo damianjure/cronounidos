@@ -848,7 +848,12 @@ export function noticeLink(
       label: "Ver quién puede",
     };
   if (kind === "team_person_requested")
-    return { href: "/mi-area/equipo", label: "Ver el pedido" };
+    return {
+      href: payload.teamId
+        ? `/mi-area/equipo?area=${encodeURIComponent(payload.teamId)}&tab=personas`
+        : "/mi-area/equipo",
+      label: "Ver el pedido",
+    };
   if (
     kind === "team_person_accepted" ||
     kind === "team_person_rejected" ||

@@ -22,7 +22,6 @@ export const teamMembersInput = z.object({
     .max(100)
     .refine((ids) => new Set(ids).size === ids.length),
 });
-export const teamMemberInput = z.object({ team_id: id, person_id: id });
 
 export function parseDirectoryInput(
   kind: "people" | "teams" | "roles",

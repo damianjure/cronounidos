@@ -22,6 +22,11 @@ export function DetailAdvanced({
   currentType: Catalog["blockTypes"][number] | undefined;
   edit: (patch: Partial<EditorBlock>) => void;
 }) {
+  const newer =
+    !!currentType &&
+    JSON.stringify(currentType.fieldSchema) !==
+      JSON.stringify(active.fieldSchema);
+  if (!active.fieldSchema.length && !newer) return null;
   return (
     <details
       className="editor-choices advanced-fields"
@@ -32,55 +37,52 @@ export function DetailAdvanced({
         schema={active.fieldSchema}
         values={active.customFields}
         disabled={busy}
-        onSchema={(fieldSchema) => edit({ fieldSchema })}
         onValues={(customFields) => edit({ customFields })}
       />
-      {currentType &&
-        JSON.stringify(currentType.fieldSchema) !==
-          JSON.stringify(active.fieldSchema) && (
-          <div className="notice">
-            <p>
-              Hay una versión nueva de este tipo. Esta actividad conserva su
-              definición hasta que decidas actualizarla.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={async () => {
-                if (
-                  !(await confirm({
-                    title: "¿Aplicar la definición actual a esta actividad?",
-                    description:
-                      "Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
-                    confirmLabel: "Aplicar definición",
-                    cancelLabel: "Mantener la actual",
-                  }))
-                )
-                  return;
-                const compatible = Object.fromEntries(
-                  Object.entries(active.customFields).filter(([key, value]) => {
-                    const field = currentType.fieldSchema.find(
-                      (item) => item.key === key,
-                    );
-                    if (!field) return false;
-                    let invalid = false;
-                    validateFields([field], { [key]: value }, () => {
-                      invalid = true;
-                    });
-                    return !invalid;
-                  }),
-                );
-                edit({
-                  fieldSchema: currentType.fieldSchema,
-                  customFields: compatible,
-                });
-              }}
-            >
-              Aplicar definición a esta actividad
-            </Button>
-          </div>
-        )}
+      {newer && (
+        <div className="notice">
+          <p>
+            Hay una versión nueva de este tipo. Esta actividad conserva su
+            definición hasta que decidas actualizarla.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={async () => {
+              if (
+                !(await confirm({
+                  title: "¿Aplicar la definición actual a esta actividad?",
+                  description:
+                    "Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
+                  confirmLabel: "Aplicar definición",
+                  cancelLabel: "Mantener la actual",
+                }))
+              )
+                return;
+              const compatible = Object.fromEntries(
+                Object.entries(active.customFields).filter(([key, value]) => {
+                  const field = currentType.fieldSchema.find(
+                    (item) => item.key === key,
+                  );
+                  if (!field) return false;
+                  let invalid = false;
+                  validateFields([field], { [key]: value }, () => {
+                    invalid = true;
+                  });
+                  return !invalid;
+                }),
+              );
+              edit({
+                fieldSchema: currentType.fieldSchema,
+                customFields: compatible,
+              });
+            }}
+          >
+            Aplicar definición a esta actividad
+          </Button>
+        </div>
+      )}
     </details>
   );
 }

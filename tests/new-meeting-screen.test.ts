@@ -113,10 +113,14 @@ describe("one form at a time", () => {
 describe("the ready-made example, while there is no template", () => {
   it("is offered only to who may keep templates", async () => {
     m.templates.mockResolvedValue(true);
-    expect(await page()).toContain("/cronograma/catalogos/plantilla-nueva");
+    expect(await page()).toContain("Ejemplo «Culto dominical»");
+    expect(await page({ ejemplo: "1" })).toContain(
+      '<input type="hidden" name="example" value="1"/>',
+    );
     m.templates.mockResolvedValue(false);
-    const html = await page();
-    expect(html).not.toContain("plantilla-nueva");
+    const html = await page({ ejemplo: "1" });
+    expect(html).not.toContain("Ejemplo «");
+    expect(html).not.toContain('name="example"');
     expect(html).toContain("Crear borrador");
   });
 });

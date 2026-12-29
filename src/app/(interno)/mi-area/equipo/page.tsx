@@ -42,7 +42,7 @@ import {
 } from "@/components/invitaciones/person-link";
 import { InvitePersonForm } from "@/components/team/invite-person-form";
 import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
-import { teamPeople } from "@/lib/team-people";
+import { addableTeams } from "@/lib/add-person";
 import { personLabel } from "@/lib/people-label";
 import {
   InvitationList,
@@ -274,6 +274,7 @@ export default async function AreaTeam({
     proposalRead,
     askableRead,
     editsRead,
+    addableRead,
   ] = await Promise.all([
     a.client.rpc("list_area_team", { p_team: area.teamId }),
     loadTeamRequestInbox(a.client, a.orgId, area.teamId),
@@ -335,6 +336,7 @@ export default async function AreaTeam({
     // Tanda 6: «Consultar» from a row, only for whoever may ask this team.
     a.client.rpc("list_askable_teams", { p_org: a.orgId }),
     permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
+    a.client.rpc("list_addable_teams", { p_org: a.orgId }),
   ]);
   const team = areaTeamSchema.safeParse(result.data);
   if (result.error || !team.success)
@@ -385,14 +387,6 @@ export default async function AreaTeam({
     .map((m) => ({ id: m.person_id as string, name: fullName(m.people) }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
   const roster = teamList.filter((p) => !busy.has(p.id));
-  // No email invitation for whoever already has an account: a member of this
-  // team has nothing to receive, and an outside account is added directly by
-  // whoever can. If the read fails, everyone stays listed.
-  const withAccount = new Set(
-    ((accounts.data ?? []) as { person_id: string; is_member: boolean }[])
-      .filter((x) => x.is_member || t.canManageMembers)
-      .map((x) => x.person_id),
-  );
   // Team people with no account are part of the team too: they are listed
   // without actions. If the account read fails, nobody is labelled.
   const hasAccount = new Set(
@@ -413,14 +407,7 @@ export default async function AreaTeam({
   const linkTargets = ((targetsRead?.data ?? []) as PersonLinkTarget[]).filter(
     (x) => x.team === area.teamId,
   );
-  const addable = teamPeople({
-    members: t.members,
-    candidates: t.canManageMembers ? t.candidates : [],
-    roster: teamList,
-    invited: busy,
-    withAccount,
-    hasAccount: accounts.data ? hasAccount : null,
-  });
+  const addable = addableTeams(addableRead.error ? [] : addableRead.data);
   // Functions of this team, or of every team.
   const roles = (
     (rolesRead.data ?? []) as {
@@ -916,15 +903,9 @@ export default async function AreaTeam({
               </dl>
             </details>
             {memberRows}
-            <AddPersonSheet
-              team={area.teamId}
-              teamName={teamName}
-              people={addable}
-              roles={roles.filter((r) => r.active)}
-              canCreate={
-                t.canManageMembers && (!t.isProgramTeam || Boolean(ctx?.admin))
-              }
-            />
+            {addable.some((x) => x.id === area.teamId) && (
+              <AddPersonSheet teams={addable} team={area.teamId} />
+            )}
           </section>
           <InvitationList invitations={invitations} links={links} />
           {isResponsible && (

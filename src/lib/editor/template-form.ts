@@ -6,7 +6,7 @@ const MAX_ACTIVITIES = 50;
 
 export type Activity = { name: string; minutes: number };
 
-/** The approved starting form. Nothing is stored until someone saves it. */
+/** The approved example. Nothing is stored until a meeting is made from it. */
 export const EXAMPLE_TEMPLATE = {
   name: "Culto dominical",
   activities:

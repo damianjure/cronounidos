@@ -1,27 +1,22 @@
 "use client";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo } from "react";
 import { DndContext } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { ChevronRight, Clock, Plus } from "lucide-react";
+import { Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TeamTonesProvider } from "@/components/activity-capsule";
 import { toneNames } from "@/lib/activity-tone";
 import { EmptyState } from "@/components/empty-state";
 import { MoveIcon } from "@/components/ui-icons";
-import {
-  blocksToComplete,
-  missingResponsiblesLabel,
-  sectionTotals,
-} from "@/lib/editor/completion";
+import { sectionTotals } from "@/lib/editor/completion";
 import type { Catalog, EditorSnapshot, plannedTimes } from "@/lib/editor/model";
 import { SortableBlock } from "./sortable-block";
 import { QuickAdd } from "./quick-add";
 import type { useBlockReorder } from "./use-block-reorder";
 import type { useBlockActions } from "./use-block-actions";
-import type { DetailTab } from "./detail-panel";
 
 /** The list of activities of the full editor, with reordering and adding. */
 export function EditorTimeline({
@@ -33,9 +28,9 @@ export function EditorTimeline({
   selected,
   reorder,
   actions,
-  coveredByWorship,
   openEdit,
   selectBlock,
+  pickPeople,
   move,
   openSheet,
   endForecast,
@@ -48,9 +43,10 @@ export function EditorTimeline({
   selected: string;
   reorder: ReturnType<typeof useBlockReorder>;
   actions: ReturnType<typeof useBlockActions>;
-  coveredByWorship: (block: { blockTypeId: string | null }) => boolean;
-  openEdit: (key: string, tab?: DetailTab) => void;
-  selectBlock: (key: string, tab?: DetailTab) => void;
+  openEdit: (key: string) => void;
+  selectBlock: (key: string) => void;
+  /** Opens the activity where who leads it gets chosen. */
+  pickPeople: (key: string) => void;
   move: (key: string, offset: number) => Promise<void>;
   openSheet: (at: number | null) => void;
   endForecast: string;
@@ -64,16 +60,8 @@ export function EditorTimeline({
     keyboardMove,
     keyboardCancel,
   } = reorder;
-  const {
-    partsToken,
-    requestDelete,
-    setSongLead,
-    addPart,
-    editBlock,
-    addQuick,
-  } = actions;
-  // Section totals under each header and the activities still without somebody
-  // in charge («Faltan N responsables»); Alabanza's shared leader counts as covered.
+  const { partsToken, requestDelete, addPart, editBlock, addQuick } = actions;
+  // Section totals under each header.
   const sectionTotalsByKey = useMemo(
     () => sectionTotals(snapshot.blocks),
     [snapshot.blocks],
@@ -83,24 +71,6 @@ export function EditorTimeline({
     () => (catalog.teams.length ? toneNames(catalog.teams) : null),
     [catalog.teams],
   );
-  const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship);
-  const missingLabel = missingResponsiblesLabel(toComplete.length);
-  const [completeStep, setCompleteStep] = useState(0);
-  const goToComplete = () => {
-    const target = toComplete[completeStep % toComplete.length];
-    if (!target) return;
-    setCompleteStep((n) => n + 1);
-    const row = document.querySelector<HTMLElement>(
-      `[data-drag-key="${target.clientKey}"]`,
-    );
-    row?.scrollIntoView({ block: "center" });
-    // Straight to «Personas»: that is where who is in charge gets chosen.
-    pickPeople(target.clientKey);
-  };
-  const pickPeople = (key: string) => {
-    if (mobile) openEdit(key, "personas");
-    else selectBlock(key, "personas");
-  };
   // Under the message when the list is empty, at its foot otherwise.
   const addBlocks = (
     <div className="editor-add">
@@ -134,16 +104,6 @@ export function EditorTimeline({
             items={snapshot.blocks.map((b) => b.clientKey)}
             strategy={verticalListSortingStrategy}
           >
-            {toComplete.length > 0 && (
-              <button
-                type="button"
-                className="editor-to-complete"
-                onClick={goToComplete}
-              >
-                <span>{missingLabel}</span>
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            )}
             <ol
               className="editor-timeline"
               data-dragging={dragging || undefined}
@@ -166,9 +126,6 @@ export function EditorTimeline({
                     people={catalog.people}
                     teams={catalog.teams}
                     songs={catalog.songs}
-                    onSongLead={(songId, personId) =>
-                      setSongLead(b.clientKey, songId, personId)
-                    }
                     onAddPart={() => addPart(b.clientKey)}
                     sectionTotal={sectionTotalsByKey.get(b.clientKey)}
                     onDuration={(seconds) =>

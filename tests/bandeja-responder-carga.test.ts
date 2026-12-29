@@ -327,6 +327,35 @@ describe("loadBandeja", () => {
     ]);
   });
 
+  it("Admin also answers the requests of the teams nobody leads", async () => {
+    m.nav.mockResolvedValue(ADMIN);
+    const row = {
+      teamId: id(75),
+      teamName: "Traslados",
+      status: "pending",
+      mine: false,
+      confirmer: null,
+    };
+    m.people.mockResolvedValue({
+      rows: [
+        { ...row, id: id(84), personName: "Dina" },
+        { ...row, id: id(85), personName: "Elio", confirmer: "Ana" },
+        { ...row, id: id(86), personName: "Fede", mine: true },
+        { ...row, id: id(87), personName: "Gema", status: "rejected" },
+      ],
+      error: null,
+    });
+    const load = await loadBandeja(reader);
+    expect(load.people).toEqual([
+      {
+        id: id(84),
+        teamId: id(75),
+        teamName: "Traslados",
+        personName: "Dina",
+      },
+    ]);
+  });
+
   it("each source fails on its own: the rest is still there", async () => {
     m.nav.mockResolvedValue(COORD);
     down = ["list_requests", "my_feedback_requests", "list_pending_reviews"];

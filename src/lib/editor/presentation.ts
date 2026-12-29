@@ -15,7 +15,7 @@ export function blockPresentation(name: string) {
       kind: "music",
       description: "Setlist y responsables musicales",
     } as const;
-  if (/mensaje|predicacion|ensenanza/.test(text))
+  if (/mensaje|predica|ensenanza/.test(text))
     return {
       kind: "message",
       description: "Mensaje, notas y recursos de la enseñanza",
@@ -54,6 +54,35 @@ export function blockPresentation(name: string) {
     kind: "activity",
     description: "Actividad con duración, equipo y detalles propios",
   } as const;
+}
+const CONTENT_TABS = [
+  ["canciones", "Canciones", "music", "songIds"],
+  ["mensaje", "Mensaje", "message", "messageIds"],
+  ["anuncios", "Anuncios", "announcement", "announcementIds"],
+] as const;
+export type ContentTab = (typeof CONTENT_TABS)[number][0];
+
+/**
+ * The content tabs of an activity: the one its type asks for (its name decides
+ * when the type asks for none) and any other that already holds something.
+ */
+export function contentTabs(
+  block: Pick<
+    EditorBlock,
+    "name" | "songIds" | "messageIds" | "announcementIds"
+  >,
+  typeName?: string,
+  /** One to offer anyway: the tab somebody is on. */
+  also?: string,
+): [ContentTab, string][] {
+  const asks = (name: string) => {
+    const { kind } = blockPresentation(name);
+    return CONTENT_TABS.find((tab) => tab[2] === kind)?.[0];
+  };
+  const asked = (typeName && asks(typeName)) || asks(block.name);
+  return CONTENT_TABS.filter(
+    ([tab, , , ids]) => tab === asked || tab === also || block[ids].length > 0,
+  ).map(([tab, label]) => [tab, label]);
 }
 const displayDate = (isoDate: string) => isoDate.split("-").reverse().join("/");
 const weekdayFormatter = new Intl.DateTimeFormat("es-AR", {
@@ -276,40 +305,6 @@ export function rowPeople(
       : "Sin responsable",
     full: entries.map((e) => e.full).join(", "),
   };
-}
-
-/**
- * Names of the songs played in one part of a block, in the block's song order.
- * A song assigned to a part that no longer exists is not in any part.
- */
-export function songNamesOfPart(
-  block: Pick<EditorBlock, "songIds" | "songParts">,
-  songs: { id: string; name: string }[],
-  partKey: string,
-) {
-  return block.songIds
-    .filter((id) => block.songParts?.[id] === partKey)
-    .map((id) => songs.find((s) => s.id === id)?.name ?? "Canción sin nombre");
-}
-
-/** Songs of a block in order, each with its lead voice (null = none yet). */
-export function songLeadRows(
-  block: Pick<EditorBlock, "songIds" | "songLeads">,
-  songs: { id: string; name: string }[],
-  people: { id: string; name: string }[],
-) {
-  const rows = block.songIds.map((id) => {
-    const leadId = block.songLeads?.[id] ?? null;
-    return {
-      id,
-      title: songs.find((s) => s.id === id)?.name ?? "Canción sin nombre",
-      leadId,
-      leadName: leadId
-        ? (people.find((p) => p.id === leadId)?.name ?? "Persona sin nombre")
-        : null,
-    };
-  });
-  return { rows, missing: rows.filter((r) => !r.leadId).length };
 }
 
 export const PUBLISH_BLOCKED_REASON = "Agregá una actividad para publicar.";

@@ -55,6 +55,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "avisos a planificación de la asignación de su propio programa (misma regla que send_assignment_reminders)",
   "private.dispatch_lyrics_reminders":
     "recordatorio del repertorio de cada reunión, también de la hija: el repertorio pertenece a la reunión concreta",
+  "private.meetings_with_song":
+    "reuniones que tienen una canción, para avisar que cambió su letra o su título: cada programa, hija incluida, tiene su propia lista; no la ejecuta ningún cliente",
   "private.dispatch_meeting_reminders":
     "correo de la víspera a cada asignado de su propio programa, también de la hija: lugar y compañeros salen de esa misma reunión publicada",
   "private.dispatch_no_answer_mails":

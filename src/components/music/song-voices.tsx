@@ -26,6 +26,8 @@ export function SongVoices({
   editable,
   version,
   currentKey,
+  parts = [],
+  currentPart = null,
 }: {
   meetingId: string;
   songId: string;
@@ -35,6 +37,9 @@ export function SongVoices({
   /** Versión del repertorio que vio la pantalla (para el tono). */
   version: number;
   currentKey: string | null;
+  /** Las partes de su actividad: con alguna se elige «En qué parte se toca». */
+  parts?: { key: string; title: string }[];
+  currentPart?: string | null;
 }) {
   const [voices, setVoices] = useState<string[]>(
     // The first voice is already there to choose; empty, it is not saved.
@@ -78,6 +83,21 @@ export function SongVoices({
       </label>
     </div>
   );
+  const partGroup = parts.length > 0 && (
+    <div className="song-group">
+      <label className="song-group-label">
+        <span className="song-label">En qué parte se toca</span>
+        <select name="part" defaultValue={currentPart ?? ""}>
+          <option value="">Toda la actividad</option>
+          {parts.map((part) => (
+            <option key={part.key} value={part.key}>
+              {part.title}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
   const hidden = (
     <>
       <input type="hidden" name="meetingId" value={meetingId} />
@@ -90,12 +110,13 @@ export function SongVoices({
     return (
       <SideForm
         action={saveSongToneVoices}
-        savedText="Tono y voces guardados."
+        savedText="Canción guardada."
         className="song-setup"
         data-song-voices="true"
       >
         {hidden}
         {keyGroup}
+        {partGroup}
         <p className="muted">
           Todavía no hay personas en Música. Las carga Admin.
         </p>
@@ -106,12 +127,13 @@ export function SongVoices({
   return (
     <SideForm
       action={saveSongToneVoices}
-      savedText="Tono y voces guardados."
+      savedText="Canción guardada."
       className="song-setup"
       data-song-voices="true"
     >
       {hidden}
       {keyGroup}
+      {partGroup}
       <fieldset className="song-group">
         <legend className="song-label">
           Voces <span className="song-helper">hasta tres, opcional</span>

@@ -77,6 +77,9 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
     name: "Agregar persona",
     exact: true,
   });
+  await addPerson
+    .getByRole("button", { name: /^Cargar con todos los datos/ })
+    .click();
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticia");
   await addPerson
@@ -117,9 +120,6 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
   });
   if (info.project.name === "mobile-auth") await membersTab.click();
   await addMember(page, updatedTeam, `${personName} Ficticia`);
-  await expect(page.getByRole("status")).toContainText(
-    "Directorio actualizado",
-  );
   const finalTeam = page.getByRole("region", {
     name: `Equipo ${teamName}`,
     exact: true,
@@ -569,6 +569,9 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     name: "Agregar persona",
     exact: true,
   });
+  await addPerson
+    .getByRole("button", { name: /^Cargar con todos los datos/ })
+    .click();
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticio");
   await addPerson
@@ -588,17 +591,24 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     exact: true,
   });
   await addMember(page, team, `${personName} Ficticio`);
-  await expect(page.getByRole("status")).toContainText(
-    "Directorio actualizado",
-  );
 
+  // Own fields are defined only in Ajustes: a type that brings one.
+  const typeName = `Tipo con guion ${suffix}`;
+  execFileSync("psql", [
+    process.env.E2E_DB_URL!,
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-qAt",
+    "-c",
+    `insert into public.block_types(org_id,name,field_schema_json) select org_id,'${typeName}','[{"key":"guion_url","label":"Guion del equipo","type":"url","required":false}]' from public.teams where name='${teamName}'`,
+  ]);
   await page.goto("/cronograma/nueva");
   await startBlankMeeting(page, freeDate(3));
   await page.locator('input[name="title"]').fill(`Reunión notas ${suffix}`);
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   const meetingId = new URL(page.url()).pathname.split("/").pop();
-  await addActivity(page);
+  await addActivity(page, typeName);
   // En mobile el panel de detalle vive dentro de la hoja «Editar actividad».
   await openMobileEdit(page);
   await page
@@ -614,15 +624,6 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .getByRole("button", { name: "Más", exact: true })
     .click();
   await page.locator(".advanced-fields > summary").click();
-  await page.getByText("Agregar campo personalizado").click();
-  await page.getByRole("textbox", { name: "Identificador" }).fill("guion_url");
-  await page
-    .getByRole("textbox", { name: "Etiqueta" })
-    .fill("Guion del equipo");
-  await page
-    .getByRole("combobox", { name: "Tipo", exact: true })
-    .selectOption("url");
-  await page.getByRole("button", { name: "Agregar campo" }).click();
   await page
     .getByRole("textbox", { name: "Guion del equipo" })
     .fill("https://example.invalid/guion");

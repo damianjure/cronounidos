@@ -125,24 +125,6 @@ export function useBlockActions({
     }));
     setMessage("");
   }
-  // Lead voice per song, set from the open row without selecting the block.
-  const setSongLead = (
-    key: string,
-    songId: string,
-    personId: string | null,
-  ) => {
-    setSnapshot((s) => ({
-      ...s,
-      blocks: s.blocks.map((b) => {
-        if (b.clientKey !== key) return b;
-        const songLeads = { ...b.songLeads };
-        if (personId) songLeads[songId] = personId;
-        else delete songLeads[songId];
-        return { ...b, songLeads };
-      }),
-    }));
-    setMessage("");
-  };
   // «Agregar parte» in the row: same default part as the detail editor, and the
   // block duration follows the sum of its parts.
   const addPart = (key: string) => {
@@ -210,7 +192,6 @@ export function useBlockActions({
       blocks: insertBlockAt(s.blocks, {
         ...emptyBlock(name, type ?? undefined),
         name,
-        durationSeconds: 300,
       }),
     }));
     setMessage("");
@@ -222,7 +203,6 @@ export function useBlockActions({
     requestDelete,
     edit,
     editBlock,
-    setSongLead,
     addPart,
     addParallel,
     addQuick,

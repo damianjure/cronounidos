@@ -72,7 +72,8 @@ export async function loadOfflineMeetings(
       published.map((m) =>
         client.rpc("get_repertoire", { p_meeting: m.id }).then((read) => {
           // Not in that meeting's audience: there is no Setlist to show.
-          if (isDbError(read.error, "forbidden")) return new Map();
+          if (isDbError(read.error, "forbidden"))
+            return { songs: new Map(), programSongs: true };
           return read.error ? null : setlistByBlock(read.data);
         }),
       ),
@@ -107,10 +108,13 @@ export async function loadOfflineMeetings(
               {
                 title: "Canciones",
                 // The Setlist wins; an activity without any keeps the songs
-                // loaded in the activity itself. Never both.
+                // loaded in the activity itself while they count. Never both.
                 items:
-                  setlists[index]?.get(block.client_key) ??
-                  [...block.block_songs]
+                  setlists[index]?.songs.get(block.client_key) ??
+                  (setlists[index]?.programSongs === false
+                    ? []
+                    : [...block.block_songs]
+                  )
                     .sort((a, b) => a.sort_order - b.sort_order)
                     .flatMap(({ songs: s, musical_key: key }) =>
                       s

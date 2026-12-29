@@ -94,8 +94,40 @@ describe("la copia sin conexión muestra las canciones del Setlist", () => {
       }),
     ).toEqual({
       Alabanza: ["Primera (A)", "Segunda (G)"],
-      Ofrenda: ["Solo en la actividad (D)"],
+      // Sonido, Multimedia y Música ya reciben en la lista las del programa.
+      Ofrenda: [],
     });
+  });
+
+  it("sin guardar el Setlist quedan las de la actividad; guardado y compartido, no", async () => {
+    const answer = (programSongs?: boolean) =>
+      songs({
+        data: {
+          scope: "shared",
+          programSongs,
+          repeats: [{ songId: uuid(10), blockKey: OFFERING, alsoIn: WORSHIP }],
+          shared: {
+            version: 1,
+            sharedAt: "2031-03-01T10:00:00Z",
+            items: [song(10, "Compartida", 0)],
+          },
+        },
+        error: null,
+      });
+    expect((await answer(true)).Ofrenda).toEqual(["Solo en la actividad (D)"]);
+    expect((await answer(false)).Ofrenda).toEqual([]);
+  });
+
+  it("una canción que se toca en dos actividades está en las dos", async () => {
+    const both = await songs({
+      data: {
+        scope: "sound_stream",
+        repeats: [{ songId: uuid(10), blockKey: WORSHIP, alsoIn: OFFERING }],
+        items: [song(10, "Primera", 0)],
+      },
+      error: null,
+    });
+    expect(both).toEqual({ Alabanza: ["Primera"], Ofrenda: ["Primera"] });
   });
 
   it("quien solo sirve recibe lo que Música compartió", async () => {

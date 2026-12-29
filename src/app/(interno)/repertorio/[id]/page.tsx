@@ -15,6 +15,7 @@ import { externalService } from "@/lib/media-links";
 import { errorMessage, lockedText } from "@/lib/music/errors";
 import {
   blockLinks,
+  playedIn,
   receivedPlaylist,
   repertoireView,
   type MusicView,
@@ -33,12 +34,13 @@ import {
 import { UndoCard } from "@/components/music/undo-card";
 import { repertoireUndoOffer } from "@/lib/music/undo";
 import { EmptyState } from "@/components/empty-state";
-import { appPath } from "@/lib/app-path";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { SetlistHeader } from "@/components/music/setlist-header";
 import { renderLoadProblem } from "@/components/load-state";
 import { loadMeetingNav, type MeetingNav } from "@/lib/meeting-nav";
 import { SongVoices } from "@/components/music/song-voices";
+import { GroupSongs } from "@/components/music/group-songs";
+import { groupSongsView } from "@/lib/music/editor-setlist";
 import { WorshipDayTeam } from "@/components/music/worship-day-team";
 import { WorshipSummary } from "@/components/music/worship-summary";
 import {
@@ -62,12 +64,14 @@ const okText: Record<string, string> = {
   "enlace-quitado": "Enlace quitado.",
   privado: "Nota interna guardada.",
   tono: "Tono guardado.",
-  "tono-voces": "Tono y voces guardados.",
+  "tono-voces": "Canción guardada.",
   equipo: "Equipo del día guardado.",
   "equipo-vacio":
     "Quedó sin equipo del día: es opcional y lo podés elegir cuando quieras.",
   voces: "Voces guardadas.",
   nota: "Aclaración guardada.",
+  grupo: "Canción guardada.",
+  "grupo-sin-letra": "Canción guardada. Falta la letra.",
   deshecho: "Se deshizo el último guardado: volvió la lista anterior.",
 };
 function Hidden({ id, version }: { id: string; version: number }) {
@@ -101,10 +105,11 @@ export default async function RepertoirePage({
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   // Independent reads, one round.
-  const [found, navOutcome, linksRaw] = await Promise.all([
+  const [found, navOutcome, linksRaw, groupsRaw] = await Promise.all([
     a.client.rpc("get_repertoire", { p_meeting: id }),
     loadMeetingNav(id),
     a.client.rpc("list_block_links", { p_meeting: id }),
+    a.client.rpc("get_group_songs", { p_meeting: id }),
   ]);
   const view = repertoireView.safeParse(found.data);
   // Read first: a refused save says why the meeting is locked.
@@ -134,6 +139,12 @@ export default async function RepertoirePage({
   const links = blockLinks.safeParse(linksRaw.data);
   const linkRows = links.success ? links.data : [];
   const data = view.data;
+  const groups = (
+    <GroupSongs
+      meetingId={id}
+      view={groupSongsView.safeParse(groupsRaw.data).data ?? null}
+    />
+  );
   if (navOutcome.kind === "failure")
     return renderLoadProblem(navOutcome, false);
 
@@ -146,6 +157,7 @@ export default async function RepertoirePage({
           links={linkRows}
           nav={nav}
           message={message}
+          groups={groups}
           a={a}
         />
       </>
@@ -253,8 +265,29 @@ export default async function RepertoirePage({
           </a>
         </p>
       )}
+      {groups}
     </>
   );
+}
+
+/** «Alabanza», or «Alabanza · Cierre» when it is played in one part; with the
+ *  other activity of the programme where the same song is played, if any. */
+function activityOf(
+  data: MusicView,
+  song: { songId: string; blockKey: string; partKey?: string | null },
+) {
+  const block = data.blocks.find((b) => b.blockKey === song.blockKey);
+  const part = block?.parts.find((p) => p.key === song.partKey);
+  const also = data.blocks
+    .filter(
+      (b) =>
+        b.blockKey !== song.blockKey &&
+        playedIn(data.repeats, song.songId, song.blockKey, b.blockKey),
+    )
+    .map((b) => `también en ${b.name}`);
+  return [block?.name ?? "Actividad", part?.title, ...also]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 async function MusicScreen({
@@ -263,6 +296,7 @@ async function MusicScreen({
   links,
   nav,
   message,
+  groups,
   a,
 }: {
   id: string;
@@ -270,6 +304,7 @@ async function MusicScreen({
   links: { id: string; blockKey: string; label: string; url: string }[];
   nav: MeetingNav | null;
   message: React.ReactNode;
+  groups: React.ReactNode;
   a: Extract<Awaited<ReturnType<typeof requireAccess>>, { state: "approved" }>;
 }) {
   const editable = data.canWrite && !data.locked;
@@ -420,10 +455,7 @@ async function MusicScreen({
                         />
                       ) : undefined
                     }
-                    subtitle={
-                      data.blocks.find((b) => b.blockKey === s.blockKey)
-                        ?.name ?? "Actividad"
-                    }
+                    subtitle={activityOf(data, s)}
                   >
                     <div className="stack song-sheet">
                       <SongListen
@@ -438,6 +470,11 @@ async function MusicScreen({
                         editable={editable}
                         version={data.version}
                         currentKey={s.key ?? null}
+                        parts={
+                          data.blocks.find((b) => b.blockKey === s.blockKey)
+                            ?.parts
+                        }
+                        currentPart={s.partKey ?? null}
                       />
                       <MeetingSongChart
                         chords={s.chords}
@@ -461,51 +498,53 @@ async function MusicScreen({
                       )}
                       {editable && (
                         <>
-                          <details>
-                            <summary>Nota interna</summary>
-                            <div className="stack-compact">
-                              <SideForm
-                                action={saveSongPrivate}
-                                savedText={okText.privado}
-                                className="stack"
-                              >
-                                <Hidden id={id} version={data.version} />
-                                <input
-                                  type="hidden"
-                                  name="songId"
-                                  value={s.songId}
-                                />
-                                <p className="muted">
-                                  Solo Música la ve y vale para todas las
-                                  reuniones donde esté esta canción.
-                                </p>
-                                <label className="field">
-                                  Nota interna
-                                  <textarea
-                                    name="notes"
-                                    rows={3}
-                                    maxLength={5000}
-                                    defaultValue={s.notes ?? ""}
-                                  />
-                                </label>
-                                <SubmitButton variant="outline">
-                                  Guardar nota
-                                </SubmitButton>
-                              </SideForm>
-                              <p>
-                                <Link
-                                  className="button button-outline"
-                                  href={recursosHref("canciones", {
-                                    q: s.title,
-                                    song: s.songId,
-                                    ficha: "acordes",
-                                  })}
+                          {data.canPrivate && (
+                            <details>
+                              <summary>Nota interna</summary>
+                              <div className="stack-compact">
+                                <SideForm
+                                  action={saveSongPrivate}
+                                  savedText={okText.privado}
+                                  className="stack"
                                 >
-                                  Editar acordes
-                                </Link>
-                              </p>
-                            </div>
-                          </details>
+                                  <Hidden id={id} version={data.version} />
+                                  <input
+                                    type="hidden"
+                                    name="songId"
+                                    value={s.songId}
+                                  />
+                                  <p className="muted">
+                                    Solo Música la ve y vale para todas las
+                                    reuniones donde esté esta canción.
+                                  </p>
+                                  <label className="field">
+                                    Nota interna
+                                    <textarea
+                                      name="notes"
+                                      rows={3}
+                                      maxLength={5000}
+                                      defaultValue={s.notes ?? ""}
+                                    />
+                                  </label>
+                                  <SubmitButton variant="outline">
+                                    Guardar nota
+                                  </SubmitButton>
+                                </SideForm>
+                                <p>
+                                  <Link
+                                    className="button button-outline"
+                                    href={recursosHref("canciones", {
+                                      q: s.title,
+                                      song: s.songId,
+                                      ficha: "acordes",
+                                    })}
+                                  >
+                                    Editar acordes
+                                  </Link>
+                                </p>
+                              </div>
+                            </details>
+                          )}
                           <div className="song-sheet-actions">
                             {(["up", "down"] as const).map((dir) => (
                               <form action={moveSong} key={dir}>
@@ -600,6 +639,7 @@ async function MusicScreen({
           </p>
         )}
 
+        {groups}
         <details className="panel song-fold">
           <summary>
             <h2 id="links">Enlaces en las notas de la actividad</h2>

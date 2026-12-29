@@ -1,11 +1,5 @@
 "use client";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useRef, type Dispatch, type SetStateAction } from "react";
 import type { useDetailStack } from "@/components/ui/detail-sheet";
 import { useGuardedStack } from "@/components/ui/use-guarded-stack";
 import type { AgendaFrame } from "@/components/agenda/agenda-view";
@@ -26,7 +20,6 @@ export function useEditSheet({
   selectBlock,
   persist,
   move,
-  pendingField,
   dropRejected,
 }: {
   snapshot: EditorSnapshot;
@@ -38,26 +31,15 @@ export function useEditSheet({
   selectBlock: (key: string, tab?: DetailTab) => void;
   persist: (next: EditorSnapshot, before?: EditorSnapshot) => Promise<boolean>;
   move: (key: string, offset: number) => Promise<void>;
-  /** A custom field typed and not added: lost if the sheet closes. */
-  pendingField: boolean;
   /** Closing without saving: forget what was only wrong in the draft. */
   dropRejected: (restored: EditorSnapshot) => void;
 }) {
   const editBefore = useRef<EditorSnapshot | null>(null);
   const returnToBlock = useRef<string | null>(null);
-  // Set after a save that keeps the sheet open: the saved draft becomes what
-  // «Cancelar» goes back to.
-  const [rebase, setRebase] = useState(0);
-  useEffect(() => {
-    if (rebase) editBefore.current = structuredClone(snapshot);
-    // Only right after that save, never on later edits.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rebase]);
   const editStack = useGuardedStack<string>(
     () =>
-      pendingField ||
-      (editBefore.current !== null &&
-        JSON.stringify(snapshot) !== JSON.stringify(editBefore.current)),
+      editBefore.current !== null &&
+      JSON.stringify(snapshot) !== JSON.stringify(editBefore.current),
     {
       busy,
       onDiscard: () => {
@@ -105,11 +87,6 @@ export function useEditSheet({
     // Before = now: a failed save keeps what was typed in the sheet (EDIT-3).
     if (await persist(snapshot, snapshot)) {
       editBefore.current = null;
-      // Saved, but the typed field is still outside: ask before losing it.
-      if (pendingField) {
-        setRebase((n) => n + 1);
-        return void editStack.leave();
-      }
       editStack.close(() => {
         const block = editorAgenda(snapshot, catalog).find(
           (b) => b.id === returnToBlock.current,

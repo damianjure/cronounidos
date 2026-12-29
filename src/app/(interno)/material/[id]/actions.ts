@@ -55,25 +55,6 @@ export async function markPrepared(form: FormData) {
   );
 }
 
-export async function addNote(form: FormData) {
-  return run(
-    form,
-    {
-      title: z.string().trim().min(1).max(120),
-      lyrics: z.string().trim().min(1).max(20000),
-    },
-    (c, i) =>
-      c.rpc("add_material_note", {
-        p_meeting: i.meetingId,
-        p_block: i.blockKey,
-        p_title: i.title,
-        p_lyrics: i.lyrics,
-      }),
-    "nota",
-    true,
-  );
-}
-
 export async function addLink(form: FormData) {
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");

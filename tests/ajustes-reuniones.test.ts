@@ -222,7 +222,7 @@ it("shows the templates only to Admin and the Coordinador", async () => {
 });
 
 it("«Nueva plantilla» does not open by its address to who may not keep them", async () => {
-  const open = () => NuevaPlantilla({ searchParams: Promise.resolve({}) });
+  const open = () => NuevaPlantilla();
   m.templates.mockResolvedValue(false);
   await expect(open()).rejects.toThrow("NOT_FOUND");
   m.templates.mockResolvedValue(true);

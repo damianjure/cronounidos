@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   team: vi.fn(),
   proposals: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
 vi.mock("@/lib/team-request-inbox", () => ({
@@ -25,20 +26,15 @@ vi.mock("@/components/invitaciones/person-link", () => ({
 vi.mock("@/components/team-invitations", () => ({
   InvitationList: () => null,
 }));
-// Draws what the sheet would offer: name, note and action of each person.
+// Draws which team the sheet was opened from and what it may do there.
 vi.mock("@/components/team/add-person-sheet", () => ({
   AddPersonSheet: ({
-    people,
-    roles,
-    canCreate,
+    teams,
+    team,
   }: {
-    people: { name: string; note: string; action?: string }[];
-    roles: { name: string }[];
-    canCreate: boolean;
-  }) =>
-    `[AGREGAR nueva=${canCreate} funciones=${roles.map((r) => r.name).join("+")} ${people
-      .map((p) => `${p.name}:${p.note}:${p.action ?? "-"}`)
-      .join("|")}]`,
+    teams: { id: string; mode: string }[];
+    team: string;
+  }) => `[AGREGAR ${team} ${teams.find((t) => t.id === team)?.mode}]`,
 }));
 vi.mock("@/components/team/invite-person-form", () => ({
   InvitePersonForm: ({ person }: { person: string }) => `[INVITAR ${person}]`,
@@ -131,6 +127,17 @@ function mount(
   editsMeetings = false,
   askable: { teamId: string; name: string }[] = [],
   admin = true,
+  addable: unknown[] = [
+    {
+      id: teamId,
+      name: "Media",
+      areaKey: null,
+      mode: "direct",
+      confirmer: null,
+      create: "team",
+      invite: true,
+    },
+  ],
 ) {
   m.nav.mockResolvedValue({ admin, areas: [] });
   m.access.mockResolvedValue({
@@ -165,7 +172,9 @@ function mount(
                     ? team
                     : name === "list_askable_teams"
                       ? askable
-                      : [],
+                      : name === "list_addable_teams"
+                        ? addable
+                        : [],
         }),
       from: (table: string) =>
         chain(
@@ -273,59 +282,11 @@ it("keeps the existing sections for an area with people", async () => {
   expect(html).toContain(">Guardar</");
 });
 
-it("offers in one search whoever has an account and whoever can be invited", async () => {
-  mount(teamData(), [], undefined, [], roster, accounts);
-  const html = await render();
-  expect(html).toContain("Beto Ficticio:Tiene cuenta:join");
-  expect(html).toContain("Dora Ficticia:En el equipo, sin cuenta:invite");
-});
-
-it("loads a new person only for whoever may create one", async () => {
+it("«Agregar persona» opens on this team, and only where the database lets it add", async () => {
   mount(teamData());
-  expect(await render()).toContain("nueva=true");
-  mount(teamData({ canManageMembers: false }));
-  expect(await render()).toContain("nueva=false");
-  // In Coordinación only Admin does, even with the team managed.
-  const program = { name: "Programa", areaKey: "program" };
-  const run = (admin: boolean) =>
-    mount(
-      teamData({ isProgramTeam: true }),
-      [],
-      program,
-      [],
-      {},
-      [],
-      false,
-      [],
-      admin,
-    );
-  run(false);
-  expect(await render()).toContain("nueva=false");
-  run(true);
-  expect(await render()).toContain("nueva=true");
-});
-
-it("offers only the active functions of this team, or of every team", async () => {
-  const role = (
-    n: number,
-    name: string,
-    team_id: string | null,
-    active = true,
-  ) => ({
-    id: uid(n),
-    name,
-    team_id,
-    active,
-  });
-  mount(teamData(), [], undefined, [], {
-    roles: [
-      role(60, "Cámara", teamId),
-      role(61, "General", null),
-      role(62, "Voz", uid(2)),
-      role(63, "Vieja", teamId, false),
-    ],
-  });
-  expect(await render()).toContain("funciones=Cámara+General ");
+  expect(await render()).toContain(`[AGREGAR ${teamId} direct]`);
+  mount(teamData(), [], undefined, [], {}, [], false, [], true, []);
+  expect(await render()).not.toContain("[AGREGAR ");
 });
 
 it("draws nothing for what is empty", async () => {
@@ -391,27 +352,6 @@ const accounts = [
   { person_id: uid(30), is_member: true },
   { person_id: uid(32), is_member: false },
 ];
-
-it("does not offer an email invitation to whoever already has an account", async () => {
-  mount(teamData(), [], undefined, [], roster, accounts);
-  const html = await render();
-  expect(html).toContain("Dora Ficticia:En el equipo, sin cuenta:invite");
-  expect(html).not.toMatch(/(Ana|Eva) Ficticia:[^|]*:invite/);
-});
-
-// Whoever cannot add an account directly keeps it in the invitation list.
-it("keeps an outside account listed for whoever cannot add it", async () => {
-  const team = teamData({ canManageMembers: false });
-  mount(team, [], undefined, [], roster, accounts);
-  expect(await render()).toContain("Eva Ficticia:En el equipo:invite");
-});
-
-it("lists everyone when the account read fails", async () => {
-  mount(teamData(), [], undefined, [], roster, null);
-  const html = await render();
-  for (const name of ["Ana", "Dora", "Eva"])
-    expect(html).toContain(`${name} Ficticia:En el equipo:invite`);
-});
 
 const withoutAccount = (html: string) =>
   [...html.matchAll(/<li data-name="([^"]*)"[^>]*data-account="no"/g)].map(
@@ -534,7 +474,6 @@ it("says a person without account already has an invitation on the way", async (
   );
   const html = await render();
   expect(html).toContain("Sin cuenta · invitación pendiente");
-  expect(html).toContain("Dora Ficticia:Invitación pendiente:-");
   expect(html).not.toContain(`[INVITAR ${uid(31)}]`);
 });
 

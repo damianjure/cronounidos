@@ -5,6 +5,9 @@ export type RepertoireEntry = {
   songId: string;
   blockKey: string;
   key: string | null;
+  /** The part of the activity it is played in: null clears it, and without the
+   *  field the stored one stays. */
+  partKey?: string | null;
 };
 
 export const addItem = (list: RepertoireEntry[], entry: RepertoireEntry) =>
@@ -36,6 +39,13 @@ export const setItemKey = (
       )
     : list;
 
+/** The part of the activity where the song is played; null is the whole one. */
+export const setItemPart = (
+  list: RepertoireEntry[],
+  songId: string,
+  partKey: string | null,
+) => list.map((x) => (x.songId === songId ? { ...x, partKey } : x));
+
 export const removeItem = (list: RepertoireEntry[], songId: string) =>
   list.filter((x) => x.songId !== songId);
 
@@ -56,22 +66,54 @@ export function moveItem(
 export const toSaveItems = (list: RepertoireEntry[]) =>
   list.map((x) => {
     const key = x.key?.trim();
-    return key
-      ? { songId: x.songId, blockKey: x.blockKey, key }
-      : { songId: x.songId, blockKey: x.blockKey };
+    return {
+      songId: x.songId,
+      blockKey: x.blockKey,
+      ...(key ? { key } : {}),
+      ...(x.partKey === undefined ? {} : { partKey: x.partKey }),
+    };
   });
 
 const nullableText = z.string().nullable().optional();
+/** The Setlist holds each song once: one the programme plays in two activities
+ *  is kept in `blockKey` and shown in `alsoIn` too. */
+const repeats = z
+  .array(z.object({ songId: z.uuid(), blockKey: z.uuid(), alsoIn: z.uuid() }))
+  .optional();
+export type SongRepeat = NonNullable<z.infer<typeof repeats>>[number];
+/** Whether a song the Setlist keeps in `kept` is played in `block`. */
+export const playedIn = (
+  list: SongRepeat[] | undefined,
+  songId: string,
+  kept: string,
+  block: string,
+) =>
+  kept === block ||
+  (list ?? []).some(
+    (r) => r.songId === songId && r.blockKey === kept && r.alsoIn === block,
+  );
 const musicScope = z.object({
   scope: z.literal("music"),
+  repeats,
   version: z.number().int().nonnegative(),
   playlist: nullableText,
   locked: z.boolean(),
   canWrite: z.boolean(),
   canShare: z.boolean(),
+  /** Chords and internal notes: only Música, not who loads in its place. */
+  canPrivate: z.boolean().default(true),
+  programSongs: z.boolean().optional(),
   sharedVersion: z.number().nullable().optional(),
   sharedAt: nullableText,
-  blocks: z.array(z.object({ blockKey: z.uuid(), name: z.string() })),
+  blocks: z.array(
+    z.object({
+      blockKey: z.uuid(),
+      name: z.string(),
+      parts: z
+        .array(z.object({ key: z.string(), title: z.string() }))
+        .default([]),
+    }),
+  ),
   items: z.array(
     z.object({
       songId: z.uuid(),
@@ -81,6 +123,7 @@ const musicScope = z.object({
       blockKey: z.uuid(),
       position: z.number(),
       key: nullableText,
+      partKey: nullableText,
       chords: nullableText,
       // 7.4: el tono en que está escrito el cifrado (solo para quien ve el cifrado).
       chordsKey: nullableText,
@@ -96,10 +139,12 @@ const sharedItem = z.object({
   blockKey: z.uuid(),
   position: z.number(),
   key: nullableText,
+  partKey: nullableText,
 });
 const linkFields = { spotifyUrl: nullableText, youtubeUrl: nullableText };
 const multimediaScope = z.object({
   scope: z.literal("multimedia"),
+  repeats,
   playlist: nullableText,
   inPreparation: z.boolean(),
   items: z.array(sharedItem.omit({ key: true }).extend(linkFields)),
@@ -109,6 +154,7 @@ const multimediaScope = z.object({
 const soundItem = sharedItem.extend(linkFields);
 const soundScope = z.object({
   scope: z.literal("sound"),
+  repeats,
   playlist: nullableText,
   items: z.array(
     soundItem.extend({ chords: nullableText, chordsKey: nullableText }),
@@ -116,11 +162,15 @@ const soundScope = z.object({
 });
 const soundStreamScope = z.object({
   scope: z.literal("sound_stream"),
+  repeats,
   playlist: nullableText,
   items: z.array(soundItem),
 });
 const sharedScope = z.object({
   scope: z.literal("shared"),
+  repeats,
+  /** The Setlist was never saved: the songs of the programme still count. */
+  programSongs: z.boolean().optional(),
   shared: z
     .object({
       version: z.number(),

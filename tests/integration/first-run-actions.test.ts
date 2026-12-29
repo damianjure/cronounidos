@@ -402,20 +402,6 @@ describe("createTemplate", () => {
       saved!.definition_json.requiredPositions.map((p) => p.quantity),
     ).toEqual([2, 1]);
   });
-  it("goes back to «Nueva reunión» with its date when asked from there", async () => {
-    signIn(U.programResp);
-    const form = templateForm({
-      name: "Jueves",
-      activities: "Oración 30",
-      back: "nueva",
-      date: "2099-11-19",
-      volver: "inicio",
-    });
-    await expect(createTemplate(form)).rejects.toThrow(
-      "redirect:/cronograma/nueva?date=2099-11-19&volver=inicio",
-    );
-    expect(await count("meeting_templates", "name='Jueves'")).toBe(1);
-  });
 });
 
 describe("loadFirstMeeting along the way", () => {

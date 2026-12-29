@@ -1,6 +1,8 @@
 "use server";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
+import type { ApprovedAccess } from "@/lib/action-guards";
 import { requireAccess } from "@/lib/auth";
 import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 
@@ -14,48 +16,60 @@ const noAccount = "Necesitás una cuenta aprobada.";
 
 function failure(error: DbErrorLike | undefined, fallback: string) {
   if (isDbError(error, "teamWithoutResponsible"))
-    return "Ese equipo no tiene Responsable: agregá a la persona directo.";
+    return "En ese equipo no hace falta pedir: agregala directo. Actualizá la página.";
   if (isDbError(error, "requestAlreadyExists"))
     return "Ya hay un pedido pendiente para esa persona en ese equipo.";
   if (isDbError(error, "tooManyPendingRequests"))
     return "Tenés demasiados pedidos pendientes. Esperá respuestas o retirá alguno.";
+  if (isDbError(error, "invitationInProgress"))
+    return "Esa persona ya tiene una invitación en curso.";
   if (isDbError(error, "duplicate"))
     return "Ya hay una persona con ese nombre. Si es otra, usá «Es otra persona».";
   if (isDbError(error, "forbidden")) return "No tenés permiso para esto.";
   return fallback;
 }
 
-export async function requestTeamPerson(
-  _previous: TeamPersonRequestState,
-  form: FormData,
+const askInput = z.object({
+  team: z.uuid(),
+  /** Someone of the directory; without it, the name of a new person. */
+  person: z.uuid().nullable(),
+  firstName: z.string().trim().max(100),
+  lastName: z.string().trim().max(100),
+  note: z.string().trim().max(500),
+  /** Where the invitation goes once the team confirms. */
+  email: z.string().trim().pipe(z.email().max(254)).nullable(),
+  /** The same id on a retry: one request, however many taps. */
+  request: z.uuid(),
+});
+export type TeamPersonAsk = z.input<typeof askInput>;
+
+/** Asks a team to add someone. It creates nobody: its Responsable confirms. */
+export async function askTeamPerson(
+  input: TeamPersonAsk,
 ): Promise<TeamPersonRequestState> {
+  const parsed = askInput.safeParse(input);
+  if (!parsed.success)
+    return {
+      error: parsed.error.issues.some((issue) => issue.path[0] === "email")
+        ? "Ingresá un correo válido."
+        : "El pedido no es válido. Actualizá la página.",
+    };
+  const { team, person, firstName, lastName, note, email, request } =
+    parsed.data;
+  if (!person && (!firstName || !lastName))
+    return { error: "Escribí el nombre y el apellido." };
   const a = await requireAccess();
   if (a.state !== "approved") return { error: noAccount };
-  const parsed = z
-    .object({
-      team: z.uuid(),
-      first: z.string().trim().min(1).max(100),
-      last: z.string().trim().min(1).max(100),
-      note: z.string().trim().max(500),
-      request: z.uuid(),
-    })
-    .safeParse({
-      team: form.get("team"),
-      first: form.get("first"),
-      last: form.get("last"),
-      note: form.get("note") ?? "",
-      request: form.get("request"),
-    });
-  if (!parsed.success)
-    return { error: "Elegí el equipo y escribí nombre y apellido." };
   try {
-    const { error } = await a.client.rpc("request_team_person", {
+    const { error } = await a.client.rpc("ask_team_person", {
       p_org: a.orgId,
-      p_team: parsed.data.team,
-      p_first: parsed.data.first,
-      p_last: parsed.data.last,
-      p_note: parsed.data.note || null,
-      p_request: parsed.data.request,
+      p_team: team,
+      p_first: person ? null : firstName,
+      p_last: person ? null : lastName,
+      p_note: note || null,
+      p_request: request,
+      p_person: person,
+      p_email: email,
     });
     if (error)
       return {
@@ -68,9 +82,32 @@ export async function requestTeamPerson(
     return { error: "No se envió el pedido. Revisá la conexión y reintentá." };
   }
   refresh();
-  return {
-    success: "Pedido enviado. Te avisamos cuando responda.",
-  };
+  return { success: "Pedido enviado." };
+}
+
+/**
+ * The invitation of a confirmed request goes out in the name of who confirmed,
+ * who may invite to that team. What failed is said: the person is already in.
+ */
+async function inviteConfirmed(
+  client: ApprovedAccess["client"],
+  request: string,
+): Promise<string> {
+  const { data } = await client
+    .from("team_person_requests")
+    .select("team_id,person_id,email")
+    .eq("id", request)
+    .maybeSingle();
+  if (!data?.email || !data.person_id) return "";
+  const form = new FormData();
+  form.set("person", data.person_id);
+  form.set("email", data.email);
+  form.set("access", `collaborator:${data.team_id}`);
+  const sent = await inviteProgramAccess({ message: "" }, form);
+  if (!sent.ok) return `Faltó la invitación: ${sent.message}`;
+  return sent.existingAccount
+    ? "Ya tiene cuenta: ve el acceso la próxima vez que entre."
+    : `Invitación enviada a ${data.email}.`;
 }
 
 export async function cancelTeamPersonRequest(
@@ -138,11 +175,19 @@ export async function resolveTeamPersonRequest(
     if (data === "expired") return { success: "Ese pedido ya había vencido." };
     if (data === "void")
       return {
-        success:
-          "El equipo ya no tiene Responsable: el pedido quedó sin efecto.",
+        success: "Ese pedido quedó sin efecto: ya no hacía falta confirmarlo.",
       };
+    if (!accept) return { success: "Pedido rechazado." };
+    if (data === "offered")
+      return { success: "Confirmado. Falta que lo acepte en la app." };
+    const invitation = await inviteConfirmed(
+      a.client,
+      parsed.data.request,
+    ).catch(() => "No sabemos si salió la invitación: miralo en Invitaciones.");
     return {
-      success: accept ? "Persona agregada al equipo." : "Pedido rechazado.",
+      success: ["Persona agregada al equipo.", invitation]
+        .filter(Boolean)
+        .join(" "),
     };
   } catch {
     return { error: "No se pudo responder. Reintentá." };

@@ -4,11 +4,11 @@ import { SheetDialog } from "@/components/account-sheet";
 import { Button } from "@/components/ui/button";
 import { RequiredLabel } from "@/components/ui/required";
 import { defaultCopyOptions, type CopyOptions } from "@/lib/editor/model";
+import type { CopyPart } from "@/lib/new-meeting";
 
-const copyLabels: Record<keyof CopyOptions, string> = {
+const copyLabels: Record<CopyPart, string> = {
   structure: "Estructura y duraciones",
   responsibles: "Responsables",
-  songs: "Canciones",
   announcements: "Anuncios",
   notes: "Notas y mensaje",
   resources: "Recursos",
@@ -37,7 +37,7 @@ function CopyFold({
       <details className="page-help">
         <summary>Qué se copia</summary>
         <fieldset disabled={disabled} className="copy-options">
-          {(Object.keys(copyLabels) as (keyof CopyOptions)[]).map((key) => (
+          {(Object.keys(copyLabels) as CopyPart[]).map((key) => (
             <label key={key}>
               <input
                 type="checkbox"
@@ -63,7 +63,8 @@ function CopyFold({
         </fieldset>
       </details>
       <p className="muted">
-        Quedan pendientes, salvo quien ya dijo que puede ese día.
+        Quedan pendientes, salvo quien ya dijo que puede ese día. Las canciones
+        no se copian.
       </p>
     </>
   );
