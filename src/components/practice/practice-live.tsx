@@ -70,6 +70,11 @@ export function PracticeLive({
           <section
             className="live-band live-next"
             data-team={next ? tone({ name: next.name }) : undefined}
+            data-same-team={
+              (next &&
+                tone({ name: next.name }) === tone({ name: current.name })) ||
+              undefined
+            }
           >
             <p className="live-tag">Sigue</p>
             <h2>{next ? next.name : "Fin de la reunión"}</h2>

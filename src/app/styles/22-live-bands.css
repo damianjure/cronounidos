@@ -26,6 +26,12 @@
 .live-band .button { margin-top: var(--space-3); border-color: transparent; background: var(--on-solid); color: var(--team-none-solid); }
 .live-band :is(select, .field) { color: inherit; }
 .live-band select { background: var(--panel); color: var(--text); }
+/* «Sigue» of the same team as «Ahora» wears its color in light, so the two are
+   never one block (owner, 29/12/2026). Its boxes and its focus ring go along:
+   En vivo is always dark, and theirs are made for that. */
+.live-next[data-same-team] { background: color-mix(in srgb, var(--k-solid) 23%, var(--on-solid)); color: var(--on-tint); }
+.live-next[data-same-team] :is(.live-note, .live-file) { background: var(--on-solid); border-color: transparent; }
+.live-next[data-same-team] :focus-visible { outline-color: var(--on-tint); }
 .live-people, .live-parts { margin-top: var(--space-2); }
 .main .live-band :is(.live-people, .live-parts) h3 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-bold); }
 .live-people :is(ul, ol), .live-parts ol, .live-line-detail :is(ul, ol) { list-style: none; margin: 0; padding: 0; }

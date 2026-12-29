@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PracticeLive } from "@/components/practice/practice-live";
+import type { EditorBlock } from "@/lib/editor/model";
 import { readAppCss } from "./helpers/app-css";
 import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 
@@ -27,6 +31,60 @@ describe("the bands of En vivo", () => {
     expect(solids.length).toBeGreaterThanOrEqual(9);
     for (const [rule, hex] of solids)
       expect(contrast(hex, "#ffffff"), rule).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Owner, 29/12/2026: of one team, «Sigue» wears its colour in light.
+  it("«Sigue» in light reads well and is far from «Ahora», on every team", () => {
+    const same = ".live-next[data-same-team]";
+    const mix = (cssValue(same, "background") ?? "").match(
+      /^color-mix\(in srgb, var\(--k-solid\) (\d+)%, var\(--on-solid\)\)$/,
+    );
+    expect(mix).not.toBeNull();
+    const part = Number(mix![1]) / 100;
+    expect(cssValue(same, "color")).toBe("var(--on-tint)");
+    const ink = tokens.match(/--on-tint: (#[0-9a-f]{6})/)![1]!;
+    const tint = (hex: string) =>
+      `#${[1, 3, 5]
+        .map((i) =>
+          Math.round(
+            parseInt(hex.slice(i, i + 2), 16) * part + 255 * (1 - part),
+          )
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("")}`;
+    for (const [rule, hex] of tokens.matchAll(
+      /--team-(?:\d|none)-solid: (#[0-9a-f]{6})/g,
+    )) {
+      expect(contrast(ink, tint(hex)), rule).toBeGreaterThanOrEqual(7);
+      expect(contrast(hex, tint(hex)), rule).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  // En vivo is always dark: its boxes and its focus ring are made for that.
+  it("the boxes and the focus ring inside a light «Sigue» are seen", () => {
+    expect(css).toMatch(
+      /\.live-next\[data-same-team\] :is\(\.live-note, \.live-file\) \{[^}]*background: var\(--on-solid\)/,
+    );
+    expect(css).toMatch(
+      /\.live-next\[data-same-team\] :focus-visible \{ outline-color: var\(--on-tint\)/,
+    );
+  });
+
+  it("the practice shows the two bands as En vivo does", () => {
+    const html = (now: string, next: string) =>
+      renderToStaticMarkup(
+        createElement(PracticeLive, {
+          blocks: [now, next].map((name, i) => ({
+            id: String(i),
+            name,
+            durationSeconds: 300,
+          })) as unknown as EditorBlock[],
+          onExit: () => {},
+        }),
+      );
+    expect(html("Anuncios", "Ofrenda")).toContain("data-same-team");
+    expect(html("Anuncios", "Alabanza")).not.toContain("data-same-team");
   });
 
   it("the team's colour wins over the band's own default", () => {
