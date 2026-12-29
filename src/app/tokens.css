@@ -9,8 +9,7 @@
  *
  * Light theme on :root; .dark overrides only what changes. Tokens not redefined
  * under .dark keep the same value in both themes. ::backdrop is listed because
- * dialog backdrops do not inherit custom properties in every browser, and
- * .login-field because the login's dark side looks the same in both themes. The
+ * dialog backdrops do not inherit custom properties in every browser. The
  * overlays are listed here and in the dark block: they are always dark, and an
  * alias such as --primary-bg only follows its new value where it is declared.
  */
@@ -21,8 +20,7 @@
 .menu-content,
 .overflow-menu-panel,
 .schedule-filter-sheet,
-.ink-card,
-.login-field {
+.ink-card {
   /* Tinta: DECISIONS.md, 28/12/2026. Buttons and cards are ink; color is left
      for teams and states. */
   --bg: #e7e7ea;
@@ -339,6 +337,7 @@
 .overflow-menu-panel,
 .schedule-filter-sheet,
 .ink-card,
+.login-field,
 .dark {
   --bg: #1d1d21;
   --panel: #2a2a30;
@@ -428,12 +427,8 @@
   --wash: #2a2a30;
   --status-neutral-bg: #2a2a30;
 }
-/* The sign-in keeps the plum it was approved with (PR 659): the owner left it
-   out of the Tinta change. */
+/* The sign-in's band is a dark card too (owner, 28/12/2026): ink on the light
+   page and one step up from the night one. */
 .login-field {
-  --emphasis-bg: #4a2b3f;
-  --emphasis-fg: #fbf4f7;
-  --emphasis-muted: #dcc5d2;
-  --emphasis-btn-bg: #fbf4f7;
-  --emphasis-btn-fg: #4a2b3f;
+  --emphasis-bg: var(--ink-surface);
 }

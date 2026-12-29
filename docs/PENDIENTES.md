@@ -173,7 +173,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 ### Diseño, textos y pantallas (46)
 
-- [ ] Baja · Ingreso, íconos y correos siguen en ciruela; decidir si pasan a Tinta junto con el logo. (diseño Tinta, 28/12/2026)
+- [ ] Baja · Íconos y correos siguen en ciruela; decidir si pasan a Tinta junto con el logo. (diseño Tinta, 28/12/2026)
 - [ ] Baja · Administración › Iglesia: el campo «Dirección de la iglesia» no ocupa el ancho de la tarjeta, en escritorio queda pegado a su rótulo y deja un hueco grande abajo. (visto al sumar «Conectar ProDeck», 28/12/2026)
 - [ ] Baja · Calendario en tablet parada (820 px): dentro del día el nombre queda en «10:00 ·…» y «Sin puestos» se parte. Ya estaba. (el mes y lo que sigue, 26/12/2026)
 - [ ] Baja · Reunión › Personas: «Te toca…» se ve más fino que en las otras pestañas, porque `.vista-personas-reunion strong` afina todas las negritas de la pantalla. Ya estaba. (ficha de la reunión, 25/12/2026)

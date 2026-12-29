@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import postcss from "postcss";
@@ -56,6 +57,40 @@ it("the field shows eight confirmed people and the place for you", () => {
   expect(html.match(/class="avatar /g)).toHaveLength(8);
   expect(slot(html)).toBe("Vos");
   expect(html).toContain('data-state="open"');
+});
+
+// Tinta (owner, 28/12/2026): color belongs to the teams.
+it("faces and dot of one activity share its team color; your place has none", () => {
+  const blocks = field()
+    .split('class="login-block"')
+    .slice(1)
+    .map((block) =>
+      [...block.matchAll(/data-team="([^"]*)"/g)].map((match) => match[1]),
+    );
+  // The dot, then one face per person.
+  expect(blocks.map((tones) => tones.length)).toEqual([2, 5, 2, 3]);
+  for (const tones of blocks) expect(new Set(tones).size).toBe(1);
+  expect(new Set(blocks.map((tones) => tones[0])).size).toBe(4);
+  expect(field().match(/class="login-you"[^>]*>/)?.[0]).not.toContain(
+    "data-team",
+  );
+});
+
+it("the band wears the night colors of the dark cards, none of its own", () => {
+  const own: string[] = [];
+  const sharedWith: string[] = [];
+  postcss
+    .parse(readFileSync("src/app/tokens.css", "utf8"))
+    .walkRules((rule) => {
+      if (!rule.selectors.includes(".login-field")) return;
+      if (rule.selectors.length > 1) sharedWith.push(...rule.selectors);
+      else
+        rule.walkDecls((decl) => void own.push(`${decl.prop} ${decl.value}`));
+    });
+  expect(sharedWith).toContain(".dark");
+  expect(sharedWith).toContain(".ink-card");
+  expect(sharedWith).not.toContain(":root");
+  expect(own).toEqual(["--emphasis-bg var(--ink-surface)"]);
 });
 
 it("typing the email puts its first letter in the place", () => {

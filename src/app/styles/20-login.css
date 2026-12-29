@@ -1,4 +1,4 @@
-/* /ingresar · «Tu lugar» (owner, 28/12/2026): a sample meeting on plum with one
+/* /ingresar · «Tu lugar» (owner, 28/12/2026): a sample meeting on ink with one
    place left, yours. DESIGN-PANTALLAS «Ingreso: Tu lugar». Everything that moves
    ends within 5 s (WCAG 2.2.2) and the form never waits for it. */
 @property --confirmed {
@@ -31,6 +31,8 @@
 .login-time, .login-node, .login-block > strong { display: none; }
 .login-seat { --n: 0; flex: 0 1 28px; min-width: 0; aspect-ratio: 1; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--emphasis-muted) 55%, transparent); }
 .login-seat .avatar { display: grid; width: 100%; height: 100%; border: 0; font-weight: var(--weight-heavy); line-height: var(--leading-flat); animation: login-land 520ms var(--ease-out) calc(320ms + var(--n) * 170ms) backwards; }
+/* Filled with the team's color: a tint gets lost on a 28 px face. */
+.login-shell .login-seat .avatar[data-team][data-tone] { background: var(--k); color: var(--emphasis-btn-fg); }
 .login-you { position: relative; isolation: isolate; order: 1; flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-left: var(--space-1); border-radius: var(--radius-pill); font-size: var(--text-fixed-box); font-weight: var(--weight-heavy); line-height: var(--leading-flat); }
 .login-you::before, .login-you::after { content: ""; position: absolute; inset: 0; border: 2px dashed currentColor; border-radius: inherit; transition: opacity var(--duration-fade) var(--ease-out); }
 .login-you::after { border-style: solid; opacity: 0; animation: login-call 1100ms var(--ease-out) 1900ms 2; }
@@ -76,7 +78,7 @@
   .login-program::before { content: ""; position: absolute; left: 69px; top: 28px; bottom: 28px; width: 2px; background: color-mix(in srgb, var(--emphasis-muted) 60%, transparent); transform-origin: top; animation: login-draw 1500ms var(--ease-sheet) 150ms backwards; }
   .login-block { display: grid; grid-template-columns: 48px 40px minmax(0, 1fr) auto; align-items: center; min-height: 58px; }
   .login-time { display: block; color: var(--emphasis-muted); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
-  .login-node { display: block; position: relative; width: 12px; height: 12px; margin-left: var(--space-4); border-radius: var(--radius-pill); background: var(--emphasis-fg); box-shadow: 0 0 0 5px var(--emphasis-bg); }
+  .login-node { display: block; position: relative; width: 12px; height: 12px; margin-left: var(--space-4); border-radius: var(--radius-pill); background: var(--k); box-shadow: 0 0 0 5px var(--emphasis-bg); }
   .login-block > strong { display: block; font-weight: var(--weight-bold); }
   .login-people { display: flex; align-items: center; gap: var(--space-1); }
   .login-seat { flex: none; width: 36px; }

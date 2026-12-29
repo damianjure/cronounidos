@@ -1783,4 +1783,5 @@ Decidido por el propietario sobre los bocetos de [wireframes/exploracion-ui](wir
 - **Carteles, menús y hojas siempre oscuros; aviso corto negro en claro y lavado en oscuro; borde en todos.**
 - **Letra redondeada** en los números y títulos de En vivo y Escenario (Nunito, junto a la que ya se usaba).
 - **«Seguir editando»** es el botón principal de «¿Cerrar sin guardar?».
-- Quedan afuera el ingreso y el logo.
+- Queda afuera el logo, con los íconos y los correos.
+- **Ingreso en Tinta:** en la primera versión había quedado en ciruela y con las caras grises. El propietario pidió revisarlo y aprobó, sobre el antes y después, la franja de tinta y las caras con el color de su equipo. No cambian los textos, el movimiento ni cómo se ingresa.

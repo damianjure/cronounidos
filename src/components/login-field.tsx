@@ -2,17 +2,19 @@ import { Check } from "lucide-react";
 import { initials } from "@/lib/avatar";
 import { Avatar } from "./avatar";
 
-// A made-up Sunday: the initials are nobody's. DESIGN-PANTALLAS «Tu lugar».
+// A made-up Sunday: the initials are nobody's. Each activity has the tone of its
+// team. DESIGN-PANTALLAS «Tu lugar».
 const PROGRAM = [
-  { time: "19:00", name: "Bienvenida", people: ["LM"] },
+  { time: "19:00", name: "Bienvenida", tone: 3, people: ["LM"] },
   {
     time: "19:05",
     name: "Alabanza",
+    tone: 2,
     people: ["CR", "JP", "AN", "SO"],
     you: true,
   },
-  { time: "19:40", name: "Mensaje", people: ["PB"] },
-  { time: "20:15", name: "Oración", people: ["ML", "DT"] },
+  { time: "19:40", name: "Mensaje", tone: 1, people: ["PB"] },
+  { time: "20:15", name: "Oración", tone: 6, people: ["ML", "DT"] },
 ];
 const ORDER = PROGRAM.flatMap((block) => block.people);
 
@@ -51,7 +53,7 @@ export function LoginField({
           {PROGRAM.map((block) => (
             <div key={block.time} className="login-block">
               <span className="login-time">{block.time}</span>
-              <span className="login-node" />
+              <span className="login-node" data-team={block.tone} />
               <strong>{block.name}</strong>
               <span className="login-people">
                 {block.people.map((who) => (
@@ -60,7 +62,7 @@ export function LoginField({
                     className="login-seat"
                     style={{ "--n": ORDER.indexOf(who) } as React.CSSProperties}
                   >
-                    <Avatar initials={who} size="sm" />
+                    <Avatar initials={who} size="sm" tone={block.tone} />
                   </span>
                 ))}
                 {block.you && (
