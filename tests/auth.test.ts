@@ -497,6 +497,36 @@ it("login valida datos y error no revela existencia de correo", async () => {
     message: "No pudimos ingresar. Revisá el correo y la contraseña.",
   });
 });
+// Not every refusal is a wrong password (owner, 28/12/2026).
+const TOO_MANY = "Hubo demasiados intentos. Esperá unos minutos y reintentá.";
+const DOWN =
+  "El servicio no responde por ahora. No es por tu contraseña: reintentá en un momento.";
+it.each([
+  [{ code: "over_request_rate_limit", status: 429 }, TOO_MANY],
+  [{ status: 429 }, TOO_MANY],
+  [{ name: "AuthRetryableFetchError", status: 0 }, DOWN],
+  [{ code: "unexpected_failure", status: 500 }, DOWN],
+  [{ name: "AuthUnknownError" }, DOWN],
+  [
+    { code: "email_not_confirmed", status: 400 },
+    "Falta confirmar tu correo. Abrí el enlace que te mandamos. Si no lo encontrás, usá «Olvidé mi contraseña».",
+  ],
+])("login dice qué pasó si no es la contraseña: %o", async (error, message) => {
+  mocks.login.mockResolvedValue({ error });
+  expect(await authAction("login", { message: "" }, form())).toEqual({
+    message,
+  });
+});
+// Auth reports a banned account before it checks the password, so saying it
+// would tell anyone that the account exists.
+it("login responde a una cuenta bloqueada igual que a una clave mala", async () => {
+  for (const code of ["invalid_credentials", "user_banned"]) {
+    mocks.login.mockResolvedValue({ error: { code, status: 400 } });
+    expect(await authAction("login", { message: "" }, form())).toEqual({
+      message: "No pudimos ingresar. Revisá el correo y la contraseña.",
+    });
+  }
+});
 it("login correcto redirige a ruta fija", async () => {
   await expect(authAction("login", { message: "" }, form())).rejects.toThrow(
     "redirect:/inicio",
