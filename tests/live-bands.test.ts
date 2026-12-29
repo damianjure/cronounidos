@@ -1,9 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PracticeLive } from "@/components/practice/practice-live";
-import type { EditorBlock } from "@/lib/editor/model";
 import { readAppCss } from "./helpers/app-css";
 import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 
@@ -33,58 +29,55 @@ describe("the bands of En vivo", () => {
       expect(contrast(hex, "#ffffff"), rule).toBeGreaterThanOrEqual(4.5);
   });
 
-  // Owner, 29/12/2026: of one team, «Sigue» wears its colour in light.
-  it("«Sigue» in light reads well and is far from «Ahora», on every team", () => {
-    const same = ".live-next[data-same-team]";
-    const mix = (cssValue(same, "background") ?? "").match(
-      /^color-mix\(in srgb, var\(--k-solid\) (\d+)%, var\(--on-solid\)\)$/,
+  // Owner, 29/12/2026: only «Ahora» is filled, and nothing dazzles the room.
+  // A band is dark unless it is named here, so a new one is born dark.
+  const FILLED = ".live-band:is(.live-now, .follow-now, .follow-turn)";
+  it("a band is dark, with its team's colour on the edge; «Ahora» is filled", () => {
+    expect(cssValue(".live-band", "background")).toBe("var(--panel)");
+    expect(cssValue(".live-band", "color")).toBe("var(--text)");
+    expect(cssValue(".live-band", "box-shadow")).toBe("inset 8px 0 0 var(--k)");
+    expect(cssValue(FILLED, "background")).toBe("var(--k-solid)");
+    expect(cssValue(FILLED, "color")).toBe("var(--on-solid)");
+    // Same weight as the rule that hands down the band's text color: it has to
+    // come after it, or «Sigue · 10:20» loses the team's color.
+    const tag = css.indexOf(
+      ".live-stage .live-next > .live-tag { color: var(--k); }",
     );
-    expect(mix).not.toBeNull();
-    const part = Number(mix![1]) / 100;
-    expect(cssValue(same, "color")).toBe("var(--on-tint)");
-    const ink = tokens.match(/--on-tint: (#[0-9a-f]{6})/)![1]!;
-    const tint = (hex: string) =>
-      `#${[1, 3, 5]
-        .map((i) =>
-          Math.round(
-            parseInt(hex.slice(i, i + 2), 16) * part + 255 * (1 - part),
-          )
-            .toString(16)
-            .padStart(2, "0"),
-        )
-        .join("")}`;
-    for (const [rule, hex] of tokens.matchAll(
-      /--team-(?:\d|none)-solid: (#[0-9a-f]{6})/g,
-    )) {
-      expect(contrast(ink, tint(hex)), rule).toBeGreaterThanOrEqual(7);
-      expect(contrast(hex, tint(hex)), rule).toBeGreaterThanOrEqual(3);
+    const inherit = css.indexOf(".main .live-band :is(h2, h3, p");
+    expect(inherit).toBeGreaterThan(-1);
+    expect(tag).toBeGreaterThan(inherit);
+    // «Sigue» and «Después» never paint themselves back.
+    expect(css).not.toMatch(
+      /\.live-(?:next|line|after)(?![\w-])[^{},]*\{[^}]*background: (?:var\(--(?:k-solid|on-solid)\)|color-mix)/,
+    );
+  });
+
+  it("what is not «Ahora» gives almost no light, and reads well", () => {
+    const night = tokens.slice(tokens.indexOf("\n.dark {"));
+    const token = (name: string) =>
+      night.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1]!;
+    for (const surface of ["panel", "bg", "wash"]) {
+      expect(luminance(token(surface)), surface).toBeLessThan(0.06);
+      expect(contrast(token("text"), token(surface)), surface).toBeGreaterThan(
+        7,
+      );
     }
   });
 
-  // En vivo is always dark: its boxes and its focus ring are made for that.
-  it("the boxes and the focus ring inside a light «Sigue» are seen", () => {
-    expect(css).toMatch(
-      /\.live-next\[data-same-team\] :is\(\.live-note, \.live-file\) \{[^}]*background: var\(--on-solid\)/,
-    );
-    expect(css).toMatch(
-      /\.live-next\[data-same-team\] :focus-visible \{ outline-color: var\(--on-tint\)/,
-    );
+  it("the boxes inside a dark band are seen, one step darker", () => {
+    const box = ".live-band:is(.live-next, .live-line) .live-file";
+    expect(cssValue(box, "background")).toBe("var(--bg)");
+    expect(cssValue(box, "border-color")).toBe("var(--control)");
   });
 
-  it("the practice shows the two bands as En vivo does", () => {
-    const html = (now: string, next: string) =>
-      renderToStaticMarkup(
-        createElement(PracticeLive, {
-          blocks: [now, next].map((name, i) => ({
-            id: String(i),
-            name,
-            durationSeconds: 300,
-          })) as unknown as EditorBlock[],
-          onExit: () => {},
-        }),
-      );
-    expect(html("Anuncios", "Ofrenda")).toContain("data-same-team");
-    expect(html("Anuncios", "Alabanza")).not.toContain("data-same-team");
+  // White, it was the brightest thing on the stage. The tokens change, not the
+  // button, so its busy and disabled states follow.
+  it("the main button of the live bar is dark in every state", () => {
+    expect(cssValue(".live-actionbar", "--primary-bg")).toBe("var(--wash)");
+    expect(cssValue(".live-actionbar", "--primary-text")).toBe("var(--text)");
+    expect(cssValue(".live-actionbar .button-primary", "border")).toBe(
+      "1px solid var(--control)",
+    );
   });
 
   it("the team's colour wins over the band's own default", () => {

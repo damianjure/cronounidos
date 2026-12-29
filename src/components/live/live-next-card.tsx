@@ -45,7 +45,6 @@ export function LiveNextCard({
   nextSongs: ReturnType<typeof useBlockSongs>[string];
 }) {
   const {
-    active,
     focus,
     waiting,
     nextName,
@@ -56,17 +55,14 @@ export function LiveNextCard({
     nextPeople,
   } = view;
   const tone = useActivityTone();
-  const toneOf = (block: typeof next) =>
-    tone({
-      name: block.name,
-      free: block.kind === "free",
-      teams: block.people.map((p) => p.team),
-    });
   return (
     <section
       className="live-band live-next"
-      data-team={toneOf(next)}
-      data-same-team={(active && toneOf(active) === toneOf(next)) || undefined}
+      data-team={tone({
+        name: next.name,
+        free: next.kind === "free",
+        teams: next.people.map((p) => p.team),
+      })}
       data-prepare={focus.prepare || undefined}
       data-big={!snapshot.canOperate || undefined}
       data-hero={waiting || undefined}

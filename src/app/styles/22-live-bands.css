@@ -1,9 +1,13 @@
 /* En vivo and Escenario as bands (owner, 28/12/2026; DESIGN.md «En vivo»): each
-   activity is a full-width band of its team's color. «Ahora» and «Sigue» are
-   always open; the rest is one line that opens on tap. */
+   activity is a full-width band. «Ahora» and «Sigue» are always open; the rest
+   is one line that opens on tap. A band is dark, with its team's color on the
+   edge, so the room is not dazzled; only what is on now is filled with it
+   (owner, 29/12/2026). */
 :where(.live-band) { --k: var(--team-none); --k-solid: var(--team-none-solid); }
-.live-band { position: relative; isolation: isolate; overflow: hidden; margin: 0; padding: var(--space-3) var(--space-4) var(--space-4); border-top: 2px solid var(--bg); background: var(--k-solid); color: var(--on-solid); overflow-wrap: anywhere; }
+.live-band { position: relative; isolation: isolate; overflow: hidden; margin: 0; padding: var(--space-3) var(--space-4) var(--space-4); border-top: 2px solid var(--bg); background: var(--panel); color: var(--text); box-shadow: inset 8px 0 0 var(--k); overflow-wrap: anywhere; }
+.live-band:is(.live-now, .follow-now, .follow-turn) { background: var(--k-solid); color: var(--on-solid); box-shadow: none; }
 .main .live-band :is(h2, h3, p, li, small, dt, dd, .muted), .live-stage .live-band :is(h2, h3, p, li, .muted) { color: inherit; }
+.main .live-next > .live-tag, .live-stage .live-next > .live-tag { color: var(--k); }
 .live-band > * { max-width: none; }
 .live-band > :is(h2, p) { margin: 0; }
 .main .live-band > h2, .live-stage .live-band > h2 { font-family: var(--font-live); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: var(--leading-compact); letter-spacing: -0.005em; }
@@ -26,12 +30,8 @@
 .live-band .button { margin-top: var(--space-3); border-color: transparent; background: var(--on-solid); color: var(--team-none-solid); }
 .live-band :is(select, .field) { color: inherit; }
 .live-band select { background: var(--panel); color: var(--text); }
-/* «Sigue» of the same team as «Ahora» wears its color in light, so the two are
-   never one block (owner, 29/12/2026). Its boxes and its focus ring go along:
-   En vivo is always dark, and theirs are made for that. */
-.live-next[data-same-team] { background: color-mix(in srgb, var(--k-solid) 23%, var(--on-solid)); color: var(--on-tint); }
-.live-next[data-same-team] :is(.live-note, .live-file) { background: var(--on-solid); border-color: transparent; }
-.live-next[data-same-team] :focus-visible { outline-color: var(--on-tint); }
+.live-band:is(.live-next, .live-line) .live-note { background: var(--bg); border-color: var(--line); }
+.live-band:is(.live-next, .live-line) .live-file { background: var(--bg); border-color: var(--control); }
 .live-people, .live-parts { margin-top: var(--space-2); }
 .main .live-band :is(.live-people, .live-parts) h3 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-bold); }
 .live-people :is(ul, ol), .live-parts ol, .live-line-detail :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
@@ -52,7 +52,7 @@
 .live-line > summary > strong { font-size: var(--text-md); font-weight: var(--weight-heavy); line-height: var(--leading-snug); }
 .live-line-detail { padding: 0 var(--space-4) var(--space-3) calc(var(--space-6) * 2 + var(--space-2)); font-size: var(--text-sm); font-weight: var(--weight-strong); }
 .live-line-detail ol { margin-top: var(--space-2); padding-left: var(--space-2); border-left: 2px solid currentColor; }
-.live-message { background: var(--on-solid); color: var(--team-none-solid); }
+.live-message { background: var(--on-solid); color: var(--team-none-solid); box-shadow: none; }
 /* The follow screen: what is on, what is mine, and the whole programme. */
 .follow-left, .follow-next { font-variant-numeric: tabular-nums; }
 .main .follow-now .list-action { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }

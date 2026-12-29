@@ -164,9 +164,6 @@ export function LiveStageView({
         <section
           className="live-band live-next"
           data-team={toneOf(next)}
-          data-same-team={
-            (active && toneOf(active) === toneOf(next)) || undefined
-          }
           data-prepare={focus.prepare || undefined}
         >
           <p className="live-tag">
