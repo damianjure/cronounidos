@@ -44,6 +44,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - Los correos de revisión, del Responsable y de invitación, con un envío real.
 - ProDeck en la cabina, con una clave real.
 - iPhone y lector de pantalla.
+- Que la copia diaria de la base real llegue también fuera de la Mac.
 
 La lista completa está en [PENDIENTES › Por probar en celular o con cuenta real](PENDIENTES.md#por-probar-en-celular-o-con-cuenta-real).
 

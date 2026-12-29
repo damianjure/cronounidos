@@ -1149,7 +1149,7 @@ Informe: [Crono-Docu: informes/RECORRIDOS-V2-2026-11-12.md](https://github.com/d
 
 ### V2 E12 · Usable en producción — 12/11/2026 (rama `feat/v2-e12-usable`, 14 commits propios, sin push)
 
-Especificación y registro: [odd/tasks/v2-e12-usable.md](../odd/tasks/v2-e12-usable.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §3. Regla del vínculo: [DECISIONS.md](DECISIONS.md#vínculo-cuenta–persona--12112026-v2-e12). **No se aplicó nada a producción ni a ninguna base.**
+Especificación y registro: [odd/tasks/v2-e12-usable.md](../odd/tasks/v2-e12-usable.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §3. Regla del vínculo: [DECISIONS.md](DECISIONS.md#vínculo-cuentapersona--12112026-v2-e12). **No se aplicó nada a producción ni a ninguna base.**
 
 - **Hecho (T1 a T10):** Disponibilidad con «Crear mi persona» si el directorio está vacío; Personas vacía sin culpar a un permiso; alta de Personas que ofrece «Usar esta persona» y Administración que enlaza a Personas (se retiraron `ProvisionAccountForm` y `provisionAccountInline`); canje del enlace que busca la persona por correo verificado y pide el nombre (`needs_name`) en lugar de «Nueva persona»; texto único de acceso; confirmación de publicar con agenda pública y causa del «No se avisará a nadie», con «Publicar» como botón secundario; Puestos con responsables pendientes; Mi área abre el equipo propio; Confirmaciones sin persona y paso «Vincular tu cuenta a tu persona».
 - **Migraciones nuevas (aplicadas a producción el 13/11/2026, ver «V2 E12 a E17 en producción»):** `20261120090000_member_link_person_lookup.sql` (T4), `20261120100000_summary_assigned_without_account.sql` (T6) y `20261120110000_ensure_my_person_needs_name.sql` (corrección de la auditoría: sin nombre no se crea persona «Sin nombre»). Las tres pasaron por `rls-reviewer` sin bloqueantes. Ya había otra sin aplicar: `20261119130000_ensure_my_person.sql`.
@@ -1555,7 +1555,7 @@ Continuación local en `feat/ux-audit-fixes-2`; sin push, PR, merge, despliegue 
 - Slice 8: directorio de referentes para Colabora —compañeros propios, Responsables de todos los equipos y Administración— sin ampliar lectura de datos privados; migración `20261105020000_collaborator_people_directory.sql`. Commit `f4c8e0f`.
 - Slice 9: revisión del editor, `/cronograma/contenidos` y `/feedback/admin` en build de producción; documentación de límites y pendientes. Commits `02b5f60` y `000ed21`.
 - Verificación final local: ESLint, TypeScript, Prettier, build, **1549 pruebas unitarias / 195 archivos**, **682 de integración / 63 archivos**; tests live/predicados adicionales, **25/25**. Editor a 390 px sin overlay «1 Issue» ni desborde; contenido y feedback admin cargaron.
-- Límites abiertos: E2E CLI bloqueado antes de ejecutar por `EPERM` en `test-results/pr-1-1-focused`; faltan certificación visual de Colabora con `operate_live`, simulador iPhone 17e, PWA instalada/offline y algunos recorridos autenticados. Lista consolidada en [STATUS.md](STATUS.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). Estos son pendientes de certificación, no defectos confirmados.
+- Límites abiertos: E2E CLI bloqueado antes de ejecutar por `EPERM` en `test-results/pr-1-1-focused`; faltan certificación visual de Colabora con `operate_live`, simulador iPhone 17e, PWA instalada/offline y algunos recorridos autenticados. Lista consolidada en [la sección de pendientes de verificación UX](#pendientes-de-verificación-ux-sin-cambios-de-producto-autorizados). Estos son pendientes de certificación, no defectos confirmados.
 
 > **Nota posterior — 06/11/2026:** los slices 0–9 fueron incorporados a `main` mediante [PR #139](https://github.com/damianjure/cronounidos/pull/139) el 05/11/2026 (ver [STATUS.md](STATUS.md), «Seguimiento local — 05/11/2026»). El texto «sin push, PR, merge, despliegue» de esta entrada describe el estado previo a ese merge y se conserva como histórico.
 
@@ -2300,7 +2300,7 @@ Verificación del `main` fusionado: unit+SQL 599, lint (1 warning preexistente),
 
 ## Carga y concurrencia — prueba local, 26/10/2026
 
-[Resultados](archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md). Arnés en [`scripts/load/`](../scripts/load/README.md). Se corrió solo contra `next start` y Supabase local, con datos ficticios.
+[Resultados](archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md). Arnés en `scripts/load/` (ya no está en el repositorio). Se corrió solo contra `next start` y Supabase local, con datos ficticios.
 
 - **Carga:** con 10 a 50 usuarios simultáneos hubo 0 errores y p95 de ~100 ms. Con 100: p95 211 ms y 1 HTTP 500 en 2490 pedidos (reset de conexión Kong→PostgREST que `/inicio` no tolera). Realtime entregó 100 % de los avances, p95 ~0,5 s.
 - **Escrituras concurrentes:** siempre gana una sola, 0 deadlocks y las lecturas nunca se bloquean. Más de 8 s de lock termina en `statement_timeout`.

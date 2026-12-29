@@ -2,12 +2,14 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (29/12/2026):** 213 abiertos: 5 en «Ahora», 3 por decidir, 140 de código, 44 para probar en celular o con cuenta real, 19 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (29/12/2026):** 218 abiertos: 7 en «Ahora», 3 por decidir, 140 de código, 46 para probar en celular o con cuenta real, 20 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
 ## Ahora
 
+- [ ] Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página; mientras sea privada, los testers no la pueden abrir. Le faltan tres recorridos: cargar una canción, invitar con enlace o QR y abrir el enlace público sin cuenta. (guía visual, 29/12/2026)
+- [ ] Reunión de prueba para los testers (domingo 3/1/2027, ya publicada en la app real): asignarle un puesto a cada uno, porque un integrante sin puesto no la ve. Al terminar, cancelarla y decidir si se borran los ejemplos que se cargaron: siete funciones de equipo, dos canciones, un mensaje y un anuncio. (testers, 27/12/2026)
 - [ ] Marca propia (logo e ícono; el nombre ya es «Crono US», 21/12/2026): es lo próximo, pedido por el propietario el 28/12/2026. Hoy las pantallas usan el reloj de la biblioteca de íconos y ninguna usa el símbolo de `design/logo/`. Con el logo se decide también si los íconos de la app instalada y los correos, que siguen en ciruela, pasan a Tinta. (opción 9 del lienzo de mejoras visuales, 07/12/2026; diseño Tinta, 28/12/2026)
 - [ ] Velocidad: medir en el celular, con sesión, la entrada a Inicio después de publicar la comprobación de sesión en paralelo. Antes de ese cambio: 2,1 a 2,5 s tras unos 5 minutos sin uso. (velocidad, 27/12/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md): un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
@@ -246,7 +248,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · R-23 · Personas con aviso · sev. 1: solo comprobable con lector de pantalla o navegador; el nodo viene de `loading-region.tsx` y `page-skeleton.tsx`. (h:313) (Defectos del recorrido en navegador, 13/11/2026)
 - [ ] Probar con VoiceOver o TalkBack reales los anuncios del vivo, el foco y «Cargando la agenda»: solo se comprobó en el navegador. (Recorrido como usuario, 20/12/2026; primera carga 12/11/2026) _(3 ítems unidos el 22/12/2026)_
 
-### En producción o con cuenta real (18)
+### En producción o con cuenta real (20)
 
 - [ ] Ingreso «Tu lugar»: entrar con una cuenta real, con contraseña y con Google hasta el final, y verlo en el teléfono con la letra del sistema grande y el teclado abierto. En local se probó hasta que Google se abre. (ingreso nuevo, 28/12/2026)
 - [ ] ProDeck: la lectura de Crono US ya está instalada en la Mac del propietario (28/12/2026); falta crear la clave en Administración › Iglesia, ver el orden y el bloque en vivo en la cabina y medir cuánto tarda en producción. (lectura para ProDeck, 28/12/2026)
@@ -267,6 +269,8 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Verificación de E12 que falta (repaso del 12/11/2026 sobre la rama `integ/v2-e12-e13`): T4 y directorio vacío solo comprobables en navegador/cuentas reales. (primera carga 12/11/2026, §1)
 - [ ] Probar en la app la variante «Cerrar sesión» de `/salida` (con sesión iniciada); hoy ningún enlace lleva a ella. (revisión de tres reglas, 12/12/2026)
 - [ ] Las tres migraciones (`…0700`, `…0800`, `…0900`) están aplicadas al Supabase real, pero no se probó en producción con cuentas reales: conviene que Coordinación y un Responsable lo prueben una vez. (Asignar por rol, 19/12/2026)
+- [ ] «Enlace para esta persona» y su código QR: probarlos de punta a punta con una cuenta real. (deudas técnicas, 25/12/2026)
+- [ ] Respaldo diario de la base real: comprobar que la copia también llega fuera de la Mac, explicar en [RECUPERACION](RECUPERACION.md) cómo se restaura y decidir si suma los archivos subidos (hoy guarda solo los datos). (respaldo, 26/12/2026)
 
 ### En paneles externos (Supabase, Brevo, Google) (4)
 
@@ -296,6 +300,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · De la revisión de la parte de base de datos: registrar el error cuando falla `unreachable_people` en `src/lib/editor/server.ts` (hoy el editor vuelve a ofrecer a todos sin avisar), sumar el enlace cancelado a `tests/unirse-anonymous.test.ts` (visto en la app) y probar que ofrecer otra vez un día ya ofrecido levanta el «No puedo» (si no, solo se pregunta una vez más). (26/12/2026)
 - [ ] Baja · Si alguien aprueba un cambio en el mismo instante en que sacan del equipo a esa persona, una de las dos acciones puede fallar y hay que repetirla: `decide_swap` y `remove_team_member` bloquean en distinto orden. (revisión de permisos, 26/12/2026)
 - [ ] Baja · Quitar `public_meeting_header` y `public_meeting_place`: ya no las usa la app. Con una migración nueva, después de publicar el enlace de una reunión. (enlace de una reunión, 27/12/2026)
+- [ ] TypeScript 7 (PR 591, abierto por Dependabot): es un cambio de versión mayor. Probarlo con `npm run verify` completo y decidir si se toma o se cierra. (limpieza, 29/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 
