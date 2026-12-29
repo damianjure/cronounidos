@@ -77,6 +77,10 @@ button:disabled {
   color: var(--muted);
   cursor: wait;
 }
+/* Still on its solid fill: the muted text above cannot be read there. */
+.button-primary:disabled[aria-busy="true"] {
+  color: var(--primary-text);
+}
 .button-danger:disabled {
   background: var(--wash);
   border-color: var(--control);
