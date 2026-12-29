@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { levelLabel } from "./area-roles";
+import { areaLevels, levelLabel } from "./area-roles";
 import type { NavContext } from "./nav";
 import { loadPorAprobar } from "./por-aprobar";
 
@@ -28,12 +28,21 @@ export async function loadMoreCounts(
   return counts;
 }
 
-/** «Admin», «Responsable · Música»… for the header; never grants anything. */
+/**
+ * Everything the person is, for the header; never grants anything: «Admin»,
+ * «Responsable · Multimedia, Sonido», «Pastor · Integrante · Música».
+ */
 export function roleLine(context: NavContext | null): string {
   if (!context) return "";
   if (context.admin) return "Admin";
-  const own = context.areas[0];
-  if (own) return `${levelLabel(own.level)} · ${own.name}`;
-  if (context.special === "consulta") return "Pastor";
-  return "";
+  const teams = areaLevels.flatMap((level) => {
+    const names = context.areas
+      .filter((area) => area.level === level)
+      .map((area) => area.name)
+      .sort((a, b) => a.localeCompare(b, "es"));
+    return names.length ? [`${levelLabel(level)} · ${names.join(", ")}`] : [];
+  });
+  return [context.special === "consulta" && "Pastor", ...teams]
+    .filter(Boolean)
+    .join(" · ");
 }
