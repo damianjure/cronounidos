@@ -18,6 +18,10 @@ const contrast = (a: string, b: string) => {
   const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 };
+const night = (name: string) =>
+  tokens
+    .slice(tokens.indexOf("\n.dark {"))
+    .match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1]!;
 
 describe("the bands of En vivo", () => {
   it("every team colour, and the grey of no team, reads white on it", () => {
@@ -41,7 +45,7 @@ describe("the bands of En vivo", () => {
     // Same weight as the rule that hands down the band's text color: it has to
     // come after it, or «Sigue · 10:20» loses the team's color.
     const tag = css.indexOf(
-      ".live-stage .live-next > .live-tag { color: var(--k); }",
+      ".live-stage .live-next > .live-tag, .live-stage .live-message > .live-tag { color: var(--k); }",
     );
     const inherit = css.indexOf(".main .live-band :is(h2, h3, p");
     expect(inherit).toBeGreaterThan(-1);
@@ -53,12 +57,9 @@ describe("the bands of En vivo", () => {
   });
 
   it("what is not «Ahora» gives almost no light, and reads well", () => {
-    const night = tokens.slice(tokens.indexOf("\n.dark {"));
-    const token = (name: string) =>
-      night.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1]!;
     for (const surface of ["panel", "bg", "wash"]) {
-      expect(luminance(token(surface)), surface).toBeLessThan(0.06);
-      expect(contrast(token("text"), token(surface)), surface).toBeGreaterThan(
+      expect(luminance(night(surface)), surface).toBeLessThan(0.06);
+      expect(contrast(night("text"), night(surface)), surface).toBeGreaterThan(
         7,
       );
     }
@@ -96,10 +97,32 @@ describe("the bands of En vivo", () => {
     );
   });
 
-  it("over time the clock turns red on white, whatever the team's colour", () => {
-    expect(css).toMatch(
-      /\.live-now\[data-overtime\] :is\(\.live-timer, \.live-stage-timer\) \{[^}]*background: var\(--on-solid\); color: var\(--status-red-solid\)/,
-    );
+  // Owner, 29/12/2026: the three things that were still white on the stage.
+  const CLOCK = ".live-now[data-overtime] :is(.live-timer, .live-stage-timer)";
+  const LATE =
+    '.live-stage-status:is([data-state="late"], [data-state="over"], [data-state="overtime"])';
+  it("over time or late, the mark is light red on black, on any team's colour", () => {
+    for (const mark of [CLOCK, LATE]) {
+      expect(cssValue(mark, "background"), mark).toBe("var(--bg)");
+      expect(cssValue(mark, "color"), mark).toBe("var(--status-red)");
+    }
+    expect(contrast(night("status-red"), night("bg"))).toBeGreaterThan(7);
+  });
+
+  it("the message to the room is a dark band with its own yellow edge", () => {
+    expect(cssValue(".live-message", "--k")).toBe("var(--status-yellow)");
+    for (const property of ["background", "color", "box-shadow"])
+      expect(cssValue(".live-message", property), property).toBeUndefined();
+    // Its label takes the colour in the rule pinned above.
+    expect(contrast(night("status-yellow"), night("panel"))).toBeGreaterThan(7);
+  });
+
+  it("nothing in the bands is filled with white but their small buttons", () => {
+    const sheet = readFileSync("src/app/styles/22-live-bands.css", "utf8");
+    const white = [...sheet.matchAll(/^\s*([^{}@/]+)\{([^}]*)\}/gm)]
+      .filter(([, , body]) => /background: var\(--on-solid\)/.test(body!))
+      .map(([, selector]) => selector!.trim());
+    expect(white).toEqual([".live-band .button"]);
   });
 
   it("the numbers and letters use the rounded face", () => {

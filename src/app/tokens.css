@@ -188,7 +188,6 @@
   /* Bands of En vivo: the part already gone is shaded; «Reunión cerrada». */
   --band-shade: rgb(0 0 0 / 0.3);
   --live-closed: #5b21b6;
-  --status-red-solid: #a3262a;
   /* Rounded sRGB mix: 88% Ahora text over Ahora fill. */
   --live-now-muted: #ede5fa;
   /* Rounded sRGB mix: 12% violet over --panel (18% in dark). */

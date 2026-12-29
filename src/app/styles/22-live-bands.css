@@ -7,7 +7,7 @@
 .live-band { position: relative; isolation: isolate; overflow: hidden; margin: 0; padding: var(--space-3) var(--space-4) var(--space-4); border-top: 2px solid var(--bg); background: var(--panel); color: var(--text); box-shadow: inset 8px 0 0 var(--k); overflow-wrap: anywhere; }
 .live-band:is(.live-now, .follow-now, .follow-turn) { background: var(--k-solid); color: var(--on-solid); box-shadow: none; }
 .main .live-band :is(h2, h3, p, li, small, dt, dd, .muted), .live-stage .live-band :is(h2, h3, p, li, .muted) { color: inherit; }
-.main .live-next > .live-tag, .live-stage .live-next > .live-tag { color: var(--k); }
+.main .live-next > .live-tag, .live-stage .live-next > .live-tag, .live-stage .live-message > .live-tag { color: var(--k); }
 .live-band > * { max-width: none; }
 .live-band > :is(h2, p) { margin: 0; }
 .main .live-band > h2, .live-stage .live-band > h2 { font-family: var(--font-live); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: var(--leading-compact); letter-spacing: -0.005em; }
@@ -16,8 +16,9 @@
 .live-timer { font-size: var(--text-live-hero-timer); }
 .live-timer[data-long] { font-size: var(--text-live-long-timer); }
 .live-now[data-stale] .live-timer { opacity: 0.55; }
-/* Over time: the clock turns into a red mark on white, on any team's color. */
-.live-now[data-overtime] :is(.live-timer, .live-stage-timer) { width: fit-content; margin-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius); background: var(--on-solid); color: var(--status-red-solid); }
+/* Over time: the clock turns into a light red mark on black, on any team's
+   color. White lit up the room (owner, 29/12/2026). */
+.live-now[data-overtime] :is(.live-timer, .live-stage-timer) { width: fit-content; margin-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius); background: var(--bg); color: var(--status-red); }
 .live-timer-caption, .live-deviation, .live-part, .live-next-meta, .live-ready, .live-teams { font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
 .live-timer-caption span { white-space: nowrap; }
 .live-deviation { font-size: var(--text-sm); }
@@ -52,7 +53,9 @@
 .live-line > summary > strong { font-size: var(--text-md); font-weight: var(--weight-heavy); line-height: var(--leading-snug); }
 .live-line-detail { padding: 0 var(--space-4) var(--space-3) calc(var(--space-6) * 2 + var(--space-2)); font-size: var(--text-sm); font-weight: var(--weight-strong); }
 .live-line-detail ol { margin-top: var(--space-2); padding-left: var(--space-2); border-left: 2px solid currentColor; }
-.live-message { background: var(--on-solid); color: var(--team-none-solid); box-shadow: none; }
+/* The message to the room: a dark band whose edge and label are yellow, which no
+   team wears. */
+.live-message { --k: var(--status-yellow); }
 /* The follow screen: what is on, what is mine, and the whole programme. */
 .follow-left, .follow-next { font-variant-numeric: tabular-nums; }
 .main .follow-now .list-action { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
@@ -87,7 +90,7 @@
 /* A long status wraps: it is never cut. */
 .live-stage-status { min-width: 0; min-height: 40px; display: inline-flex; align-items: center; white-space: normal; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--band-shade); font-size: var(--text-xl); font-weight: var(--weight-bold); }
 .live-stage-status[data-long] { border-radius: var(--radius); }
-.live-stage-status:is([data-state="late"], [data-state="over"], [data-state="overtime"]) { background: var(--on-solid); color: var(--status-red-solid); }
+.live-stage-status:is([data-state="late"], [data-state="over"], [data-state="overtime"]) { background: var(--bg); color: var(--status-red); }
 .live-stage-meta { font-size: var(--text-live-stage-meta); }
 .live-stage .live-band > .live-stage-next { margin: 0; font-family: var(--font-live); font-size: var(--text-live-stage-next); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
 .live-stage .live-next[data-prepare] > .live-stage-next { font-size: var(--text-live-stage-now); }
