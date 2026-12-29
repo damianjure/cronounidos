@@ -28,6 +28,20 @@ export function songRowDetail(
   return { text: join(names.join(", ")), voicePending: false };
 }
 
+/** On the phone the key is not a control but the start of the line: «Re · Ana». */
+export function songRowShort(
+  key: string | null | undefined,
+  voices: Named[],
+  canPick: boolean,
+) {
+  const names = voices
+    .map((voice) => (voice.name ? firstName(voice.name) : "Voz asignada"))
+    .join(", ");
+  return [key || "Sin tono", names || (canPick && "Voz por elegir")]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** «Lidera Ana Martínez · Luis, Eva»: the leader in full, the rest by first name. */
 export function teamLine(team: Named[], leaderId: string) {
   if (team.length === 0) return "Todavía no elegiste a nadie";

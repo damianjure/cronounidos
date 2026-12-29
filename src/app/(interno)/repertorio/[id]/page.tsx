@@ -51,7 +51,7 @@ import { staffing } from "@/lib/staffing/model";
 import { SongKeyQuick } from "@/components/music/song-key-quick";
 import { AddSongsSheet } from "@/components/music/add-songs-sheet";
 import { SongRowSheet } from "@/components/music/song-row-sheet";
-import { songRowDetail } from "@/lib/music/setlist-row";
+import { songRowDetail, songRowShort } from "@/lib/music/setlist-row";
 
 const okText: Record<string, string> = {
   quitada: "Canción quitada.",
@@ -393,18 +393,20 @@ async function MusicScreen({
         {data.items.length > 0 && (
           <ol className="song-list setlist" style={plainList}>
             {data.items.map((s, index) => {
-              const row = songRowDetail(
-                s.key,
-                leads[s.songId] ?? [],
-                editable && day.candidates.length > 0,
-                !editable,
-              );
+              const voices = leads[s.songId] ?? [];
+              const canPick = editable && day.candidates.length > 0;
+              const row = songRowDetail(s.key, voices, canPick, !editable);
+              const spoken = songRowDetail(s.key, voices, canPick).text;
               return (
                 <li key={s.songId}>
                   <SongRowSheet
                     number={index + 1}
                     title={s.title}
                     detail={row.text}
+                    short={
+                      editable ? songRowShort(s.key, voices, canPick) : spoken
+                    }
+                    spoken={spoken}
                     voicePending={row.voicePending}
                     noLyrics={data.canWrite && !s.lyrics?.trim()}
                     trailing={
@@ -431,8 +433,8 @@ async function MusicScreen({
                       <SongVoices
                         meetingId={id}
                         songId={s.songId}
-                        leads={leads[s.songId] ?? []}
-                        options={voiceChoices(day, leads[s.songId] ?? [])}
+                        leads={voices}
+                        options={voiceChoices(day, voices)}
                         editable={editable}
                         version={data.version}
                         currentKey={s.key ?? null}

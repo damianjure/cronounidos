@@ -315,7 +315,9 @@ function keyChange(
   });
   if (!p.success) return { error: "datos" };
   const key = p.data.key || null;
-  if (key !== null && !isSongKey(key)) return { error: "tono" };
+  // One saved before the list existed is not a choice, but it may stay.
+  const kept = d.items.some((i) => i.songId === p.data.songId && i.key === key);
+  if (key !== null && !isSongKey(key) && !kept) return { error: "tono" };
   return { items: setItemKey(d.items, p.data.songId, key) };
 }
 
