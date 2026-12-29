@@ -204,6 +204,81 @@ describe("/personas: equipos y roles siguen la regla de la base", () => {
   });
 });
 
+// Audit 29/12/2026: the list counted the few rows that arrive of a team the
+// account cannot read. The figures follow the database's own rule.
+describe("/personas › Equipos: los números siguen lo que la cuenta puede leer", () => {
+  beforeEach(() => vi.resetAllMocks());
+  const mine = "11111111-1111-4111-8111-000000000005";
+  const rowsOf = async (reads: (team: string | null) => boolean) => {
+    const own: Record<string, unknown[]> = {
+      ...tables,
+      teams: [
+        { id: team, name: "Música", active: true, area_key: "music" },
+        { id: mine, name: "Sonido", active: true, area_key: "sound" },
+      ],
+      team_memberships: [
+        { id: membership, team_id: team, person_id: person },
+        { id: `${membership.slice(0, -1)}9`, team_id: mine, person_id: person },
+      ],
+      roles: [{ id: "r", team_id: mine, name: "Consola", active: true }],
+      area_roles: [
+        {
+          team_id: mine,
+          level: "responsible",
+          teams: { name: "Sonido", area_key: "sound" },
+        },
+      ],
+    };
+    m.access.mockResolvedValue({
+      state: "approved",
+      orgId: "org",
+      user: { id: "11111111-1111-4111-8111-0000000000aa" },
+      client: {
+        rpc: async (name: string, args: Record<string, unknown>) => ({
+          data:
+            name === "can_view_people"
+              ? true
+              : name === "directory_team_references"
+                ? [{ person_id: person, label: "Responsable · Música" }]
+                : name === "has_permission" &&
+                    args.p_permission === "read_people"
+                  ? reads(args.p_team as string | null)
+                  : false,
+          error: null,
+        }),
+        from: (table: string) => {
+          const result = { data: own[table] ?? [], error: null };
+          const chain: unknown = new Proxy(() => chain, {
+            get: (_t, key) =>
+              key === "then"
+                ? (ok: (v: unknown) => unknown) =>
+                    Promise.resolve(result).then(ok)
+                : () => chain,
+          });
+          return chain;
+        },
+      },
+    });
+    const html = renderToStaticMarkup(
+      await People({ searchParams: Promise.resolve({ view: "equipos" }) }),
+    );
+    return [...html.matchAll(/<small>(.*?)<\/small>/g)].map((x) => x[1]);
+  };
+
+  it("un Responsable cuenta su equipo y del ajeno ve quién lo lleva", async () => {
+    expect(await rowsOf((id) => id === mine)).toEqual([
+      "Responsable: Ana Ficticia",
+      "1 integrante · 1 función",
+    ]);
+  });
+  it("quien lee toda la iglesia cuenta todos", async () => {
+    expect(await rowsOf(() => true)).toEqual([
+      "1 integrante · 0 funciones",
+      "1 integrante · 1 función",
+    ]);
+  });
+});
+
 describe("/personas: un rol en uso no se elimina", () => {
   const TEXT =
     "Este rol está en uso y no se puede eliminar. Podés desactivarlo desde Editar.";

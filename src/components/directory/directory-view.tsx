@@ -31,8 +31,9 @@ type TeamCard = {
   id: string;
   name: string;
   active: boolean;
-  members: number;
-  roles: number;
+  /** Null when this account cannot read them: then no figure is shown. */
+  members: number | null;
+  roles: number | null;
   /** «Carla Domínguez» or «Ana, Luis»: who leads the team; empty when nobody. */
   lead?: string;
   detail: ReactNode;
@@ -47,6 +48,24 @@ export type DirectoryViewProps = {
   addTeam: ReactNode;
   generalRoles: ReactNode;
 };
+const counted = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+const members = (team: TeamCard) =>
+  team.members === null
+    ? null
+    : counted(team.members, "integrante", "integrantes");
+const lead = (team: TeamCard) =>
+  team.lead ? `Responsable: ${team.lead}` : null;
+/** «9 integrantes · 6 funciones», or who leads it when that cannot be read. */
+const teamDetail = (team: TeamCard) =>
+  [
+    !team.active && "Inactivo",
+    members(team) ?? lead(team),
+    team.roles !== null && counted(team.roles, "función", "funciones"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
 export function DirectoryView({
   storageScope,
   people,
@@ -164,9 +183,7 @@ export function DirectoryView({
             )}
           </div>
           <p className="muted">
-            {selected.members}{" "}
-            {selected.members === 1 ? "integrante" : "integrantes"}
-            {selected.lead ? ` · Responsable: ${selected.lead}` : ""}
+            {[members(selected), lead(selected)].filter(Boolean).join(" · ")}
           </p>
           {selected.detail}
         </section>
@@ -367,9 +384,7 @@ export function DirectoryView({
                         {t.name}
                       </>
                     }
-                    detail={`${t.active ? "" : "Inactivo · "}${t.members} ${
-                      t.members === 1 ? "integrante" : "integrantes"
-                    } · ${t.roles} ${t.roles === 1 ? "rol" : "roles"}`}
+                    detail={teamDetail(t)}
                   />
                 ))}
               </TapList>
