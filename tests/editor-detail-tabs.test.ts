@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { demoEditor } from "@/lib/editor/demo";
 import { freeBlock } from "@/lib/editor/model";
+import { cssValue } from "./helpers/css-rules";
 
 const render = (free = false) => {
   const { snapshot, catalog } = demoEditor();
@@ -119,7 +120,14 @@ it("Subir y Bajar están en el menú «···» de la hoja, no en una fila propi
   );
 });
 
-it("Nombre y Minutos comparten fila, con «−» y «+» de a 5, y Datos no se pliega", () => {
+it("Nombre va a todo el ancho en la hoja del celular y comparte fila con Minutos en escritorio", () => {
+  const columns = (selector: string) =>
+    cssValue(selector, "grid-template-columns");
+  expect(columns(".detail-sheet .name-minutes")).toBe("minmax(0, 1fr)");
+  expect(columns(".name-minutes")).toBe("minmax(0, 1fr) auto");
+});
+
+it("Minutos lleva «−» y «+» de a 5, y Datos no se pliega", () => {
   const datos = groups(render()).datos;
   expect(datos).toContain("name-minutes");
   expect(datos).toContain('aria-label="Quitar 5 minutos"');

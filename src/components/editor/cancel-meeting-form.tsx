@@ -8,6 +8,7 @@ import {
   cancelMeeting,
   readMeetingState,
 } from "@/app/(interno)/cronograma/actions";
+import { cancelMeetingFacts } from "@/lib/editor/cancel-message";
 import { cancelWithRecovery, type CancelOutcome } from "@/lib/editor/recovery";
 
 // Presentational part: what the person sees for each outcome. A cancelled
@@ -44,9 +45,15 @@ export function CancelMeetingView({
 export function CancelMeetingForm({
   id,
   version,
+  published,
+  past,
 }: {
   id: string;
   version: number;
+  /** Only a published meeting has people to tell and a public link. */
+  published: boolean;
+  /** Its day already passed: the Responsables are not told. */
+  past: boolean;
 }) {
   const router = useRouter();
   const [confirmDialog, confirm] = useConfirm();
@@ -55,8 +62,9 @@ export function CancelMeetingForm({
   const request = async () => {
     const ok = await confirm({
       title: "¿Cancelar esta reunión?",
-      description:
-        "Quien tenga el enlace público va a ver que se canceló. No se puede deshacer; queda en el historial.",
+      description: cancelMeetingFacts({ published, past }).map((fact) => (
+        <p key={fact}>{fact}</p>
+      )),
       confirmLabel: "Cancelar reunión",
       destructive: true,
       cancelLabel: "Volver",

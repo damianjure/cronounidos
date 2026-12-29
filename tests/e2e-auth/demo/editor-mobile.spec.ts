@@ -76,7 +76,7 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
   await expect(page.locator(".editor-end-forecast")).toHaveText(
     "Finalización prevista 11:05 · 1 h 5 min",
   );
-  // Demo notice and meeting data move below the activities, in DOM order.
+  // Meeting data goes above the activities and the demo notice below them.
   const after = await page.evaluate(() => {
     const timeline = document.querySelector(".editor-timeline")!;
     return [".editor-metadata", ".editor-demo-notice"].map(
@@ -87,7 +87,7 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
         ),
     );
   });
-  expect(after).toEqual([true, true]);
+  expect(after).toEqual([false, true]);
   await page.evaluate(() => scrollTo(0, 0));
   await bar.locator("summary").click();
   await expect(

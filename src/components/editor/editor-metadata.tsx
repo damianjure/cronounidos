@@ -1,5 +1,5 @@
 "use client";
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   DEFAULT_TIMEZONE,
   type Catalog,
@@ -25,6 +25,11 @@ export function EditorMetadata({
 }) {
   const setMeta = (patch: Partial<EditorSnapshot["metadata"]>) =>
     setSnapshot((s) => ({ ...s, metadata: { ...s.metadata, ...patch } }));
+  // The church uses one time zone: it is a field only in a meeting that came
+  // with another one, and stays while its data is open so it can be undone.
+  const zone = snapshot.metadata.timezone;
+  const [openedZone] = useState(zone);
+  const otherZone = [zone, openedZone].find((z) => z !== DEFAULT_TIMEZONE);
   return (
     <details className="panel editor-metadata">
       <summary>
@@ -59,20 +64,18 @@ export function EditorMetadata({
             onChange={(e) => setMeta({ startLocalTime: e.target.value })}
           />
         </label>
-        <label className="field">
-          Zona horaria
-          <select
-            value={snapshot.metadata.timezone}
-            onChange={(e) => setMeta({ timezone: e.target.value })}
-          >
-            <option value={DEFAULT_TIMEZONE}>Buenos Aires (Argentina)</option>
-            {snapshot.metadata.timezone !== DEFAULT_TIMEZONE && (
-              <option value={snapshot.metadata.timezone}>
-                {snapshot.metadata.timezone}
-              </option>
-            )}
-          </select>
-        </label>
+        {otherZone && (
+          <label className="field">
+            Zona horaria
+            <select
+              value={zone}
+              onChange={(e) => setMeta({ timezone: e.target.value })}
+            >
+              <option value={DEFAULT_TIMEZONE}>Buenos Aires (Argentina)</option>
+              <option value={otherZone}>{otherZone}</option>
+            </select>
+          </label>
+        )}
         {[
           ["meetingTypeId", "Tipo", catalog.meetingTypes],
           ["seriesId", "Serie", catalog.series],

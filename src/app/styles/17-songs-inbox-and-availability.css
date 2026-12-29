@@ -268,6 +268,8 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
    de a 5; «+ Nota privada» a pedido; la canción lleva su tono en la misma fila que en el Setlist.
    «Subir» y «Bajar» pasan al menú «···» de la hoja. */
 .name-minutes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: end; }
+/* In the sheet (phones) the name takes the whole row: at 360 px it was cut. */
+.detail-sheet .name-minutes { grid-template-columns: minmax(0, 1fr); }
 .minutes-stepper { display: flex; align-items: center; gap: var(--space-1); }
 .minutes-stepper .icon-button { flex: none; min-height: 46px; }
 .minutes-stepper input { width: 64px; padding-inline: var(--space-1); text-align: center; appearance: textfield; -moz-appearance: textfield; }

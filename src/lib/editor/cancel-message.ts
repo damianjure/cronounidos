@@ -17,3 +17,28 @@ export function cancelErrorMessage(error: {
     "No se pudo cancelar la reunión. Revisá permisos o cambios recientes.",
   );
 }
+
+/**
+ * What cancelling does, one line each. The database tells whoever has a place
+ * in the published plan and did not say «No puedo» (`meeting_cancelled`) and the
+ * Responsables of its teams (`team_cancelled`, only before the day passes). A
+ * draft tells nobody and has no public link.
+ */
+export function cancelMeetingFacts({
+  published,
+  past,
+}: {
+  published: boolean;
+  past: boolean;
+}): string[] {
+  const final = "No se puede deshacer; queda en el historial.";
+  if (!published) return ["No se avisa a nadie: todavía no se publicó.", final];
+  return [
+    past
+      ? "Se avisa a quienes confirmaron o están pendientes."
+      : "Se avisa a quienes confirmaron o están pendientes y a los Responsables de equipo.",
+    "Quien no tiene cuenta no recibe aviso.",
+    "Quien tenga el enlace público va a ver que se canceló.",
+    final,
+  ];
+}
