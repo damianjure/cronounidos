@@ -66,5 +66,17 @@ export function areasReady(areas: OverviewArea[]) {
   };
 }
 
+/**
+ * «Falta: Multimedia, Música y 2 más», below the teams' icons. Nothing while
+ * none is ready («Sin empezar» says it) nor once they all are.
+ */
+export function missingTeamsLine(areas: OverviewArea[]) {
+  const left = areas.filter((a) => a.state === "pending").map((a) => a.name);
+  if (left.length === 0 || left.length === areasReady(areas).total) return null;
+  return left.length > 3
+    ? `Falta: ${left.slice(0, 2).join(", ")} y ${left.length - 2} más`
+    : `Falta: ${left.join(", ")}`;
+}
+
 export const nextPendingArea = (areas: OverviewArea[]) =>
   areas.find((a) => a.state === "pending");

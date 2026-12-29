@@ -115,7 +115,7 @@ export async function buildHome(
     : null;
   const areas = seesAreas && involved ? involved : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
-  const { ready: readyAreas, total: totalAreas } = areasReady(areas);
+  const totalAreas = areasReady(areas).total;
   const firstPending = nextPendingArea(areas);
   // The card button. One team: straight to the work. Several: the meeting's
   // «Personas», where every team has its state and its posts.
@@ -474,8 +474,7 @@ export async function buildHome(
     setup,
     ownMeetings,
     answered,
-    readyAreas,
-    totalAreas,
+    areas,
     pendingTeamsHref,
     asks,
     forYouAll,

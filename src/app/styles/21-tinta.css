@@ -194,6 +194,17 @@
 .main .home-next-kicker { text-transform: none; letter-spacing: 0; }
 .main .home-next-focus > .home-progress, .main .home-next-focus > .home-progress + * { margin-top: var(--space-2); }
 .main .home-next-focus > .button { margin-top: var(--space-3); }
+
+/* «Equipos listos»: one icon per team, gray until it is ready and then in its
+   color. The light rim keeps the darkest teams visible on the ink card. */
+.home-teams { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.home-teams > .team-dot { width: 28px; height: 28px; background: transparent; color: var(--emphasis-muted); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent); }
+.home-teams > .team-dot[data-mine] { background: var(--k-solid); color: var(--on-solid); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k-solid) 45%, var(--on-solid)); }
+.home-teams > .team-dot svg { width: 16px; height: 16px; }
+.home-teams-missing { color: var(--emphasis-muted); font-size: var(--text-sm); }
+.home-teams-all { display: inline-flex; align-items: center; gap: var(--space-1); }
+/* On a wide card the state stays next to the count, not adrift in the middle. */
+@media (min-width: 900px) { .home-next-focus .home-next-areas { justify-content: flex-start; gap: var(--space-3); } }
 .home-next-focus > .home-next-kicker .st { min-height: 0; vertical-align: baseline; }
 .main .editor-to-complete { margin-block: calc(-1 * var(--space-2)); }
 

@@ -30,7 +30,7 @@ export function TeamDot({
   mine = false,
 }: {
   team: string | null | undefined;
-  /** The reader's own post: filled. */
+  /** The reader's own post, or a team that is ready: filled. */
   mine?: boolean;
 }) {
   const tone = useTeamTone()(team);
