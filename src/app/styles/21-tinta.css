@@ -295,3 +295,5 @@
 /* The list of meetings sits inside its card, not on its edge. */
 @media (min-width: 701px) { .shell:not([data-preview="mobile"]) .main.estandar:has(.schedule-bar) > .panel { padding-inline: var(--space-4); } }
 .schedule-meta:has(.team-bar) { align-items: flex-start; }
+.main .home-next-focus > .home-next-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
+.main .home-next-focus > .home-next-kicker .st { font-size: inherit; line-height: inherit; }
