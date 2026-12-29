@@ -83,6 +83,7 @@ export function EditorHeader({
   series,
   headerNotes,
   tabs,
+  metadataPanel,
   statusLine,
   reviewNode,
   publishedNext,
@@ -102,6 +103,8 @@ export function EditorHeader({
   series?: MeetingSeries | null;
   headerNotes?: ReactNode;
   tabs?: ReactNode;
+  /** «Datos de la reunión»: on phones, right under the heading. */
+  metadataPanel: ReactNode;
   statusLine?: ReactNode;
   reviewNode: ReactNode;
   publishedNext: ReactNode;
@@ -230,6 +233,7 @@ export function EditorHeader({
           {reviewNode}
           {publishedNext}
         </div>
+        {metadataPanel}
         {statusLine}
       </>
     );

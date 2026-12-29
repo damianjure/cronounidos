@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   rows: vi.fn(),
   rpc: vi.fn(),
   live: vi.fn(),
+  cancel: vi.fn(),
   total: null as number | null,
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -18,6 +19,19 @@ vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
   readMeetingState: vi.fn(),
 }));
+vi.mock("@/components/editor/cancel-meeting-form", async (original) => {
+  const real =
+    await original<typeof import("@/components/editor/cancel-meeting-form")>();
+  return {
+    ...real,
+    CancelMeetingForm: (
+      props: Parameters<typeof real.CancelMeetingForm>[0],
+    ) => {
+      m.cancel(props);
+      return real.CancelMeetingForm(props);
+    },
+  };
+});
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
@@ -277,6 +291,27 @@ it("does not offer «Cancelar reunión» once the meeting started live (the data
 it("still offers «Cancelar reunión» for a published meeting that has not started", async () => {
   setup(true, [row({ status: "published", published_revision_id: "p" })]);
   expect(await render()).toContain("Cancelar reunión");
+});
+it("«Cancelar reunión» knows whether it was published and whether its day passed", async () => {
+  const told = async (over: Partial<Row>, params?: Record<string, string>) => {
+    m.cancel.mockClear();
+    setup(true, [row(over)]);
+    await render(params);
+    const { published, past } = m.cancel.mock.calls[0][0];
+    return { published, past };
+  };
+  const live = { status: "published", published_revision_id: "p" };
+  expect(await told({ date: "2099-01-04" })).toEqual({
+    published: false,
+    past: false,
+  });
+  expect(await told({ ...live, date: "2099-01-04" })).toEqual({
+    published: true,
+    past: false,
+  });
+  expect(
+    await told({ ...live, date: "2020-01-05" }, { view: "history" }),
+  ).toEqual({ published: true, past: true });
 });
 it("keeps «Abrir editor» for a meeting that started live", async () => {
   const live = row({ status: "published", published_revision_id: "p" });

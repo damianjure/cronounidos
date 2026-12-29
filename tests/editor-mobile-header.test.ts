@@ -61,6 +61,17 @@ it("says the save state under the title, announced, before the tabs", () => {
   expect(html).not.toContain("editor-mobile-chip");
 });
 
+it("«Datos de la reunión» goes closed under the heading, above coverage and activities", () => {
+  const html = draw({ statusLine: h("p", null, "Todo cubierto") });
+  const data = html.indexOf('<details class="panel editor-metadata"><summary>');
+  expect(html.split("Datos de la reunión")).toHaveLength(2);
+  expect(data).toBeGreaterThan(html.indexOf("Secciones de la reunión"));
+  expect(data).toBeLessThan(html.indexOf("Todo cubierto"));
+  expect(html.indexOf("Todo cubierto")).toBeLessThan(
+    html.indexOf("editor-timeline"),
+  );
+});
+
 it("offers no template to who may not keep them (Integrante de Coordinación)", () => {
   const html = draw({ canSaveTemplate: false });
   expect(html).not.toContain("Guardar como plantilla</button>");

@@ -79,6 +79,9 @@ vi.mock("react", async (original) => ({
   ...(await original<typeof import("react")>()),
   ...hooks.react,
 }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("sonner", () => ({
   toast: { loading: vi.fn(), success: vi.fn(), dismiss: vi.fn() },
 }));

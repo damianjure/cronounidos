@@ -492,6 +492,8 @@ export default async function Schedule({
                                   <CancelMeetingForm
                                     id={m.id}
                                     version={m.version}
+                                    published={m.status === "published"}
+                                    past={m.date < filters.today}
                                   />
                                 )}
                               </OverflowMenu>

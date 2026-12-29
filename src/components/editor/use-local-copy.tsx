@@ -1,5 +1,5 @@
 "use client";
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import type { useConfirm } from "@/components/ui/confirm-dialog";
 import type { EditorSnapshot } from "@/lib/editor/model";
 import { useEditorBackup } from "./use-editor-backup";
@@ -36,6 +36,9 @@ export function useLocalCopy({
   setSelected: Dispatch<SetStateAction<string>>;
   confirm: ReturnType<typeof useConfirm>[1];
 }) {
+  // `initial` is read again after publishing; the question below compares with
+  // what was on screen when the editor opened.
+  const [openedVersion] = useState(initial.version);
   // Local copy of what has not reached the server (sheet open, failed save),
   // offered again if the page is reopened. Restoring only fills the editor.
   const backup = useEditorBackup({
@@ -60,7 +63,7 @@ export function useLocalCopy({
   // Restoring replaces what is on screen: ask first if it changed meanwhile.
   async function restoreBackup() {
     if (
-      (dirty || lastSaved.version !== initial.version) &&
+      (dirty || lastSaved.version !== openedVersion) &&
       !(await confirm({
         title: "¿Restaurar la copia?",
         description: "Lo que cambiaste acá se pierde al restaurar.",

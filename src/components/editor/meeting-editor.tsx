@@ -404,6 +404,7 @@ export function MeetingEditor({
         headerNotes={headerNotes}
         tabs={tabs}
         statusLine={statusLine}
+        metadataPanel={metadataPanel}
         reviewNode={reviewNode}
         publishedNext={publishedNext}
         secondaryActions={secondaryActions}
@@ -487,7 +488,6 @@ export function MeetingEditor({
         <AgendaDetails stack={details} onEdit={sheet.editFromSummary} />
       </div>
       {mobile && demoNotice}
-      {mobile && metadataPanel}
       {!demo && canSaveTemplate && (
         <TemplateSheet
           dialogRef={templateSheet}
