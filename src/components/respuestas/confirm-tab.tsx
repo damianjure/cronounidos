@@ -7,7 +7,7 @@ import {
 import { answerLiveReplacement } from "@/lib/confirmation-actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { RequestCard } from "@/components/request-card";
-import { shortDayLabel } from "@/lib/home-emphasis";
+import { dateChangeText, shortDayLabel } from "@/lib/home-emphasis";
 import { ChipPill } from "@/components/status-pill";
 import { answerChip, type Chip } from "@/lib/status-chip";
 import { SubmitButton } from "@/components/submit-button";
@@ -87,6 +87,8 @@ export function MeetingCard({
   meeting: ConfirmMeeting & {
     /** The viewer's published turn time, when it could be read. */
     time?: string;
+    /** The day it was on before, while it waits for an answer again. */
+    movedFrom?: { date: string; time: string | null } | null;
   };
   ownPersonId: string;
   ownName: string;
@@ -152,6 +154,9 @@ export function MeetingCard({
         .filter(Boolean)
         .join(" · ")}
     >
+      {meeting.movedFrom && !past && (
+        <p className="turn-state">{dateChangeText(meeting.movedFrom)}</p>
+      )}
       {only ? (
         <>
           <p className="turn-state">

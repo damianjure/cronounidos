@@ -15,7 +15,7 @@ import { timeLabel } from "@/lib/date-label";
 import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
 import type { OwnTurn } from "@/lib/home-turn";
-import { shortDayLabel } from "@/lib/home-emphasis";
+import { dateChangeText, shortDayLabel } from "@/lib/home-emphasis";
 
 export type InlineAnswer = {
   personId: string;
@@ -210,6 +210,9 @@ export function AssignmentCard({
               ? "Aún no sé"
               : "Sin responder"}
         </span>
+        {movedFrom && !answered && (
+          <span className="te-toca-note">{dateChangeText(movedFrom)}</span>
+        )}
         {turn?.notes.map((note) => (
           <span key={note.key} className="te-toca-note">
             «{note.text}»{note.by && <span className="muted"> {note.by}</span>}

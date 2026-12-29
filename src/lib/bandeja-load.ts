@@ -16,6 +16,7 @@ import {
   type AssignmentNotice,
 } from "@/lib/notifications/model";
 import { steppedDownRows } from "@/lib/home-team";
+import { dateChange, loadDateChanges } from "@/lib/home-turn";
 import type { InvitationOffer } from "@/lib/invitation-offers";
 import type { OnceRpc } from "@/lib/once-rpc";
 import { loadNavContext } from "@/lib/nav-context";
@@ -31,6 +32,7 @@ import { loadPendingAccounts, type PendingAccount } from "@/lib/por-aprobar";
 import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
 import {
   isAnsweredCard,
+  isPendingCard,
   loadConfirmar,
   loadTurnsToCount,
   type ConfirmMeeting,
@@ -77,6 +79,8 @@ export type BandejaReader = {
   userId: string;
   /** A meeting a link asks for: shown even if it already happened. */
   requestedMeeting?: string;
+  /** Who draws the cards also says which meetings changed day; who counts, not. */
+  dateChanges?: boolean;
   /**
    * Reads the caller already started (Inicio reads the same ones itself): they
    * are awaited here instead of asked twice. Each keeps its own failure
@@ -133,7 +137,11 @@ export type BandejaSwap = { notice: AssignmentNotice; date: string | null };
 export type BandejaLoad = {
   ownPersonId: string | null;
   ownName: string;
-  meetings: (ConfirmMeeting & { time?: string })[];
+  meetings: (ConfirmMeeting & {
+    time?: string;
+    /** The day it was on, while the person has to answer again. */
+    movedFrom?: ReturnType<typeof dateChange>;
+  })[];
   /** Cards the person already answered: the fold at the bottom. */
   answered: (ConfirmMeeting & { time?: string })[];
   /** A meeting where the person may also answer for others. */
@@ -183,6 +191,7 @@ export async function loadBandeja({
   orgId,
   userId,
   requestedMeeting,
+  dateChanges = false,
   shared,
 }: BandejaReader): Promise<BandejaLoad> {
   const failed = new Set<BandejaSource>();
@@ -220,6 +229,7 @@ export async function loadBandeja({
     gaps,
     swaps,
     times,
+    changes,
   ] = await Promise.all([
     guard("turnos", null, async () => {
       const read = shared?.calendar
@@ -568,6 +578,7 @@ export async function loadBandeja({
     }),
     // Only cards show the time: whoever just counts does not read it.
     shared?.calendar ? new Map<string, string>() : loadTurnTimes(client),
+    dateChanges ? loadDateChanges(client, userId, today) : null,
   ]);
 
   // A roles read that failed is named first, as when it was read up front.
@@ -575,6 +586,9 @@ export async function loadBandeja({
   const meetings = (confirmar?.meetings ?? []).map((m) => ({
     ...m,
     time: times.get(m.meetingId),
+    movedFrom: isPendingCard(m)
+      ? dateChange(changes?.get(m.meetingId), m.date)
+      : null,
   }));
   return {
     ownPersonId: confirmar?.ownPersonId ?? null,

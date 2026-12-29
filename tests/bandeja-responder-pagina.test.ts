@@ -163,6 +163,13 @@ describe("/bandeja", () => {
     expect(html).toMatch(/Leer<span[^>]*><span[^>]*> sin leer: <\/span>2/);
   });
 
+  it("asks which meetings changed day only where the cards are drawn", async () => {
+    await render();
+    expect(m.load.mock.lastCall![0].dateChanges).toBe(true);
+    await render({ tab: "leer" });
+    expect(m.load.mock.lastCall![0].dateChanges).toBe(false);
+  });
+
   it("draws Leer and Enviado with T4b's components and an unknown tab opens Responder", async () => {
     expect(await render({ tab: "leer" })).toContain("TAB-LEER");
     expect(await render({ tab: "enviado" })).toContain("TAB-ENVIADO");
