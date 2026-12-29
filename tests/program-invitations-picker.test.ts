@@ -1,4 +1,4 @@
-// The person picked in «Invitar con acceso» travels in the `person` field that
+// The person picked in «Invitar a Pastor o Responsable» travels in the `person` field that
 // inviteProgramAccess reads (see program-invites.test.ts for the action).
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,7 +20,6 @@ it("submits the chosen person id as the same `person` field", () => {
         { value: "b", label: "B" },
       ] as never,
       selectedPerson: people[3].id,
-      open: true,
     }),
   );
   expect(html).toContain(

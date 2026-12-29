@@ -56,6 +56,9 @@ export type ContentsInput = {
   revisions: RevisionRow[];
   blocks: BlockRow[];
   blockSongs: LinkRow[];
+  /** meetingId -> the songs of its Setlist, the only list of the meeting. Null
+   * when it could not be read: the ones of the programme count. */
+  setlistSongs?: Map<string, string[]> | null;
   blockAnnouncements: LinkRow[];
   blockMessages: LinkRow[];
   resourceLinks: LinkRow[];
@@ -93,7 +96,11 @@ export function summarizeMeetings(input: ContentsInput): MeetingContents[] {
   return input.meetings.map((meeting) => {
     const revision = latest.get(meeting.id);
     const blocks = input.blocks.filter((b) => b.revision_id === revision?.id);
-    const songIds = new Set(blocks.flatMap((b) => songsOf.get(b.id) ?? []));
+    const songIds = new Set(
+      input.setlistSongs
+        ? (input.setlistSongs.get(meeting.id) ?? [])
+        : blocks.flatMap((b) => songsOf.get(b.id) ?? []),
+    );
     const messageIds = blocks.flatMap((b) => messagesOf.get(b.id) ?? []);
     const messageRow = messageIds.length ? messages.get(messageIds[0]) : null;
     const resourceIds = new Set(

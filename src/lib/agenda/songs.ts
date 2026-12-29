@@ -5,11 +5,13 @@ import type { AgendaSection } from "./model";
 export const SONGS_NOT_SHARED = "Música todavía no compartió las canciones.";
 
 // get_program_songs: per activity, the titles Música shared; without a shared
-// list, only that there are songs prepared.
+// list, only that there are songs prepared. `programSongs` false: Música saved
+// and shared the Setlist, so what the programme had does not count any more.
 export const programSongRows = z.array(
   z.object({
     blockKey: z.string(),
     shared: z.boolean(),
+    programSongs: z.boolean().optional(),
     songs: z.array(
       z.object({
         title: z.string(),
@@ -23,8 +25,8 @@ export type ProgramSongs = z.infer<typeof programSongRows>[number];
 
 /**
  * The songs of an activity in the consultation view: what Música shared wins;
- * otherwise what this account reads from the activity itself; otherwise the
- * notice. The two lists are never mixed.
+ * otherwise what this account reads from the activity itself, unless the Setlist
+ * already replaced it; otherwise the notice. The two lists are never mixed.
  */
 export function agendaSongs(
   program: ProgramSongs | undefined,
@@ -38,6 +40,7 @@ export function agendaSongs(
         links: songLinks(song),
       })),
     };
-  if (own.length || !program) return { songs: own };
+  if (!program || (own.length && program.programSongs !== false))
+    return { songs: own };
   return { songs: [], note: SONGS_NOT_SHARED };
 }

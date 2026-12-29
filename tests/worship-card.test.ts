@@ -242,13 +242,12 @@ it("otro tipo de actividad queda exactamente como hoy", () => {
   );
   expect(html).not.toContain('data-worship-list="true"');
   expect(html).not.toContain('data-worship-detail="true"');
-  // El desplegable de siempre, con su selector de voz principal.
-  expect(html).toContain('class="block-songs"');
-  expect(html).toContain("<select");
-  expect(html).toContain("Sin voz principal");
+  // Sus canciones, para leer: se cargan en el Setlist.
+  expect(html).toContain('data-setlist-songs="true"');
+  expect(html).not.toContain("<select");
 });
 
-it("una reunión vieja (block_songs) conserva su desplegable de hoy", () => {
+it("una reunión vieja (block_songs) conserva su listado", () => {
   const html = render(
     block({ songIds: [uid(1)], songLeads: { [uid(1)]: uid(2) } }),
     view({
@@ -267,7 +266,7 @@ it("una reunión vieja (block_songs) conserva su desplegable de hoy", () => {
   );
   // El listado está siempre a la vista...
   expect(html).toContain('data-worship-list="true"');
-  // ...y el selector de voz principal de hoy sigue ahí (S11).
-  expect(html).toContain("<select");
+  // ...y la voz principal ya no se elige acá, sino en el Setlist.
+  expect(html).not.toContain("<select");
   expect(html).not.toContain('data-worship-detail="true"');
 });

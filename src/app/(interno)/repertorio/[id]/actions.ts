@@ -16,6 +16,7 @@ import {
   removeItem,
   repertoireView,
   setItemKey,
+  setItemPart,
   toSaveItems,
   type RepertoireEntry,
 } from "@/lib/music/repertoire";
@@ -74,6 +75,7 @@ async function readDraft(
     songId: i.songId,
     blockKey: i.blockKey,
     key: i.key ?? null,
+    partKey: i.partKey ?? undefined,
   }));
   return {
     access,
@@ -483,7 +485,7 @@ export async function saveSongVoices(form: FormData) {
   return back(meetingId, "ok", "voces");
 }
 
-// Un solo «Guardar» para el tono y las voces de una canción: valida todo antes
+// Un solo «Guardar» para el tono, la parte y las voces de una canción: valida todo antes
 // de escribir y después usa los mismos pasos de siempre, en orden: el tono con
 // la versión que vio la pantalla (solo si cambió) y las voces. Si la base
 // rechaza algo, vuelve con el mismo mensaje que daría cada guardado por separado.
@@ -494,10 +496,18 @@ export async function saveSongToneVoices(form: FormData) {
   const voices = voicesFrom(form);
   if (!voices.success) return refuse(form, d.meetingId, "voces");
   const songId = z.uuid().parse(form.get("songId"));
-  const before = d.items.find((i) => i.songId === songId)?.key ?? null;
-  const after = change.items.find((i) => i.songId === songId)?.key ?? null;
-  if (before !== after) {
-    const error = await save(d, change.items, d.playlist);
+  // «En qué parte se toca» is only asked when the activity has parts.
+  const part = form.has("part") ? String(form.get("part")) || null : undefined;
+  if (part && !z.uuid().safeParse(part).success)
+    return refuse(form, d.meetingId, "datos");
+  const items =
+    part === undefined ? change.items : setItemPart(change.items, songId, part);
+  const at = (list: RepertoireEntry[]) => {
+    const item = list.find((i) => i.songId === songId);
+    return `${item?.key ?? ""}|${item?.partKey ?? ""}`;
+  };
+  if (at(d.items) !== at(items)) {
+    const error = await save(d, items, d.playlist);
     if (error) return refuse(form, d.meetingId, rpcErrorCode(error));
   }
   const error = await writeVoices(
@@ -509,6 +519,40 @@ export async function saveSongToneVoices(form: FormData) {
   if (error) return refuse(form, d.meetingId, rpcErrorCode(error));
   revalidatePath(`/repertorio/${d.meetingId}`);
   return saved(form, d.meetingId, "tono-voces");
+}
+
+const groupSong = z.object({
+  title: z.string().trim().min(1).max(120),
+  lyrics: z.string().trim().max(20000),
+});
+// «Grupos y especiales»: adds the song, or completes the one already there. The
+// lyrics may be missing. The database decides who may, and refuses to write over
+// what somebody else changed since this person opened the screen.
+export async function saveGroupSong(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const p = groupSong.safeParse({
+    title: form.get("title") ?? "",
+    lyrics: form.get("lyrics") ?? "",
+  });
+  const target = z
+    .uuid()
+    .safeParse(form.get(form.has("noteId") ? "noteId" : "blockKey"));
+  if (!p.success || !target.success) return { message: errorMessage("datos") };
+  const text = { p_title: p.data.title, p_lyrics: p.data.lyrics };
+  const { error } = form.has("noteId")
+    ? await access.client.rpc("update_material_note", {
+        p_note: target.data,
+        ...text,
+        p_expected: String(form.get("version") ?? ""),
+      })
+    : await access.client.rpc("add_material_note", {
+        p_meeting: meetingId,
+        p_block: target.data,
+        ...text,
+      });
+  if (error) return { message: errorMessage(rpcErrorCode(error)) };
+  revalidatePath(`/repertorio/${meetingId}`);
+  return back(meetingId, "ok", p.data.lyrics ? "grupo" : "grupo-sin-letra");
 }
 
 export async function saveWorshipNote(form: FormData) {

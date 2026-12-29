@@ -58,11 +58,14 @@ export function NewMessage({
   disabled,
   people,
   preacher,
+  notice,
   onCreate,
 }: {
   disabled: boolean;
   people: CatalogItem[];
   preacher: Preacher;
+  /** Under «Predicador»: what the person chosen there is not told. */
+  notice?: (personId: string, nameHidden: boolean) => React.ReactNode;
   onCreate: (
     input: MessageInput,
     savedId: string | undefined,
@@ -148,6 +151,7 @@ export function NewMessage({
             </select>
           </label>
         )}
+        {notice?.(preacherId, hidden)}
         <label className="field" htmlFor={ids[2]}>
           Diapositivas (Canva u otro enlace)
           <input

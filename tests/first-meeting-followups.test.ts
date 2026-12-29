@@ -52,21 +52,41 @@ describe("after saving the roles", () => {
 });
 
 describe("the example template in the first meeting", () => {
-  const render = (templates: { id: string; name: string }[]) =>
+  const render = (
+    templates: { id: string; name: string }[],
+    props: { startWithExample?: boolean } = {},
+  ) =>
     renderToStaticMarkup(
       h(NewMeetingForm, {
         types: [],
         series: [],
         templates,
-        exampleHref: "/cronograma/catalogos/plantilla-nueva?ejemplo=1",
+        example: true,
+        ...props,
       }),
     );
   it("is offered while there is no template", () => {
     const html = render([]);
     expect(html).toContain("Ejemplo «Culto dominical»");
     expect(html).toContain("6 actividades y sus puestos");
-    expect(html).toContain("plantilla-nueva?ejemplo=1");
+    expect(html).not.toContain("plantilla-nueva");
     expect(html).toContain("En blanco");
+  });
+  it("from Ajustes it opens asking the date and the time, and creates", () => {
+    const html = render([], { startWithExample: true });
+    const when = html.slice(html.indexOf("¿Cuándo?"));
+    expect(html).toMatch(
+      /<div class="new-step" hidden=""><h2[^>]*>¿Desde dónde/,
+    );
+    expect(html).toContain('<input type="hidden" name="example" value="1"/>');
+    expect(when).toContain('name="date"');
+    expect(when).toContain('name="startLocalTime"');
+    expect(when).toMatch(/name="title"[^>]*value="Culto dominical"/);
+    expect(when).toContain(">Crear borrador</button>");
+    // One screen: no more questions, and a single meeting.
+    expect(html).not.toContain("¿Qué equipos participan?");
+    expect(html).not.toContain("Siguiente");
+    expect(html).not.toContain("Repetir cada semana");
   });
   it("gives way to the church's own templates", () => {
     expect(render([{ id: "p", name: "Domingo" }])).not.toContain("Ejemplo «");
@@ -94,17 +114,7 @@ describe("saving a template", () => {
     await createTemplate(form(extra));
     return m.redirect.mock.calls[0]?.[0];
   };
-  it("returns to the new meeting it came from, with its date", async () => {
-    expect(
-      await target({ back: "nueva", date: "2029-11-11", volver: "inicio" }),
-    ).toBe("/cronograma/nueva?date=2029-11-11&volver=inicio");
-  });
-  it("drops values that are not a date or a known origin", async () => {
-    expect(
-      await target({ back: "nueva", date: "x", volver: "//evil.example" }),
-    ).toBe("/cronograma/nueva");
-  });
-  it("still goes to the settings otherwise", async () => {
+  it("goes back to the settings", async () => {
     expect(await target({})).toBe("/cronograma/catalogos?plantilla=1");
   });
 });

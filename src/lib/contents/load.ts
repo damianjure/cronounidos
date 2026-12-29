@@ -11,6 +11,7 @@ import {
   type SongRow,
 } from "./by-meeting";
 import { readAll } from "@/lib/read-all";
+import { loadSetlistSongs } from "@/lib/music/setlist-songs";
 
 type Client = Awaited<ReturnType<typeof editorContext>>["client"];
 const chunk = <T>(list: T[], size: number) =>
@@ -132,11 +133,21 @@ export async function loadContentsByMeeting(
   ]);
   if (series.error || messages.error || resources.error || songs.error)
     throw new Error("No se pudieron cargar las reuniones.");
+  const setlist = ids.length
+    ? await loadSetlistSongs(client, orgId, { meetings: ids })
+    : [];
+  const setlistSongs = setlist && new Map<string, string[]>();
+  for (const row of setlist ?? [])
+    setlistSongs?.set(row.meeting_id, [
+      ...(setlistSongs.get(row.meeting_id) ?? []),
+      row.song_id,
+    ]);
   const all = summarizeMeetings({
     meetings,
     revisions: (revisions.data ?? []) as RevisionRow[],
     blocks: blockRows,
     blockSongs,
+    setlistSongs,
     blockAnnouncements,
     blockMessages,
     resourceLinks,
@@ -173,7 +184,16 @@ export async function loadContentsByMeeting(
         messages: collect(blockMessages, "message_id"),
         resources: collect(resourceLinks, "resource_id"),
         announcements: collect(blockAnnouncements, "announcement_id"),
-        songs: collect(blockSongs, "song_id"),
+        songs: setlist
+          ? setlist.reduce(
+              (map, row) =>
+                map.set(row.song_id, [
+                  ...(map.get(row.song_id) ?? []),
+                  dateOf.get(row.meeting_id) ?? row.meeting_date,
+                ]),
+              new Map<string, string[]>(),
+            )
+          : collect(blockSongs, "song_id"),
         series: (() => {
           const map = new Map<string, string[]>();
           for (const m of meetings)

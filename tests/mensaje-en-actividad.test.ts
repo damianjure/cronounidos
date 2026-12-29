@@ -93,8 +93,15 @@ it("a hidden name is neither sent nor cleared", () => {
 
 it("keeps choosing an already loaded message, listed below the new one", () => {
   const { snapshot, catalog } = demoEditor();
+  // The first activity is the one open, and only «Mensaje» has that tab.
+  const blocks = snapshot.blocks.filter((b) => b.name === "Mensaje");
+  expect(blocks).toHaveLength(1);
   const html = renderToStaticMarkup(
-    h(MeetingEditor, { initial: snapshot, catalog, demo: true }),
+    h(MeetingEditor, {
+      initial: { ...snapshot, blocks },
+      catalog,
+      demo: true,
+    }),
   ).replace(/<!-- -->/g, "");
   expect(html).toContain('aria-label="Agregar Mensaje de prueba"');
   expect(html).toContain("Elegir uno ya cargado");

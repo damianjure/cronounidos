@@ -54,6 +54,14 @@ const teams = [
     area_key: null,
     program_managed: true,
   },
+  // Nobody of Coordinación names who leads a team it does not run.
+  {
+    id: "y",
+    name: "Sonido",
+    active: true,
+    area_key: null,
+    program_managed: false,
+  },
   {
     id: "x",
     name: "Vieja",
@@ -79,12 +87,9 @@ it("only the Responsable de Programa sees the option; a team Responsable, an Int
   expect(canInviteProgramAccess(null)).toBe(false);
 });
 
-it("offers Pastor, Integrante of any active team and Responsable only of the teams Programa runs", () => {
+it("offers Pastor and Responsable only of the teams Programa runs: an Integrante goes through the team", () => {
   expect(accessOptions(teams).map((o) => o.label)).toEqual([
     "Pastor",
-    "Integrante de Coordinación",
-    "Integrante de Música",
-    "Integrante de Acogida",
     "Responsable de Acogida",
   ]);
 });
@@ -97,8 +102,6 @@ it("uses the area key, not the stored name, without changing option values", () 
     ]),
   ).toEqual([
     { value: "pastor", label: "Pastor" },
-    { value: `collaborator:${P}`, label: "Integrante de Coordinación" },
-    { value: `collaborator:${G}`, label: "Integrante de Programa" },
     { value: `responsible:${G}`, label: "Responsable de Programa" },
   ]);
 });
@@ -120,7 +123,6 @@ it("the panel renders the options and says delivery is not confirmed", () => {
       options: accessOptions(teams),
     }),
   );
-  expect(html).toContain("Invitar con acceso");
   expect(html).toContain("Responsable de Acogida");
   // The person is searched by typing, not listed in a select.
   expect(html).toContain('role="combobox"');
@@ -162,26 +164,6 @@ it("a refusal from the database sends nothing and invalid input never reaches it
     form({ person, email: "a@example.invalid", access: "admin" }),
   );
   expect(m.rpc).not.toHaveBeenCalled();
-});
-
-it("the shared panel is reused for the team: own title, one preselected option, no Pastor or Responsable", () => {
-  const html = renderToStaticMarkup(
-    createElement(ProgramInvitations, {
-      title: "Invitar al equipo",
-      intro: "Invitás como Integrante a alguien de la lista del equipo.",
-      people: [{ id: person, name: "Ana Prueba" }],
-      options: [{ value: `collaborator:${M}`, label: "Integrante de Música" }],
-    }),
-  );
-  expect(html).toContain("Invitar al equipo");
-  expect(html).toContain("Integrante de Música");
-  expect(html).not.toContain("Pastor");
-  expect(html).not.toContain("Responsable de");
-  // One choice is not a question: it travels hidden.
-  expect(html).toMatch(
-    /<input type="hidden" name="access" value="collaborator:[^"]+"/,
-  );
-  expect(html).not.toContain('name="access" required');
 });
 
 it("inviting also refreshes the team page", async () => {

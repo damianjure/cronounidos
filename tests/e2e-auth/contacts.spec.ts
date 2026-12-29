@@ -22,6 +22,9 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
     name: "Agregar persona",
     exact: true,
   });
+  await add
+    .getByRole("button", { name: /^Cargar con todos los datos/ })
+    .click();
   await add.locator("input[name=firstName]").fill(name);
   await add.locator("input[name=lastName]").fill("Ficticia");
   await add

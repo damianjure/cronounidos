@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
-import { copyOptionsSummary } from "@/lib/new-meeting";
+import { copyOptionsSummary, type CopyPart } from "@/lib/new-meeting";
 import type { CopyOptions } from "@/lib/editor/model";
 
-const copyLabels: Record<keyof CopyOptions, string> = {
+const copyLabels: Record<CopyPart, string> = {
   structure: "Estructura y duraciones",
   responsibles: "Responsables",
-  songs: "Canciones",
   announcements: "Anuncios",
   notes: "Notas y mensaje",
   resources: "Recursos",
@@ -44,7 +43,7 @@ export function CopyParts({
         </button>
       </div>
       <fieldset disabled={disabled} className="copy-options" hidden={!open}>
-        {(Object.keys(copyLabels) as (keyof CopyOptions)[]).map((key) => (
+        {(Object.keys(copyLabels) as CopyPart[]).map((key) => (
           <label key={key}>
             <input
               type="checkbox"
@@ -69,7 +68,8 @@ export function CopyParts({
         ))}
       </fieldset>
       <small className="muted">
-        Quedan pendientes, salvo quien ya dijo que puede ese día.
+        Quedan pendientes, salvo quien ya dijo que puede ese día. Las canciones
+        no se copian.
       </small>
     </div>
   );

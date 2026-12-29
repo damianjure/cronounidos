@@ -34,8 +34,9 @@ export function useDetailResponsibles({
     chosenTeam?.key === listKey ? chosenTeam.id : (active?.teamId ?? "");
   // Rows taken out with a tap, to give them back as they were.
   const removed = useRef(new Map<string, EditorBlock["responsibles"]>());
-  async function toggle(personId: string) {
-    if (!active) return;
+  /** False when nothing changed: no reason given, or it was not saved. */
+  async function toggle(personId: string): Promise<boolean> {
+    if (!active) return false;
     const key = `${active.clientKey}:${personId}`;
     const before = removed.current.get(key);
     const next = toggleResponsible(active.responsibles, personId, team, before);
@@ -50,7 +51,7 @@ export function useDetailResponsibles({
         confirmLabel: "Agregar con motivo",
         cancelLabel: "Elegir a otra persona",
       });
-      if (!reason) return;
+      if (!reason) return false;
       const justified = await justifyUnavailable(
         snapshot.meetingId,
         personId,
@@ -58,10 +59,11 @@ export function useDetailResponsibles({
       );
       if (!justified.ok) {
         setError(justified.message);
-        return;
+        return false;
       }
     }
     edit({ responsibles: next.responsibles });
+    return true;
   }
   return { listKey, setChosenTeam, team, toggle };
 }

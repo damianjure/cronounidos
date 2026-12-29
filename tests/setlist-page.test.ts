@@ -45,14 +45,19 @@ const SPOTIFY = "https://open.spotify.com/track/0123456789012345678901";
 const YOUTUBE = "https://www.youtube.com/watch?v=abcdefghijk";
 const EMPTY = "Todavía no hay canciones";
 
-const render = async (view: unknown) => {
+const render = async (view: unknown, groups: unknown = null) => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
     user: { id: uid(99) },
     client: {
       rpc: async (name: string) => ({
-        data: name === "get_repertoire" ? view : null,
+        data:
+          name === "get_repertoire"
+            ? view
+            : name === "get_group_songs"
+              ? groups
+              : null,
         error: null,
       }),
       from: () => {
@@ -144,5 +149,84 @@ describe("Setlist de Música: escuchar la canción", () => {
     const [row] = listen(await render(music(true)));
     expect(row).toContain("YouTube");
     expect(row).not.toContain("Spotify");
+  });
+});
+
+describe("Una sola lista (29/12/2026)", () => {
+  const part = { key: uid(7), title: "Cierre" };
+  const music = (over: object = {}) => ({
+    scope: "music",
+    version: 1,
+    locked: false,
+    canWrite: true,
+    canShare: true,
+    blocks: [{ blockKey: uid(5), name: "Alabanza", parts: [part] }],
+    items: [{ ...shared(uid(2)), partKey: part.key }],
+    ...over,
+  });
+  it("elige en qué parte se toca, solo si la actividad tiene partes", async () => {
+    const html = await render(music());
+    expect(html).toContain("En qué parte se toca");
+    expect(html).toMatch(new RegExp(`value="${part.key}" selected=""`));
+    expect(
+      await render(music({ blocks: [{ blockKey: uid(5), name: "Alabanza" }] })),
+    ).not.toContain("En qué parte se toca");
+  });
+  it("quien carga en lugar de Música no ve la nota interna ni los acordes", async () => {
+    expect(await render(music())).toContain("Guardar nota");
+    const html = await render(music({ canPrivate: false }));
+    expect(html).not.toContain("Nota interna");
+    expect(html).not.toContain("Editar acordes");
+    expect(html).toContain("Quitar canción");
+  });
+
+  const song = (lyrics: string) => ({
+    id: uid(20),
+    title: "Himno",
+    lyrics,
+    version: "visto",
+  });
+  const groups = (over: object = {}, block: object = {}) => ({
+    locked: false,
+    watches: true,
+    blocks: [
+      {
+        blockKey: uid(6),
+        name: "Coro",
+        canLoad: true,
+        songs: [song("")],
+        ...block,
+      },
+    ],
+    ...over,
+  });
+  it("«Grupos y especiales» avisa la letra que falta y deja completarla", async () => {
+    const html = await render(music(), groups());
+    expect(html).toContain("Falta la letra de 1");
+    expect(html).toContain("Coro · Falta la letra");
+    expect(html).toContain(`name="noteId" value="${uid(20)}"`);
+    // What this person is looking at travels back, to notice a change.
+    expect(html).toContain('name="version" value="visto"');
+    expect(html).toContain("Letra (opcional)");
+    // Loaded: nobody is asked for it any more.
+    const done = await render(music(), groups({}, { songs: [song("Letra")] }));
+    expect(done).not.toContain("Falta la letra");
+  });
+  it("quien canta los carga aunque no lea el Setlist; sin permiso solo se leen", async () => {
+    const reader = { scope: "shared", shared: null };
+    expect(await render(reader, groups({ watches: false }))).toContain(
+      'name="noteId"',
+    );
+    for (const view of [
+      groups({}, { canLoad: false }),
+      groups({ locked: true }),
+    ]) {
+      const html = await render(reader, view);
+      expect(html).toContain("Himno");
+      expect(html).not.toContain('name="title"');
+    }
+    expect(await render(reader, groups({ blocks: [] }))).not.toContain(
+      "Grupos y especiales",
+    );
   });
 });

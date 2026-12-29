@@ -12,6 +12,7 @@ import { parseSongDetails } from "@/lib/music/song-details";
 import { parseSongMedia } from "@/lib/music/song-media";
 import { rpcErrorCode } from "@/lib/music/errors";
 import { whereUsed } from "@/lib/contents/where-used";
+import { loadSetlistSongs } from "@/lib/music/setlist-songs";
 
 // Back to the catalog on the type that was being edited. Songs live in
 // «Canciones», so they go back there.
@@ -403,11 +404,28 @@ export async function saveSongDetails(
 
 // «En uso»: says where, when the lookup answers; otherwise the plain notice.
 async function refuseInUse(
-  client: Awaited<ReturnType<typeof editorContext>>["client"],
+  {
+    client,
+    orgId,
+  }: Pick<Awaited<ReturnType<typeof editorContext>>, "client" | "orgId">,
   kind: z.infer<typeof catalogKind>,
   id: string,
 ): Promise<never> {
-  const where = await whereUsed(client, kind, id).catch(() => null);
+  const where = await whereUsed(
+    {
+      from: (table) => client.from(table),
+      setlistMeetings: async () =>
+        ((await loadSetlistSongs(client, orgId, { songs: [id] })) ?? []).map(
+          (row) => ({
+            id: row.meeting_id,
+            title: row.title,
+            date: row.meeting_date,
+          }),
+        ),
+    },
+    kind,
+    id,
+  ).catch(() => null);
   return redirect(
     catalogHref(
       kind,
@@ -438,12 +456,12 @@ export async function deleteCatalogItem(form: FormData) {
     const { error } = await a.client.rpc("delete_empty_series", {
       p_series: id.data,
     });
-    if (error) await refuseInUse(a.client, kind.data, id.data);
+    if (error) await refuseInUse(a, kind.data, id.data);
   } else if (kind.data === "resources") {
     const { error } = await a.client.rpc("delete_unlinked_url_resource", {
       p_resource: id.data,
     });
-    if (error) await refuseInUse(a.client, kind.data, id.data);
+    if (error) await refuseInUse(a, kind.data, id.data);
   } else {
     if (kind.data === "songs") {
       // Same rule as the songs delete policy: only the Música Responsable and
@@ -460,7 +478,7 @@ export async function deleteCatalogItem(form: FormData) {
       .eq("id", id.data)
       .select("id")
       .maybeSingle();
-    if (error || !data) await refuseInUse(a.client, kind.data, id.data);
+    if (error || !data) await refuseInUse(a, kind.data, id.data);
   }
   done(kind.data);
 }

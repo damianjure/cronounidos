@@ -240,9 +240,10 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
   ).toBeVisible();
   await page.getByRole("tab", { name: "Integrantes", exact: true }).click();
   await page
-    .getByRole("button", { name: "Agregar integrantes", exact: true })
+    .getByRole("button", { name: "Agregar persona", exact: true })
     .click();
-  const dialog = page.getByRole("dialog", { name: /^Sumar a / });
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Sumar varias" }).click();
   for (const p of people.data!)
     await dialog
       .getByRole("checkbox", {
@@ -257,8 +258,8 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
   await dialog
     .getByRole("button", { name: "Agregar 2 personas", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText(
-    "Directorio actualizado",
+  await expect(dialog.getByRole("status").first()).toContainText(
+    "2 personas se sumaron a",
   );
   const rows = await client
     .from("team_memberships")
@@ -273,13 +274,12 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
     .select("id", { count: "exact", head: true })
     .eq("org_id", org);
   expect(after.count).toBe(before.count);
-  await page
-    .getByRole("button", { name: "Agregar integrantes", exact: true })
-    .click();
+  // Whoever is already in the team is not offered again.
   for (const p of people.data!)
     await expect(
-      dialog.getByRole("checkbox", {
-        name: new RegExp(`${p.first_name} ${p.last_name}`),
+      dialog.getByRole("button", {
+        name: `Sumar a ${p.first_name} ${p.last_name}`,
+        exact: true,
       }),
-    ).toBeDisabled();
+    ).toHaveCount(0);
 });

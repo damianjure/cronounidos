@@ -2,7 +2,8 @@
 
 import { minutesLabel } from "@/lib/live/model";
 import { Button } from "@/components/ui/button";
-import { offerable, type EditorBlock } from "@/lib/editor/model";
+import { offerable, type Catalog, type EditorBlock } from "@/lib/editor/model";
+import { NoNotice, type Conduct } from "./no-notice";
 import {
   PREDEFINED_BLOCKS,
   mergeParts,
@@ -60,12 +61,14 @@ export function PartsEditor({
   block,
   teams,
   people,
+  conduct,
   busy,
   onChange,
 }: {
   block: EditorBlock;
   teams: Item[];
-  people: (Item & { blocked?: boolean })[];
+  people: Catalog["people"];
+  conduct: Conduct;
   busy: boolean;
   onChange: (patch: Partial<EditorBlock>) => void;
 }) {
@@ -149,6 +152,13 @@ export function PartsEditor({
                   ))}
                 </select>
               </label>
+              <NoNotice
+                personId={p.personId}
+                by="esta parte"
+                people={people}
+                conduct={conduct}
+                disabled={busy}
+              />
               <label className="field">
                 Nota
                 <input

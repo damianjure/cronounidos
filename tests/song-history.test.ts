@@ -86,3 +86,21 @@ it("una fila rota no rompe el historial de las demás", () => {
   expect(map.get(S1)).toBeUndefined();
   expect(songHistory(null).size).toBe(0);
 });
+
+it("suma las reuniones donde está solo en el Setlist, sin repetir ni contar borradores", () => {
+  const inBoth = uuid(3, 1);
+  const only = uuid(3, 2);
+  const setlist = (meeting_id: string, published = true) => ({
+    meeting_id,
+    title: "Domingo",
+    meeting_date: "2026-11-08",
+    published,
+    song_id: S1,
+  });
+  const map = songHistory(
+    [row(S1, revision(inBoth, "2026-10-04", "Domingo"))],
+    HISTORY_LIMIT,
+    [setlist(inBoth), setlist(only), setlist(uuid(3, 3), false)],
+  );
+  expect(map.get(S1)?.map((use) => use.meetingId)).toEqual([only, inBoth]);
+});

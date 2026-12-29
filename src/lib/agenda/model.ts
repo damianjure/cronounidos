@@ -194,14 +194,15 @@ export function agendaParts(
     durationSeconds: number;
     person: string | null;
     songIds: string[];
+    songTitles?: string[];
   }[],
   songName: (id: string) => string | undefined,
 ): AgendaPart[] {
   const starts = partStartLabels(blockStart, parts);
-  return parts.map(({ songIds, ...part }, i) => ({
+  return parts.map(({ songIds, songTitles, ...part }, i) => ({
     ...part,
     start: starts[i],
-    songs: songIds.flatMap((id) => songName(id) ?? []),
+    songs: songTitles ?? songIds.flatMap((id) => songName(id) ?? []),
   }));
 }
 export function editorAgenda(

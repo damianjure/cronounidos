@@ -34,11 +34,7 @@ function Cancel({ id, label }: { id: string; label: string }) {
 
 // What the viewer asked for and how it went. Asking is done in «Agregar
 // persona»; with nothing asked, this takes no room.
-export function PedidosDeAlta({
-  rows,
-  error,
-  responsibles,
-}: TeamPersonRequestData & { responsibles: Record<string, string> }) {
+export function PedidosDeAlta({ rows, error }: TeamPersonRequestData) {
   const mine = rows.filter((row) => row.mine);
   if (!error && mine.length === 0) return null;
   const pending = mine.filter((row) => row.status === "pending").length;
@@ -59,9 +55,7 @@ export function PedidosDeAlta({
             <li key={row.id}>
               <strong>{row.personName}</strong>
               <p>{row.teamName}</p>
-              <p className="muted">
-                {requestStateText(row, responsibles[row.teamId])}
-              </p>
+              <p className="muted">{requestStateText(row)}</p>
               {row.status === "pending" && (
                 <Cancel id={row.id} label={row.personName} />
               )}

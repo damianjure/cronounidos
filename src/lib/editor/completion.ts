@@ -40,9 +40,9 @@ export function sectionTotals(blocks: Item[]) {
  * and free time never need one. `covered` lets the caller skip an activity
  * that has its person some other way (Alabanza's shared leader).
  */
-export function blocksToComplete(
-  blocks: Item[],
-  covered: (block: Item) => boolean = () => false,
+export function blocksToComplete<T extends Item>(
+  blocks: T[],
+  covered: (block: T) => boolean = () => false,
 ) {
   return blocks.filter(
     (block) =>

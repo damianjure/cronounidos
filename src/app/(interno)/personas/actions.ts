@@ -8,11 +8,7 @@ import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { requireAccess } from "@/lib/auth";
 import { requireApprovedAccess } from "@/lib/action-guards";
-import {
-  parseDirectoryInput,
-  teamMemberInput,
-  teamMembersInput,
-} from "@/lib/directory-input";
+import { parseDirectoryInput } from "@/lib/directory-input";
 import { normalizeDirectorySearch } from "@/lib/directory-presentation";
 import { permissionRpc } from "@/lib/permission-rpc";
 
@@ -254,57 +250,6 @@ export async function deleteDirectoryItem(form: FormData) {
     kind.data === "roles" ? String(teamId || "") || null : null,
     kind.data === "roles" && teamId ? "roles" : undefined,
   );
-}
-
-export async function addTeamMember(form: FormData) {
-  const values = teamMemberInput.safeParse({
-    team_id: form.get("teamId"),
-    person_id: form.get("personId"),
-  });
-  if (!values.success) fail("datos");
-  const a = await listContext(values.data.team_id);
-  // Same rule as addTeamMembers (ADM-12): an inactive person is not added.
-  const person = await a.client
-    .from("people")
-    .select("id")
-    .eq("org_id", a.orgId)
-    .eq("id", values.data.person_id)
-    .eq("active", true)
-    .maybeSingle();
-  if (person.error || !person.data) fail("datos");
-  const { error } = await a.client.rpc("add_team_members", {
-    p_org: a.orgId,
-    p_team: values.data.team_id,
-    p_people: [values.data.person_id],
-  });
-  if (error) fail("guardar");
-  done("equipos", values.data.team_id);
-}
-
-export async function addTeamMembers(form: FormData) {
-  const parsed = teamMembersInput.safeParse({
-    teamId: form.get("teamId"),
-    personIds: form.getAll("personIds"),
-  });
-  if (!parsed.success) fail("datos");
-  const { teamId, personIds } = parsed.data;
-  const a = await listContext(teamId);
-  const people = await a.client
-    .from("people")
-    .select("id")
-    .eq("org_id", a.orgId)
-    .eq("active", true)
-    .in("id", personIds);
-  if (people.error || people.data?.length !== personIds.length) fail("datos");
-  // The database adds them in one statement (a duplicate or stale selection
-  // rejects the whole selection) and gives access to those with an account.
-  const result = await a.client.rpc("add_team_members", {
-    p_org: a.orgId,
-    p_team: teamId,
-    p_people: personIds,
-  });
-  if (result.error) fail("guardar");
-  done("equipos", teamId);
 }
 
 /**

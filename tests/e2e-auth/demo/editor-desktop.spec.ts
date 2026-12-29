@@ -9,7 +9,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { addFreeTime, openActivityPicker } from "../../helpers/editor-add";
 
-// The detail groups its sections in tabs: Datos · Personas · Canciones · Más.
+// The detail groups its sections in tabs: Datos · Personas · Más, plus Canciones,
+// Mensaje or Anuncios as the activity asks.
 const tab = (page: Page, name: string) =>
   page
     .getByRole("navigation", { name: "Secciones de la actividad" })
@@ -77,6 +78,7 @@ test("selector guiado: cancelar no crea y confirmar crea con nombre y duración"
 test("búsqueda de biblioteca conserva selección y permite quitarla con filtro activo", async ({
   page,
 }) => {
+  await blockRows(page).nth(1).locator(".block-select").click();
   await tab(page, "Canciones").click();
   const choices = page.locator("details").filter({
     has: page.locator("summary", { hasText: "En orden" }),
@@ -328,7 +330,7 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
     '.block-detail [data-detail-tab="mas"] > details',
   );
   await expect(sections.last().locator(":scope > summary")).toHaveText(
-    "Opciones avanzadas",
+    /^Actividades en simultáneo/,
   );
   await expect(sections.last()).toBeHidden();
   await tab(page, "Más").click();

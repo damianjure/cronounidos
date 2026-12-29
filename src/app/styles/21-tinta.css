@@ -206,7 +206,6 @@
 /* On a wide card the state stays next to the count, not adrift in the middle. */
 @media (min-width: 900px) { .home-next-focus .home-next-areas { justify-content: flex-start; gap: var(--space-3); } }
 .home-next-focus > .home-next-kicker .st { min-height: 0; vertical-align: baseline; }
-.main .editor-to-complete { margin-block: calc(-1 * var(--space-2)); }
 
 /* The dark card that opens a screen with its figures: night tokens in both
    themes (tokens.css) over the ink surface. */

@@ -2,7 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 const REQUEST_STATUS_LABEL: Record<string, string> = {
-  pending: "Esperando respuesta",
   accepted: "Aceptado",
   rejected: "Rechazado",
   expired: "Sin respuesta (venció)",
@@ -23,6 +22,12 @@ const rowSchema = z.object({
   expiresAt: z.string(),
   decisionNote: z.string().nullable(),
   decidedAt: z.string().nullable(),
+  /** Where the invitation goes once confirmed. */
+  email: z.string().nullable().default(null),
+  /** Someone already in the directory, not a new person. */
+  existing: z.boolean().default(false),
+  /** Who answers; null is Admin (nobody leads the team with an account). */
+  confirmer: z.string().nullable().default(null),
 });
 export type TeamPersonRequestRow = z.infer<typeof rowSchema> & {
   /** Whole days since it was asked; computed on the server. */
@@ -37,14 +42,14 @@ const since = (days: number) =>
   days < 1 ? "hoy" : `hace ${days} ${days === 1 ? "día" : "días"}`;
 
 /** The state line a requester reads: what happened and, if anything, why. */
-export function requestStateText(
-  row: TeamPersonRequestRow,
-  responsible?: string,
-): string {
+export function requestStateText(row: TeamPersonRequestRow): string {
   if (row.status === "pending")
-    return `${responsible ? `Esperando a ${responsible}` : REQUEST_STATUS_LABEL.pending} · ${since(row.waitingDays)}`;
+    return `Esperando a ${row.confirmer ?? "Admin"} · ${since(row.waitingDays)}`;
   if (row.status === "cancelled" && row.void)
-    return `Sin efecto: ${row.teamName} ya no tiene Responsable.`;
+    // Someone leads the team now: it may be who asked, who then adds directly.
+    return row.confirmer
+      ? "Sin efecto: ya no hacía falta confirmarlo."
+      : `Sin efecto: ${row.teamName} ya no tiene Responsable.`;
   const base = REQUEST_STATUS_LABEL[row.status] ?? row.status;
   return row.status === "rejected" && row.decisionNote
     ? `${base}: ${row.decisionNote}`

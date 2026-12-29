@@ -437,7 +437,7 @@ it("«Sin letra» shows in the list, with the load form for music writers", asyn
   mount({ songs: [song(1, "Océanos")], write: true });
   const html = await render({ song: song(1, "x").id });
   expect(html).toContain("· sin letra");
-  expect(html).toContain("Guardar letra");
+  expect(html).toContain(">Guardar<");
   expect(html).toContain('name="songId"');
   expect(html).toContain('maxLength="20000"');
   expect(html).toContain("Una línea en blanco empieza una diapositiva nueva");
@@ -530,7 +530,11 @@ it("la pestaña Acordes muestra el cifrado por secciones y lo edita con su tono"
   expect(html).toContain("Editar acordes y BPM");
   // La edición queda plegada: el cifrado no se ve dos veces.
   expect(html).not.toMatch(/<details class="song-data" open/);
-  expect(html).toContain("Guardar BPM");
+  // One «Guardar» for the tab, BPM included.
+  const tab = html.slice(html.indexOf('data-ficha="acordes"'));
+  const chords = tab.slice(0, tab.indexOf('data-ficha="link"'));
+  expect(chords).toContain('name="bpm"');
+  expect(chords.match(/>Guardar</g)).toHaveLength(1);
 });
 
 it("los acordes son de Música: quien no escribe no los ve ni tiene el formulario", async () => {
@@ -622,10 +626,10 @@ it("lets Multimedia add songs and lyrics, without chords or music actions", asyn
   expect(html).toContain("+ Agregar");
   expect(html).toContain("Cuán grande es Él");
   const sheet = await render({ song: song(1, "x").id });
-  expect(sheet).toContain("Guardar letra");
+  expect(sheet).toContain(">Guardar<");
   expect(m.next).not.toHaveBeenCalled();
   const chords = await render({ song: song(1, "x").id, ficha: "acordes" });
-  expect(chords).not.toContain("Guardar cifrado");
+  expect(chords).not.toContain('name="chords"');
 });
 
 it("keeps the song's data and its removal on the song, for who edits meetings", async () => {

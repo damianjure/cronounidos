@@ -21,7 +21,6 @@ import { LyricsActions } from "@/components/lyrics-actions";
 import { LyricsChange } from "@/components/lyrics-change";
 import {
   addLink,
-  addNote,
   markLyricsReviewed,
   markPrepared,
   removeLink,
@@ -37,7 +36,6 @@ import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 const okText: Record<string, string> = {
   preparado: "Material marcado como preparado.",
-  nota: "Canción y letra cargadas. La actividad vuelve a «Nuevo» hasta que Multimedia lo revise.",
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
   "letra-revisada": "Letra marcada como revisada.",
@@ -287,7 +285,13 @@ export default async function Material({
                   {n.title}
                   {n.byProduction ? " · cargada por Coordinación" : ""}
                 </h3>
-                <p className="lyrics-text">{n.lyrics}</p>
+                {n.lyrics ? (
+                  <p className="lyrics-text">{n.lyrics}</p>
+                ) : (
+                  <span className="st" data-tone="warn">
+                    Falta la letra
+                  </span>
+                )}
               </div>
             ))}
             <ul className="link-list">
@@ -333,34 +337,6 @@ export default async function Material({
                       Marcar como preparado
                     </SubmitButton>
                   </form>
-                )}
-                {(caps.canNoteAll || caps.noteBlocks.includes(b.blockKey)) && (
-                  <details className="fold-row">
-                    <summary>
-                      <strong>
-                        Cargar canción y letra de un grupo o especial
-                      </strong>
-                    </summary>
-                    <KeepForm action={addNote} className="stack">
-                      <UnsavedFields description="La nota no se guardó." />
-                      <input type="hidden" name="meetingId" value={id} />
-                      <input type="hidden" name="blockKey" value={b.blockKey} />
-                      <label className="field">
-                        Canción
-                        <input name="title" required maxLength={120} />
-                      </label>
-                      <label className="field">
-                        Letra
-                        <textarea
-                          name="lyrics"
-                          required
-                          rows={6}
-                          maxLength={20000}
-                        />
-                      </label>
-                      <SubmitButton variant="outline">Cargar</SubmitButton>
-                    </KeepForm>
-                  </details>
                 )}
                 {caps.canLink && (
                   <details className="fold-row">

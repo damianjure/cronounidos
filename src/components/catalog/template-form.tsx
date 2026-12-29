@@ -13,24 +13,12 @@ export type TemplatePosition = {
   teamId: string;
   roleId: string;
   label: string;
-  quantity: number;
 };
 
-export function TemplateForm({
-  name,
-  activities,
-  positions,
-  returnTo,
-}: {
-  name: string;
-  activities: string;
-  positions: TemplatePosition[];
-  /** Set when the form was opened from «Nueva reunión». */
-  returnTo?: { date?: string; volver?: string };
-}) {
-  const [title, setTitle] = useState(name);
-  const [lines, setLines] = useState(activities);
-  const [counts, setCounts] = useState(() => positions.map((p) => p.quantity));
+export function TemplateForm({ positions }: { positions: TemplatePosition[] }) {
+  const [title, setTitle] = useState("");
+  const [lines, setLines] = useState("");
+  const [counts, setCounts] = useState(() => positions.map(() => 0));
   const change = (index: number, step: number) =>
     setCounts((all) =>
       all.map((n, i) =>
@@ -39,13 +27,6 @@ export function TemplateForm({
     );
   return (
     <KeepForm action={createTemplate} className="panel field-grid">
-      {returnTo && (
-        <>
-          <input type="hidden" name="back" value="nueva" />
-          <input type="hidden" name="date" value={returnTo.date ?? ""} />
-          <input type="hidden" name="volver" value={returnTo.volver ?? ""} />
-        </>
-      )}
       <RequiredLegend />
       <label className="field">
         <RequiredLabel>Nombre</RequiredLabel>

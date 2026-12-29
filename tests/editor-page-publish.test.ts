@@ -1,8 +1,14 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
+import type { Catalog } from "@/lib/editor/model";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), props: vi.fn() }));
+const { TYPE, MESSAGE, PREACHER } = vi.hoisted(() => ({
+  TYPE: "50000000-0000-4000-8000-000000000001",
+  MESSAGE: "50000000-0000-4000-8000-000000000002",
+  PREACHER: "50000000-0000-4000-8000-000000000003",
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({
   accessContext: m.access,
@@ -32,7 +38,13 @@ vi.mock("@/lib/editor/server", async (original) => ({
     meetingId: "m",
     metadata: { date: "2026-11-22" },
   })),
-  loadCatalog: vi.fn(async () => ({})),
+  loadCatalog: vi.fn(async () => ({
+    blockTypes: [{ id: TYPE, name: "Mensaje", fieldSchema: [] }],
+    messages: [{ id: MESSAGE, name: "Mensaje ficticio" }],
+  })),
+}));
+vi.mock("@/lib/editor/last-minutes", () => ({
+  loadLastSeconds: async () => new Map([[TYPE, 2100]]),
 }));
 import { EditorContent as Editor } from "../src/app/(interno)/cronograma/[id]/editor-content";
 
@@ -41,6 +53,18 @@ const session = (publish: { data: unknown; error: unknown }) => {
     if (name === "can_publish_meetings") return publish;
     if (name === "parallel_programs")
       return { data: null, error: { message: "Forbidden" } };
+    if (name === "message_preachers")
+      return {
+        data: [
+          {
+            messageId: MESSAGE,
+            hidden: false,
+            personId: PREACHER,
+            name: "Ana Ficticia",
+          },
+        ],
+        error: null,
+      };
     return { data: true, error: null };
   });
   const query = {
@@ -181,4 +205,15 @@ it.each([
   expect(m.props).toHaveBeenCalledWith(
     expect.objectContaining({ publicAgenda: expected }),
   );
+});
+
+it("tells the editor how long each type lasted and who preaches", async () => {
+  session({ data: true, error: null });
+  await render();
+  const { catalog } = m.props.mock.calls[0][0] as { catalog: Catalog };
+  expect(catalog.blockTypes[0].lastSeconds).toBe(2100);
+  expect(catalog.messages[0].preacher).toMatchObject({
+    personId: PREACHER,
+    name: "Ana Ficticia",
+  });
 });

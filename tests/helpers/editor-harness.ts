@@ -99,6 +99,10 @@ export const reactHooks = {
   useCallback(fn: unknown, deps: unknown[]) {
     return reactHooks.useMemo(() => fn, deps);
   },
+  /** Providers are not followed here: a context gives its default value. */
+  useContext(context: { _currentValue: unknown }) {
+    return context._currentValue;
+  },
   useTransition() {
     return [false, (run: () => unknown) => void run()];
   },

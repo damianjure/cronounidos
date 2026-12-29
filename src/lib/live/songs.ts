@@ -3,7 +3,12 @@
 // browser, so a reader who may not see a name simply gets no name.
 // Alabanza (S9): for meetings whose songs live in Música's shared repertoire
 // the same card reads `get_worship_view` instead of block_songs.
-import type { WorshipSong, WorshipView } from "@/lib/worship/view";
+import {
+  countsProgramSongs,
+  sharedSongsOf,
+  type WorshipSong,
+  type WorshipView,
+} from "@/lib/worship/view";
 export type SongRow = {
   block_id: string;
   song_id: string;
@@ -103,13 +108,16 @@ export function worshipBlockSongs(
 }
 /** The songs to show for this activity: the shared repertoire when the day's
  *  read says these are Música's songs, and null — read block_songs as today —
- *  for meetings that still keep them in the program (S11). */
+ *  for meetings that still keep them in the program (S11). An empty list means
+ *  the Setlist has none here, whatever the program had. */
 export function sharedWorshipSongs(
   view: WorshipView | null,
   blockId: string | null | undefined,
   people: PersonRow[],
 ): BlockSong[] | null {
-  if (!view || view.source !== "shared" || !blockId) return null;
-  if (view.blockId !== blockId || view.songs.length === 0) return null;
-  return worshipBlockSongs(view.songs, people);
+  if (!view || !blockId) return null;
+  const songs = sharedSongsOf(view, blockId);
+  return songs.length || !countsProgramSongs(view)
+    ? worshipBlockSongs(songs, people)
+    : null;
 }

@@ -167,3 +167,12 @@ it("describes where a catalog item is used", () => {
     "Usada en 1 reunión · última: d:2026-11-01",
   );
 });
+
+it("counts the songs of the Setlist, not the ones left in the programme", () => {
+  const list = summarizeMeetings(
+    base({ setlistSongs: new Map([["m2", ["x1", "x2"]]]) }),
+  );
+  expect(list.map((m) => m.songs)).toEqual([0, 2]);
+  expect(list[0].missing).toContain("Sin canciones");
+  expect(list[1].missing).not.toContain("Sin canciones");
+});

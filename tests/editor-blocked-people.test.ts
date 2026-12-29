@@ -1,4 +1,4 @@
-// S14 (26/12/2026): the selects of «Más» do not offer blocked accounts.
+// S14 (26/12/2026): the selects of «Más» and «Mensaje» do not offer blocked accounts.
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -29,6 +29,7 @@ vi.mock("@/components/editor/paste-link", () => ({ PasteLink: () => null }));
 vi.mock("@/components/editor/custom-fields", () => ({
   CustomFields: () => null,
 }));
+import { DetailMessageTab } from "@/components/editor/detail-message-tab";
 import { DetailMoreTab } from "@/components/editor/detail-more-tab";
 
 const people = [
@@ -49,29 +50,30 @@ const sub = (clientKey: string, personId: string | null) => ({
 });
 
 it("offers a blocked person only where they are already chosen", () => {
-  const html = renderToStaticMarkup(
-    h(DetailMoreTab, {
-      active: {
-        clientKey: "b",
-        name: "Bienvenida",
-        announcementIds: [],
-        messageIds: [],
-        resourceIds: [],
-        subactivities: [sub("uno", "beto"), sub("dos", null)],
-        parts: [{ clientKey: "p", personId: "caro" }],
-      },
-      catalog: {
-        teams: [],
-        people,
-        announcements: [],
-        messages: [],
-        resources: [],
-      },
-      preacher: { canSee: true, canHide: false },
-      slides: null,
-      sharedSlides: new Set<string>(),
-    } as never),
-  );
+  const props = {
+    active: {
+      clientKey: "b",
+      name: "Bienvenida",
+      announcementIds: [],
+      messageIds: [],
+      resourceIds: [],
+      subactivities: [sub("uno", "beto"), sub("dos", null)],
+      parts: [{ clientKey: "p", personId: "caro" }],
+    },
+    catalog: {
+      teams: [],
+      people,
+      announcements: [],
+      messages: [],
+      resources: [],
+    },
+    preacher: { canSee: true, canHide: false },
+    slides: null,
+    sharedSlides: new Set<string>(),
+    conduct: { chosen: new Set<string>(), add: vi.fn() },
+  } as never;
+  const html = renderToStaticMarkup(h(DetailMoreTab, props));
+  renderToStaticMarkup(h(DetailMessageTab, props));
   const selects = html
     .split("Responsable de la actividad en simultáneo")
     .slice(1)

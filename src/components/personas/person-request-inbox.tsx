@@ -8,8 +8,29 @@ import type {
   TeamPersonRequestRow,
 } from "@/lib/team-person-requests";
 
-function Row({ row }: { row: TeamPersonRequestRow }) {
-  const [state, action, pending] = useActionState(resolveTeamPersonRequest, {});
+function Row({
+  row,
+  onAnswered,
+}: {
+  row: TeamPersonRequestRow;
+  onAnswered: (text: string) => void;
+}) {
+  const [state, action, pending] = useActionState(
+    async (
+      previous: Awaited<ReturnType<typeof resolveTeamPersonRequest>>,
+      form: FormData,
+    ) => {
+      // A dropped connection keeps the row: answering again finishes the job.
+      const result = await resolveTeamPersonRequest(previous, form).catch(
+        (): typeof previous => ({
+          error: "No se pudo responder. Reintentá.",
+        }),
+      );
+      if (result.success) onAnswered(`${row.personName}: ${result.success}`);
+      return result;
+    },
+    {},
+  );
   const [rejecting, setRejecting] = useState(false);
   const duplicate = state.error?.includes("Ya hay una persona") ?? false;
   return (
@@ -18,6 +39,10 @@ function Row({ row }: { row: TeamPersonRequestRow }) {
       <p>
         {row.teamName} · lo pide {row.requestedByName}
       </p>
+      {row.existing && <p className="muted">Ya está en el directorio.</p>}
+      {row.email && (
+        <p className="muted">Al aceptar, se invita a {row.email}.</p>
+      )}
       {row.note ? <p className="muted">Nota: {row.note}</p> : null}
       <form
         action={action}
@@ -31,7 +56,7 @@ function Row({ row }: { row: TeamPersonRequestRow }) {
               ¿Por qué no? (opcional)
               <input name="note" maxLength={200} autoComplete="off" autoFocus />
             </label>
-            <div className="toolbar">
+            <div className="editor-toolbar">
               <SubmitButton
                 name="decision"
                 value="reject"
@@ -51,7 +76,7 @@ function Row({ row }: { row: TeamPersonRequestRow }) {
             </div>
           </>
         ) : (
-          <div className="toolbar">
+          <div className="editor-toolbar">
             <SubmitButton
               name="decision"
               value="accept"
@@ -87,22 +112,24 @@ function Row({ row }: { row: TeamPersonRequestRow }) {
           {state.error}
         </p>
       )}
-      {state.success && (
-        <p role="status" className="notice">
-          {state.success}
-        </p>
-      )}
     </li>
   );
 }
 
 /** What the Responsable of a team (or Administración) has to answer. */
 export function PersonRequestInbox({ rows, error }: TeamPersonRequestData) {
+  // An answered row leaves the list with the page: what happened stays here.
+  const [answered, setAnswered] = useState("");
   const pending = rows.filter((row) => row.status === "pending" && !row.mine);
-  if (!error && pending.length === 0) return null;
+  if (!error && !answered && pending.length === 0) return null;
   return (
     <section className="panel" aria-labelledby="person-requests-title">
       <h2 id="person-requests-title">Pedidos de alta</h2>
+      {answered && (
+        <p role="status" className="notice">
+          {answered}
+        </p>
+      )}
       {error ? (
         <p role="alert" className="notice error">
           {error}
@@ -110,7 +137,7 @@ export function PersonRequestInbox({ rows, error }: TeamPersonRequestData) {
       ) : (
         <ul className="member-list">
           {pending.map((row) => (
-            <Row key={row.id} row={row} />
+            <Row key={row.id} row={row} onAnswered={setAnswered} />
           ))}
         </ul>
       )}

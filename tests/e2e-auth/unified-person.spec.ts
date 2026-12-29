@@ -22,6 +22,9 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
     name: "Agregar persona",
     exact: true,
   });
+  await dialog
+    .getByRole("button", { name: /^Cargar con todos los datos/ })
+    .click();
   const name = `Unificada ${info.project.name}-${Date.now()}`;
   await dialog.getByLabel(label("Nombre")).fill(name);
   await dialog.getByLabel(label("Apellido")).fill("Ficticia");

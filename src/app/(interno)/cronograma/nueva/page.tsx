@@ -21,7 +21,13 @@ import {
 import { latestPerMeeting, proposedBlank } from "@/lib/new-meeting";
 export const metadata = { title: "Nueva reunión" };
 
-type Params = { date?: string; tipo?: string; volver?: string };
+type Params = {
+  date?: string;
+  tipo?: string;
+  volver?: string;
+  /** «1»: from Ajustes, straight to the date of the example. */
+  ejemplo?: string;
+};
 
 // Where the person came from, from a closed list: never a URL taken as sent.
 export default async function NewMeeting({
@@ -29,7 +35,7 @@ export default async function NewMeeting({
 }: {
   searchParams: Promise<Params>;
 }) {
-  const { date, tipo, volver } = await searchParams;
+  const { date, tipo, volver, ejemplo } = await searchParams;
   const defaultDate =
     date &&
     /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -131,9 +137,9 @@ export default async function NewMeeting({
       invitableRead,
     ]);
   if (result.error) throw new Error("No se pudieron consultar las plantillas.");
-  // The ready-made example becomes a template: offered while there is none, to
-  // who may keep them.
-  const canAddTemplate = !result.data?.length && (await managesTemplates());
+  // Making a meeting from the ready-made example keeps it as a template too:
+  // offered while there is none, to who may keep them.
+  const offersExample = !result.data?.length && (await managesTemplates());
   // Bases are optional: a failed read says so and offers to retry.
   const bases = (baseRows.error ? [] : (baseRows.data ?? [])).map((b) => ({
     id: String(b.id),
@@ -201,9 +207,6 @@ export default async function NewMeeting({
     const text = next.toString();
     return text ? `/cronograma/nueva?${text}` : "/cronograma/nueva";
   };
-  const example = new URLSearchParams({ ejemplo: "1", back: "nueva" });
-  if (defaultDate) example.set("date", defaultDate);
-  if (volver === "inicio") example.set("volver", volver);
   const title = (
     <div className="page-heading">
       <h1>Nueva reunión</h1>
@@ -242,11 +245,8 @@ export default async function NewMeeting({
       header={{ back: backLink, title }}
       intro={choice}
       defaultDate={defaultDate}
-      exampleHref={
-        canAddTemplate
-          ? `/cronograma/catalogos/plantilla-nueva?${example}`
-          : undefined
-      }
+      example={offersExample}
+      startWithExample={offersExample && ejemplo === "1"}
       types={catalog.meetingTypes}
       series={catalog.series}
       templates={result.data ?? []}

@@ -17,6 +17,7 @@ Gracias por ayudar. Son unos 15 minutos, desde el celular. No hay respuestas mal
 2. Asigná a alguien.
 3. Reemplazá a quien dijo que no puede.
 4. Cuando esté completo, tocá «Marcar equipo listo».
+5. En «Equipo», tocá «Agregar persona» y sumá a alguien. Si te llega un pedido de alta, aceptalo.
 
 ## Si sos de Coordinación
 
@@ -24,6 +25,7 @@ Gracias por ayudar. Son unos 15 minutos, desde el celular. No hay respuestas mal
 2. Cambiá algo del programa y publicala.
 3. Cambiale la hora y volvé a publicar.
 4. Cancelá esa reunión de prueba.
+5. En «Personas», tocá «Agregar persona», elegí un equipo y pedí el alta. Fijate quién la confirma.
 
 ## Qué contar después
 

@@ -2,6 +2,7 @@ import { DRAFT_REQUIRED_MESSAGE } from "./review";
 import { exactDuration } from "./duration-step";
 import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
+import type { PreacherEntry } from "@/lib/preacher";
 import { countLabel, searchText } from "./presentation";
 export const safeUrl = z
   .string()
@@ -253,7 +254,8 @@ export type CopyOptions = z.infer<typeof copyOptionsSchema>;
 export const defaultCopyOptions: CopyOptions = {
   structure: true,
   responsibles: true,
-  songs: true,
+  // A copy brings no songs: the Setlist is loaded meeting by meeting.
+  songs: false,
   announcements: true,
   notes: false,
   resources: true,
@@ -279,16 +281,26 @@ export const emptyCatalog: Catalog = {
 export type Catalog = {
   teams: CatalogItem[];
   /** `teams`: ids of the person's teams, to tell same names apart.
-   *  `blocked`: suspended or deleted account, so it is not offered. */
-  people: (CatalogItem & { teams?: string[]; blocked?: boolean })[];
+   *  `blocked`: suspended or deleted account, so it is not offered.
+   *  `noAccount`: nothing the app sends can reach them. */
+  people: (CatalogItem & {
+    teams?: string[];
+    blocked?: boolean;
+    noAccount?: boolean;
+  })[];
   roles: (CatalogItem & { teamId: string | null })[];
-  blockTypes: (CatalogItem & { fieldSchema: FieldDefinition[] })[];
+  /** `lastSeconds`: what it lasted in the last meeting that used the type. */
+  blockTypes: (CatalogItem & {
+    fieldSchema: FieldDefinition[];
+    lastSeconds?: number;
+  })[];
   songs: (CatalogItem & {
     spotifyUrl?: string | null;
     youtubeUrl?: string | null;
   })[];
   announcements: CatalogItem[];
-  messages: CatalogItem[];
+  /** `preacher`: only what this person may see of it. */
+  messages: (CatalogItem & { preacher?: PreacherEntry })[];
   resources: (CatalogItem & {
     url: string | null;
     storagePath: string | null;
@@ -343,6 +355,8 @@ export function validateFields(
     if (!valid) error(`Revisá el campo ${field.label}.`);
   }
 }
+/** What an activity lasts when nothing says otherwise. */
+export const DEFAULT_SECONDS = 300;
 export function emptyBlock(
   name = "Nueva actividad",
   type?: Catalog["blockTypes"][number],
@@ -353,7 +367,7 @@ export function emptyBlock(
     blockTypeId: type?.id ?? null,
     teamId: null,
     name: type?.name ?? name,
-    durationSeconds: 300,
+    durationSeconds: type?.lastSeconds ?? DEFAULT_SECONDS,
     visibility: "public",
     notes: "",
     liveNote: "",
@@ -603,26 +617,16 @@ export function copyForPreview(
     metadata: { ...source.metadata, ...change },
     blocks: options.structure
       ? source.blocks.map((b) => {
-          // New part keys: a copied song keeps the part it was played in.
-          const partKeys = new Map(
-            b.parts.map((p) => [p.clientKey, crypto.randomUUID()] as const),
-          );
           return {
             ...b,
             id: null,
             clientKey: crypto.randomUUID(),
             notes: options.notes ? b.notes : "",
             customFields: options.notes ? { ...b.customFields } : {},
-            songIds: options.songs ? [...b.songIds] : [],
-            songKeys: options.songs ? { ...b.songKeys } : {},
-            songLeads: options.songs ? { ...b.songLeads } : {},
-            songParts: options.songs
-              ? Object.fromEntries(
-                  Object.entries(b.songParts ?? {}).flatMap(([song, part]) =>
-                    partKeys.has(part) ? [[song, partKeys.get(part)!]] : [],
-                  ),
-                )
-              : {},
+            songIds: [],
+            songKeys: {},
+            songLeads: {},
+            songParts: {},
             announcementIds: options.announcements
               ? [...b.announcementIds]
               : [],
@@ -634,7 +638,7 @@ export function copyForPreview(
             // Parts keep the structure; people and notes follow the copy options.
             parts: b.parts.map((p) => ({
               ...p,
-              clientKey: partKeys.get(p.clientKey)!,
+              clientKey: crypto.randomUUID(),
               personId: options.responsibles ? p.personId : null,
               note: options.notes ? p.note : "",
               areaNotes: options.notes ? { ...p.areaNotes } : {},

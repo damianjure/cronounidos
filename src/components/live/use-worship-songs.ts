@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
-import { parseWorshipView } from "@/lib/worship/view";
+import { parseWorshipView, sharedSongsOf } from "@/lib/worship/view";
 import {
   sharedWorshipSongs,
   type BlockSong,
@@ -38,9 +38,8 @@ export function useWorshipSongs(
         });
         const view = found.error ? null : parseWorshipView(found.data);
         if (!view || !alive) return;
-        // Solo la copia compartida reemplaza la lectura vieja.
-        if (view.source !== "shared" || view.blockId !== blockId) return;
-        const leadIds = [...new Set(view.songs.flatMap((s) => s.leadIds))];
+        const shared = sharedSongsOf(view, blockId);
+        const leadIds = [...new Set(shared.flatMap((s) => s.leadIds))];
         let people: PersonRow[] = [];
         if (leadIds.length) {
           const named = await client
@@ -49,6 +48,7 @@ export function useWorshipSongs(
             .in("id", leadIds);
           if (!named.error && named.data) people = named.data as PersonRow[];
         }
+        // Solo la copia compartida reemplaza la lectura vieja: si no, null.
         const mapped = sharedWorshipSongs(view, blockId, people);
         if (alive && mapped) setState({ key: mine, songs: mapped });
       } catch {

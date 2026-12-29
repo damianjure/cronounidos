@@ -200,11 +200,11 @@ export async function loadCatalog(): Promise<Catalog> {
   );
   const memberships = await membershipsRead;
   const unreachable = await unreachableRead;
-  const blocked = new Set(
+  const reasons = new Map(
     (Array.isArray(unreachable.data)
       ? (unreachable.data as { person_id: string; reason: string }[])
       : []
-    ).flatMap((row) => (row.reason === "blocked" ? row.person_id : [])),
+    ).map((row) => [row.person_id, row.reason]),
   );
   const teamsOf = new Map<string, string[]>();
   for (const row of (memberships.error
@@ -239,7 +239,8 @@ export async function loadCatalog(): Promise<Catalog> {
     people: items(1).map((p) => ({
       ...p,
       teams: teamsOf.get(p.id),
-      ...(blocked.has(p.id) && { blocked: true }),
+      ...(reasons.get(p.id) === "blocked" && { blocked: true }),
+      ...(reasons.get(p.id) === "none" && { noAccount: true }),
     })),
     roles: results[2].map((r, i) => ({
       ...roles[i],

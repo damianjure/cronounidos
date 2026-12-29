@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDirectoryInput, teamMemberInput } from "@/lib/directory-input";
+import { parseDirectoryInput } from "@/lib/directory-input";
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -35,9 +35,8 @@ describe("directorio", () => {
       parseDirectoryInput("teams", form({ name: "x".repeat(101) })),
     ).toThrow();
   });
-  it("valida equipo opcional de rol y membresía", () => {
+  it("valida equipo opcional de rol", () => {
     const team = "00000000-0000-4000-8000-000000000201";
-    const person = "00000000-0000-4000-8000-000000000801";
     expect(
       parseDirectoryInput("roles", form({ name: " Predicador ", teamId: "" })),
     ).toEqual({
@@ -57,12 +56,6 @@ describe("directorio", () => {
     });
     expect(() =>
       parseDirectoryInput("roles", form({ name: "X", teamId: "no-uuid" })),
-    ).toThrow();
-    expect(teamMemberInput.parse({ team_id: team, person_id: person })).toEqual(
-      { team_id: team, person_id: person },
-    );
-    expect(() =>
-      teamMemberInput.parse({ team_id: team, person_id: "otro" }),
     ).toThrow();
   });
 });

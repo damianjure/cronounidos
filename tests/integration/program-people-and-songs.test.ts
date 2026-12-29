@@ -169,7 +169,7 @@ update public.meetings set published_revision_id='${revisions[i]}',status='publi
 describe("song titles", () => {
   it("only says that there are songs while Música has not shared them", async () => {
     expect(await songs(U.soundCollab)).toEqual([
-      { blockKey: key, shared: false, songs: [] },
+      { blockKey: key, shared: false, songs: [], programSongs: true },
     ]);
   });
   it("gives the shared titles in order, in their own activity, without key, artist or lyrics", async () => {
@@ -207,6 +207,7 @@ describe("song titles", () => {
           },
           { title: "Segunda" },
         ],
+        programSongs: true,
       },
     ]);
   });
@@ -218,6 +219,7 @@ describe("song titles", () => {
       blockKey: otherKey,
       shared: false,
       songs: [],
+      programSongs: true,
     });
   });
   it("gives nothing of a draft, of another organization or without a session", async () => {

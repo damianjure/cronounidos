@@ -455,3 +455,25 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 - Modifica la definición vigente de cinco funciones y se detiene si no encuentra el texto esperado.
 - **Volver atrás:** las líneas `-- reverse>` de `135100` y después la de `135200`.
 - Pruebas: `tests/integration/team-left-posts.test.ts`.
+
+## Una sola lista de canciones (`20270218135700` a `20270218135850`, 29/12/2026)
+
+- **Lectura unida:** `private.setlist_items` suma al Setlist las canciones que estaban solo en el programa. No se copia ni se reescribe nada. La primera vez que alguien guarda, comparte o elige voces, la lista unida queda guardada y la reunión entra en `private.setlist_adopted`; desde ahí cuenta solo el Setlist. Las filas de `block_songs` no se tocan.
+- **Borradores:** las canciones del programa sin publicar solo las lee quien carga. `get_worship_view` ya no las devuelve a cualquier integrante de la iglesia que tuviera el identificador.
+- **Quién carga:** Música, Admin y el Coordinador mientras Música no tenga Responsable con cuenta (`private.can_load_setlist`).
+- **`repertoire_items.part_client_key`** guarda en qué parte se toca. Un cliente que no la manda no la borra.
+- **Grupos y especiales:** `material_notes.lyrics` puede quedar vacía. Cargan siempre el Responsable de Música, el Coordinador y Admin; también quien canta, si tiene cuenta y la reunión está publicada (`private.sings_in`).
+- **`setlist_songs`** es la lectura para contar o listar usos de una canción; solo devuelve reuniones que la persona puede leer.
+- **Dos personas a la vez:** guardar sobre una versión vieja se rechaza; nunca se pierde una canción en silencio.
+- **Volver atrás:** encabezado de cada migración. Antes hay que completar las letras vacías.
+- Pruebas: `tests/integration/`, `one-song-list`, `one-song-list-limits` y `group-songs`.
+
+## Agregar persona con confirmación (`20270218135900`, 29/12/2026)
+
+- `private.adds_to_team_directly` es la única regla de quién agrega sin confirmación: Admin, el Responsable en su equipo y el Coordinador en Coordinación o en un equipo sin Responsable que gestiona Coordinación.
+- `ask_team_person` pide a una persona nueva o del directorio, con correo opcional. Confirma el Responsable; sin Responsable con cuenta, Admin. Si el equipo se queda sin Responsable, el pedido pasa a Admin en vez de anularse.
+- La invitación sale al aceptar, a nombre de quien aceptó. Quien ya tiene cuenta recibe una oferta.
+- Las invitaciones, los enlaces y los QR ya creados siguen valiendo: la regla nueva solo se aplica al crear.
+- `list_addable_teams` y `team_add_people` dicen a la hoja qué puede hacer esta cuenta en cada equipo.
+- `request_team_person` quedó como envoltura de `ask_team_person` y corre con los permisos de quien la llama (`20270218140000`).
+- Pruebas: `tests/integration/`, `agregar-persona` y `team-person-requests`.

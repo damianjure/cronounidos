@@ -12,6 +12,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext, meetingEditorContext } from "@/lib/editor/server";
+import {
+  dropExample,
+  findExample,
+  keepExample,
+} from "@/lib/editor/example-template";
 import { safeUrl } from "@/lib/editor/model";
 import { isDbError } from "@/lib/db-errors";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
@@ -540,7 +545,14 @@ export async function createMeeting(
   // It happens inside the transaction that creates the meeting or the weekly
   // series, so a rejected submit never leaves an orphan series behind.
   const seriesName = String(form.get("seriesName") || "").trim();
-  const template = form.get("templateId") || null;
+  // «Ejemplo»: the meeting is made from a template like any other, kept the
+  // first time just before creating it.
+  const fromExample = form.get("example") === "1";
+  let keptNow = false;
+  let example = fromExample ? await findExample(a) : null;
+  if (example === undefined)
+    return { message: NOTHING_SAVED, fieldErrors: { retry: "notCreated" } };
+  let template = example?.id ?? (form.get("templateId") || null);
   if (template && !z.uuid().safeParse(template).success)
     return {
       message: "Plantilla inválida.",
@@ -599,6 +611,15 @@ export async function createMeeting(
         fieldErrors: { teamIds: "Elegí equipos válidos." },
       };
     if (!teams.includes(team.data)) teams.push(team.data);
+  }
+  if (fromExample) {
+    keptNow = !example;
+    example ??= await keepExample(a);
+    if (!example)
+      return { message: NOTHING_SAVED, fieldErrors: { retry: "notCreated" } };
+    template = example.id;
+    // It asks no «¿Qué equipos participan?»: the ones of its posts.
+    teams.push(...example.teamIds.filter((id) => !teams.includes(id)));
   }
   const baseId = String(form.get("baseId") || "");
   if (baseId && !z.uuid().safeParse(baseId).success)
@@ -664,7 +685,13 @@ export async function createMeeting(
   });
   // The deadline choice stays on screen for the retry.
   const keep: Record<string, string> = pastMode ? { pastDue: "pastDue" } : {};
-  if (error) return creationFailure(error, status, keep);
+  if (error) {
+    const failure = creationFailure(error, status, keep);
+    // Certain that no meeting was made: nor is the example left behind.
+    if (keptNow && example && failure.fieldErrors?.retry !== "unconfirmed")
+      await dropExample(a, example.id);
+    return failure;
+  }
   const made = madeMeetingSchema.safeParse(data);
   if (!made.success) return unconfirmedCreation(keep);
   if (made.data.duplicate)

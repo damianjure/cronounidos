@@ -38,3 +38,13 @@ it("says that Música has not shared when there are songs it cannot read", () =>
 it("says nothing for an activity without songs", () => {
   expect(agendaSongs(undefined, [])).toEqual({ songs: [] });
 });
+// Una sola lista (29/12/2026): guardado y compartido el Setlist, una canción
+// quitada no vuelve por lo que el programa todavía guarda.
+it("does not bring back what the programme had once the Setlist replaced it", () => {
+  const row = { blockKey: "k", shared: false, programSongs: false, songs: [] };
+  expect(agendaSongs(row, own)).toEqual({ songs: [], note: SONGS_NOT_SHARED });
+  expect(agendaSongs({ ...row, shared: true }, own)).toEqual({ songs: [] });
+  expect(agendaSongs({ ...row, programSongs: true }, own)).toEqual({
+    songs: own,
+  });
+});

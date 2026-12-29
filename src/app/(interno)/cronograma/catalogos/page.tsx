@@ -511,7 +511,7 @@ export default async function Catalogos({
                   <p className="muted">Todavía no hay plantillas.</p>
                   <Link
                     className="button button-primary"
-                    href="/cronograma/catalogos/plantilla-nueva?ejemplo=1"
+                    href="/cronograma/nueva?ejemplo=1"
                   >
                     Usar el ejemplo «Culto dominical»
                   </Link>

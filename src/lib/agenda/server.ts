@@ -47,6 +47,8 @@ const partRows = z.array(
         durationSeconds: z.number(),
         person: z.string().nullable(),
         songIds: z.array(z.string()),
+        // The ones Música shared for the part, by title.
+        songTitles: z.array(z.string()).optional(),
       }),
     ),
   }),

@@ -93,3 +93,43 @@ it("solo reemplaza la lectura vieja cuando las canciones son del repertorio comp
   ).toBeNull();
   expect(sharedWorshipSongs(view({ songs: [] }), uuid(10), people)).toBeNull();
 });
+
+// Una sola lista (29/12/2026): las canciones de las demás actividades también
+// salen del Setlist compartido; sin ninguna ahí, la actividad lee lo de antes.
+it("otra actividad muestra las que el Setlist puso en ella", () => {
+  const [first, second, third] = view().songs;
+  const shared = view({
+    songs: [
+      { ...first, blockId: uuid(10) },
+      second,
+      { ...third, blockId: uuid(20) },
+    ],
+  });
+  const titles = (block: string) =>
+    sharedWorshipSongs(shared, block, people)?.map((s) => s.title) ?? null;
+  expect(titles(uuid(20))).toEqual(["Rey de reyes"]);
+  expect(titles(uuid(10))).toHaveLength(3);
+  expect(titles(uuid(30))).toBeNull();
+  expect(
+    sharedWorshipSongs(
+      { ...shared, source: "draft" } as never,
+      uuid(20),
+      people,
+    ),
+  ).toBeNull();
+});
+
+it("una canción quitada del Setlist no vuelve por lo que tenía el programa", () => {
+  const settled = view({ programSongs: false });
+  // Lista vacía y no null: la tarjeta deja de leer block_songs.
+  expect(sharedWorshipSongs(settled, uuid(20), people)).toEqual([]);
+  expect(sharedWorshipSongs(view(), uuid(20), people)).toBeNull();
+});
+it("la que se toca en dos actividades está en las dos", () => {
+  const [first] = view().songs;
+  const both = view({
+    songs: [{ ...first, blockId: uuid(10), alsoBlockIds: [uuid(20)] }],
+  });
+  expect(sharedWorshipSongs(both, uuid(20), people)).toHaveLength(1);
+  expect(sharedWorshipSongs(both, uuid(30), people)).toBeNull();
+});

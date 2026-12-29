@@ -3,18 +3,21 @@ import { Button } from "@/components/ui/button";
 import { offerable, type Catalog, type EditorBlock } from "@/lib/editor/model";
 import { CustomFields } from "./custom-fields";
 import { MinutesStepper } from "./minutes-stepper";
+import { NoNotice, type Conduct } from "./no-notice";
 
 /** «Actividades en simultáneo», inside «Más». */
 export function DetailParallel({
   active,
   busy,
   catalog,
+  conduct,
   edit,
   editSub,
 }: {
   active: EditorBlock;
   busy: boolean;
   catalog: Catalog;
+  conduct: Conduct;
   edit: (patch: Partial<EditorBlock>) => void;
   editSub: (
     index: number,
@@ -96,6 +99,13 @@ export function DetailParallel({
               ))}
             </select>
           </label>
+          <NoNotice
+            personId={s.personId}
+            by="esta actividad en simultáneo"
+            people={catalog.people}
+            conduct={conduct}
+            disabled={busy}
+          />
           <label className="field">
             Notas de la actividad en simultáneo
             <textarea
@@ -108,7 +118,6 @@ export function DetailParallel({
             schema={s.fieldSchema}
             values={s.customFields}
             disabled={busy}
-            onSchema={(fieldSchema) => editSub(i, { fieldSchema })}
             onValues={(customFields) => editSub(i, { customFields })}
           />
           <Button

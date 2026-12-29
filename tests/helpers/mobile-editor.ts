@@ -74,30 +74,16 @@ export async function addMember(
   team: ReturnType<Page["getByRole"]>,
   name: string,
 ) {
-  const multi = team.getByRole("button", {
-    name: "Agregar integrantes",
-    exact: true,
-  });
+  await team
+    .getByRole("button", { name: "Agregar persona", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("searchbox").fill(name);
+  await dialog
+    .getByRole("button", { name: `Sumar a ${name}`, exact: true })
+    .click();
   await expect(
-    multi.or(
-      team.locator("summary").filter({ hasText: /^Agregar integrante$/ }),
-    ),
+    dialog.getByText(new RegExp(`${name} se sumó a `)),
   ).toBeVisible();
-  if (await multi.isVisible()) {
-    await multi.click();
-    const dialog = page.getByRole("dialog", { name: /^Sumar a / });
-    await dialog.getByRole("checkbox", { name, exact: true }).check();
-    await dialog
-      .getByRole("button", { name: "Agregar 1 persona", exact: true })
-      .click();
-  } else {
-    await team
-      .locator("summary")
-      .filter({ hasText: /^Agregar integrante$/ })
-      .click();
-    await team.locator('select[name="personId"]').selectOption({ label: name });
-    await team
-      .getByRole("button", { name: "Agregar al equipo", exact: true })
-      .click();
-  }
+  await dialog.getByRole("button", { name: "Cerrar detalles" }).click();
 }

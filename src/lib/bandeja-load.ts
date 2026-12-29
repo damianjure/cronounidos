@@ -420,6 +420,19 @@ export async function loadBandeja({
               });
         }),
       );
+      // Nobody leads that team with an account: Admin confirms.
+      if ((await ctxRead)?.admin) {
+        const orphans = await loadTeamPersonRequests(client, orgId, null);
+        if (orphans.error) failed.add("personas");
+        for (const r of orphans.rows)
+          if (r.status === "pending" && !r.mine && !r.confirmer)
+            found.set(r.id, {
+              id: r.id,
+              teamId: r.teamId,
+              teamName: r.teamName,
+              personName: r.personName,
+            });
+      }
       return [...found.values()];
     }),
     guard("cuentas", [] as PendingAccount[], async () =>

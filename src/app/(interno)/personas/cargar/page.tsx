@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { BulkPeopleForm } from "@/components/directory/bulk-people-form";
+import { addableTeams } from "@/lib/add-person";
 import { requireAccess } from "@/lib/auth";
 import { permissionRpc } from "@/lib/permission-rpc";
 import { readAll } from "@/lib/read-all";
@@ -11,15 +12,12 @@ export const metadata = { title: "Cargar personas" };
 export default async function BulkPeople() {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const permission = (name: "assign" | "administer") =>
+  const [assign, teams, roles, people, addable] = await Promise.all([
     permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
-      p_permission: name,
+      p_permission: "assign",
       p_team: null,
-    });
-  const [assign, admin, teams, roles, people, references] = await Promise.all([
-    permission("assign"),
-    permission("administer"),
+    }),
     a.client
       .from("teams")
       .select("id,name,area_key")
@@ -40,31 +38,19 @@ export default async function BulkPeople() {
           .eq("org_id", a.orgId),
       ["id"],
     ),
-    a.client.rpc("directory_team_references", { p_org: a.orgId }),
+    a.client.rpc("list_addable_teams", { p_org: a.orgId }),
   ]);
   if (!assign.data) notFound();
-  if (teams.error || roles.error || people.error)
+  if (teams.error || roles.error || people.error || addable.error)
     throw new Error("No se pudo cargar el directorio.");
-  // Same rule as the single form: a team with a Responsable takes new people
-  // only from whoever manages its list; the others ask one by one.
-  let allowed = teams.data ?? [];
-  if (!admin.data) {
-    if (references.error) throw new Error("No se pudo cargar el directorio.");
-    const led = new Set(
-      ((references.data ?? []) as { label: string }[]).map((r) => r.label),
-    );
-    const manage = await Promise.all(
-      allowed.map((t) =>
-        a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: t.id }),
-      ),
-    );
-    allowed = allowed.filter(
-      (t, i) =>
-        t.area_key === "program" ||
-        manage[i]?.data === true ||
-        !led.has(`Responsable · ${t.name}`),
-    );
-  }
+  // Only the teams where this account adds directly: the others confirm person
+  // by person, from «Agregar persona».
+  const direct = new Set(
+    addableTeams(addable.data)
+      .filter((t) => t.mode === "direct")
+      .map((t) => t.id),
+  );
+  const allowed = (teams.data ?? []).filter((t) => direct.has(t.id));
   return (
     <>
       <Link className="back-link" href="/personas">

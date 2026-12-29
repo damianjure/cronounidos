@@ -34,11 +34,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
-import {
-  addTeamMember,
-  addTeamMembers,
-  removeTeamMember,
-} from "../src/app/(interno)/personas/actions";
+import { removeTeamMember } from "../src/app/(interno)/personas/actions";
 
 const uuid = (n: number) =>
   `11111111-1111-4111-8111-${String(n).padStart(12, "0")}`;
@@ -56,19 +52,6 @@ const answers = (assignOnTeam: boolean, editList: boolean) =>
   });
 
 const actions: [string, () => Promise<unknown>, string][] = [
-  [
-    "addTeamMember",
-    () => addTeamMember(form({ teamId: uuid(1), personId: uuid(2) })),
-    "add_team_members",
-  ],
-  [
-    "addTeamMembers",
-    () =>
-      addTeamMembers(
-        form({ teamId: uuid(1), personIds: uuid(2), confirmed: "1" }),
-      ),
-    "add_team_members",
-  ],
   [
     "removeTeamMember",
     () =>

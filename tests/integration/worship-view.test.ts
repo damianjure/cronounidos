@@ -127,6 +127,11 @@ insert into public.block_songs(org_id,block_id,song_id,sort_order,lead_person_id
   // El OK de Música es el «Compartir» que ya existe (S5): solo la reunión nueva
   // y su prima en borrador tiene copia compartida.
   await w.as(U.musicResp, `select public.share_repertoire('${meeting}')`);
+  // Publicada: sin publicar, solo la lee quien planifica o carga.
+  await w.db.exec(`
+insert into public.block_songs(org_id,block_id,song_id,sort_order,lead_person_id) values('${org}','${block}','${songWithoutLyrics}',9,'${leader}');
+update public.meeting_revisions set published_at=now() where id='${rev}';
+update public.meetings set published_revision_id='${rev}',draft_revision_id=null,status='published' where id='${meeting}';`);
 });
 
 afterAll(async () => await w.db.close());
@@ -201,6 +206,7 @@ describe("lectura acotada: lo que ve la tarjeta cerrada y «Sigue»", () => {
     for (const song of (await view(U.musicResp)).songs) {
       expect(Object.keys(song).sort()).toEqual(
         [
+          "blockId",
           "hasLyrics",
           "leadIds",
           "position",
@@ -313,9 +319,6 @@ describe("reuniones nuevas y viejas", () => {
 
   it("con copia compartida manda el repertorio y no se mezcla con block_songs", async () => {
     // La reunión nueva también tiene block_songs: la copia compartida gana.
-    await w.db.exec(
-      `insert into public.block_songs(org_id,block_id,song_id,sort_order,lead_person_id) values('${org}','${block}','${songWithoutLyrics}',9,'${leader}')`,
-    );
     const r = await view(U.musicResp);
     expect(r.source).toBe("shared");
     expect(r.songs.map((s) => s.title)).toEqual([

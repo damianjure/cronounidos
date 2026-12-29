@@ -16,7 +16,6 @@ import { emptyCatalog } from "@/lib/editor/model";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { StatusLine } from "@/components/meeting/status-line";
 import { staffing } from "@/lib/staffing/model";
-import { MissingCard } from "@/components/meeting/missing-rows";
 import { loadMissing } from "@/lib/meeting-missing-read";
 import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
@@ -41,6 +40,8 @@ import {
 import { argentinaDate } from "@/lib/schedule-list";
 import { parseWorshipView } from "@/lib/worship/view";
 import { WorshipViewProvider } from "@/lib/worship/context";
+import { SetlistProvider } from "@/components/editor/setlist-context";
+import { editorSetlist } from "@/lib/music/editor-setlist";
 import { LiveChangesPanel } from "@/components/live/live-changes-panel";
 import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 import { permissionRpc } from "@/lib/permission-rpc";
@@ -50,6 +51,8 @@ import { slidesMarks as slidesMarksSchema } from "@/lib/music/repertoire";
 import { MeetingMissing } from "@/components/meeting/meeting-missing";
 import { Consultation } from "./ver/consultation";
 import { readAll } from "@/lib/read-all";
+import { loadLastSeconds } from "@/lib/editor/last-minutes";
+import { preacherRows } from "@/lib/preacher";
 
 export type EditorQuery = {
   block?: string;
@@ -192,6 +195,7 @@ export async function EditorContent({
     live,
     series,
     worship,
+    setlist,
     staffingResult,
     missing,
     leftFree,
@@ -199,6 +203,8 @@ export async function EditorContent({
     preacherControls,
     slidesMarks,
     canSaveTemplate,
+    lastSeconds,
+    preachers,
   ] = await Promise.all([
     // «Compartir» after publishing: the same permission as the share page.
     loadMeetingNav(id),
@@ -231,6 +237,14 @@ export async function EditorContent({
       ? Promise.resolve(
           approved.client.rpc("get_worship_view", { p_meeting: id }),
         ).then((r) => parseWorshipView(r.data))
+      : null,
+    // The songs of each activity come from the Setlist, to read. A failed or
+    // refused read leaves the ones the programme already had.
+    approved
+      ? Promise.all([
+          approved.client.rpc("get_repertoire", { p_meeting: id }),
+          approved.client.rpc("get_group_songs", { p_meeting: id }),
+        ]).then(([list, groups]) => editorSetlist(id, list.data, groups.data))
       : null,
     staffingRead,
     // Boceto G: what is left, with its link, above the activities. A failed
@@ -269,6 +283,15 @@ export async function EditorContent({
         ).then((r) => (r.error ? null : slidesMarksSchema.safeParse(r.data)))
       : null,
     managesTemplates().catch(() => false),
+    // A new activity starts with the minutes its type had last time.
+    approved ? loadLastSeconds(approved.client, approved.orgId, id, day) : null,
+    // Who preaches each message, already without the names this person may not
+    // see. A failed read only leaves out the line under the message.
+    approved
+      ? Promise.resolve(
+          approved.client.rpc("message_preachers", { p_org: approved.orgId }),
+        ).then((r) => preacherRows.safeParse(r.data).data)
+      : null,
   ]);
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const canShare =
@@ -293,81 +316,88 @@ export async function EditorContent({
   return (
     <>
       <WorshipViewProvider value={worship}>
-        <MeetingEditor
-          backLink={
-            <MeetingBack
-              id={id}
-              volver={volver}
-              date={snapshot.metadata.date}
-            />
-          }
-          series={series}
-          live={liveStatus === "running"}
-          headerNotes={
-            <>
-              {query.creada === "1" && (
-                <FlashToast message="Borrador creado" duration={3000} />
-              )}
-              <LeftFreeNotice data={leftFree} />
-              {query.principal && (
-                <ParallelCreated parentId={query.principal} />
-              )}
-              {query.guardada === "plantilla" && (
-                <FlashToast message="Plantilla guardada" />
-              )}
-              {query.guardada === "error" && (
-                <p className="notice error" role="alert">
-                  No se guardó la plantilla. Recargá y reintentá.
-                </p>
-              )}
-              {query.ensayo === "invitaciones" && (
-                <p className="notice error" role="alert">
-                  El ensayo se creó, pero no se pudieron invitar todos los
-                  equipos. Sumalos desde Personas.
-                </p>
-              )}
-            </>
-          }
-          tabs={
-            <MeetingNav
-              id={id}
-              moment="preparar"
-              sub="programa"
-              volver={volver}
-              share={false}
-              draftTime={snapshot.metadata.startLocalTime}
-            />
-          }
-          shareAction={<ShareProgramLink id={id} />}
-          statusLine={
-            missing?.length ? (
-              <MissingCard items={missing} />
-            ) : pending ? (
-              <StatusLine pending={pending} />
-            ) : null
-          }
-          initial={snapshot}
-          catalog={catalog}
-          initialBlock={query.block}
-          unavailability={away.data ?? []}
-          pickerData={pickerData}
-          preacher={preacherControls}
-          slidesShare={
-            slidesMarks?.success && slidesMarks.data
-              ? { meetingId: id, marked: slidesMarks.data }
-              : null
-          }
-          teamPosts={Object.fromEntries(
-            teamPostsView(staffingView?.success ? staffingView.data : null),
-          )}
-          canCreatePerson={canCreatePerson}
-          canPublish={canPublish}
-          canSaveTemplate={canSaveTemplate}
-          canShare={canShare}
-          initialReview={review}
-          publicAgenda={publicAgenda}
-          userId={access.state === "approved" ? access.user.id : null}
-        />
+        <SetlistProvider value={setlist}>
+          <MeetingEditor
+            backLink={
+              <MeetingBack
+                id={id}
+                volver={volver}
+                date={snapshot.metadata.date}
+              />
+            }
+            series={series}
+            live={liveStatus === "running"}
+            headerNotes={
+              <>
+                {query.creada === "1" && (
+                  <FlashToast message="Borrador creado" duration={3000} />
+                )}
+                <LeftFreeNotice data={leftFree} />
+                {query.principal && (
+                  <ParallelCreated parentId={query.principal} />
+                )}
+                {query.guardada === "plantilla" && (
+                  <FlashToast message="Plantilla guardada" />
+                )}
+                {query.guardada === "error" && (
+                  <p className="notice error" role="alert">
+                    No se guardó la plantilla. Recargá y reintentá.
+                  </p>
+                )}
+                {query.ensayo === "invitaciones" && (
+                  <p className="notice error" role="alert">
+                    El ensayo se creó, pero no se pudieron invitar todos los
+                    equipos. Sumalos desde Personas.
+                  </p>
+                )}
+              </>
+            }
+            tabs={
+              <MeetingNav
+                id={id}
+                moment="preparar"
+                sub="programa"
+                volver={volver}
+                share={false}
+                draftTime={snapshot.metadata.startLocalTime}
+              />
+            }
+            shareAction={<ShareProgramLink id={id} />}
+            statusLine={pending ? <StatusLine pending={pending} /> : null}
+            missing={missing}
+            initial={snapshot}
+            catalog={{
+              ...catalog,
+              blockTypes: catalog.blockTypes.map((type) => ({
+                ...type,
+                lastSeconds: lastSeconds?.get(type.id),
+              })),
+              messages: catalog.messages.map((message) => ({
+                ...message,
+                preacher: preachers?.find((p) => p.messageId === message.id),
+              })),
+            }}
+            initialBlock={query.block}
+            unavailability={away.data ?? []}
+            pickerData={pickerData}
+            preacher={preacherControls}
+            slidesShare={
+              slidesMarks?.success && slidesMarks.data
+                ? { meetingId: id, marked: slidesMarks.data }
+                : null
+            }
+            teamPosts={Object.fromEntries(
+              teamPostsView(staffingView?.success ? staffingView.data : null),
+            )}
+            canCreatePerson={canCreatePerson}
+            canPublish={canPublish}
+            canSaveTemplate={canSaveTemplate}
+            canShare={canShare}
+            initialReview={review}
+            publicAgenda={publicAgenda}
+            userId={access.state === "approved" ? access.user.id : null}
+          />
+        </SetlistProvider>
       </WorshipViewProvider>
       {liveStatus && liveChanges && (
         <LiveChangesPanel

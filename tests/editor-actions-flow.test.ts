@@ -62,6 +62,25 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("publishing", () => {
+  it("sends back the songs the programme already had, untouched", async () => {
+    const song = "33333333-3333-4333-8333-333333333333";
+    const part = "44444444-4444-4444-8444-444444444444";
+    const had = {
+      songIds: [song],
+      songKeys: { [song]: "D" },
+      songLeads: { [song]: catalog.people[0].id },
+      songParts: { [song]: part },
+    };
+    const initial = {
+      ...snapshot,
+      blocks: snapshot.blocks.map((b, i) => (i === 1 ? { ...b, ...had } : b)),
+    };
+    const screen = await open({ initial });
+    await click(screen, "Publicar");
+    const sent = env.actions.saveMeeting.mock.calls[0][0] as EditorSnapshot;
+    expect(sent.blocks[1]).toMatchObject(had);
+  });
+
   it("asks first, publishes and says what comes next", async () => {
     const onPublished = vi.fn();
     env.actions.loadPublishNotified.mockResolvedValue({
@@ -388,7 +407,7 @@ describe("block operations", () => {
     expect(names(screen)).toEqual(NAMES);
   });
 
-  it("adds parts, a parallel activity and a lead voice from the row", async () => {
+  it("adds parts and a parallel activity from the row", async () => {
     const screen = await open();
     await screen.fire(rows(screen)[0], "onAddPart");
     const split = (rows(screen)[0].props.block as Block).parts.length;
@@ -398,12 +417,6 @@ describe("block operations", () => {
       split + 1,
     );
     expect(rows(screen)[0].props.partsOpenToken).toBe(2);
-    await screen.fire(rows(screen)[1], "onSongLead", "song", "person");
-    expect((rows(screen)[1].props.block as Block).songLeads).toEqual({
-      song: "person",
-    });
-    await screen.fire(rows(screen)[1], "onSongLead", "song", null);
-    expect((rows(screen)[1].props.block as Block).songLeads).toEqual({});
     await screen.fire(
       screen.all(
         (n) => n.props["aria-label"] === `Agregar después de ${NAMES[0]}`,
@@ -419,13 +432,17 @@ describe("block operations", () => {
     );
   });
 
-  it("goes to the first activity without somebody in charge", async () => {
+  it("opens an activity without somebody in charge from what is missing", async () => {
     const scrollIntoView = vi.fn();
     const querySelector = vi.fn(() => ({ scrollIntoView }));
     vi.stubGlobal("document", { querySelector });
     const screen = await open();
-    await screen.fire(screen.byClass("editor-to-complete")[0], "onClick");
-    await screen.fire(screen.byClass("editor-to-complete")[0], "onClick");
+    const missing = screen
+      .byClass("missing-card")
+      .flatMap((card) => screen.all((n) => n.type === "button", [card]));
+    expect(missing).toHaveLength(NAMES.length);
+    await screen.fire(missing[0], "onClick");
+    await screen.fire(missing[1], "onClick");
     expect(querySelector.mock.calls).toEqual([
       [`[data-drag-key="${snapshot.blocks[0].clientKey}"]`],
       [`[data-drag-key="${snapshot.blocks[1].clientKey}"]`],

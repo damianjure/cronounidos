@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CreationPreview } from "@/lib/creation-preview";
 import { requireAccess } from "@/lib/auth";
 import { editorContext, loadSnapshot } from "@/lib/editor/server";
+import { exampleDefinition } from "@/lib/editor/example-template";
 import { loadPositionsBoard } from "@/lib/staffing/board";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -13,6 +14,8 @@ const request = z.object({
   teamIds: z.array(z.uuid()).max(200),
   structure: z.boolean(),
   responsibles: z.boolean(),
+  /** The ready-made example, not kept as a template yet. */
+  example: z.boolean().default(false),
 });
 
 const definition = z.object({
@@ -40,7 +43,8 @@ export async function creationPreview(
 ): Promise<{ ok: true; preview: CreationPreview } | { ok: false }> {
   const parsed = request.safeParse(input);
   if (!parsed.success) return { ok: false };
-  const { copySource, templateId, structure, responsibles } = parsed.data;
+  const { copySource, templateId, structure, responsibles, example } =
+    parsed.data;
   const chosen = parsed.data.teamIds;
   const empty: CreationPreview = {
     activities: 0,
@@ -93,13 +97,15 @@ export async function creationPreview(
         },
       };
     }
-    if (!templateId) return { ok: true, preview: empty };
-    const template = await a.client
-      .from("meeting_templates")
-      .select("definition_json")
-      .eq("id", templateId)
-      .eq("org_id", a.orgId)
-      .maybeSingle();
+    if (!templateId && !example) return { ok: true, preview: empty };
+    const template = example
+      ? { data: { definition_json: await exampleDefinition(a) }, error: null }
+      : await a.client
+          .from("meeting_templates")
+          .select("definition_json")
+          .eq("id", templateId)
+          .eq("org_id", a.orgId)
+          .maybeSingle();
     const read = definition.safeParse(template.data?.definition_json);
     if (template.error || !read.success) return { ok: false };
     const required = read.data.requiredPositions;

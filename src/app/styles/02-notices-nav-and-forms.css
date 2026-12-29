@@ -36,7 +36,7 @@
   gap: var(--space-3);
   font-weight: var(--weight-strong);
 }
-.song-fold > summary h2 { margin: 0; }
+.song-fold > summary :is(h2, h3) { margin: 0; }
 .song-fold > summary .muted { font-weight: var(--weight-regular); font-size: var(--text-sm); }
 .song-fold[open] > summary { margin-bottom: var(--space-3); }
 :root {

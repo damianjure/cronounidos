@@ -1,6 +1,11 @@
 import "server-only";
 import { requireAccess } from "@/lib/auth";
 import type { MyLiveBlocks } from "@/lib/live/now-next";
+import {
+  countsProgramSongs,
+  parseWorshipView,
+  sharedSongsOf,
+} from "@/lib/worship/view";
 
 // The activities of a meeting where this person is assigned (not declined, not
 // replaced), read under RLS with their own session. Any failure means «nothing
@@ -59,11 +64,22 @@ export async function loadMyLiveBlocks(
   }
 }
 
-/** Song titles of one activity, in order (empty if the reader may not see them). */
-export async function loadBlockSongTitles(blockId: string): Promise<string[]> {
+/** Song titles of one activity, in order (empty if the reader may not see them).
+ *  What Música shared wins over the songs loaded in the programme. */
+export async function loadBlockSongTitles(
+  blockId: string,
+  meetingId: string,
+): Promise<string[]> {
   try {
     const access = await requireAccess();
     if (access.state !== "approved") return [];
+    const day = await access.client.rpc("get_worship_view", {
+      p_meeting: meetingId,
+    });
+    const view = day.error ? null : parseWorshipView(day.data);
+    const shared = view ? sharedSongsOf(view, blockId) : [];
+    if (shared.length || !countsProgramSongs(view))
+      return shared.map((song) => song.title);
     const found = await access.client
       .from("block_songs")
       .select("sort_order,songs(title)")

@@ -23,6 +23,12 @@ async function as<T>(n: number | null, sql: string, args: unknown[] = []) {
     await db.exec("reset role");
   }
 }
+// Only Administración may say that Programa runs a team.
+const runsMedia = (on: boolean) =>
+  as(1, "update public.teams set program_managed=$1 where id=$2 returning id", [
+    on,
+    media,
+  ]);
 const submit = (n: number | null, teams: string[]) =>
   as<{ r: number }>(
     n,
@@ -251,10 +257,14 @@ it("E16: only the requester, the destination Responsable, Administración and (n
   );
   // Administración: all
   expect((await notesFor(1)).length).toBe(2);
-  // media has no Responsable: Programa reads it; music has one: Programa does not
+  // media has no Responsable: Programa reads it only while it runs the team
+  // (29/12/2026); music has one: Programa does not
+  expect(await notesFor(3, media)).toEqual([]);
+  await runsMedia(true);
   expect((await notesFor(3, media)).map((r) => r.note)).toEqual([
     "Quiero sumarme",
   ]);
+  await runsMedia(false);
   expect(await notesFor(3, music)).toEqual([]);
   await expect(notesFor(null as unknown as number)).rejects.toThrow();
 });
@@ -390,15 +400,20 @@ it("E16: approving leaves an offer to accept, not access; accepting activates it
     ).rows,
   ).toEqual([{ level: "collaborator" }]);
 });
-it("E16: without a Responsable at the destination, Responsable de Programa and Administración resolve it", async () => {
+it("E16: without a Responsable at the destination, Administración resolves it, and Responsable de Programa where it runs the team", async () => {
   // media has no Responsable. The person's own pending request is withdrawn first.
   await submitNote(12, [], null);
   await ask(2, requester2Person, media, null);
   const r = await reqFor(requester2, media);
+  expect((await listIds(3)).map((x) => x.id)).not.toContain(r.id);
+  await expect(resolve(3, r.id, true)).rejects.toThrow();
+  expect((await listIds(1)).map((x) => x.id)).toContain(r.id);
+  await runsMedia(true);
   expect((await listIds(3)).map((x) => x.id)).toContain(r.id);
   expect((await listIds(2)).map((x) => x.id)).not.toContain(r.id);
   await expect(resolve(2, r.id, true)).rejects.toThrow();
   await resolve(3, r.id, true);
+  await runsMedia(false);
   expect((await offersOf(requester2)).map((o) => o.team_id)).toContain(media);
 });
 it("E16: only a Responsable asks, for their own people, someone with an account, and a team they do not already share", async () => {
