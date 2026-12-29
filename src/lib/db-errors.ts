@@ -78,6 +78,7 @@ export const DB_ERRORS = {
   },
   swapNotPending: { code: "CU115", messages: ["Swap not pending"] },
   swapStale: { code: "CU116", messages: ["Swap is stale"] },
+  nobodyToAsk: { code: "CU117", messages: ["Nobody to ask"] },
   // 2xx live
   anotherController: {
     code: "CU201",
@@ -271,6 +272,11 @@ export const DB_ERRORS = {
   },
   rolesChanged: { code: "CU527", messages: ["Roles changed"] },
   pendingTasks: { code: "CU528", messages: ["Pending tasks"] },
+  personDataChanged: { code: "CU529", messages: ["Person data changed"] },
+  birthdayFromAccount: {
+    code: "CU530",
+    messages: ["Birthday set by the account"],
+  },
 } as const;
 
 export type DbErrorKey = keyof typeof DB_ERRORS;

@@ -483,7 +483,9 @@ it("offers to ask one person from their row with the day picker, several days in
   expect(only).toContain(`name="person" value="${uid(30)}"`);
   // Four Sundays as real checkboxes (pills), none of them a submit button.
   expect(
-    only.match(/type="checkbox" name="dates" value="\d{4}-\d{2}-\d{2}"/g),
+    only.match(
+      /type="checkbox" aria-label="domingo \d+ de [a-z]+" name="dates" value="\d{4}-\d{2}-\d{2}"/g,
+    ),
   ).toHaveLength(4);
   expect(only).not.toMatch(/value="\d{4}-\d{2}-\d{2}" name="dates"/);
   expect(only).toContain('name="extra"');

@@ -45,7 +45,9 @@
     ".next-ux-audit-terminal/types/**/*.ts",
     ".next-ux-audit-terminal/dev/types/**/*.ts",
     ".next-medir/types/**/*.ts",
-    ".next-medir/dev/types/**/*.ts"
+    ".next-medir/dev/types/**/*.ts",
+    ".next-revision/types/**/*.ts",
+    ".next-revision/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

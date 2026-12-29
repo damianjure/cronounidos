@@ -280,6 +280,15 @@ export const requestList = z.array(
     date: z.string(),
     body: z.string(),
     state: z.enum(["pending", "answered"]),
+    /**
+     * Why it is closed: a request of a post closes by itself when the post is
+     * covered, or when its meeting passes or is cancelled.
+     */
+    outcome: z
+      .enum(["pending", "answered", "covered", "past", "cancelled"])
+      .optional(),
+    /** It asks for a post: its card offers to choose who. */
+    aboutPost: z.boolean().optional(),
     answer: nullableText,
     sender: nullableText,
     to: z.string(),

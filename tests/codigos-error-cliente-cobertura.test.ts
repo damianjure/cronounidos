@@ -185,6 +185,16 @@ const cases: Case[] = [
     /error=vacia/,
   ],
   [
+    "consultFormation",
+    "request_availability_from_formation",
+    "nobodyToAsk",
+    () =>
+      consultFormation(
+        form({ teamId: team, formation: row, dates: "2029-12-09" }),
+      ),
+    /error=nadie/,
+  ],
+  [
     "createPeople",
     "create_directory_person",
     "retryInputChanged",

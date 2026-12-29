@@ -13,8 +13,9 @@ export const P = {
 } as const;
 export const meeting = id(700);
 
-export async function e18World() {
-  const w = await World.create();
+/** `stopBefore`: see `World.create` (`w.applyFrom` adds the migrations held back). */
+export async function e18World(stopBefore?: string) {
+  const w = await World.create(0, stopBefore);
   const { music, sound, program } = w.teams;
   await w.save(U.programResp, null, [{ team: program, level: "responsible" }]);
   await w.save(U.musicResp, null, [{ team: music, level: "responsible" }]);

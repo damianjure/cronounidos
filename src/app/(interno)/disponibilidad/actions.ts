@@ -351,7 +351,9 @@ export async function resendAvailability(form: FormData) {
       p_team: teamId.data,
       p_date: date,
     });
-    if (error) return redirect(`${url}&error=${availabilityError(error)}`);
+    // Its own code: the refusal is said next to «Recordarles», not in the form.
+    if (error)
+      return redirect(`${url}&error=recordar-${availabilityError(error)}`);
   }
   refresh();
   return redirect(

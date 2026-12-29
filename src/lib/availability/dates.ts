@@ -69,6 +69,7 @@ export function availabilityError(error: DbErrorLike) {
   if (isDbError(error, "alreadyAssigned")) return "asignada";
   if (isDbError(error, "notRequested")) return "noconsultada";
   if (isDbError(error, "invalidDates")) return "fechas";
+  if (isDbError(error, "nobodyToAsk")) return "nadie";
   if (isDbError(error, "forbidden")) return "permiso";
   return "guardar";
 }

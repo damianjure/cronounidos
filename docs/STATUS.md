@@ -5,7 +5,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (29/12/2026)
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218132400_lectura_pantalla_externa`.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218135200_dejo_el_equipo_ajustes`.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los íconos y los correos siguen en ciruela hasta que se decida el logo.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -26,6 +26,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.
 - **29/12 · Lo que la app dice es cierto** (entrega 1 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); sin migraciones; PR 665): al cambiar el día, Bandeja y la reunión dicen cuál era antes; la cobertura se actualiza al publicar; el Setlist se lee en el celular; rol, función y puesto ya no se mezclan. Probado con ocho cuentas en la copia local; falta un celular real.
 - **29/12 · Tinta** en toda la app, con En vivo y Escenario en franjas oscuras, y mensajes de ingreso que dicen qué pasó (PR 661 y 662).
 - **28/12 · Ingreso «Tu lugar»**, con movimiento (PR 659).

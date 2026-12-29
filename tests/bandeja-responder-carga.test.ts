@@ -466,6 +466,30 @@ describe("loadBandeja", () => {
     expect(calls("team_stepped_down")).toBe(1);
   });
 
+  it("a draft names nobody: its open posts are said as posts, never as people", async () => {
+    m.nav.mockResolvedValue(RESPONSIBLE);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    m.rpc.mockImplementation(async (name: string) => ({
+      data:
+        name === "coverage_matrix"
+          ? [
+              {
+                meetingId: id(60),
+                teamId: id(70),
+                teamName: "Sonido",
+                roleId: id(90),
+                roleName: "FOH",
+                priority: "required",
+                status: "unavailable",
+              },
+            ]
+          : [],
+      error: null,
+    }));
+    const load = await loadBandeja(reader);
+    expect(load.gaps[0]).toMatchObject({ names: [], posts: ["FOH"] });
+  });
+
   it("a «No puedo» in the fifth meeting, months ahead, is listed too", async () => {
     m.nav.mockResolvedValue(COORD);
     const dates = ["03-01", "03-08", "03-15", "03-22", "06-07"];

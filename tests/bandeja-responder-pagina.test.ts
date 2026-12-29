@@ -335,7 +335,7 @@ describe("/bandeja", () => {
     const html = await render();
     expect(html).not.toContain("Borrador para aprobar");
     expect(html).not.toContain("Cuenta por aprobar");
-    expect(html).not.toContain("quiere sumarse");
+    expect(html).not.toContain("Piden sumar a");
   });
 
   it("draws reviews, accounts and team requests for who the loader gave them to", async () => {
@@ -367,15 +367,26 @@ describe("/bandeja", () => {
           names: ["Diego"],
           left: ["Ana", "Beto"],
         },
+        {
+          meetingId: id(66),
+          teamId: id(65),
+          teamName: "Monitores",
+          title: "Borrador",
+          date: "2099-03-06",
+          names: [],
+          posts: ["Bajo", "Batería"],
+        },
       ],
     });
     const html = await render();
     expect(html).toContain("Borrador para aprobar · lo envió Tomás");
     expect(html).toContain(`href="/cronograma/${id(60)}"`);
     expect(html).toContain("Lucía quiere entrar");
-    expect(html).toContain("Nico quiere sumarse a Sonido");
+    expect(html).toContain("Piden sumar a Nico a Sonido");
     expect(html).toContain(`/mi-area/equipo?area=${id(63)}&amp;tab=personas`);
     expect(html).toContain("Diego no puede · Ana, Beto dejaron el equipo");
     expect(html).toContain(`href="/cronograma/${id(64)}/personas"`);
+    expect(html).toContain("Sin cubrir: Bajo, Batería");
+    expect(html).not.toContain("Batería no puede");
   });
 });

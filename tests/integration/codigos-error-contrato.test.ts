@@ -156,6 +156,26 @@ const reshapedLater = [
   // Notas de equipo: la condición de estado de quién lee y de cuándo pierde acceso.
   "note_readers",
   "note_access_on_confirmation",
+  // El Responsable lee siempre las notas y los mensajes en vivo a su equipo.
+  "note_lead_reads",
+  "note_access_on_lead_end",
+  "team_note_reach",
+  "live_message_leads",
+  // Pedido de un puesto: al Responsable, y abierto mientras el puesto esté vacío.
+  "request_audience",
+  "request_user_reads",
+  "request_answer_stands",
+  "request_outcome",
+  "request_notice",
+  "request_position",
+  "answer_request",
+  "list_requests",
+  "notify_request_covered",
+  "prune_request_notices",
+  "request_notices_on_change",
+  "request_post_removed",
+  "live_message_teams",
+  "send_live_message",
   // Diapositivas del mensaje para Multimedia: tres funciones nuevas.
   "set_message_slides_shared",
   "list_message_slides_marks",
@@ -377,6 +397,46 @@ const reshapedLater = [
   "regenerate_screen_key",
   "revoke_screen_key",
   "screen_key_status",
+  // consultas_vigentes (29/12/2026): a quién se pregunta, cuándo deja de pedir
+  // respuesta y el aviso único a quien preguntó. Lo cuida
+  // availability-standing.test.ts.
+  "has_team_post",
+  "meeting_on_day",
+  "ask_stands",
+  "resend_availability",
+  "respond_availability",
+  "team_offered_days",
+  "team_day_posts",
+  "team_asked_days",
+  "tell_availability_answered",
+  // consultas_vigentes_ajustes (29/12/2026): la revisión de permisos de lo
+  // anterior. Lo cuida availability-standing-review.test.ts.
+  "live_meetings",
+  "asks_team",
+  "ask_renews",
+  "link_availability_to_meeting",
+  "retry_availability_link",
+  "availability_link_status",
+  "prune_answered_notices",
+  "answered_notices_on_change",
+  // dejo_el_equipo_un_aviso (29/12/2026): un aviso y un correo por persona con
+  // todos los puestos. Lo cuida team-left-posts.test.ts.
+  "expire_team_left_notices",
+  "notify_team_left",
+  "team_left_mail",
+  "list_left_posts",
+  // ficha_datos_privados (29/12/2026): la nota no es para la propia persona y el
+  // cumpleaños de la cuenta manda; el resto son funciones nuevas. Las cuida
+  // ficha-datos-privados.test.ts.
+  "account_birthday",
+  "person_invitation",
+  "person_private_sheet",
+  "save_person_birthday",
+  "save_person_birthday_guarded",
+  "save_person_note",
+  "save_person_note_guarded",
+  "set_person_birthday_guarded",
+  "set_person_note_guarded",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
@@ -388,6 +448,9 @@ const revokedLater = [
   "feedback_mention_options",
   "list_task_suggestions",
   "series_renumber_preview",
+  // ficha_datos_privados: solo se guarda con las que comparan lo abierto.
+  "set_person_birthday",
+  "set_person_note",
 ];
 
 describe("la migración solo agrega códigos", () => {
@@ -402,8 +465,8 @@ describe("la migración solo agrega códigos", () => {
     for (const [i, f] of kept.entries()) {
       const old = oldKept[i];
       expect(withoutCodes(f.def), f.sig).toBe(withoutCodes(old.def));
-      // Una migración posterior (revocar_funciones_sin_uso) quita el EXECUTE a
-      // estas cuatro: su acl ya no es la de antes de esta migración.
+      // Migraciones posteriores (revocar_funciones_sin_uso, ficha_datos_privados)
+      // quitan el EXECUTE a estas: su acl ya no es la de antes de esta migración.
       const acl = revokedLater.some((n) => f.sig.startsWith(`${n}(`))
         ? old.acl
         : f.acl;

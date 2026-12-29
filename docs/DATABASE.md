@@ -415,3 +415,43 @@ La usa `GET /api/pantalla/reunion`, que consulta ProDeck. Sigue el modelo del ca
 - **Dos listas cerradas de campos:** la función arma campo por campo y `src/lib/external-screen/model.ts` descarta cualquier otro. Para agregar un campo hay que tocar las dos.
 - El nombre de una actividad es texto libre: si alguien escribe ahí un nombre propio, sale.
 - Pruebas: `tests/integration/external-screen.test.ts`, `tests/external-screen-route.test.ts` y `tests/prodeck-key-actions.test.ts`.
+
+## Notas y mensajes que lee el Responsable (`20270218132500`, 29/12/2026)
+
+- El Responsable de un equipo lee siempre las notas ligadas a una reunión y los mensajes en vivo dirigidos a su equipo. Los integrantes, solo con una asignación vigente.
+- `team_notes.leads_read` separa lo nuevo de lo anterior: vale `false` en las notas que ya existían, que no se abren.
+- `team_note_reach`: antes de enviar, dice en qué equipos no la leería nadie por estar asignado.
+- Pruebas: `tests/integration/responsable-lee-notas-y-mensajes.test.ts`.
+
+## Pedido de un puesto (`20270218132600` y `20270218132700`, 29/12/2026)
+
+- El pedido apunta a su puesto (`meeting_requests.position_id`) y `private.request_outcome` calcula el estado cada vez: `pending`, `answered`, `covered`, `past` o `cancelled`. No hay nada que mantener sincronizado.
+- Lo leen el Responsable del equipo, el reemplazo (Coordinación) y quien lo envió. Quien deja de ser destinatario pierde el aviso.
+- `list_requests` agrega `outcome` y `aboutPost`. Los pedidos anteriores siguen siendo pedidos comunes.
+- Pruebas: `tests/integration/pedido-de-puesto.test.ts`.
+
+## Datos privados de la ficha (`20270218133500`, 29/12/2026)
+
+No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
+
+- `person_private_sheet(...)`: una sola lectura de cumpleaños, nota e invitación. `null` significa «no te corresponde», así un error no se confunde con «no hay nada». Audiencia: Admin, Coordinador de reunión y Responsable de un equipo activo de la persona.
+- **Nota:** `note_read` y la escritura excluyen a la persona de la que habla. Depende de que su cuenta esté vinculada a su ficha.
+- **Cumpleaños:** si la cuenta tiene fecha, vale esa y la base rechaza escribir la de la ficha. El año de la cuenta sale solo para Admin y su dueño; los demás reciben `null`.
+- **Invitación:** estado y fechas. No salen correo, enlace, token, rol ofrecido ni quién invitó.
+- **Guardado:** las funciones `_guarded` rechazan si el valor ya no es el que se abrió. `set_person_note` y `set_person_birthday` quedan revocadas a `authenticated`.
+- Pruebas: `tests/integration/ficha-datos-privados.test.ts`.
+
+## Consultas de disponibilidad vigentes (`20270218134000` a `20270218134200`, 29/12/2026)
+
+- `private.ask_stands` decide si una pregunta sigue en pie. Solo afecta la lectura: la fila y los «Puedo» dados quedan.
+- `team_day_posts` y `team_asked_days`: quién ya tiene puesto y qué pasó con cada día. Solo para quien puede preguntarle a ese equipo; no devuelven título, actividad ni id de la reunión.
+- `availability_answered`: un aviso por envío (`availability_requests.batch`), que se actualiza y se borra si quien preguntó pierde el permiso. Sin correo.
+- **Aplicar las tres juntas:** `134200` corrige rendimiento y vínculos de `134100`.
+- Pruebas: `availability-standing` y `availability-standing-review`, en `tests/integration/`.
+
+## Un aviso por baja (`20270218135000` a `20270218135200`, 29/12/2026)
+
+- `private.notify_team_left` escribe un aviso `team_left_posts` por persona, con ids y cantidad. `list_left_posts()` entrega los puestos que esa persona puede leer en ese momento.
+- Modifica la definición vigente de cinco funciones y se detiene si no encuentra el texto esperado.
+- **Volver atrás:** las líneas `-- reverse>` de `135100` y después la de `135200`.
+- Pruebas: `tests/integration/team-left-posts.test.ts`.

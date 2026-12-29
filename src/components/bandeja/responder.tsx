@@ -204,7 +204,7 @@ function Card({
       return person
         ? row(
             `/mi-area/equipo?area=${person.teamId}&tab=personas`,
-            `${person.personName} quiere sumarse a ${person.teamName}`,
+            `Piden sumar a ${person.personName} a ${person.teamName}`,
             "Se resuelve en Equipo › Personas",
           )
         : null;
@@ -226,6 +226,7 @@ function Card({
             `/cronograma/${gap.meetingId}/personas`,
             [
               gap.names.length && `${gap.names.join(", ")} no puede`,
+              gap.posts?.length && `Sin cubrir: ${gap.posts.join(", ")}`,
               gap.left?.length &&
                 `${gap.left.join(", ")} ${gap.left.length > 1 ? "dejaron" : "dejó"} el equipo`,
             ]

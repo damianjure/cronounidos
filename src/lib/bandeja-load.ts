@@ -112,8 +112,10 @@ type BandejaGap = {
   teamName: string;
   title: string;
   date: string;
-  /** Who stepped down; the posts themselves when that read fails. */
+  /** Who stepped down. */
   names: string[];
+  /** The posts, when nobody could be named: a draft, or a failed read. */
+  posts?: string[];
   /** Who was taken out of the team: they never said «no puede». */
   left?: string[];
 };
@@ -479,7 +481,8 @@ export async function loadBandeja({
         hole.posts.push(r.roleName);
         holes.set(key, hole);
       }
-      // Who stepped down is a nicety: a failed read names the posts instead.
+      // Who stepped down is a nicety: without it (a draft, a failed read) the
+      // row says which posts are open.
       // Asked next to the staffing read; what this person may not decide is
       // dropped with its answer.
       const named = [...holes.values()].map((hole) => ({
@@ -498,8 +501,7 @@ export async function loadBandeja({
           const names = steppedDownRows.safeParse(
             gone.error ? null : gone.data,
           );
-          if (!names.success || !names.data.length)
-            return { ...hole, names: posts };
+          if (!names.success || !names.data.length) return { ...hole, posts };
           const pick = (left: boolean) =>
             names.data
               .filter((n) => !!n.leftTeam === left)

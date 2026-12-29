@@ -73,22 +73,49 @@ describe("birthday, note and contacts of a person (S10)", () => {
     (
       await as(user, "select person_id from public.person_notes order by 1")
     ).rows.map((r) => r.person_id);
-  const setBirthday = (
+  // Each save starts from what is stored, like a form that was just opened.
+  const setBirthday = async (
     user: number,
     person: string,
     d: number | null,
     m: number | null,
     y: number | null,
-  ) =>
-    as(user, "select public.set_person_birthday($1,$2,$3,$4,$5)", [
+  ) => {
+    const now = (
+      await db.query<{ day: number; month: number; year: number | null }>(
+        "select day,month,year from public.person_birthdays where person_id=$1",
+        [person],
+      )
+    ).rows[0];
+    return as(
+      user,
+      "select public.set_person_birthday_guarded($1,$2,$3,$4,$5,$6,$7,$8)",
+      [
+        org,
+        person,
+        d,
+        m,
+        y,
+        now?.day ?? null,
+        now?.month ?? null,
+        now?.year ?? null,
+      ],
+    );
+  };
+  const setNote = async (user: number, person: string, note: string | null) => {
+    const now = (
+      await db.query<{ note: string }>(
+        "select note from public.person_notes where person_id=$1",
+        [person],
+      )
+    ).rows[0];
+    return as(user, "select public.set_person_note_guarded($1,$2,$3,$4)", [
       org,
       person,
-      d,
-      m,
-      y,
+      note,
+      now?.note ?? null,
     ]);
-  const setNote = (user: number, person: string, note: string | null) =>
-    as(user, "select public.set_person_note($1,$2,$3)", [org, person, note]);
+  };
 
   beforeAll(async () => {
     db = await migratedDb(
@@ -397,15 +424,20 @@ describe("birthday, note and contacts of a person (S10)", () => {
   });
 
   describe("no public surface reads these tables", () => {
-    it("only the two private writers mention them", async () => {
-      const r = await db.query<{ proname: string }>(
-        `select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    it("only the private writers and the ficha's reader mention them", async () => {
+      const r = await db.query<{ proname: string; prosecdef: boolean }>(
+        `select proname, prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace
          where n.nspname in ('public','private') and (prosrc ilike '%person_birthdays%' or prosrc ilike '%person_notes%') order by 1`,
       );
       expect(r.rows.map((x) => x.proname)).toEqual([
+        "person_private_sheet",
         "save_person_birthday",
+        "save_person_birthday_guarded",
         "save_person_note",
+        "save_person_note_guarded",
       ]);
+      // The reader runs as the caller: RLS decides which rows it finds.
+      expect(r.rows[0].prosecdef).toBe(false);
     });
     it("no view mentions them and anon has no grant", async () => {
       const v = await db.query(

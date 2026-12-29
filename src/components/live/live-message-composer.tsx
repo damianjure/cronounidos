@@ -31,7 +31,9 @@ export function LiveMessageComposer({
   const hint =
     target === "stage"
       ? "Se ve en la vista escenario hasta que lo quites o lo reemplaces."
-      : "Llega a las personas asignadas en esta reunión que tengan la app abierta.";
+      : team
+        ? "Llega a su Responsable y a quienes tienen puesto en esta reunión, si tienen la app abierta."
+        : "Llega a quienes tienen puesto en esta reunión y a los Responsables de sus equipos, si tienen la app abierta.";
   async function send() {
     setBusy(true);
     setStatus("");

@@ -18,7 +18,11 @@ function requestItem(r: Request) {
     <li className="request-item" key={r.id} id={`pedido-${r.id}`}>
       <div className="request-item-meta">
         <DateTile date={r.date} />
-        {r.state === "answered" ? (
+        {r.outcome === "past" || r.outcome === "cancelled" ? (
+          <StatusPill tone="neutral" icon="clock">
+            Cerrado
+          </StatusPill>
+        ) : r.state === "answered" ? (
           <StatusPill tone="ok" icon="check">
             Resuelto
           </StatusPill>
@@ -90,9 +94,9 @@ export const loadEnviado = (access: BandejaAccess) =>
   ]);
 
 /**
- * «Enviado»: my notes and my requests with their state. Resolved ones and the
- * requests of other teams (only what the database already shows this person)
- * stay folded.
+ * «Enviado»: my notes and my requests with their state. The resolved ones come
+ * open, so the answer is read without another tap; the requests of other teams
+ * (only what the database already shows this person) stay folded.
  */
 export async function BandejaEnviado({
   access,
@@ -167,7 +171,7 @@ export async function BandejaEnviado({
         />
       )}
       {resolved.length > 0 && (
-        <details className="panel">
+        <details className="panel" open>
           <summary>Resueltos · {resolved.length}</summary>
           <ul className="request-cards">{resolved.map(requestItem)}</ul>
         </details>

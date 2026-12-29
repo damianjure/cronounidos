@@ -2,6 +2,9 @@ import { NoticeTapRow } from "@/components/bandeja/notice-tap-row";
 import { historyHour } from "@/lib/action-history";
 import {
   isPlannerNotice,
+  leftPostCount,
+  leftPostLink,
+  leftPostText,
   noticeLink,
   noticeText,
   type AssignmentNotice,
@@ -13,12 +16,15 @@ export function NoticeRow({
   notice,
   cancelled,
   past,
+  closed: closedMeetings,
 }: {
   notice: AssignmentNotice;
   /** The meeting was cancelled: the notice only informs. */
   cancelled?: boolean;
   /** The meeting already happened or was finished. */
   past?: boolean;
+  /** «Dejó el equipo»: meetings of its posts that no longer need anybody. */
+  closed?: Record<string, "cancelled" | "past">;
 }) {
   const text = noticeText(notice);
   const closed =
@@ -27,7 +33,12 @@ export function NoticeRow({
       : past
         ? "Reunión pasada"
         : null;
+  const closedText = (meetingId: string) =>
+    ({ cancelled: "Reunión cancelada", past: "Reunión pasada", open: null })[
+      closedMeetings?.[meetingId] ?? "open"
+    ];
   if (closed) text.detail = [text.detail, closed].filter(Boolean).join(" · ");
+  const posts = notice.payload_json.posts ?? [];
   const link = noticeLink(
     notice.kind,
     notice.meeting_id,
@@ -67,6 +78,41 @@ export function NoticeRow({
       </span>
     </>
   );
+  // Several posts left at once: one notice, and each post is its own link. The
+  // post of a meeting that was cancelled or passed only informs.
+  if (
+    notice.kind === "team_left_posts" &&
+    posts[0] &&
+    (leftPostCount(notice.payload_json) > 1 || closedText(posts[0].meetingId))
+  )
+    return (
+      <li className="tap-row notice-posts">
+        <div>{body}</div>
+        <ul aria-label="Puestos sin cubrir">
+          {posts.map((post) => {
+            const { title, detail } = leftPostText(post);
+            const over = closedText(post.meetingId);
+            return over ? (
+              <li key={post.assignmentId} className="tap-row notice-plain">
+                <span className="tap-row-text">
+                  <strong>{title}</strong>
+                  <small>{`${detail} · ${over}`}</small>
+                </span>
+              </li>
+            ) : (
+              <NoticeTapRow
+                key={post.assignmentId}
+                noticeId={notice.id}
+                unread={!notice.read_at}
+                href={leftPostLink(post)}
+                title={title}
+                detail={detail}
+              />
+            );
+          })}
+        </ul>
+      </li>
+    );
   return href ? (
     <NoticeTapRow
       key={notice.id}

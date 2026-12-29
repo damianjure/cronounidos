@@ -288,6 +288,7 @@ describe("availabilityError", () => {
     ["alreadyAssigned", "asignada"],
     ["notRequested", "noconsultada"],
     ["invalidDates", "fechas"],
+    ["nobodyToAsk", "nadie"],
     ["forbidden", "permiso"],
   ];
   for (const [key, expected] of table)

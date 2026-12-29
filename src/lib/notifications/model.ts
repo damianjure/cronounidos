@@ -78,14 +78,28 @@ export const noticeKind = z.enum([
   "lyrics_missing_reminder",
   // «¿Podés el …?»: only the date, the meeting may still be a draft.
   "availability_asked",
+  // Quien preguntó «¿Podés el…?»: cuántas personas respondieron, un solo aviso.
+  "availability_answered",
   // Publicar: un aviso por equipo al Responsable, con quiénes quedaron y qué falta.
   "team_published",
   // Dos días antes: quiénes de su equipo siguen sin responder, al Responsable.
   "team_pending",
   // Se canceló la reunión: el Responsable del equipo ya no tiene que prepararlo.
   "team_cancelled",
+  // Una persona dejó un equipo: un solo aviso con todos los puestos que dejó.
+  "team_left_posts",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
+// One post somebody left when they went out of a team.
+const leftPost = z.object({
+  assignmentId: z.uuid(),
+  meetingId: z.uuid(),
+  title: z.string(),
+  date: z.string(),
+  time: z.string().optional(),
+  role: z.string().optional(),
+});
+export type LeftPost = z.infer<typeof leftPost>;
 // Payload frozen by the database when the notice was created.
 const noticePayload = z.object({
   // A question about a date carries no title.
@@ -126,6 +140,8 @@ const noticePayload = z.object({
   proposedPerson: z.string().optional(),
   // Live messages: the text and who it was addressed to.
   message: z.string().optional(),
+  // Requests: which one, to open it from the notice of its answer.
+  requestId: z.uuid().optional(),
   audience: z.string().optional(),
   // Repertoire shared: what changed since the previous shared copy (A15).
   reshared: z.boolean().optional(),
@@ -151,8 +167,17 @@ const noticePayload = z.object({
   // reaches in place of a team without Responsable, and the teams it is about.
   standIn: z.boolean().optional(),
   teams: z.array(z.string()).optional(),
+  // «Respondieron 3 de 5»: people who answered, people asked, the days of the
+  // consultation (`date` is the first) and how many answers are still missing.
+  answered: z.number().optional(),
+  asked: z.number().optional(),
+  days: z.number().optional(),
+  missing: z.number().optional(),
   // The account that asked to be reviewed; an odd value never hides the notice.
   requested_by: z.uuid().optional().catch(undefined),
+  // «Dejó el equipo»: the posts this person may read now. Not in the row, which
+  // only has `count`: list_left_posts gives them (withLeftPosts).
+  posts: z.array(leftPost).optional().catch(undefined),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -271,6 +296,53 @@ function teamCancelled(p: AssignmentNotice["payload_json"]) {
       .join(" · "),
   };
 }
+/** What list_left_posts answers: the readable posts of each notice. */
+export const leftPostsRead = z.array(
+  z.object({ noticeId: z.uuid(), posts: z.array(leftPost) }),
+);
+/** Puts on each «dejó el equipo» the posts its reader may see today. */
+export function withLeftPosts(
+  notices: AssignmentNotice[],
+  read: z.infer<typeof leftPostsRead>,
+): AssignmentNotice[] {
+  const posts = new Map(read.map((r) => [r.noticeId, r.posts]));
+  return notices.map((n) =>
+    n.kind === "team_left_posts"
+      ? {
+          ...n,
+          payload_json: { ...n.payload_json, posts: posts.get(n.id) ?? [] },
+        }
+      : n,
+  );
+}
+/** Every post they left, also the ones this reader may not see. */
+export const leftPostCount = (p: AssignmentNotice["payload_json"]) =>
+  Math.max(p.count ?? 0, p.posts?.length ?? 0);
+/** «Guitarra» over «Culto · dom 4/1 · 10:00»; with no function, the meeting. */
+export function leftPostText(post: LeftPost) {
+  const title = titleWithoutDate(post.title, post.date);
+  const when = dayTime(post.date, post.time);
+  return post.role
+    ? { title: post.role, detail: `${title} · ${when}` }
+    : { title, detail: when };
+}
+export const leftPostLink = (post: LeftPost) =>
+  `/cronograma/${post.meetingId}/personas?asignar=${post.assignmentId}`;
+function teamLeft(p: AssignmentNotice["payload_json"]) {
+  const n = leftPostCount(p);
+  const only = p.posts?.[0];
+  return {
+    title: `${p.person ?? "Una persona"} dejó el equipo${p.team ? ` ${p.team}` : ""}`,
+    detail:
+      n > 1
+        ? `Quedaron ${n} puestos sin cubrir`
+        : only
+          ? `Quedó sin cubrir: ${leftPostText(only).title} · ${leftPostText(only).detail}`
+          : n
+            ? "Quedó 1 puesto sin cubrir"
+            : "",
+  };
+}
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
   const list = (label: string, items?: string[]) =>
@@ -289,11 +361,32 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return teamPending(p);
     case "team_cancelled":
       return teamCancelled(p);
+    case "team_left_posts":
+      return teamLeft(p);
     case "availability_asked": {
       const day = shortDayLabel(p.date);
       return {
         title: `¿Podés el ${day.charAt(0).toLowerCase() + day.slice(1)}?`,
         detail: p.activity ? `Es por: ${p.activity}.` : "Contestá si podés.",
+      };
+    }
+    case "availability_answered": {
+      const days = p.days ?? 1;
+      const missing = p.missing ?? 0;
+      return {
+        title: `${p.answered === 1 ? "Respondió" : "Respondieron"} ${p.answered ?? 0} de ${p.asked ?? 0}`,
+        detail: [
+          p.team,
+          days > 1
+            ? `${days} días, desde el ${dayTime(p.date)}`
+            : dayTime(p.date),
+          // With one day it is the difference the title already tells.
+          days > 1 &&
+            missing > 0 &&
+            `${missing === 1 ? "Falta" : "Faltan"} ${count(missing, "respuesta", "respuestas")}, contando cada día`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       };
     }
     case "assigned":
@@ -739,10 +832,21 @@ export function noticeLink(
   kind: NoticeKind,
   meetingId: string | null,
   assignmentId: string | null = null,
-  payload: { requested_by?: string } = {},
+  payload: {
+    requested_by?: string;
+    requestId?: string;
+    teamId?: string;
+    posts?: LeftPost[];
+    count?: number;
+  } = {},
 ) {
   if (kind === "note_received" || kind === "note_reply")
     return { href: "/bandeja?tab=leer", label: "Ver notas" };
+  if (kind === "availability_answered")
+    return {
+      href: `/mi-area/equipo?tab=disponibilidad&equipo=${payload.teamId ?? ""}`,
+      label: "Ver quién puede",
+    };
   if (kind === "team_person_requested")
     return { href: "/mi-area/equipo", label: "Ver el pedido" };
   if (
@@ -757,6 +861,11 @@ export function noticeLink(
       href: fichaPath(null, payload.requested_by),
       label: "Ver la cuenta",
     };
+  // Several posts: the row gives each its own link.
+  if (kind === "team_left_posts")
+    return payload.posts?.length === 1 && (payload.count ?? 1) === 1
+      ? { href: leftPostLink(payload.posts[0]), label: "Reemplazar" }
+      : null;
   if (!meetingId) return null;
   switch (kind) {
     case "lyrics_missing_reminder":
@@ -770,7 +879,10 @@ export function noticeLink(
     case "request_received":
       return { href: "/bandeja?tab=responder", label: "Ver pedidos" };
     case "request_answered":
-      return { href: "/bandeja?tab=enviado", label: "Ver pedidos" };
+      return {
+        href: `/bandeja?tab=enviado${payload.requestId ? `#pedido-${payload.requestId}` : ""}`,
+        label: "Ver pedidos",
+      };
     case "review_pending":
     case "review_returned":
       return { href: `/cronograma/${meetingId}`, label: "Abrir el editor" };

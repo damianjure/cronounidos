@@ -419,6 +419,19 @@ it("applying the migration again changes nothing", async () => {
       "utf8",
     ),
   );
+  // «Dejó el equipo» patches it last.
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218135100_dejo_el_equipo_un_aviso.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218135200_dejo_el_equipo_ajustes.sql",
+      "utf8",
+    ),
+  );
   await db.exec(
     readFileSync(
       "supabase/migrations/20270218124400_mail_provider_block_window.sql",

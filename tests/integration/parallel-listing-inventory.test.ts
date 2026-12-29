@@ -65,6 +65,10 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "no lista reuniones: dice si el envío a revisión o la devolución de UN programa sigue vigente para esa persona; cada hija se revisa por sí misma",
   "private.team_published_mail_open":
     "no lista reuniones: dice si el aviso de UNA reunión y equipo sigue vigente para esa persona, también de la hija",
+  "public.list_left_posts":
+    "los puestos que nombran mis propios avisos «dejó el equipo», también los de una hija: cada reunión pasa por revision_visible, que mira parent_meeting_id",
+  "private.expire_team_left_notices":
+    "no lista reuniones: retira el aviso «dejó el equipo» cuando cerraron todas las reuniones que nombra, también las hijas",
   "private.send_team_pending_notices":
     "aviso al Responsable de quién no respondió en su equipo, por programa publicado, también la hija: los lugares son de esa reunión concreta (misma regla que send_assignment_reminders)",
   "private.team_pending_mail_open":
@@ -79,6 +83,12 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "igual que remove_unavailability: carga a quien había dicho «puedo» en las reuniones de los días que dejan de ser «no puedo», de cualquier programa (el puesto ya pertenece a una reunión concreta)",
   "public.respond_availability":
     "asigna a quien dijo «puedo» al puesto libre de su función en las reuniones de ese día, de cualquier programa (el puesto ya pertenece a una reunión concreta)",
+  "private.has_team_post":
+    "no lista reuniones: dice sí o no, si la persona ya tiene puesto con ese equipo ese día, en cualquier programa (la regla que respond_availability repetía)",
+  "public.team_day_posts":
+    "la misma regla que private.has_team_post: persona, día y función del propio equipo, sin título ni id de la reunión, de cualquier programa",
+  "public.team_asked_days":
+    "no lista reuniones: el día de la reunión por la que se preguntó, y request_availability nunca liga una hija",
   "public.my_live_replacement_proposals":
     "propuestas dirigidas a la propia persona, en cualquier programa de la reunión",
   "public.meeting_time_overlaps":

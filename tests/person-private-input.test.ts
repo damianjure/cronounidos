@@ -86,37 +86,93 @@ describe("person create input carries birthday and note", () => {
 });
 
 describe("readPersonPrivate", () => {
-  const client = (rows: Record<string, unknown[]>, error?: string) =>
-    ({
-      from: (table: string) => ({
-        select: () => ({
-          eq: async () => ({
-            data: error ? null : rows[table],
-            error: error ? { code: error } : null,
-          }),
-        }),
-      }),
-    }) as never;
-  it("maps what RLS returned by person and never invents missing data", async () => {
-    const out = await readPersonPrivate(
-      client({
-        person_birthdays: [{ person_id: "p1", day: 5, month: 3, year: null }],
-        person_notes: [
-          { person_id: "p1", note: "n" },
-          { person_id: "p2", note: "m" },
-        ],
-      }),
+  const sheet = {
+    own: false,
+    note: "n",
+    birthday: { day: 5, month: 3, year: null },
+    accountBirthday: null,
+    invitation: { account: false, request: null, link: null },
+  };
+  const read = (answer: unknown) =>
+    readPersonPrivate(
+      { rpc: async () => answer } as never,
       "org",
+      "00000000-0000-4000-8000-000000000001",
     );
-    expect(out.get("p1")).toEqual({
-      birthday: { day: 5, month: 3, year: null },
-      note: "n",
+  it("keeps apart «failed», «not for you» and «nothing loaded»", async () => {
+    expect(await read({ data: null, error: { code: "42501" } })).toEqual({
+      state: "failed",
     });
-    expect(out.get("p2")).toEqual({ birthday: null, note: "m" });
-    expect(out.get("p3")).toBeUndefined();
+    expect(await read({ data: null, error: null })).toEqual({
+      state: "hidden",
+    });
+    expect(
+      await read({
+        data: { ...sheet, note: null, birthday: null },
+        error: null,
+      }),
+    ).toMatchObject({ state: "ready", data: { note: null, birthday: null } });
   });
-  it("fails closed: an error yields an empty map", async () => {
-    const out = await readPersonPrivate(client({}, "42501"), "org");
-    expect(out.size).toBe(0);
+  it("an answer it does not understand, or a thrown read, is a failure", async () => {
+    expect((await read({ data: false, error: null })).state).toBe("failed");
+    expect((await read({ data: { note: "n" }, error: null })).state).toBe(
+      "failed",
+    );
+    const thrown = await readPersonPrivate(
+      {
+        rpc: async () => {
+          throw new Error("network");
+        },
+      } as never,
+      "org",
+      "p",
+    );
+    expect(thrown.state).toBe("failed");
+  });
+  it("one birthday: the account's wins, the ficha's stands in without it", async () => {
+    expect(await read({ data: sheet, error: null })).toMatchObject({
+      data: {
+        birthday: { day: 5, month: 3, year: null },
+        birthdayFromAccount: false,
+      },
+    });
+    expect(
+      await read({
+        data: {
+          ...sheet,
+          accountBirthday: { day: 1, month: 12, year: 1990 },
+        },
+        error: null,
+      }),
+    ).toMatchObject({
+      data: {
+        birthday: { day: 1, month: 12, year: 1990 },
+        birthdayFromAccount: true,
+      },
+    });
+    // Without the year (not Admin, not the person) it is still the account's.
+    expect(
+      await read({
+        data: { ...sheet, accountBirthday: { day: 1, month: 12, year: null } },
+        error: null,
+      }),
+    ).toMatchObject({
+      data: {
+        birthday: { day: 1, month: 12, year: null },
+        birthdayFromAccount: true,
+      },
+    });
+  });
+  it("never hands over a note about the viewer", async () => {
+    expect(
+      await read({ data: { ...sheet, own: true }, error: null }),
+    ).toMatchObject({ data: { own: true, note: null } });
+  });
+});
+
+describe("noteInput line breaks", () => {
+  it("counts and stores what the person typed, not the \\r\\n of the form", () => {
+    expect(noteInput.parse("a\r\nb")).toBe("a\nb");
+    expect(noteInput.safeParse(`${"x\r\n".repeat(139)}xx`).success).toBe(true);
   });
 });

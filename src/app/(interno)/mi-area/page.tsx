@@ -19,6 +19,7 @@ const consultErrors: Record<string, string> = {
   fechas: "La fecha de la reunión ya pasó: no se puede consultar.",
   vacia: "Esa formación no tiene personas.",
   formacion: "Elegí una formación.",
+  nadie: "Ya tienen puesto ese día. No hace falta preguntarles.",
   tareas: TASKS_BLOCKED,
 };
 

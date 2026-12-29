@@ -122,11 +122,11 @@ describe("retirar a un Integrante", () => {
 
   it("avisa a la persona, al Responsable del equipo y a Programa, sin duplicar", async () => {
     expect(await notices(U.musicCollab, "member_removed")).toHaveLength(1);
-    const resp = await notices(U.musicResp, "replacement_needed");
+    const resp = await notices(U.musicResp, "team_left_posts");
     expect(resp).toHaveLength(1);
     expect(JSON.stringify(resp[0])).toContain("Ana");
-    expect(await notices(U.programResp, "replacement_needed")).toHaveLength(1);
-    expect(await notices(U.soundResp, "replacement_needed")).toHaveLength(0);
+    expect(await notices(U.programResp, "team_left_posts")).toHaveLength(1);
+    expect(await notices(U.soundResp, "team_left_posts")).toHaveLength(0);
   });
 
   it("queda en el historial con autor, fecha y asignaciones quitadas", async () => {
@@ -144,7 +144,7 @@ describe("retirar a un Integrante", () => {
 
   it("retirar a quien ya no está no hace nada ni avisa otra vez", async () => {
     await remove(U.admin, w.teams.music);
-    expect(await notices(U.musicResp, "replacement_needed")).toHaveLength(1);
+    expect(await notices(U.musicResp, "team_left_posts")).toHaveLength(1);
     expect(await notices(U.musicCollab, "member_removed")).toHaveLength(1);
   });
 
@@ -237,12 +237,13 @@ describe("dejar el equipo no es responder «No puedo»", () => {
     expect(kinds).not.toContain("changed:unavailable");
   });
 
-  it("el aviso a quien cubre el puesto dice que dejó el equipo", async () => {
-    const told = await w.db.query<{ left: string | null }>(
-      `select payload_json->>'leftTeam' as left from public.assignment_notifications where kind='planner_unavailable_response' and assignment_id='${ids.asgFuture}'`,
+  it("quien cubre el puesto recibe un aviso con el puesto, y ninguno de «no puede»", async () => {
+    const told = await w.db.query(
+      `select kind::text, payload_json->'count' as count, payload_json->'assignmentIds' as posts from public.assignment_notifications where user_id='${id(U.musicResp)}' and kind::text in ('planner_unavailable_response','replacement_needed','team_left_posts') and payload_json::text like '%${ids.asgFuture}%'`,
     );
-    expect(told.rows.length).toBeGreaterThan(0);
-    expect(told.rows.every((n) => n.left === "true")).toBe(true);
+    expect(told.rows).toEqual([
+      { kind: "team_left_posts", count: 1, posts: [ids.asgFuture] },
+    ]);
   });
 
   it("nadie llama directo a la función interna", async () => {

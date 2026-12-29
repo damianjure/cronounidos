@@ -138,6 +138,7 @@ describe("S21: «Nueva nota» writes first and folds the mentions", () => {
           teams: [{ id: "t", name: "Música" }],
           teamsTruncated: false,
           meetings: [],
+          reach: [],
           candidates: [{ userId: "a", name: "Ana", teams: ["Música"] }],
         },
       }),
