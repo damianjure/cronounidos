@@ -37,6 +37,17 @@ export function shortDayLabel(dateIso: string) {
   return `${day.charAt(0).toUpperCase()}${day.slice(1)} ${dayOfMonth}/${month}`;
 }
 
+/**
+ * Why somebody who had confirmed is asked again: «Cambió el día: antes era dom
+ * 24/01 · 11:00. ¿Podés igual?». Without the old time, only the day.
+ */
+export function dateChangeText(from: { date: string; time: string | null }) {
+  const before = [shortDayLabel(from.date).toLowerCase(), from.time]
+    .filter(Boolean)
+    .join(" · ");
+  return `Cambió el día: antes era ${before}. ¿Podés igual?`;
+}
+
 /** «Lun 14/12»; with the year («Dom 03/01/2027») when it is not `currentYear`. */
 export function shortDayLabelYear(dateIso: string, currentYear: string) {
   const label = shortDayLabel(dateIso);

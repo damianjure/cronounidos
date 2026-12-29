@@ -4,12 +4,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { prestartSummary } from "@/lib/live/presentation";
 import { LiveStartConfirm } from "@/components/live/live-start-confirm";
 
-// F15A (auditoría UX 14/12): quien avisó que no viene figura como «No puede».
-it("says «no puede» for who said they cannot come", () => {
+// The snapshot counts assignments: 13 people may owe 14 answers, so the notice
+// names answers and «Personas» names people.
+it("says it counts answers, not people", () => {
   expect(prestartSummary({ unavailable: 1, pending: 2 })).toBe(
-    "1 no puede · 2 sin responder",
+    "1 «No puedo» · 2 respuestas pendientes",
   );
-  expect(prestartSummary({ unavailable: 2, pending: 0 })).toBe("2 no pueden");
+  expect(prestartSummary({ unavailable: 2, pending: 0 })).toBe("2 «No puedo»");
+  expect(prestartSummary({ unavailable: 0, pending: 1 })).toBe(
+    "1 respuesta pendiente",
+  );
   expect(prestartSummary({ unavailable: 0, pending: 0 })).toBeNull();
   expect(prestartSummary(null)).toBeNull();
 });

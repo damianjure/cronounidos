@@ -22,6 +22,29 @@ it("roleLine names Admin, the team level or nothing", () => {
   expect(roleLine({ ...base, special: "consulta" })).toBe("Pastor");
 });
 
+it("roleLine names every team, once per level", () => {
+  const area = (name: string, level: "responsible" | "collaborator") => ({
+    teamId: name,
+    name,
+    level,
+  });
+  const line = (areas: ReturnType<typeof area>[], special = null as never) =>
+    roleLine({ ...base, special, areas });
+  expect(
+    line([area("Sonido", "responsible"), area("Multimedia", "responsible")]),
+  ).toBe("Responsable · Multimedia, Sonido");
+  expect(
+    line([area("Sonido", "collaborator"), area("Multimedia", "responsible")]),
+  ).toBe("Responsable · Multimedia · Integrante · Sonido");
+  // Pastor who also serves: both things.
+  expect(line([area("Música", "collaborator")], "consulta" as never)).toBe(
+    "Pastor · Integrante · Música",
+  );
+  expect(
+    roleLine({ ...base, admin: true, areas: [area("Música", "responsible")] }),
+  ).toBe("Admin");
+});
+
 it("counts nothing when the reads fail, never throws", async () => {
   porAprobar.mockRejectedValue(new Error("boom"));
   const counts = await loadMoreCounts(

@@ -135,6 +135,37 @@ export async function loadDateChange(
   }
 }
 
+/**
+ * The same notices for every upcoming meeting of the person, in one read and
+ * without knowing which ones first, so it runs next to them. Grouped by
+ * meeting: `dateChange` reads each group. A failed read leaves it empty.
+ */
+export async function loadDateChanges(
+  client: SupabaseClient,
+  userId: string,
+  today: string,
+) {
+  const byMeeting = new Map<string, unknown[]>();
+  try {
+    const read = await client
+      .from("assignment_notifications")
+      .select("meeting_id,payload_json")
+      .eq("user_id", userId)
+      .eq("kind", "schedule_changed")
+      .gte("payload_json->>date", today)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    for (const row of read.error ? [] : (read.data ?? []))
+      byMeeting.set(row.meeting_id, [
+        ...(byMeeting.get(row.meeting_id) ?? []),
+        row,
+      ]);
+  } catch {
+    // Only the reason is lost: the cards are drawn without it.
+  }
+  return byMeeting;
+}
+
 /** Null when the rows cannot be read: the card then links to «Responder». */
 export async function loadHomeTurn(
   meetingId: string,
