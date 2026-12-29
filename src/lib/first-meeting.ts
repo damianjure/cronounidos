@@ -39,12 +39,12 @@ export function firstMeetingCard(input: FirstMeetingInput) {
   const peopleDone = people !== null && people > 1;
   if (roles)
     steps.push({
-      name: "Roles de los equipos",
+      name: "Funciones de los equipos",
       done: rolesDone,
       detail: rolesDone
-        ? `${plural(roles.count, "rol", "roles")} en ${plural(roles.teams, "equipo", "equipos")}`
+        ? `${plural(roles.count, "función", "funciones")} en ${plural(roles.teams, "equipo", "equipos")}`
         : lockedTeams.length
-          ? `${joined(lockedTeams)}: ${lockedTeams.length === 1 ? "lo" : "los"} carga Admin o su responsable`
+          ? `${joined(lockedTeams)}: ${lockedTeams.length === 1 ? "la" : "las"} carga Admin o su responsable`
           : "Qué hace cada persona",
     });
   if (people !== null)
@@ -63,7 +63,7 @@ export function firstMeetingCard(input: FirstMeetingInput) {
   steps.push({ name: "Publicar", done: false, detail: "Recién ahí se avisa" });
   const action =
     roles && !rolesDone && input.canEditRoles
-      ? { label: "Cargar los roles", href: "/personas/roles" }
+      ? { label: "Cargar las funciones", href: "/personas/roles" }
       : people !== null && !peopleDone && input.canAddPeople
         ? { label: "Cargar personas", href: "/personas/cargar" }
         : draft

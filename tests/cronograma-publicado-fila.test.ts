@@ -2,6 +2,8 @@
 // how many songs and parallel activities it has, and the heading says when the
 // meeting ends and how long it lasts.
 import { describe, expect, it, vi } from "vitest";
+import { editorAgenda } from "@/lib/agenda/model";
+import { demoEditor } from "@/lib/editor/demo";
 import { prerender } from "react-dom/static";
 import { createElement } from "react";
 
@@ -98,10 +100,29 @@ describe("/ver program row: songs and parallel activities", () => {
   it("counts parallel activities", async () => {
     const out = await row(
       block({
-        sections: [{ title: "Actividades paralelas", items: items(2) }],
+        sections: [{ title: "Actividades en simultáneo", items: items(2) }],
       }),
     );
-    expect(out).toContain("Música · 2 paralelas");
+    expect(out).toContain("Música · 2 en simultáneo");
+  });
+
+  it("counts them on the program the editor really builds", async () => {
+    const { snapshot, catalog } = demoEditor();
+    const sub = {
+      clientKey: "s",
+      title: "Ofrenda",
+      teamId: null,
+      personId: null,
+      offsetSeconds: 0,
+      durationSeconds: 60,
+      notes: "",
+      fieldSchema: [],
+      customFields: {},
+    };
+    snapshot.blocks[0].subactivities = [sub];
+    expect(await row(editorAgenda(snapshot, catalog)[0])).toContain(
+      "1 en simultáneo",
+    );
   });
 });
 

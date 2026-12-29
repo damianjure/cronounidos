@@ -6,7 +6,7 @@ import { requireAccess } from "@/lib/auth";
 import { suggestedRoles } from "@/lib/role-suggestions";
 import { permissionRpc } from "@/lib/permission-rpc";
 
-export const metadata = { title: "Roles" };
+export const metadata = { title: "Funciones" };
 
 export default async function BulkRoles({
   searchParams,
@@ -60,11 +60,11 @@ export default async function BulkRoles({
         Inicio
       </Link>
       <div className="page-heading">
-        <h1>Roles</h1>
+        <h1>Funciones</h1>
       </div>
       {saved && (
         <p className="notice" role="status">
-          Roles guardados.
+          Funciones guardadas.
         </p>
       )}
       {/* The key starts the form over once the saved roles leave the list. */}

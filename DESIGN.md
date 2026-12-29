@@ -60,6 +60,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 **Un solo nombre para cada cosa (22/12/2026, aprobado por el propietario):**
 
 - **«Actividad»**, nunca «bloque», para cada renglón del programa: también en plantillas, material, indicaciones, permisos y avisos. Donde este documento dice «bloque» en un texto de pantalla, vale «actividad». Lo vigila `tests/vocabulario.test.ts`.
+- **«Rol», «función» y «puesto»** (29/12/2026): **rol** es Responsable, Integrante, Admin o Pastor; **función**, lo que alguien sabe hacer (Guitarra); **puesto**, el lugar a cubrir en una reunión. Una actividad dentro de otra va «en simultáneo», nunca «paralela»; «Programa paralelo» es otra cosa, una reunión con su propio vivo. Lo vigila `tests/vocabulario.test.ts`.
 - **«Publicada»** para la reunión. «Publicado» queda para el programa, el cronograma y el ensayo.
 - **«Diciembre de 2026»**: el mes con su año lleva «de» y mayúscula. Sale de `monthTitle` (`src/lib/availability/calendar.ts`).
 - **«2 h 17 min»**, nunca «137 min»: desde una hora se dice en horas. Excepciones: el número grande del cierre («1 h 15», boceto aprobado) y las comparaciones cortas («28 de 30 min»).

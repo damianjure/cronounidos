@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { demoEditor } from "@/lib/editor/demo";
 import { freeBlock } from "@/lib/editor/model";
+import { cssValue } from "./helpers/css-rules";
 
 const render = (free = false) => {
   const { snapshot, catalog } = demoEditor();
@@ -22,7 +23,7 @@ const render = (free = false) => {
 // Everything the detail has always offered, in the order it is written.
 const SECTIONS = [
   "Nombre de la actividad",
-  "Nota privada",
+  "Nota para Coordinación",
   "Indicación para en vivo",
   "Responsables (",
   "En orden · ",
@@ -66,7 +67,7 @@ it("the detail has four tabs: Datos, Personas, Canciones, Más", () => {
 it("each section sits in exactly one tab", () => {
   const g = groups(render());
   expect(Object.keys(g)).toEqual(["datos", "personas", "canciones", "mas"]);
-  expect(g.datos).toContain("Nota privada");
+  expect(g.datos).toContain("Nota para Coordinación");
   expect(g.datos).toContain("Indicación para en vivo");
   expect(g.personas).toContain("Responsables (");
   expect(g.canciones).toContain("En orden · ");
@@ -80,7 +81,7 @@ it("each section sits in exactly one tab", () => {
   ])
     expect(g.mas).toContain(text);
   // Each body is cut at the next tab marker, so a section cannot sit in two.
-  expect(g.personas).not.toContain("Nota privada");
+  expect(g.personas).not.toContain("Nota para Coordinación");
   expect(g.canciones).not.toContain("Responsables (");
   expect(g.mas).not.toContain("En orden · ");
 });
@@ -119,7 +120,14 @@ it("Subir y Bajar están en el menú «···» de la hoja, no en una fila propi
   );
 });
 
-it("Nombre y Minutos comparten fila, con «−» y «+» de a 5, y Datos no se pliega", () => {
+it("Nombre va a todo el ancho en la hoja del celular y comparte fila con Minutos en escritorio", () => {
+  const columns = (selector: string) =>
+    cssValue(selector, "grid-template-columns");
+  expect(columns(".detail-sheet .name-minutes")).toBe("minmax(0, 1fr)");
+  expect(columns(".name-minutes")).toBe("minmax(0, 1fr) auto");
+});
+
+it("Minutos lleva «−» y «+» de a 5, y Datos no se pliega", () => {
   const datos = groups(render()).datos;
   expect(datos).toContain("name-minutes");
   expect(datos).toContain('aria-label="Quitar 5 minutos"');
@@ -131,13 +139,13 @@ it("Nombre y Minutos comparten fila, con «−» y «+» de a 5, y Datos no se p
   expect(datos).not.toContain("Actividad visible en");
 });
 
-it("la nota privada vacía es «+ Nota privada» y con texto el campo ya está abierto", () => {
+it("la nota vacía es «+ Nota para Coordinación» y con texto el campo ya está abierto", () => {
   const empty = groups(
     renderWith((b) => {
       b.notes = "";
     }),
   ).datos;
-  expect(empty).toContain("+ Nota privada");
+  expect(empty).toContain("+ Nota para Coordinación");
   expect(empty).not.toContain("<textarea");
   const filled = groups(
     renderWith((b) => {
@@ -146,7 +154,7 @@ it("la nota privada vacía es «+ Nota privada» y con texto el campo ya está a
   ).datos;
   expect(filled).toContain("<textarea");
   expect(filled).toContain("Nota ficticia");
-  expect(filled).not.toContain("+ Nota privada");
+  expect(filled).not.toContain("+ Nota para Coordinación");
 });
 
 it("Canciones: el tono va en la fila de cada canción y el catálogo es a pedido", () => {

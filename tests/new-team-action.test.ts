@@ -142,7 +142,7 @@ describe("createTeam", () => {
     const first = await createTeam({ name: "Jóvenes", roles: ["Guía"] });
     expect(first).toEqual({
       ok: false,
-      message: "El equipo quedó creado. Faltó guardar los roles.",
+      message: "El equipo quedó creado. Faltó guardar las funciones.",
       saved: team,
     });
     m.rpc.mockClear();
@@ -187,7 +187,7 @@ describe("createTeam", () => {
     expect((await send("")).ok).toBe(true);
     expect(await send("Otro")).toEqual({
       ok: false,
-      message: "Hasta 30 roles por vez.",
+      message: "Hasta 30 funciones por vez.",
     });
   });
 

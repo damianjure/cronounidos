@@ -243,6 +243,7 @@ export default async function People({
     personRequests,
     porAprobar,
     naming,
+    readable,
   ] = await Promise.all([
     teamPermissions(
       teams,
@@ -293,7 +294,29 @@ export default async function People({
           }),
         )
       : [],
+    // Which teams this account reads in full (null: the whole church). Of the
+    // others only a few rows arrive, and counting them would be wrong. A failed
+    // answer leaves the figure out.
+    view === "equipos"
+      ? Promise.all(
+          [null, ...teams.map((t) => t.id)].map(async (team) => {
+            const { data } = await permissionRpc(a.client, "has_permission", {
+              p_org: a.orgId,
+              p_permission: "read_people",
+              p_team: team,
+            });
+            return data === true ? [team] : [];
+          }),
+        )
+      : [],
   ]);
+  // The same rules as the database: functions go by «read_people» on the team
+  // (policy of `roles`); people, by that permission for the whole church or by
+  // belonging to the active team (private.can_view_directory_person).
+  const reads = new Set(readable.flat());
+  const ownTeams = new Set(nav?.areas.map((area) => area.teamId));
+  const readsMembers = (team: Team) =>
+    reads.has(null) || (team.active && ownTeams.has(team.id));
   if (generalRolesResult.error)
     throw new Error("No se pudieron verificar los permisos del equipo.");
   const mayEditGeneralRoles = Boolean(generalRolesResult.data);
@@ -438,7 +461,7 @@ export default async function People({
       )}
       {view === "equipos" && (mayEditTeams || mayEditGeneralRoles) && (
         <Link className="button button-outline" href="/personas/roles">
-          Cargar varios roles
+          Cargar varias funciones
         </Link>
       )}
       <PersonasTabs
@@ -535,12 +558,16 @@ export default async function People({
               id: team.id,
               name: team.name,
               active: team.active,
-              members: members.filter(
-                (m) =>
-                  m.team_id === team.id &&
-                  people.some((p) => p.id === m.person_id),
-              ).length,
-              roles: roles.filter((r) => r.team_id === team.id).length,
+              members: readsMembers(team)
+                ? members.filter(
+                    (m) =>
+                      m.team_id === team.id &&
+                      people.some((p) => p.id === m.person_id),
+                  ).length
+                : null,
+              roles: reads.has(team.id)
+                ? roles.filter((r) => r.team_id === team.id).length
+                : null,
               lead: people
                 .filter((p) =>
                   (referencesOfPerson.get(p.id) ?? []).some(
@@ -727,7 +754,7 @@ export default async function People({
                           {ROLE_IN_USE}
                         </p>
                       )}
-                      <h3>Roles del equipo</h3>
+                      <h3>Funciones del equipo</h3>
                       <ul className="directory-list">
                         {roles
                           .filter((role) => role.team_id === team.id)
@@ -736,14 +763,16 @@ export default async function People({
                               <span>
                                 <strong>{role.name}</strong>
                                 {!role.active && (
-                                  <small className="muted">Rol inactivo</small>
+                                  <small className="muted">
+                                    Función inactiva
+                                  </small>
                                 )}
                               </span>
                               {can(team.id, "edit") && (
                                 <details>
-                                  <summary>Gestionar rol</summary>
+                                  <summary>Gestionar función</summary>
                                   <details>
-                                    <summary>Editar rol</summary>
+                                    <summary>Editar función</summary>
                                     <DirectoryForm
                                       kind="roles"
                                       item={role}
@@ -761,11 +790,15 @@ export default async function People({
                           ))}
                       </ul>
                       {!roles.some((r) => r.team_id === team.id) && (
-                        <p className="muted">Sin roles definidos.</p>
+                        <p className="muted">
+                          {reads.has(null) || reads.has(team.id)
+                            ? "Sin funciones definidas."
+                            : "No podés ver las funciones de este equipo."}
+                        </p>
                       )}
                       {can(team.id, "edit") && (
                         <details>
-                          <summary>Agregar rol</summary>
+                          <summary>Agregar función</summary>
                           <DirectoryForm kind="roles" teamId={team.id} />
                         </details>
                       )}
@@ -784,19 +817,19 @@ export default async function People({
               <>
                 {roles.some((role) => role.team_id === null) && (
                   <section>
-                    <h3>Roles generales</h3>
+                    <h3>Funciones generales</h3>
                     <ul className="directory-list">
                       {roles
                         .filter((role) => role.team_id === null)
                         .map((role) => (
                           <li key={role.id}>
                             <strong>{role.name}</strong>
-                            {!role.active && " (inactivo)"}
+                            {!role.active && " (inactiva)"}
                             {mayEditGeneralRoles && (
                               <details>
-                                <summary>Gestionar rol general</summary>
+                                <summary>Gestionar función general</summary>
                                 <details>
-                                  <summary>Editar rol</summary>
+                                  <summary>Editar función</summary>
                                   <DirectoryForm
                                     kind="roles"
                                     item={role}
@@ -813,7 +846,7 @@ export default async function People({
                 )}
                 {mayEditGeneralRoles && (
                   <details>
-                    <summary>Agregar rol general</summary>
+                    <summary>Agregar función general</summary>
                     <DirectoryForm kind="roles" teamId={null} />
                   </details>
                 )}

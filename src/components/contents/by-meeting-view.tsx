@@ -52,6 +52,10 @@ function Checklist({ meeting }: { meeting: MeetingContents }) {
   );
 }
 
+/** Something is loaded; a series alone is not content. */
+const hasContents = (m: MeetingContents) =>
+  Boolean(m.message) || m.songs + m.announcements + m.resources > 0;
+
 function Meeting({
   meeting,
   compact,
@@ -78,10 +82,14 @@ function Meeting({
                 ? "Falta 1"
                 : `Faltan ${meeting.missing.length}`}
             </StatusPill>
-          ) : (
+          ) : hasContents(meeting) ? (
             <StatusPill tone="ok" icon="check">
               Completo
             </StatusPill>
+          ) : (
+            <span className="st" data-tone="neutral">
+              Sin contenidos
+            </span>
           ))}
       </div>
       {compact ? (

@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
 
@@ -163,6 +163,65 @@ it("es una fila compacta: estado, «Responder» y las tres respuestas adentro", 
   );
   expect(html).not.toContain("home-step ");
   expect(html).not.toContain("emphasis-card");
+});
+
+describe("cambió el día de la reunión", () => {
+  const moved = (previousTime?: string) => ({
+    payload_json: {
+      date: "2099-01-04",
+      previousDate: "2098-12-28",
+      previousTime,
+    },
+  });
+  // The notices are the only list read here; the other tables stay as they are.
+  const withNotices = async (read: () => unknown) => {
+    const access = await m.access();
+    const asked = vi.fn();
+    const from = access.client.from;
+    m.access.mockResolvedValue({
+      ...access,
+      client: {
+        ...access.client,
+        from: (table: string) => {
+          if (table !== "assignment_notifications") return from(table);
+          asked();
+          const q: Record<string, unknown> = {};
+          for (const k of ["select", "eq", "order"]) q[k] = () => q;
+          q.limit = async () => read();
+          return q;
+        },
+      },
+    });
+    return asked;
+  };
+  const text = "Cambió el día: antes era dom 28/12 · 11:00. ¿Podés igual?";
+
+  it("mientras espera respuesta dice por qué se la piden de nuevo", async () => {
+    const asked = await withNotices(() => ok([moved("11:00")]));
+    const summary = (await draw()).split("</summary>")[0];
+    expect(summary).toContain(text);
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
+  it("sin la hora vieja, solo el día", async () => {
+    await withNotices(() => ok([moved()]));
+    expect(await draw()).toContain("antes era dom 28/12. ¿Podés igual?");
+  });
+
+  it("ya contestada no lo dice ni lo lee", async () => {
+    const asked = await withNotices(() => ok([moved("11:00")]));
+    answers.my_assignment_calendar = ok([calendarRow({ status: "confirmed" })]);
+    expect(await draw()).not.toContain("Cambió el día");
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("si la lectura falla, «Te toca» sale como siempre", async () => {
+    await withNotices(() => ({ data: null, error: { message: "down" } }));
+    const html = await draw();
+    expect(html).toMatch(OWN_POST);
+    expect(html).toContain(">Confirmar</button>");
+    expect(html).not.toContain("Cambió el día");
+  });
 });
 
 it("solo muestra lo propio: las filas y el nombre de otra persona no salen", async () => {

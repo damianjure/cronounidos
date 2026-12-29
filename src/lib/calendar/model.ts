@@ -80,7 +80,7 @@ export function summary(row: CalendarMeeting) {
   const label =
     percentage === null
       ? "Sin puestos requeridos"
-      : `${percentage}% · ${row.confirmed}/${row.total} confirmados${row.criticalMissing ? " · Falta un rol crítico" : ""}`;
+      : `${percentage}% · ${row.confirmed}/${row.total} confirmados${row.criticalMissing ? " · Falta un puesto crítico" : ""}`;
   return { percentage, color, label };
 }
 export function monthRange(month: string) {

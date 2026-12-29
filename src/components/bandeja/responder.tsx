@@ -317,6 +317,9 @@ export function BandejaResponder({
                     <strong>{meeting?.title}</strong>
                     <small>
                       {meeting ? `${dateLabel(meeting.date)} · ` : ""}
+                      {meeting?.movedFrom && waiting > 0
+                        ? "cambió el día · "
+                        : ""}
                       {waiting} por contestar
                     </small>
                   </summary>

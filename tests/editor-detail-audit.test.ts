@@ -44,17 +44,17 @@ const messageFor = (offset: number, duration: number) => {
 describe("F05: the duration warning names the sub-activity", () => {
   it("too long for its start: says the interval and the longest duration", () => {
     expect(messageFor(30, 60)).toBe(
-      "«Ofrenda» va del segundo 30 al 90 y «Alabanza» dura 60: poné su duración en 30 o menos.",
+      "«Ofrenda» va de 30 s a 1 min 30 s y «Alabanza» dura 1 min: poné «Dura» en 30 s o menos.",
     );
   });
   it("starts after the block ends: says the latest start", () => {
     expect(messageFor(70, 20)).toBe(
-      "«Ofrenda» va del segundo 70 al 90 y «Alabanza» dura 60: poné su comienzo en 40 o menos.",
+      "«Ofrenda» va de 1 min 10 s a 1 min 30 s y «Alabanza» dura 1 min: poné «Empieza a los» en 40 s o menos.",
     );
   });
   it("neither field alone fixes it: says both", () => {
     expect(messageFor(70, 80)).toBe(
-      "«Ofrenda» va del segundo 70 al 150 y «Alabanza» dura 60: poné su comienzo en 0 y su duración en 60 o menos.",
+      "«Ofrenda» va de 1 min 10 s a 2 min 30 s y «Alabanza» dura 1 min: poné «Empieza a los» en 0 min y «Dura» en 1 min o menos.",
     );
   });
   it("fits exactly: no warning", () => {
@@ -62,8 +62,8 @@ describe("F05: the duration warning names the sub-activity", () => {
   });
 });
 
-it("F06A: the start field names the block start as reference, in seconds", () => {
-  const block = { ...emptyBlock("Alabanza"), subactivities: [sub(0, 30)] };
+it("simultaneous activities are in minutes, and one that is not whole is written out", () => {
+  const block = { ...emptyBlock("Alabanza"), subactivities: [sub(90, 300)] };
   const html = renderToStaticMarkup(
     h(DetailPanel, {
       active: block,
@@ -90,5 +90,13 @@ it("F06A: the start field names the block start as reference, in seconds", () =>
       edit: vi.fn(),
     } as unknown as Parameters<typeof DetailPanel>[0]),
   );
-  expect(html).toContain("Comienza (segundos desde el inicio de la actividad)");
+  expect(html).toContain("Empieza a los (minutos)");
+  expect(html).toContain("Dura (minutos)");
+  expect(html).not.toContain("segundos");
+  expect(html).toContain('value="1.5"');
+  expect(html).toContain(">1 min 30 s<");
+  // The five whole minutes need no second reading.
+  expect(html).toContain('value="5"');
+  expect(html).not.toContain(">5 min<");
+  expect(html).toContain("No aparecen en En vivo.");
 });

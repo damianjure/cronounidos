@@ -216,8 +216,8 @@ it("omits zero confirmation categories from the prestart notice", () => {
     confirmations: { pending: 4, unavailable: 0 },
   };
   const html = renderToStaticMarkup(h(LiveConsole, { initial }));
-  expect(html).toContain("Antes de empezar: 4 sin responder");
-  expect(html).not.toContain("0 no puede");
+  expect(html).toContain("Antes de empezar: 4 respuestas pendientes");
+  expect(html).not.toContain("«No puedo»");
 });
 
 it("the stage scales the clock, the title and the status up for a distant reader", () => {

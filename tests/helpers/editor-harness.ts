@@ -99,6 +99,9 @@ export const reactHooks = {
   useCallback(fn: unknown, deps: unknown[]) {
     return reactHooks.useMemo(() => fn, deps);
   },
+  useTransition() {
+    return [false, (run: () => unknown) => void run()];
+  },
   useEffect(run: () => unknown, deps?: unknown[]) {
     const at = current.effect++;
     const previous = current.effects[at];
@@ -113,6 +116,7 @@ export const reactHooks = {
 export const env = {
   mobile: false,
   push: vi.fn<(href: string) => void>(),
+  refresh: vi.fn<() => void>(),
   confirm: vi.fn<(options: unknown) => Promise<boolean>>(),
   askReason: vi.fn(),
   toast: Object.assign(vi.fn(), {
@@ -151,7 +155,9 @@ export const mocks = {
       return null;
     },
   }),
-  navigation: () => ({ useRouter: () => ({ push: env.push }) }),
+  navigation: () => ({
+    useRouter: () => ({ push: env.push, refresh: env.refresh }),
+  }),
   sonner: () => ({ toast: env.toast }),
   mobileLayout: () => ({ useMobileLayout: () => env.mobile }),
   worship: () => ({ useWorshipView: () => null }),
@@ -242,6 +248,7 @@ export function resetEnv() {
   env.backup.stale = false;
   env.editGuard = undefined;
   env.sensors = [];
+  env.refresh.mockReset();
   env.confirm.mockResolvedValue(true);
   env.actions.loadPublishNotified.mockResolvedValue(null);
 }

@@ -2,7 +2,7 @@
 // operations of the editor, driven through what the whole screen renders.
 import "./helpers/editor-mocks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createElement as h } from "react";
+import { createElement as h, useState } from "react";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { demoEditor } from "@/lib/editor/demo";
 import type { EditorSnapshot } from "@/lib/editor/model";
@@ -92,6 +92,72 @@ describe("publishing", () => {
     expect(onPublished).not.toHaveBeenCalled();
   });
 
+  it("reads the page again once it is published, and keeps the notice and the draft", async () => {
+    // The page around the editor: a refresh brings its data from the server.
+    let answer = () => {};
+    function Page() {
+      const [server, setServer] = useState({
+        initial: snapshot,
+        line: "Todo cubierto",
+      });
+      env.refresh.mockImplementation(() => {
+        answer = () =>
+          setServer({
+            initial: {
+              ...snapshot,
+              version: snapshot.version + 1,
+              metadata: { ...snapshot.metadata, title: "Del servidor" },
+            },
+            line: "Faltan 2 requeridos",
+          });
+      });
+      return h(MeetingEditor, {
+        initial: server.initial,
+        catalog,
+        statusLine: h("p", null, server.line),
+      });
+    }
+    env.backup.offered = snapshot;
+    const screen = await mount(h(Page));
+    await click(screen, "Publicar");
+    expect(env.refresh).toHaveBeenCalledTimes(1);
+    expect(screen.textContent()).toContain("Todo cubierto");
+    answer();
+    await screen.settle();
+    expect(screen.textContent()).toContain("Faltan 2 requeridos");
+    expect(screen.textContent()).not.toContain("Todo cubierto");
+    expect(screen.byType("PublishedNext")).toHaveLength(1);
+    // A copy still asks before replacing what was published here.
+    env.confirm.mockResolvedValueOnce(false);
+    await click(screen, "Restaurar");
+    expect(env.confirm.mock.lastCall![0]).toMatchObject({
+      title: "¿Restaurar la copia?",
+    });
+
+    // Written while a refresh is on its way: it is not replaced.
+    const title = () =>
+      screen.all(
+        (node) => node.type === "input" && node.props.maxLength === 200,
+      )[0];
+    expect(title().props.value).toBe(snapshot.metadata.title);
+    await screen.fire(title(), "onChange", {
+      target: { value: "Escribiendo" },
+    });
+    answer();
+    await screen.settle();
+    expect(title().props.value).toBe("Escribiendo");
+  });
+
+  it("does not read the page again when saving or when publishing fails", async () => {
+    const screen = await open();
+    await screen.fire(screen.byType("SortableBlock")[0], "onMove", 1);
+    expect(env.actions.saveMeeting.mock.calls[0][1]).toBe(false);
+    env.actions.saveMeeting.mockResolvedValue({ ok: false, message: "No." });
+    await click(screen, "Publicar");
+    expect(env.actions.saveMeeting.mock.calls[1][1]).toBe(true);
+    expect(env.refresh).not.toHaveBeenCalled();
+  });
+
   it("moves practice on and says nothing when cancelled", async () => {
     const onPublished = vi.fn();
     const screen = await open({ demo: true, practice: { onPublished } });
@@ -106,6 +172,7 @@ describe("publishing", () => {
       cancelLabel: "Seguir editando",
     });
     expect(onPublished).toHaveBeenCalledTimes(1);
+    expect(env.refresh).not.toHaveBeenCalled();
     expect(env.toast.success).not.toHaveBeenCalled();
     expect(screen.byType("PublishedNext")).toEqual([]);
   });
@@ -348,7 +415,7 @@ describe("block operations", () => {
       1,
     );
     expect(env.toast).toHaveBeenCalledWith(
-      "Paralela agregada. Tocá la actividad para editarla.",
+      "Actividad en simultáneo agregada. Tocá la actividad para editarla.",
     );
   });
 

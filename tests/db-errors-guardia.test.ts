@@ -35,6 +35,8 @@ export function textDecisions(source: string, registered = texts) {
   const hits: string[] = [];
   source.split("\n").forEach((line, i) => {
     for (const text of registered) {
+      // The pattern needs the literal text: skip the costly regex without it.
+      if (!line.includes(text)) continue;
       const literal = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (decision(literal).test(line)) hits.push(`${i + 1}: ${line.trim()}`);
     }

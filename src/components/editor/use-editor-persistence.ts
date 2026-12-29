@@ -8,6 +8,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   saveMeeting,
@@ -47,6 +48,7 @@ export function useEditorPersistence({
   demo: boolean;
   practice?: { onPublished: (snapshot: EditorSnapshot) => void };
 }) {
+  const router = useRouter();
   // A publish in this visit replaces what the server answered on load.
   const [publishedPublic, setPublishedPublic] = useState<boolean | null>(null);
   const [review, setReview] = useState<MeetingReview>(initialReview);
@@ -160,6 +162,10 @@ export function useEditorPersistence({
         void loadPublishNotified(result.snapshot.meetingId)
           .then(setNotified)
           .catch(() => {});
+        // A new date asks everybody again: what the server drew around the
+        // editor (the coverage line) is read again. The draft on screen and
+        // «Cambios publicados» are client state and stay.
+        router.refresh();
       }
       if (publish) practice?.onPublished(result.snapshot);
       if (publish) {

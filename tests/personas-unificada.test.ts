@@ -137,12 +137,19 @@ describe("read permissions do not change", () => {
     expect(page).toContain('rpc("can_view_people"');
     expect(page).toContain('p_permission: "administer"');
     expect(page).toContain("personasTabs({");
-    // The only permissions read are the ones the screen already read.
+    // Reading a permission opens nothing: «read_people» only decides which teams
+    // are counted (29/12/2026), with the rule the database already applies.
     const asked = [...page.matchAll(/p_permission: "([a-z_]+)"/g)].map(
       (x) => x[1],
     );
     expect(new Set(asked)).toEqual(
-      new Set(["assign", "edit_roles", "administer", "manage_contacts"]),
+      new Set([
+        "assign",
+        "edit_roles",
+        "administer",
+        "manage_contacts",
+        "read_people",
+      ]),
     );
   });
   it("the ficha asks the same two answers before showing anything", () => {

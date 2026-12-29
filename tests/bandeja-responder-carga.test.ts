@@ -132,6 +132,110 @@ beforeEach(() => {
   });
 });
 
+describe("the day of a meeting changed", () => {
+  const notice = (meeting: number, previousDate: string) => ({
+    meeting_id: id(meeting),
+    payload_json: { date: FUTURE, previousDate, previousTime: "11:00" },
+  });
+  const meetingAt = (n: number, status: string) => ({
+    ...pendingMeeting,
+    meetingId: id(n),
+    own: [{ ...pendingMeeting.own[0], id: id(100 + n), status }],
+  });
+  const reading = (answer: () => unknown) => {
+    const reads: { filters: unknown[][] }[] = [];
+    const base = client as unknown as { from: (t: string) => unknown };
+    return {
+      reads,
+      client: {
+        rpc: m.rpc,
+        from: (table: string) => {
+          const filters: unknown[][] = [];
+          const q: Record<string, unknown> = {};
+          for (const k of ["select", "eq", "gte", "order", "limit"])
+            q[k] = (...args: unknown[]) => {
+              filters.push([k, ...args]);
+              if (args[1] === "schedule_changed") {
+                reads.push({ filters });
+                q.then = (done: (v: unknown) => unknown) => done(answer());
+              }
+              return q;
+            };
+          q.then = (done: (v: unknown) => unknown) =>
+            done({ data: [], error: null });
+          return table === "assignment_notifications" ? q : base.from(table);
+        },
+      } as never,
+    };
+  };
+  const many = () =>
+    m.confirmar.mockResolvedValue({
+      ownPersonId: id(3),
+      meetings: [
+        meetingAt(1, "pending"),
+        meetingAt(2, "unsure"),
+        meetingAt(3, "confirmed"),
+        meetingAt(4, "pending"),
+      ],
+      proposals: [],
+      failed: false,
+      proposalsFailed: false,
+    });
+  const data = [
+    notice(1, "2099-02-24"),
+    notice(2, "2099-02-25"),
+    notice(3, "2099-02-26"),
+  ];
+
+  it("one read of the person's own notices serves every waiting card", async () => {
+    many();
+    const { client, reads } = reading(() => ({ data, error: null }));
+    const load = await loadBandeja({ ...reader, client, dateChanges: true });
+    expect(load.meetings.map((x) => x.movedFrom)).toEqual([
+      { date: "2099-02-24", time: "11:00" },
+      { date: "2099-02-25", time: "11:00" },
+      // Already answered, and one that did not move.
+      null,
+      null,
+    ]);
+    expect(reads).toHaveLength(1);
+    expect(reads[0].filters).toContainEqual(["eq", "user_id", "u"]);
+  });
+
+  it("runs next to the turns, not after them", async () => {
+    let turns: (value: unknown) => void = () => {};
+    m.confirmar.mockReturnValue(new Promise((done) => (turns = done)));
+    const { client, reads } = reading(() => ({ data, error: null }));
+    const loading = loadBandeja({ ...reader, client, dateChanges: true });
+    await new Promise((done) => setTimeout(done));
+    expect(reads).toHaveLength(1);
+    turns({ ownPersonId: id(3), meetings: [], proposals: [] });
+    await loading;
+  });
+
+  it("a failed read leaves the cards as they were", async () => {
+    many();
+    for (const answer of [
+      () => ({ data: null, error: { message: "down" } }),
+      () => {
+        throw new Error("network");
+      },
+    ]) {
+      const { client } = reading(answer);
+      const load = await loadBandeja({ ...reader, client, dateChanges: true });
+      expect(load.failed).toEqual([]);
+      expect(load.meetings).toHaveLength(4);
+      expect(load.meetings.every((x) => x.movedFrom === null)).toBe(true);
+    }
+  });
+
+  it("who only counts does not ask", async () => {
+    const { client, reads } = reading(() => ({ data, error: null }));
+    await loadBandeja({ ...reader, client });
+    expect(reads).toHaveLength(0);
+  });
+});
+
 describe("loadBandeja", () => {
   it("reads only what a plain member may have: no reviews, accounts or team requests", async () => {
     const load = await loadBandeja(reader);

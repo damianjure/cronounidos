@@ -123,6 +123,18 @@ it("opens the moment that was just saved, and the only one there is", async () =
     /open=""[^>]*><summary><span class="team-dot"[^>]*>.*?<\/span><span class="tap-row-text"><strong>Momento 1/,
   );
 });
+it("calls it «Nota para el equipo» and says who reads it, while writing", async () => {
+  withBlocks([block(1)]);
+  const html = await render();
+  expect(html).toContain('aria-label="Nota para el equipo"');
+  expect(html).toContain(
+    "Pueden leerla todo el equipo Sonido, Coordinación y Admin.",
+  );
+  withBlocks([block(1)], false);
+  const reading = await render();
+  expect(reading).toContain("<h3>Nota para el equipo</h3>");
+  expect(reading).not.toContain("leerla todo el equipo");
+});
 it("goes back to the meeting, not to the list", async () => {
   withBlocks([block(1)]);
   const html = await render();
@@ -169,5 +181,60 @@ it("the back link keeps the origin the meeting was opened from", async () => {
   );
   expect(await render({ volver: "https://example.com" })).toContain(
     `href="/cronograma/${id}/ver"`,
+  );
+});
+
+// Audit 29/12/2026: «No pudimos cargar esta página» for a member who may assign.
+const assigns = (canEdit: boolean, refusal: object | null) =>
+  m.rpc.mockImplementation(async (name: string) => {
+    if (name === "get_team_block_notes")
+      return {
+        data: {
+          meetingId: id,
+          version: 1,
+          title: "Reunión ficticia",
+          canEdit,
+          blocks: [block(1, { notes: "Entrar con piano" })],
+        },
+        error: null,
+      };
+    if (name === "get_team_block_responsibles")
+      return refusal
+        ? { data: null, error: refusal }
+        : {
+            data: {
+              version: 1,
+              people: [],
+              roles: [],
+              blocks: [{ id: block(1).id, responsibles: [] }],
+            },
+            error: null,
+          };
+    return { data: true, error: null };
+  });
+const FORBIDDEN = { code: "42501", message: "Forbidden" };
+it("a member who may assign reads the content instead of an error page", async () => {
+  assigns(false, FORBIDDEN);
+  const html = await render();
+  expect(html).toContain("Entrar con piano");
+  expect(html).toContain("Estás viendo el contenido publicado");
+  expect(html).not.toContain("Responsables del equipo");
+  expect(html).not.toContain("Guardar nota");
+  expect(m.rpc.mock.calls.map(([name]) => name)).not.toContain(
+    "get_team_block_responsibles",
+  );
+});
+it("who edits still gets the responsibles, or the page without them if refused", async () => {
+  assigns(true, null);
+  expect(await render()).toContain("Responsables del equipo");
+  assigns(true, FORBIDDEN);
+  const html = await render();
+  expect(html).toContain("Guardar nota");
+  expect(html).not.toContain("Responsables del equipo");
+});
+it("a failed read of the responsibles is still a failure", async () => {
+  assigns(true, { code: "57014", message: "timeout" });
+  await expect(render()).rejects.toThrow(
+    "No se pudieron cargar las asignaciones del equipo.",
   );
 });

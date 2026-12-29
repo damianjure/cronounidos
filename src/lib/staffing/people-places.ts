@@ -100,7 +100,7 @@ export function peoplePlaces(
   );
   for (const row of answers) {
     const post = row.activity === MEETING_POST;
-    const roleName = row.roleName ?? row.teamName ?? "Sin rol";
+    const roleName = row.roleName ?? row.teamName ?? "Sin función";
     add(row.personId, row.personName, {
       id: row.id,
       kind: post ? "post" : "activity",

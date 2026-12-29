@@ -1788,3 +1788,17 @@ Decidido por el propietario sobre los bocetos de [wireframes/exploracion-ui](wir
 - **Escenario, botón siempre a la vista:** el propietario, al verlo en su celular, pidió que el botón de la siguiente actividad no quede escondido detrás de «Controles»: «si alguien toca sin querer algo, se puede volver hacia atrás». Reemplaza el pliegue del rediseño de 2026-10 (tarea 4.2). El 29/12/2026 sumó «los tres puntitos»: Escenario lleva la barra entera de la consola, no solo lo que sigue.
 - **Solo «Ahora» con color (29/12/2026):** el propietario pidió que «Ahora» y «Sigue» no compartan color cuando son del mismo equipo, y recordó la norma del 08/12/2026: En vivo y Escenario van en oscuro y en grande «para que no deslumbre a las personas que lo ven». Se probó «Sigue» en versión clara y se descartó antes de publicarla: subía la luz media de Escenario de 16,7 % a 24,6 %. Entre tres bocetos oscuros eligió este. Es solo color: no cambian datos, permisos ni textos.
 - **Aviso de demora, reloj pasado de hora y mensaje a la sala, en oscuro (29/12/2026):** eran lo último en blanco y aparecen justo cuando más gente mira la pantalla. El propietario aprobó el boceto: rojo claro sobre negro para el reloj y el aviso, y una franja oscura con raya amarilla para el mensaje. Es solo color.
+
+## Plan antes de los testers — 29/12/2026
+Decidido por el propietario sobre bocetos. El orden de construcción está en [PLAN-ANTES-DE-TESTERS](PLAN-ANTES-DE-TESTERS.md); cada regla rige desde que se publica su entrega.
+- **Pedido de un puesto:** le llega solo al Responsable del equipo; sin Responsable con cuenta, a Coordinación.
+- **Notas ligadas a una reunión y mensajes en vivo a un equipo:** el Responsable los lee siempre, sirva o no ese día. Reemplaza, para él, la regla del 19/12/2026; los integrantes siguen leyendo solo si están asignados. Las notas anteriores al cambio no se abren.
+- **Nota de la actividad:** un solo nombre, «Nota para el equipo», que dice quién la lee. No se agrega una nota privada. Reemplaza «No se dice quién la ve» (17/12/2026).
+- **Nota interna y cumpleaños de una persona:** se muestran en su ficha y se pueden corregir, para la audiencia decidida el 03/11/2026.
+- **Canciones:** una sola lista por reunión, el Setlist. Si Música no tiene Responsable con cuenta, carga el Coordinador. «En qué parte se toca» pasa al Setlist y copiar una reunión no copia canciones.
+- **Grupos y especiales:** los carga quien canta, si tiene cuenta; si no, el Responsable de Música o el Coordinador, «cualquiera de los dos». Suma a Música a lo decidido antes para esas notas.
+- **Sumar a alguien a un equipo:** el Coordinador lo pide y el Responsable confirma. Reemplaza «nombrar Integrantes en cualquier equipo» (25/11/2026). Las invitaciones ya enviadas siguen valiendo.
+- **Campos personalizados:** se definen solo en Ajustes; en la actividad se completan.
+- **Baja de una persona:** se avisa a los mismos de hoy, con un solo aviso para cada uno.
+- **Rol, función y puesto:** rol es Responsable o Integrante; función, lo que alguien sabe hacer; puesto, el lugar a cubrir en una reunión.
+- **Alcance y fecha:** las nueve entregas van antes de los testers, junto con ocho mejoras que estaban para después. La prueba del 3/1/2027 se mueve.

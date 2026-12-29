@@ -22,6 +22,7 @@ import {
   agendaRelevance,
 } from "./model";
 import { safeUrl } from "@/lib/editor/model";
+import { teamNoteLabel } from "@/lib/editor/team-note";
 import { permissionRpc } from "@/lib/permission-rpc";
 const person = z.object({
   id: z.string(),
@@ -377,7 +378,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
               ? [
                   {
                     id: "notes",
-                    title: "Indicaciones de la actividad",
+                    title: teamNoteLabel(!!b.teams),
                     text: b.block_details.notes,
                   },
                 ]

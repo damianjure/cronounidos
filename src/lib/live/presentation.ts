@@ -110,16 +110,20 @@ export function stageOffsetLabel(seconds: number) {
   };
 }
 
-/** F15A: answers still missing before the start; null when there are none. */
+/**
+ * F15A: answers still missing before the start; null when there are none. The
+ * snapshot counts assignments, not people (one person may hold two), so the
+ * words say answers: «Personas» counts the people.
+ */
 export function prestartSummary(
   c: { unavailable: number; pending: number } | null,
 ): string | null {
   if (!c) return null;
   const parts = [
-    c.unavailable > 0
-      ? `${c.unavailable} no ${c.unavailable === 1 ? "puede" : "pueden"}`
+    c.unavailable > 0 ? `${c.unavailable} «No puedo»` : null,
+    c.pending > 0
+      ? `${c.pending} ${c.pending === 1 ? "respuesta pendiente" : "respuestas pendientes"}`
       : null,
-    c.pending > 0 ? `${c.pending} sin responder` : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : null;
 }

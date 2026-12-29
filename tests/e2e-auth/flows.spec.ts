@@ -97,11 +97,11 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
     name: `Equipo ${teamName}`,
     exact: true,
   });
-  const rolesTab = team.getByRole("tab", { name: "Roles", exact: true });
+  const rolesTab = team.getByRole("tab", { name: "Funciones", exact: true });
   if (info.project.name === "mobile-auth") await rolesTab.click();
   const addRole = team
     .locator("details")
-    .filter({ has: page.locator("summary", { hasText: "Agregar rol" }) });
+    .filter({ has: page.locator("summary", { hasText: "Agregar función" }) });
   await addRole.locator("summary").click();
   await addRole.locator('input[name="name"]').fill(roleName);
   await addRole.getByRole("button", { name: "Agregar" }).click();
@@ -641,10 +641,10 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .getByRole("navigation", { name: "Secciones de la actividad" })
     .getByRole("button", { name: "Datos", exact: true })
     .click();
-  // Its «+ Nota privada» shows only on an activity without a note, so the fill
+  // Its «+ Nota para Coordinación» shows only on an activity without a note, so the fill
   // cannot land on the first one (whose note is open).
   await expect(
-    page.getByRole("button", { name: "+ Nota privada", exact: true }),
+    page.getByRole("button", { name: "+ Nota para Coordinación", exact: true }),
   ).toBeVisible();
   await (await privateNote(page)).fill("Nota oculta de otro bloque");
   // A previous save toast can still be on screen: wait for this save's server action.
@@ -666,23 +666,23 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(
     page.getByRole("heading", { name: /^Contenido · / }),
   ).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
-    "Nota de mi equipo",
-  );
+  await expect(
+    page.getByRole("textbox", { name: "Nota para el equipo" }),
+  ).toHaveValue("Nota de mi equipo");
   await expect(
     page.getByRole("textbox", { name: "Guion del equipo" }),
   ).toHaveValue("https://example.invalid/guion");
   await expect(page.getByText("Nota oculta de otro bloque")).toHaveCount(0);
   await page
-    .getByRole("textbox", { name: "Nota interna" })
+    .getByRole("textbox", { name: "Nota para el equipo" })
     .fill("Nota editada de mi equipo");
   await page.getByRole("button", { name: "Guardar nota" }).click();
   await expect(page.getByRole("status")).toContainText(
     "Nota guardada en borrador",
   );
-  await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
-    "Nota editada de mi equipo",
-  );
+  await expect(
+    page.getByRole("textbox", { name: "Nota para el equipo" }),
+  ).toHaveValue("Nota editada de mi equipo");
   await page
     .getByRole("textbox", { name: "Guion del equipo" })
     .fill("https://example.invalid/nuevo");
@@ -1338,7 +1338,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     await chooser.selectOption(meeting.meetingId);
   } else {
     await expect(
-      page.getByRole("region", { name: "Cobertura por equipo, rol y reunión" }),
+      page.getByRole("region", {
+        name: "Cobertura por equipo, puesto y reunión",
+      }),
     ).toBeVisible();
     await expect(page.locator(".coverage-desktop")).toContainText(
       `Operador ${suffix}`,

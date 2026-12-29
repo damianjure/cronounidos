@@ -26,6 +26,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **29/12 · Lo que la app dice es cierto** (entrega 1 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); sin migraciones; PR 665): al cambiar el día, Bandeja y la reunión dicen cuál era antes; la cobertura se actualiza al publicar; el Setlist se lee en el celular; rol, función y puesto ya no se mezclan. Probado con ocho cuentas en la copia local; falta un celular real.
 - **29/12 · Tinta** en toda la app, con En vivo y Escenario en franjas oscuras, y mensajes de ingreso que dicen qué pasó (PR 661 y 662).
 - **28/12 · Ingreso «Tu lugar»**, con movimiento (PR 659).
 - **28/12 · ProDeck** puede leer el orden de la reunión y la actividad en vivo (PR 655).

@@ -13,7 +13,7 @@ import {
   participationMeetings,
   type ParticipationMeeting,
 } from "@/lib/home-participation";
-import { loadHomeTurn, type OwnTurn } from "@/lib/home-turn";
+import { loadDateChange, loadHomeTurn, type OwnTurn } from "@/lib/home-turn";
 import { loadInlineAnswer, loadOwnRows } from "@/lib/own-answer";
 import { argentinaDate } from "@/lib/schedule-list";
 import { z } from "zod";
@@ -31,6 +31,8 @@ export type TeToca =
       inline: InlineAnswer | null;
       /** The notes the manager left for this person's own rows. */
       turn?: OwnTurn | null;
+      /** The day it was on before, while it waits for an answer again. */
+      movedFrom?: { date: string; time: string | null } | null;
     };
 
 const NONE: TeToca = { kind: "none" };
@@ -71,14 +73,17 @@ export const loadTeToca = cache(async (id: string): Promise<TeToca> => {
     if (!assignment.pending && assignment.status !== "confirmed") return NONE;
     // Only the viewer's own rows: the waiting ones to answer (never over a
     // «no puedo»), or the confirmed ones to give up.
-    const [inline, turn] = await Promise.all([
+    const [inline, turn, movedFrom] = await Promise.all([
       loadInlineAnswer(
         id,
         assignment.pending ? isWaiting : (status) => status === "confirmed",
       ),
       loadHomeTurn(id, assignment.pending ? "waiting" : "confirmed"),
+      assignment.pending
+        ? loadDateChange(access.client, access.user.id, id, assignment.date)
+        : null,
     ]);
-    return { kind: "own", assignment, inline, turn };
+    return { kind: "own", assignment, inline, turn, movedFrom };
   } catch {
     return { kind: "failed" };
   }
@@ -112,6 +117,7 @@ export function TeTocaCard({
             assignment={read.assignment}
             inline={read.inline}
             turn={read.turn}
+            movedFrom={read.movedFrom}
             volver="aqui"
             answered={!read.assignment.pending}
             draftTime={

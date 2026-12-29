@@ -3,6 +3,7 @@ import { teamResponsiblesSchema } from "@/components/editor/team-responsibles";
 import { fieldDefinition } from "@/lib/editor/model";
 import type { ApprovedAccess } from "./board";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { isDbError } from "@/lib/db-errors";
 
 const teamNotesSnapshot = z.object({
   meetingId: z.uuid(),
@@ -33,8 +34,8 @@ const teamNotesSnapshot = z.object({
 });
 
 /**
- * One team's content in a meeting: notes, fields, links and, for who may assign
- * and read people, the responsibles. Null when the scoped read does not answer
+ * One team's content in a meeting: notes, fields, links and, for who may edit
+ * it, assign and read people, the responsibles. Null when the scoped read does not answer
  * for this team (the same «no encontrada» the team page gave); a failed read
  * of anything else throws.
  */
@@ -68,11 +69,16 @@ export async function loadTeamNotes(
   if (permissions.some((result) => result.error))
     throw new Error("No se pudieron verificar los permisos de asignación.");
   let responsibles = null;
-  if (permissions.every((result) => result.data)) {
+  // Assigning is not editing: a member who may assign only reads this content,
+  // and the database keeps the responsibles for who edits it.
+  if (snapshot.canEdit && permissions.every((result) => result.data)) {
     const result = await access.client.rpc("get_team_block_responsibles", {
       p_meeting: id,
       p_team: teamId,
     });
+    // It also asks for «read_content» on the team: a refusal is an answer.
+    if (isDbError(result.error, "forbidden"))
+      return { snapshot, teamName: team.data.name as string, responsibles };
     if (result.error)
       throw new Error("No se pudieron cargar las asignaciones del equipo.");
     responsibles = teamResponsiblesSchema.parse(result.data);

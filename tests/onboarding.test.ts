@@ -10,7 +10,7 @@ it("lists the first-use steps in order with links and completion", () => {
   });
   expect(steps.map((s) => [s.label, s.done, s.href])).toEqual([
     ["Cargar a las personas", false, "/personas?view=personas"],
-    ["Definir los roles de cada equipo", false, "/personas?view=equipos"],
+    ["Definir las funciones de cada equipo", false, "/personas?view=equipos"],
     ["Preparar la primera reunión", false, "/cronograma/nueva"],
     ["Invitar a tu equipo a Crono US", false, "/personas?view=invitaciones"],
   ]);

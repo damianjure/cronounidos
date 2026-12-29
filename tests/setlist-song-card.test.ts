@@ -28,7 +28,7 @@ const people = [
   { personId: p1, name: "Ana Martínez" },
   { personId: p2, name: "Luis Pérez" },
 ];
-const render = (editable = true, options = people) =>
+const render = (editable = true, options = people, currentKey = "D") =>
   renderToStaticMarkup(
     h(SongVoices, {
       meetingId: meeting,
@@ -37,7 +37,7 @@ const render = (editable = true, options = people) =>
       options,
       editable,
       version: 3,
-      currentKey: "D",
+      currentKey,
     }),
   ).replaceAll("<!-- -->", "");
 
@@ -105,6 +105,13 @@ describe("Tono y Voces en un solo formulario", () => {
     for (const label of ["Tono", "Voces", "Voz 1"])
       expect(html).toMatch(new RegExp(`class="song-label"[^>]*>${label}(<| )`));
     expect(html).toContain("hasta tres, opcional");
+  });
+
+  // Inside the song is where the phone changes the key (29/12/2026).
+  it("un tono viejo, fuera de la lista, sigue elegido y se puede cambiar", () => {
+    const html = render(true, people, "Re");
+    expect(html).toContain('<option value="Re" selected="">Re</option>');
+    expect(html).toContain('<option value="D">D</option>');
   });
 
   it("cada voz se quita con «Quitar voz N»", () => {
@@ -196,6 +203,24 @@ describe("el guardado único", () => {
     expect(m.rpc).toHaveBeenCalledWith(
       "save_song_lead_voices",
       expect.objectContaining({ p_people: [p1] }),
+    );
+  });
+
+  it("con un tono viejo guarda las voces y no lo borra; uno nuevo así se rechaza", async () => {
+    const old = view();
+    old.data.items[0].key = "Re";
+    m.rpc.mockImplementation(async (fn: string) =>
+      fn === "get_repertoire" ? old : { error: null },
+    );
+    await expect(saveSongToneVoices(form("Re", [p1]))).rejects.toThrow(
+      "?ok=tono-voces",
+    );
+    expect(m.rpc).not.toHaveBeenCalledWith(
+      "save_repertoire",
+      expect.anything(),
+    );
+    await expect(saveSongToneVoices(form("Sol", [p1]))).rejects.toThrow(
+      "?error=tono",
     );
   });
 

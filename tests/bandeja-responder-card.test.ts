@@ -40,7 +40,7 @@ const row = (n: number, status: Status, over = {}) => ({
       : [{ at: "2099-01-01T12:00:00Z", status, previousStatus: "pending" }],
   ...over,
 });
-const draw = (own: ReturnType<typeof row>[], note = false) =>
+const draw = (own: ReturnType<typeof row>[], note = false, over = {}) =>
   renderToStaticMarkup(
     createElement(MeetingCard, {
       meeting: {
@@ -49,6 +49,7 @@ const draw = (own: ReturnType<typeof row>[], note = false) =>
         date: "2099-12-25",
         managesOthers: false,
         own,
+        ...over,
       } as never,
       ownPersonId: id(9),
       ownName: "Tomás Ficticio",
@@ -68,6 +69,29 @@ const days = [
 }));
 
 describe("turn card", () => {
+  it("says why it asks again when the day changed, once per meeting", () => {
+    const moved = (own: ReturnType<typeof row>[], time: string | null) =>
+      draw(own, false, { movedFrom: { date: "2099-12-20", time } });
+    const text =
+      "Cambió el día: antes era dom 20/12 · 11:00. ¿Podés igual?</p>";
+    const html = moved([row(2, "pending")], "11:00");
+    expect(html).toContain(text);
+    expect(html.indexOf("Cambió el día")).toBeLessThan(
+      html.indexOf(">Confirmar</button>"),
+    );
+    expect(
+      moved(
+        [row(2, "pending"), row(3, "pending", { activity: "Testimonio" })],
+        "11:00",
+      ).match(/Cambió el día/g),
+    ).toHaveLength(1);
+    // The notice did not carry the old time: only the day.
+    expect(moved([row(2, "pending")], null)).toContain(
+      "Cambió el día: antes era dom 20/12. ¿Podés igual?",
+    );
+    expect(draw([row(2, "pending")])).not.toContain("Cambió el día");
+  });
+
   it("puts the title over one line with date, post and team", () => {
     const html = draw([row(2, "pending")]);
     expect(html).toContain("<h3>Ensayo a 7 días</h3>");

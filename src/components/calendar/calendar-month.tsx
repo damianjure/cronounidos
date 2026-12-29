@@ -318,7 +318,7 @@ function coverageText(
     meeting.total === 1
       ? "Falta 1 confirmación"
       : `${missing === 1 ? "Falta" : "Faltan"} ${missing} de ${meeting.total} confirmaciones`;
-  return `${count}${ownTeam ? " de tu equipo" : ""}${meeting.criticalMissing ? " · Falta un rol crítico" : ""}`;
+  return `${count}${ownTeam ? " de tu equipo" : ""}${meeting.criticalMissing ? " · Falta un puesto crítico" : ""}`;
 }
 
 type RowProps = {
