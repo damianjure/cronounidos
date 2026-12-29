@@ -58,7 +58,10 @@ export function LiveActionBar({
             Solo el Coordinador de reunión o Admin puede cerrar la reunión.
           </p>
         )}
-      <section className="live-actionbar" aria-label="Acciones en vivo">
+      <section
+        className="live-actionbar live-actionbar-dark"
+        aria-label="Acciones en vivo"
+      >
         {startWarning && (
           <p className="live-start-warning" role="alert">
             {startWarning}
