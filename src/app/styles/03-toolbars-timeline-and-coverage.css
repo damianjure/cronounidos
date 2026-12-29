@@ -203,6 +203,10 @@
   display: grid;
   align-items: start;
 }
+/* The name of a stepper is only text: it does not hold the 44 px of a row. */
+.editor-fields.parallel-activity .field > label {
+  min-height: 0;
+}
 .copy-options {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }

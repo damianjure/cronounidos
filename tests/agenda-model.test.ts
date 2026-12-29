@@ -49,6 +49,12 @@ describe("consulta interna", () => {
       "Notas",
       "Canciones",
     ]);
+    // The note carries the one name it has everywhere.
+    expect(rows[0].sections[0].items[0].title).toBe("Nota para el equipo");
+    block.teamId = null;
+    expect(editorAgenda(snapshot, catalog)[0].sections[0].items[0].title).toBe(
+      "Nota para Coordinación",
+    );
     expect(rows[1].sections).toEqual([]);
     expect(rows[1].people).toEqual([]);
   });

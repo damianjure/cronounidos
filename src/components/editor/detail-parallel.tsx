@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { offerable, type Catalog, type EditorBlock } from "@/lib/editor/model";
 import { CustomFields } from "./custom-fields";
+import { MinutesStepper } from "./minutes-stepper";
 
 /** «Actividades en simultáneo», inside «Más». */
 export function DetailParallel({
@@ -43,32 +44,25 @@ export function DetailParallel({
             />
           </label>
           <div className="field-grid">
-            <label className="field">
-              Comienza (segundos desde el inicio de la actividad)
-              <input
-                type="number"
-                min={0}
-                value={s.offsetSeconds}
-                onChange={(e) =>
-                  editSub(i, {
-                    offsetSeconds: Number(e.target.value),
-                  })
-                }
-              />
-            </label>
-            <label className="field">
-              Duración (segundos)
-              <input
-                type="number"
-                min={0}
-                value={s.durationSeconds}
-                onChange={(e) =>
-                  editSub(i, {
-                    durationSeconds: Number(e.target.value),
-                  })
-                }
-              />
-            </label>
+            {(
+              [
+                ["Empieza a los", "offsetSeconds"],
+                ["Dura", "durationSeconds"],
+              ] as const
+            ).map(([label, field]) => (
+              <div className="field" key={field}>
+                <label htmlFor={`${s.clientKey}-${field}`}>
+                  {label} (minutos)
+                </label>
+                <MinutesStepper
+                  id={`${s.clientKey}-${field}`}
+                  of={label}
+                  exact
+                  seconds={s[field]}
+                  onSeconds={(seconds) => editSub(i, { [field]: seconds })}
+                />
+              </div>
+            ))}
           </div>
           <label className="field">
             Equipo de la actividad en simultáneo
@@ -154,7 +148,8 @@ export function DetailParallel({
         Agregar actividad en simultáneo
       </Button>
       <p className="muted">
-        Las actividades en simultáneo no desplazan el cronograma principal.
+        Las actividades en simultáneo no desplazan el cronograma principal. No
+        aparecen en En vivo.
       </p>
     </details>
   );

@@ -14,7 +14,7 @@ import { PREDEFINED_BLOCKS } from "@/lib/program/parts";
 /**
  * The one sheet behind every way of adding something to the schedule (owner,
  * 12/12/2026): the «Más» of the quick field and the «+» between two rows. It
- * knows where it was opened: with an activity above, «Parte» and «Paralela»
+ * knows where it was opened: with an activity above, «Parte» and «En simultáneo»
  * belong to that activity; the rest is added at that position.
  */
 export function AddSheet({
@@ -108,7 +108,7 @@ export function AddSheet({
             {option(
               "parallel",
               <Split size={20} />,
-              "Paralela",
+              "En simultáneo",
               onParallel,
               "Al mismo tiempo, sin mover el horario",
             )}

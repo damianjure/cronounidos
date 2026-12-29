@@ -123,6 +123,16 @@ it("opens the moment that was just saved, and the only one there is", async () =
     /open=""[^>]*><summary><span class="team-dot"[^>]*>.*?<\/span><span class="tap-row-text"><strong>Momento 1/,
   );
 });
+it("calls it «Nota para el equipo» and says who reads it, while writing", async () => {
+  withBlocks([block(1)]);
+  const html = await render();
+  expect(html).toContain('aria-label="Nota para el equipo"');
+  expect(html).toContain("Puede leerla todo el equipo Sonido.");
+  withBlocks([block(1)], false);
+  const reading = await render();
+  expect(reading).toContain("<h3>Nota para el equipo</h3>");
+  expect(reading).not.toContain("Puede leerla");
+});
 it("goes back to the meeting, not to the list", async () => {
   withBlocks([block(1)]);
   const html = await render();

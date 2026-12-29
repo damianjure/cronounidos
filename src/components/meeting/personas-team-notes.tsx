@@ -4,6 +4,7 @@ import { TeamResponsibles } from "@/components/editor/team-responsibles";
 import { SubmitButton } from "@/components/submit-button";
 import { RequiredLabel } from "@/components/ui/required";
 import { safeUrl } from "@/lib/editor/model";
+import { teamNoteLabel, teamNoteReaders } from "@/lib/editor/team-note";
 import type { TeamNotes } from "@/lib/staffing/team-notes-board";
 import {
   addTeamLink,
@@ -33,7 +34,7 @@ function loaded(block: Block, people: number) {
 }
 
 /**
- * The blocks of one team in a meeting, one fold each: internal note, custom
+ * The blocks of one team in a meeting, one fold each: team note, custom
  * fields, responsibles (only for who may assign) and links. Saving makes a draft.
  */
 export function PersonasTeamNotes({
@@ -98,21 +99,26 @@ export function PersonasTeamNotes({
                 <input type="hidden" name="moment" value={moment} />
                 <input type="hidden" name="version" value={snapshot.version} />
                 <label className="field">
-                  Nota interna
+                  {teamNoteLabel(true)}
                   <textarea
                     name="notes"
+                    aria-label={teamNoteLabel(true)}
+                    aria-describedby={`nota-equipo-${block.id}`}
                     defaultValue={block.notes}
                     maxLength={12000}
                     rows={4}
                   />
                 </label>
+                <p id={`nota-equipo-${block.id}`} className="muted">
+                  {teamNoteReaders(true, team)}
+                </p>
                 <SubmitButton variant="outline">Guardar nota</SubmitButton>
               </form>
             ) : (
               <div className="editor-fields">
-                <h3>Nota interna</h3>
+                <h3>{teamNoteLabel(true)}</h3>
                 <p className="muted">
-                  {block.notes || "Sin nota interna cargada."}
+                  {block.notes || "Sin nota para el equipo."}
                 </p>
               </div>
             )}

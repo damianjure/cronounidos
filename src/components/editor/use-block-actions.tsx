@@ -183,7 +183,7 @@ export function useBlockActions({
                 ...b.subactivities,
                 {
                   clientKey: crypto.randomUUID(),
-                  title: "Nueva actividad paralela",
+                  title: "Nueva actividad en simultáneo",
                   teamId: null,
                   personId: null,
                   offsetSeconds: 0,
@@ -196,7 +196,7 @@ export function useBlockActions({
             },
       ),
     }));
-    toast("Paralela agregada. Tocá la actividad para editarla.");
+    toast("Actividad en simultáneo agregada. Tocá la actividad para editarla.");
     setMessage("");
   };
   // Quick field: the name becomes a row at the end, without opening its detail

@@ -13,3 +13,23 @@ export function stepMinutes(durationSeconds: number, direction: 1 | -1) {
       : (Math.ceil(minutes / MINUTE_STEP) - 1) * MINUTE_STEP;
   return Math.round(Math.min(MAX_MINUTES, Math.max(0, next)) * 60);
 }
+
+/** Los segundos guardados, en minutos para el campo (hasta dos decimales). */
+export function minutesValue(seconds: number) {
+  return Math.round((seconds / 60) * 100) / 100;
+}
+
+/** El valor guardado, sin redondear: «5 min», «1 min 30 s», «1 h 5 min». */
+export function exactDuration(seconds: number) {
+  const parts = [
+    [Math.floor(seconds / 3600), "h"],
+    [Math.floor((seconds % 3600) / 60), "min"],
+    [seconds % 60, "s"],
+  ] as const;
+  return (
+    parts
+      .filter(([value]) => value > 0)
+      .map(([value, unit]) => `${value} ${unit}`)
+      .join(" ") || "0 min"
+  );
+}

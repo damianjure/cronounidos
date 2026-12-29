@@ -1,16 +1,12 @@
 "use client";
-import { Minus, Plus } from "lucide-react";
 import {
   FREE_TIME_NAME,
   HEADER_NAME,
   type Catalog,
   type EditorBlock,
 } from "@/lib/editor/model";
-import {
-  MAX_MINUTES,
-  MINUTE_STEP,
-  stepMinutes,
-} from "@/lib/editor/duration-step";
+import { teamNoteLabel, teamNoteReaders } from "@/lib/editor/team-note";
+import { MinutesStepper } from "./minutes-stepper";
 
 /** «Datos»: name, minutes, team, visibility and the notes of the activity. */
 export function DetailActivityTab({
@@ -35,11 +31,12 @@ export function DetailActivityTab({
   edit: (patch: Partial<EditorBlock>) => void;
   hidden: boolean;
   minutesId: string;
-  /** The activity whose «+ Nota privada» was opened. */
+  /** The activity whose «+ Nota para el equipo» was opened. */
   noteFor: string | null;
   setNoteFor: (key: string) => void;
 }) {
   const noteOpen = !!active.notes || noteFor === active.clientKey;
+  const noteLabel = teamNoteLabel(!!active.teamId);
   return (
     <div data-detail-tab="datos" hidden={hidden}>
       <fieldset
@@ -79,49 +76,12 @@ export function DetailActivityTab({
           {!activeHeader && (
             <div className="field minutes-field">
               <label htmlFor={minutesId}>Minutos</label>
-              <div className="minutes-stepper">
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Quitar ${MINUTE_STEP} minutos`}
-                  disabled={active.durationSeconds <= 0}
-                  onClick={() =>
-                    edit({
-                      durationSeconds: stepMinutes(active.durationSeconds, -1),
-                    })
-                  }
-                >
-                  <Minus size={18} aria-hidden="true" />
-                </button>
-                <input
-                  id={minutesId}
-                  aria-label="Duración (minutos)"
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  max={MAX_MINUTES}
-                  step={0.5}
-                  value={active.durationSeconds / 60}
-                  onChange={(e) =>
-                    edit({
-                      durationSeconds: Math.round(Number(e.target.value) * 60),
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Sumar ${MINUTE_STEP} minutos`}
-                  disabled={active.durationSeconds >= MAX_MINUTES * 60}
-                  onClick={() =>
-                    edit({
-                      durationSeconds: stepMinutes(active.durationSeconds, 1),
-                    })
-                  }
-                >
-                  <Plus size={18} aria-hidden="true" />
-                </button>
-              </div>
+              <MinutesStepper
+                id={minutesId}
+                label="Duración (minutos)"
+                seconds={active.durationSeconds}
+                onSeconds={(durationSeconds) => edit({ durationSeconds })}
+              />
             </div>
           )}
         </div>
@@ -170,24 +130,33 @@ export function DetailActivityTab({
               </select>
             </label>
             {noteOpen ? (
-              <label className="field">
-                Nota privada
-                <textarea
-                  rows={4}
-                  aria-label="Nota privada"
-                  maxLength={12000}
-                  autoFocus={noteFor === active.clientKey}
-                  value={active.notes}
-                  onChange={(e) => edit({ notes: e.target.value })}
-                />
-              </label>
+              <>
+                <label className="field">
+                  {noteLabel}
+                  <textarea
+                    rows={4}
+                    aria-label={noteLabel}
+                    aria-describedby="team-note-help"
+                    maxLength={12000}
+                    autoFocus={noteFor === active.clientKey}
+                    value={active.notes}
+                    onChange={(e) => edit({ notes: e.target.value })}
+                  />
+                </label>
+                <p id="team-note-help" className="muted">
+                  {teamNoteReaders(
+                    !!active.teamId,
+                    catalog.teams.find((t) => t.id === active.teamId)?.name,
+                  )}
+                </p>
+              </>
             ) : (
               <button
                 type="button"
                 className="button button-outline add-note"
                 onClick={() => setNoteFor(active.clientKey)}
               >
-                + Nota privada
+                + {noteLabel}
               </button>
             )}
             <label className="field">

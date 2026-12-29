@@ -58,6 +58,14 @@ function targets(
   return links;
 }
 
+/** The kinds come from the database; on screen they carry today's name. */
+function overlapLabel(description: string) {
+  return description.replaceAll(
+    "Actividad paralela",
+    "Actividad en simultáneo",
+  );
+}
+
 function OtherMeeting({ other }: { other: Overlap["otherMeeting"] }) {
   if (!other) return null;
   return (
@@ -111,7 +119,7 @@ export function PositionsOverlaps({
         {overlaps.map((c) => (
           <li key={c.fingerprint}>
             <h3>{c.personName}</h3>
-            <p>{c.description}</p>
+            <p>{overlapLabel(c.description)}</p>
             <p>
               {when(c.startsAt)} — {when(c.endsAt)}
             </p>

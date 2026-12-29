@@ -102,7 +102,7 @@ test("duplicar no copia notas si la casilla está desmarcada", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await openMobileEdit(page);
   await expect(
-    page.getByRole("button", { name: "+ Nota privada", exact: true }),
+    page.getByRole("button", { name: "+ Nota para Coordinación", exact: true }),
   ).toBeVisible();
 });
 test("editor no desborda y tiene controles etiquetados", async ({

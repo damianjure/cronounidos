@@ -137,7 +137,7 @@ export function DetailPanel({
     snapshot,
     unavailable,
   });
-  // «+ Nota privada» opens the field; it stays open once the person asked for
+  // «+ Nota para el equipo» opens the field; it stays open once the person asked for
   // it, even if they empty it again. Reset by block, like the template notice.
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const minutesId = useId();
