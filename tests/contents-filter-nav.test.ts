@@ -57,3 +57,41 @@ it("draws each upcoming meeting with its state and what is there, missing and op
   expect(html).toContain("(opcional)");
   expect(html).toContain("Borrador");
 });
+
+// Audit 29/12/2026: a meeting with nothing loaded read «Completo».
+it("«Completo» needs contents: with nothing loaded it says «Sin contenidos»", () => {
+  const empty = {
+    id: "m1",
+    title: "Reunión ficticia",
+    date: "2026-11-22",
+    status: "draft",
+    series: "Raíces",
+    message: null,
+    songs: 0,
+    songsWithoutLyrics: 0,
+    announcements: 0,
+    resources: 0,
+    blocks: [],
+    missing: [] as string[],
+  };
+  const draw = (over: Partial<typeof empty> = {}) =>
+    renderToStaticMarkup(
+      createElement(ContentsByMeeting, {
+        upcoming: [{ ...empty, ...over }],
+        past: [],
+        period: "proximas",
+        onlyMissing: false,
+      }),
+    );
+  expect(draw()).toContain("Sin contenidos");
+  expect(draw()).not.toContain("Completo");
+  // It is not a gap: the filter counts the same as always.
+  expect(draw()).toContain("Con faltantes 0");
+  for (const over of [{ songs: 1 }, { announcements: 1 }, { resources: 1 }]) {
+    expect(draw(over)).toContain("Completo");
+    expect(draw(over)).not.toContain("Sin contenidos");
+  }
+  const missing = draw({ missing: ["Sin canciones"] });
+  expect(missing).toContain("Falta 1");
+  expect(missing).not.toContain("Sin contenidos");
+});
