@@ -14,7 +14,7 @@ const teamInput = z.object({
   roles: z
     .array(z.string().trim().max(100))
     .transform((roles) => roles.filter(Boolean))
-    .refine((roles) => roles.length <= 30, "Hasta 30 roles por vez."),
+    .refine((roles) => roles.length <= 30, "Hasta 30 funciones por vez."),
   saved: z.uuid().optional(),
   /** Whether the sheet goes on to add people. */
   people: z.boolean().default(true),
@@ -102,7 +102,7 @@ export async function createTeam(input: NewTeam): Promise<NewTeamResult> {
         lost,
       )
     : { data: [], error: null };
-  if (stored.error) return missing("Faltó guardar los roles.");
+  if (stored.error) return missing("Faltó guardar las funciones.");
   // One of each: the first spelling wins, and what a previous try stored stays.
   const taken = new Set(
     stored.data?.map((role) => normalizeDirectorySearch(role.name)),
@@ -123,7 +123,7 @@ export async function createTeam(input: NewTeam): Promise<NewTeamResult> {
       ),
       lost,
     );
-    if (error) return missing("Faltó guardar los roles.");
+    if (error) return missing("Faltó guardar las funciones.");
   }
   if (!parsed.data.people) {
     revalidate();

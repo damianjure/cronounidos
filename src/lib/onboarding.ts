@@ -8,7 +8,7 @@ export type OnboardingCounts = {
 /** Steps «Tu primera reunión» already shows with their state. */
 export const IN_FIRST_MEETING = new Set([
   "Cargar a las personas",
-  "Definir los roles de cada equipo",
+  "Definir las funciones de cada equipo",
   "Preparar la primera reunión",
 ]);
 
@@ -37,7 +37,7 @@ export function onboardingSteps(
       done: c.people > 0,
     },
     {
-      label: "Definir los roles de cada equipo",
+      label: "Definir las funciones de cada equipo",
       href: "/personas?view=equipos",
       done: c.roles > 0,
     },

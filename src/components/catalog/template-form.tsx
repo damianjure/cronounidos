@@ -74,7 +74,7 @@ export function TemplateForm({
         <legend>Puestos</legend>
         {positions.length === 0 && (
           <small className="muted">
-            Todavía no hay roles. La plantilla se guarda solo con las
+            Todavía no hay funciones. La plantilla se guarda solo con las
             actividades.
           </small>
         )}

@@ -31,7 +31,7 @@ function isDuplicate(error: { code?: string } | null) {
 }
 const DUPLICATE_MESSAGES: Partial<Record<Kind, string>> = {
   teams: "Ya existe un equipo con ese nombre.",
-  roles: "Ya existe un rol con ese nombre en este equipo.",
+  roles: "Ya existe una función con ese nombre en este equipo.",
 };
 const LOCKED_TEAM_MESSAGE =
   "Este es un equipo base: no se puede renombrar, archivar ni eliminar.";
@@ -39,7 +39,7 @@ const LOCKED_TEAM_MESSAGE =
 function fail(code: string): never {
   redirect(`/personas?error=${code}`);
 }
-/** Stays where the roles are: the team's «Roles», or Equipos for a general one. */
+/** Stays where the roles are: the team's «Funciones», or Equipos for a general one. */
 function roleInUse(teamId: string | null): never {
   redirect(
     `/personas?error=rol-uso&view=equipos${teamId ? `&team=${teamId}&section=roles` : ""}`,

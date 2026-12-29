@@ -123,7 +123,7 @@ it("keeps ?error=uso for other delete failures", async () => {
 const ROLE_ID = "22222222-2222-4222-8222-222222222222";
 const OTHER_ROLE = "33333333-3333-4333-8333-333333333333";
 const REPEATED = {
-  message: "Ya existe un rol con ese nombre en este equipo.",
+  message: "Ya existe una función con ese nombre en este equipo.",
 };
 function role(name: string, id?: string) {
   const f = new FormData();

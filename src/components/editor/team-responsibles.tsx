@@ -61,7 +61,8 @@ export function TeamResponsibles({
         {block.responsibles.map((assignment) => (
           <li key={assignment.assignmentId}>
             <strong>{assignment.personName}</strong> —{" "}
-            {assignment.roleName ?? "Sin rol"} — {statuses[assignment.status]}
+            {assignment.roleName ?? "Sin función"} —{" "}
+            {statuses[assignment.status]}
             {assignment.note && (
               <p className="muted">Nota: {assignment.note}</p>
             )}
@@ -117,9 +118,9 @@ export function TeamResponsibles({
             </select>
           </label>
           <label className="field">
-            Rol del responsable
+            Función del responsable
             <select name="roleId" defaultValue="">
-              <option value="">Sin rol</option>
+              <option value="">Sin función</option>
               {data.roles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.name}

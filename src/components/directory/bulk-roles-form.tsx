@@ -68,7 +68,7 @@ export function BulkRolesForm({
         ))}
       <div className="panel field-grid">
         <label className="field">
-          Otro rol…
+          Otra función…
           <input
             name="other"
             maxLength={100}
@@ -93,7 +93,7 @@ export function BulkRolesForm({
         </Button>
       ) : (
         <SubmitButton disabled={total === 0}>
-          {total === 1 ? "Guardar 1 rol" : `Guardar ${total} roles`}
+          {total === 1 ? "Guardar 1 función" : `Guardar ${total} funciones`}
         </SubmitButton>
       )}
     </KeepForm>

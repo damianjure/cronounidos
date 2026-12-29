@@ -27,7 +27,7 @@ export function TeamPanels({
           {(
             [
               ["members", "Integrantes"],
-              ["roles", "Roles"],
+              ["roles", "Funciones"],
             ] as const
           ).map(([key, label], index) => (
             <button

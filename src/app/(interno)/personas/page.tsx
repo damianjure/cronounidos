@@ -438,7 +438,7 @@ export default async function People({
       )}
       {view === "equipos" && (mayEditTeams || mayEditGeneralRoles) && (
         <Link className="button button-outline" href="/personas/roles">
-          Cargar varios roles
+          Cargar varias funciones
         </Link>
       )}
       <PersonasTabs
@@ -727,7 +727,7 @@ export default async function People({
                           {ROLE_IN_USE}
                         </p>
                       )}
-                      <h3>Roles del equipo</h3>
+                      <h3>Funciones del equipo</h3>
                       <ul className="directory-list">
                         {roles
                           .filter((role) => role.team_id === team.id)
@@ -736,14 +736,16 @@ export default async function People({
                               <span>
                                 <strong>{role.name}</strong>
                                 {!role.active && (
-                                  <small className="muted">Rol inactivo</small>
+                                  <small className="muted">
+                                    Función inactiva
+                                  </small>
                                 )}
                               </span>
                               {can(team.id, "edit") && (
                                 <details>
-                                  <summary>Gestionar rol</summary>
+                                  <summary>Gestionar función</summary>
                                   <details>
-                                    <summary>Editar rol</summary>
+                                    <summary>Editar función</summary>
                                     <DirectoryForm
                                       kind="roles"
                                       item={role}
@@ -761,11 +763,11 @@ export default async function People({
                           ))}
                       </ul>
                       {!roles.some((r) => r.team_id === team.id) && (
-                        <p className="muted">Sin roles definidos.</p>
+                        <p className="muted">Sin funciones definidas.</p>
                       )}
                       {can(team.id, "edit") && (
                         <details>
-                          <summary>Agregar rol</summary>
+                          <summary>Agregar función</summary>
                           <DirectoryForm kind="roles" teamId={team.id} />
                         </details>
                       )}
@@ -784,19 +786,19 @@ export default async function People({
               <>
                 {roles.some((role) => role.team_id === null) && (
                   <section>
-                    <h3>Roles generales</h3>
+                    <h3>Funciones generales</h3>
                     <ul className="directory-list">
                       {roles
                         .filter((role) => role.team_id === null)
                         .map((role) => (
                           <li key={role.id}>
                             <strong>{role.name}</strong>
-                            {!role.active && " (inactivo)"}
+                            {!role.active && " (inactiva)"}
                             {mayEditGeneralRoles && (
                               <details>
-                                <summary>Gestionar rol general</summary>
+                                <summary>Gestionar función general</summary>
                                 <details>
-                                  <summary>Editar rol</summary>
+                                  <summary>Editar función</summary>
                                   <DirectoryForm
                                     kind="roles"
                                     item={role}
@@ -813,7 +815,7 @@ export default async function People({
                 )}
                 {mayEditGeneralRoles && (
                   <details>
-                    <summary>Agregar rol general</summary>
+                    <summary>Agregar función general</summary>
                     <DirectoryForm kind="roles" teamId={null} />
                   </details>
                 )}

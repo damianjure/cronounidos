@@ -248,7 +248,7 @@ export function PositionsTeam({
               <input type="hidden" name="version" value={view.version} />
               <input type="hidden" name="teamId" value={team.id} />
               <label className="field">
-                <RequiredLabel>Rol</RequiredLabel>
+                <RequiredLabel>Puesto</RequiredLabel>
                 <select name="roleId" required>
                   {team.roles.map((r) => (
                     <option value={r.id} key={r.id}>

@@ -126,7 +126,7 @@ export function CoverageMatrix({
         <div
           className="coverage-desktop coverage-table-scroll"
           role="region"
-          aria-label="Cobertura por equipo, rol y reunión"
+          aria-label="Cobertura por equipo, puesto y reunión"
           tabIndex={0}
         >
           <table>
@@ -138,7 +138,7 @@ export function CoverageMatrix({
             </caption>
             <thead>
               <tr>
-                <th scope="col">Equipo y rol</th>
+                <th scope="col">Equipo y puesto</th>
                 {meetings.map((m) => (
                   <th scope="col" key={m.id}>
                     <Link href={`/cronograma/${m.id}/personas?volver=puestos`}>

@@ -97,12 +97,10 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
   ).toBeVisible();
   await expect(page.getByText("Actividad secreta sin publicar")).toHaveCount(0);
   await page.getByRole("button", { name: /Alabanza publicada/ }).click();
-  await page
-    .getByRole("button", { name: "Indicaciones de la actividad" })
-    .click();
+  await page.getByRole("button", { name: "Nota para Coordinación" }).click();
   await expect(
     page.getByRole(info.project.name === "mobile-auth" ? "dialog" : "region", {
-      name: "Indicaciones de la actividad",
+      name: "Nota para Coordinación",
       exact: true,
     }),
   ).toContainText(block.notes);
@@ -164,7 +162,7 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
     ).toHaveCount(0);
     await page.getByRole("button", { name: /Alabanza publicada/ }).click();
     await expect(
-      page.getByRole("button", { name: "Indicaciones de la actividad" }),
+      page.getByRole("button", { name: "Nota para Coordinación" }),
     ).toHaveCount(0);
     await page.getByRole("button", { name: "Cerrar detalles" }).click();
     // loading.tsx streams the shell first, so a missing meeting answers 200 with
@@ -236,9 +234,9 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
   await expect(
     page.getByRole("tab", { name: "Integrantes", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("tab", { name: "Roles", exact: true }).click();
+  await page.getByRole("tab", { name: "Funciones", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Roles del equipo", exact: true }),
+    page.getByRole("heading", { name: "Funciones del equipo", exact: true }),
   ).toBeVisible();
   await page.getByRole("tab", { name: "Integrantes", exact: true }).click();
   await page

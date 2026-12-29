@@ -128,6 +128,48 @@ describe("vocabulario visible", () => {
     expect(offenders(/\b(el|del|un|de|ese) repertorio\b/)).toEqual([]);
   });
 
+  // Un nombre para cada cosa (29/12/2026).
+  it("la nota de la actividad es «Nota para el equipo»", () => {
+    // La «Nota interna» de una canción y la de una persona son otras cosas.
+    const allowed = ["repertorio/[id]/page.tsx", "person-create-panel.tsx"];
+    expect(
+      offenders(
+        /Nota privada|Nota interna|nota interna cargada|Indicaciones de la actividad/,
+      ).filter((line) => !allowed.some((file) => line.includes(file))),
+    ).toEqual([]);
+  });
+
+  it("dice «en simultáneo», no «paralela»; «Programa paralelo» es otra cosa", () => {
+    // positions-overlaps traduce el texto que manda la base.
+    expect(
+      offenders(/[Pp]aralelas?(?![a-zñ])/).filter(
+        (line) => !line.includes("positions-overlaps.tsx"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("«rol» es el acceso; lo que alguien hace es «función» y lo que falta cubrir, «puesto»", () => {
+    const access = [
+      "components/personas/access-block.tsx",
+      "components/personas/invitaciones.tsx",
+      "components/personas/notices.tsx",
+      "components/personas/person-teams.tsx",
+      "components/inicio/after-folds.tsx",
+      "mi-area/invitaciones-actions.ts",
+      // El conteo de equipos lo cambia otra tanda.
+      "components/directory/directory-view.tsx",
+    ];
+    // «Rol» con mayúscula abre una etiqueta; en minúscula va tras un artículo.
+    const label = /(?<![\w$])Rol(es)?(?![\w$])(?! especial)/;
+    const phrase =
+      /\b([Uu]n|[Ee]l|[Ll]os|[Vv]arios|[Oo]tro|[Ss]in|[Ee]ste|[Aa]gregar|[Ee]ditar|[Gg]estionar|[Gg]uardar|equipo,) rol(es)?\b(?! especial)/;
+    expect(
+      [...offenders(label), ...offenders(phrase)].filter(
+        (line) => !access.some((file) => line.includes(file)),
+      ),
+    ).toEqual([]);
+  });
+
   it("«Administración» solo es título de sección; el rol se llama «Admin»", () => {
     const allowed = [
       "lib/nav.ts", // ítem de menú de la sección

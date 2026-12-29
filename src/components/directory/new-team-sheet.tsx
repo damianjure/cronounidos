@@ -178,7 +178,9 @@ export function NewTeamSheet({
                 </label>
                 {canRoles && (
                   <div className="field">
-                    <label htmlFor={`${formId}-role`}>Roles (opcional)</label>
+                    <label htmlFor={`${formId}-role`}>
+                      Funciones (opcional)
+                    </label>
                     {roles.length > 0 && (
                       <div className="team-pills">
                         {roles.map((item, index) => (
@@ -213,7 +215,7 @@ export function NewTeamSheet({
                       }}
                     />
                     <Button type="button" variant="text" onClick={addRole}>
-                      + Otro rol
+                      + Otra función
                     </Button>
                   </div>
                 )}

@@ -20,12 +20,10 @@ test("consulta por niveles: equipo, canciones, notas, Atrás y retorno de foco",
   await dialog.getByRole("button", { name: /Equipo ficticio/ }).click();
   await expect(dialog).toHaveAccessibleName("Equipo ficticio");
   await expect(dialog).toContainText("Alex Ejemplo");
-  await expect(dialog).toContainText("Rol de prueba");
+  await expect(dialog).toContainText("Función de prueba");
   await page.goBack();
   await expect(dialog).toHaveAccessibleName("Alabanza y Adoración");
-  await dialog
-    .getByRole("button", { name: "Indicaciones de la actividad" })
-    .click();
+  await dialog.getByRole("button", { name: "Nota para el equipo" }).click();
   await expect(dialog).toContainText("Indicaciones ficticias de alabanza.");
   await dialog
     .getByRole("button", { name: "Volver al detalle anterior" })
@@ -98,15 +96,15 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
   await question.getByRole("button", { name: "Seguir editando" }).click();
   await expect(question).toHaveCount(0);
   await expect(edit).toBeVisible();
-  await expect(edit.getByLabel("Nota privada", { exact: true })).toHaveValue(
-    "Cambios sin guardar",
-  );
+  await expect(
+    edit.getByLabel("Nota para Coordinación", { exact: true }),
+  ).toHaveValue("Cambios sin guardar");
   await edit.getByRole("button", { name: "Cancelar", exact: true }).click();
   await question.getByRole("button", { name: "Cerrar sin guardar" }).click();
   await expect(edit).toHaveCount(0);
   await trigger.click();
   await expect(
-    edit.getByRole("button", { name: "+ Nota privada", exact: true }),
+    edit.getByRole("button", { name: "+ Nota para Coordinación", exact: true }),
   ).toBeVisible();
   await (await privateNote(edit)).fill("Nota guardada");
   await edit
@@ -115,9 +113,9 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
   await expect(edit).toHaveCount(0);
   // Saving returns to the list: reopening shows what was saved.
   await trigger.click();
-  await expect(edit.getByLabel("Nota privada", { exact: true })).toHaveValue(
-    "Nota guardada",
-  );
+  await expect(
+    edit.getByLabel("Nota para Coordinación", { exact: true }),
+  ).toHaveValue("Nota guardada");
 });
 
 test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste", async ({

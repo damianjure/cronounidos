@@ -20,7 +20,8 @@ export async function createRoles(form: FormData) {
   if (other)
     chosen.push({ teamId: String(form.get("otherTeam")), name: other });
   const parsed = wanted.safeParse(chosen);
-  if (!parsed.success) return { message: "Revisá los nombres de los roles." };
+  if (!parsed.success)
+    return { message: "Revisá los nombres de las funciones." };
   const a = await requireApprovedAccess();
   if (!a) return { message: "Volvé a ingresar." };
   const existing = await a.client
@@ -33,7 +34,8 @@ export async function createRoles(form: FormData) {
         "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
   const rows = newRoles(parsed.data, existing.data ?? []);
-  if (!rows.length) return { message: "Elegí o escribí un rol que falte." };
+  if (!rows.length)
+    return { message: "Elegí o escribí una función que falte." };
   const { error } = await a.client.from("roles").insert(
     rows.map((r) => ({
       org_id: a.orgId,
