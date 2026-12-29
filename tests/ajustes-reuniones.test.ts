@@ -236,6 +236,32 @@ it("offers no habitual actions to whoever may not use them", async () => {
   expect(html).not.toContain("Nueva reunión habitual");
 });
 
+it("says what habitual meetings are for only while there are none", async () => {
+  const text =
+    "Guardá título, día, hora y equipos de una reunión que se repite, para no cargarlos cada vez.";
+  expect(await render()).not.toContain(text);
+  const without = (nav: Record<string, unknown>) => {
+    m.editor.mockResolvedValue({
+      orgId: "org",
+      user: { id: "u" },
+      client: {
+        from: (name: string) =>
+          table(name === "meeting_bases" ? [] : (tables[name] ?? [])),
+        rpc: async () => ({ data: null, error: null }),
+      },
+    });
+    as(nav);
+    return render();
+  };
+  const html = await without({ admin: true });
+  expect(html).toContain(text);
+  // What it promises is what the form saves.
+  for (const field of ["meetingTitle", "weekday", "start", "Equipos"])
+    expect(html).toContain(field);
+  // Whoever cannot create one is not told to.
+  expect(await without({})).not.toContain("Reuniones habituales</h2>");
+});
+
 it("hides «0 campos» and empty block templates", async () => {
   const html = await render({ vista: "tipos" });
   expect(html).toContain("[Anuncios||abre]");

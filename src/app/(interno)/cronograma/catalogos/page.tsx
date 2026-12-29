@@ -532,6 +532,12 @@ export default async function Catalogos({
           {!bases.error && baseRows.length > 0 && (
             <section className="panel">
               <h2>Reuniones habituales</h2>
+              {!bases.data?.length && (
+                <p className="muted">
+                  Guardá título, día, hora y equipos de una reunión que se
+                  repite, para no cargarlos cada vez.
+                </p>
+              )}
               <PersonSheetRows rows={baseRows} />
             </section>
           )}
