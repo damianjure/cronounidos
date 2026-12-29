@@ -195,6 +195,15 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(
     stage.getByRole("button", { name: "Controles", exact: true }),
   ).toHaveCount(0);
+  // Lying down, the message has its own row: «Sigue» used to cover it. A trial
+  // click only passes if nothing is on top (29/12/2026).
+  const upright = page.viewportSize()!;
+  await page.setViewportSize({ width: 780, height: 360 });
+  await stage
+    .getByRole("status", { name: "Mensaje de la consola" })
+    .click({ trial: true });
+  await expect(advance).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize(upright);
   await advance.click();
   const moved = page.getByRole("dialog", { name: "Cierre escenario" });
   await expect(moved).toBeVisible();

@@ -74,7 +74,10 @@
 
 /* Escenario: read from the back of the room, so the band takes the screen. */
 .live-stage { gap: 0; }
-.live-stage-actions { padding-top: var(--space-3); }
+/* The bar stays in sight whatever the length of the bands. It sticks above the
+   screen's own bottom margin, which the shadow covers. */
+.live-stage-actions { position: sticky; bottom: 0; padding-top: var(--space-3); background: var(--bg); box-shadow: 0 calc(var(--space-4) + env(safe-area-inset-bottom)) 0 var(--bg); }
+.live-stage .live-message[data-long] > .live-stage-message-text { font-size: var(--text-xl); }
 /* «Sigue» is always whole: if anything has to give, it is never this band. */
 .live-stage > * { flex-shrink: 0; }
 .live-stage .live-band { margin-inline: calc(-1 * var(--space-4)); }
@@ -105,15 +108,18 @@
 /* A phone lying down has no height to stack: «Ahora» and «Sigue» side by side. */
 @media (orientation: landscape) and (max-height: 500px) {
   .live-stage[open] { display: grid; grid-template: auto auto minmax(min-content, 1fr) auto / minmax(0, 3fr) minmax(0, 2fr); }
-  .live-stage > :is(.live-stage-top, .live-stage-message, .live-stage-actions) { grid-column: 1 / -1; }
+  .live-stage > :is(.live-stage-top, .live-message, .live-stage-actions) { grid-column: 1 / -1; }
   .live-stage-top { grid-row: 1; }
-  .live-stage-message { grid-row: 2; }
   .live-stage > .live-band { grid-row: 3; }
+  .live-stage > .live-message { grid-row: 2; display: flex; align-items: baseline; gap: var(--space-3); overflow: visible; }
+  .live-stage .live-message > .live-stage-message-text { font-size: var(--text-xl); }
   .live-stage-actions { grid-row: 4; }
   .live-stage > .live-now { grid-column: 1; margin-right: 0; gap: 0; }
   .live-stage .live-tag, .live-stage-meta, .live-stage-next-note { font-size: var(--text-md); }
   .live-stage-status { min-height: 32px; font-size: var(--text-md); }
   .live-stage .live-now > .live-stage-timer { line-height: 1; }
+  .live-stage:has(.live-message) .live-now > .live-stage-timer { font-size: var(--text-live-stage-low); }
+  .live-stage:has(.live-message) > .live-band { padding-block: var(--space-1); }
   .live-stage .live-band > .live-stage-next { font-size: var(--text-live-stage-next); }
-  .live-stage > .live-band:not(.live-now) { grid-column: 2; margin-left: 0; align-content: center; }
+  .live-stage > .live-band:not(.live-now, .live-message) { grid-column: 2; margin-left: 0; align-content: center; }
 }

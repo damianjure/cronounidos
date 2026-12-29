@@ -106,7 +106,9 @@
   --text-live-stage-tag: clamp(0.85rem, 2vw, 1.1rem);
   --text-live-stage-note: clamp(1.1rem, 2.8vw, 1.4rem);
   --text-live-stage-next: clamp(1.4rem, 4.5vw, 2.6rem);
-  --text-live-stage-message: clamp(2.25rem, 8vw, 5.5rem);
+  --text-live-stage-message: clamp(2.125rem, 8vw - 0.125rem, 5.375rem);
+  /* The clock on a phone lying down, when a message takes a row. */
+  --text-live-stage-low: clamp(3rem, 18dvh, 7rem);
   --text-live-stage-status: clamp(1.25rem, 5vw, 1.75rem);
   --text-live-long-timer: clamp(1.5rem, calc((100vw - 4rem) / 6), 5rem);
   /* Line height: display titles, item titles, compact UI text, reading text. */

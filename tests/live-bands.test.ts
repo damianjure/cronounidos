@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { StageMessage } from "@/components/live/stage-message";
 import { readAppCss } from "./helpers/app-css";
 import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 
@@ -140,9 +143,57 @@ describe("the bands of En vivo", () => {
       );
     const lying = css
       .split("@media (orientation: landscape) and (max-height: 500px)")[1]!
-      .slice(0, 900);
+      .split("\n}")[0]!;
     expect(lying).toMatch(/\.live-stage\[open\] \{ display: grid;/);
-    expect(lying).toMatch(/\.live-band:not\(\.live-now\) \{ grid-column: 2;/);
+    expect(lying).toMatch(
+      /\.live-band:not\(\.live-now, \.live-message\) \{ grid-column: 2;/,
+    );
+  });
+
+  // Lying down «Sigue» covered it: the rule looked for a class it did not wear.
+  it("lying down, the message to the room has a row of its own", () => {
+    const lying = css.split(
+      "@media (orientation: landscape) and (max-height: 500px)",
+    )[1]!;
+    expect(lying).toMatch(
+      /\.live-stage > :is\(\.live-stage-top, \.live-message, \.live-stage-actions\) \{ grid-column: 1 \/ -1; \}/,
+    );
+    const bands = lying.indexOf(".live-stage > .live-band { grid-row: 3; }");
+    const message = lying.indexOf(".live-stage > .live-message { grid-row: 2;");
+    expect(bands).toBeGreaterThan(-1);
+    // Same weight: the message has to come after.
+    expect(message).toBeGreaterThan(bands);
+    const html = renderToStaticMarkup(
+      createElement(StageMessage, { body: "Ir cerrando" }),
+    );
+    expect(html).toContain('class="live-band live-message"');
+    expect(html).not.toContain("data-long");
+  });
+
+  // Owner, 29/12/2026: two points smaller than it was, on every screen.
+  it("the message to the room starts at 34 px, still bigger than what is on", () => {
+    expect(resolveDesignTokens("var(--text-live-stage-message)")).toBe(
+      "clamp(2.125rem, 8vw - 0.125rem, 5.375rem)",
+    );
+    const now = resolveDesignTokens("var(--text-live-stage-now)");
+    expect(Number(now.match(/clamp\(([\d.]+)rem/)![1])).toBeLessThan(2.125);
+  });
+
+  // 80 letters are allowed: they pushed the next button off the screen.
+  it("a long message leaves room, and the stage's bar never leaves the screen", () => {
+    const html = renderToStaticMarkup(
+      createElement(StageMessage, { body: "a".repeat(80) }),
+    );
+    expect(html).toContain('data-long="true"');
+    expect(
+      cssValue(
+        ".live-stage .live-message[data-long] > .live-stage-message-text",
+        "font-size",
+      ),
+    ).toBe("var(--text-xl)");
+    expect(css).toMatch(
+      /\.live-stage-actions \{ position: sticky; bottom: 0; [^}]*background: var\(--bg\)/,
+    );
   });
 
   // Lying down, the live menu went past the screen and its first row was lost.

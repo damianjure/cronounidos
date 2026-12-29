@@ -4,6 +4,8 @@ export function StageMessage({ body }: { body: string }) {
   return (
     <section
       className="live-band live-message"
+      // Up to 80 letters: a long one steps down so «Sigue» still fits.
+      data-long={body.length > 40 || undefined}
       role="status"
       aria-label="Mensaje de la consola"
     >
