@@ -1,4 +1,4 @@
-// The person picked in «Invitar a Pastor o Responsable» travels in the `person` field that
+// The person picked in «Invitar a Pastor» travels in the `person` field that
 // inviteProgramAccess reads (see program-invites.test.ts for the action).
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,15 +15,13 @@ it("submits the chosen person id as the same `person` field", () => {
   const html = renderToStaticMarkup(
     createElement(ProgramInvitations, {
       people,
-      options: [
-        { value: "a", label: "A" },
-        { value: "b", label: "B" },
-      ] as never,
       selectedPerson: people[3].id,
     }),
   );
   expect(html).toContain(
     `<input type="hidden" name="person" value="${people[3].id}"/>`,
   );
-  expect(html).toMatch(/<select name="access"/);
+  // Only a Pastor: Admin names who leads a team, so there is no access to choose.
+  expect(html).toContain('<input type="hidden" name="access" value="pastor"/>');
+  expect(html).not.toContain("<select");
 });

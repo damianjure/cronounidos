@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (29/12/2026):** 226 abiertos: 7 en «Ahora», 5 por decidir, 144 de código, 46 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (29/12/2026):** 225 abiertos: 7 en «Ahora», 4 por decidir, 144 de código, 46 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -18,8 +18,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] ¿Quién puede quitar o nombrar al Responsable de un equipo que gestiona Coordinación? Hoy el Coordinador puede, y así se saltea la confirmación del alta. Recomendado: solo Admin. (revisión de permisos de la entrega 9, 29/12/2026)
-- [ ] ¿El Coordinador y el Responsable ven también el año de nacimiento? Hoy ven día y mes; el año, solo la persona y Admin. (entrega 6, 29/12/2026)
+- [ ] ¿Archivar o borrar un equipo que tiene Responsable, o una propuesta de Admin en espera, queda solo para Admin? Hoy el Coordinador puede: no quita el cargo, pero lo deja sin efecto. Recomendado: solo Admin. (revisión de permisos, 29/12/2026)
 - [ ] Velocidad, dos opciones que cambian algo más que el código: (1) validar la sesión sin preguntarle a Supabase en cada pedido: ahorra un viaje en todas las pantallas, pero una sesión cerrada en otro aparato seguiría valiendo hasta que venza; (2) recordar unos segundos las pantallas ya vistas: cambia cuánto tarda en verse un dato nuevo. (velocidad, 26/12/2026)
 - [ ] Velocidad: despertar también a Supabase, con un pedido por minuto a su dirección pública. La visita actual despierta al servidor de la app, no a la puerta de entrada de Supabase, que tras unos minutos sin uso suma cerca de 0,5 s a la primera pantalla. Necesita una migración y guardar la dirección y la clave pública en Vault. (velocidad, 27/12/2026)
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)

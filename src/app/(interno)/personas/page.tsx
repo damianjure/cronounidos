@@ -42,11 +42,7 @@ import {
   personasTabs,
   resolvePersonasView,
 } from "@/lib/personas-tabs";
-import {
-  accessOptions,
-  canInviteProgramAccess,
-  type ProgramInviteTeam,
-} from "@/lib/program-invites";
+import { canInvitePastor } from "@/lib/program-invites";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
 import { readAll } from "@/lib/read-all";
 
@@ -56,7 +52,12 @@ type Person = {
   last_name: string;
   active: boolean;
 };
-type Team = ProgramInviteTeam;
+type Team = {
+  id: string;
+  name: string;
+  active: boolean;
+  area_key: string | null;
+};
 type Role = {
   id: string;
   team_id: string | null;
@@ -123,7 +124,7 @@ export default async function People({
       () =>
         a.client
           .from("teams")
-          .select("id,name,active,area_key,program_managed")
+          .select("id,name,active,area_key")
           .eq("org_id", a.orgId)
           .order("name"),
       ["id"],
@@ -382,8 +383,8 @@ export default async function People({
         r,
       ]);
   // «Hacer responsable» in the member sheet: the database says, per team, whether
-  // this viewer may name (Administración; Programa only where there is no
-  // Responsable) and which members have an account to propose to.
+  // this viewer may name (only Admin) and which members have an account to
+  // propose to.
   const namingByTeam = new Map<
     string,
     { canName: boolean; accounts: Set<string> }
@@ -394,8 +395,8 @@ export default async function People({
         canName: parsed.data.canName,
         accounts: new Set(parsed.data.accounts ?? []),
       });
-  // Coordinación also invites a Pastor or who leads a team it runs; the
-  // database decides again (private.user_may_invite).
+  // Coordinación also invites a Pastor; the database decides again
+  // (private.user_may_invite).
   const direct = new Set(
     addTeams.filter((t) => t.mode === "direct").map((t) => t.id),
   );
@@ -403,8 +404,8 @@ export default async function People({
     <AddPersonSheet
       teams={addTeams}
       icon={icon}
-      access={
-        canInviteProgramAccess(nav)
+      pastor={
+        canInvitePastor(nav)
           ? {
               people: people
                 .filter((p) => p.active)
@@ -412,7 +413,6 @@ export default async function People({
                   id: p.id,
                   name: `${p.first_name} ${p.last_name}`,
                 })),
-              options: accessOptions(teams),
             }
           : undefined
       }

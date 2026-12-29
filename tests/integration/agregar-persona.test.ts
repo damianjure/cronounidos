@@ -301,10 +301,12 @@ describe("quién agrega directo y quién pide", () => {
       expect(
         await invite(U.programResp, await person("Suya"), team),
       ).toBeTruthy();
-    // Naming who leads a team Coordinación runs is another thing, unchanged.
-    expect(
-      await invite(U.programResp, await person("Líder"), free, "responsible"),
-    ).toBeTruthy();
+    // Who leads a team is named by Admin only, also where nobody leads it.
+    const lead = await person("Líder");
+    expect(await fail(invite(U.programResp, lead, free, "responsible"))).toBe(
+      "Forbidden",
+    );
+    expect(await invite(U.admin, lead, free, "responsible")).toBeTruthy();
     for (const by of [U.musicResp, U.admin])
       expect(
         await invite(by, await person("Propia", t.music), t.music),

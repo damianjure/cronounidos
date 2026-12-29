@@ -92,7 +92,7 @@ describe("describeRole", () => {
         "Iniciar y cerrar el vivo",
         "Proponer tareas a otros equipos",
         "Nombrar Integrantes en cualquier equipo",
-        "Nombrar o retirar Responsables e invitar Responsables y Pastor en los equipos sin Responsable que gestiona Coordinación",
+        "Invitar a un Pastor",
         "Ver cumpleaños, notas y contactos de todos",
       ]),
     );

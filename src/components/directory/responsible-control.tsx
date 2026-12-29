@@ -7,8 +7,7 @@ import { setTeamResponsibleForPerson } from "@/app/(interno)/personas/actions";
  * accepts (never a silent appointment); without an active account there is no one
  * to propose to, so the button is off and says why. While the proposal waits for
  * an answer it says so instead of offering to send it again. The page shows it
- * only where the database says this viewer may name (Administración; Programa
- * where the team has no Responsable).
+ * only where the database says this viewer may name (only Admin).
  */
 export function ResponsibleControl({
   teamId,

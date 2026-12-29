@@ -227,7 +227,7 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 ### Hacer responsable desde la hoja del integrante
 
-`set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y exige que la persona sea integrante de ESE equipo (si no, `Invalid account`, igual que sin cuenta) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, pero con una regla más estricta para esta entrada: Administración siempre; Programa solo en un equipo que no tiene Responsable (`private.can_name_from_sheet`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
+`set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y exige que la persona sea integrante de ESE equipo (si no, `Invalid account`, igual que sin cuenta) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta. Solo Administración puede (`private.can_name_team_responsible`, desde `20270218140100`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
 
 `withdraw_team_responsible_proposal(p_team, p_user)` (migración `20270218130000`) es lo que usa «Retirar la propuesta»: solo cancela una propuesta pendiente y devuelve `withdrawn`, `accepted` (la persona ya es Responsable; no cambia nada) o `gone`. Misma autoridad que `set_team_responsible`, que queda para nombrar y «Quitar como Responsable».
 
@@ -477,3 +477,12 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 - `list_addable_teams` y `team_add_people` dicen a la hoja qué puede hacer esta cuenta en cada equipo.
 - `request_team_person` quedó como envoltura de `ask_team_person` y corre con los permisos de quien la llama (`20270218140000`).
 - Pruebas: `tests/integration/`, `agregar-persona` y `team-person-requests`.
+
+## Solo Admin nombra Responsables (`20270218140100`, 29/12/2026)
+
+- `private.can_name_team_responsible` es la única regla: `administer` de la organización y un equipo que no sea Programa. La usan `set_team_responsible` y `withdraw_team_responsible_proposal`, y la pantalla para mostrar u ocultar «Nombrar Responsable».
+- `respond_team_responsible` cancela la propuesta si quien la hizo ya no es Admin.
+- `remove_team_member` rechaza con `CU523` sacar del equipo a un Responsable si quien lo pide no es Admin.
+- `private.user_may_invite`: quien no es Admin invita solo Integrantes; el Coordinador, además, a un Pastor.
+- `invite_person_access` rechaza con `CU512` volver a invitar a quien todavía no respondió la oferta de Admin para ser Responsable, si quien invita no es Admin: tomaba esa invitación y al cancelarla retiraba la oferta.
+- Pruebas: `tests/integration/only-admin-names-responsables.test.ts` y `v2-invitaciones.test.ts`.

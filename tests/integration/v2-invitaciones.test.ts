@@ -143,8 +143,7 @@ describe("who invites what", () => {
     ).toBeTruthy();
   });
 
-  it("Coordinación invites Responsables and Integrantes of the teams it runs, its own Integrantes and Pastor; elsewhere the team confirms", async () => {
-    // Responsables only in the teams Programa runs (owner decision 10/12/2026).
+  it("Coordinación invites Integrantes of the teams it runs, its own Integrantes and Pastor; elsewhere the team confirms, and a Responsable only Admin", async () => {
     const managed = id(910);
     await w.db.exec(
       `insert into public.teams(id,org_id,name,program_managed) values('${managed}','${org}','Acogida',true)`,
@@ -155,7 +154,6 @@ describe("who invites what", () => {
     );
     for (const [p, special, lv] of [
       [10, null, levels([alone, "collaborator"])],
-      [11, null, levels([managed, "responsible"])],
       [12, null, levels([t.program, "collaborator"])],
       [13, "consulta", "[]"],
       [14, "consulta", levels([alone, "collaborator"])],
@@ -174,6 +172,13 @@ describe("who invites what", () => {
       await expect(
         invite(U.programResp, 15, mail(15), special, lv),
       ).rejects.toThrow(/Team confirmation required/);
+    // Only Admin names who leads a team (owner decision 29/12/2026).
+    await newPerson(11);
+    const lead = levels([managed, "responsible"]);
+    await expect(
+      invite(U.programResp, 11, mail(11), null, lead),
+    ).rejects.toThrow(/Forbidden/);
+    expect(await invite(U.admin, 11, mail(11), null, lead)).toBeTruthy();
   });
 
   it("Responsable de Programa cannot invite Administración, production or Responsable de Programa", async () => {
@@ -1414,5 +1419,70 @@ describe("E16 · link reference", () => {
     await expect(mk("x".repeat(81))).rejects.toThrow();
     // Someone who does not manage music does not read it.
     expect(await read(a, U.soundResp)).toEqual([]);
+  });
+});
+
+// Owner decision 29/12/2026: what Admin offered as Responsable is only Admin's.
+describe("Admin's offer to be Responsable", () => {
+  const offerOf = async (n: number) =>
+    (
+      await w.db.query<{ id: string }>(
+        `select id from public.invitation_team_offers where user_id='${user(n)}' and status='pending'`,
+      )
+    ).rows[0].id;
+  const answer = async (n: number) => {
+    await asUser(
+      n,
+      `select public.respond_invitation_offer('${await offerOf(n)}',true)`,
+    );
+    return rolesOf(n);
+  };
+  const waiting = async (n: number) => {
+    await newPerson(n);
+    await newUser(n);
+    const req = await invite(
+      U.admin,
+      n,
+      mail(n),
+      null,
+      levels([t.sound, "responsible"]),
+    );
+    await send(U.admin, req, n);
+    expect((await claim(n)).approved).toBe(true);
+    return req;
+  };
+
+  it("the Coordinador neither takes it over by inviting again nor cancels it", async () => {
+    const req = await waiting(960);
+    for (const email of [mail(960), mail(961)])
+      await expect(
+        invite(U.programResp, 960, email, "consulta", "[]"),
+      ).rejects.toThrow(/Invitation in progress/);
+    await expect(
+      w.as(
+        U.programResp,
+        `select public.cancel_directory_invitation('${org}','${req}')`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
+    expect(await answer(960)).toEqual(["sound:responsible"]);
+    // Answered: the person can be invited again as before.
+    expect(
+      await invite(U.programResp, 960, mail(960), "consulta", "[]"),
+    ).toBeTruthy();
+  });
+
+  it("Admin may still invite again", async () => {
+    await waiting(962);
+    expect(
+      await invite(U.admin, 962, mail(962), "consulta", "[]"),
+    ).toBeTruthy();
+  });
+
+  it("one the Coordinador had sent before names nobody", async () => {
+    await waiting(963);
+    await w.db.exec(
+      `update public.invitation_team_offers set created_by='${id(U.programResp)}' where user_id='${user(963)}'`,
+    );
+    expect(await answer(963)).toEqual([]);
   });
 });
