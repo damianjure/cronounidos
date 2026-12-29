@@ -109,8 +109,8 @@ export async function buildHome(
   const involved = overview?.success
     ? meetingAreas(
         withTeamMarks(overview.data, teamMarks),
-        takingPart?.[0] ?? [],
-        takingPart?.[1] ?? [],
+        takingPart?.[0] ?? null,
+        takingPart?.[1] ?? null,
       )
     : null;
   const areas = seesAreas && involved ? involved : [];

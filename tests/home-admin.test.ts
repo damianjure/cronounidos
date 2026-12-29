@@ -61,13 +61,18 @@ describe("meetingAreas", () => {
     area({ teamId: "d", required: 0, state: "ready" }),
     area({ teamId: "e", required: 0 }),
   ];
-  const ids = (chosen: string[], posts: string[]) =>
+  const ids = (chosen: string[] | null, posts: string[] | null) =>
     meetingAreas(areas, chosen, posts).map((a) => a.teamId);
   it("counts the chosen teams plus those with posts, tasks or ready", () => {
     expect(ids(["a"], ["b"])).toEqual(["a", "b", "c", "d"]);
   });
-  it("keeps every team when none was chosen", () => {
-    expect(ids([], ["b"])).toEqual(["a", "b", "c", "d", "e"]);
+  // Owner, 28/12/2026: a team with nothing to do there stayed gray for good.
+  it("with none chosen, counts only those with posts, tasks or ready", () => {
+    expect(ids([], ["b"])).toEqual(["b", "c", "d"]);
+  });
+  it("keeps every team when who takes part could not be read", () => {
+    expect(ids(null, ["b"])).toEqual(["a", "b", "c", "d", "e"]);
+    expect(ids([], null)).toEqual(["a", "b", "c", "d", "e"]);
   });
 });
 

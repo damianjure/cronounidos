@@ -27,14 +27,14 @@ export function meetingPill({
 
 /**
  * The teams this meeting involves: the chosen ones plus any with posts, tasks
- * or already marked ready. With none chosen, every team, as before.
+ * or already marked ready. `null` is a failed read: it keeps every team.
  */
 export function meetingAreas(
   areas: OverviewArea[],
-  chosen: string[],
-  withPosts: string[],
+  chosen: string[] | null,
+  withPosts: string[] | null,
 ) {
-  if (chosen.length === 0) return areas;
+  if (!chosen || !withPosts) return areas;
   const taking = new Set([...chosen, ...withPosts]);
   return areas.filter(
     (a) => taking.has(a.teamId) || a.required > 0 || a.state === "ready",
