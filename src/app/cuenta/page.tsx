@@ -170,7 +170,7 @@ export default async function Account({
           ),
       )}
 
-      <section className="account-cover" aria-label="Tu perfil">
+      <section className="ink-card account-cover" aria-label="Tu perfil">
         <Avatar
           url={photo ?? null}
           initials={initials(
@@ -188,10 +188,13 @@ export default async function Account({
               <wbr />@{access.user.email.split("@")[1]}
             </small>
           )}
-          <OpenSheetButton target="sheet-account-data" className="link-action">
-            Cambiar foto
-          </OpenSheetButton>
         </div>
+        <OpenSheetButton
+          target="sheet-account-data"
+          className="button button-outline"
+        >
+          Cambiar foto
+        </OpenSheetButton>
       </section>
 
       <ul className="tap-list" aria-label="Tu cuenta">

@@ -27,6 +27,6 @@ export function useStageView() {
   }
   // The system Back closes the stage view and stays on the live screen; the
   // exit button pops its own entry. Leaving browser full screen is not a close.
-  useBackDismiss(stage, closeStage);
-  return { stage, setStage, stageDialog, stageTrigger, closeStage };
+  const { keep: keepStage } = useBackDismiss(stage, closeStage);
+  return { stage, setStage, stageDialog, stageTrigger, closeStage, keepStage };
 }

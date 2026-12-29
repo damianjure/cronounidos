@@ -14,7 +14,7 @@ vi.mock("server-only", () => ({}));
 const css = readAppCss();
 const block = css.slice(
   css.indexOf("Page header and «···» menu"),
-  css.indexOf("The meeting's card"),
+  css.indexOf("\n/* ", css.indexOf(".page-heading .button:has(.action-word)")),
 );
 
 it("«···» is one component, named «Más acciones», 44 × 44 with radius 8 and a border", () => {
@@ -55,7 +55,7 @@ it("a detail header is one row (back, actions) with the title below", () => {
     }),
   );
   expect(html).toMatch(
-    /^<div class="page-heading page-heading-detail meeting-heading meeting-card"><a class="back-link"[^>]*>Reuniones<\/a><div class="page-heading-actions">Editar<\/div><div class="page-heading-title"><span class="date-tile"[\s\S]*?<h1>/,
+    /^<div class="page-heading page-heading-detail meeting-heading meeting-card"><a class="back-link"[^>]*>Reuniones<\/a><div class="page-heading-actions">Editar<\/div><div class="page-heading-title"><div><h1>/,
   );
 });
 

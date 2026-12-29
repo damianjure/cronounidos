@@ -129,7 +129,10 @@ describe("Cobertura (S1, S3)", () => {
     const html = await draw();
     // 8 required: 4 confirmed; unavailable 1; pending = 8 - 4 - 1 = 3 (the
     // pending, the «aún no lo sé» and the vacant post).
-    expect(html).toContain("4 de 8 confirmados · 3 pendientes · 1 no puede");
+    expect(html).toContain("<strong>4 de 8 confirmados</strong>");
+    expect(html).toContain("<span>3 pendientes · 1 no puede</span>");
+    // The bar draws the same half the words say.
+    expect(html).toContain("width:50%");
     expect(html).not.toContain("sin responder");
     expect(html).not.toContain("coverage-facts");
   });
@@ -137,9 +140,7 @@ describe("Cobertura (S1, S3)", () => {
   it("keeps «de tu equipo» for a team Responsable", async () => {
     setup({ scope: "team" });
     const html = await draw();
-    expect(html).toContain(
-      "4 de 8 confirmados de tu equipo · 3 pendientes · 1 no puede",
-    );
+    expect(html).toContain("<strong>4 de 8 confirmados de tu equipo</strong>");
     setup({ scope: "org" });
     expect(await draw()).not.toContain("de tu equipo");
   });

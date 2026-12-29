@@ -10,6 +10,7 @@ import {
   menuHistoryReducer,
   topEntryOwner,
   type BackDismissState,
+  keptDialogMark,
   keptMark,
   withoutMarks,
 } from "@/components/ui/use-back-dismiss";
@@ -245,6 +246,24 @@ describe("block picker", () => {
 });
 
 // A sheet that stays open after saving: Next rewrites the entry on refresh.
+// 29/12/2026: after moving on from the stage view, closing what its ⋮ had
+// opened closed the stage as well.
+describe("keptDialogMark", () => {
+  const own = { id: "stage", seq: 3 };
+  it("puts back the mark Next dropped, on the same level", () => {
+    expect(keptDialogMark({ __NA: true }, own)).toEqual({
+      __NA: true,
+      cronoDialog: { id: "stage", consumed: false },
+      cronoSeq: 3,
+    });
+  });
+  it("leaves an entry that already has an owner alone", () => {
+    const marked = { cronoDialog: { id: "stage", consumed: false } };
+    expect(keptDialogMark(marked, own)).toBeNull();
+    expect(keptDialogMark({ cronoDetail: { depth: 1 } }, own)).toBeNull();
+  });
+});
+
 describe("keptMark", () => {
   const next = { __NA: true };
   const sheet = (depth: number) => ({ owner: "s", depth, baseSeq: 4 });

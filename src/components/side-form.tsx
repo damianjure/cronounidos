@@ -45,6 +45,7 @@ export function useTypedForm(inPlace: boolean) {
         description:
           "Lo que escribiste en otra parte de esta pantalla se pierde.",
         confirmLabel: "Seguir sin guardar",
+        discards: true,
         cancelLabel: "Seguir editando",
       });
       if (!goOn || !other.isConnected) return;

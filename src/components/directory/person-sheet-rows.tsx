@@ -1,4 +1,5 @@
 "use client";
+import { TeamDot } from "@/components/team-dot";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { DetailSheet } from "@/components/ui/detail-sheet";
@@ -15,6 +16,8 @@ export type SheetRow = {
   detail?: string;
   /** A gray pill at the end of the row (the person's role in the team). */
   badge?: string;
+  /** The team the row is about: its mark goes first. */
+  team?: string;
   danger?: boolean;
   /** Without content the row only informs: no arrow, nothing to open. */
   content?: ReactNode;
@@ -34,10 +37,13 @@ export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
       <ul className="directory-list tap-list">
         {rows.map((row) => {
           const text = (
-            <span className="tap-row-text">
-              <strong>{row.label}</strong>
-              {row.detail && <small>{row.detail}</small>}
-            </span>
+            <>
+              {row.team && <TeamDot team={row.team} mine />}
+              <span className="tap-row-text">
+                <strong>{row.label}</strong>
+                {row.detail && <small>{row.detail}</small>}
+              </span>
+            </>
           );
           return (
             <li className="tap-row" key={row.id}>

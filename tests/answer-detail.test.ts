@@ -185,15 +185,15 @@ it("Responder card with several posts: each form names the post it answers", () 
     "Sonido</p>",
   ]);
 });
-it("Responder card shows the turn time, «4/1 · 10:00 · Cámara · Multimedia»", () => {
+it("Responder card shows the turn time, «Dom 04/01 · 10:00 · Cámara · Multimedia»", () => {
   expect(card([row()])).toContain(
-    '<p class="muted">4/1 · 10:00 · Cámara · Multimedia</p>',
+    '<p class="muted">Dom 04/01 · 10:00 · Cámara · Multimedia</p>',
   );
 });
-it("Responder card with several posts keeps its long date and adds the time", () => {
+it("Responder card with several posts says the day and the time", () => {
   expect(
     card([row(), row({ id: "77777777-7777-4777-8777-777777777777" })]),
-  ).toContain('<p class="muted">4 de enero de 2099 · 10:00</p>');
+  ).toContain('<p class="muted">Dom 04/01 · 10:00</p>');
 });
 
 it("blocked days: the time is not read there, so it is left out", () => {

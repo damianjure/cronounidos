@@ -117,7 +117,7 @@ it("Inicio cuenta y enlaza solo pedidos pendientes que esta persona puede respon
     expect(html).not.toContain(row.id);
     expect(html).not.toContain(row.body);
   }
-  expect(html).not.toContain("Próxima reunión</p>");
+  expect(html).not.toContain("Próxima reunión · ");
   expect(m.rpc).toHaveBeenCalledWith("list_requests", undefined);
 });
 
@@ -179,7 +179,7 @@ it("el Pastor sin pedidos por responder ve la próxima reunión visible", async 
   rows.list_requests = [notOwed, answered];
   const html = await home();
   expect(html).not.toContain("Te piden una respuesta");
-  expect(html).toContain("Próxima reunión</p>");
+  expect(html).toContain("Próxima reunión · ");
   expect(html).toContain(`href="/cronograma/${meeting.id}/ver?volver=inicio"`);
   expect(html).not.toContain("Estás al día");
 });

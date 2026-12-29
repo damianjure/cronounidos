@@ -1,9 +1,17 @@
 import { ImageResponse } from "next/og";
 import { cardTitle, publicTimes } from "@/lib/agenda/public-meeting";
 import { loadPublicMeeting } from "@/lib/agenda/public-meeting-load";
-import { dateTileParts } from "@/lib/date-tile";
 import { meetingDateKey } from "@/lib/agenda/public-summary";
 import { designTokens } from "@/lib/design-tokens";
+
+const dayPart = (options: Intl.DateTimeFormatOptions) => (dateKey: string) =>
+  new Intl.DateTimeFormat("es-AR", { ...options, timeZone: "UTC" })
+    .format(new Date(`${dateKey}T12:00:00Z`))
+    .replace(".", "")
+    .toUpperCase();
+const weekday = dayPart({ weekday: "short" });
+const dayNumber = dayPart({ day: "numeric" });
+const month = dayPart({ month: "short" });
 
 // The picture a chat shows with the link: the day as a tile, the title and the
 // time. Drawn from the same open read as the page, so it never names people.
@@ -38,7 +46,6 @@ export default async function Image({
   const { card, rows } = meeting;
   const title = cardTitle(card);
   const dateKey = meetingDateKey(card.starts_at, card.timezone);
-  const day = dateTileParts(dateKey, "weekday");
   return new ImageResponse(
     <div style={base}>
       <div
@@ -56,9 +63,11 @@ export default async function Image({
           fontSize: 56,
         }}
       >
-        <div>{day.label.toUpperCase()}</div>
-        <div style={{ fontSize: 150, lineHeight: 1.1 }}>{String(day.day)}</div>
-        <div>{dateTileParts(dateKey).label.toUpperCase()}</div>
+        <div>{weekday(dateKey)}</div>
+        <div style={{ fontSize: 150, lineHeight: 1.1 }}>
+          {dayNumber(dateKey)}
+        </div>
+        <div>{month(dateKey)}</div>
       </div>
       <div
         style={{

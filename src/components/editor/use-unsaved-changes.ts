@@ -83,6 +83,7 @@ export function useUnsavedChanges(
           labels.description ??
           "Hay cambios sin guardar o un guardado en curso.",
         confirmLabel: "Cerrar sin guardar",
+        discards: true,
         cancelLabel: "Seguir editando",
       }),
     [confirm, labels.description],

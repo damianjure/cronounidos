@@ -1,5 +1,6 @@
 "use client";
 
+import { useActivityTone } from "@/components/activity-capsule";
 import { minutesLabel } from "@/lib/live/model";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export function PracticeLive({
     setStep(to);
   };
   const remaining = current ? current.durationSeconds - elapsed : 0;
+  const tone = useActivityTone();
   return (
     <div className="practice-screen">
       <div className="page-heading">
@@ -45,7 +47,8 @@ export function PracticeLive({
       {current ? (
         <>
           <section
-            className="panel live-card live-now"
+            className="live-band live-now"
+            data-team={tone({ name: current.name })}
             data-active
             data-overtime={remaining < 0 || undefined}
             aria-label="Actividad en curso"
@@ -64,7 +67,10 @@ export function PracticeLive({
               de {minutesLabel(current.durationSeconds)}
             </p>
           </section>
-          <section className="panel live-card live-next">
+          <section
+            className="live-band live-next"
+            data-team={next ? tone({ name: next.name }) : undefined}
+          >
             <p className="live-tag">Sigue</p>
             <h2>{next ? next.name : "Fin de la reunión"}</h2>
             {next && (

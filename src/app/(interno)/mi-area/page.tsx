@@ -1,3 +1,4 @@
+import { CalendarCheck, Layers, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
@@ -10,7 +11,7 @@ import { TASKS_BLOCKED } from "@/app/(interno)/mi-area/equipo/ready-warning";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { staffingMessages } from "@/lib/staffing/model";
 import { PositionsMissing } from "@/components/meeting/positions-missing";
-import { TapList, TapRow } from "@/components/tap-row";
+import { RowIcon, TapList, TapRow } from "@/components/tap-row";
 import { loadAreaPage } from "@/lib/area-page-load";
 
 /** Errors of «Usar una formación», which returns here (see `consultFormation`). */
@@ -231,6 +232,7 @@ export default async function MyArea({
           <TapList label="El equipo">
             <TapRow
               href={teamPages(area.id)}
+              lead={<RowIcon icon={Users} />}
               title="Personas"
               detail={
                 waitingRequests
@@ -241,6 +243,7 @@ export default async function MyArea({
             <TapRow
               href={`${teamPages(area.id)}&tab=disponibilidad`}
               title="Disponibilidad"
+              lead={<RowIcon icon={CalendarCheck} />}
               detail="Preguntar y ver quién puede"
             />
             {/* Only the Responsable can keep them. */}
@@ -248,6 +251,7 @@ export default async function MyArea({
               <TapRow
                 href={`${teamPages(area.id)}&tab=formaciones`}
                 title="Formaciones"
+                lead={<RowIcon icon={Layers} />}
                 detail="Guardar grupos de siempre"
               />
             )}

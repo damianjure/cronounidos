@@ -9,6 +9,7 @@ import { songLeadLabel, substituteCandidates } from "@/lib/live/presentation";
 import { guestLabel, resourceHref } from "@/lib/agenda/model";
 import { readSubstituteCandidates } from "@/lib/live-actions";
 import { LiveNotes } from "@/components/live/live-notes";
+import { useActivityTone } from "@/components/activity-capsule";
 import type { LiveView } from "./live-view";
 import type { useBlockSongs } from "./use-block-songs";
 import type { useLiveCandidates } from "./use-live-candidates";
@@ -53,9 +54,15 @@ export function LiveNextCard({
     nextAll,
     nextPeople,
   } = view;
+  const tone = useActivityTone();
   return (
     <section
-      className="panel live-card live-next"
+      className="live-band live-next"
+      data-team={tone({
+        name: next.name,
+        free: next.kind === "free",
+        teams: next.people.map((p) => p.team),
+      })}
       data-prepare={focus.prepare || undefined}
       data-big={!snapshot.canOperate || undefined}
       data-hero={waiting || undefined}

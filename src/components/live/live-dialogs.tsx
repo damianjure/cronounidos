@@ -21,6 +21,7 @@ export function LiveDialogs({
   view,
   dialog,
   setDialog,
+  host,
   operating,
   online,
   pending,
@@ -35,6 +36,7 @@ export function LiveDialogs({
   view: LiveView;
   dialog: LiveDialogName;
   setDialog: (next: LiveDialogName) => void;
+  host: HTMLElement | null;
   operating: boolean;
   online: boolean;
   pending: boolean;
@@ -49,6 +51,7 @@ export function LiveDialogs({
   return (
     <>
       <LiveDialog
+        host={host}
         open={dialog === "message"}
         title="Enviar mensaje"
         onClose={() => setDialog(null)}
@@ -64,6 +67,7 @@ export function LiveDialogs({
         )}
       </LiveDialog>
       <LiveDialog
+        host={host}
         open={dialog === "note"}
         title="Indicación de la actividad"
         onClose={() => setDialog(null)}
@@ -85,6 +89,7 @@ export function LiveDialogs({
         )}
       </LiveDialog>
       <LiveDialog
+        host={host}
         open={dialog === "handover"}
         title="Ceder el control"
         description="Lo seguís teniendo hasta que lo acepte."
@@ -102,6 +107,7 @@ export function LiveDialogs({
         />
       </LiveDialog>
       <LiveDialog
+        host={host}
         open={dialog === "interrupt"}
         title="¿Interrumpir la jornada?"
         description={
@@ -131,6 +137,7 @@ export function LiveDialogs({
         </div>
       </LiveDialog>
       <LiveDialog
+        host={host}
         open={dialog === "close"}
         title="Cerrar reunión"
         description={closeWarning(active?.name ?? null)}

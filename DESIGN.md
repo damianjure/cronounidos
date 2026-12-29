@@ -1,6 +1,6 @@
 ---
 name: Crono Unidos
-description: Reglas de diseño vigentes de Crono Unidos: identidad Grafito y Ciruela, tokens por función, escalas y una sola forma para cada componente. Los valores servidos viven en src/app/tokens.css.
+description: Reglas de diseño vigentes de Crono Unidos: identidad Tinta, tokens por función, escalas y una sola forma para cada componente. Los valores servidos viven en src/app/tokens.css.
 ---
 
 # Sistema de diseño: Crono Unidos
@@ -25,7 +25,7 @@ Este documento tiene las reglas que valen para **toda** la app. Es corto a prop�
 - Componentes y pantallas usan los tokens de color, espacio y tipografía. Un color nuevo se agrega primero como token, con nombre por función y no por apariencia.
 - Para cambiar el diseño (por ejemplo, la paleta) se editan los valores en `tokens.css`; el resto se actualiza solo. Después se corre `npm run design:sync`.
 - Se conservan los temas claro, oscuro y sistema, el foco visible y el movimiento reducido.
-- Sin fuentes nuevas. Las acciones frecuentes no llevan animación ni demora artificial.
+- No se suman otras fuentes. Las acciones frecuentes no llevan animación ni demora artificial.
 
 ## Vocabulario
 
@@ -68,7 +68,9 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 ## Fundamentos visuales
 
-Identidad vigente: **Grafito y Ciruela, ajustada** (propietario, 13/12/2026). Fuente única: Nunito Sans (`--font-ui`), con números tabulares para horas, duraciones, porcentajes y cronómetros.
+Identidad vigente: **Tinta** (propietario, 28/12/2026; reemplaza «Grafito y Ciruela, ajustada»). Botones, selección y tarjetas destacadas en tinta; el color queda para los equipos y los estados. La franja del ingreso es una tarjeta de tinta más y sus caras llevan el color de su equipo. Los íconos y los correos siguen en ciruela hasta que se decida el logo.
+
+Fuente de la app: Nunito Sans (`--font-ui`), con números tabulares para horas, duraciones, porcentajes y cronómetros. El reloj y los títulos de En vivo y Escenario van en Nunito redondeada, peso 700 (`--font-live`).
 
 ### Tokens por función
 
@@ -76,30 +78,33 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 | Función | Token | Claro | Oscuro |
 |---|---|---|---|
-| Fondo | `--bg` | `#ebeef2` | `#1c1b20` |
-| Superficie | `--panel` | `#f8f9fb` | `#2b2930` |
-| Texto principal | `--text` | `#24232b` | `#ece8ed` |
-| Texto secundario | `--muted` | `#504953` | `#c9c0cb` |
-| Borde decorativo | `--line` | `#d9d5dc` | `#514b56` |
-| Borde de control | `--control` | `#756d79` | `#988e9d` |
-| Acento | `--accent` | `#71435e` | `#d9a8c3` |
-| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#f8f9fb` / `#71435e` | `#211b20` / `#d9a8c3` |
-| Selección de pestañas (texto/fondo) | `--selection-fg` / `--selection-bg` | `#f8f9fb` / `#71435e` | `#211b20` / `#b888a3` |
-| Selección suave | `--wash` | `#f1ebf0` | `#3b333b` |
+| Fondo | `--bg` | `#e7e7ea` | `#1d1d21` |
+| Superficie | `--panel` | `#f6f6f7` | `#2a2a30` |
+| Texto principal | `--text` | `#1b1b1f` | `#f2f2f4` |
+| Texto secundario | `--muted` | `#4c4c54` | `#c6c6cf` |
+| Borde decorativo | `--line` | `#d0d0d5` | `#46464e` |
+| Borde de control | `--control` | `#6c6c75` | `#9a9aa5` |
+| Acento (tinta) | `--accent` | `#1b1b1f` | `#f2f2f4` |
+| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#ffffff` / `#1b1b1f` | `#1b1b1f` / `#f2f2f4` |
+| Selección de pestañas (texto/fondo) | `--selection-fg` / `--selection-bg` | `#ffffff` / `#1b1b1f` | `#1b1b1f` / `#f2f2f4` |
+| Selección suave | `--wash` | `#dadade` | `#41414a` |
 | Lateral | `--sidebar` | Alias de `--bg` | Alias de `--bg` |
-| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1b6932` / `#f2f7f3` | `#7ddc9a` / `#25342d` |
+| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1b6932` / `#e9eeeb` | `#7ddc9a` / `#26362f` |
 | Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4a3a14` |
-| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#b42318` / `#f9eded` | `#fd736a` / `#3d2a2d` |
-| Sin datos | `--status-gray` | `#504953` | `#c9c0cb` |
-| «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#f8f9fb` / `#e7e0f7` | `#c4a5ff` / `#211b20` / `#352c3b` |
-| «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#e7e0f7` / `#6d28d9` / `#6d28d9` | `#473f55` / `#c4a5ff` / `#c4a5ff` |
-| «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#24232b` / `#f8f9fb` | `#ece8ed` / `#211b20` |
-| Tarjeta de énfasis (fondo/texto/borde) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-edge` | `#4a2b3f` / `#fbf4f7` / igual al fondo | `#46303e` / `#fbf4f7` / `#8f6f82` |
+| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#a3262a` / `#efe5e7` | `#ff9d94` / `#432e33` |
+| Sin datos | `--status-gray` | `#4c4c54` | `#c6c6cf` |
+| Entrada «En vivo» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#ffffff` / `#ede5fa` | `#c4a5ff` / `#1b1b1f` / `#2f2c3a` |
+| Tinte de En vivo fuera del vivo | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#e6ddf3` / `#6d28d9` / `#6d28d9` | `#464055` / `#c4a5ff` / `#c4a5ff` |
+| Texto sobre ese tinte | `--text` / `--live-tag-text` | `#1b1b1f` / `#ffffff` | `#f2f2f4` / `#1b1b1f` |
+| Tarjeta de énfasis (fondo/texto/secundario) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-muted` | `#1b1b1f` / `#ffffff` / `#d4d4da` | `#3b3b44` / `#ffffff` / `#d4d4da` |
 | Dato bueno sobre la tarjeta de énfasis | `--emphasis-good` | `#a9ecbd` | igual |
 | Tono de persona N (0–5, fondo/texto) | `--avatar-N-bg` / `--avatar-N-fg` | tintes suaves con texto del mismo tono | tintes oscuros con texto claro del mismo tono |
-| Tono de equipo N (0–5, texto/tinte) | `--team-N` / `--team-N-bg` | cian, rosa, azul petróleo, azul, violeta, ciruela | los mismos, aclarados |
+| Tono de equipo N (0–7, texto/tinte/relleno) | `--team-N` / `--team-N-bg` / `--team-N-solid` | ciruela, petróleo, fucsia, azul, verde azulado, violeta, índigo, malva | los mismos, aclarados; el relleno no cambia |
+| Sin equipo | `--team-none` | igual a `--muted` | igual a `--muted` |
+| Aviso corto (fondo/texto) | `--toast-bg` / `--toast-fg` | `#0c0c0f` / `#ffffff` | `#4d4d58` / `#ffffff` |
+| Borde de lo que se abre encima (gris/bien/no se pudo/borrar/En vivo) | `--overlay-edge` / `-ok` / `-warn` / `-bad` / `-live` | `#9a9aa5` / `#7ddc9a` / `#f6c665` / `#ff9d94` / `#c4a5ff` | igual |
 
-- **Derivación del vivo:** mezclas sRGB redondeadas a 8 bits. El secundario de «Ahora» usa 88 % del texto sobre su fondo. «Sigue» usa 12 % (claro) o 18 % (oscuro) del violeta sobre `--panel`. La entrada «En vivo» usa `--live-nav`, alias del mismo violeta.
+- **Equipos:** el tono sale del nombre del equipo, por orden alfabético entre los equipos de la iglesia, y es el mismo en toda la app (`src/lib/activity-tone.ts`, `TeamTonesProvider`). Una actividad lleva el tono de su equipo; una sin equipo o un descanso va en gris. El color siempre va junto al nombre y nunca es rojo, amarillo ni verde de estado.
 - **Estados y lateral:** `--danger` y `--sync-offline` son alias de `--status-red`; `--sync-online`, de `--status-green`. Las rayas `--coverage-stripe-*` y los primeros planos de los chips reutilizan los `--status-*` correspondientes. El lateral no tiene una barra de otro color y conserva la separación con `--line`.
 - **Contraste:** `tests/design-tokens.test.ts` verifica los pares claros y oscuros (texto ≥ 4,5:1, bordes de control e indicadores ≥ 3:1). Las pruebas calculan contraste de tokens; no reemplazan el recorrido con foco y contenido real en ambos temas.
 
@@ -113,13 +118,13 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 | Interlínea | 1,15 · 1,3 · 1,4 · 1,55 (títulos · ítems · interfaz · lectura) | `--leading-tight/snug/ui/body` |
 | Pesos | 400, 600, 700 y 800 (800 solo en el título de sección) | `--weight-regular/strong/bold/heavy` |
 | Espaciado | 4, 8, 12, 16, 20, 24, 32, 48 px | `--space-1…7`, `--space-group` (20) |
-| Radios | 8 px, 12 px y píldora; modales, hojas y toast comparten uno | `--radius-sm`, `--radius`, `--radius-pill`, `--radius-dialog` |
+| Radios | 8 px (control), 12 px, 20 px (tarjeta) y píldora; modales, hojas y toast comparten 24 px | `--radius-sm`, `--radius`, `--radius-card`, `--radius-pill`, `--radius-dialog` |
 | Área táctil | 44 px | `--size-touch` |
 | Capas | Solo los escalones definidos | `--z-*` |
 
 No se escriben a mano radios, capas ni `44px`: se usa el token. Quedan fuera de la escala, a propósito, los `clamp()` de pantallas grandes (reloj del vivo, portada) y `share-program.css` (papel e impresión).
 
-**Profundidad.** Fondos neutros y separación sobria. Sin gradientes decorativos ni texturas. Las sombras son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector.
+**Profundidad.** La tarjeta se separa del fondo por su color, sin línea. Sin gradientes decorativos ni texturas. Las sombras son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector.
 
 **Estado con color.** El acento de marca no sustituye verde, amarillo, rojo ni gris. Todo estado lleva texto además de color.
 
@@ -171,7 +176,7 @@ En el celular, el título de una reunión es una tarjeta, la misma en todas sus 
 
 - A la izquierda, el recuadro de la fecha con el día, el número y el mes (`DateTile`, `month`). A la derecha, el nombre de la reunión, «10:00–12:17 · Raíces N.º 1» y el estado. La fecha no se repite en la línea; el lector de pantalla la sigue diciendo.
 - «‹ Volver», las acciones y «···» van sobre la tarjeta.
-- **Las pestañas son la base de la tarjeta**, sin aire en el medio: es la única excepción a los 16 px alrededor de una tira y a la pista rellena. La elegida lleva la letra en ciruela y una raya de 3 px.
+- **Las pestañas son la base de la tarjeta**, sin aire en el medio: es la única excepción a los 16 px alrededor de una tira y a la pista rellena. La elegida lleva la letra en tinta y una raya de 3 px.
 - Los avisos y «Te toca» van debajo de las pestañas.
 - Un dato que falta o que no se pudo leer (hora de fin, serie) no se muestra.
 - Desde 701 px sigue como antes: título y una línea con la fecha, la hora y el estado.
@@ -188,8 +193,8 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 
 | Qué hace | Aspecto | Ejemplo |
 |---|---|---|
-| Cambia de sección: se reemplaza todo lo que se ve | Pista suave (`--wash`) con la elegida rellena en ciruela; en la reunión, en el celular, la base de su tarjeta | Programa · Personas · Material |
-| Cambia la vista de una misma lista | Rellena en ciruela, sin pista | Responder · Leer · Enviado |
+| Cambia de sección: se reemplaza todo lo que se ve | Pista suave (`--wash`) con la elegida rellena en tinta; en la reunión, en el celular, la base de su tarjeta | Programa · Personas · Material |
+| Cambia la vista de una misma lista | Rellena en tinta, sin pista | Responder · Leer · Enviado |
 | Filtra: achica la lista sin cambiar de lugar | Píldoras; la elegida, rellena | Próximas · Mías · Historial |
 
 - Un enlace a otra página no se dibuja como pestaña: va como fila con flecha.
@@ -219,7 +224,8 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
 
 ### 7. Tarjetas
 
-- Fondo `--panel`, borde de 1 px, radio 12, relleno 12, 8 entre tarjetas (`.panel`).
+- Fondo `--panel`, sin línea de borde, radio 20 (`--radius-card`), relleno 12, 8 entre tarjetas (`.panel`).
+- **Tarjeta de tinta:** la que dice lo primero de la pantalla (el día en Inicio, los totales de un reporte) va oscura en los dos temas. Una sola por pantalla.
 - Una lista de filas es **una sola tarjeta** con filas separadas por línea fina. Nunca una tarjeta dentro de otra.
 - El estado vacío es la única tarjeta con más aire: 24 arriba y abajo.
 
@@ -227,6 +233,13 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
 
 - La flecha la pone un solo componente, a la derecha, y gira al abrir. Nadie la dibuja a mano.
 - Contenido repetido por equipo o por día va plegado: abre solo el primero con algo pendiente.
+
+### 9. Fechas, equipos y capas (28/12/2026)
+
+- **Una fecha es un renglón de itinerario:** el recuadro con el día, el nombre al lado y los días que faltan a la derecha.
+- **Un equipo es una cápsula:** en el programa, cada actividad lleva la cápsula del color de su equipo, más alta cuanto más dura (`ActivityCapsule`). Donde la duración no dice nada va el círculo (`TeamDot`), y en una persona, el color de su equipo en la foto (`TeamAvatar`).
+- **Lo que se abre encima** (cartel, menú, hoja) es oscuro en los dos temas. El aviso corto es negro en claro y lavado en oscuro. Todos llevan borde: verde si salió bien, amarillo si no se pudo, rojo al borrar, violeta en En vivo, el color del equipo si es de uno y gris si no dice nada.
+- **«¿Cerrar sin guardar?»:** el botón relleno es «Seguir editando» (`discards`).
 
 ### Estructura
 

@@ -35,12 +35,15 @@ const cssRule = (selector: string) => {
 };
 
 describe("S1 · dark emphasis card", () => {
-  it("is dark plum with a visible edge, not the light #b4c2d6 card", () => {
-    expect(hex(dark, "emphasis-bg")).toBe("#46303e");
-    expect(hex(dark, "emphasis-fg")).toBe("#fbf4f7");
+  it("is ink that stands out from the page by day and by night", () => {
+    expect(hex(dark, "emphasis-bg")).toBe("#3b3b44");
+    expect(hex(dark, "emphasis-fg")).toBe("#ffffff");
     expect(
-      ratio(pick(dark, "emphasis-edge")!, pick(dark, "bg")!),
-    ).toBeGreaterThanOrEqual(3);
+      ratio(pick(dark, "emphasis-fg")!, pick(dark, "emphasis-bg")!),
+    ).toBeGreaterThanOrEqual(7);
+    expect(
+      ratio(pick(light, "emphasis-bg")!, pick(light, "bg")!),
+    ).toBeGreaterThanOrEqual(7);
   });
   it("draws the card border with --emphasis-edge", () => {
     expect(
@@ -119,7 +122,7 @@ describe("S4 · team tones (tokens only)", () => {
     ["light", light],
     ["dark", dark],
   ] as const) {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       it(`${theme}: team ${i} reads on panel, bg and its own tint`, () => {
         const fg = pick(src, `team-${i}`)!;
         for (const surface of ["panel", "bg", `team-${i}-bg`])

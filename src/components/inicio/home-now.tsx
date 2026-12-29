@@ -18,12 +18,12 @@ export function HomeNow({
   nextMeeting,
   nextCard,
   canEdit,
-  readyAreas,
-  totalAreas,
+  areas,
   pendingTeamsHref,
   staff,
   ahora,
   emphasized,
+  sameDay,
   turn,
   movedFrom,
   emphasisLinks,
@@ -42,12 +42,12 @@ export function HomeNow({
   | "nextMeeting"
   | "nextCard"
   | "canEdit"
-  | "readyAreas"
-  | "totalAreas"
+  | "areas"
   | "pendingTeamsHref"
   | "staff"
   | "ahora"
   | "emphasized"
+  | "sameDay"
   | "turn"
   | "movedFrom"
   | "emphasisLinks"
@@ -70,8 +70,7 @@ export function HomeNow({
           meeting={nextMeeting}
           card={nextCard}
           canEdit={canEdit}
-          readyAreas={readyAreas}
-          totalAreas={totalAreas}
+          areas={areas}
           pendingTeamsHref={pendingTeamsHref}
         />
       )}
@@ -81,6 +80,7 @@ export function HomeNow({
           assignment={emphasized}
           inline={turn?.inline ?? null}
           turn={turn}
+          sameDay={sameDay}
           movedFrom={movedFrom}
           answered={!emphasized.pending}
           links={emphasisLinks}

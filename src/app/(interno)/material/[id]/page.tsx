@@ -1,3 +1,4 @@
+import { ActivityCapsule } from "@/components/activity-capsule";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
@@ -251,137 +252,147 @@ export default async function Material({
       )}
       {view.data.blocks.map((b) => (
         <section
-          className="panel stack material-block"
+          className="material-block"
           key={b.blockKey}
           aria-labelledby={`b-${b.blockKey}`}
         >
-          <div className="material-block-head">
-            <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
-            <span
-              className="st"
-              data-tone={b.state === "prepared" ? "ok" : "warn"}
-            >
-              {b.state === "prepared" && <span aria-hidden="true">✓ </span>}
-              {b.state === "prepared" ? "Preparado" : "Nuevo"}
-            </span>
-          </div>
-          {b.songs.map((s) => (
-            <div key={s.songId}>
-              <h3>{s.title}</h3>
-              {s.lyrics ? (
-                <>
-                  <p className="lyrics-text">{s.lyrics}</p>
-                  <LyricsActions lyrics={s.lyrics} title={s.title} />
-                </>
-              ) : (
-                <p className="muted">Sin letra todavía.</p>
-              )}
+          <ActivityCapsule name={b.name} teams={[]} seconds={0} />
+          <div className="stack">
+            <div className="material-block-head">
+              <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
+              <span
+                className="st"
+                data-tone={b.state === "prepared" ? "ok" : "warn"}
+              >
+                {b.state === "prepared" && <span aria-hidden="true">✓ </span>}
+                {b.state === "prepared" ? "Preparado" : "Nuevo"}
+              </span>
             </div>
-          ))}
-          {b.notes.map((n) => (
-            <div key={n.id}>
-              <h3>
-                {n.title}
-                {n.byProduction ? " · cargada por Coordinación" : ""}
-              </h3>
-              <p className="lyrics-text">{n.lyrics}</p>
-            </div>
-          ))}
-          <ul className="link-list">
-            {slideRows
-              .filter((r) => r.blockKey === b.blockKey)
-              .map((r) => slideLink(r.url))}
-            {linkRows
-              .filter((l) => l.blockKey === b.blockKey)
-              .map((l) => (
-                <li key={l.id} className="link-row">
-                  <span className="link-text">
-                    <a href={l.url} target="_blank" rel="noopener noreferrer">
-                      {l.label}
-                    </a>
-                    {externalService(l.url) !== "Enlace externo" && (
-                      <span className="muted">· {externalService(l.url)}</span>
+            {b.songs.map((s) => (
+              <div key={s.songId}>
+                <h3>{s.title}</h3>
+                {s.lyrics ? (
+                  <>
+                    <p className="lyrics-text">{s.lyrics}</p>
+                    <LyricsActions lyrics={s.lyrics} title={s.title} />
+                  </>
+                ) : (
+                  <p className="muted">Sin letra todavía.</p>
+                )}
+              </div>
+            ))}
+            {b.notes.map((n) => (
+              <div key={n.id}>
+                <h3>
+                  {n.title}
+                  {n.byProduction ? " · cargada por Coordinación" : ""}
+                </h3>
+                <p className="lyrics-text">{n.lyrics}</p>
+              </div>
+            ))}
+            <ul className="link-list">
+              {slideRows
+                .filter((r) => r.blockKey === b.blockKey)
+                .map((r) => slideLink(r.url))}
+              {linkRows
+                .filter((l) => l.blockKey === b.blockKey)
+                .map((l) => (
+                  <li key={l.id} className="link-row">
+                    <span className="link-text">
+                      <a href={l.url} target="_blank" rel="noopener noreferrer">
+                        {l.label}
+                      </a>
+                      {externalService(l.url) !== "Enlace externo" && (
+                        <span className="muted">
+                          · {externalService(l.url)}
+                        </span>
+                      )}
+                    </span>
+                    {caps.canLink && !view.data.locked && (
+                      <form action={removeLink}>
+                        <input type="hidden" name="meetingId" value={id} />
+                        <input type="hidden" name="linkId" value={l.id} />
+                        <SubmitButton variant="outline">Quitar</SubmitButton>
+                      </form>
                     )}
-                  </span>
-                  {caps.canLink && !view.data.locked && (
-                    <form action={removeLink}>
-                      <input type="hidden" name="meetingId" value={id} />
-                      <input type="hidden" name="linkId" value={l.id} />
-                      <SubmitButton variant="outline">Quitar</SubmitButton>
-                    </form>
-                  )}
-                </li>
-              ))}
-          </ul>
-          {!view.data.locked && (
-            <>
-              {caps.canMark && b.state === "new" && (
-                <form action={markPrepared}>
-                  <input type="hidden" name="meetingId" value={id} />
-                  <input type="hidden" name="blockKey" value={b.blockKey} />
-                  <input
-                    type="hidden"
-                    name="contentVersion"
-                    value={b.contentVersion}
-                  />
-                  <SubmitButton variant="outline">
-                    Marcar como preparado
-                  </SubmitButton>
-                </form>
-              )}
-              {(caps.canNoteAll || caps.noteBlocks.includes(b.blockKey)) && (
-                <details className="fold-row">
-                  <summary>
-                    <strong>
-                      Cargar canción y letra de un grupo o especial
-                    </strong>
-                  </summary>
-                  <KeepForm action={addNote} className="stack">
-                    <UnsavedFields description="La nota no se guardó." />
+                  </li>
+                ))}
+            </ul>
+            {!view.data.locked && (
+              <>
+                {caps.canMark && b.state === "new" && (
+                  <form action={markPrepared}>
                     <input type="hidden" name="meetingId" value={id} />
                     <input type="hidden" name="blockKey" value={b.blockKey} />
-                    <label className="field">
-                      Canción
-                      <input name="title" required maxLength={120} />
-                    </label>
-                    <label className="field">
-                      Letra
-                      <textarea
-                        name="lyrics"
-                        required
-                        rows={6}
-                        maxLength={20000}
-                      />
-                    </label>
-                    <SubmitButton variant="outline">Cargar</SubmitButton>
-                  </KeepForm>
-                </details>
-              )}
-              {caps.canLink && (
-                <details className="fold-row">
-                  <summary>
-                    <strong>Agregar enlace (Canva, Drive…)</strong>
-                  </summary>
-                  <KeepForm action={addLink} className="stack">
-                    <UnsavedFields description="El enlace no se guardó." />
-                    <input type="hidden" name="meetingId" value={id} />
-                    <input type="hidden" name="blockKey" value={b.blockKey} />
-                    <label className="field">
-                      Nombre
-                      <input name="label" required maxLength={80} />
-                    </label>
-                    <label className="field">
-                      Enlace
-                      <input name="url" type="url" required maxLength={2048} />
-                    </label>
+                    <input
+                      type="hidden"
+                      name="contentVersion"
+                      value={b.contentVersion}
+                    />
                     <SubmitButton variant="outline">
-                      Agregar enlace
+                      Marcar como preparado
                     </SubmitButton>
-                  </KeepForm>
-                </details>
-              )}
-            </>
-          )}
+                  </form>
+                )}
+                {(caps.canNoteAll || caps.noteBlocks.includes(b.blockKey)) && (
+                  <details className="fold-row">
+                    <summary>
+                      <strong>
+                        Cargar canción y letra de un grupo o especial
+                      </strong>
+                    </summary>
+                    <KeepForm action={addNote} className="stack">
+                      <UnsavedFields description="La nota no se guardó." />
+                      <input type="hidden" name="meetingId" value={id} />
+                      <input type="hidden" name="blockKey" value={b.blockKey} />
+                      <label className="field">
+                        Canción
+                        <input name="title" required maxLength={120} />
+                      </label>
+                      <label className="field">
+                        Letra
+                        <textarea
+                          name="lyrics"
+                          required
+                          rows={6}
+                          maxLength={20000}
+                        />
+                      </label>
+                      <SubmitButton variant="outline">Cargar</SubmitButton>
+                    </KeepForm>
+                  </details>
+                )}
+                {caps.canLink && (
+                  <details className="fold-row">
+                    <summary>
+                      <strong>Agregar enlace (Canva, Drive…)</strong>
+                    </summary>
+                    <KeepForm action={addLink} className="stack">
+                      <UnsavedFields description="El enlace no se guardó." />
+                      <input type="hidden" name="meetingId" value={id} />
+                      <input type="hidden" name="blockKey" value={b.blockKey} />
+                      <label className="field">
+                        Nombre
+                        <input name="label" required maxLength={80} />
+                      </label>
+                      <label className="field">
+                        Enlace
+                        <input
+                          name="url"
+                          type="url"
+                          required
+                          maxLength={2048}
+                        />
+                      </label>
+                      <SubmitButton variant="outline">
+                        Agregar enlace
+                      </SubmitButton>
+                    </KeepForm>
+                  </details>
+                )}
+              </>
+            )}
+          </div>
         </section>
       ))}
       {slideOnly.map((r) => (

@@ -26,6 +26,7 @@ export function LiveActionBar({
   setConfirmStart,
   operate,
   advance,
+  onStage = false,
 }: {
   snapshot: LiveSnapshot;
   view: LiveView;
@@ -41,17 +42,22 @@ export function LiveActionBar({
   setConfirmStart: (open: boolean) => void;
   operate: ReturnType<typeof useLiveCommands>["operate"];
   advance: ReactNode;
+  /** Inside the stage view: no way into it, no notes that take its room. */
+  onStage?: boolean;
 }) {
   const { canStartClose, active, allDone } = view;
   const canStart =
     snapshot.status === "ready" && canStartClose && canTake !== false;
   return (
     <>
-      {snapshot.status === "running" && !canStartClose && !allDone && (
-        <p className="muted" data-testid="live-lead-note">
-          Solo el Coordinador de reunión o Admin puede cerrar la reunión.
-        </p>
-      )}
+      {!onStage &&
+        snapshot.status === "running" &&
+        !canStartClose &&
+        !allDone && (
+          <p className="muted" data-testid="live-lead-note">
+            Solo el Coordinador de reunión o Admin puede cerrar la reunión.
+          </p>
+        )}
       <section className="live-actionbar" aria-label="Acciones en vivo">
         {startWarning && (
           <p className="live-start-warning" role="alert">
@@ -61,7 +67,11 @@ export function LiveActionBar({
         {/* Confirming is one decision: the menu comes back on «Cancelar». */}
         {!(canStart && confirmStart) && (
           <LiveActionsMenu
-            everyone={menu.everyone}
+            everyone={
+              onStage
+                ? menu.everyone.filter((action) => action !== "stage")
+                : menu.everyone
+            }
             leaders={menu.leaders}
             more={menu.more}
             previousName={snapshot.previousStep?.name}

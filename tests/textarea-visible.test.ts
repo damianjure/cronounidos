@@ -10,7 +10,7 @@ describe("textarea baseline", () => {
       .join("\n");
     expect(rules, "missing base textarea rule").not.toBe("");
     expect(rules).toMatch(/border:\s*1px solid var\(--control\)/);
-    expect(rules).toMatch(/background:\s*var\(--bg\)/);
+    expect(rules).toMatch(/background:\s*var\(--panel\)/);
   });
 
   it("styles textareas inside .field like inputs", () => {

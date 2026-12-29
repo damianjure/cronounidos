@@ -1,9 +1,9 @@
 // Generado por npm run design:sync desde src/app/tokens.css.
 export const designTokens = {
-  background: { light: "#ebeef2", dark: "#1c1b20" },
-  browserChrome: "#ebeef2",
+  background: { light: "#e7e7ea", dark: "#1d1d21" },
+  browserChrome: "#e7e7ea",
   paper: "#fff",
-  emphasis: { bg: "#4a2b3f", fg: "#fbf4f7" },
+  emphasis: { bg: "#1b1b1f", fg: "#ffffff" },
 } as const;
 
 /** Phone browser bar: the color of the screen shown, not of the saved theme. */

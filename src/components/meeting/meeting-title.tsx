@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { DateTile } from "@/components/date-tile";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { minutesLabel } from "@/lib/live/model";
 
 /**
- * Title, hours, series and state of one meeting. On phones it is a card with
- * the date in a tile and the meeting tabs as its base (`19-meeting-card.css`);
- * wider screens print the date in the line and leave out what is `meeting-extra`.
+ * Title, date, hours, series and state of one meeting, straight on the page:
+ * the tabs come right after (`19-meeting-card.css`). Phones say the end and the
+ * series; wider screens leave out what is `meeting-extra`.
  * Free of server code: the editor draws it too.
  */
 export function MeetingTitle({
@@ -25,7 +24,7 @@ export function MeetingTitle({
   date: string;
   time?: string;
   end?: string | null;
-  /** Said only where there is room for it, never on the phone card. */
+  /** Said only where there is room for it, never on the phone. */
   durationSeconds?: number;
   series?: string | null;
   /** The state pill, and the save button where nothing saves by itself. */
@@ -38,7 +37,6 @@ export function MeetingTitle({
   const extra = full ? undefined : "meeting-extra";
   return (
     <div className="page-heading-title">
-      {date && <DateTile date={date} kind="weekday" month />}
       <div>
         <h1>{title}</h1>
         {children}

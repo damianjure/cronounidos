@@ -15,7 +15,9 @@ describe("live plan title", () => {
 
 describe("live small details", () => {
   it("aligns the names under «Quiénes intervienen» with their heading", () => {
-    expect(css).toMatch(/\.live-people ul \{ margin:0; padding-left:0; \}/);
+    expect(css).toMatch(
+      /\.live-people :is\(ul, ol\)[^{]*\{ list-style: none; margin: 0; padding: 0; \}/,
+    );
   });
   it("keeps the space of «Siguiente: Alabanza» that flex drops", () => {
     expect(css).toMatch(

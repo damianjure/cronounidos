@@ -3,7 +3,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useEffect, useRef, useState } from "react";
 import { createPanelEntry } from "@/components/ui/use-back-dismiss";
-import { BlockIcon } from "./block-icon";
+import { ActivityCapsule } from "@/components/activity-capsule";
 import { SongProviderIcon } from "@/components/song-provider-icon";
 import { BlockMoveMenu } from "./block-move-menu";
 import {
@@ -81,6 +81,16 @@ function durationPanels() {
   return durationEntry;
 }
 
+/** Names of the teams of a block: its own first, then its people's. */
+function activityTeams(
+  block: EditorBlock,
+  teams: { id: string; name: string }[],
+) {
+  return [block.teamId, ...block.responsibles.map((r) => r.teamId)].map(
+    (id) => teams.find((team) => team.id === id)?.name,
+  );
+}
+
 /** Durations offered under the time of a row, in minutes. */
 const DURATION_CHIPS = [5, 10, 15, 25, 30];
 
@@ -88,6 +98,7 @@ export function SortableBlock({
   block,
   typeName,
   people,
+  teams = [],
   songs = [],
   onSongLead,
   onAddPart,
@@ -112,6 +123,8 @@ export function SortableBlock({
   block: EditorBlock;
   typeName?: string;
   people: { id: string; name: string; blocked?: boolean }[];
+  /** Team catalog: with it, the capsule takes the color of its team. */
+  teams?: { id: string; name: string }[];
   /** Song catalog: with it, a block that has songs shows the lead-voice list. */
   songs?: { id: string; name: string }[];
   onSongLead?: (songId: string, personId: string | null) => void;
@@ -254,6 +267,16 @@ export function SortableBlock({
       >
         <MoveIcon />
       </button>
+      {!header && (
+        <ActivityCapsule
+          name={block.name}
+          typeName={typeName}
+          free={free}
+          teams={activityTeams(block, teams)}
+          seconds={block.durationSeconds}
+          onClick={onSelect}
+        />
+      )}
       <span className="planned-time">
         {time.label}
         {time.dayOffset > 0 && (
@@ -273,18 +296,19 @@ export function SortableBlock({
         {header ? (
           <span className="block-name-line">
             <strong>
-              <span className="free-label">SECCIÓN</span> · {block.name}
+              <span className="visually-hidden">Sección: </span>
+              {block.name}
             </strong>
           </span>
         ) : free ? (
           <span className="block-name-line">
             <strong>
-              <span className="free-label">LIBRE</span> · {block.name}
+              <span className="visually-hidden">Libre: </span>
+              {block.name}
             </strong>
           </span>
         ) : (
           <span className="block-name-line">
-            <BlockIcon name={typeName ?? block.name} />
             <strong>{block.name}</strong>
           </span>
         )}

@@ -1,9 +1,15 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { DateTile } from "@/components/date-tile";
+import { Check, ChevronRight } from "lucide-react";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { StatusPill } from "@/components/status-pill";
+import { TeamDot } from "@/components/team-dot";
 import { dateLabel } from "@/lib/date-label";
-import { meetingPill } from "@/lib/home-admin";
+import {
+  areasReady,
+  meetingPill,
+  missingTeamsLine,
+  type OverviewArea,
+} from "@/lib/home-admin";
 import { opensViewOnly } from "@/lib/meeting-nav-rules";
 import type { homeNextCard } from "@/lib/home-next";
 import {
@@ -24,20 +30,18 @@ export function NextMeetingCard({
   meeting,
   card,
   canEdit,
-  readyAreas,
-  totalAreas,
+  areas,
   pendingTeamsHref,
 }: {
   meeting: Meeting;
   card: ReturnType<typeof homeNextCard> & { canPublish?: boolean };
   canEdit: boolean;
-  readyAreas: number;
-  totalAreas: number;
+  areas: OverviewArea[];
   pendingTeamsHref?: string;
 }) {
-  const focused = pendingTeamsHref && totalAreas > 0 && !card.live;
   const published = card.live || meeting.status !== "draft";
-  const coverage = `Equipos listos ${readyAreas} de ${totalAreas}`;
+  const { ready, total } = areasReady(areas);
+  const missing = missingTeamsLine(areas);
   // Live: whoever edits opens the console, everyone else follows it.
   const href = card.live
     ? canEdit
@@ -52,11 +56,11 @@ export function NextMeetingCard({
       : `/cronograma/${meeting.id}/ver?volver=inicio`;
   return (
     <section
-      className={focused ? "home-next home-next-focus" : "home-next"}
+      className="home-next home-next-focus"
       aria-labelledby="next-meeting-title"
     >
-      <p className="home-next-kicker">{card.kicker}</p>
-      <p>
+      <p className="home-next-kicker">
+        {card.kicker} · {shortDayLabel(meeting.date)}{" "}
         <StatusPill
           tone={published ? "ok" : "neutral"}
           icon={published ? "check" : "edit"}
@@ -64,16 +68,9 @@ export function NextMeetingCard({
           {meetingPill({ status: meeting.status, live: card.live })}
         </StatusPill>
       </p>
-      <div className="home-card-head">
-        <DateTile date={meeting.date} kind="weekday" />
-        <h3 id="next-meeting-title">
-          <Link href={href}>{meeting.title}</Link>
-        </h3>
-      </div>
-      {/* The tile shows the day; the full date is read once, not drawn twice. */}
-      <time className="visually-hidden" dateTime={meeting.date}>
-        {dateLabel(meeting.date)}
-      </time>
+      <h3 id="next-meeting-title">
+        <Link href={href}>{meeting.title}</Link>
+      </h3>
       {card.live && (
         <Link className="live-bar" href={href}>
           <span className="live-bar-pulse" aria-hidden="true" />
@@ -85,22 +82,38 @@ export function NextMeetingCard({
         </Link>
       )}
       {/* During the live meeting the preparation is over: nothing to complete. */}
-      {totalAreas > 0 && !card.live && (
+      {total > 0 && !card.live && (
         <>
           <p className="home-next-areas">
-            <span>{coverage}</span>
-            {readyAreas === 0 && <span>Sin empezar</span>}
+            <span>
+              Equipos listos{ready < total && ` ${ready} de ${total}`}
+            </span>
+            {ready === 0 && <span>Sin empezar</span>}
+            {ready === total && (
+              <span className="home-teams-all">
+                <Check size={16} aria-hidden="true" /> Todos
+              </span>
+            )}
           </p>
           <div
-            className="home-progress"
+            className="home-teams"
             role="progressbar"
             aria-label="Equipos listos"
             aria-valuemin={0}
-            aria-valuemax={totalAreas}
-            aria-valuenow={readyAreas}
+            aria-valuemax={total}
+            aria-valuenow={ready}
           >
-            <span style={{ width: `${(readyAreas / totalAreas) * 100}%` }} />
+            {areas
+              .filter((a) => a.state !== "not_involved")
+              .map((a) => (
+                <TeamDot
+                  key={a.teamId}
+                  team={a.name}
+                  mine={a.state === "ready"}
+                />
+              ))}
           </div>
+          {missing && <p className="home-teams-missing">{missing}</p>}
           {pendingTeamsHref && (
             <Link className="button button-primary" href={pendingTeamsHref}>
               Completar equipos pendientes
@@ -131,8 +144,8 @@ export function TeamStaffingCard({
       className="home-next home-next-focus"
       aria-labelledby="team-card-title"
     >
+      <p className="home-next-kicker">{shortDayLabel(meeting.date)}</p>
       <div className="home-card-head">
-        <DateTile date={meeting.date} kind="weekday" />
         <h3 id="team-card-title">{meeting.title}</h3>
         <span className="st" data-tone="warn">
           {coverage}
@@ -178,7 +191,6 @@ export function OpenPostsCard({ posts }: { posts: OpenPost[] }) {
       aria-labelledby="open-post-title"
     >
       <div className="home-card-head">
-        <DateTile date={first.date} kind="weekday" />
         <h3 id="open-post-title">Falta {first.role}</h3>
         <span className="st" data-tone="warn">
           {first.teamName}

@@ -9,6 +9,6 @@ it("gives every bare input and select a visible box", () => {
     /\n:where\(\s*input:not\([^)]*\),\s*select\s*\) \{([^}]*)\}/,
   )?.[1];
   expect(base).toContain("border: 1px solid var(--control)");
-  expect(base).toContain("background-color: var(--bg)");
+  expect(base).toContain("background-color: var(--panel)");
   expect(base).toContain("min-height: 44px");
 });

@@ -41,22 +41,23 @@ it("opens with figures: coverage and assignments, before the tables", async () =
     ],
   });
   const html = await render();
-  const figures = html.indexOf("Cifras del período");
+  const figures = html.indexOf(
+    'class="ink-card" aria-labelledby="report-summary"',
+  );
   expect(figures).toBeGreaterThan(-1);
   expect(figures).toBeLessThan(html.indexOf("<caption>Cobertura por equipo"));
-  expect(html).toContain(
-    "Cobertura: 60% (6 de 10 puestos requeridos confirmados)",
-  );
+  expect(html).toContain("60%");
+  expect(html).toContain("width:60%");
+  expect(html).toContain("6 de 10 puestos requeridos confirmados");
   expect(html).toContain("8 participaciones, 1 respondió «No puedo»");
-  expect(html).toContain('data-state="warn"');
 });
 
 it("with no required positions it does not invent a percentage", async () => {
   mount({ teams: [], people: [] });
   const html = await render();
-  expect(html).toContain("Cobertura: sin puestos requeridos en el período");
+  expect(html).toContain("Sin puestos requeridos en el período");
+  expect(html).not.toContain("summary-bar");
   expect(html).toContain("0 participaciones");
-  expect(html).toContain('data-state="none"');
 });
 
 it("the two tables are folded and closed by default", async () => {

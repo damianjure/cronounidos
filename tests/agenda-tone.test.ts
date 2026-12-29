@@ -1,46 +1,39 @@
 import { expect, it } from "vitest";
-import { agendaTone } from "@/lib/agenda/model";
-import { readAppCss } from "./helpers/app-css";
+import { activityTone, DEFAULT_TONES, toneNames } from "@/lib/activity-tone";
 
-const base = {
-  name: "",
-  free: false,
-  guests: [],
-  teams: [] as { id: string; name: string; people: never[] }[],
-};
-it("groups rows by what they are", () => {
-  expect(agendaTone({ ...base, name: "Café" })).toBe("rest");
-  expect(agendaTone({ ...base, name: "Almuerzo" })).toBe("rest");
-  expect(agendaTone({ ...base, name: "Tiempo libre", free: true })).toBe(
-    "rest",
-  );
-  expect(agendaTone({ ...base, name: "Foro · Enviados en misión" })).toBe(
-    "forum",
-  );
-  expect(agendaTone({ ...base, name: "Adoración y Alabanza" })).toBe("music");
-  expect(
-    agendaTone({
-      ...base,
-      name: "Apertura",
-      teams: [{ id: "t", name: "Música", people: [] }],
-    }),
-  ).toBe("music");
-  expect(
-    agendaTone({
-      ...base,
-      name: "Bloque 3",
-      guests: [{ name: "Pra. Mirta", role: "Oradora" }] as never,
-    }),
-  ).toBe("speaker");
-  expect(agendaTone({ ...base, name: "Anuncios" })).toBeUndefined();
+const tone = (team: string) => DEFAULT_TONES[team];
+
+it("draws a break and free time in grey, with no team", () => {
+  expect(activityTone({ name: "Café" })).toBeNull();
+  expect(activityTone({ name: "Almuerzo" })).toBeNull();
+  expect(activityTone({ name: "Tiempo libre", free: true })).toBeNull();
 });
-it("styles each tone with existing tokens only", () => {
-  const css = readAppCss();
-  for (const t of ["music", "speaker", "forum", "rest"])
-    expect(css).toMatch(
-      new RegExp(`\\.agenda-node\\[data-tone="${t}"\\] \\{ --tone: var\\(--`),
-    );
-  expect(css).toMatch(
-    /\.agenda-node\[data-tone\] \{ border-color: var\(--tone\); color: var\(--tone\); \}/,
+
+it("takes the colour of the team that does the activity", () => {
+  expect(activityTone({ name: "Apertura", teams: ["Multimedia"] })).toBe(
+    tone("multimedia"),
   );
+  // Several teams: the one its type speaks of.
+  expect(
+    activityTone({
+      name: "Adoración y Alabanza",
+      teams: ["Programa", "Música"],
+    }),
+  ).toBe(tone("musica"));
+});
+
+it("without a team the type decides, and the rest is Programa's", () => {
+  expect(activityTone({ name: "Adoración y Alabanza" })).toBe(tone("musica"));
+  expect(activityTone({ name: "Prueba de sonido" })).toBe(tone("sonido"));
+  expect(activityTone({ name: "Anuncios" })).toBe(tone("programa"));
+});
+
+it("finds a team by name whatever its accents and capitals", () => {
+  const tones = toneNames([
+    { id: "b", name: "Música" },
+    { id: "a", name: "Audio" },
+  ]);
+  expect(activityTone({ name: "Bloque", teams: ["MUSICA"] }, tones)).toBe(1);
+  // A church without a team called Programa: no colour is made up.
+  expect(activityTone({ name: "Anuncios" }, tones)).toBeNull();
 });

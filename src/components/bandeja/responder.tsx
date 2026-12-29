@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { MeetingAskCard } from "@/components/availability/meeting-ask";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { InvitationOffers } from "@/components/invitation-offers";
 import { RehearsalInvites } from "@/components/rehearsal-invites";
@@ -85,8 +86,8 @@ function Card({
       <TapRow
         href={href}
         title={title}
-        detail={detail}
-        lead={date ? <DateTile date={date} kind="weekday" /> : undefined}
+        detail={date ? `${shortDayLabel(date)} · ${detail}` : detail}
+        lead={date ? <DateTile date={date} /> : undefined}
       />
     </TapList>
   );

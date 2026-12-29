@@ -6,6 +6,7 @@ import {
 import { LiveReplacements } from "./live-replacements";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { topLayerHost } from "@/components/ui/confirm-dialog";
 import { AccessDenied } from "@/components/access-denied";
 import { type LiveSnapshot } from "@/lib/live/model";
 import { otherDayStartWarning } from "@/lib/live/presentation";
@@ -129,8 +130,9 @@ export function LiveConsole({
   >("interrupt");
   // Dialog opened from the ⋮ menu (one at a time).
   const [dialog, setDialog] = useState<LiveDialogName>(null);
+  const [dialogHost, setDialogHost] = useState<HTMLElement | null>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
-  const { stage, setStage, stageDialog, stageTrigger, closeStage } =
+  const { stage, setStage, stageDialog, stageTrigger, closeStage, keepStage } =
     useStageView();
   useLiveRelaySignals({
     meetingId: initial.meetingId,
@@ -140,6 +142,16 @@ export function LiveConsole({
     mounted,
     supabase,
   });
+  function openDialog(name: LiveDialogName) {
+    keepStage();
+    setDialogHost(topLayerHost());
+    setDialog(name);
+  }
+  // A dialog drawn inside the stage view cannot outlive it.
+  function leaveStage() {
+    setDialog(null);
+    closeStage();
+  }
   function chooseMenuAction(action: LiveMenuAction) {
     if (action === "stage") setStage(true);
     else if (action === "sync") void refresh();
@@ -148,8 +160,8 @@ export function LiveConsole({
       void operate(action);
     else if (action === "handover") {
       loadCandidates(readLiveCandidates, setCandidates);
-      setDialog("handover");
-    } else setDialog(action);
+      openDialog("handover");
+    } else openDialog(action);
   }
   // Same rule liveFocus uses for «Sigue»: first activity still pending.
   const nextBlockId =
@@ -245,6 +257,25 @@ export function LiveConsole({
     online,
     operate,
   });
+  const actionBar = (onStage: boolean) => (
+    <LiveActionBar
+      snapshot={snapshot}
+      view={view}
+      menu={menu}
+      online={online}
+      pending={pending}
+      canTake={canTake}
+      startWarning={startWarning}
+      chooseMenuAction={chooseMenuAction}
+      closeFoldRound={closeFoldRound}
+      setCloseFoldRound={setCloseFoldRound}
+      confirmStart={confirmStart}
+      setConfirmStart={setConfirmStart}
+      operate={operate}
+      advance={advance}
+      onStage={onStage}
+    />
+  );
   // Above «Ahora» while it matters; once closed, the summary goes first.
   const stageMessage = snapshot.stageMessage && (
     <p className="notice live-stage-message" role="status">
@@ -392,29 +423,13 @@ export function LiveConsole({
           {requestInterruption}
         </section>
       )}
-      {operating && (
-        <LiveActionBar
-          snapshot={snapshot}
-          view={view}
-          menu={menu}
-          online={online}
-          pending={pending}
-          canTake={canTake}
-          startWarning={startWarning}
-          chooseMenuAction={chooseMenuAction}
-          closeFoldRound={closeFoldRound}
-          setCloseFoldRound={setCloseFoldRound}
-          confirmStart={confirmStart}
-          setConfirmStart={setConfirmStart}
-          operate={operate}
-          advance={advance}
-        />
-      )}
+      {operating && actionBar(false)}
       <LiveDialogs
         snapshot={snapshot}
         view={view}
         dialog={dialog}
         setDialog={setDialog}
+        host={dialogHost}
         operating={operating}
         online={online}
         pending={pending}
@@ -428,13 +443,18 @@ export function LiveConsole({
       {stage && (
         <LiveStageView
           stageDialog={stageDialog}
-          closeStage={closeStage}
+          closeStage={leaveStage}
+          onCancel={(event) => {
+            if (!dialog) return;
+            event.preventDefault();
+            setDialog(null);
+          }}
           snapshot={snapshot}
           now={now}
           view={view}
           menu={menu}
-          advance={advance}
-          holdsControl={holdsControl}
+          error={online && message ? message : null}
+          actions={operating && actionBar(true)}
         />
       )}
     </>

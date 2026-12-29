@@ -115,7 +115,7 @@ vi.mock("@/components/use-mobile-layout", () => ({
   useMobileLayout: () => false,
 }));
 vi.mock("@/components/ui/use-back-dismiss", () => ({
-  useBackDismiss: () => {},
+  useBackDismiss: () => ({ retire: async () => {}, keep: () => {} }),
 }));
 vi.mock("@/components/live/use-wake-lock", () => ({
   useWakeLock: (enabled: boolean) => enabled,
@@ -128,9 +128,6 @@ vi.mock("@/components/live/use-worship-songs", () => ({
 }));
 vi.mock("@/components/live/live-announcer", () => ({
   LiveAnnouncer: stub("LiveAnnouncer"),
-}));
-vi.mock("@/components/live/stage-controls", () => ({
-  StageControls: stub("StageControls"),
 }));
 vi.mock("@/components/live/live-actions-menu", () => ({
   LiveActionsMenu: stub("LiveActionsMenu"),

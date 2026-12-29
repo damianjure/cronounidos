@@ -31,13 +31,17 @@ const html = async (el: ReturnType<typeof createElement>) => {
   const { prelude } = await prerender(el);
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
-const row = (b: AgendaBlock) =>
-  html(createElement(AgendaView, { blocks: [b] }));
+// The row keeps «·» with the word before it (nbsp): read it as a space.
+const row = async (b: AgendaBlock) =>
+  (await html(createElement(AgendaView, { blocks: [b] }))).replaceAll(
+    "\u00a0",
+    " ",
+  );
 
 describe("/ver program row: who is in charge", () => {
-  it("names the person between the time and the teams", async () => {
+  it("names the person before the teams, under the title", async () => {
     const out = await row(block({ people: [person("p1", "Ana Pérez")] }));
-    expect(out).toContain("25 min · Ana Pérez · Música");
+    expect(out).toContain("<small>Ana Pérez · Música");
   });
 
   it("folds more than one into «y N más», counting each person once", async () => {
@@ -50,7 +54,7 @@ describe("/ver program row: who is in charge", () => {
         ],
       }),
     );
-    expect(out).toContain("25 min · Pablo Sosa y 1 más · Música");
+    expect(out).toContain("<small>Pablo Sosa y 1 más · Música");
   });
 
   it("keeps the guest after the person", async () => {
@@ -60,7 +64,7 @@ describe("/ver program row: who is in charge", () => {
         guests: [{ name: "Ramiro Luque", role: "Predicación" }],
       }),
     );
-    expect(out).toContain("25 min · Marta Ruiz · Invitado: Ramiro Luque");
+    expect(out).toContain("<small>Marta Ruiz · Invitado: Ramiro Luque");
   });
 });
 

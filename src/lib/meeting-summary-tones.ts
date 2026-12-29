@@ -1,17 +1,11 @@
 import { z } from "zod";
 import type { ApprovedAccess } from "@/lib/staffing/board";
-import { teamTones } from "@/lib/team-tone";
+import { toneNames, type TeamToneNames } from "@/lib/activity-tone";
 
 const teams = z.array(z.object({ id: z.string(), name: z.string() }));
 
-/**
- * The tone of every team of the church, in the same order Personas uses, so a
- * team has the same pill everywhere. Null when the read fails: the screen then
- * falls back to the tone of the team's id.
- */
-export async function readOrgTeamTones(
-  access: ApprovedAccess,
-): Promise<Map<string, number> | null> {
+/** Every team of the church, or null when the read fails. */
+async function readTeams(access: ApprovedAccess) {
   try {
     const { data, error } = await access.client
       .from("teams")
@@ -19,8 +13,16 @@ export async function readOrgTeamTones(
       .eq("org_id", access.orgId);
     if (error) return null;
     const rows = teams.parse(data);
-    return rows.length ? teamTones(rows) : null;
+    return rows.length ? rows : null;
   } catch {
     return null;
   }
+}
+
+/** The tone of every team of the church by its name. Null when the read fails. */
+export async function readOrgToneNames(
+  access: ApprovedAccess,
+): Promise<TeamToneNames | null> {
+  const rows = await readTeams(access);
+  return rows && toneNames(rows);
 }

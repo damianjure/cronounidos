@@ -115,9 +115,13 @@ it("opens the moment that was just saved, and the only one there is", async () =
   withBlocks([block(1), block(2)]);
   const saved = await render({ ok: "1", momento: "1" });
   expect(saved.match(/<details[^>]*open=""[^>]*>/g)).toHaveLength(1);
-  expect(saved).toMatch(/open=""[^>]*><summary><strong>Momento 2/);
+  expect(saved).toMatch(
+    /open=""[^>]*><summary><span class="team-dot"[^>]*>.*?<\/span><span class="tap-row-text"><strong>Momento 2/,
+  );
   withBlocks([block(1)]);
-  expect(await render()).toMatch(/open=""[^>]*><summary><strong>Momento 1/);
+  expect(await render()).toMatch(
+    /open=""[^>]*><summary><span class="team-dot"[^>]*>.*?<\/span><span class="tap-row-text"><strong>Momento 1/,
+  );
 });
 it("goes back to the meeting, not to the list", async () => {
   withBlocks([block(1)]);

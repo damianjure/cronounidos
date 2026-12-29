@@ -1,9 +1,9 @@
+import { TeamDot } from "@/components/team-dot";
 import type { ReactNode } from "react";
 import { ErrorState } from "@/components/error-state";
 import { AttendanceRow } from "@/components/cierre/attendance-row";
 import type { NonTeamAttendance } from "@/lib/cierre-participation";
 import type { CierreTeamsData } from "@/lib/cierre-teams";
-import { teamTone } from "@/lib/team-tone";
 
 const STATUS = {
   confirmed: "Confirmado",
@@ -62,15 +62,15 @@ function Fold({
   id,
   title,
   state,
-  tone,
+  isTeam = false,
   open,
   children,
 }: {
   id: string;
   title: string;
   state: { short: string; full?: string };
-  /** The team's tone; none (guests and participants) is a neutral pill. */
-  tone?: number;
+  /** Guests and participants are no team: they carry no mark. */
+  isTeam?: boolean;
   open?: boolean;
   children: ReactNode;
 }) {
@@ -78,9 +78,8 @@ function Fold({
     <section className="panel" aria-labelledby={id}>
       <details className="team-accordion person-row" open={open}>
         <summary>
-          <h3 className="team-tone-pill" data-team={tone} id={id}>
-            {title}
-          </h3>
+          {isTeam && <TeamDot team={title} />}
+          <h3 id={id}>{title}</h3>
           <span className="muted">
             {state.full ? (
               <>
@@ -101,12 +100,10 @@ function Fold({
 function TeamFold({
   id,
   team,
-  tone,
   open,
 }: {
   id: string;
   team: Team;
-  tone: number;
   open: boolean;
 }) {
   const rows = attendanceOf(team);
@@ -123,7 +120,7 @@ function TeamFold({
     <Fold
       id={`cierre-team-${team.id}`}
       title={team.name}
-      tone={tone}
+      isTeam
       state={summaryLabel(rows, team.positions.length, tasks.length)}
       open={open || team.attendance?.kind === "failure"}
     >
@@ -207,15 +204,12 @@ export function CierreTeams({
   team: scoped,
   finished,
   nonTeam,
-  tones,
 }: {
   id: string;
   data: CierreTeamsData;
   team: boolean;
   finished: boolean;
   nonTeam?: NonTeamAttendance | null;
-  /** Tone of every team of the church (as in Personas); null falls back to the id's. */
-  tones?: Map<string, number> | null;
 }) {
   const shown = data.teams.filter(hasContent);
   const others = NON_TEAM.filter(([, key]) => nonTeam?.[key].length);
@@ -251,7 +245,6 @@ export function CierreTeams({
           key={team.id}
           id={id}
           team={team}
-          tone={tones?.get(team.id) ?? teamTone(team.id)}
           open={scoped && shown.length === 1}
         />
       ))}

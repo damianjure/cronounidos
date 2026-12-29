@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, Music2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { SheetDialog } from "@/components/account-sheet";
+import { useTeamTone } from "@/components/activity-capsule";
 import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
 import type { faceSummary } from "@/lib/cronograma-header";
@@ -23,6 +24,7 @@ function TeamChip({
   team: Team;
   onOpen: (name: string) => void;
 }) {
+  const tone = useTeamTone()(team.name);
   const short = teamShortName(team.name);
   const full = team.total > 0 && team.confirmed === team.total;
   return (
@@ -34,14 +36,15 @@ function TeamChip({
         aria-haspopup="dialog"
         onClick={() => onOpen(team.name)}
       >
-        {short.icon === "music" ? (
-          <>
-            <Music2 size={14} aria-hidden="true" />
-            <span>Música</span>
-          </>
-        ) : (
-          <span>{short.text}</span>
-        )}
+        {/* How much of the team confirmed: the capsule fills up. */}
+        <span className="team-fill" data-team={tone} aria-hidden="true">
+          <i
+            style={{
+              width: `${team.total ? (team.confirmed / team.total) * 100 : 0}%`,
+            }}
+          />
+        </span>
+        <span>{short.icon === "music" ? "Música" : short.text}</span>
         <b>
           {team.confirmed}/{team.total}
         </b>

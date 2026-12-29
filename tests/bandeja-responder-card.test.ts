@@ -71,7 +71,9 @@ describe("turn card", () => {
   it("puts the title over one line with date, post and team", () => {
     const html = draw([row(2, "pending")]);
     expect(html).toContain("<h3>Ensayo a 7 días</h3>");
-    expect(html).toContain('<p class="muted">25/12 · Guitarra · Música</p>');
+    expect(html).toContain(
+      '<p class="muted">Vie 25/12 · Guitarra · Música</p>',
+    );
     expect(html).not.toContain("<h4>");
   });
 

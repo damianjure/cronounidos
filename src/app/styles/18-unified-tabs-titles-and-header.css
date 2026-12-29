@@ -167,15 +167,13 @@
 @media (max-width: 18em) {
   .main :is(.button, .st, .quick-chip) { white-space: normal; max-width: 100%; }
   .main .st { border-radius: var(--radius); }
-  .main .agenda-tag { height: auto; }
-}
+  }
 @media (max-width: 15em) {
   .inicio-ask-actions,
   .main .bandeja-turn .request-actions.answer-stack,
   .place-actions { grid-template-columns: minmax(0, 1fr); }
   .team-content-link { flex-wrap: wrap; }
-  .shell .editor-timeline .editor-block { grid-template-columns: 28px auto minmax(0, 1fr); grid-template-areas: "handle time duration" "handle title title" "handle meta meta"; }
-  .page-heading.page-heading-detail > .back-link { grid-area: 1 / 1 / auto / -1; }
+    .page-heading.page-heading-detail > .back-link { grid-area: 1 / 1 / auto / -1; }
   .page-heading.page-heading-detail > .page-heading-actions { grid-area: 2 / 1 / auto / -1; justify-content: flex-start; }
   .page-heading.page-heading-detail > .page-heading-title { grid-area: 3 / 1 / auto / -1; }
 }

@@ -789,12 +789,13 @@ El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de l
 Aprobado por el propietario sobre tres bocetos animados ([wireframes/ingreso-animado](wireframes/ingreso-animado/index.html), opción A). Reemplaza en `/ingresar` la tarjeta centrada del 12/12/2026; registro, recuperar, clave nueva y salida siguen con su tarjeta.
 
 - **La idea:** una reunión de ejemplo con ocho personas confirmadas y un puesto vacío, «Vos». Son iniciales inventadas; nunca muestra datos reales. Es un adorno (`aria-hidden`), salvo «Hay un lugar para vos.», que se lee.
-- **Celular y tablet (hasta 1023 px):** franja ciruela arriba con la marca, la frase, «Domingo 19:00», «8 de 9 confirmados» y la fila de caras; debajo, el formulario. Marca, frase y formulario comparten una columna de hasta 380 px. El título «Entrá a tu equipo» queda para lectores de pantalla.
+- **Celular y tablet (hasta 1023 px):** franja de tinta arriba con la marca, la frase, «Domingo 19:00», «8 de 9 confirmados» y la fila de caras; debajo, el formulario. Marca, frase y formulario comparten una columna de hasta 380 px. El título «Entrá a tu equipo» queda para lectores de pantalla.
 - **Escritorio (desde 1024 px):** dos columnas, 1,25 y 1. A la izquierda, el programa en su línea de tiempo; a la derecha, el formulario con su título.
-- **El ciruela no cambia entre claro y oscuro:** `.login-field` usa siempre los tokens claros (`tokens.css`).
+- **Colores (propietario, 28/12/2026, sobre el antes y después; reemplaza la franja ciruela):** la franja usa los tokens de noche en los dos temas, como las tarjetas de tinta: `--ink-surface`, negra en claro y un paso más clara que la página en oscuro. Cada cara va rellena con el tono de noche del equipo de su actividad (`--team-N`) y letra de tinta; el tinte suave se pierde en 28 px. En escritorio, el punto de cada actividad lleva el mismo tono. «Vos» va en blanco.
 - **Formulario:** correo y contraseña juntos, sin paso intermedio. «Continuar con Google» es el único botón relleno; «Ingresar» va con borde (relleno solo si Google está apagado). Bajo Google: «Google solo nos da tu nombre, correo y foto.» «Olvidé mi contraseña» va en la fila de la etiqueta y el ojo de 44 px, dentro del campo. «Ingresá un correo válido.» sale al tocar «Ingresar».
 - **Movimiento:** se dibuja la línea, llegan las ocho caras una por una, la cuenta sube con ellas y el puesto vacío llama dos veces. Las caras caen ya opacas, sin aclararse de a poco, para que sus iniciales tengan contraste en todo momento. Termina antes de 5 s y no se repite. El formulario se usa desde el primer instante y nada lo demora.
 - **El puesto responde:** al escribir el correo muestra su primera letra. Mientras se ingresa lleva un tilde y la cuenta dice «Equipo completo» (300 ms después, para que un rechazo inmediato no lo muestre). Si el ingreso falla, vuelve a «8 de 9 confirmados».
+- **Si no se puede ingresar, dice qué pasó (propietario, 28/12/2026):** contraseña mal, «No pudimos ingresar. Revisá el correo y la contraseña.»; límite de intentos, «Hubo demasiados intentos. Esperá unos minutos y reintentá.»; cualquier otra falla (servicio caído, limitado o sin red), «El servicio no responde por ahora. No es por tu contraseña: reintentá en un momento.»; correo sin confirmar, «Falta confirmar tu correo. Abrí el enlace que te mandamos. Si no lo encontrás, usá «Olvidé mi contraseña».» Ninguno revela si un correo tiene cuenta: lo de confirmar sale solo con la contraseña correcta, y una cuenta bloqueada responde igual que una contraseña mal.
 - **Con «reducir movimiento»** aparece terminado, sin animación.
 - **Medidas propias, solo acá:** frase de 36 px en el celular y hasta 64 en escritorio (`--text-login-hero`), caras de 28 y 36 px, puesto de 48. Botones de 44 px y nada bajo 14 px, como en el resto de la app. `medir-aire.mjs` marca sangría porque la franja va de borde a borde: es a propósito.
 
@@ -818,6 +819,14 @@ Ingreso, registro, recuperar y clave nueva. Aprobado por el propietario el 12/12
 
 
 ## Parte 6 · Inicio, Avisos y Mi servicio
+
+### Inicio en itinerario — 28/12/2026
+
+Aprobado por el propietario sobre bocetos ([wireframes/exploracion-ui](wireframes/exploracion-ui/)). Cambia el aspecto y dónde va cada fecha, no qué se muestra a cada rol.
+
+- **La tarjeta de «Ahora» es oscura en los dos temas** y muestra el recuadro del día, el nombre, el puesto y los botones de respuesta.
+- **Con dos cosas el mismo día, la tarjeta es el día:** la primera queda abierta con sus botones y la otra va en un renglón (hora, nombre, puesto y respuesta) que la abre. «Tus fechas» no la repite.
+- **«Tus fechas» y «Próximas»:** un renglón por fecha con los días que faltan a la derecha.
 
 Lo que ve cada persona al abrir la app: qué le toca, qué le piden y cómo responde.
 
@@ -848,6 +857,7 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 - **Aceptar o rechazar una invitación (04/12/2026):** igual que responder un turno: «Aceptar» arriba y «Rechazar» abajo, y los dos preguntan en el modal («¿Aceptás ser Responsable de Sonido?») con «Sí, confirmo», sin página aparte. El reemplazo en vivo y las consultas de disponibilidad siguen con un toque.
 - **Motivo de un «No puedo»:** se muestra solo si hay uno escrito (los anteriores al 04/12/2026); nunca «Sin motivo».
 - **«Agregar a mi calendario» (04/12/2026):** no descarga archivos. Abre una hoja: Google Calendar, Calendario de Apple o «Solo en Crono US»; las dos primeras suscriben el enlace privado y, si ya había uno, preguntan en la misma hoja antes de reemplazarlo. Nunca en la tarjeta que espera tu respuesta: es una fila bajo «Tus próximas fechas» y, en Notificaciones, un botón con ícono (no un menú de una sola opción).
+- **«Equipos listos» con íconos (28/12/2026, propietario):** en la tarjeta de la próxima reunión cada equipo tiene su ícono: gris si falta, con su color cuando está listo. Debajo dice cuáles faltan («Falta: Multimedia, Música y 2 más»); con todos listos dice «Todos». Reemplaza la barra. Si la reunión no tiene equipos elegidos, cuentan solo los que tienen puestos, tareas o ya están listos.
 - **Equipos en Inicio (04/12/2026):** se muestran solo en la tarjeta («Equipos listos N de M») y en el pliegue «Equipos · N de M listos»; «Para vos» no los repite. Cuenta como listo el equipo que su Responsable marcó «Equipo listo»; en «Equipo», el bloque de tareas se llama «Preparación» (14/12/2026). Cada fila del pliegue termina en «Pendiente», «Listo» o «No interviene». «Completar equipos pendientes» va directo si queda un equipo; con varios abre el pliegue.
 - **Tu propio pedido:** si ese equipo tiene a alguien más, no te lo pide (queda en «Pedí yo», sin formulario de respuesta); si no hay nadie más, aparece en «Me piden» y en Inicio.
 - **Pedidos en Avisos › Confirmar:** «Pedidos para responder», una fila por pedido que abre Pedidos; cuenta en la pestaña. El contador de Pedidos cuenta lo mismo que «Me piden».
@@ -960,6 +970,14 @@ Aprobado por el propietario sobre capturas a 360 px, claro y oscuro. En «Person
 
 
 ## Parte 7 · Cronograma, Calendario y la reunión
+
+### Programa en cápsulas — 28/12/2026
+
+Aprobado por el propietario sobre bocetos. El Programa y el editor muestran lo mismo que antes; cambia cómo se ve cada actividad.
+
+- La hora a la izquierda, la cápsula del color del equipo y, al lado, el nombre, las personas, el equipo y la duración. La cápsula es más alta cuanto más dura la actividad. Va rellena si la persona o su equipo participan.
+- Las partes de una actividad se despliegan debajo, como antes.
+- Descansos y actividades sin equipo van en gris.
 
 La lista de reuniones, el calendario y las pantallas de cada reunión: Programa, Personas, Cierre y Compartir.
 
@@ -1253,6 +1271,20 @@ Aprobado por el propietario el 18/12/2026 sobre boceto (`docs/wireframes/publica
 - **El guardado se ve automático.** Mientras espera el autoguardado (4 s) el título sigue diciendo el estado de la reunión («Borrador · sin publicar», etc.), no «Cambios sin guardar». En la barra, donde estaba «Guardar ahora» hay un texto de estado (`.editor-save-status`): «Guardando…» con cambios pendientes o guardando, «Guardado» al terminar. Si un guardado falla: «No se guardó» en rojo (`--danger`) y el botón «Reintentar». El botón manual «Guardar ahora» / «Guardado ✓» se conserva donde no hay autoguardado (modo demo) y con «Guardado sin confirmar». **Reemplaza la decisión del 24/11/2026** (ver `docs/DESIGN-HISTORIAL.md`): «Guardar ahora» ya no aparece mientras haya algo para guardar. No cambian el aviso al salir con cambios, la copia local ni que «Publicar» guarde primero lo pendiente. Si otra persona guardó antes (23/12/2026), «Reintentar» no aparece porque volvería a fallar: junto al título queda «No se guardó» y el aviso trae «Recargar» y, si hay cambios, «Lo que cambiaste acá se pierde al recargar.»
 
 ## Parte 8 · En vivo
+
+### En vivo en franjas — 28/12/2026
+
+Aprobado por el propietario sobre bocetos. Reemplaza la tarjeta violeta de «Ahora» y el pliegue único de «Después» (17/12/2026). Los permisos no cambian.
+
+- **«Ahora»** es una franja de ancho completo del color del equipo, con el reloj en Nunito redondeada.
+- **«Sigue»** queda siempre abierta, con quién va y las indicaciones. **«Después»** es una franja por actividad, cerrada, que se abre al tocar.
+- **Solo «Ahora» lleva el fondo del color del equipo.** «Sigue» y «Después» van siempre en oscuro (`--panel`), con una raya de 8 px del color del equipo en el borde izquierdo y la línea «Sigue · hora» en ese color. Así nunca se confunden, sean o no del mismo equipo, y la sala no se encandila: una franja nace oscura y solo se pinta si se la nombra en `22-live-bands.css`. El botón principal de la barra también es oscuro (`--wash` con borde). Vale para En vivo y Escenario; la práctica usa las mismas franjas, pero con el tema de la app: con tema claro, su «Sigue» es claro (29/12/2026, propietario, sobre tres bocetos).
+- **Últimos dos minutos:** «Prepararse»; el reloj se achica y crece lo que sigue. Pasada la hora, lo dice con texto y no solo con color: el reloj y el aviso de demora van en rojo claro (`--status-red`) sobre negro (`--bg`).
+- **El mensaje a la sala** es una franja oscura más, con la raya y la palabra «Mensaje» en amarillo (`--status-yellow`), que ningún equipo usa. En el celular su letra mide 34 px (el propietario la bajó dos puntos el 29/12/2026). Con el celular acostado ocupa un renglón entero, arriba de «Ahora» y «Sigue»; si pasa de 40 letras va en letra más chica para que «Sigue» entre. El botón de avanzar no se va de la pantalla ni con el mensaje más largo. Nada en las franjas va relleno de blanco, salvo sus botones chicos (29/12/2026, propietario, sobre el boceto).
+- La Vista escenario usa las mismas franjas y letras, en grande. El reloj y el nombre se achican según el ancho y el alto de la pantalla, para que «Sigue» se vea siempre completo. Con el celular acostado, «Ahora» y «Sigue» van uno al lado del otro (28/12/2026, propietario).
+- **La Vista escenario se maneja desde ahí mismo:** abajo lleva la misma barra que la consola, con «Más acciones» (⋮) y el botón de la siguiente actividad, siempre a la vista para quien tiene el control. Reemplaza el pliegue «Controles», que arrancaba cerrado (28 y 29/12/2026, propietario). El menú es el de la consola sin «Vista escenario»; un toque sin querer se deshace con «Volver a «…»». Lo que abre el menú se ve encima de Escenario, y Atrás lo cierra sin salir de Escenario.
+- **Mientras el servidor responde, el botón dice «Procesando…»** con la rueda, en la consola y en Escenario. Si no se pudo, el motivo se lee encima de la barra (29/12/2026).
+- **El botón de cuenta, arriba a la derecha, es redondo**, como las iniciales o la foto que lleva adentro (29/12/2026, propietario).
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.
 

@@ -7,6 +7,8 @@ import {
 } from "@dnd-kit/sortable";
 import { ChevronRight, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TeamTonesProvider } from "@/components/activity-capsule";
+import { toneNames } from "@/lib/activity-tone";
 import { EmptyState } from "@/components/empty-state";
 import { MoveIcon } from "@/components/ui-icons";
 import {
@@ -76,6 +78,11 @@ export function EditorTimeline({
     () => sectionTotals(snapshot.blocks),
     [snapshot.blocks],
   );
+  // Without a catalog (a rehearsal) the usual team names decide.
+  const tones = useMemo(
+    () => (catalog.teams.length ? toneNames(catalog.teams) : null),
+    [catalog.teams],
+  );
   const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship);
   const missingLabel = missingResponsiblesLabel(toComplete.length);
   const [completeStep, setCompleteStep] = useState(0);
@@ -121,91 +128,97 @@ export function EditorTimeline({
           ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`
           : ""}
       </p>
-      <DndContext id="editor-blocks" {...dndProps}>
-        <SortableContext
-          items={snapshot.blocks.map((b) => b.clientKey)}
-          strategy={verticalListSortingStrategy}
-        >
-          {toComplete.length > 0 && (
-            <button
-              type="button"
-              className="editor-to-complete"
-              onClick={goToComplete}
-            >
-              <span>{missingLabel}</span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          )}
-          <ol
-            className="editor-timeline"
-            data-dragging={dragging || undefined}
-            data-drag-over={
-              keyboardDrag
-                ? snapshot.blocks[keyboardDrag.target]?.clientKey
-                : (dragOverId ?? undefined)
-            }
+      <TeamTonesProvider tones={tones}>
+        <DndContext id="editor-blocks" {...dndProps}>
+          <SortableContext
+            items={snapshot.blocks.map((b) => b.clientKey)}
+            strategy={verticalListSortingStrategy}
           >
-            {snapshot.blocks.map((b, index) => (
-              <Fragment key={b.clientKey}>
-                <SortableBlock
-                  block={b}
-                  onDelete={() => requestDelete(b.clientKey)}
-                  typeName={
-                    catalog.blockTypes.find((type) => type.id === b.blockTypeId)
-                      ?.name
-                  }
-                  people={catalog.people}
-                  songs={catalog.songs}
-                  onSongLead={(songId, personId) =>
-                    setSongLead(b.clientKey, songId, personId)
-                  }
-                  onAddPart={() => addPart(b.clientKey)}
-                  sectionTotal={sectionTotalsByKey.get(b.clientKey)}
-                  onDuration={(seconds) =>
-                    editBlock(b.clientKey, { durationSeconds: seconds })
-                  }
-                  partsOpenToken={
-                    partsToken?.key === b.clientKey ? partsToken.n : 0
-                  }
-                  time={times[index]}
-                  index={index}
-                  count={snapshot.blocks.length}
-                  selected={selected === b.clientKey}
-                  busy={busy}
-                  keyboardActive={keyboardDrag?.key === b.clientKey}
-                  keyboardTarget={
-                    keyboardDrag
-                      ? keyboardDrag.target === index
-                      : dragOverId === b.clientKey
-                  }
-                  onKeyboardToggle={() => keyboardToggle(b.clientKey)}
-                  onKeyboardMove={(offset) => keyboardMove(b.clientKey, offset)}
-                  onKeyboardCancel={keyboardCancel}
-                  onSelect={() => {
-                    if (mobile) openEdit(b.clientKey);
-                    else selectBlock(b.clientKey);
-                  }}
-                  onPickPeople={() => pickPeople(b.clientKey)}
-                  onMove={(offset) => void move(b.clientKey, offset)}
-                />
-                {index < snapshot.blocks.length - 1 && (
-                  <li className="editor-insert-row">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      aria-label={`Agregar después de ${b.name}`}
-                      onClick={() => openSheet(index + 1)}
-                    >
-                      <Plus size={16} aria-hidden="true" />
-                      <span className="visually-hidden">Agregar aquí</span>
-                    </button>
-                  </li>
-                )}
-              </Fragment>
-            ))}
-          </ol>
-        </SortableContext>
-      </DndContext>
+            {toComplete.length > 0 && (
+              <button
+                type="button"
+                className="editor-to-complete"
+                onClick={goToComplete}
+              >
+                <span>{missingLabel}</span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            )}
+            <ol
+              className="editor-timeline"
+              data-dragging={dragging || undefined}
+              data-drag-over={
+                keyboardDrag
+                  ? snapshot.blocks[keyboardDrag.target]?.clientKey
+                  : (dragOverId ?? undefined)
+              }
+            >
+              {snapshot.blocks.map((b, index) => (
+                <Fragment key={b.clientKey}>
+                  <SortableBlock
+                    block={b}
+                    onDelete={() => requestDelete(b.clientKey)}
+                    typeName={
+                      catalog.blockTypes.find(
+                        (type) => type.id === b.blockTypeId,
+                      )?.name
+                    }
+                    people={catalog.people}
+                    teams={catalog.teams}
+                    songs={catalog.songs}
+                    onSongLead={(songId, personId) =>
+                      setSongLead(b.clientKey, songId, personId)
+                    }
+                    onAddPart={() => addPart(b.clientKey)}
+                    sectionTotal={sectionTotalsByKey.get(b.clientKey)}
+                    onDuration={(seconds) =>
+                      editBlock(b.clientKey, { durationSeconds: seconds })
+                    }
+                    partsOpenToken={
+                      partsToken?.key === b.clientKey ? partsToken.n : 0
+                    }
+                    time={times[index]}
+                    index={index}
+                    count={snapshot.blocks.length}
+                    selected={selected === b.clientKey}
+                    busy={busy}
+                    keyboardActive={keyboardDrag?.key === b.clientKey}
+                    keyboardTarget={
+                      keyboardDrag
+                        ? keyboardDrag.target === index
+                        : dragOverId === b.clientKey
+                    }
+                    onKeyboardToggle={() => keyboardToggle(b.clientKey)}
+                    onKeyboardMove={(offset) =>
+                      keyboardMove(b.clientKey, offset)
+                    }
+                    onKeyboardCancel={keyboardCancel}
+                    onSelect={() => {
+                      if (mobile) openEdit(b.clientKey);
+                      else selectBlock(b.clientKey);
+                    }}
+                    onPickPeople={() => pickPeople(b.clientKey)}
+                    onMove={(offset) => void move(b.clientKey, offset)}
+                  />
+                  {index < snapshot.blocks.length - 1 && (
+                    <li className="editor-insert-row">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-label={`Agregar después de ${b.name}`}
+                        onClick={() => openSheet(index + 1)}
+                      >
+                        <Plus size={16} aria-hidden="true" />
+                        <span className="visually-hidden">Agregar aquí</span>
+                      </button>
+                    </li>
+                  )}
+                </Fragment>
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+      </TeamTonesProvider>
       {mobile && snapshot.blocks.length > 0 && (
         <p className="editor-end-forecast">
           <Clock size={18} aria-hidden="true" />

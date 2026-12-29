@@ -43,43 +43,23 @@
     display: inline-block;
     margin-right: var(--space-1);
   }
-  .live-card h2 {
-    font-size: var(--text-lg);
-  }
-  .live-timer {
-    margin-block: var(--space-2);
-  }
-  .live-card {
-    padding: var(--space-4);
-  }
 }
-.live-now-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.live-timer-caption {
-  font-size: var(--text-sm);
-}
-.live-people h3,
 .live-note h3 {
   text-transform: none;
   letter-spacing: 0;
   font-weight: var(--weight-bold);
   color: var(--muted);
 }
-.live-deviation[data-warn] {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--warning-line);
-  border-radius: var(--radius-sm);
-  background: var(--coverage-yellow-bg);
-  color: var(--coverage-yellow-fg);
-  font-size: var(--text-sm);
-}
 .live-actionbar {
+  /* Its main button is dark too: white, it was the brightest thing on the stage
+     (owner, 29/12/2026). Busy and disabled follow from the tokens. */
+  --primary-bg: var(--wash);
+  --primary-text: var(--text);
   background: var(--panel);
   box-shadow: 0 -8px 12px var(--bg);
+}
+.live-actionbar .button-primary {
+  border: 1px solid var(--control);
 }
 .live-actionbar > button {
   min-height: 48px;
@@ -101,76 +81,28 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.live-stage .live-card {
-  margin-block: auto;
+/* The console's own bar, without its box: here the screen is the frame. */
+.live-stage-actions {
+  display: grid;
+  gap: var(--space-3);
+}
+.live-stage-actions .live-actionbar {
+  position: static;
+  margin: 0;
   padding: 0;
   border: 0;
-  background: transparent;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
+  background: none;
+  box-shadow: none;
 }
-.live-stage-head {
-  display: flex;
-  /* The rhythm pill drops to its own line when it does not fit beside «AHORA»
-     instead of being cut (owner, 10/12/2026). */
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.live-stage .live-tag {
-  font-size: var(--text-lg);
-  padding: var(--space-2) var(--space-4);
-  /* «AHORA» is one word: it keeps its line and its width (F7-14). */
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.live-stage-status {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--coverage-green-bg);
-  color: var(--coverage-green-fg);
-  /* Compact lead/lag badge (tighter box, same size for the distant reader):
-     it gives way before the tag does. */
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  /* It wraps rather than being cut (owner, 10/12/2026). */
-  white-space: normal;
-}
-/* Two lines read as a box, not as a pill. */
-.live-stage-status[data-long] {
-  padding-block: var(--space-2);
-  border-radius: var(--radius);
-  line-height: var(--leading-tight);
-}
-.live-stage-status[data-state="late"],
-.live-stage-status[data-state="over"],
-.live-stage-status[data-state="overtime"] {
-  background: var(--coverage-red-bg);
-  color: var(--coverage-red-fg);
-}
-.live-stage-now {
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.01em;
-}
-.live-stage-toggle {
-  align-self: stretch;
-  justify-content: space-between;
-}
-.live-stage-actions .button,
-.live-stage-actions button:not(.live-stage-toggle) {
-  width: 100%;
+.live-stage-actions .live-actionbar > button {
   min-height: 56px;
-  font-size: var(--text-lg);
 }
-.live-stage-status[data-state="last-quarter"] {
-  background: var(--coverage-yellow-bg);
-  color: var(--coverage-yellow-fg);
+.live-stage-actions .live-actionbar > .live-more-trigger {
+  width: 56px;
+  min-width: 56px;
+}
+.live-stage-actions .live-actionbar > .button {
+  font-size: var(--text-lg);
 }
 
 /* ---- Wireframes: schedule filters ---- */
@@ -424,13 +356,7 @@
     flex-wrap: wrap;
   }
 }
-.editor-timeline .drag-handle + * {
-  padding-left: var(--space-1);
-}
 @media (max-width: 700px) {
-}
-.live-stage .live-card h2.live-stage-now {
-  font-size: var(--text-live-stage-now);
 }
 /* Editor: compact heading and tabs, so the list starts higher. */
 @media (max-width: 700px) {

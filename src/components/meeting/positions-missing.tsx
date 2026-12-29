@@ -164,7 +164,10 @@ export async function PositionsMissing({
             : "Falta que confirme."}
         </p>
       )}
-      <section className="panel team-meeting" aria-labelledby="team-meeting">
+      <section
+        className="panel ink-card team-meeting"
+        aria-labelledby="team-meeting"
+      >
         <div className="team-meeting-head">
           <h2 id="team-meeting">{meeting.title}</h2>
           <p className="muted">

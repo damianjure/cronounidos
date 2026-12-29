@@ -101,60 +101,16 @@
 .home-todo li { padding-block: var(--space-2); }
 
 /* ---- Cronograma como línea de tiempo (láminas 2A–2C) ---- */
-.agenda-list > li:not(.agenda-section) {
-  position: relative;
-  padding-left: var(--space-5);
-}
-.agenda-list > li:not(.agenda-section)::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--line);
-}
-.agenda-list > li:not(.agenda-section) > .agenda-row {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-left-width: 1px;
-  border-radius: var(--radius);
-  margin: var(--space-1) 0;
-  padding: var(--space-3) var(--space-4);
-}
-.agenda-list > li:has(.agenda-tag) > .agenda-row {
-  background: var(--wash);
-  border-color: var(--accent);
-  border-width: 2px;
-}
-.agenda-row time { color: var(--muted); font-weight: var(--weight-strong); }
-.agenda-list > li.agenda-folded {
-  min-height: 32px;
-  align-items: center;
-  border-left: 2px solid var(--line);
-  margin-left: var(--space-agenda-indent);
-  padding-left: var(--space-4);
-}
-.agenda-list > li.agenda-folded::before { content: none; }
-.agenda-tag { background: var(--accent); color: var(--primary-text); }
 
 /* ---- Consola En vivo (lámina 4): Ahora = énfasis; Sigue = tarjeta sobria ---- */
-.live-now[data-active]:not([data-overtime]) .live-timer { color: var(--emphasis-fg); }
-.live-now[data-active] .live-timer-caption { color: var(--emphasis-muted); }
-.live-now[data-active] .live-deviation { background: transparent; border-color: color-mix(in srgb, var(--emphasis-fg) 40%, transparent); color: var(--emphasis-fg); }
-.live-next { background: var(--panel); border-color: var(--line); }
-.live-next .live-tag { background: var(--status-neutral-bg); color: var(--status-neutral-fg); }
-.live-next[data-prepare], .live-next[data-hero] { border-color: var(--accent); border-width: 2px; }
-.live-next[data-hero]:not([data-prepare]) { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-bg); border-radius: 16px; }
-.live-next[data-hero]:not([data-prepare]) .live-tag { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
-.live-next[data-hero]:not([data-prepare]) :is(.muted, .live-next-meta, .live-people h3, .live-note h3) { color: var(--emphasis-muted); }
-.live-next[data-hero]:not([data-prepare]) .muted, .live-next[data-hero]:not([data-prepare]) .live-ready { color: var(--emphasis-muted); }
 .live-note { border-color: var(--line); }
 
 /* Inicio: fecha ancla y asuntos dentro de la tarjeta (láminas 1A/1B). */
-.date-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 3rem; height: 3.25rem; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); line-height: var(--leading-display); }
-.date-tile > span { font-size: var(--text-xs); text-transform: uppercase; font-weight: var(--weight-bold); }
-.date-tile > strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.date-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; flex: none; color: var(--text); line-height: var(--leading-display); }
+.date-tile > strong { font-size: var(--text-title); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+/* «Hoy» is a word: smaller, so it fits the column of the numbers. */
+.date-tile > strong:only-child { font-size: var(--text-lg); }
+.date-tile > span { font-size: var(--text-sm); color: var(--muted); }
 /* Piezas comunes de la UI en el celular (24/11/2026): fila tocable entera con
    flecha y tarjeta de pedido. */
 .tap-list {
@@ -163,7 +119,7 @@
   padding: 0 var(--space-3);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
 }
 .tap-row + .tap-row { border-top: 1px solid var(--line); }
 .tap-row > a {
@@ -214,9 +170,6 @@ a.directory-person-link,
 .home-card-issues h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
 
 /* Línea de tiempo: nodo con ícono, pestañas segmentadas y notas dirigidas (2A–2C). */
-.agenda-node { position: absolute; left: -2px; top: 16px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--control); color: var(--muted); }
-.agenda-list > li { position: relative; }
-.agenda-list > li:has(.agenda-tag) .agenda-node { background: var(--accent); border-color: var(--accent); color: var(--primary-text); }
 .meeting-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .note-box { background: var(--wash); border-radius: var(--radius-sm); padding: var(--space-3); }
 .note-box p { margin: 0; }
@@ -301,58 +254,6 @@ a.directory-person-link,
 
 
 /* E19: «Agregar aquí» between activities and swipe-to-delete. */
-.editor-insert-row {
-  list-style: none;
-  display: flex;
-  justify-content: center;
-  margin: 0;
-}
-.editor-insert-row button {
-  /* The touch area is as wide as the row and exactly as tall as the gap
-     between two rows (32px), so it never covers a neighbour's duration or
-     «Mover» (hallazgo 1 of docs/auditoria-pantallas/cronograma-id.md). The
-     small dashed «+» dot is drawn through ::before. */
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-.editor-insert-row button::before {
-  content: "";
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-pill);
-}
-/* The gap between rows comes from the insert row alone: the row's own
-   bottom margin (12 / 8 px depending on width) is cancelled here. */
-.shell .editor-timeline > li.editor-block {
-  margin-bottom: 0;
-}
-.shell .editor-timeline > li.editor-block:has(+ li.editor-block) {
-  margin-bottom: var(--space-2);
-}
-.editor-timeline[data-dragging] .editor-insert-row {
-  display: none;
-}
-.editor-insert-row button:hover,
-.editor-insert-row button:focus-visible {
-  color: var(--text);
-}
-.editor-insert-row button:hover::before,
-.editor-insert-row button:focus-visible::before {
-  border-color: var(--accent);
-}
-.editor-block {
-  touch-action: pan-y;
-}
 .editor-block .swipe-actions {
   grid-area: auto;
   grid-column: 1 / -1;

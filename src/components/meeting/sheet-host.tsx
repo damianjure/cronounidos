@@ -106,6 +106,7 @@ export function SheetHost({
         title: "¿Cerrar sin guardar?",
         description: "Lo que cambiaste se pierde.",
         confirmLabel: "Cerrar sin guardar",
+        discards: true,
         cancelLabel: "Seguir editando",
       }))
     )

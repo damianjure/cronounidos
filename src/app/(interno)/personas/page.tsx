@@ -571,6 +571,7 @@ export default async function People({
                     <section className="directory-team-section">
                       <h3>Integrantes</h3>
                       <TeamMemberRows
+                        team={team.name}
                         items={members
                           .filter((entry) => entry.team_id === team.id)
                           .flatMap((entry) => {

@@ -91,7 +91,9 @@ export function staffRows({
   if (turns.length > 0) {
     const ids = turns.map((t) => t.key.slice("turno-".length));
     const posts = [...new Set(ids.map(turnPost))];
-    const dates = turns.flatMap((t) => (t.date ? [day(t.date)] : []));
+    const dates = [
+      ...new Set(turns.flatMap((t) => (t.date ? [day(t.date)] : []))),
+    ];
     const shown =
       dates.length > 3
         ? `${dates.slice(0, 3).join(", ")} y ${dates.length - 3} más`

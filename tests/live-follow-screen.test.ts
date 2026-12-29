@@ -244,7 +244,7 @@ describe("4. «Empezó HH:MM · quedan N min» is one small muted line", () => {
   it("combines the real start and the minutes left", () => {
     const out = html(running(false));
     expect(text(out)).toContain("Empezó 10:01 · quedan 6 min");
-    expect(out).toMatch(/<p class="follow-left muted">Empezó 10:01/);
+    expect(out).toMatch(/<p class="follow-left">Empezó 10:01/);
   });
 });
 

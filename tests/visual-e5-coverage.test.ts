@@ -65,7 +65,6 @@ const render = async (
         createElement(TeamCoverageHead, {
           key: row.id,
           team: row,
-          tone: teamTone(row.id),
           ready: ready && {
             teamId: row.id,
             name: row.name,
@@ -81,11 +80,11 @@ const render = async (
 };
 
 describe("team tone", () => {
-  it("gives every team one of six tones, always the same for the same id", () => {
+  it("gives every team one of eight tones, always the same for the same id", () => {
     const ids = Array.from({ length: 40 }, (_, i) => n(i));
     for (const id of ids) {
       expect(teamTone(id)).toBeGreaterThanOrEqual(0);
-      expect(teamTone(id)).toBeLessThan(6);
+      expect(teamTone(id)).toBeLessThan(8);
       expect(teamTone(id)).toBe(teamTone(id));
     }
     expect(new Set(ids.map(teamTone)).size).toBeGreaterThan(3);
@@ -120,7 +119,7 @@ describe("team row", () => {
       position(1, "Guitarra", "required", "confirmed"),
       position(2, "Bajo", "required", "pending"),
     ]);
-    expect(html).toContain(`data-team="${teamTone(team)}"`);
+    expect(html).toMatch(/class="team-dot" data-team="\d"/);
     expect(html).toContain("1 de 2");
     expect(html).toContain("Falta Bajo");
     expect(html).toContain('data-tone="warn"');

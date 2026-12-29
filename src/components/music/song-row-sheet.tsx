@@ -1,4 +1,5 @@
 "use client";
+import { useTeamTone } from "@/components/activity-capsule";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -38,6 +39,7 @@ export function SongRowSheet({
       Boolean(document.querySelector("dialog.detail-sheet form[data-typed]")),
     { description: "Lo que cambiaste de esta canción se pierde." },
   );
+  const music = useTeamTone()("Música");
   const params = useSearchParams();
   const forceRef = useRef(sheet.close);
   useEffect(() => {
@@ -55,7 +57,11 @@ export function SongRowSheet({
           aria-label={`${number}. ${title}. ${detail}${noLyrics ? ". Sin letra" : ""}. Abrir`}
           onClick={() => sheet.openRoot(true)}
         >
-          <span className="song-row-number" aria-hidden="true">
+          <span
+            className="song-row-number"
+            data-team={music}
+            aria-hidden="true"
+          >
             {number}
           </span>
           <span className="song-row-text" aria-hidden="true">

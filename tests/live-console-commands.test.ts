@@ -1,6 +1,6 @@
 // What each control of the live console sends, and what it does when the server
 // says no or does not answer.
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { liveSnapshot } from "@/lib/live/model";
 import {
   advanced,
@@ -14,12 +14,13 @@ import {
   uninstall,
   world,
 } from "./helpers/live-host";
-import { findAll, textOf } from "./helpers/hook-host";
+import { findAll, textOf, type Node } from "./helpers/hook-host";
 
 beforeEach(install);
 afterEach(uninstall);
 
 const NEXT = "Siguiente: Prédica";
+const BUSY = "Procesando…";
 const STALE = "Respuesta no recibida";
 const reads = () => world.read.mock.calls.length;
 const sent = () => world.actions.operateLive.mock.calls.map(([c]) => c);
@@ -33,8 +34,8 @@ it("«Siguiente» sends the version it saw, once, however often it is pressed", 
   const reply = deferred<unknown>();
   world.actions.operateLive.mockReturnValue(reply.promise);
   await screen.press(NEXT);
-  expect(screen.button(NEXT).props.disabled).toBe(true);
-  await screen.press(NEXT);
+  expect(screen.button(BUSY).props.disabled).toBe(true);
+  await screen.press(BUSY);
   expect(sent()).toEqual([
     expect.objectContaining({
       meetingId: MEETING,
@@ -60,7 +61,7 @@ it("a lost answer keeps the same request, so retrying cannot advance twice", asy
   world.read.mockReturnValueOnce(slow.promise);
   await screen.press(NEXT);
   expect(screen.alert()).toContain(STALE);
-  expect(screen.button(NEXT).props.disabled).toBe(true);
+  expect(screen.button(BUSY).props.disabled).toBe(true);
   slow.resolve(answer());
   await screen.settle();
   expect(screen.alert()).toBeNull();
@@ -403,6 +404,102 @@ it("opens and closes the stage view", async () => {
   expect(stage().props.className).toBe("live-stage");
   await screen.call(stage(), "onClose");
   expect(stage()).toBeUndefined();
+});
+
+// Owner, 28/12/2026: the stage is run from the stage. It carries the console's
+// own bar: the button that moves on, always in sight, and the ⋮ menu.
+async function onStage() {
+  const screen = await console_();
+  await screen.call(screen.stubs("LiveActionsMenu")[0]!, "onSelect", "stage");
+  const inside = (match: (node: Node) => boolean) =>
+    findAll([screen.all((n) => n.type === "dialog")[0]!], match);
+  const advance = () => inside((n) => n.type === "Button")[0]!;
+  const menu = () => inside((n) => n.type === "LiveActionsMenu")[0]!;
+  return { screen, inside, advance, menu };
+}
+
+it("the stage shows the button that moves on and the ⋮, without opening anything", async () => {
+  const { advance, menu } = await onStage();
+  expect(advance().props["aria-label"]).toBe("Siguiente: Prédica");
+  // Everything but the way into the stage itself.
+  expect(menu().props.everyone).toEqual(["message", "note"]);
+  expect(menu().props.more).toContain("finish_block");
+});
+
+it("the ⋮ of the stage runs its actions", async () => {
+  const { screen, menu } = await onStage();
+  await screen.call(menu(), "onSelect", "finish_block");
+  expect(world.actions.operateLive).toHaveBeenCalledWith(
+    expect.objectContaining({ command: "finish_block" }),
+  );
+});
+
+it("a slow answer shows on the button from the first moment", async () => {
+  const { screen, advance } = await onStage();
+  const slow = deferred<unknown>();
+  world.actions.operateLive.mockReturnValue(slow.promise);
+  await screen.call(advance(), "onClick");
+  expect(textOf(advance())).toBe(BUSY);
+  expect(advance().props["aria-busy"]).toBe(true);
+  expect(advance().props["aria-label"]).toBeUndefined();
+  slow.resolve({ ok: false, message: "No se pudo avanzar. Reintentá." });
+  await screen.settle();
+  expect(advance().props["aria-label"]).toBe("Siguiente: Prédica");
+  expect(advance().props["aria-busy"]).toBeUndefined();
+});
+
+// Android's Back reaches the stage first: it must not take both away.
+it("Back closes what the ⋮ opened and leaves the stage; again, the stage", async () => {
+  const { screen, menu } = await onStage();
+  const stage = () => screen.all((n) => n.type === "dialog")[0];
+  const sheet = () =>
+    screen.stubs("LiveDialog").find((n) => n.props.title === "Enviar mensaje")!;
+  await screen.call(menu(), "onSelect", "message");
+  expect(sheet().props.open).toBe(true);
+  const preventDefault = vi.fn();
+  await screen.call(stage()!, "onCancel", { preventDefault });
+  expect(preventDefault).toHaveBeenCalledOnce();
+  expect(sheet().props.open).toBe(false);
+  expect(stage()).toBeDefined();
+  await screen.call(stage()!, "onCancel", { preventDefault });
+  expect(preventDefault).toHaveBeenCalledOnce();
+});
+
+it("leaving the stage takes along what was open in it", async () => {
+  const { screen, menu } = await onStage();
+  await screen.call(menu(), "onSelect", "message");
+  await screen.call(screen.all((n) => n.type === "dialog")[0]!, "onClose");
+  expect(
+    screen.stubs("LiveDialog").filter((n) => n.props.open === true),
+  ).toEqual([]);
+});
+
+it("the stage says why the meeting did not move on", async () => {
+  const { screen, inside, advance } = await onStage();
+  world.actions.operateLive.mockResolvedValue({
+    ok: false,
+    message: "No se pudo avanzar. Reintentá.",
+  });
+  await screen.call(advance(), "onClick");
+  expect(textOf(inside((n) => n.props.role === "alert")[0]!)).toBe(
+    "No se pudo avanzar. Reintentá.",
+  );
+});
+
+it("the stage gives no button to move on while someone else has the control", async () => {
+  world.parts = {
+    ...noParts(),
+    control: { hasController: true, isMe: false, takenAt: null },
+    canTake: true,
+  };
+  const screen = await console_();
+  await screen.call(
+    screen.all((n) => n.props.className === "live-stage-open")[0]!,
+    "onClick",
+  );
+  const stage = screen.all((n) => n.type === "dialog")[0]!;
+  expect(textOf(stage)).toContain("Prédica");
+  expect(textOf(stage)).not.toContain("Siguiente:");
 });
 
 // 27/12/2026: the control read before the start says «nobody»; it says nothing
