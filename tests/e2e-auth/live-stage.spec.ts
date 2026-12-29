@@ -187,13 +187,14 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(
     stage.getByRole("button", { name: "Salir de vista escenario" }),
   ).toBeFocused();
-  // The stage opens with its controls folded: a stray tap cannot end the activity.
+  // The button that moves on is in sight from the start (owner, 28/12/2026).
   const advance = stage.getByRole("button", {
     name: /^(Finalizar y avanzar|Siguiente: .+)$/,
     exact: true,
   });
-  await expect(advance).toHaveCount(0);
-  await stage.getByRole("button", { name: "Controles", exact: true }).click();
+  await expect(
+    stage.getByRole("button", { name: "Controles", exact: true }),
+  ).toHaveCount(0);
   await advance.click();
   await expect(
     page.getByRole("dialog", { name: "Cierre escenario" }),

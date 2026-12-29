@@ -405,6 +405,35 @@ it("opens and closes the stage view", async () => {
   expect(stage()).toBeUndefined();
 });
 
+// Owner, 28/12/2026: the next activity's button is always in sight on the
+// stage; a stray tap is undone with «Volver».
+it("the stage shows the button that moves on, without opening anything", async () => {
+  const screen = await console_();
+  await screen.call(screen.stubs("LiveActionsMenu")[0]!, "onSelect", "stage");
+  const stage = screen.all((n) => n.type === "dialog")[0]!;
+  const buttons = findAll(
+    [stage],
+    (n) => n.type === "Button" || n.type === "button",
+  ).map((n) => n.props["aria-label"]);
+  expect(buttons).toEqual(["Salir de vista escenario", "Siguiente: Prédica"]);
+});
+
+it("the stage gives no button to move on while someone else has the control", async () => {
+  world.parts = {
+    ...noParts(),
+    control: { hasController: true, isMe: false, takenAt: null },
+    canTake: true,
+  };
+  const screen = await console_();
+  await screen.call(
+    screen.all((n) => n.props.className === "live-stage-open")[0]!,
+    "onClick",
+  );
+  const stage = screen.all((n) => n.type === "dialog")[0]!;
+  expect(textOf(stage)).toContain("Prédica");
+  expect(textOf(stage)).not.toContain("Siguiente:");
+});
+
 // 27/12/2026: the control read before the start says «nobody»; it says nothing
 // about the live that has just begun.
 const ready = {

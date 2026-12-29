@@ -13,7 +13,6 @@ import { guestLabel } from "@/lib/agenda/model";
 import { partIndicator } from "@/lib/program/parts";
 import { stageNextNote } from "@/lib/live/stage-note";
 import type { liveMenu } from "@/lib/live/menu";
-import { StageControls } from "./stage-controls";
 import { StageMessage } from "./stage-message";
 import { useActivityTone } from "@/components/activity-capsule";
 import type { LiveView } from "./live-view";
@@ -197,7 +196,9 @@ export function LiveStageView({
         </p>
       )}
       {/* VIVO-7: whoever only watches does not get a button that errors. */}
-      {advance && holdsControl && <StageControls>{advance}</StageControls>}
+      {advance && holdsControl && (
+        <div className="live-stage-actions">{advance}</div>
+      )}
     </dialog>
   );
 }

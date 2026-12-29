@@ -129,9 +129,6 @@ vi.mock("@/components/live/use-worship-songs", () => ({
 vi.mock("@/components/live/live-announcer", () => ({
   LiveAnnouncer: stub("LiveAnnouncer"),
 }));
-vi.mock("@/components/live/stage-controls", () => ({
-  StageControls: stub("StageControls"),
-}));
 vi.mock("@/components/live/live-actions-menu", () => ({
   LiveActionsMenu: stub("LiveActionsMenu"),
 }));

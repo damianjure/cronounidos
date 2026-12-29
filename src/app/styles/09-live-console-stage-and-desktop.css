@@ -74,13 +74,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Two lines read as a box, not as a pill. */
-.live-stage-toggle {
-  align-self: stretch;
-  justify-content: space-between;
-}
-.live-stage-actions .button,
-.live-stage-actions button:not(.live-stage-toggle) {
+.live-stage-actions > .button {
   width: 100%;
   min-height: 56px;
   font-size: var(--text-lg);

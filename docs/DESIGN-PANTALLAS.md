@@ -1274,12 +1274,13 @@ Aprobado por el propietario el 18/12/2026 sobre boceto (`docs/wireframes/publica
 
 ### En vivo en franjas — 28/12/2026
 
-Aprobado por el propietario sobre bocetos. Reemplaza la tarjeta violeta de «Ahora» y el pliegue único de «Después» (17/12/2026). Los controles y permisos no cambian.
+Aprobado por el propietario sobre bocetos. Reemplaza la tarjeta violeta de «Ahora» y el pliegue único de «Después» (17/12/2026). Los permisos no cambian.
 
 - **«Ahora»** es una franja de ancho completo del color del equipo, con el reloj en Nunito redondeada.
 - **«Sigue»** queda siempre abierta, con quién va y las indicaciones. **«Después»** es una franja por actividad, cerrada, que se abre al tocar.
 - **Últimos dos minutos:** «Prepararse»; el reloj se achica y crece lo que sigue. Pasada la hora, lo dice con texto y no solo con color.
 - La Vista escenario usa las mismas franjas y letras, en grande. El reloj y el nombre se achican según el ancho y el alto de la pantalla, para que «Sigue» se vea siempre completo. Con el celular acostado, «Ahora» y «Sigue» van uno al lado del otro (28/12/2026, propietario).
+- **El botón de la siguiente actividad está siempre a la vista en la Vista escenario**, abajo y a todo el ancho, para quien tiene el control. Reemplaza el pliegue «Controles», que arrancaba cerrado (28/12/2026, propietario). Un toque sin querer se deshace con «Volver», en «Más acciones» de la consola.
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.
 

@@ -1785,3 +1785,4 @@ Decidido por el propietario sobre los bocetos de [wireframes/exploracion-ui](wir
 - **«Seguir editando»** es el botón principal de «¿Cerrar sin guardar?».
 - Queda afuera el logo, con los íconos y los correos.
 - **Ingreso en Tinta:** en la primera versión había quedado en ciruela y con las caras grises. El propietario pidió revisarlo y aprobó, sobre el antes y después, la franja de tinta y las caras con el color de su equipo. No cambian los textos, el movimiento ni cómo se ingresa.
+- **Escenario, botón siempre a la vista:** el propietario, al verlo en su celular, pidió que el botón de la siguiente actividad no quede escondido detrás de «Controles»: «si alguien toca sin querer algo, se puede volver hacia atrás». Reemplaza el pliegue del rediseño de 2026-10 (tarea 4.2).
