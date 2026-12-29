@@ -492,40 +492,59 @@ it("login valida datos y error no revela existencia de correo", async () => {
     await authAction("login", { message: "" }, form("bad", "short")),
   ).toMatchObject({ message: expect.any(String) });
   expect(mocks.login).not.toHaveBeenCalled();
-  mocks.login.mockResolvedValue({ error: { message: "private details" } });
+  mocks.login.mockResolvedValue({
+    error: { code: "invalid_credentials", message: "private details" },
+  });
   expect(await authAction("login", { message: "" }, form())).toEqual({
     message: "No pudimos ingresar. Revisá el correo y la contraseña.",
   });
 });
-// Not every refusal is a wrong password (owner, 28/12/2026).
+// Not every refusal is a wrong password (owner, 28/12/2026). The errors come
+// from the real client reading what Auth answers, so an upgrade that changes
+// their shape shows up here.
 const TOO_MANY = "Hubo demasiados intentos. Esperá unos minutos y reintentá.";
 const DOWN =
   "El servicio no responde por ahora. No es por tu contraseña: reintentá en un momento.";
+const WRONG = "No pudimos ingresar. Revisá el correo y la contraseña.";
+const coded = (code: string) => JSON.stringify({ code: 400, error_code: code });
 it.each([
-  [{ code: "over_request_rate_limit", status: 429 }, TOO_MANY],
-  [{ status: 429 }, TOO_MANY],
-  [{ name: "AuthRetryableFetchError", status: 0 }, DOWN],
-  [{ code: "unexpected_failure", status: 500 }, DOWN],
-  [{ name: "AuthUnknownError" }, DOWN],
+  ["clave mala o correo sin cuenta", 400, coded("invalid_credentials"), WRONG],
+  // Auth reports a banned account before it checks the password, so saying it
+  // would tell anyone that the account exists.
+  ["cuenta bloqueada", 400, coded("user_banned"), WRONG],
   [
-    { code: "email_not_confirmed", status: 400 },
+    "correo sin confirmar",
+    400,
+    coded("email_not_confirmed"),
     "Falta confirmar tu correo. Abrí el enlace que te mandamos. Si no lo encontrás, usá «Olvidé mi contraseña».",
   ],
-])("login dice qué pasó si no es la contraseña: %o", async (error, message) => {
-  mocks.login.mockResolvedValue({ error });
+  ["límite con código", 429, coded("over_request_rate_limit"), TOO_MANY],
+  ["límite sin código", 429, '{"message":"limit"}', TOO_MANY],
+  ["falla del servicio", 500, coded("unexpected_failure"), DOWN],
+  ["servicio caído, con una página", 502, "<html></html>", DOWN],
+  ["respuesta ilegible", 200, "<html></html>", DOWN],
+  ["proyecto limitado por su plan", 402, '{"message":"restricted"}', DOWN],
+  ["ingreso con correo apagado", 422, coded("email_provider_disabled"), DOWN],
+  ["sin red", 0, "", DOWN],
+])("login dice qué pasó: %s", async (_case, status, body, message) => {
+  const { createClient } = await vi.importActual<
+    typeof import("@supabase/supabase-js")
+  >("@supabase/supabase-js");
+  const client = createClient("http://127.0.0.1:1", "key", {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: async () => {
+        if (!status) throw new TypeError("fetch failed");
+        return new Response(body, { status });
+      },
+    },
+  });
+  mocks.login.mockImplementation((input) =>
+    client.auth.signInWithPassword(input),
+  );
   expect(await authAction("login", { message: "" }, form())).toEqual({
     message,
   });
-});
-// Auth reports a banned account before it checks the password, so saying it
-// would tell anyone that the account exists.
-it("login responde a una cuenta bloqueada igual que a una clave mala", async () => {
-  for (const code of ["invalid_credentials", "user_banned"]) {
-    mocks.login.mockResolvedValue({ error: { code, status: 400 } });
-    expect(await authAction("login", { message: "" }, form())).toEqual({
-      message: "No pudimos ingresar. Revisá el correo y la contraseña.",
-    });
-  }
 });
 it("login correcto redirige a ruta fija", async () => {
   await expect(authAction("login", { message: "" }, form())).rejects.toThrow(
