@@ -234,6 +234,24 @@ export function monthCoverageStats(
   };
 }
 
+/**
+ * A month without required posts to complete: nothing is confirmed, there is
+ * nothing to confirm. It never denies what the screen can show: «más» when a
+ * finished meeting had posts, «requeridos» when there are only optional ones.
+ */
+export function noPostsText(month: {
+  /** Teams the viewer leads when they only see those; null for the whole church. */
+  teams: number | null;
+  had: boolean;
+  optional: boolean;
+}) {
+  const posts = `${month.had ? "más " : ""}puestos${month.optional ? " requeridos" : ""} este mes.`;
+  if (month.teams === null) return `No hay ${posts}`;
+  return month.teams > 1
+    ? `Tus equipos no tienen ${posts}`
+    : `Tu equipo no tiene ${posts}`;
+}
+
 /** The meeting «Puestos» shows: the chosen one, else the next, else the last. */
 export function selectedMeetingId(
   meetings: { id: string; date: string }[],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { songRowDetail, teamLine } from "@/lib/music/setlist-row";
+import { songRowDetail, songRowShort, teamLine } from "@/lib/music/setlist-row";
 
 // Setlist (plan UI/UX 17/12/2026): one row per song and the collapsed team row.
 const ana = { personId: "a", name: "Ana Martínez" };
@@ -50,6 +50,20 @@ describe("songRowDetail with the key as its own control", () => {
       text: "",
       voicePending: false,
     });
+  });
+});
+
+describe("songRowShort, the line of the phone", () => {
+  it("says key and voice, by first name", () => {
+    expect(songRowShort("D", [ana], true)).toBe("D · Ana");
+    expect(songRowShort("D", [ana, luis], true)).toBe("D · Ana, Luis");
+  });
+  it("says what is still to choose", () => {
+    expect(songRowShort(null, [], true)).toBe("Sin tono · Voz por elegir");
+    expect(songRowShort("D", [], false)).toBe("D");
+    expect(songRowShort("D", [{ personId: "x", name: null }], true)).toBe(
+      "D · Voz asignada",
+    );
   });
 });
 

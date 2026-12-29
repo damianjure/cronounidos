@@ -3,8 +3,8 @@ import { saveSongKey } from "@/app/(interno)/repertorio/[id]/actions";
 import { SongKeySelect } from "./song-key-select";
 
 /**
- * Setlist: the key of a song changed from its own row, without opening the
- * sheet. Choosing a key saves it (`saveSongKey`, the same action as always) and
+ * Setlist, on the computer: the key of a song changed from its own row, without
+ * opening the sheet. Choosing a key saves it (`saveSongKey`, the same action as always) and
  * the page comes back with «Tono guardado.». The sheet keeps the voices and
  * the note.
  */

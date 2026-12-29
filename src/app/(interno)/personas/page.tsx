@@ -243,6 +243,7 @@ export default async function People({
     personRequests,
     porAprobar,
     naming,
+    readable,
   ] = await Promise.all([
     teamPermissions(
       teams,
@@ -293,7 +294,29 @@ export default async function People({
           }),
         )
       : [],
+    // Which teams this account reads in full (null: the whole church). Of the
+    // others only a few rows arrive, and counting them would be wrong. A failed
+    // answer leaves the figure out.
+    view === "equipos"
+      ? Promise.all(
+          [null, ...teams.map((t) => t.id)].map(async (team) => {
+            const { data } = await permissionRpc(a.client, "has_permission", {
+              p_org: a.orgId,
+              p_permission: "read_people",
+              p_team: team,
+            });
+            return data === true ? [team] : [];
+          }),
+        )
+      : [],
   ]);
+  // The same rules as the database: functions go by «read_people» on the team
+  // (policy of `roles`); people, by that permission for the whole church or by
+  // belonging to the active team (private.can_view_directory_person).
+  const reads = new Set(readable.flat());
+  const ownTeams = new Set(nav?.areas.map((area) => area.teamId));
+  const readsMembers = (team: Team) =>
+    reads.has(null) || (team.active && ownTeams.has(team.id));
   if (generalRolesResult.error)
     throw new Error("No se pudieron verificar los permisos del equipo.");
   const mayEditGeneralRoles = Boolean(generalRolesResult.data);
@@ -535,12 +558,16 @@ export default async function People({
               id: team.id,
               name: team.name,
               active: team.active,
-              members: members.filter(
-                (m) =>
-                  m.team_id === team.id &&
-                  people.some((p) => p.id === m.person_id),
-              ).length,
-              roles: roles.filter((r) => r.team_id === team.id).length,
+              members: readsMembers(team)
+                ? members.filter(
+                    (m) =>
+                      m.team_id === team.id &&
+                      people.some((p) => p.id === m.person_id),
+                  ).length
+                : null,
+              roles: reads.has(team.id)
+                ? roles.filter((r) => r.team_id === team.id).length
+                : null,
               lead: people
                 .filter((p) =>
                   (referencesOfPerson.get(p.id) ?? []).some(

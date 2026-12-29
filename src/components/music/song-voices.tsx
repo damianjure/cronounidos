@@ -65,6 +65,10 @@ export function SongVoices({
         <span className="song-label">Tono</span>
         <select name="key" defaultValue={currentKey ?? ""}>
           <option value="">Sin tono</option>
+          {/* A key saved as free text stays: saving the voices must not erase it. */}
+          {currentKey && !SONG_KEYS.includes(currentKey) && (
+            <option value={currentKey}>{currentKey}</option>
+          )}
           {SONG_KEYS.map((key) => (
             <option key={key} value={key}>
               {key}

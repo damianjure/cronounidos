@@ -171,3 +171,58 @@ it("the back link keeps the origin the meeting was opened from", async () => {
     `href="/cronograma/${id}/ver"`,
   );
 });
+
+// Audit 29/12/2026: «No pudimos cargar esta página» for a member who may assign.
+const assigns = (canEdit: boolean, refusal: object | null) =>
+  m.rpc.mockImplementation(async (name: string) => {
+    if (name === "get_team_block_notes")
+      return {
+        data: {
+          meetingId: id,
+          version: 1,
+          title: "Reunión ficticia",
+          canEdit,
+          blocks: [block(1, { notes: "Entrar con piano" })],
+        },
+        error: null,
+      };
+    if (name === "get_team_block_responsibles")
+      return refusal
+        ? { data: null, error: refusal }
+        : {
+            data: {
+              version: 1,
+              people: [],
+              roles: [],
+              blocks: [{ id: block(1).id, responsibles: [] }],
+            },
+            error: null,
+          };
+    return { data: true, error: null };
+  });
+const FORBIDDEN = { code: "42501", message: "Forbidden" };
+it("a member who may assign reads the content instead of an error page", async () => {
+  assigns(false, FORBIDDEN);
+  const html = await render();
+  expect(html).toContain("Entrar con piano");
+  expect(html).toContain("Estás viendo el contenido publicado");
+  expect(html).not.toContain("Responsables del equipo");
+  expect(html).not.toContain("Guardar nota");
+  expect(m.rpc.mock.calls.map(([name]) => name)).not.toContain(
+    "get_team_block_responsibles",
+  );
+});
+it("who edits still gets the responsibles, or the page without them if refused", async () => {
+  assigns(true, null);
+  expect(await render()).toContain("Responsables del equipo");
+  assigns(true, FORBIDDEN);
+  const html = await render();
+  expect(html).toContain("Guardar nota");
+  expect(html).not.toContain("Responsables del equipo");
+});
+it("a failed read of the responsibles is still a failure", async () => {
+  assigns(true, { code: "57014", message: "timeout" });
+  await expect(render()).rejects.toThrow(
+    "No se pudieron cargar las asignaciones del equipo.",
+  );
+});
