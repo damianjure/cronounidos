@@ -50,14 +50,14 @@ button {
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
   color: var(--text);
-  background-color: var(--bg);
+  background-color: var(--panel);
   border: 1px solid var(--control);
   border-radius: var(--radius-sm);
 }
 /* Baseline so a bare <textarea> is always a visible box, in both themes. */
 textarea {
   color: var(--text);
-  background: var(--bg);
+  background: var(--panel);
   border: 1px solid var(--control);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
@@ -76,6 +76,10 @@ textarea {
 button:disabled {
   color: var(--muted);
   cursor: wait;
+}
+/* Still on its solid fill: the muted text above cannot be read there. */
+.button-primary:disabled[aria-busy="true"] {
+  color: var(--primary-text);
 }
 .button-danger:disabled {
   background: var(--wash);
@@ -397,7 +401,7 @@ p {
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   padding: var(--space-3);
 }
 /* Sibling sections directly under the page content breathe like .stack items. */

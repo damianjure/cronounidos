@@ -1,3 +1,4 @@
+import { ActivityDot } from "@/components/activity-capsule";
 import { TeamCustomFields } from "@/components/editor/team-custom-fields";
 import { TeamResponsibles } from "@/components/editor/team-responsibles";
 import { SubmitButton } from "@/components/submit-button";
@@ -38,6 +39,7 @@ function loaded(block: Block, people: number) {
 export function PersonasTeamNotes({
   id,
   teamId,
+  team,
   notes,
   openMoment,
   availabilityException = false,
@@ -46,6 +48,8 @@ export function PersonasTeamNotes({
 }: {
   id: string;
   teamId: string;
+  /** Its name: the color of the activities. */
+  team?: string;
   notes: TeamNotes;
   /** Position of the block to leave open: the one just saved. */
   openMoment?: string;
@@ -72,14 +76,17 @@ export function PersonasTeamNotes({
           }
         >
           <summary>
-            <strong>{block.name}</strong>
-            <small>
-              {loaded(
-                block,
-                responsibles?.blocks.find((b) => b.id === block.id)
-                  ?.responsibles.length ?? 0,
-              )}
-            </small>
+            <ActivityDot name={block.name} teams={[team]} />
+            <span className="tap-row-text">
+              <strong>{block.name}</strong>
+              <small>
+                {loaded(
+                  block,
+                  responsibles?.blocks.find((b) => b.id === block.id)
+                    ?.responsibles.length ?? 0,
+                )}
+              </small>
+            </span>
           </summary>
           <div className="fold-body">
             {canEdit ? (

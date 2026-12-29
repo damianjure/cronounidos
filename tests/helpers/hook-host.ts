@@ -76,6 +76,10 @@ export const hostHooks = {
     });
     return [state.value, state.set];
   },
+  // No provider here: what the context was created with.
+  useContext(context: { _currentValue: unknown }) {
+    return context._currentValue;
+  },
   useRef(initial: unknown) {
     return slot(() => ({ current: initial }));
   },

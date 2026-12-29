@@ -123,9 +123,13 @@ const draw = async (moment: "preparar" | "envivo" | "cierre" = "preparar") =>
 const called = (name: string) =>
   m.rpc.mock.calls.filter(([n]) => n === name).length;
 
+// The post on the first line; the team and the time under it.
+const OWN_POST =
+  /Te toca Guitarra<\/strong><span class="te-toca-when">Música · /;
+
 it("arriba de la reunión: «Te toca» con el puesto propio, hora y Confirmar / No puedo", async () => {
   const html = await draw();
-  expect(html).toContain("Te toca Guitarra · Música");
+  expect(html).toMatch(OWN_POST);
   // Dentro de la reunión no repite el título ni la ficha de fecha.
   expect(html).not.toContain("Culto del domingo");
   expect(html).not.toContain("date-tile");
@@ -147,7 +151,7 @@ it("es una fila compacta: estado, «Responder» y las tres respuestas adentro", 
   const html = await draw();
   const row = html.match(/<details class="te-toca-row">[\s\S]*<\/details>/)![0];
   const [summary, answersPanel] = row.split("</summary>");
-  expect(summary).toContain("Te toca Guitarra · Música");
+  expect(summary).toMatch(OWN_POST);
   expect(summary).toContain("Sin responder");
   expect(summary).toContain("Responder<");
   for (const label of ["Confirmar", "No puedo", "Aún no sé"])
@@ -196,7 +200,7 @@ it("lo ya confirmado sigue en «Te toca», con «Ya no puedo» y sin «Confirmar
     ]),
   );
   const html = await draw();
-  expect(html).toContain("Te toca Guitarra · Música");
+  expect(html).toMatch(OWN_POST);
   expect(html).toContain(">Ya no puedo</button>");
   expect(html).not.toContain(">Confirmar</button>");
   expect(html).toContain("Confirmado");
@@ -219,7 +223,7 @@ it("«Aún no lo sé» sigue pendiente: se puede responder", async () => {
   answers.get_meeting_confirmations = ok(
     snapshot([confirmationRow(OWN_ROW, me, "Ana Pérez", "unsure")]),
   );
-  expect(await draw()).toContain("Te toca Guitarra · Música");
+  expect(await draw()).toMatch(OWN_POST);
 });
 
 it("solo en Preparar: En vivo y Cierre no lo leen ni lo dibujan", async () => {
@@ -236,7 +240,7 @@ it("si no se pueden leer las filas para responder, quedan los enlaces y ningún 
     error: { message: "Forbidden" },
   };
   const html = await draw();
-  expect(html).toContain("Te toca Guitarra · Música");
+  expect(html).toMatch(OWN_POST);
   expect(html).toContain(`/bandeja?tab=responder&amp;meeting=${id}`);
   expect(html).not.toContain('name="expected"');
   expect(html).not.toContain(">Confirmar</button>");

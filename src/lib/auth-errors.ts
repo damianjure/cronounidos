@@ -15,6 +15,22 @@ export function authUnavailable(
   );
 }
 
+const TOO_MANY_ATTEMPTS =
+  "Hubo demasiados intentos. Esperá unos minutos y reintentá.";
+
+// What the person reads when signing in fails. It blames the password only when
+// Auth does. None of these says whether an address has an account: Auth reports
+// an unconfirmed email only after the right password, and a banned account
+// before checking it, so that one reads like a wrong password.
+export function loginFailureMessage(error: { status?: number; code?: string }) {
+  if (error.code === "invalid_credentials" || error.code === "user_banned")
+    return "No pudimos ingresar. Revisá el correo y la contraseña.";
+  if (error.code === "email_not_confirmed")
+    return "Falta confirmar tu correo. Abrí el enlace que te mandamos. Si no lo encontrás, usá «Olvidé mi contraseña».";
+  if (error.status === 429) return TOO_MANY_ATTEMPTS;
+  return "El servicio no responde por ahora. No es por tu contraseña: reintentá en un momento.";
+}
+
 // What the person should read for a Supabase Auth failure. The raw message
 // never reaches the screen. «Ya existe ese correo» is deliberately not here:
 // sign-up must not reveal whether an address has an account.
@@ -36,7 +52,7 @@ export function authFailureMessage(
       return "La nueva contraseña tiene que ser distinta de la actual.";
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
-      return "Hubo demasiados intentos. Esperá unos minutos y reintentá.";
+      return TOO_MANY_ATTEMPTS;
     case "otp_expired":
     case "flow_state_expired":
     case "reauthentication_needed":

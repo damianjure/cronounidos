@@ -1,4 +1,5 @@
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
+import { TeamDot } from "@/components/team-dot";
 import { TapList, TapRow } from "@/components/tap-row";
 import type { Chip } from "@/lib/status-chip";
 
@@ -29,11 +30,16 @@ export function ForYouRows({
             href={entry.href}
             // Option 1: a colored dot says how urgent it is; the kind is the detail.
             lead={
-              <span
-                className="todo-dot"
-                data-tone={entry.chip?.tone ?? (priority ? "bad" : "neutral")}
-                aria-hidden="true"
-              />
+              // A person's post says its team, so it shows the team's mark.
+              entry.tag.includes(" · ") ? (
+                <TeamDot team={entry.tag.split(" · ")[0]} />
+              ) : (
+                <span
+                  className="todo-dot"
+                  data-tone={entry.chip?.tone ?? (priority ? "bad" : "neutral")}
+                  aria-hidden="true"
+                />
+              )
             }
             title={entry.label}
             // The state pill already says «Requerido»/«Crítico»: don't repeat it.

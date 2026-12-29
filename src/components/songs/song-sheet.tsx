@@ -140,6 +140,7 @@ function OpenSheet({
       title: "¿Cerrar sin guardar?",
       description: "Lo que escribiste se pierde si cerrás ahora.",
       confirmLabel: "Cerrar sin guardar",
+      discards: true,
       cancelLabel: "Seguir editando",
     });
   const close = async () => {

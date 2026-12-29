@@ -148,10 +148,7 @@ export function MeetingCard({
       label={`Asignaciones en ${meeting.title}`}
       date={meeting.date}
       title={meeting.title}
-      detail={(only
-        ? [day, meeting.time, ...headerPost(only)]
-        : [dateLabel(meeting.date), meeting.time]
-      )
+      detail={(only ? [meeting.time, ...headerPost(only)] : [meeting.time])
         .filter(Boolean)
         .join(" · ")}
     >

@@ -175,7 +175,7 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cance
   expect(html).toContain('<time dateTime="2026-11-08">');
   // Title first, then one line with the start time and the state pills.
   expect(html).toMatch(
-    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><time dateTime="10:30">10:30<\/time><span class="st[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
+    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><span class="muted">Dom 08\/11 · <time dateTime="10:30">10:30<\/time><\/span><span class="st[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");
@@ -532,8 +532,8 @@ it("la pastilla de un equipo se lee con las mismas palabras que muestra", () => 
 });
 
 const days = (html: string) =>
-  [...html.matchAll(/<h2 class="schedule-day"[^>]*>(.*?)<\/h2>/g)].map(
-    (match) => match[1].replace(/<[^>]+>/g, ""),
+  [...html.matchAll(/<h2 class="schedule-day[^>]*>(.*?)<\/h2>/g)].map((match) =>
+    match[1].replace(/<[^>]+>/g, ""),
   );
 const second = "22222222-2222-4222-8222-222222222222";
 const third = "33333333-3333-4333-8333-333333333333";

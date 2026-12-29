@@ -129,6 +129,7 @@ export function PersonTeams({
     return {
       id: `equipo-${team.id}`,
       label: team.name,
+      team: team.name,
       title: team.name,
       detail: !team.active
         ? "Equipo archivado"

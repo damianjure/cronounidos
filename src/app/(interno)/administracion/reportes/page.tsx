@@ -1,3 +1,4 @@
+import { SummaryBar } from "@/components/summary-bar";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { requireAdminPage } from "@/lib/admin-page";
@@ -30,29 +31,32 @@ const percent = (part: number, total: number) => {
   const value = coveragePercent(part, total);
   return value === null ? "—" : `${value}%`;
 };
-type Figure = { state: "ok" | "warn" | "bad" | "none"; text: string };
-// Every figure carries its own sentence; color is only a reinforcement.
-function figures(report: Report): Figure[] {
+/** The period's coverage, big, and who answered under it. */
+function ReportSummary({ report }: { report: Report }) {
   const required = report.teams.reduce((n, t) => n + t.required, 0);
   const confirmed = report.teams.reduce((n, t) => n + t.confirmed, 0);
   const assignments = report.people.reduce((n, p) => n + p.assignments, 0);
   const declined = report.people.reduce((n, p) => n + p.declined, 0);
-  const ratio = required ? (confirmed / required) * 100 : null;
-  return [
-    ratio === null
-      ? {
-          state: "none",
-          text: "Cobertura: sin puestos requeridos en el período",
-        }
-      : {
-          state: ratio < 60 ? "bad" : ratio < 90 ? "warn" : "ok",
-          text: `Cobertura: ${percent(confirmed, required)} (${confirmed} de ${required} puestos requeridos confirmados)`,
-        },
-    {
-      state: "none",
-      text: `${assignments} ${assignments === 1 ? "participación" : "participaciones"}, ${declined} ${declined === 1 ? "respondió" : "respondieron"} «No puedo»`,
-    },
-  ];
+  return (
+    <section className="ink-card" aria-labelledby="report-summary">
+      <h2 id="report-summary">Cobertura</h2>
+      {required ? (
+        <>
+          <p className="ink-card-figure">{percent(confirmed, required)}</p>
+          <SummaryBar part={confirmed} total={required} />
+          <p>
+            {confirmed} de {required} puestos requeridos confirmados
+          </p>
+        </>
+      ) : (
+        <p>Sin puestos requeridos en el período</p>
+      )}
+      <p>
+        {assignments} {assignments === 1 ? "participación" : "participaciones"},{" "}
+        {declined} {declined === 1 ? "respondió" : "respondieron"} «No puedo»
+      </p>
+    </section>
+  );
 }
 export const metadata = { title: "Reportes" };
 
@@ -113,16 +117,7 @@ export default async function Reports({
         </p>
       ) : (
         <>
-          <section className="diag-figures" aria-label="Cifras del período">
-            <h2 className="visually-hidden">Cifras del período</h2>
-            <ul>
-              {figures(report).map((f) => (
-                <li key={f.text} data-state={f.state}>
-                  {f.text}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ReportSummary report={report} />
           <details className="panel report-table">
             <summary>Cobertura por equipo ({report.teams.length})</summary>
             <table>

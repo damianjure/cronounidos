@@ -1,12 +1,14 @@
 "use client";
 
+import { TeamDot } from "@/components/team-dot";
+import { TapList, TapRow } from "@/components/tap-row";
 import Link from "next/link";
 import { directoryFilters, directoryFilterUrl } from "@/lib/ux-forms";
 import { useDirectorySearch } from "./use-directory-search";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode } from "react";
 import { Search, ArrowLeft, ChevronRight, X } from "lucide-react";
-import { Avatar } from "@/components/avatar";
+import { TeamAvatar } from "@/components/team-avatar";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   matchesDirectory,
@@ -317,7 +319,8 @@ export function DirectoryView({
                       </span>
                     )}
                     <Link href={`/personas/${person.id}`}>
-                      <Avatar
+                      <TeamAvatar
+                        team={names[0]}
                         initials={person.name
                           .split(/\s+/)
                           .filter(Boolean)
@@ -352,30 +355,24 @@ export function DirectoryView({
             </ul>
           ) : (
             <>
-              <ul
-                className="directory-team-grid"
-                aria-label="Equipos del directorio"
-              >
+              <TapList label="Equipos del directorio">
                 {visibleTeams.map((t) => (
-                  <li key={t.id} className="directory-team-card">
-                    <h3>{t.name}</h3>
-                    <p className="muted">
-                      {t.active ? "Activo" : "Inactivo"} · {t.members}{" "}
-                      {t.members === 1
-                        ? "integrante visible"
-                        : "integrantes visibles"}{" "}
-                      · {t.roles} {t.roles === 1 ? "rol" : "roles"}
-                    </p>
-                    <Link
-                      className="button button-outline"
-                      href={`/personas?view=equipos&team=${t.id}`}
-                      aria-label={`Ver equipo ${t.name}`}
-                    >
-                      Ver equipo
-                    </Link>
-                  </li>
+                  <TapRow
+                    key={t.id}
+                    href={`/personas?view=equipos&team=${t.id}`}
+                    lead={<TeamDot team={t.name} />}
+                    title={
+                      <>
+                        <span className="visually-hidden">Ver equipo </span>
+                        {t.name}
+                      </>
+                    }
+                    detail={`${t.active ? "" : "Inactivo · "}${t.members} ${
+                      t.members === 1 ? "integrante" : "integrantes"
+                    } · ${t.roles} ${t.roles === 1 ? "rol" : "roles"}`}
+                  />
                 ))}
-              </ul>
+              </TapList>
               <div className="directory-general">{generalRoles}</div>
             </>
           )}

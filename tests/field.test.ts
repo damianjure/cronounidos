@@ -42,7 +42,7 @@ it("styles sibling controls in Field, not only controls nested in a label", asyn
     ".field-group > textarea",
   ]) {
     expect(cssValue(selector, "border")).toBe("1px solid var(--line)");
-    expect(cssValue(selector, "background")).toBe("var(--bg)");
+    expect(cssValue(selector, "background")).toBe("var(--panel)");
     expect(cssValue(selector, "min-height")).toBeDefined();
   }
 });

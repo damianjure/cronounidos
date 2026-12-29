@@ -9,10 +9,14 @@ export const DropdownMenu = Menu.Root;
 export const DropdownMenuTrigger = Menu.Trigger;
 export function DropdownMenuContent({
   className,
+  container,
   ...props
-}: ComponentProps<typeof Menu.Content>) {
+}: ComponentProps<typeof Menu.Content> & {
+  /** The open modal <dialog> it belongs to; over the page when there is none. */
+  container?: HTMLElement | null;
+}) {
   return (
-    <Menu.Portal>
+    <Menu.Portal container={container ?? undefined}>
       <Menu.Content
         sideOffset={8}
         collisionPadding={12}

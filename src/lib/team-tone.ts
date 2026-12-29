@@ -1,10 +1,10 @@
-// One of six team tones (tokens --team-N). Teams are created by each church and
+// One of eight team tones (tokens --team-N). Teams are created by each church and
 // carry no color (DESIGN.md · Tonos de equipo).
 //
 // 08/12/2026 (owner): tones follow the order of the church's teams (by name),
-// so two teams never share a tone while there are six or fewer. `teamTone` is
+// so two teams never share a tone while there are eight or fewer. `teamTone` is
 // the fallback when that list is not at hand: same id, same tone.
-const TEAM_TONES = 6;
+const TEAM_TONES = 8;
 
 export function teamTone(teamId: string): number {
   let hash = 0;

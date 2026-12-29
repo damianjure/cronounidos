@@ -1,3 +1,4 @@
+import { TeamDot } from "@/components/team-dot";
 import { StatusPill } from "@/components/status-pill";
 import { missingLine } from "@/lib/home-team";
 import type { teamCoverage } from "@/lib/staffing/positions-summary";
@@ -79,23 +80,20 @@ function teamLine(team: TeamRow, ready?: TeamReadyRow) {
   return ready ? "Falta marcar «Listo»" : "Todos confirmados";
 }
 
-/** The folded row of a team: its name in its tone, what is missing, «n de m». */
+/** The folded row of a team: its mark, what is missing, «n de m». */
 export function TeamCoverageHead({
   team,
-  tone,
   ready,
 }: {
   team: TeamRow;
-  tone: number;
   ready?: TeamReadyRow;
 }) {
   const line = teamLine(team, ready);
   return (
     <>
+      <TeamDot team={team.name} />
       <span className="place-text">
-        <strong className="team-tone-pill" data-team={tone}>
-          {team.name}
-        </strong>
+        <strong>{team.name}</strong>
         <small>{line}</small>
       </span>
       <span

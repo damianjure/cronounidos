@@ -1,3 +1,4 @@
+import { ActivityDot } from "@/components/activity-capsule";
 import { SideForm } from "@/components/side-form";
 import { SubmitButton } from "@/components/submit-button";
 import { messages } from "@/components/area/area-messages";
@@ -45,6 +46,7 @@ export function BlockIndications({
               >
                 <details open={block.blockKey === savedBlock || undefined}>
                   <summary>
+                    <ActivityDot name={block.name} />
                     <span>{block.name}</span>
                     {own && (
                       <span className="st" data-tone="neutral">

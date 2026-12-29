@@ -187,17 +187,55 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(
     stage.getByRole("button", { name: "Salir de vista escenario" }),
   ).toBeFocused();
-  // The stage opens with its controls folded: a stray tap cannot end the activity.
+  // The button that moves on is in sight from the start (owner, 28/12/2026).
   const advance = stage.getByRole("button", {
     name: /^(Finalizar y avanzar|Siguiente: .+)$/,
     exact: true,
   });
-  await expect(advance).toHaveCount(0);
-  await stage.getByRole("button", { name: "Controles", exact: true }).click();
-  await advance.click();
   await expect(
-    page.getByRole("dialog", { name: "Cierre escenario" }),
-  ).toBeVisible();
+    stage.getByRole("button", { name: "Controles", exact: true }),
+  ).toHaveCount(0);
+  // Lying down, the message has its own row: «Sigue» used to cover it. A trial
+  // click only passes if nothing is on top (29/12/2026).
+  const upright = page.viewportSize()!;
+  await page.setViewportSize({ width: 780, height: 360 });
+  await stage
+    .getByRole("status", { name: "Mensaje de la consola" })
+    .click({ trial: true });
+  await expect(advance).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize(upright);
+  await advance.click();
+  const moved = page.getByRole("dialog", { name: "Cierre escenario" });
+  await expect(moved).toBeVisible();
+  // The ⋮ works from here too, and what it opens is drawn above the stage: a
+  // click only lands if nothing covers it (owner, 29/12/2026). Closing it leaves
+  // the stage open, also after moving on, when Next rewrites the history entry.
+  const stageMore = moved.getByRole("button", {
+    name: "Más acciones",
+    exact: true,
+  });
+  await stageMore.click();
+  await expect(
+    page.getByRole("menuitem", { name: "Vista escenario", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("menuitem", { name: "Enviar mensaje", exact: true })
+    .click();
+  const fromStage = page.getByRole("dialog", {
+    name: "Enviar mensaje",
+    exact: true,
+  });
+  await fromStage.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(fromStage).toHaveCount(0);
+  await expect(moved).toBeVisible();
+  // And a wrong tap is undone without leaving.
+  await moved
+    .getByRole("button", { name: "Más acciones", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: /^Volver a «.+»$/ }).click();
+  await expect(stage).toBeVisible();
+  await advance.click();
+  await expect(moved).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(more).toBeFocused();

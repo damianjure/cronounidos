@@ -115,63 +115,10 @@
     grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
     gap: var(--space-5);
   }
-  .shell:not([data-preview="mobile"]) .editor-block {
-    grid-template-columns: 44px 52px minmax(0, 1fr) 88px;
-    gap: var(--space-2);
-    padding: var(--space-3);
-  }
-  .shell:not([data-preview="mobile"]) .editor-block .duration-field {
-    grid-column: 4;
-    flex-direction: row;
-    gap: var(--space-1);
-    margin: 0;
-    white-space: nowrap;
-  }
-  .shell:not([data-preview="mobile"]) .editor-block .duration-field input {
-    width: 60px;
-    min-width: 0;
-    flex: 0 0 60px;
-    text-align: center;
-    padding: var(--space-2) var(--space-compact);
-    font-variant-numeric: tabular-nums;
-  }
-  /* Compact visible frames, while preserving 44px pointer/touch targets. */
-  .shell:not([data-preview="mobile"]) .editor-block .icon-button {
-    position: relative;
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 0;
-    flex: 0 0 44px;
-    border: 0;
-    background: transparent;
-  }
-  .shell:not([data-preview="mobile"]) .editor-block .icon-button::before {
-    content: "";
-    position: absolute;
-    inset: 5px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--panel);
-    pointer-events: none;
-  }
-  .shell:not([data-preview="mobile"]) .editor-block .icon-button svg {
-    position: relative;
-  }
-  .shell:not([data-preview="mobile"]) .editor-block .planned-time {
-    white-space: nowrap;
-  }
-  .shell:not([data-preview="mobile"]) .editor-block .block-move-menu {
-    grid-column: 1/-1;
-    gap: var(--space-1);
-  }
-}
+        /* Compact visible frames, while preserving 44px pointer/touch targets. */
+          }
 @media (prefers-reduced-motion: reduce) {
-  .editor-block {
-    transition: none !important;
   }
-}
 .catalog-description {
   display: block;
   color: var(--muted);
@@ -192,9 +139,7 @@
 .install-device { max-width: 360px; }
 
 @media (min-width: 1450px) {
-  .shell:not([data-preview="mobile"]) .editor-block { grid-template-columns: 44px 52px minmax(0, 1fr) 88px 92px; margin-bottom: var(--space-2); }
-  .shell:not([data-preview="mobile"]) .editor-block .block-move-menu { grid-column: 5; grid-row: 1; }
-}
+    }
 
 /* Directory: membership in a team is not application access. */
 .directory {

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { readAppCss } from "./helpers/app-css";
+import { cssValue } from "./helpers/css-rules";
 
 // Desktop audit 2026-11-03 (A2): secondary text and pills fell under 4.5:1.
 // These pairs are the real combinations the app renders as text.
@@ -99,4 +100,14 @@ describe("text contrast on the surfaces the app uses", () => {
         expect(rule).toMatch(/color:\s*var\(--muted\)/);
     },
   );
+  // 29/12/2026: a busy primary took the muted text of a disabled button on its
+  // solid fill, and «Procesando…» could not be read in either theme.
+  it("a busy primary keeps the text color of its own fill", () => {
+    const busy = '.button-primary:disabled[aria-busy="true"]';
+    expect(cssValue(busy, "color")).toBe("var(--primary-text)");
+    for (const css of [light, dark])
+      expect(
+        ratio(token(css, "primary-text", light), token(css, "accent", light)),
+      ).toBeGreaterThanOrEqual(4.5);
+  });
 });

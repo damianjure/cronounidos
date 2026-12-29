@@ -1,3 +1,4 @@
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { EmptyState } from "@/components/empty-state";
 import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
@@ -16,7 +17,7 @@ function requestItem(r: Request) {
   return (
     <li className="request-item" key={r.id} id={`pedido-${r.id}`}>
       <div className="request-item-meta">
-        <DateTile date={r.date} kind="weekday" />
+        <DateTile date={r.date} />
         {r.state === "answered" ? (
           <StatusPill tone="ok" icon="check">
             Resuelto
@@ -28,7 +29,7 @@ function requestItem(r: Request) {
         )}
       </div>
       <span className="request-item-text">
-        <small>{`${r.mine ? "A" : `De ${r.sender ?? "otra persona"} a`} ${r.to} · ${r.meetingTitle}`}</small>
+        <small>{`${r.mine ? "A" : `De ${r.sender ?? "otra persona"} a`} ${r.to} · ${r.meetingTitle} · ${shortDayLabel(r.date)}`}</small>
         <strong>{r.body}</strong>
       </span>
       {r.answer && (

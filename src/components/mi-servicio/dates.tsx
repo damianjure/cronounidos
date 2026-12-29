@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DateTile } from "@/components/date-tile";
 import { EmptyState } from "@/components/empty-state";
 import { StatusPill } from "@/components/status-pill";
 import { dateLabel } from "@/lib/date-label";
@@ -41,7 +42,8 @@ export function ServiceDates({
           {dates.map(({ id, title, date, status }) => {
             const chip = answerChip(status);
             return (
-              <li className="home-assignment" key={id}>
+              <li className="home-assignment service-date" key={id}>
+                <DateTile date={date} />
                 <div>
                   <Link href={`/cronograma/${id}/ver?volver=mi-servicio`}>
                     {title}

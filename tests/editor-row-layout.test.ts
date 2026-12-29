@@ -7,18 +7,13 @@ const css = readAppCss();
 const read = (path: string) => readFileSync(path, "utf8");
 
 // There is no DOM in this suite, so the layout is pinned on the source.
-it("the duration sits on the first line of the row, not centred on the card", () => {
+it("time and duration share the first line, the capsule at the left and «Mover» at the end", () => {
   const rule = css.match(
     /\.shell \.editor-timeline \.editor-block \{[^}]*grid-template-areas:([^;]*);/,
   );
-  expect(rule?.[1]).toContain('"handle time title duration"');
-  expect(rule?.[1]).toContain('"handle meta meta meta"');
-});
-
-it("the duration keeps 12px from the card edge", () => {
-  expect(css).toMatch(
-    /\.shell \.editor-timeline \.editor-block \.duration-field \{[^}]*margin-inline-end:\s*var\(--space-2\)/,
-  );
+  expect(rule?.[1]).toContain('"capsule time duration handle"');
+  expect(rule?.[1]).toContain('"capsule title title handle"');
+  expect(rule?.[1]).toContain('"capsule meta meta handle"');
 });
 
 it("the add-activity group leaves air before the next card", () => {
@@ -31,13 +26,6 @@ it("the drag help draws the shared two-line move icon, not a typed glyph", () =>
   const editor = readEditorSource();
   expect(editor).toContain("drag-help-icon");
   expect(editor).toContain("MoveIcon");
-});
-
-it("the second line is pulled under the title so the two read as one group", () => {
-  expect(css).toMatch(
-    // -8px, written with the spacing token.
-    /\.shell \.editor-timeline \.editor-block \.block-meta \{[^}]*margin-top:\s*calc\(var\(--space-2\) \* -1\)/,
-  );
 });
 
 it("the row lists the sequential parts of a block, each tappable", () => {

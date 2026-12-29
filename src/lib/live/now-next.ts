@@ -50,6 +50,9 @@ export function integranteView(
       .get(id)
       ?.people.find((p) => mine.fullName && p.name === mine.fullName)?.role ??
     null;
+  /** The teams of an activity: they give it its color. */
+  const teamsOf = (id: string) =>
+    source.get(id)?.people.map((p) => p.team) ?? [];
   const notesOf = (id: string) => {
     const block = source.get(id);
     const personal = [
@@ -92,6 +95,7 @@ export function integranteView(
     next: upcoming
       ? {
           name: upcoming.name,
+          teams: teamsOf(upcoming.id),
           at:
             snapshot.status === "ready"
               ? Date.parse(upcoming.plannedStart)
@@ -102,6 +106,7 @@ export function integranteView(
       focus.active && !focus.free
         ? {
             name: focus.active.name,
+            teams: teamsOf(focus.active.id),
             startedAt: focus.active.estimatedStart,
             remainingMinutes: minutes(focus.remainingSeconds),
             overtime: focus.overtimeSeconds > 0,
@@ -114,6 +119,7 @@ export function integranteView(
       ? {
           id: turn.id,
           name: turn.name,
+          teams: teamsOf(turn.id),
           role: myRole(turn.id),
           ...notesOf(turn.id),
           startsAt: turn.estimatedStart,
@@ -125,6 +131,7 @@ export function integranteView(
       .map((b) => ({
         id: b.id,
         name: b.name,
+        teams: teamsOf(b.id),
         status: b.status,
         // The current block shows when it really began, not when it was planned.
         at:

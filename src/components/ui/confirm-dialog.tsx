@@ -30,6 +30,10 @@ export function confirmHost(root: {
   const open = root.querySelectorAll?.("dialog[open]");
   return open?.length ? open[open.length - 1] : null;
 }
+/** Where something opened right now has to be drawn to stay on top. */
+export function topLayerHost() {
+  return typeof document === "undefined" ? null : confirmHost(document);
+}
 export type ConfirmOptions = {
   title: string;
   /** A sentence, or several blocks when the answer depends on reading them. */
@@ -39,6 +43,8 @@ export type ConfirmOptions = {
   confirmLabel: string;
   /** Red confirm button, for what cannot be taken back or signs the person out. */
   destructive?: boolean;
+  /** Confirming loses what the person wrote: staying is the main button. */
+  discards?: boolean;
   /** Defaults to «Cancelar». */
   cancelLabel?: string;
 };
@@ -67,7 +73,7 @@ export function useConfirm() {
           document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null;
-        setHost(typeof document === "undefined" ? null : confirmHost(document));
+        setHost(topLayerHost());
         setOptions(next);
       }),
     [],
@@ -106,13 +112,19 @@ export function useConfirm() {
           {options?.body}
           <div className="confirm-actions">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">
+              <Button variant={options?.discards ? "default" : "outline"}>
                 {resolveCancelLabel(options?.cancelLabel)}
               </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button
-                variant={options?.destructive ? "danger" : "default"}
+                variant={
+                  options?.destructive
+                    ? "danger"
+                    : options?.discards
+                      ? "outline"
+                      : "default"
+                }
                 onClick={(event) => confirmAction(event, retire, settle)}
               >
                 {options?.confirmLabel}

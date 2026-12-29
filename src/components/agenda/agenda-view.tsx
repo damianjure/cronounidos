@@ -3,20 +3,15 @@ import { minutesLabel } from "@/lib/live/model";
 import { countLabel } from "@/lib/editor/presentation";
 import { missingResponsiblesLabel } from "@/lib/editor/completion";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
-  BookOpen,
-  ChevronRight,
-  Circle,
-  Coffee,
-  Mic,
-  Music,
-  Users,
-} from "lucide-react";
+  ActivityCapsule,
+  useActivityTone,
+} from "@/components/activity-capsule";
 import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   freeTimeLabel,
-  agendaTone,
   agendaReadiness,
   blockEditHref,
   peopleLabel,
@@ -25,30 +20,6 @@ import {
   type AgendaBlock,
   type AgendaSection,
 } from "@/lib/agenda/model";
-const NODE_ICONS = {
-  music: Music,
-  speaker: Mic,
-  forum: Users,
-  rest: Coffee,
-} as const;
-/** Nodo de la línea de tiempo: ícono por tipo de bloque (lámina V2). */
-function Node({ block }: { block: AgendaBlock }) {
-  const tone = agendaTone(block);
-  const Icon = tone
-    ? NODE_ICONS[tone]
-    : block.sections?.length
-      ? BookOpen
-      : Circle;
-  return (
-    <span className="agenda-node" data-tone={tone} aria-hidden="true">
-      <Icon
-        size={Icon === Circle ? 6 : 14}
-        strokeWidth={2}
-        fill={Icon === Circle ? "currentColor" : "none"}
-      />
-    </span>
-  );
-}
 export type AgendaFrame =
   | { kind: "block"; block: AgendaBlock }
   | { kind: "team"; team: AgendaBlock["teams"][number] }
@@ -72,6 +43,7 @@ export function AgendaView({
 }) {
   const stack = useDetailStack<AgendaFrame>();
   const mobile = useMobileLayout();
+  const tone = useActivityTone();
   const side = !mobile;
   // «Armado» is for whoever plans: the database hides other people's
   // responsibles from members, so their count would read as empty.
@@ -110,15 +82,23 @@ export function AgendaView({
             ) : (
               <li
                 key={b.id}
-                data-in-section={
-                  blocks.slice(0, i).some((x) => x.header) || undefined
-                }
+                className="capsule-row"
+                data-team={tone({
+                  name: b.name,
+                  free: b.free,
+                  teams: b.teams.map((t) => t.name),
+                })}
               >
-                <Node block={b} />
+                <ActivityCapsule
+                  name={b.name}
+                  free={b.free}
+                  teams={b.teams.map((t) => t.name)}
+                  mine={!!b.relevance}
+                  seconds={b.durationSeconds}
+                />
                 <button
                   type="button"
                   className={`agenda-row${b.free ? " is-free" : ""}`}
-                  data-tone={agendaTone(b)}
                   aria-expanded={
                     stack.root?.kind === "block" && stack.root.block.id === b.id
                   }
@@ -127,35 +107,21 @@ export function AgendaView({
                     stack.openRoot({ kind: "block", block: b });
                   }}
                 >
-                  <time>{b.start}</time>
                   <span>
-                    <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
-                    {b.relevance && (
-                      <span className="st agenda-tag">
-                        {b.relevance === "mine" ? "Participás" : "Mi equipo"}
-                      </span>
-                    )}
-                    <small>
-                      {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
+                    <small className="agenda-when">
+                      <time>{b.start}</time>
+                      {b.free && b.end ? `–${b.end}` : ""} ·{" "}
                       {minutesLabel(b.durationSeconds)}
-                      {b.people.length ? ` · ${peopleLabel(b.people)}` : ""}
-                      {b.guests?.length
-                        ? ` · Invitado: ${
-                            b.guests.length > 2
-                              ? `${b.guests
-                                  .slice(0, 2)
-                                  .map((g) => g.name)
-                                  .join(", ")} y ${b.guests.length - 2} más`
-                              : b.guests.map((g) => g.name).join(", ")
-                          }`
-                        : ""}
-                      {b.teams.length
-                        ? ` · ${b.teams.map((t) => t.name).join(", ")}`
-                        : ""}
-                      {sectionCount(b, "Actividades paralelas")
-                        ? ` · ${countLabel(sectionCount(b, "Actividades paralelas"), "paralela", "paralelas")}`
-                        : ""}
+                      {b.relevance && (
+                        <span className="agenda-tag">
+                          {" "}
+                          ·{" "}
+                          {b.relevance === "mine" ? "Participás" : "Mi equipo"}
+                        </span>
+                      )}
                     </small>
+                    <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
+                    <AgendaWho block={b} />
                     {/* With parts, each part already names its songs. */}
                     {!b.parts?.length && !!sectionCount(b, "Canciones") && (
                       <small>
@@ -205,6 +171,24 @@ export function AgendaView({
       </div>
     </>
   );
+}
+
+/** Who takes part, on one line under the name; nothing to say, no line. */
+function AgendaWho({ block: b }: { block: AgendaBlock }) {
+  const guests = b.guests ?? [];
+  const parallel = sectionCount(b, "Actividades paralelas");
+  const line = [
+    peopleLabel(b.people),
+    guests.length &&
+      `Invitado: ${guests
+        .slice(0, 2)
+        .map((g) => g.name)
+        .join(", ")}${guests.length > 2 ? ` y ${guests.length - 2} más` : ""}`,
+    b.teams.map((t) => t.name).join(", "),
+    parallel && countLabel(parallel, "paralela", "paralelas"),
+  ].filter(Boolean);
+  // The dot stays with the word before it, so no line starts with one.
+  return line.length > 0 && <small>{line.join("\u00a0· ")}</small>;
 }
 
 export function AgendaDetails({

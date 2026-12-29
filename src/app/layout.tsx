@@ -1,7 +1,7 @@
 import { designTokens } from "@/lib/design-tokens";
 import { appPath } from "@/lib/app-path";
 import type { Metadata, Viewport } from "next";
-import { Nunito_Sans } from "next/font/google";
+import { Nunito, Nunito_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
 import { loadShellStart } from "@/lib/nav-initial-server";
@@ -12,6 +12,14 @@ const sans = Nunito_Sans({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-nunito-sans",
+});
+// The rounded sister, only for the clock and titles of En vivo: not preloaded,
+// the other screens never ask for it.
+const rounded = Nunito({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-nunito",
 });
 export const metadata: Metadata = {
   title: { default: "Crono US", template: "%s · Crono US" },
@@ -51,7 +59,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // menu was ready. The shell waits for it, so nothing paints without the menu.
   const start = loadShellStart();
   return (
-    <html lang="es-AR" className={sans.variable} suppressHydrationWarning>
+    <html
+      lang="es-AR"
+      className={`${sans.variable} ${rounded.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Sets the saved theme before first paint: next-themes' own script sits
             inside <body>, so a dark-theme visit flashed light until hydration. */}

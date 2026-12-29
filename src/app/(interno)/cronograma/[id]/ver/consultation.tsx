@@ -201,7 +201,7 @@ export async function Consultation({
           ))}
         </div>
       )}
-      <section className="panel" aria-label="Actividades">
+      <section className="agenda-page" aria-label="Actividades">
         <ScopedAgenda
           blocks={agenda.blocks}
           editHref={agenda.canEdit ? `/cronograma/${id}${origin}` : undefined}

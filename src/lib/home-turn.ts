@@ -18,7 +18,16 @@ export type OwnTurn = {
     expected: ReturnType<typeof expectedRows>;
     posts: string[];
   } | null;
-  posts: { key: string; label: string; status: ConfirmationRow["status"] }[];
+  posts: {
+    key: string;
+    label: string;
+    /** The role, else the team: what the row is called. */
+    name: string;
+    /** The rest: the team and the activity. */
+    detail: string;
+    team: string | null;
+    status: ConfirmationRow["status"];
+  }[];
   notes: { key: string; text: string; by: string | null }[];
   /** Everything confirmed here, post and activities: what can be let go. */
   giveUp: {
@@ -29,14 +38,13 @@ export type OwnTurn = {
   others: number;
 };
 
-const rowLabel = (row: ConfirmationRow) =>
+const rowParts = (row: ConfirmationRow) =>
   [
     row.roleName,
     row.teamName,
     row.activity === MEETING_POST ? null : row.activity,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
+const rowLabel = (row: ConfirmationRow) => rowParts(row).join(" · ");
 
 export function ownTurn(
   personId: string,
@@ -63,6 +71,9 @@ export function ownTurn(
     posts: rows.map((row) => ({
       key: row.id,
       label: rowLabel(row),
+      name: rowParts(row)[0] ?? "Tu lugar",
+      detail: rowParts(row).slice(1).join(" · "),
+      team: row.teamName ?? null,
       status: row.status,
     })),
     notes: rows.flatMap((row) =>

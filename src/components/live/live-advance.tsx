@@ -43,7 +43,11 @@ export function advanceButton({
   );
   // The button's own name: an aria-label on the inner span is not reliably read.
   const nextAria =
-    step.kind !== "part" && !(focus.free && nextName) && active && nextName
+    !pending &&
+    step.kind !== "part" &&
+    !(focus.free && nextName) &&
+    active &&
+    nextName
       ? `Siguiente: ${nextName}`
       : undefined;
   const advance = snapshot.canOperate &&
@@ -52,20 +56,24 @@ export function advanceButton({
     !allDone && (
       <Button
         aria-label={nextAria}
+        aria-busy={pending || undefined}
         disabled={pending || !online || (!active && !next)}
         onClick={() =>
           void operate(step.kind === "part" ? "next_part" : "next")
         }
       >
-        {step.kind === "part"
-          ? step.label
-          : focus.free && nextName
-            ? `Empezar ${nextName}`
-            : active
-              ? nextName
-                ? nextLabel(nextName)
-                : "Finalizar y avanzar"
-              : "Iniciar siguiente actividad"}
+        {/* On a slow network the tap has to show at once, or it is repeated. */}
+        {pending
+          ? "Procesando…"
+          : step.kind === "part"
+            ? step.label
+            : focus.free && nextName
+              ? `Empezar ${nextName}`
+              : active
+                ? nextName
+                  ? nextLabel(nextName)
+                  : "Finalizar y avanzar"
+                : "Iniciar siguiente actividad"}
       </Button>
     );
   return advance;

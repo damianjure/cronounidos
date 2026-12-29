@@ -1,3 +1,4 @@
+import { SummaryBar } from "@/components/summary-bar";
 import { monthTitle } from "@/lib/availability/calendar";
 import { notFound } from "next/navigation";
 import { isDbError } from "@/lib/db-errors";
@@ -12,6 +13,7 @@ import {
   participantCoverageRows,
   participantMatrixRows,
 } from "@/lib/staffing/coverage";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { ChipPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -80,9 +82,9 @@ export default async function Coverage({
     <TapRow
       key={m.id}
       href={`/cronograma/${m.id}/personas?volver=puestos`}
-      lead={<DateTile date={m.date} kind="weekday" />}
+      lead={<DateTile date={m.date} />}
       title={m.title}
-      detail={attentionDetail(m)}
+      detail={`${shortDayLabel(m.date)} · ${attentionDetail(m)}`}
       trail={
         <ChipPill
           chip={coverageChip(
@@ -99,12 +101,31 @@ export default async function Coverage({
         <h1>Reuniones</h1>
       </div>
       <CoverageTabs current="cobertura" month={month} />
-      <CoverageMonthNav
-        base="/cobertura"
-        label={monthLabel}
-        previous={range.previous}
-        next={range.next}
-      />
+      <section className="ink-card coverage-card" aria-label="Resumen del mes">
+        <CoverageMonthNav
+          base="/cobertura"
+          label={monthLabel}
+          previous={range.previous}
+          next={range.next}
+        />
+        {stats.meetings > 0 && (
+          <>
+            <SummaryBar part={stats.confirmed} total={stats.total} />
+            <p className="ink-card-line">
+              <strong>
+                {stats.confirmed} de {stats.total} confirmados
+                {scope.data === "team" ? " de tu equipo" : ""}
+              </strong>
+              <span>
+                {stats.pending}{" "}
+                {stats.pending === 1 ? "pendiente" : "pendientes"} ·{" "}
+                {stats.unavailable}{" "}
+                {stats.unavailable === 1 ? "no puede" : "no pueden"}
+              </span>
+            </p>
+          </>
+        )}
+      </section>
       {participantsFailed && (
         <p className="notice" role="alert">
           No se pudieron incluir los participantes: la cobertura mostrada puede
@@ -112,14 +133,7 @@ export default async function Coverage({
         </p>
       )}
       {stats.meetings > 0 && (
-        <section className="coverage-overview" aria-label="Resumen del mes">
-          <p>
-            {stats.confirmed} de {stats.total} confirmados
-            {scope.data === "team" ? " de tu equipo" : ""} · {stats.pending}{" "}
-            {stats.pending === 1 ? "pendiente" : "pendientes"} ·{" "}
-            {stats.unavailable}{" "}
-            {stats.unavailable === 1 ? "no puede" : "no pueden"}
-          </p>
+        <section className="coverage-overview" aria-label="Para atender">
           <div>
             <h2 className="inicio-group-title">Para atender</h2>
             {stats.attention.length ? (

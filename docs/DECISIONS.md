@@ -1231,6 +1231,8 @@ Aprobado por el propietario con la maqueta de Crono y de la reunión. Solo prese
 
 ## Paleta Grafito y Ciruela — 14/12/2026
 
+> Reemplazada el 28/12/2026 por «Diseño Tinta», al final de este documento.
+
 El propietario confirmó que Grafito y Ciruela es la identidad de la app y reemplaza Tinta y celeste. Los tokens vigentes se mantienen en `src/app/tokens.css`. La selección se indica con fondo y texto, con ciruela más moderada en modo oscuro. En vivo conserva el violeta y los estados mantienen sus significados. Esta decisión se limita al sistema de diseño. Los cinco cambios de pantalla aprobados siguen en propuesta.
 
 ## Paleta «Tinta y celeste» — 25/11/2026
@@ -1771,3 +1773,18 @@ Decidido por el propietario.
 - Hay una clave por iglesia. Solo Admin la crea, la regenera o la anula, y se muestra una sola vez.
 - La clave va en **Administración › Iglesia**, no en Calendario: no todos van a usar ProDeck y no tiene que ocupar una pantalla de uso diario.
 - Nunca salen borradores, notas, indicaciones, nombres de personas o invitados, mensajes, anuncios, archivos ni enlaces internos.
+
+## Diseño Tinta — 28/12/2026
+Decidido por el propietario sobre los bocetos de [wireframes/exploracion-ui](wireframes/exploracion-ui/), con ocho estilos comparados. Es solo presentación: no cambian datos, permisos ni rutas.
+- **Una forma para cada cosa:** una fecha es un renglón de itinerario, un equipo es una cápsula, En vivo va en franjas, y buscar o cargar es una lista simple.
+- **Inicio:** la tarjeta oscura es lo primero; el resto, renglones con los días que faltan. Con dos cosas el mismo día, la tarjeta es el día y la segunda va en un renglón adentro.
+- **En vivo:** «Sigue» queda siempre abierto y lo demás en franjas que se abren al tocar. En los últimos dos minutos dice «Prepararse» y crece lo que sigue.
+- **Paleta Tinta:** reemplaza Grafito y Ciruela. El color queda para equipos (ocho tonos) y estados. El fondo oscuro es lavado y el claro no encandila.
+- **Carteles, menús y hojas siempre oscuros; aviso corto negro en claro y lavado en oscuro; borde en todos.**
+- **Letra redondeada** en los números y títulos de En vivo y Escenario (Nunito, junto a la que ya se usaba).
+- **«Seguir editando»** es el botón principal de «¿Cerrar sin guardar?».
+- Queda afuera el logo, con los íconos y los correos.
+- **Ingreso en Tinta:** en la primera versión había quedado en ciruela y con las caras grises. El propietario pidió revisarlo y aprobó, sobre el antes y después, la franja de tinta y las caras con el color de su equipo. No cambian los textos, el movimiento ni cómo se ingresa.
+- **Escenario, botón siempre a la vista:** el propietario, al verlo en su celular, pidió que el botón de la siguiente actividad no quede escondido detrás de «Controles»: «si alguien toca sin querer algo, se puede volver hacia atrás». Reemplaza el pliegue del rediseño de 2026-10 (tarea 4.2). El 29/12/2026 sumó «los tres puntitos»: Escenario lleva la barra entera de la consola, no solo lo que sigue.
+- **Solo «Ahora» con color (29/12/2026):** el propietario pidió que «Ahora» y «Sigue» no compartan color cuando son del mismo equipo, y recordó la norma del 08/12/2026: En vivo y Escenario van en oscuro y en grande «para que no deslumbre a las personas que lo ven». Se probó «Sigue» en versión clara y se descartó antes de publicarla: subía la luz media de Escenario de 16,7 % a 24,6 %. Entre tres bocetos oscuros eligió este. Es solo color: no cambian datos, permisos ni textos.
+- **Aviso de demora, reloj pasado de hora y mensaje a la sala, en oscuro (29/12/2026):** eran lo último en blanco y aparecen justo cuando más gente mira la pantalla. El propietario aprobó el boceto: rojo claro sobre negro para el reloj y el aviso, y una franja oscura con raya amarilla para el mensaje. Es solo color.

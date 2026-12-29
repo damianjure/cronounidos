@@ -1,3 +1,4 @@
+import { DateTile } from "@/components/date-tile";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { shortDayLabelYear } from "@/lib/home-emphasis";
@@ -10,7 +11,6 @@ import {
   songCountText,
 } from "@/lib/music/repertoire";
 import { argentinaDate } from "@/lib/schedule-list";
-import { TapList, TapRow } from "@/components/tap-row";
 
 // Pestaña «Materiales» de «Recursos»: las próximas reuniones con su repertorio y
 // su material, que es la biblioteca que antes era la entrada «Música por
@@ -97,9 +97,10 @@ export async function MaterialsLibrary() {
           </p>
         </div>
       </div>
-      <ul className="stack-compact list-clean">
+      <ul className="list-clean">
         {meetings.map((m) => (
-          <li className="panel" key={m.id}>
+          <li className="material-meeting" key={m.id}>
+            <DateTile date={m.date} />
             <h3>{m.title}</h3>
             <p className="muted">
               {shortDayLabelYear(m.date, thisYear)}
@@ -111,18 +112,27 @@ export async function MaterialsLibrary() {
                 </>
               ) : null}
             </p>
-            <nav className="card-links" aria-label={`Contenido de ${m.title}`}>
-              <TapList>
-                {(readable?.has(m.id) ?? true) && (
-                  <TapRow href={`/repertorio/${m.id}`} title="Setlist" />
-                )}
-                {canOpenMaterial === true && (
-                  <TapRow
-                    href={`/material/${m.id}`}
-                    title="Material de Multimedia"
-                  />
-                )}
-              </TapList>
+            <nav
+              className="editor-toolbar"
+              aria-label={`Contenido de ${m.title}`}
+            >
+              {(readable?.has(m.id) ?? true) && (
+                <Link
+                  className="button button-outline"
+                  href={`/repertorio/${m.id}`}
+                >
+                  Setlist
+                </Link>
+              )}
+              {canOpenMaterial === true && (
+                <Link
+                  className="button button-outline"
+                  href={`/material/${m.id}`}
+                >
+                  <span className="visually-hidden">Material de </span>
+                  Multimedia
+                </Link>
+              )}
             </nav>
           </li>
         ))}

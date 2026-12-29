@@ -32,7 +32,6 @@ import {
   TeamCoverageHead,
   contentLabel,
 } from "@/components/meeting/personas-summary";
-import { teamTone, teamTones } from "@/lib/team-tone";
 import { assignKey } from "@/components/meeting/person-sheet";
 import {
   personasSheets,
@@ -186,7 +185,6 @@ export default async function Personas({
     proposals,
     rehearsalInvitesRead,
     readyRead,
-    orgTeamsRead,
     chosenRead,
     loadedRead,
     freeRead,
@@ -209,14 +207,6 @@ export default async function Personas({
     // Plan 6.1: «Equipo listo» arriba del resumen. Es un complemento: si falla,
     // el resto de la pantalla sigue igual.
     nav.canStaff ? attempt(() => loadTeamReady(access, id)) : null,
-    // 08/12/2026: the tone of a team follows the order of all the church's
-    // teams, so it is the same on every meeting. If it fails, the hash tone.
-    nav.canStaff && access.client
-      ? access.client
-          .from("teams")
-          .select("id, name")
-          .eq("org_id", access.orgId)
-      : null,
     // Which teams take part; a failed read keeps the single list.
     nav.canStaff && access.client
       ? access.client
@@ -268,9 +258,6 @@ export default async function Personas({
   const confirmations = valueOf(confirmationsRead);
   const rehearsalInvites = valueOf(rehearsalInvitesRead);
   const ready = valueOf(readyRead) ?? [];
-  const tones = orgTeamsRead?.data?.length
-    ? teamTones(orgTeamsRead.data)
-    : null;
   const [asksRead, coordination] = await Promise.all([
     board && !board.view.closed && access.client
       ? loadAskStates(access.client, id)
@@ -516,7 +503,6 @@ export default async function Personas({
                       head={
                         <TeamCoverageHead
                           team={row}
-                          tone={tones?.get(row.id) ?? teamTone(row.id)}
                           ready={readyByTeam.get(row.id)}
                         />
                       }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 
 /** A card that holds whole-row links (see `TapRow`). */
 export function TapList({
@@ -13,6 +13,15 @@ export function TapList({
     <ul className="tap-list" aria-label={label}>
       {children}
     </ul>
+  );
+}
+
+/** The neutral round mark of a row that belongs to no team. */
+export function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className="tap-row-icon" aria-hidden="true">
+      <Icon size={18} />
+    </span>
   );
 }
 

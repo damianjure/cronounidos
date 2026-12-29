@@ -37,21 +37,23 @@ beforeEach(() => vi.resetAllMocks());
 
 it("S8: «Material de Multimedia» is offered only to who can open it", async () => {
   mount(true);
-  expect(await render()).toContain("Material de Multimedia");
+  expect(await render()).toMatch(/Material de <\/span>Multimedia<\/a>/);
   mount(false);
   const html = await render();
-  expect(html).not.toContain("Material de Multimedia");
+  expect(html).not.toContain("Multimedia</a>");
   expect(html).toContain("Setlist");
 });
 
 it("S8: when the answer is missing the link is not offered", async () => {
   mount(null);
-  expect(await render()).not.toContain("Material de Multimedia");
+  expect(await render()).not.toContain("Multimedia</a>");
 });
 
-it("meeting cards sit 8 px apart", async () => {
+it("each meeting starts with the days left", async () => {
   mount(true);
-  expect(await render()).toContain('<ul class="stack-compact list-clean">');
+  expect(await render()).toMatch(
+    /<li class="material-meeting"><span class="date-tile" aria-hidden="true">/,
+  );
 });
 
 it("each row dates the meeting short, with the year when it is not this one", async () => {

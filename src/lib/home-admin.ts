@@ -27,14 +27,14 @@ export function meetingPill({
 
 /**
  * The teams this meeting involves: the chosen ones plus any with posts, tasks
- * or already marked ready. With none chosen, every team, as before.
+ * or already marked ready. `null` is a failed read: it keeps every team.
  */
 export function meetingAreas(
   areas: OverviewArea[],
-  chosen: string[],
-  withPosts: string[],
+  chosen: string[] | null,
+  withPosts: string[] | null,
 ) {
-  if (chosen.length === 0) return areas;
+  if (!chosen || !withPosts) return areas;
   const taking = new Set([...chosen, ...withPosts]);
   return areas.filter(
     (a) => taking.has(a.teamId) || a.required > 0 || a.state === "ready",
@@ -64,6 +64,18 @@ export function areasReady(areas: OverviewArea[]) {
     ready: taking.filter((a) => a.state === "ready").length,
     total: taking.length,
   };
+}
+
+/**
+ * «Falta: Multimedia, Música y 2 más», below the teams' icons. Nothing while
+ * none is ready («Sin empezar» says it) nor once they all are.
+ */
+export function missingTeamsLine(areas: OverviewArea[]) {
+  const left = areas.filter((a) => a.state === "pending").map((a) => a.name);
+  if (left.length === 0 || left.length === areasReady(areas).total) return null;
+  return left.length > 3
+    ? `Falta: ${left.slice(0, 2).join(", ")} y ${left.length - 2} más`
+    : `Falta: ${left.join(", ")}`;
 }
 
 export const nextPendingArea = (areas: OverviewArea[]) =>

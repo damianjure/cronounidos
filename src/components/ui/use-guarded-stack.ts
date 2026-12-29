@@ -49,6 +49,7 @@ export function useGuardedStack<T>(
       title: "¿Cerrar sin guardar?",
       description,
       confirmLabel: "Cerrar sin guardar",
+      discards: true,
       cancelLabel: "Seguir editando",
     });
     asking.current = false;

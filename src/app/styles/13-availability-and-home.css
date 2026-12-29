@@ -237,7 +237,7 @@
   min-height: 44px;
 }
 
-.team-content-link > span:first-child {
+.team-content-link > .tap-row-text {
   flex: 1;
 }
 
@@ -343,18 +343,6 @@
   color: var(--emphasis-muted);
   font-variant-numeric: tabular-nums;
 }
-.emphasis-turn {
-  display: flex;
-  flex-direction: column;
-  max-width: none;
-  margin: 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid color-mix(in srgb, var(--emphasis-fg) 25%, transparent);
-}
-.emphasis-turn > span {
-  color: var(--emphasis-muted);
-  font-size: var(--text-xs);
-}
 /* «Para hacer» rows lead with a 10 px dot: how urgent, not what kind. */
 .todo-dot {
   width: 10px;
@@ -371,10 +359,6 @@
 .inicio-subtitle { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--muted); }
 .fecha-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
 .fecha-row > .button { flex: none; min-height: 44px; }
-.emphasis-turn > strong {
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-}
 
 /* The emphasis card keeps its own title size. */
 .vista-inicio .home-next-focus :is(h2, h3) {
@@ -468,7 +452,7 @@
 .vista-inicio .inicio-group .panel.home-flat {
   background: var(--panel);
   border: 1px solid color-mix(in srgb, var(--control) 45%, var(--line));
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   padding-inline: var(--space-3);
 }
 

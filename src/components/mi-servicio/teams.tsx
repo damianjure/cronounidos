@@ -1,3 +1,4 @@
+import { TeamDot } from "@/components/team-dot";
 import { EmptyState } from "@/components/empty-state";
 import type { ServiceTeam } from "@/lib/mi-servicio";
 
@@ -40,7 +41,8 @@ export function ServiceFunctions({ teams }: { teams: ServiceTeam[] }) {
       <h2 id="service-functions-title">Tus funciones</h2>
       <ul className="member-list">
         {teams.map(({ key, name, roles }) => (
-          <li className="home-assignment" key={key}>
+          <li className="team-line" key={key}>
+            <TeamDot team={name} mine />
             <div>
               <h3 className="item-title">{name}</h3>
               {roles.length ? (

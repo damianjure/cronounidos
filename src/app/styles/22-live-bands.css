@@ -1,0 +1,125 @@
+/* En vivo and Escenario as bands (owner, 28/12/2026; DESIGN.md «En vivo»): each
+   activity is a full-width band. «Ahora» and «Sigue» are always open; the rest
+   is one line that opens on tap. A band is dark, with its team's color on the
+   edge, so the room is not dazzled; only what is on now is filled with it
+   (owner, 29/12/2026). */
+:where(.live-band) { --k: var(--team-none); --k-solid: var(--team-none-solid); }
+.live-band { position: relative; isolation: isolate; overflow: hidden; margin: 0; padding: var(--space-3) var(--space-4) var(--space-4); border-top: 2px solid var(--bg); background: var(--panel); color: var(--text); box-shadow: inset 8px 0 0 var(--k); overflow-wrap: anywhere; }
+.live-band:is(.live-now, .follow-now, .follow-turn) { background: var(--k-solid); color: var(--on-solid); box-shadow: none; }
+.main .live-band :is(h2, h3, p, li, small, dt, dd, .muted), .live-stage .live-band :is(h2, h3, p, li, .muted) { color: inherit; }
+.main .live-next > .live-tag, .live-stage .live-next > .live-tag, .live-stage .live-message > .live-tag { color: var(--k); }
+.live-band > * { max-width: none; }
+.live-band > :is(h2, p) { margin: 0; }
+.main .live-band > h2, .live-stage .live-band > h2 { font-family: var(--font-live); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: var(--leading-compact); letter-spacing: -0.005em; }
+.live-tag { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.live-timer, .live-stage-timer { margin: 0; font-family: var(--font-live); font-weight: var(--weight-bold); line-height: var(--leading-flat); letter-spacing: -0.005em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live-timer { font-size: var(--text-live-hero-timer); }
+.live-timer[data-long] { font-size: var(--text-live-long-timer); }
+.live-now[data-stale] .live-timer { opacity: 0.55; }
+/* Over time: the clock turns into a light red mark on black, on any team's
+   color. White lit up the room (owner, 29/12/2026). */
+.live-now[data-overtime] :is(.live-timer, .live-stage-timer) { width: fit-content; margin-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius); background: var(--bg); color: var(--status-red); }
+.live-timer-caption, .live-deviation, .live-part, .live-next-meta, .live-ready, .live-teams { font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+.live-timer-caption span { white-space: nowrap; }
+.live-deviation { font-size: var(--text-sm); }
+/* The time already used shades the band from the left. */
+.live-progress { position: absolute; z-index: -1; inset: 0; }
+.live-progress > span { display: block; height: 100%; background: var(--band-shade); }
+/* The last two minutes: this clock gives room and the next one grows. */
+.live-columns:has(.live-next[data-prepare]) .live-timer { font-size: var(--text-live-timer); }
+.main .live-next[data-prepare] > h2 { font-size: var(--text-live-next-hero); }
+.live-band .button { margin-top: var(--space-3); border-color: transparent; background: var(--on-solid); color: var(--team-none-solid); }
+.live-band :is(select, .field) { color: inherit; }
+.live-band select { background: var(--panel); color: var(--text); }
+.live-band:is(.live-next, .live-line) .live-note { background: var(--bg); border-color: var(--line); }
+.live-band:is(.live-next, .live-line) .live-file { background: var(--bg); border-color: var(--control); }
+.live-people, .live-parts { margin-top: var(--space-2); }
+.main .live-band :is(.live-people, .live-parts) h3 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.live-people :is(ul, ol), .live-parts ol, .live-line-detail :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
+.live-people summary { min-height: 44px; }
+.live-band .live-file { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.live-facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); margin-block: var(--space-2); font-variant-numeric: tabular-nums; }
+.live-facts dd { margin: 0; font-weight: var(--weight-bold); }
+.live-now:not([data-active], .follow-now) { background: var(--live-closed); }
+.live-note { margin: var(--space-2) 0 0; overflow-wrap: anywhere; }
+.live-note h3 { margin: 0; }
+.live-songs { list-style: none; margin: 0; padding: 0; counter-reset: song; }
+.live-songs li { counter-increment: song; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1); }
+.live-songs li::before { content: counter(song); flex: none; width: 1.5em; font-variant-numeric: tabular-nums; }
+.live-song-title { flex: 1; }
+/* A line: time, name, length; what is inside opens under it. */
+.live-line { padding: 0; font-weight: var(--weight-bold); }
+.main .live-line > summary { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); min-height: 52px; padding: var(--space-1-half) var(--space-4); color: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; cursor: pointer; }
+.live-line > summary > strong { font-size: var(--text-md); font-weight: var(--weight-heavy); line-height: var(--leading-snug); }
+.live-line-detail { padding: 0 var(--space-4) var(--space-3) calc(var(--space-6) * 2 + var(--space-2)); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.live-line-detail ol { margin-top: var(--space-2); padding-left: var(--space-2); border-left: 2px solid currentColor; }
+/* The message to the room: a dark band whose edge and label are yellow, which no
+   team wears. */
+.live-message { --k: var(--status-yellow); }
+/* The follow screen: what is on, what is mine, and the whole programme. */
+.follow-left, .follow-next { font-variant-numeric: tabular-nums; }
+.main .follow-now .list-action { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.follow-closed { padding: var(--space-4); border-radius: var(--radius-card); background: var(--panel); }
+.follow-closed p { margin: 0 0 var(--space-2); max-width: none; }
+.follow-program { margin-block: var(--space-4); }
+.follow-program ol { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.follow-program li { display: flex; align-items: baseline; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); border-top: 1px solid var(--line); }
+.follow-program li time { flex: none; width: 3.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.follow-program li > span { flex: 1; min-width: 0; font-weight: var(--weight-strong); }
+.follow-program li[data-state="finished"], .follow-program small { color: var(--muted); }
+/* Phones: the bands go edge to edge. Wider: one rounded block. */
+@media (max-width: 700px) { .shell .main .live-band { margin-inline: calc(-1 * var(--space-4)); } }
+.shell[data-preview="mobile"] .main .live-band { margin-inline: calc(-1 * var(--space-4)); }
+@media (min-width: 701px) { .shell:not([data-preview="mobile"]) .live-columns { overflow: hidden; border-radius: var(--radius-card); } }
+
+/* Escenario: read from the back of the room, so the band takes the screen. */
+.live-stage { gap: 0; }
+/* The bar stays in sight whatever the length of the bands. It sticks above the
+   screen's own bottom margin, which the shadow covers. */
+.live-stage-actions { position: sticky; bottom: 0; padding-top: var(--space-3); background: var(--bg); box-shadow: 0 calc(var(--space-4) + env(safe-area-inset-bottom)) 0 var(--bg); }
+.live-stage .live-message[data-long] > .live-stage-message-text { font-size: var(--text-xl); }
+/* «Sigue» is always whole: if anything has to give, it is never this band. */
+.live-stage > * { flex-shrink: 0; }
+.live-stage .live-band { margin-inline: calc(-1 * var(--space-4)); }
+.live-stage .live-now { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: var(--space-2); }
+.live-stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.live-stage .live-tag { flex-shrink: 0; white-space: nowrap; font-size: var(--text-live-stage-meta); }
+/* «Sigue» carries the time and the delay: a long one takes two lines, never cut. */
+.live-stage .live-next .live-tag { white-space: normal; }
+.live-stage .live-band > h2.live-stage-now { font-size: var(--text-live-stage-now); line-height: var(--leading-display); }
+.live-stage-timer { font-size: var(--text-live-stage-timer); }
+.live-stage .live-columns .live-stage-timer { font-size: var(--text-live-stage-timer); }
+.live-stage:has(.live-next[data-prepare]) .live-stage-timer { font-size: var(--text-live-stage-hero); }
+/* A long status wraps: it is never cut. */
+.live-stage-status { min-width: 0; min-height: 40px; display: inline-flex; align-items: center; white-space: normal; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--band-shade); font-size: var(--text-xl); font-weight: var(--weight-bold); }
+.live-stage-status[data-long] { border-radius: var(--radius); }
+.live-stage-status:is([data-state="late"], [data-state="over"], [data-state="overtime"]) { background: var(--bg); color: var(--status-red); }
+.live-stage-meta { font-size: var(--text-live-stage-meta); }
+.live-stage .live-band > .live-stage-next { margin: 0; font-family: var(--font-live); font-size: var(--text-live-stage-next); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
+.live-stage .live-next[data-prepare] > .live-stage-next { font-size: var(--text-live-stage-now); }
+.live-stage-next-note { font-size: var(--text-live-stage-note); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.live-band > .field { margin-block: var(--space-2) var(--space-4); }
+/* A short phone: what frames the clock tightens first. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .live-stage .live-now { gap: var(--space-1); }
+  .live-stage-status { min-height: 32px; font-size: var(--text-md); }
+  .live-stage-timer { line-height: 1; }
+}
+/* A phone lying down has no height to stack: «Ahora» and «Sigue» side by side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .live-stage[open] { display: grid; grid-template: auto auto minmax(min-content, 1fr) auto / minmax(0, 3fr) minmax(0, 2fr); }
+  .live-stage > :is(.live-stage-top, .live-message, .live-stage-actions) { grid-column: 1 / -1; }
+  .live-stage-top { grid-row: 1; }
+  .live-stage > .live-band { grid-row: 3; }
+  .live-stage > .live-message { grid-row: 2; display: flex; align-items: baseline; gap: var(--space-3); overflow: visible; }
+  .live-stage .live-message > .live-stage-message-text { font-size: var(--text-xl); }
+  .live-stage-actions { grid-row: 4; }
+  .live-stage > .live-now { grid-column: 1; margin-right: 0; gap: 0; }
+  .live-stage .live-tag, .live-stage-meta, .live-stage-next-note { font-size: var(--text-md); }
+  .live-stage-status { min-height: 32px; font-size: var(--text-md); }
+  .live-stage .live-now > .live-stage-timer { line-height: 1; }
+  .live-stage:has(.live-message) .live-now > .live-stage-timer { font-size: var(--text-live-stage-low); }
+  .live-stage:has(.live-message) > .live-band { padding-block: var(--space-1); }
+  .live-stage .live-band > .live-stage-next { font-size: var(--text-live-stage-next); }
+  .live-stage > .live-band:not(.live-now, .live-message) { grid-column: 2; margin-left: 0; align-content: center; }
+}

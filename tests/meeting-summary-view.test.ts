@@ -244,7 +244,6 @@ describe("finished meeting (Cierre)", () => {
         team: false,
         finished: true,
         nonTeam: others,
-        tones: new Map([[sound, 3]]),
       }),
     );
 
@@ -265,7 +264,6 @@ describe("finished meeting (Cierre)", () => {
         team: false,
         finished: true,
         nonTeam: null,
-        tones: new Map([[sound, 3]]),
       }),
     );
     expect(out).toContain(">1 persona</span>");

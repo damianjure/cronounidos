@@ -1,4 +1,5 @@
 import { answerRequest } from "@/app/(interno)/pedidos/actions";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { StatusPill } from "@/components/status-pill";
 import { SubmitButton } from "@/components/submit-button";
@@ -24,7 +25,7 @@ export function RequestItem({
       data-attention={asksMe(r) || undefined}
     >
       <div className="request-item-meta">
-        <DateTile date={r.date} kind="weekday" />
+        <DateTile date={r.date} />
         {r.state === "answered" ? (
           <StatusPill tone="ok" icon="check">
             Resuelto
@@ -47,7 +48,7 @@ export function RequestItem({
               ? `De ${r.sender} para `
               : "Para "}
           {r.to}
-          {` · ${r.meetingTitle}`}
+          {` · ${r.meetingTitle} · ${shortDayLabel(r.date)}`}
         </small>
         <strong>{r.body}</strong>
       </span>

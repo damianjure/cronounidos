@@ -4,13 +4,14 @@ import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
 import { answerDetail } from "@/components/confirmations/answer-detail";
+import { DateMove, DayPosts, SameDayRow } from "@/components/inicio/day-card";
 import { GiveUp } from "@/components/inicio/give-up";
 import { DateTile } from "@/components/date-tile";
 import { ChipPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { Button } from "@/components/ui/button";
 import type { expectedRows } from "@/lib/confirmations/model";
-import { dateLabel, timeLabel } from "@/lib/date-label";
+import { timeLabel } from "@/lib/date-label";
 import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
 import type { OwnTurn } from "@/lib/home-turn";
@@ -22,6 +23,22 @@ export type InlineAnswer = {
   /** The posts those rows are, for the confirmation dialog. */
   posts?: string[];
 };
+
+/** «Guitarra · Música» as a row, when the person's own rows cannot be read. */
+function postOf(
+  post: string,
+  status: ParticipationMeeting["status"],
+): OwnTurn["posts"][number] {
+  const [name, team] = post.split(" · ");
+  return {
+    key: post,
+    label: post,
+    name,
+    detail: team ?? "",
+    team: team ?? name,
+    status,
+  };
+}
 
 const answerHref = (meetingId: string) =>
   `/bandeja?tab=responder&meeting=${meetingId}`;
@@ -39,6 +56,7 @@ export function AssignmentCard({
   emphasis,
   answered = false,
   turn,
+  sameDay = [],
   movedFrom,
   draftTime,
 }: {
@@ -53,6 +71,8 @@ export function AssignmentCard({
   answered?: boolean;
   /** Inicio only: posts and notes of the person's own rows. */
   turn?: OwnTurn | null;
+  /** Inicio only: what else the person has that day; the card is the day. */
+  sameDay?: ParticipationMeeting[];
   /** The published date the person was told before this one. */
   movedFrom?: { date: string; time: string | null } | null;
   /** Editor only: the time the draft moves this meeting to. */
@@ -115,7 +135,6 @@ export function AssignmentCard({
   const canDoubt = inline?.expected.every((row) => row.status === "pending");
   // Inicio's card answers in place; the meeting's «Te toca» too.
   const answersHere = !!hidden && inline.expected.length > 0;
-  const mixed = new Set(turn?.posts.map((post) => post.status)).size > 1;
   const materials = links.map((link) => (
     <Link key={link.key} className="button button-outline" href={link.href}>
       {link.label}
@@ -147,7 +166,6 @@ export function AssignmentCard({
       {canDoubt && (
         <form action={respondAssignments}>
           {hidden}
-          {/* The dark emphasis card keeps its own buttons. */}
           <AnswerButton
             status="unsure"
             variant={emphasis ? "outline" : "text"}
@@ -178,8 +196,13 @@ export function AssignmentCard({
     const text = (
       <span className="te-toca-text">
         <strong id="next-step-title">
-          Te toca{assignment.post && ` ${assignment.post}`} · {time}
+          Te toca {assignment.post?.split(" · ")[0]}
         </strong>
+        <span className="te-toca-when">
+          {assignment.post?.includes(" · ") &&
+            `${assignment.post.split(" · ").slice(1).join(" · ")} · `}
+          {time}
+        </span>
         <span className="te-toca-state">
           {answered
             ? answerChip(assignment.status).label
@@ -232,64 +255,112 @@ export function AssignmentCard({
       </div>
     );
   }
-  return (
-    <div
-      className={emphasis ? "panel home-step emphasis-card" : "panel home-step"}
-      aria-labelledby="next-step-title"
-    >
-      {emphasis ? (
+  const actions = (
+    <div className="home-step-actions answer-stack">
+      {answered ? (
         <>
-          <p className="home-next-kicker">{emphasis.kicker}</p>
-          <h2 id="next-step-title">{assignment.title}</h2>
-          {(answered || assignment.status === "unsure") && (
-            <p>
-              <ChipPill chip={answerChip(assignment.status)} />
-            </p>
+          {/* Inside the meeting there is nothing to open. */}
+          {volver === "inicio" && (
+            <Button asChild>
+              <Link href={`/cronograma/${assignment.id}/ver?volver=inicio`}>
+                {emphasis ? "Ver programa" : "Abrir reunión"}
+              </Link>
+            </Button>
           )}
+          {stacked && materials}
+          {giveUp}
+        </>
+      ) : volver === "inicio" && !answersHere ? (
+        <Button asChild>
+          <Link
+            href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}
+            aria-label={`Responder: ${assignment.title}`}
+          >
+            Responder
+          </Link>
+        </Button>
+      ) : answersHere ? (
+        answerForms
+      ) : (
+        <>
+          <Button asChild>
+            <Link
+              href={answerHref(assignment.id)}
+              aria-label={`Responder asignaciones de ${assignment.title}`}
+            >
+              Ver y confirmar
+            </Link>
+          </Button>
+          <Link
+            className="button button-outline"
+            href={answerHref(assignment.id)}
+          >
+            Ver y avisar que no puedo
+          </Link>
+        </>
+      )}
+    </div>
+  );
+  const more = (
+    <>
+      {others}
+      {!stacked && links.length > 0 && (
+        <p className="editor-toolbar">{materials}</p>
+      )}
+    </>
+  );
+  if (emphasis) {
+    const posts = turn?.posts.some((post) => post.label)
+      ? turn.posts
+      : assignment.post
+        ? [postOf(assignment.post, assignment.status)]
+        : [];
+    const startOf = (m: ParticipationMeeting) =>
+      Date.parse(m.turnStartsAt ?? m.startsAt);
+    const earlier = sameDay.filter((m) => startOf(m) < startOf(assignment));
+    const later = sameDay.filter((m) => !earlier.includes(m));
+    return (
+      <div
+        className="panel emphasis-card day-card"
+        aria-labelledby="next-step-title"
+      >
+        <div className="day-card-head">
+          <p className="home-next-kicker">{emphasis.kicker}</p>
+          <h2 id="next-step-title">
+            {sameDay.length
+              ? `${shortDayLabel(assignment.date)} · ${sameDay.length + 1} reuniones`
+              : assignment.title}
+          </h2>
           {movedFrom ? (
             <>
               <p>Cambió la fecha</p>
-              <dl className="emphasis-dates">
-                <dt>Antes</dt>
-                <dd>
-                  <s>
-                    {shortDayLabel(movedFrom.date)}
-                    {movedFrom.time && ` · ${movedFrom.time}`}
-                  </s>
-                </dd>
-                <dt>Ahora</dt>
-                <dd>
-                  {shortDayLabel(assignment.date)} · {time}
-                </dd>
-              </dl>
-              {!answered && (
-                <p className="muted">
-                  Contestá de nuevo: una confirmación vale para un solo día.
-                </p>
-              )}
+              <DateMove
+                from={movedFrom}
+                to={{ date: assignment.date, time: turnTime }}
+              />
             </>
           ) : (
-            <p className="emphasis-when">
-              {shortDayLabel(assignment.date)} · {time}
-            </p>
-          )}
-          {turn?.posts.some((post) => post.label) ? (
-            <div className="emphasis-turn">
-              <span>Te toca</span>
-              {turn.posts.map((post) => (
-                <strong key={post.key}>
-                  {post.label}
-                  {mixed && ` (${answerChip(post.status).label})`}
-                </strong>
-              ))}
-            </div>
-          ) : (
-            assignment.post && (
-              <p className="emphasis-turn">
-                <span>Te toca</span>
-                <strong>{assignment.post}</strong>
+            !sameDay.length && (
+              <p className="emphasis-when">
+                {shortDayLabel(assignment.date)} · {time}
               </p>
             )
+          )}
+        </div>
+        {earlier.map((m) => (
+          <SameDayRow key={m.id} meeting={m} />
+        ))}
+        <div className="day-card-body">
+          {sameDay.length > 0 && (
+            <h3 className="day-stretch">
+              {time} {assignment.title}
+            </h3>
+          )}
+          {posts.length > 0 && (
+            <div className="emphasis-turn">
+              <p className="visually-hidden">Te toca</p>
+              <DayPosts posts={posts} />
+            </div>
           )}
           {turn?.notes.map((note) => (
             <p key={note.key} className="emphasis-note">
@@ -297,78 +368,45 @@ export function AssignmentCard({
               {note.by && <span className="muted"> {note.by}</span>}
             </p>
           ))}
+          {movedFrom && !answered && (
+            <p className="muted day-note">
+              Contestá de nuevo: una confirmación vale para un solo día.
+            </p>
+          )}
           {assignment.status === "unsure" && (
-            <p className="muted">
+            <p className="muted day-note">
               Te vamos a recordar 7 y 2 días antes de la reunión.
             </p>
           )}
-        </>
-      ) : (
-        <div className="home-card-head">
-          <DateTile date={assignment.date} kind="weekday" />
-          <div>
-            <h3 id="next-step-title">{assignment.title}</h3>
-            <p className="muted">
-              {time}
-              {assignment.post && ` · Te toca ${assignment.post}`}
-            </p>
-            {draftTime && (
-              <p className="muted">
-                Hora publicada. En el borrador pasa a las {draftTime}.
-              </p>
-            )}
-            {answered && <ChipPill chip={answerChip(assignment.status)} />}
-          </div>
+          {actions}
+          {more}
         </div>
-      )}
-      <div className="home-step-actions answer-stack">
-        {answered ? (
-          <>
-            {/* Inside the meeting there is nothing to open. */}
-            {volver === "inicio" && (
-              <Button asChild>
-                <Link href={`/cronograma/${assignment.id}/ver?volver=inicio`}>
-                  {emphasis ? "Ver programa" : "Abrir reunión"}
-                </Link>
-              </Button>
-            )}
-            {stacked && materials}
-            {giveUp}
-          </>
-        ) : volver === "inicio" && !answersHere ? (
-          <Button asChild>
-            <Link
-              href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}
-              aria-label={`Responder: ${assignment.title}`}
-            >
-              Responder
-            </Link>
-          </Button>
-        ) : answersHere ? (
-          answerForms
-        ) : (
-          <>
-            <Button asChild>
-              <Link
-                href={answerHref(assignment.id)}
-                aria-label={`Responder asignaciones de ${assignment.title}`}
-              >
-                Ver y confirmar
-              </Link>
-            </Button>
-            <Link
-              className="button button-outline"
-              href={answerHref(assignment.id)}
-            >
-              Ver y avisar que no puedo
-            </Link>
-          </>
-        )}
+        {later.map((m) => (
+          <SameDayRow key={m.id} meeting={m} />
+        ))}
       </div>
-      {others}
-      {!stacked && links.length > 0 && (
-        <p className="editor-toolbar">{materials}</p>
-      )}
+    );
+  }
+  return (
+    <div className="panel home-step" aria-labelledby="next-step-title">
+      <div className="home-card-head">
+        <DateTile date={assignment.date} />
+        <div>
+          <h3 id="next-step-title">{assignment.title}</h3>
+          <p className="muted">
+            {time}
+            {assignment.post && ` · Te toca ${assignment.post}`}
+          </p>
+          {draftTime && (
+            <p className="muted">
+              Hora publicada. En el borrador pasa a las {draftTime}.
+            </p>
+          )}
+          {answered && <ChipPill chip={answerChip(assignment.status)} />}
+        </div>
+      </div>
+      {actions}
+      {more}
     </div>
   );
 }
@@ -432,9 +470,13 @@ export function AssignmentDates({
                   ? `/cronograma/${meeting.id}/ver?volver=inicio`
                   : answerHref(meeting.id)
               }
-              lead={<DateTile date={meeting.date} kind="weekday" />}
+              lead={<DateTile date={meeting.date} />}
               title={meeting.post ?? meeting.title}
-              detail={meeting.post ? meeting.title : undefined}
+              detail={
+                meeting.post
+                  ? `${shortDayLabel(meeting.date)} · ${meeting.title}`
+                  : shortDayLabel(meeting.date)
+              }
               trail={<ChipPill chip={answerChip(meeting.status)} />}
             />
           ))}
@@ -449,14 +491,12 @@ export function AssignmentDates({
                 href={`/cronograma/${meeting.id}/ver?volver=inicio`}
                 lead={<DateTile date={meeting.date} />}
                 title={meeting.title}
-                // The tile shows the day; the full date is read once.
                 detail={
                   <>
-                    {meeting.status === "draft" ? "Borrador" : null}
-                    <time className="visually-hidden" dateTime={meeting.date}>
-                      {" "}
-                      {dateLabel(meeting.date)}
+                    <time dateTime={meeting.date}>
+                      {shortDayLabel(meeting.date)}
                     </time>
+                    {meeting.status === "draft" ? " · Borrador" : null}
                   </>
                 }
               />
@@ -525,6 +565,7 @@ function RespondRow({ meeting }: { meeting: ParticipationMeeting }) {
     return (
       <TapRow
         href={`/cronograma/${meeting.id}/ver?volver=inicio`}
+        lead={<DateTile date={meeting.date} />}
         title={meeting.title}
         detail={detail}
         trail={<ChipPill chip={answerChip(meeting.status)} />}
@@ -533,6 +574,7 @@ function RespondRow({ meeting }: { meeting: ParticipationMeeting }) {
   return (
     <li className="tap-row">
       <div className="fecha-row">
+        <DateTile date={meeting.date} />
         <span className="tap-row-text">
           <strong>{meeting.title}</strong>
           <small>

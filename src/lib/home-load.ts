@@ -252,7 +252,7 @@ export async function loadHome(
                       .select("team_id")
                       .eq("meeting_id", nextMeeting.id);
                     return read.error
-                      ? []
+                      ? null
                       : (read.data ?? []).map((row) => String(row.team_id));
                   },
                 ),

@@ -8,7 +8,11 @@ import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { accessContext } from "@/lib/auth";
 import { credentials, loginInput } from "@/lib/auth-validation";
-import { authFailure, authFailureMessage } from "@/lib/auth-errors";
+import {
+  authFailure,
+  authFailureMessage,
+  loginFailureMessage,
+} from "@/lib/auth-errors";
 import { CONFIRM_COPY, parseConfirmLink } from "@/lib/confirm-link";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { checkNewPassword, closeOtherSessions } from "@/lib/password-check";
@@ -73,10 +77,7 @@ export async function authAction(
     const jar = await cookies();
     revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
     const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error)
-      return {
-        message: "No pudimos ingresar. Revisá el correo y la contraseña.",
-      };
+    if (error) return { message: loginFailureMessage(error) };
     redirect(afterLoginPath(form.get("volver")));
   }
 

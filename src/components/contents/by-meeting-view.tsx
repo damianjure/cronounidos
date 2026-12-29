@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { StatusPill } from "@/components/status-pill";
 import {
@@ -62,10 +63,13 @@ function Meeting({
   return (
     <li className="panel enlaces-meeting">
       <div className="content-head">
-        <DateTile date={meeting.date} kind="weekday" />
+        <DateTile date={meeting.date} />
         <span className="content-head-text">
           <Link href={`/cronograma/${meeting.id}`}>{meeting.title}</Link>
-          <small>{STATUS[meeting.status] ?? "Borrador"}</small>
+          <small>
+            {shortDayLabel(meeting.date)} ·{" "}
+            {STATUS[meeting.status] ?? "Borrador"}
+          </small>
         </span>
         {!compact &&
           (meeting.missing.length ? (
