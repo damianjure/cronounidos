@@ -83,6 +83,18 @@ export function keptMark(
   return { ...state, cronoDetail: { owner, depth }, cronoSeq };
 }
 
+/**
+ * The same for a dialog that others open on top of: without its mark, the pop
+ * that closes the upper one would look like a Back for this one too.
+ */
+export function keptDialogMark(
+  state: SeqState,
+  { id, seq }: { id: string; seq: number },
+) {
+  if (topEntryOwner(state as HistoryMarker) !== "none") return null;
+  return { ...state, cronoDialog: { id, consumed: false }, cronoSeq: seq };
+}
+
 // ---- Dialog entry -------------------------------------------------------
 
 export type BackDismissState = {
@@ -132,11 +144,13 @@ export function topEntryOwner(
  * Wires a dialog to the system Back. `open` is the dialog's own open flag;
  * `onBackDismiss` closes it as a cancel. Before running a confirmed action,
  * `await retire()`: it pops the dialog's own entry and resolves once the pop
- * landed, so the action (and any redirect) starts on a clean stack.
+ * landed, so the action (and any redirect) starts on a clean stack. Call
+ * `keep()` right before opening another dialog on top of this one.
  */
 export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
   const id = useId();
   const state = useRef<BackDismissState>({ open: false, entry: "none" });
+  const seq = useRef(0);
   const dismiss = useRef(onBackDismiss);
   useEffect(() => {
     dismiss.current = onBackDismiss;
@@ -147,15 +161,13 @@ export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
       const result = backDismissReducer(state.current, event);
       state.current = result.state;
       for (const effect of result.effects) {
-        if (effect === "push")
-          window.history.pushState(
-            stampSeq(window.history.state, {
-              cronoDialog: { id, consumed: false },
-            }),
-            "",
-            location.href,
-          );
-        else if (effect === "back") window.history.back();
+        if (effect === "push") {
+          const entry = stampSeq(window.history.state, {
+            cronoDialog: { id, consumed: false },
+          });
+          seq.current = entry.cronoSeq;
+          window.history.pushState(entry, "", location.href);
+        } else if (effect === "back") window.history.back();
         else dismiss.current();
       }
     },
@@ -194,7 +206,12 @@ export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
       }),
     [run],
   );
-  return { retire };
+  const keep = useCallback(() => {
+    if (!state.current.open) return;
+    const kept = keptDialogMark(window.history.state, { id, seq: seq.current });
+    if (kept) window.history.replaceState(kept, "", location.href);
+  }, [id]);
+  return { retire, keep };
 }
 
 // ---- Panel entry --------------------------------------------------------

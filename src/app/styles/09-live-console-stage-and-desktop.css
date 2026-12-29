@@ -74,9 +74,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.live-stage-actions > .button {
-  width: 100%;
+/* The console's own bar, without its box: here the screen is the frame. */
+.live-stage-actions {
+  display: grid;
+  gap: var(--space-3);
+}
+.live-stage-actions .live-actionbar {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.live-stage-actions .live-actionbar > button {
   min-height: 56px;
+}
+.live-stage-actions .live-actionbar > .live-more-trigger {
+  width: 56px;
+  min-width: 56px;
+}
+.live-stage-actions .live-actionbar > .button {
   font-size: var(--text-lg);
 }
 

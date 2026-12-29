@@ -13,6 +13,7 @@ vi.mock("@/components/display-mode", () => ({
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 
 import { Shell } from "@/components/shell";
+import { cssValue } from "./helpers/css-rules";
 
 function renderShell(access: string) {
   m.access = access;
@@ -37,3 +38,14 @@ it.each(["anonymous", "pending", "loading"])(
     expect(html).not.toContain("Cerrar sesión");
   },
 );
+
+// Owner, 29/12/2026: a square box showed its corners behind the round initials.
+it("draws the account button as round as the initials inside it", () => {
+  expect(cssValue(".avatar", "border-radius")).toBe("var(--radius-pill)");
+  expect(
+    cssValue(
+      ".topbar-actions > .overflow-menu > summary::before",
+      "border-radius",
+    ),
+  ).toBe("var(--radius-pill)");
+});

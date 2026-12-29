@@ -20,21 +20,26 @@ import type { LiveView } from "./live-view";
 export function LiveStageView({
   stageDialog,
   closeStage,
+  onCancel,
   snapshot,
   now,
   view,
   menu,
-  advance,
-  holdsControl,
+  error,
+  actions,
 }: {
   stageDialog: RefObject<HTMLDialogElement | null>;
   closeStage: () => void;
+  /** Android's Back and Escape, before the view closes. */
+  onCancel: (event: { preventDefault: () => void }) => void;
   snapshot: LiveSnapshot;
   now: number;
   view: LiveView;
   menu: ReturnType<typeof liveMenu>;
-  advance: ReactNode;
-  holdsControl: boolean;
+  /** Why the last command did not go through. */
+  error: string | null;
+  /** The console's own bar; false for whoever only watches (VIVO-7). */
+  actions: ReactNode;
 }) {
   const {
     active,
@@ -67,6 +72,7 @@ export function LiveStageView({
       className="live-stage"
       aria-labelledby="live-stage-now"
       aria-modal="true"
+      onCancel={onCancel}
       onClose={closeStage}
     >
       <div className="live-stage-top">
@@ -195,9 +201,15 @@ export function LiveStageView({
             : "Sin actividades pendientes"}
         </p>
       )}
-      {/* VIVO-7: whoever only watches does not get a button that errors. */}
-      {advance && holdsControl && (
-        <div className="live-stage-actions">{advance}</div>
+      {(error || actions) && (
+        <div className="live-stage-actions">
+          {error && (
+            <p role="alert" className="notice error">
+              {error}
+            </p>
+          )}
+          {actions}
+        </div>
       )}
     </dialog>
   );

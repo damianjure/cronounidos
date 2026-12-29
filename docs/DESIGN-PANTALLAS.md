@@ -1280,7 +1280,9 @@ Aprobado por el propietario sobre bocetos. Reemplaza la tarjeta violeta de «Aho
 - **«Sigue»** queda siempre abierta, con quién va y las indicaciones. **«Después»** es una franja por actividad, cerrada, que se abre al tocar.
 - **Últimos dos minutos:** «Prepararse»; el reloj se achica y crece lo que sigue. Pasada la hora, lo dice con texto y no solo con color.
 - La Vista escenario usa las mismas franjas y letras, en grande. El reloj y el nombre se achican según el ancho y el alto de la pantalla, para que «Sigue» se vea siempre completo. Con el celular acostado, «Ahora» y «Sigue» van uno al lado del otro (28/12/2026, propietario).
-- **El botón de la siguiente actividad está siempre a la vista en la Vista escenario**, abajo y a todo el ancho, para quien tiene el control. Reemplaza el pliegue «Controles», que arrancaba cerrado (28/12/2026, propietario). Un toque sin querer se deshace con «Volver», en «Más acciones» de la consola.
+- **La Vista escenario se maneja desde ahí mismo:** abajo lleva la misma barra que la consola, con «Más acciones» (⋮) y el botón de la siguiente actividad, siempre a la vista para quien tiene el control. Reemplaza el pliegue «Controles», que arrancaba cerrado (28 y 29/12/2026, propietario). El menú es el de la consola sin «Vista escenario»; un toque sin querer se deshace con «Volver a «…»». Lo que abre el menú se ve encima de Escenario, y Atrás lo cierra sin salir de Escenario.
+- **Mientras el servidor responde, el botón dice «Procesando…»** con la rueda, en la consola y en Escenario. Si no se pudo, el motivo se lee encima de la barra (29/12/2026).
+- **El botón de cuenta, arriba a la derecha, es redondo**, como las iniciales o la foto que lleva adentro (29/12/2026, propietario).
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.
 

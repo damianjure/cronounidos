@@ -115,7 +115,7 @@ vi.mock("@/components/use-mobile-layout", () => ({
   useMobileLayout: () => false,
 }));
 vi.mock("@/components/ui/use-back-dismiss", () => ({
-  useBackDismiss: () => {},
+  useBackDismiss: () => ({ retire: async () => {}, keep: () => {} }),
 }));
 vi.mock("@/components/live/use-wake-lock", () => ({
   useWakeLock: (enabled: boolean) => enabled,

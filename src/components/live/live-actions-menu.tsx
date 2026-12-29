@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import {
   ArrowLeftRight,
   FileText,
@@ -20,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { topLayerHost } from "@/components/ui/confirm-dialog";
 import type { LiveMenuAction } from "@/lib/live/menu";
 import { MenuIcon } from "@/components/ui-icons";
 
@@ -54,6 +56,9 @@ export function LiveActionsMenu({
   disabled: (action: LiveMenuAction) => boolean;
   onSelect: (action: LiveMenuAction) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  // In the stage view the menu is drawn inside it, or it would stay behind.
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const item = (action: LiveMenuAction) => {
     const { label, icon: Icon } = ITEMS[action];
     return (
@@ -74,7 +79,13 @@ export function LiveActionsMenu({
   const closing = more.includes("close");
   const controlActions = more.filter((action) => action !== "close");
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setHost(topLayerHost());
+        setOpen(next);
+      }}
+    >
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -84,7 +95,7 @@ export function LiveActionsMenu({
           <MenuIcon />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start">
+      <DropdownMenuContent side="top" align="start" container={host}>
         {everyone.map(item)}
         {leaders.length > 0 && (
           <>

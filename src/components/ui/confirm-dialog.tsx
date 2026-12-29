@@ -30,6 +30,10 @@ export function confirmHost(root: {
   const open = root.querySelectorAll?.("dialog[open]");
   return open?.length ? open[open.length - 1] : null;
 }
+/** Where something opened right now has to be drawn to stay on top. */
+export function topLayerHost() {
+  return typeof document === "undefined" ? null : confirmHost(document);
+}
 export type ConfirmOptions = {
   title: string;
   /** A sentence, or several blocks when the answer depends on reading them. */
@@ -69,7 +73,7 @@ export function useConfirm() {
           document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null;
-        setHost(typeof document === "undefined" ? null : confirmHost(document));
+        setHost(topLayerHost());
         setOptions(next);
       }),
     [],

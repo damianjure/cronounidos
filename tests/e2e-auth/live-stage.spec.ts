@@ -196,9 +196,37 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     stage.getByRole("button", { name: "Controles", exact: true }),
   ).toHaveCount(0);
   await advance.click();
+  const moved = page.getByRole("dialog", { name: "Cierre escenario" });
+  await expect(moved).toBeVisible();
+  // The ⋮ works from here too, and what it opens is drawn above the stage: a
+  // click only lands if nothing covers it (owner, 29/12/2026). Closing it leaves
+  // the stage open, also after moving on, when Next rewrites the history entry.
+  const stageMore = moved.getByRole("button", {
+    name: "Más acciones",
+    exact: true,
+  });
+  await stageMore.click();
   await expect(
-    page.getByRole("dialog", { name: "Cierre escenario" }),
-  ).toBeVisible();
+    page.getByRole("menuitem", { name: "Vista escenario", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("menuitem", { name: "Enviar mensaje", exact: true })
+    .click();
+  const fromStage = page.getByRole("dialog", {
+    name: "Enviar mensaje",
+    exact: true,
+  });
+  await fromStage.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(fromStage).toHaveCount(0);
+  await expect(moved).toBeVisible();
+  // And a wrong tap is undone without leaving.
+  await moved
+    .getByRole("button", { name: "Más acciones", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: /^Volver a «.+»$/ }).click();
+  await expect(stage).toBeVisible();
+  await advance.click();
+  await expect(moved).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(more).toBeFocused();

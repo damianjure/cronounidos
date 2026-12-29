@@ -12,6 +12,7 @@ export function LiveDialog({
   description,
   onClose,
   closeButton = true,
+  host,
   children,
 }: {
   open: boolean;
@@ -21,6 +22,8 @@ export function LiveDialog({
   onClose: () => void;
   /** False when the dialog is a question with its own «Volver». */
   closeButton?: boolean;
+  /** The stage view when it is open: outside it, this would stay behind. */
+  host?: HTMLElement | null;
   children: ReactNode;
 }) {
   const { retire } = useBackDismiss(open, onClose);
@@ -31,7 +34,7 @@ export function LiveDialog({
         if (!next) void retire().then(onClose);
       }}
     >
-      <Dialog.Portal>
+      <Dialog.Portal container={host ?? undefined}>
         <Dialog.Overlay className="confirm-overlay" />
         <Dialog.Content className="confirm-dialog live-dialog">
           <div className="live-dialog-head">

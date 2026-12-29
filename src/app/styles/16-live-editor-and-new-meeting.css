@@ -538,6 +538,11 @@
   pointer-events: none;
 }
 
+/* Around the initials or the photo, which are round: no corners behind them. */
+.topbar-actions > .overflow-menu > summary::before {
+  border-radius: var(--radius-pill);
+}
+
 /* The replacement list is the assignment sheet's: full width, not a flex row. */
 .member-list form.replace-pick {
   display: grid;
