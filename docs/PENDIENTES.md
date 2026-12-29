@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (29/12/2026):** 223 abiertos: 8 en «Ahora», 3 por decidir, 142 de código, 46 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (29/12/2026):** 222 abiertos: 8 en «Ahora», 5 por decidir, 139 de código, 46 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -19,6 +19,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
+- [ ] ¿Quién puede quitar o nombrar al Responsable de un equipo que gestiona Coordinación? Hoy el Coordinador puede, y así se saltea la confirmación del alta. Recomendado: solo Admin. (revisión de permisos de la entrega 9, 29/12/2026)
+- [ ] ¿El Coordinador y el Responsable ven también el año de nacimiento? Hoy ven día y mes; el año, solo la persona y Admin. (entrega 6, 29/12/2026)
 - [ ] Velocidad, dos opciones que cambian algo más que el código: (1) validar la sesión sin preguntarle a Supabase en cada pedido: ahorra un viaje en todas las pantallas, pero una sesión cerrada en otro aparato seguiría valiendo hasta que venza; (2) recordar unos segundos las pantallas ya vistas: cambia cuánto tarda en verse un dato nuevo. (velocidad, 26/12/2026)
 - [ ] Velocidad: despertar también a Supabase, con un pedido por minuto a su dirección pública. La visita actual despierta al servidor de la app, no a la puerta de entrada de Supabase, que tras unos minutos sin uso suma cerca de 0,5 s a la primera pantalla. Necesita una migración y guardar la dirección y la clave pública en Vault. (velocidad, 27/12/2026)
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
@@ -27,9 +29,6 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
 
 ## Por construir o arreglar (código)
 
-- [ ] Alta · «Pedir {rol}» (Personas de la reunión): que le llegue solo al Responsable (sin Responsable con cuenta, a Coordinación) y se cierre al cubrirse el puesto. Hoy le llega a todo el equipo, también con la reunión en borrador, y sigue «Esperando» cuando el puesto ya tiene persona. Decidido el 29/12/2026; entrega 2 de [PLAN-ANTES-DE-TESTERS](PLAN-ANTES-DE-TESTERS.md). Lleva migración.
-- [ ] Alta · Notas ligadas a una reunión y mensajes en vivo a un equipo: que el Responsable los lea siempre, aunque no sirva ese día. Decidido el 29/12/2026; entrega 3 de [PLAN-ANTES-DE-TESTERS](PLAN-ANTES-DE-TESTERS.md). Lleva migración.
-- [ ] «Nota interna» y cumpleaños de una persona: mostrarlos y poder corregirlos en la ficha. Hoy el alta los guarda y ninguna pantalla los muestra (`readPersonPrivate` no tiene uso); guardar vacío borra, así que la lectura tiene que distinguir un error de un dato vacío. Decidido el 29/12/2026; entrega 6 de [PLAN-ANTES-DE-TESTERS](PLAN-ANTES-DE-TESTERS.md).
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «Se avisará a N personas» al publicar no dice a quiénes. Desde el 21/12/2026 nombra también a los Responsables de equipo y, al terminar, dice a cuántos se avisó; falta la lista de nombres. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Para quien no publica, la primera pantalla del editor no muestra actividades. (pasada por el cronograma, 12/12/2026)
@@ -108,7 +107,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Pedir la interrupción cuando uno mismo tiene el control pregunta dos veces qué pasó con la actividad («Terminó / Se interrumpió» y «Qué pasa con la actividad en curso»), y el recuadro queda pegado a «Planificado vs. real»; lo mismo «Jornada interrumpida» con la barra de botones. Falta mostrar antes y después. (recorrido, 27/12/2026)
 - [ ] Baja · La oferta de «Ceder el control» tardó 5,4 s en llegarle a la otra persona (una medición local); vence a los 2 minutos. Las respuestas de control sí avisan al instante. (recorrido, 27/12/2026)
 
-### Personas, equipos y permisos (21)
+### Personas, equipos y permisos (20)
 
 - [ ] Baja · «Enlace para esta persona»: si la base no responde al crearlo, el aviso dice que no tenés permiso en vez de «Probá de nuevo»; y si falla la lectura de los enlaces abiertos, la ficha no muestra ninguno ni avisa. (revisión de permisos, 24/12/2026)
 - [ ] Baja · «Enlace para esta persona» no compara el correo de la cuenta que entra con el correo guardado en la ficha: si son distintos, entra igual. Decidir si avisa o lo rechaza. (deudas de permisos, 24/12/2026)
@@ -131,7 +130,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · Al buscar en una actividad a alguien con la cuenta suspendida o eliminada, la lista no lo muestra y ofrece crear otra persona con ese nombre: podría avisar que su cuenta está bloqueada. (arreglos antes de los testers, 26/12/2026)
 - [ ] Baja · Una cuenta todavía sin aprobar se puede asignar sin que la pantalla diga que no va a recibir el aviso. (revisión de permisos, 26/12/2026)
 - [ ] La base no rechaza asignar a una cuenta suspendida o eliminada: las listas ya no la ofrecen, pero una pantalla vieja o una lectura fallida todavía podría asignarla. Ya pasaba antes de ocultarlas. (revisión de la parte de base de datos, 26/12/2026)
-- [ ] Usar una formación: a quien ya tiene puesto ese día con el equipo no se le muestra la pregunta, pero la app dice «Consulta enviada» y esa persona queda «Sin responder» en Disponibilidad. Propuesta sin aprobar: que la hoja diga, antes de enviar, quiénes ya tienen puesto y a quiénes les pregunta. Con puestos libres el recorrido funciona: quien dice «Puedo» queda confirmado. (prueba por rol de quién ve qué, copia local, 29/12/2026)
 
 ### Música y canciones (4)
 
@@ -141,8 +139,11 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
   - Repetido en otra sección: **F5.2** · «Material desde el bloque del programa» (P15): diseño primero, después documento ODD propio. (faltafinal 11/12)
 - [ ] Baja · Mientras la canción carga, «atrás» sale de Canciones en vez de cerrar la hoja. (prueba de fluidez, 15/12/2026)
 
-### Inicio y avisos (11)
+### Inicio y avisos (12)
 
+- [ ] Baja · Disponibilidad: con la reunión de hoy ya terminada, el día sigue contando «Sin responder» y ofrece «Recordarles», que no le llega a nadie. (revisión de permisos de la entrega 4, 29/12/2026)
+- [ ] Baja · Usar una formación: que la hoja diga, antes de enviar, quiénes ya tienen puesto. La base ya no les pregunta. (entrega 4, 29/12/2026)
+- [ ] Baja · Al sacar a un equipo de un ensayo (`take_team_off_rehearsal`) todavía sale un aviso por puesto, no uno por persona. (entrega 5, 29/12/2026)
 - [ ] Canciones y Confirmaciones: «Sacar de archivadas» ya está en la lista de notas (carpeta Archivadas, vuelve a la misma carpeta); el historial de Puestos ahora dice por quién fue reemplazado, con enlace a la ficha (migración 20261221130000, aplicada). Falta la tarjeta «Te reemplazó X» en Respuestas para la persona reemplazada: hoy esa lectura devuelve Forbidden cuando no queda nada vigente, hay que decidir cómo cambiarlo (h:791) (Verificación contra el código, 20/11/2026)
 - [ ] Inicio del Responsable no dice que un cambio espera aprobación; solo está en Avisos. (repaso en celular, 14/12/2026) _(«alguien se bajó» ya se muestra con nombre y puesto en la tarjeta del equipo, 15/12/2026; aire medido a 360 px, en regla)_
 - [ ] Revisar: el Pastor a cargo de partes del programa no las ve en Inicio ni en «Mis reuniones». (repaso en celular, 14/12/2026)
@@ -152,8 +153,6 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 - [ ] Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
 - [ ] Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
-- [ ] Alta · «X respondió tu pedido» repite la pregunta y no muestra la respuesta; al tocarlo lleva a Enviado, donde la respuesta queda plegada en «Resueltos», y el aviso ya figura leído. Mostrar la respuesta en el aviso y abrir «Resueltos» en ese pedido. (prueba por rol de quién ve qué, copia local, 29/12/2026)
-- [ ] Alta · Una nota ligada a una reunión donde el equipo no tiene a nadie se envía, dice «Listo.» y la reciben cero personas. Avisarlo antes de enviar. (prueba por rol de quién ve qué, copia local, 29/12/2026)
 
 ### Diseño, textos y pantallas (43)
 

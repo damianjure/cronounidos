@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { answerRequest } from "@/app/(interno)/pedidos/actions";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
@@ -59,6 +60,14 @@ export function RequestItem({
           ) : null}
           <p>{r.answer}</p>
         </div>
+      )}
+      {asksMe(r) && r.aboutPost && (
+        <Link
+          className="button button-outline"
+          href={`/cronograma/${r.meetingId}/personas`}
+        >
+          Elegir quién
+        </Link>
       )}
       {asksMe(r) && (
         <form action={answerRequest} className="stack">

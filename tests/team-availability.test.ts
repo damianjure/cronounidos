@@ -91,13 +91,16 @@ const count = (html: string, text: string) => html.split(text).length - 1;
 
 it("asks once: one form, one button and the functions folded", async () => {
   const html = await render();
-  expect(count(html, "Consultar a todo el equipo")).toBe(1);
-  // The date form and «Pedir días»; each one sends once.
+  expect(count(html, "Preguntar a todo el equipo")).toBe(1);
+  // One form per option; each one sends once.
   expect(count(html, "<form")).toBe(2);
-  expect(html).toContain("<summary>Para qué función</summary>");
+  expect(html).toContain("<summary>Otro día o para una función</summary>");
+  expect(html).toContain("<legend>Para qué función</legend>");
   expect(html).toContain('name="extra"');
   expect(html).toContain("¿Para qué reunión?");
-  expect(html).toMatch(/class="day-pill"><input type="checkbox" name="dates"/);
+  expect(html).toMatch(
+    /class="day-pill"><input type="checkbox" aria-label="domingo \d+ de [a-z]+" name="dates"/,
+  );
   expect(html).toMatch(/role="group" aria-labelledby="[^"]+"/);
   expect(html).not.toContain('name="baseId"');
   expect(html).toContain(`desde=${B}`);
@@ -105,11 +108,12 @@ it("asks once: one form, one button and the functions folded", async () => {
 
 it("takes the dates and the action from the chosen habitual meeting", async () => {
   const html = await render(B);
-  expect(count(html, "Consultar a todo el equipo")).toBe(1);
+  expect(count(html, "Preguntar a todo el equipo")).toBe(1);
   expect(html).toContain(`name="baseId" value="${B}"`);
   expect(html).toContain("Jueves · 20:00");
   // The database refuses days outside the meeting's weekdays: no free day.
   expect(html).not.toContain('name="extra"');
+  expect(html).toContain("<summary>Para una función</summary>");
   expect(html).toContain("Consultar no crea la reunión.");
 });
 
@@ -134,7 +138,7 @@ it("shows nothing about «no puedo» when nobody marked days", async () => {
 
 it("offers «Pedir días» with this month and the next five, next month first", async () => {
   const html = await render();
-  expect(count(html, "Pedir días")).toBe(2); // the title and the button
+  expect(count(html, "Pedir días")).toBe(1); // the button; the option is «Un mes entero»
   expect(html).toContain(`name="teamId" value="${T}"`);
   const months = [...html.matchAll(/<option value="(\d{4}-\d{2}-01)"/g)].map(
     (m) => m[1],
@@ -206,11 +210,16 @@ it("says the answer to «Pedir días» once, under its button", async () => {
   }
 });
 
-it("keeps the answers of the other forms at the top", async () => {
-  for (const params of [{ ok: "consultada" }, { error: "guardar" }]) {
+it("says the answer of «Días puntuales» once, under its button", async () => {
+  for (const [params, text] of [
+    [{ ok: "consultada" }, "Consulta enviada."],
+    [{ error: "guardar" }, "No se guardó."],
+    [{ error: "vacia" }, "Esa formación todavía no tiene personas."],
+  ] as const) {
     const html = await render(undefined, params);
-    const at = html.indexOf('class="notice');
-    expect(at).toBeGreaterThan(-1);
+    expect(count(html, text)).toBe(1);
+    const at = html.indexOf(text);
+    expect(at).toBeGreaterThan(html.indexOf("Preguntar a todo el equipo"));
     expect(at).toBeLessThan(html.indexOf('id="pedir-dias"'));
   }
 });

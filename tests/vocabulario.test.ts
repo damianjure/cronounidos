@@ -131,7 +131,11 @@ describe("vocabulario visible", () => {
   // Un nombre para cada cosa (29/12/2026).
   it("la nota de la actividad es «Nota para el equipo»", () => {
     // La «Nota interna» de una canción y la de una persona son otras cosas.
-    const allowed = ["repertorio/[id]/page.tsx", "person-create-panel.tsx"];
+    const allowed = [
+      "repertorio/[id]/page.tsx",
+      "person-create-panel.tsx",
+      "personas/person-private",
+    ];
     expect(
       offenders(
         /Nota privada|Nota interna|nota interna cargada|Indicaciones de la actividad/,

@@ -28,13 +28,13 @@ describe("datos privados de una persona (nota y cumpleaños)", () => {
     expect(
       await outcome(
         ADMIN,
-        `select public.set_person_note('${org}','${ana}','Prefiere sentarse adelante')`,
+        `select public.set_person_note_guarded('${org}','${ana}','Prefiere sentarse adelante',null)`,
       ),
     ).toBe("ALLOWED");
     expect(
       await outcome(
         ADMIN,
-        `select public.set_person_birthday('${org}','${ana}',14,3,null)`,
+        `select public.set_person_birthday_guarded('${org}','${ana}',14,3,null,null,null,null)`,
       ),
     ).toBe("ALLOWED");
     expect(await count(`select count(*) n from public.person_notes`)).toBe(1);
@@ -52,8 +52,8 @@ describe("datos privados de una persona (nota y cumpleaños)", () => {
 
   it("alguien de otra iglesia no puede guardar ni pisar la nota ni el cumpleaños", async () => {
     for (const sql of [
-      `select public.set_person_note('${org}','${ana}','Pisada')`,
-      `select public.set_person_birthday('${org}','${ana}',1,1,null)`,
+      `select public.set_person_note_guarded('${org}','${ana}','Pisada','Prefiere sentarse adelante')`,
+      `select public.set_person_birthday_guarded('${org}','${ana}',1,1,null,14,3,null)`,
     ])
       expect(await outcome(FOREIGN, sql)).toMatch(/Forbidden/);
     const kept = await db.query<{ note: string }>(
@@ -70,7 +70,7 @@ describe("datos privados de una persona (nota y cumpleaños)", () => {
     expect(
       await outcome(
         null,
-        `select public.set_person_note('${org}','${ana}','Anónima')`,
+        `select public.set_person_note_guarded('${org}','${ana}','Anónima','Prefiere sentarse adelante')`,
       ),
     ).toMatch(/permission denied|Forbidden/i);
   });

@@ -55,7 +55,7 @@ describe("Enviado", () => {
     );
   });
 
-  it("«Resueltos» queda plegado y el pedido resuelto no está arriba", async () => {
+  it("«Resueltos» viene abierto y el pedido resuelto no está arriba", async () => {
     const html = await render({
       list_requests: {
         data: [
@@ -68,6 +68,26 @@ describe("Enviado", () => {
     expect(open).not.toContain("Pedido número 2");
     expect(folded).toContain("Pedido número 2");
     expect(folded).toContain("Ana respondió");
+    expect(html).toContain(
+      '<details class="panel" open=""><summary>Resueltos · 1</summary>',
+    );
+  });
+
+  // Owner, 29/12/2026: the request of a post closes by itself.
+  it("un pedido de puesto dice por qué se cerró, sin inventar quién respondió", async () => {
+    const closed = (outcome: string, answer: string) =>
+      render({
+        list_requests: {
+          data: [request(1, { state: "answered", outcome, answer })],
+        },
+      });
+    const covered = await closed("covered", "Puesto cubierto.");
+    expect(covered).toContain("Resuelto</");
+    expect(covered).toContain("Puesto cubierto.");
+    expect(covered).not.toContain("respondió");
+    const past = await closed("past", "La reunión ya pasó.");
+    expect(past).toContain("Cerrado");
+    expect(past).not.toContain("Resuelto</");
   });
 
   it("lo que me toca contestar no se repite acá: está en Responder", async () => {

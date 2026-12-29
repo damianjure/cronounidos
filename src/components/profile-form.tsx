@@ -36,7 +36,7 @@ const FIELD: Record<
     required: false,
     autoComplete: "bday",
     type: "date",
-    hint: "Opcional. Solo la ven los líderes que administran tu equipo.",
+    hint: "Opcional. Admin ve la fecha; el Coordinador de reunión y el Responsable de tu equipo, solo el día y el mes.",
   },
 };
 

@@ -213,8 +213,6 @@ export function PositionsTeam({
                       />
                       <input type="hidden" name="teamId" value={team.id} />
                       <input type="hidden" name="roleId" value={r.id} />
-                      <input type="hidden" name="roleName" value={r.name} />
-                      <input type="hidden" name="teamName" value={team.name} />
                       <SubmitButton variant="outline">
                         Pedir {r.name}
                       </SubmitButton>

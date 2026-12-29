@@ -515,5 +515,10 @@
 .note-thread + .editor-toolbar { margin-top: var(--space-2); }
 .notice-dot { flex: none; width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); background: var(--accent); }
 .tap-row.notice-plain { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); }
+/* «Dejó el equipo»: the notice, then one row per post it left. */
+.notice-posts > div { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); }
+.notice-posts > ul { margin: 0; padding: 0 0 0 var(--space-3); border-top: 1px solid var(--line); list-style: none; }
+.notice-posts > div:has(> .notice-dot) + ul { padding-left: calc(var(--dot-size) + var(--space-3)); }
+.notice-posts > ul > .tap-row > a { display: flex; }
 .notice-group .tap-row-text > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 

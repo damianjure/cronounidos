@@ -150,9 +150,11 @@ export async function consultFormation(form: FormData) {
           ? "fechas"
           : isDbError(error, "emptyFormation")
             ? "vacia"
-            : isDbError(error, "forbidden")
-              ? "permiso"
-              : "guardar",
+            : isDbError(error, "nobodyToAsk")
+              ? "nadie"
+              : isDbError(error, "forbidden")
+                ? "permiso"
+                : "guardar",
       ),
     );
   }

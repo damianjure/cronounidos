@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, UserX } from "lucide-react";
-import { EmptyState } from "@/components/empty-state";
+import { ChevronLeft } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -18,13 +17,19 @@ import {
   PersonTeams,
   type PersonAccount,
 } from "@/components/personas/person-teams";
+import {
+  PersonPrivateBlock,
+  PersonWithoutAccount,
+} from "@/components/personas/person-private";
 import { PersonasNotices } from "@/components/personas/notices";
 import {
   PersonLink,
   type PersonLinkTarget,
 } from "@/components/invitaciones/person-link";
 import { InvitationList, type LinkRow } from "@/components/team-invitations";
-import { memberLinkState } from "@/lib/invitations";
+import { DELIVERY_NOTE, memberLinkState } from "@/lib/invitations";
+import { personInvitationLine } from "@/lib/person-invitation";
+import { readPersonPrivate } from "@/lib/person-private";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
 import { accountLabel } from "@/lib/directory-presentation";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
@@ -35,13 +40,44 @@ export const metadata = { title: "Ficha de persona" };
 
 // The long explanations of the sheet, once and folded. Suspending and deleting
 // are only explained where the account controls are shown.
-function SheetHelp({ account }: { account: boolean }) {
+function SheetHelp({
+  account,
+  privateData,
+  invited = false,
+}: {
+  account: boolean;
+  /** Whether the birthday is shown, alone or with the note. */
+  privateData?: "birthday" | "both";
+  invited?: boolean;
+}) {
   return (
     <details className="page-help">
       <summary>Cómo funciona</summary>
       <dl className="facts">
         <dt>Funciones</dt>
         <dd>Dicen qué hace en el equipo y no dan permisos.</dd>
+        {privateData === "both" && (
+          <>
+            <dt>Cumpleaños y nota</dt>
+            <dd>
+              Los ven y corrigen Admin, el Coordinador de reunión y los
+              Responsables de sus equipos. La persona no ve la nota. Si carga su
+              cumpleaños en Mi cuenta, vale ese y el año lo ve solo Admin.
+            </dd>
+          </>
+        )}
+        {privateData === "birthday" && (
+          <>
+            <dt>Cumpleaños</dt>
+            <dd>Si lo cargás en Mi cuenta, vale ese.</dd>
+          </>
+        )}
+        {invited && (
+          <>
+            <dt>Invitación</dt>
+            <dd>{DELIVERY_NOTE} Renovar no manda otro correo.</dd>
+          </>
+        )}
         {account && (
           <>
             <dt>Suspender</dt>
@@ -124,6 +160,7 @@ export default async function Ficha({
       rpc("assign"),
       rpc("edit_roles"),
       rpc("manage_contacts"),
+      readPersonPrivate(a.client, a.orgId, id),
     ]);
   const sheetRead = asAccount ? null : readSheet();
   if (sheetRead) warm(sheetRead);
@@ -261,6 +298,7 @@ export default async function Ficha({
     assignResult,
     editResult,
     contactsPermission,
+    privateRead,
   ] = await sheetRead;
   if (
     personResult.error ||
@@ -360,6 +398,20 @@ export default async function Ficha({
       reference: l.reference as string | null,
     }))
     .filter((l) => l.state === "pending");
+  // Whoever is not in the audience gets no section. When the read fails nobody
+  // knows, so only who surely is in it is told.
+  const sheet = privateRead.state === "ready" ? privateRead.data : null;
+  const privateFailed =
+    privateRead.state === "failed" &&
+    (canAdmin ||
+      mayEditContacts ||
+      Boolean(contact) ||
+      memberships.some((m) => canEditList(m.team_id)));
+  const invitation =
+    sheet &&
+    personInvitationLine(sheet.invitation, {
+      linkListed: openLinks.length > 0,
+    });
   // With an approved account the ficha is the unified one: roles live in
   // «Equipos» and «Eliminar persona» sits next to «Eliminar cuenta».
   const unified = account?.status === "approved";
@@ -441,6 +493,14 @@ export default async function Ficha({
           />
         </section>
       )}
+      {(sheet || privateFailed) && (
+        <PersonPrivateBlock
+          key={person.id}
+          personId={person.id}
+          firstName={person.first_name}
+          data={sheet}
+        />
+      )}
       <PersonTeams
         personId={person.id}
         teams={teams}
@@ -453,29 +513,29 @@ export default async function Ficha({
         proposedIn={(teamId) => proposals.has(proposalKey(teamId, person.id))}
         account={teamAccount}
       />
-      {canAdmin &&
-        (account ? (
-          <AccessBlock
-            client={a.client}
-            orgId={a.orgId}
-            viewerId={a.user.id}
-            userId={account.userId}
-            returnTo={fichaPath(person.id, account.userId)}
-            deletePerson={unified && mayAssign ? deletePerson : undefined}
-            read={access ? Promise.resolve(access) : undefined}
-          />
-        ) : (
-          <section className="panel personas-block" aria-label="Acceso">
-            <h2>Acceso</h2>
-            <EmptyState
-              title="Sin cuenta vinculada"
-              icon={<UserX size={26} />}
-            />
-            <PersonLink personName={name} targets={linkTargets} />
-          </section>
-        ))}
+      {canAdmin && account ? (
+        <AccessBlock
+          client={a.client}
+          orgId={a.orgId}
+          viewerId={a.user.id}
+          userId={account.userId}
+          returnTo={fichaPath(person.id, account.userId)}
+          deletePerson={unified && mayAssign ? deletePerson : undefined}
+          read={access ? Promise.resolve(access) : undefined}
+        />
+      ) : (
+        (canAdmin || invitation) && (
+          <PersonWithoutAccount line={invitation}>
+            {canAdmin && <PersonLink personName={name} targets={linkTargets} />}
+          </PersonWithoutAccount>
+        )
+      )}
       <InvitationList invitations={[]} links={openLinks} />
-      <SheetHelp account={canAdmin && Boolean(account)} />
+      <SheetHelp
+        account={canAdmin && Boolean(account)}
+        privateData={sheet ? (sheet.own ? "birthday" : "both") : undefined}
+        invited={Boolean(invitation?.manage)}
+      />
     </>
   );
 }

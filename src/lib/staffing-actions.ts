@@ -18,10 +18,6 @@ import {
   staffingMessages,
 } from "@/lib/staffing/model";
 import { overlapNotice } from "@/lib/staffing/personas-messages";
-import {
-  answerPositionRequest,
-  positionRequestBody,
-} from "@/lib/staffing/position-request";
 import { staffingPage, withQuery } from "@/lib/staffing/return-to";
 import type { FormResult } from "@/lib/ux-forms";
 export async function configurePosition(form: FormData) {
@@ -40,35 +36,35 @@ export async function configurePosition(form: FormData) {
   });
   await finish(form, p.meetingId, error);
 }
+const requestSent: Record<string, string> = {
+  lead: "pedido-responsable",
+  coordination: "pedido-coordinacion",
+  admin: "pedido-administracion",
+  self: "pedido-propio",
+  covered: "pedido-cubierto",
+};
 // Coordination asks for one post of a role the team already created: the post
-// is born vacant and required, and the team's people hear about it. The notice
-// is best effort: the post stays even if it fails.
+// is born vacant and required, with its request to the team's Responsable (or to
+// Coordination, if it has none with an account). It stays open while the post is
+// empty; the database works that out, so nothing here has to close it.
 export async function requestPosition(form: FormData) {
   const value = requestPositionRequest.safeParse(Object.fromEntries(form));
   if (!value.success) return await invalid(form, "datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
-  const { error } = await access.client.rpc("configure_meeting_position", {
+  const { data, error } = await access.client.rpc("request_position", {
     p_meeting: p.meetingId,
     p_version: p.version,
     p_team: p.teamId,
     p_role: p.roleId,
-    p_priority: "required",
-    p_quantity: 1,
   });
   if (error) return await finish(form, p.meetingId, error);
-  const notice = await access.client.rpc("create_request", {
-    p_meeting: p.meetingId,
-    p_to_team: p.teamId,
-    p_to_user: null,
-    p_body: positionRequestBody(p.roleName, p.teamName),
-  });
   revalidateStaffing(p.meetingId);
   redirect(
     withQuery(
       await staffingPage(form, p.meetingId),
-      notice.error ? "ok=1" : "ok=pedido",
+      `ok=${requestSent[String(data)] ?? "1"}`,
     ),
   );
 }
@@ -132,20 +128,11 @@ export async function staffPosition(
         .find((position) => position.id === p.positionId);
       return !post || (post.assignment?.id ?? null) !== p.expected;
     });
-  const [read] = await Promise.all([
-    // Saved. If the person is also in another meeting at that time, the page
-    // says which one; a failed read keeps the plain «saved».
-    access.client.rpc("get_staffing_conflicts", { p_meeting: p.meetingId }),
-    // Only a vacant post answers its request: replacing someone does not.
-    !p.expected && p.roleName && p.teamName
-      ? answerPositionRequest(
-          access.client,
-          p.meetingId,
-          p.roleName,
-          p.teamName,
-        )
-      : null,
-  ]);
+  // Saved. If the person is also in another meeting at that time, the page
+  // says which one; a failed read keeps the plain «saved».
+  const read = await access.client.rpc("get_staffing_conflicts", {
+    p_meeting: p.meetingId,
+  });
   const found = conflicts.safeParse(read.data);
   const busy =
     !read.error && found.success && overlapNotice(found.data, p.personId);

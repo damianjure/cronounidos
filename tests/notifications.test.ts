@@ -419,6 +419,36 @@ it("review_published says the draft is out and opens the meeting", () => {
   expect(canRespond("review_published")).toBe(false);
 });
 
+it("availability_answered counts people and opens that team's days", () => {
+  const n = (over: Record<string, unknown>) =>
+    noticeText(
+      notice("availability_answered", {
+        date: "2099-12-27",
+        team: "Música",
+        days: 1,
+        answered: 3,
+        asked: 5,
+        missing: 2,
+        ...over,
+      }),
+    );
+  expect(n({})).toEqual({
+    title: "Respondieron 3 de 5",
+    detail: "Música · dom 27/12",
+  });
+  expect(n({ answered: 1 }).title).toBe("Respondió 1 de 5");
+  expect(n({ days: 4, missing: 1 }).detail).toBe(
+    "Música · 4 días, desde el dom 27/12 · Falta 1 respuesta, contando cada día",
+  );
+  expect(n({ days: 4, missing: 0 }).detail).toBe(
+    "Música · 4 días, desde el dom 27/12",
+  );
+  expect(
+    noticeLink("availability_answered", null, null, { teamId: "t" })?.href,
+  ).toBe("/mi-area/equipo?tab=disponibilidad&equipo=t");
+  expect(canRespond("availability_answered")).toBe(false);
+});
+
 it("does not repeat a date already in a review notice meeting title", () => {
   for (const kind of ["review_pending", "review_returned"]) {
     const detail = noticeText(

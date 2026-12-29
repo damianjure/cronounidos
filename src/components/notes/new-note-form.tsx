@@ -1,8 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SheetDialog } from "@/components/account-sheet";
 import { DraftForm } from "@/components/draft-form";
+import { NoteReach } from "@/components/notes/note-reach";
 import { SubmitButton } from "@/components/submit-button";
 import { dateLabel } from "@/lib/date-label";
+import { noteReach, type NoteGap } from "@/lib/note-reach";
 import { personLabel } from "@/lib/people-label";
 import { MEETING_CHOICES_LIMIT } from "@/lib/request-meetings";
 import { argentinaDate } from "@/lib/schedule-list";
@@ -28,6 +30,8 @@ export type NoteSheetData = {
   teamsTruncated: boolean;
   meetings: { id: string; title: string; date: string }[];
   candidates: { userId: string; name: string; teams: string[] }[];
+  /** Teams nobody assigned would read a linked note in; null if it failed. */
+  reach: NoteGap[] | null;
 };
 
 /** Everything the «Nueva nota» sheet needs; `canSend` false means no button. */
@@ -54,19 +58,29 @@ export async function loadNoteSheetData(
   ]);
   const all = teams.data ?? [];
   const shown = all.slice(0, MAX_NOTE_TEAMS);
-  const people = teams.error
-    ? null
-    : await client.rpc("team_note_candidates", {
-        p_org: orgId,
-        p_teams: shown.map((t) => t.id),
-      });
+  const choices: NoteSheetData["meetings"] = meetings.data ?? [];
+  const [people, gaps] = teams.error
+    ? [null, null]
+    : await Promise.all([
+        client.rpc("team_note_candidates", {
+          p_org: orgId,
+          p_teams: shown.map((t) => t.id),
+        }),
+        client.rpc("team_note_reach", {
+          p_org: orgId,
+          p_meetings: choices.map((m) => m.id),
+          p_teams: shown.map((t) => t.id),
+        }),
+      ]);
+  const reach = noteReach.safeParse(gaps?.error ? null : gaps?.data);
   const candidates = noteCandidates.safeParse(people?.data);
   return {
     canSend: !!people && !people.error && candidates.success,
     teams: shown.map((t) => ({ id: t.id, name: t.name })),
     teamsTruncated: all.length > MAX_NOTE_TEAMS,
-    meetings: meetings.data ?? [],
+    meetings: choices,
     candidates: candidates.success ? candidates.data : [],
+    reach: reach.success ? reach.data : null,
   };
 }
 
@@ -114,6 +128,7 @@ export function NewNoteSheet({
             ))}
           </select>
         </label>
+        <NoteReach gaps={data.reach} teams={data.teams} />
         {data.candidates.length > 0 && (
           <details className="fold-form">
             <summary>Mencionar a (opcional)</summary>

@@ -164,6 +164,7 @@ describe("personas mencionables", () => {
           teams: [],
           teamsTruncated: false,
           meetings: [],
+          reach: [],
           candidates,
         },
       }),

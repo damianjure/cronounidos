@@ -316,7 +316,7 @@ describe("order of the Availability screen", () => {
     const fold = html.indexOf("<summary>Preguntar por más días</summary>");
     expect(fold).toBeGreaterThan(-1);
     expect(results).toBeGreaterThan(fold);
-    expect(html.indexOf("Consultar a todo el equipo")).toBeGreaterThan(fold);
+    expect(html.indexOf("Preguntar a todo el equipo")).toBeGreaterThan(fold);
     expect(html).not.toMatch(/<details[^>]* open[^>]*ask-fold/);
     expect(html).toContain("<summary>Se ofrecieron · 1</summary>");
   });
@@ -324,7 +324,7 @@ describe("order of the Availability screen", () => {
   it("with nothing sent stays as before, with the form open", async () => {
     const html = await screen({ offered });
     expect(html).not.toContain("Preguntar por más días");
-    expect(html).toContain('<h2 id="ask-title">Consultar fechas</h2>');
+    expect(html).toContain('<h2 id="ask-title">¿Qué querés preguntar?</h2>');
     expect(html).toContain('<h2 id="offered-title">Se ofrecieron</h2>');
   });
 });

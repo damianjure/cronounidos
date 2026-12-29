@@ -25,7 +25,6 @@ import People from "../src/app/(interno)/personas/page";
 import { loadCatalog } from "../src/lib/editor/server";
 import { loadPorAprobar } from "../src/lib/por-aprobar";
 import { loadParticipantsBoard } from "../src/lib/staffing/participants-board";
-import { readPersonPrivate } from "../src/lib/person-private";
 import { loadSongHistory } from "../src/components/songs/song-history";
 import { cappedClient } from "./capped-client";
 
@@ -223,21 +222,6 @@ describe("other long lists", () => {
         async () => ({ revisionId: null }),
       ),
     ).rejects.toThrow("No se pudieron consultar las personas.");
-  });
-
-  it("birthdays and notes are whole", async () => {
-    const stub = cappedClient({
-      person_birthdays: many(1005, (i) => ({
-        person_id: uuid(i),
-        day: 1,
-        month: 1,
-        year: null,
-      })),
-      person_notes: many(1005, (i) => ({ person_id: uuid(i), note: "x" })),
-    });
-    const out = await readPersonPrivate(stub.client as never, "org");
-    expect(out.get(uuid(1004))?.note).toBe("x");
-    expect(out.get(uuid(1004))?.birthday).not.toBeNull();
   });
 
   it("song history reaches the use past the cap", async () => {

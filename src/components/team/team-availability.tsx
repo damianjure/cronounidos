@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { DayPicker } from "@/components/availability/day-picker";
+import { UserCheck } from "lucide-react";
 import { TapList, TapRow } from "@/components/tap-row";
 import { SubmitButton } from "@/components/submit-button";
 import {
@@ -12,17 +12,13 @@ import {
 import { dateLabel, weekdayDateLabel } from "@/lib/date-label";
 import { absenceRows, groupAbsences } from "@/lib/availability/absences";
 import { TeamAbsences } from "@/components/availability/team-absences";
-import { PostWarnings } from "@/components/team/post-warnings";
+import { AskDaysForm } from "@/components/team/ask-days-form";
+import { AskKind } from "@/components/team/ask-kind";
 import { dayPosts } from "@/lib/availability/post-warnings";
 import { matrixRows } from "@/lib/staffing/coverage";
 import { staffing } from "@/lib/staffing/model";
-import {
-  requestAvailability,
-  requestAvailabilityFromBase,
-  resendAvailability,
-} from "@/app/(interno)/disponibilidad/actions";
+import { resendAvailability } from "@/app/(interno)/disponibilidad/actions";
 import { argentinaDate } from "@/lib/schedule-list";
-import { consultFormation } from "@/app/(interno)/mi-area/equipo/actions";
 import { requestTeamDays } from "@/components/team/request-days-action";
 import type { ApprovedAccess } from "@/lib/staffing/board";
 import type { TeamFormation } from "@/lib/formations";
@@ -60,6 +56,7 @@ const errorMessages: Record<string, string> = {
     "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
   noconsultada: "Esa fecha ya no está entre las consultas de esa persona.",
   formacion: "Elegí una formación con personas y al menos una fecha.",
+  nadie: "Todas esas personas ya tienen puesto. No hace falta preguntarles.",
   vacia: "Esa formación todavía no tiene personas.",
   "dias-permiso": NO_PERMISSION,
   "dias-guardar": NOT_SAVED,
@@ -121,9 +118,9 @@ const cross = z.array(
 
 /**
  * Plan 6.1: la disponibilidad del equipo pasó a ser una pestaña de «Equipo».
- * Consulta fechas (la misma acción de siempre), muestra quién puede cada una y
- * suma «Consultar a esta formación»: la consulta de disponibilidad con la
- * función de cada persona marcada. Consultar no asigna.
+ * Una sola tarjeta pregunta («¿Qué querés preguntar?»: días puntuales, a todo
+ * el equipo o a una formación, o un mes entero) y debajo se ve quién puede cada
+ * fecha. Consultar no asigna.
  */
 export async function TeamAvailability({
   access,
@@ -134,6 +131,7 @@ export async function TeamAvailability({
   titled,
   programTeamId,
   from,
+  day,
 }: {
   access: ApprovedAccess;
   /** Equipo pedido; si falta, se usa el primero que la persona puede consultar. */
@@ -148,6 +146,8 @@ export async function TeamAvailability({
   programTeamId?: string;
   /** Habitual meeting whose days are offered; without it, Sundays. */
   from?: string;
+  /** A day to have chosen from the start: the new one of a meeting that moved. */
+  day?: string;
 }) {
   const listed = teams.safeParse(
     (await access.client.rpc("list_askable_teams", { p_org: access.orgId }))
@@ -156,8 +156,11 @@ export async function TeamAvailability({
   const managed = listed.success ? listed.data : [];
   const team = managed.find((t) => t.teamId === teamId) ?? managed[0];
   if (!team) notFound();
-  // «Pedir días» answers under its own button; the other forms, at the top.
-  const aboutDays = Boolean((ok ?? error)?.startsWith("dias-"));
+  // Each answer goes next to the button that asked for it.
+  const code = ok ?? error;
+  const aboutDays = Boolean(code?.startsWith("dias-"));
+  const aboutReminder = Boolean(code?.match(/^(reenviada|recordar-)/));
+  const refusal = error && errorMessages[error.replace(/^recordar-/, "")];
   const answer = (
     <>
       {okMessage(ok) && (
@@ -165,9 +168,9 @@ export async function TeamAvailability({
           {okMessage(ok)}
         </p>
       )}
-      {error && errorMessages[error] && (
+      {refusal && (
         <p className="notice error" role="alert">
-          {errorMessages[error]}
+          {refusal}
         </p>
       )}
     </>
@@ -220,8 +223,8 @@ export async function TeamAvailability({
     askPeople.set(r.person_id, entry);
   }
   const functionPicks = (
-    <details className="page-help">
-      <summary>Para qué función</summary>
+    <fieldset className="ask-functions">
+      <legend>Para qué función</legend>
       {[...askPeople.entries()]
         .filter(([, p]) => p.roles.length > 0)
         .map(([id, p]) => (
@@ -240,7 +243,7 @@ export async function TeamAvailability({
             </select>
           </label>
         ))}
-    </details>
+    </fieldset>
   );
   const hasPicks = [...askPeople.values()].some((p) => p.roles.length > 0);
   // Días que las personas ofrecieron por su cuenta. Un complemento: si falla, el
@@ -303,31 +306,86 @@ export async function TeamAvailability({
   for (const r of rows.success ? rows.data : [])
     byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
   const wholeTeam = formations.filter((f) => f.members.length > 0);
-  const dayPostMap = await upcomingPosts(access, team.teamId, today);
+  const asked = rows.success ? rows.data : [];
+  const ahead = await meetingsAhead(access, today);
+  const dayPostMap = await upcomingPosts(access, team.teamId, ahead);
+  // By date: the day its meeting went to, or null if it was cancelled.
+  const changes = asked.length
+    ? await changedDays(access, team.teamId)
+    : new Map<string, string | null>();
   const boards = await consultedBoards(
     access,
     team.teamId,
-    (rows.success ? rows.data : [])
-      .filter((r) => r.answer === "can" && !r.assigned && r.meeting_id)
+    asked
+      .filter(
+        (r) =>
+          r.answer === "can" &&
+          !r.assigned &&
+          r.meeting_id &&
+          !changes.has(r.date),
+      )
       .map((r) => r.meeting_id as string),
   );
+  // Whoever has a post that day never sees the question. Read only when it is
+  // going to be said: before asking a formation, or in place of «Sin responder».
+  const [placed, me] = await Promise.all([
+    wholeTeam.length > 0 ||
+    asked.some((r) => r.assigned && r.answer === "pending")
+      ? placedPeople(access, team.teamId)
+      : new Map<string, Map<string, string | null>>(),
+    wholeTeam.length > 0 ? ownPerson(access) : null,
+  ]);
   const askSource = {
     people: [...askPeople.entries()].map(([id, p]) => ({
       id,
       roles: p.roles,
     })),
   };
-  const formationSource = {
-    formations: Object.fromEntries(
-      wholeTeam.map((f) => [f.id, f.members.map((m) => m.roleName)]),
+  const formationAsk = {
+    // Whoever sends the question is not asked it.
+    members: Object.fromEntries(
+      wholeTeam.map((f) => [
+        f.id,
+        f.members
+          .filter((m) => m.personId !== me)
+          .map((m) => ({ id: m.personId, name: m.name, role: m.roleName })),
+      ]),
+    ),
+    placed: Object.fromEntries(
+      [...placed].map(([date, people]) => [date, [...people.keys()]]),
+    ),
+    settled: Object.fromEntries(
+      [...placed.keys()].map((date) => [
+        date,
+        [
+          ...(byDate.get(date) ?? [])
+            .filter((r) => r.answer !== "pending")
+            .map((r) => r.person_id),
+          ...absentPeople
+            .filter((p) => p.ranges.some((x) => x.from <= date && date <= x.to))
+            .map((p) => p.personId),
+        ],
+      ]),
     ),
   };
+  const firstDay =
+    day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= askFrom ? day : undefined;
   // With a consultation out, what came back goes first and asking is folded.
   const sent = byDate.size > 0;
-  const askForms = (
-    <>
-      <section className="panel" aria-labelledby="ask-title">
-        <h2 id="ask-title">Consultar fechas</h2>
+  const aboutAsk = Boolean(code) && !aboutDays && !aboutReminder;
+  const askCard = (
+    <section
+      className="panel ask-card"
+      id="preguntar"
+      aria-labelledby="ask-title"
+    >
+      <h2 id="ask-title">¿Qué querés preguntar?</h2>
+      <AskKind
+        key={firstDay ?? ""}
+        month={aboutDays && !firstDay}
+        labelledBy="ask-title"
+      />
+      <div data-kind="dias">
         {usableBases.length > 0 && (
           <nav aria-label="Fechas de">
             <p className="muted">¿Para qué reunión?</p>
@@ -349,30 +407,26 @@ export async function TeamAvailability({
           </nav>
         )}
         {base && <p className="muted">Consultar no crea la reunión.</p>}
-        <form
-          key={base?.id ?? "domingos"}
-          action={base ? requestAvailabilityFromBase : requestAvailability}
-          className="field-grid"
-        >
-          <input type="hidden" name="teamId" value={team.teamId} />
-          {base && <input type="hidden" name="baseId" value={base.id} />}
-          <DayPicker
-            days={days}
-            today={askFrom}
-            allowExtra={!base}
-            label="Consultar a todo el equipo"
-          >
-            {hasPicks && functionPicks}
-            <PostWarnings days={dayPostMap} source={askSource} />
-          </DayPicker>
-        </form>
-      </section>
-      <section
-        className="panel"
-        id="pedir-dias"
-        aria-labelledby="ask-days-title"
-      >
-        <h2 id="ask-days-title">Pedir días</h2>
+        <AskDaysForm
+          key={`${team.teamId}|${base?.id ?? "domingos"}|${firstDay ?? ""}`}
+          teamId={team.teamId}
+          baseId={base?.id}
+          days={days}
+          today={askFrom}
+          initial={base ? undefined : firstDay}
+          formations={wholeTeam.map((f) => ({
+            id: f.id,
+            label: `${f.name} · ${f.members.length} ${f.members.length === 1 ? "persona" : "personas"}`,
+          }))}
+          ask={formationAsk}
+          people={askSource}
+          posts={dayPostMap}
+          functionPicks={hasPicks ? functionPicks : undefined}
+        />
+        {/* Once sent, «acá» is the list right under this card. */}
+        {aboutAsk && (error || !sent || failed) && answer}
+      </div>
+      <div data-kind="mes" id="pedir-dias">
         <p className="muted">Cada persona marca qué días puede servir.</p>
         <form action={requestTeamDays} className="field-grid">
           <input type="hidden" name="teamId" value={team.teamId} />
@@ -390,43 +444,11 @@ export async function TeamAvailability({
               ))}
             </select>
           </label>
-          <SubmitButton variant="outline" pendingText="Enviando…">
-            Pedir días
-          </SubmitButton>
+          <SubmitButton pendingText="Enviando…">Pedir días</SubmitButton>
         </form>
         {aboutDays && answer}
-      </section>
-      {wholeTeam.length > 0 && (
-        <section className="panel" aria-labelledby="ask-formation-title">
-          <h2 id="ask-formation-title">Consultar a esta formación</h2>
-          <p className="muted">Nadie queda asignado hasta que responde.</p>
-          <form action={consultFormation} className="field-grid">
-            <input type="hidden" name="teamId" value={team.teamId} />
-            <label className="field">
-              Formación
-              <select name="formation" required defaultValue="">
-                <option value="" disabled>
-                  Elegí una formación
-                </option>
-                {wholeTeam.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name} · {f.members.length}{" "}
-                    {f.members.length === 1 ? "persona" : "personas"}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <DayPicker
-              days={days}
-              today={askFrom}
-              label="Consultar a esta formación"
-            >
-              <PostWarnings days={dayPostMap} source={formationSource} />
-            </DayPicker>
-          </form>
-        </section>
-      )}
-    </>
+      </div>
+    </section>
   );
   const offeredNote = (
     <>
@@ -472,6 +494,16 @@ export async function TeamAvailability({
         {offeredNote}
       </section>
     );
+  // Opens the first date that still needs something: one that moved and was not
+  // asked again, or else the first whose meeting stands.
+  const dates = [...byDate.keys()];
+  const openDate =
+    dates.find((d) => {
+      const to = changes.get(d);
+      return !!to && !byDate.has(to);
+    }) ??
+    dates.find((d) => !changes.has(d)) ??
+    dates[0];
   const results = failed ? (
     <p className="notice error" role="alert">
       No se pudieron cargar las respuestas. Las demás pantallas siguen al día.{" "}
@@ -479,8 +511,15 @@ export async function TeamAvailability({
     </p>
   ) : (
     <div className="fold-list availability-dates">
-      {[...byDate.entries()].map(([date, people], index) => {
-        const by = (a: string) => people.filter((p) => p.answer === a);
+      {[...byDate.entries()].map(([date, people]) => {
+        const change = changes.has(date);
+        const movedTo = changes.get(date);
+        // Whoever has a post never saw the question: it is not an answer missing.
+        const inPost = people.filter(
+          (p) => p.assigned && p.answer === "pending",
+        );
+        const by = (a: string) =>
+          people.filter((p) => p.answer === a && !inPost.includes(p));
         const can = by("can");
         const line = (answer: "pending" | "cannot") =>
           by(answer)
@@ -516,17 +555,33 @@ export async function TeamAvailability({
             one: "no puede",
             many: "no pueden",
           },
+          {
+            tone: "neutral",
+            sign: <UserCheck size={14} />,
+            n: inPost.length,
+            one: "con puesto",
+            many: "con puesto",
+          },
         ].filter((c) => c.n > 0);
         return (
           <details
             key={date}
             className="fold-row"
             name="fecha"
-            open={index === 0}
+            open={date === openDate}
           >
             <summary id={`fecha-${date}`}>
               <strong>{weekdayDateLabel(date)}</strong>
-              <span className="availability-counts">
+              {change && (
+                <small>
+                  {!movedTo
+                    ? "Reunión cancelada. No hace falta."
+                    : byDate.has(movedTo)
+                      ? "Cambió el día."
+                      : "Cambió el día. Todavía no preguntaste."}
+                </small>
+              )}
+              <span className="availability-counts" hidden={change}>
                 {counts.map((c) => (
                   <span key={c.tone} className="st" data-tone={c.tone}>
                     <span aria-hidden="true">
@@ -540,6 +595,19 @@ export async function TeamAvailability({
               </span>
             </summary>
             <div className="availability-answers">
+              {movedTo && (
+                <div>
+                  <p>Ahora es el {weekdayDateLabel(movedTo)}.</p>
+                  {!byDate.has(movedTo) && movedTo >= askFrom && (
+                    <Link
+                      className="button button-outline"
+                      href={`${href(team.teamId)}&dia=${movedTo}#preguntar`}
+                    >
+                      Preguntar quién puede
+                    </Link>
+                  )}
+                </div>
+              )}
               {can.length > 0 && (
                 <div>
                   <h3>Pueden</h3>
@@ -547,7 +615,7 @@ export async function TeamAvailability({
                     {can.map((p) => {
                       // The linked meeting's posts for the asked function;
                       // unknown (no access, failed read) claims nothing.
-                      const waiting = !p.assigned;
+                      const waiting = !p.assigned && !change;
                       const read = p.meeting_id
                         ? boards.get(p.meeting_id)
                         : undefined;
@@ -596,6 +664,19 @@ export async function TeamAvailability({
                   </ul>
                 </div>
               )}
+              {inPost.length > 0 && (
+                <div>
+                  <h3>Con puesto</h3>
+                  <p>
+                    {inPost
+                      .map((p) => {
+                        const role = placed.get(date)?.get(p.person_id);
+                        return role ? `${p.name} (${role})` : p.name;
+                      })
+                      .join(", ")}
+                  </p>
+                </div>
+              )}
               {by("pending").length > 0 && (
                 <div>
                   <h3>Sin responder</h3>
@@ -616,8 +697,8 @@ export async function TeamAvailability({
   );
   // One reminder for everybody still missing who can answer on their own; the
   // people without an account are the leader's to answer for.
-  const missing = (rows.success ? rows.data : []).filter(
-    (r) => r.answer === "pending",
+  const missing = asked.filter(
+    (r) => r.answer === "pending" && !r.assigned && !changes.has(r.date),
   );
   const remindable = missing.filter((r) => r.has_account);
   const missingNames = [
@@ -681,24 +762,28 @@ export async function TeamAvailability({
           ))}
         </nav>
       )}
-      {!aboutDays && answer}
       {sent && !failed ? (
         <>
           <details
             className="ask-fold"
-            open={!!base || aboutDays || !!(error && errorMessages[error])}
+            // A link to a panel inside opens it before the script runs.
+            suppressHydrationWarning
+            open={!!base || !!firstDay || aboutDays || (aboutAsk && !!refusal)}
           >
             <summary>Preguntar por más días</summary>
-            {askForms}
+            {askCard}
           </details>
+          {aboutAsk && !error && answer}
           {results}
           {reminder}
+          {aboutReminder && answer}
           <TeamAbsences people={absentPeople} />
           {offered}
         </>
       ) : (
         <>
-          {askForms}
+          {askCard}
+          {aboutReminder && answer}
           <TeamAbsences people={absentPeople} />
           {offered}
           {results}
@@ -708,12 +793,13 @@ export async function TeamAvailability({
   );
 }
 
-/** Posts per date of the meetings ahead. A complement: unread means no warning. */
-async function upcomingPosts(
+type MeetingAhead = { id: string; date: string; status: string };
+
+/** Every meeting from today on, also the cancelled ones; unread is none. */
+async function meetingsAhead(
   access: ApprovedAccess,
-  teamId: string,
   today: string,
-) {
+): Promise<MeetingAhead[]> {
   const listed = z
     .array(z.object({ id: z.uuid(), date: z.string(), status: z.string() }))
     .safeParse(
@@ -727,6 +813,78 @@ async function upcomingPosts(
           .limit(100)
       ).data,
     );
+  return listed.data ?? [];
+}
+
+/** The person this account is, to leave them out of who gets asked. */
+async function ownPerson(access: ApprovedAccess) {
+  const { data } = await access.client
+    .from("profiles")
+    .select("person_id")
+    .eq("org_id", access.orgId)
+    .eq("user_id", access.user.id)
+    .maybeSingle();
+  return (data?.person_id as string | null | undefined) ?? null;
+}
+
+const dayPostRows = z.array(
+  z.object({
+    person_id: z.uuid(),
+    date: z.string(),
+    role_name: z.string().nullable(),
+  }),
+);
+
+/**
+ * Per date, who already has a post or an activity with the team, and as what,
+ * drafts included. The same rule that leaves them out of the question. A
+ * complement: unread claims nothing.
+ */
+async function placedPeople(access: ApprovedAccess, teamId: string) {
+  const days = new Map<string, Map<string, string | null>>();
+  const read = dayPostRows.safeParse(
+    (
+      await readAll(
+        () =>
+          access.client.rpc("team_day_posts", {
+            p_team: teamId,
+            p_dates: null,
+          }),
+        ["date", "person_id", "role_name"],
+      )
+    ).data,
+  );
+  for (const row of read.data ?? []) {
+    const people = days.get(row.date) ?? new Map<string, string | null>();
+    const roles = [people.get(row.person_id), row.role_name].filter(Boolean);
+    people.set(row.person_id, roles.join(" y ") || null);
+    days.set(row.date, people);
+  }
+  return days;
+}
+
+const askedDays = z.array(
+  z.object({
+    date: z.string(),
+    change: z.enum(["cancelled", "moved"]),
+    moved_to: z.string().nullable(),
+  }),
+);
+
+/** The asked days that ask no more, and where their meeting went. */
+async function changedDays(access: ApprovedAccess, teamId: string) {
+  const read = askedDays.safeParse(
+    (await access.client.rpc("team_asked_days", { p_team: teamId })).data,
+  );
+  return new Map((read.data ?? []).map((d) => [d.date, d.moved_to]));
+}
+
+/** Posts per date of the meetings ahead. A complement: unread means no warning. */
+async function upcomingPosts(
+  access: ApprovedAccess,
+  teamId: string,
+  ahead: MeetingAhead[],
+) {
   const rehearsals = z
     .array(z.object({ id: z.uuid() }))
     .safeParse(
@@ -744,7 +902,7 @@ async function upcomingPosts(
     );
   // A rehearsal does not take the answers of that day.
   const skip = new Set((rehearsals.data ?? []).map((m) => m.id));
-  let meetings = (listed.data ?? []).filter(
+  let meetings = ahead.filter(
     (m) =>
       !skip.has(m.id) && m.status !== "finished" && m.status !== "cancelled",
   );

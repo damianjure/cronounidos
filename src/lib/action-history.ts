@@ -156,7 +156,7 @@ const words: Record<string, string> = {
   "notes:lost_team":
     "Una persona perdió el acceso a una nota por salir del equipo",
   "notes:lost_confirmation":
-    "Una persona perdió el acceso a una nota por perder su confirmación",
+    "Una persona perdió el acceso a una nota de una reunión",
   "notes:regained_confirmation": "Una persona recuperó el acceso a una nota",
   "lyrics:lyrics_changed": "Se corrigió la letra de una canción",
   "lyrics:lyrics_undone": "Se deshizo una corrección de letra",

@@ -51,8 +51,10 @@ it("pending and «Aún no lo sé» read the note; «No puedo» does not", async 
   expect(await canOpen(U.assigned, note)).toBe(true);
   await setStatus("unsure");
   expect(await canOpen(U.assigned, note)).toBe(true);
-  // Someone with no assignment in the meeting still does not read it.
-  expect(await canOpen(U.soundResp, note)).toBe(false);
+  // Someone with no assignment in the meeting still does not read it…
+  expect(await canOpen(U.streamCollab, note)).toBe(false);
+  // …except the Responsable of that team (owner, 29/12/2026).
+  expect(await canOpen(U.soundResp, note)).toBe(true);
   await setStatus("unavailable");
   expect(await canOpen(U.assigned, note)).toBe(false);
   // Declining and answering again brings the note back.

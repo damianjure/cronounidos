@@ -459,17 +459,39 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .main .ask-fold { margin-block: var(--space-4) var(--space-2); }
 .main .ask-fold > summary { font-weight: var(--weight-strong); }
 .main .ask-fold > summary ~ * { margin-top: var(--space-2); }
+.main .ask-fold + .notice { margin-bottom: var(--space-2); }
 .main .availability-dates { margin-block: 0 var(--space-2); }
-/* «Pedir días» comes back here with its answer: keep the panel off the edge. */
-#pedir-dias { scroll-margin-top: var(--space-4); }
-#pedir-dias > .notice { margin-bottom: 0; }
+/* «¿Qué querés preguntar?» (29/12/2026): one card, only the chosen option's panel is there. */
+.ask-card:has([name="ask-kind"][value="mes"]:checked) > [data-kind="dias"],
+.ask-card:not(:has([name="ask-kind"][value="mes"]:checked)) > [data-kind="mes"] { display: none; }
+.ask-kind { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ask-kind label { justify-content: center; min-width: 0; padding-inline: var(--space-1); text-align: center; }
+.ask-card > div > .notice { margin-block: var(--space-2) 0; }
+.ask-card > div > .muted { margin: 0; }
+.ask-card > div > nav { margin-bottom: var(--space-3); }
+.main .ask-card .field-grid { margin-block: var(--space-3) 0; }
+.main .ask-days-form { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.ask-days-form [hidden] { display: none; }
+.ask-who, .ask-functions { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ask-functions { gap: var(--space-2); margin-top: var(--space-3); }
+/* The live region waits empty without opening a gap of its own. */
+.ask-days-form > [role="status"]:empty { margin-top: calc(-1 * var(--space-3)); }
+.ask-days-form .notice { margin: 0; }
+.ask-who legend, .ask-functions legend { padding: 0; font-weight: var(--weight-strong); }
+.ask-who p { margin: 0; }
+.main .ask-days-form .page-help { margin: 0; }
+/* Links and answers come back here: keep the card off the edge. */
+#preguntar, #pedir-dias { scroll-margin-top: var(--space-4); }
 .main .availability-dates .fold-row > summary { grid-template-columns: 1fr auto auto; }
 .main .availability-dates .fold-row > summary::after { grid-column: 3; grid-row: 1; }
 .availability-dates .fold-row > summary > strong::first-letter { text-transform: uppercase; }
 .availability-counts { display: flex; gap: var(--space-1); }
+.availability-counts[hidden] { display: none; }
+.availability-counts .st > [aria-hidden] { display: inline-flex; align-items: center; gap: var(--space-1); }
 .availability-counts .st { white-space: nowrap; }
 .availability-answers { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); }
 .availability-answers :is(h3, p) { margin: 0; }
+.availability-answers p + .button { margin-top: var(--space-2); }
 .availability-answers h3 { font-size: var(--text-sm); color: var(--muted); }
 .availability-reminder { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
 .availability-reminder p { margin: 0; }

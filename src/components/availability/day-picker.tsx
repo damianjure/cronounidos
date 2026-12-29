@@ -22,6 +22,13 @@ const weekdayName = new Intl.DateTimeFormat("es-AR", {
   weekday: "short",
   timeZone: "UTC",
 });
+// What a pill is called out loud: «domingo 27 de diciembre».
+const dayName = new Intl.DateTimeFormat("es-AR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
 const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
 
 const noSubscribe = () => () => {};
@@ -35,16 +42,27 @@ export function DayPicker({
   days,
   today,
   allowExtra = true,
+  initial,
+  blocked = false,
   label,
   pendingText = "Consultando…",
+  more,
+  moreFields,
   children,
 }: {
   days: string[];
   today: string;
   allowExtra?: boolean;
+  /** A day chosen from the start; one that is not offered is added. */
+  initial?: string;
+  /** Nobody to ask with this choice: the reason goes in `children`. */
+  blocked?: boolean;
   /** Submit wording before the script runs (and the fallback without JS). */
   label: string;
   pendingText?: string;
+  /** Title of a fold with the free day and `moreFields`; without it, no fold. */
+  more?: string;
+  moreFields?: ReactNode;
   /** Fields that go between the days and the submit button. */
   children?: ReactNode;
 }) {
@@ -54,10 +72,24 @@ export function DayPicker({
     () => true,
     () => false,
   );
-  const [extras, setExtras] = useState<string[]>([]);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [added, setExtras] = useState<string[]>(
+    initial && !days.includes(initial) ? [initial] : [],
+  );
+  const [chosen, setSelected] = useState<Set<string>>(
+    new Set(initial ? [initial] : []),
+  );
   const [draft, setDraft] = useState("");
   const [empty, setEmpty] = useState(false);
+
+  // Where free days are not taken, the ones added before are set aside.
+  const extras = useMemo(() => (allowExtra ? added : []), [allowExtra, added]);
+  const selected = useMemo(
+    () =>
+      new Set(
+        [...chosen].filter((d) => days.includes(d) || extras.includes(d)),
+      ),
+    [chosen, days, extras],
+  );
 
   const headingId = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -85,20 +117,48 @@ export function DayPicker({
     setSelected((prev) => toggleMonth(prev, group));
   };
   const addDraft = () => {
-    const added = addExtraDay(
-      { offered: days, extras, selected },
-      draft,
-      today,
-    );
-    if (!added) return;
+    const next = addExtraDay({ offered: days, extras, selected }, draft, today);
+    if (!next) return;
     setEmpty(false);
-    setExtras(added.extras);
-    setSelected(added.selected);
+    setExtras(next.extras);
+    setSelected(next.selected);
     setDraft("");
   };
 
   const count = selected.size;
   const submitText = ready ? submitLabel(count, label) : label;
+
+  const extraDay = allowExtra && (
+    <div className="field day-picker-extra">
+      <label>
+        {ready ? "Agregar otro día" : "Otra fecha (opcional)"}
+        <input
+          type="date"
+          // Until the script runs, the field itself carries the date.
+          name={ready ? undefined : "extra"}
+          min={today}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && ready) {
+              e.preventDefault();
+              addDraft();
+            }
+          }}
+        />
+      </label>
+      {ready && (
+        <button
+          type="button"
+          className="day-picker-add"
+          disabled={!draft}
+          onClick={addDraft}
+        >
+          Agregar
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <>
@@ -136,6 +196,7 @@ export function DayPicker({
                       type="checkbox"
                       name="dates"
                       value={d}
+                      aria-label={dayName.format(at(d)).replace(",", "")}
                       checked={selected.has(d)}
                       onChange={() => toggle(d)}
                     />
@@ -154,36 +215,14 @@ export function DayPicker({
           );
         })}
       </div>
-      {allowExtra && (
-        <div className="field day-picker-extra">
-          <label>
-            {ready ? "Agregar otro día" : "Otra fecha (opcional)"}
-            <input
-              type="date"
-              // Until the script runs, the field itself carries the date.
-              name={ready ? undefined : "extra"}
-              min={today}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && ready) {
-                  e.preventDefault();
-                  addDraft();
-                }
-              }}
-            />
-          </label>
-          {ready && (
-            <button
-              type="button"
-              className="day-picker-add"
-              disabled={!draft}
-              onClick={addDraft}
-            >
-              Agregar
-            </button>
-          )}
-        </div>
+      {more ? (
+        <details className="page-help">
+          <summary>{more}</summary>
+          {extraDay}
+          {moreFields}
+        </details>
+      ) : (
+        extraDay
       )}
       {children}
       {empty && count === 0 && (
@@ -194,6 +233,7 @@ export function DayPicker({
       <div>
         <SubmitButton
           pendingText={pendingText}
+          disabled={blocked}
           onClick={(e) => {
             if (ready && count === 0) {
               e.preventDefault();

@@ -409,6 +409,10 @@ describe("the ficha", () => {
     admin: boolean;
     account?: boolean;
     name?: string;
+    // What person_private_sheet answers; null = not in the audience.
+    sheet?: unknown;
+    sheetError?: boolean;
+    noContact?: boolean;
   }) =>
     m.access.mockResolvedValue({
       state: "approved",
@@ -418,6 +422,10 @@ describe("the ficha", () => {
         rpc: async (name: string, args: { p_permission?: string }) => {
           if (name === "can_view_people")
             return { data: opts.view, error: null };
+          if (name === "person_private_sheet")
+            return opts.sheetError
+              ? { data: null, error: { code: "57014" } }
+              : { data: opts.sheet ?? null, error: null };
           if (
             name === "directory_team_references" ||
             name === "person_link_targets"
@@ -435,7 +443,9 @@ describe("the ficha", () => {
           c.select = c.eq = c.order = c.in = c.neq = () => c;
           const one: Record<string, unknown> = {
             people: person,
-            person_contacts: { email: "ana@x.test", phone: null },
+            person_contacts: opts.noContact
+              ? null
+              : { email: "ana@x.test", phone: null },
             memberships: {
               status: "approved",
               profiles: {
@@ -492,7 +502,8 @@ describe("the ficha", () => {
     expect(html).toContain("Cómo funciona");
     expect(html).toContain("no dan permisos");
     expect(html).not.toContain("El rol no da permisos.");
-    expect(html).toContain("Sin funciones");
+    // A reader gets no functions from the base: saying «Sin funciones» would be false.
+    expect(html).not.toContain("Sin funciones");
     expect(html).toMatch(
       /class="back-link"[^>]*href="\/personas\?view=personas"/,
     );
@@ -534,7 +545,119 @@ describe("the ficha", () => {
   });
   it("a person without account says so", async () => {
     mount({ view: true, admin: true, account: false });
-    expect(await render()).toContain("Sin cuenta vinculada");
+    const html = await render();
+    expect(html).toContain("Sin cuenta vinculada");
+    expect(html).toContain("Todavía sin cuenta");
+  });
+  describe("birthday, note and invitation", () => {
+    const sheet = {
+      own: false,
+      note: "Prefiere ensayar de tarde.",
+      birthday: { day: 14, month: 3, year: null },
+      accountBirthday: null as {
+        day: number;
+        month: number;
+        year: number | null;
+      } | null,
+      invitation: {
+        account: false,
+        request: null as unknown,
+        link: null as unknown,
+      },
+    };
+    const request = {
+      status: "pending",
+      sentAt: "2026-12-20T15:00:00Z",
+      expiresAt: "2999-12-27T15:00:00Z",
+      manage: null as string | null,
+    };
+    it("Admin, the Coordinador or the Responsable sees both, with a row to correct each", async () => {
+      mount({ view: true, admin: false, sheet });
+      const html = await render();
+      expect(html).toContain('aria-label="Cumpleaños y nota"');
+      expect(html).toContain("14/03");
+      expect(html).toContain("Prefiere ensayar de tarde.");
+      expect(html).toContain("Editar cumpleaños");
+      expect(html).toContain("Editar nota interna");
+    });
+    it("whoever is outside the audience sees no trace of them", async () => {
+      mount({ view: true, admin: false, sheet: null, noContact: true });
+      const html = await render();
+      for (const gone of ["Cumpleaños", "Nota interna", "nota", "cuenta"])
+        expect(html, gone).not.toContain(gone);
+    });
+    it("a failed read says so and offers no editing", async () => {
+      mount({ view: true, admin: true, sheetError: true });
+      const html = await render();
+      expect(html).toContain("No se pudieron cargar.");
+      expect(html).toContain("No se pudo consultar su invitación.");
+      for (const gone of [
+        "Editar cumpleaños",
+        "Editar nota interna",
+        "Sin nota",
+        "Sin cargar</dd><dt>Nota",
+      ])
+        expect(html, gone).not.toContain(gone);
+    });
+    it("a failed read is not announced to who may not be in the audience", async () => {
+      mount({ view: true, admin: false, sheetError: true, noContact: true });
+      const html = await render();
+      expect(html).not.toContain("No se pudieron cargar");
+      expect(html).not.toContain("Cumpleaños");
+    });
+    it("the birthday of the account shows who typed it and cannot be edited", async () => {
+      const from = (year: number | null) => ({
+        ...sheet,
+        accountBirthday: { day: 1, month: 12, year },
+      });
+      mount({ view: true, admin: true, sheet: from(1990) });
+      expect(await render()).toContain("01/12/1990");
+      mount({ view: true, admin: false, sheet: from(null) });
+      const html = await render();
+      expect(html).toContain("01/12");
+      expect(html).not.toContain("01/12/");
+      expect(html).not.toContain("14/03");
+      expect(html).toContain("Lo cargó Ana");
+      expect(html).not.toContain("Editar cumpleaños");
+      expect(html).toContain("Editar nota interna");
+    });
+    it("on their own ficha nobody sees that a note could exist", async () => {
+      mount({ view: true, admin: false, sheet: { ...sheet, own: true } });
+      const html = await render();
+      expect(html).toContain('aria-label="Cumpleaños"');
+      expect(html).not.toContain("Prefiere ensayar");
+      expect(html).not.toMatch(/nota/i);
+    });
+    it("the Coordinador sees where the invitation stands, and acts only if they may", async () => {
+      const at = (manage: string | null) => ({
+        ...sheet,
+        invitation: {
+          account: false,
+          request: { ...request, manage },
+          link: null,
+        },
+      });
+      mount({ view: true, admin: false, sheet: at(null) });
+      let html = await render();
+      expect(html).toContain("Invitación enviada el 20/12 · vence el 27/12");
+      expect(html).not.toContain('data-actions="1"');
+      mount({ view: true, admin: false, sheet: at(uid(30)) });
+      html = await render();
+      expect(html).toContain('data-actions="1"');
+    });
+    it("with an account there is no invitation to talk about", async () => {
+      mount({
+        view: true,
+        admin: false,
+        sheet: {
+          ...sheet,
+          invitation: { account: true, request, link: null },
+        },
+      });
+      const html = await render();
+      expect(html).not.toContain('aria-label="Acceso"');
+      expect(html).not.toContain("Invitación enviada");
+    });
   });
   it("names an unlinked account by what the person typed", async () => {
     mount({ view: true, admin: true, account: true, name: "Marta Ficticia" });

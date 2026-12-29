@@ -75,8 +75,6 @@ export const requestPositionRequest = z.object({
   version: z.coerce.number().int().positive(),
   teamId: z.uuid(),
   roleId: z.uuid(),
-  roleName: z.string().trim().min(1).max(120),
-  teamName: z.string().trim().min(1).max(120),
 });
 export const staffRequest = z.object({
   meetingId: z.uuid(),
@@ -86,9 +84,6 @@ export const staffRequest = z.object({
   expected: z.uuid().nullable(),
   status: status.nullable(),
   respondedAt: z.iso.datetime({ offset: true }).nullable(),
-  // Names of the post, to find the request that asked for it.
-  roleName: z.string().optional(),
-  teamName: z.string().optional(),
   ack: z.literal("yes"),
 });
 export const releaseRequest = staffRequest

@@ -129,10 +129,12 @@ describe("avisos de repertorio, material y pedidos", () => {
     const ans = noticeText(
       parse("request_answered", {
         person: "Beto",
-        message: "Necesitamos la letra",
+        message: "Va el jueves",
+        requestId: "33333333-3333-4333-8333-333333333333",
       }),
     );
     expect(ans.title).toBe("Beto respondió tu pedido");
+    expect(ans.detail).toContain("Va el jueves");
   });
 });
 
@@ -156,6 +158,11 @@ describe("destino de los avisos nuevos", () => {
       href: "/bandeja?tab=enviado",
       label: "Ver pedidos",
     });
+    // The notice says which request: Enviado opens on it.
+    const requestId = "33333333-3333-4333-8333-333333333333";
+    expect(noticeLink("request_answered", m, null, { requestId })?.href).toBe(
+      `/bandeja?tab=enviado#pedido-${requestId}`,
+    );
     expect(noticeLink("assigned", m)).toBeNull();
   });
 });

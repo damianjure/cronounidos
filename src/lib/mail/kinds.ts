@@ -217,6 +217,27 @@ const teamCancelledPayload = z.strictObject({
   teams: z.array(z.string().min(1)).min(1),
 });
 
+// «Dejó el equipo»: one mail with every post the person left, to the Responsable
+// of the team (or to whoever stands in for it). The database writes it when it
+// is sent, with the posts still open that the recipient may read. No reasons.
+const teamLeftPayload = z.strictObject({
+  person: z.string().min(1),
+  team: z.string().min(1),
+  posts: z
+    .array(
+      z.strictObject({
+        assignmentId: z.uuid(),
+        meetingId: z.uuid(),
+        title: z.string().min(1),
+        date: z.iso.date(),
+        time: z.string().min(1).optional(),
+        role: z.string().min(1).optional(),
+      }),
+    )
+    .min(1),
+  standIn: z.boolean().optional(),
+});
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -1235,6 +1256,63 @@ const teamCancelled: MailKind = {
   },
 };
 
+// Queued when someone is taken out of a team and leaves posts of published
+// meetings open. Each post leads to its own assignment sheet.
+const teamLeftPosts: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = teamLeftPayload.parse(payload);
+    const n = p.posts.length;
+    const left = count(n, "puesto", "puestos");
+    const subject = `${p.person} dejó ${p.team}: ${left} sin cubrir`;
+    const title = `${n === 1 ? "Quedó" : "Quedaron"} ${left} sin cubrir`;
+    const subtitle = `${p.person} dejó el equipo ${p.team}`;
+    const rows = p.posts.map((post) => ({
+      label: [dateLine(post.date), post.time, post.title]
+        .filter(Boolean)
+        .join(" · "),
+      value: post.role ?? "Un puesto",
+      link: {
+        label: "Buscar reemplazo",
+        href: `${origin}/cronograma/${post.meetingId}/personas?asignar=${post.assignmentId}`,
+      },
+    }));
+    const action = {
+      label: "Ver en tu Bandeja",
+      href: `${origin}/bandeja?tab=responder`,
+    };
+    const footer = p.standIn
+      ? `Te llega porque ${p.team} no tiene Responsable disponible.`
+      : `Te llega porque sos Responsable de ${p.team}.`;
+    return {
+      subject,
+      text: [
+        "Tu equipo",
+        title,
+        subtitle,
+        ...rows.flatMap((r) => [
+          "",
+          `${r.value}: ${r.label}`,
+          `${r.link.label}: ${r.link.href}`,
+        ]),
+        "",
+        `${action.label}: ${action.href}`,
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: `${subtitle}.`,
+        kicker: "Tu equipo",
+        title,
+        subtitle,
+        blocks: [{ kind: "rows", rows }],
+        action: { kind: "link", ...action },
+        footer,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
@@ -1249,4 +1327,5 @@ export const MAIL_KINDS: Record<string, MailKind> = {
   review,
   team_pending: teamPending,
   team_cancelled: teamCancelled,
+  team_left_posts: teamLeftPosts,
 };

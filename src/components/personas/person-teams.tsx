@@ -134,7 +134,8 @@ export function PersonTeams({
       detail: !team.active
         ? "Equipo archivado"
         : inTeam
-          ? names || "Sin funciones"
+          ? // Whoever may not read the functions gets none: that is not «Sin funciones».
+            names || (manage ? "Sin funciones" : undefined)
           : "No participa",
       badge: account
         ? level

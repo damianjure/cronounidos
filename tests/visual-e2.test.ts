@@ -150,9 +150,9 @@ describe("pre-existing audit findings 7, 8 and 9 (07/12/2026)", () => {
     expect(file).not.toContain('<p className="muted">Todavía no hay');
   });
   it("a person with no account says so with the empty state", () => {
-    const file = src("src/app/(interno)/personas/[id]/page.tsx");
-    expect(file).toMatch(/<EmptyState[\s\S]*?title="Sin cuenta vinculada"/);
-    expect(file).not.toContain('<p className="muted">Sin cuenta vinculada');
+    const file = src("src/components/personas/person-private.tsx");
+    expect(file).toMatch(/<EmptyState[\s\S]*?title="Todavía sin cuenta"/);
+    expect(file).not.toContain('<p className="muted">Todavía sin cuenta');
   });
   it("Mi servicio's pending queries link sits inside a paragraph", () => {
     const file = src("src/app/(interno)/mi-servicio/page.tsx");

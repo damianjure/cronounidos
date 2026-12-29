@@ -153,6 +153,17 @@ it("el enlace de Inicio llega a la fila exacta al abrir «Me piden»", async () 
   expect(row).toContain(personal.body);
   expect(html).not.toContain(`id="pedido-${notOwed.id}"`);
   expect(html).not.toContain(`id="pedido-${answered.id}"`);
+  expect(html).not.toContain("Elegir quién");
+  // The request of a post leads to choosing who covers it.
+  const post = renderToStaticMarkup(
+    createElement(RequestItem, {
+      request: { ...listed[0]!, aboutPost: true },
+      folder: "me-piden",
+    }),
+  );
+  expect(post).toContain(
+    `href="/cronograma/${listed[0]!.meetingId}/personas">Elegir quién</a>`,
+  );
 });
 
 it("un pedido y una invitación comparten la misma tarjeta y el total", async () => {

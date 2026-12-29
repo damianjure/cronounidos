@@ -6,8 +6,11 @@ import { asksMe } from "@/lib/entre-equipos";
 import { requestList } from "@/lib/music/repertoire";
 import { pendingReviewsSchema } from "@/lib/review-inbox";
 import {
+  leftPostsRead,
   parseNoticeList,
+  withLeftPosts,
   type AssignmentNotice,
+  type LeftPost,
   type NoticeKind,
 } from "@/lib/notifications/model";
 import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
@@ -106,9 +109,11 @@ export const NOTICE_ROLE: Record<NoticeKind, NoticeRole> = {
   alabanza_habilitada: L,
   lyrics_missing_reminder: L,
   availability_asked: R,
+  availability_answered: L,
   team_published: L,
   team_pending: L,
   team_cancelled: L,
+  team_left_posts: L,
 };
 
 /**
@@ -172,6 +177,8 @@ type LeerNotice = {
   cancelled: boolean;
   /** The meeting already happened or was finished. */
   past: boolean;
+  /** «Dejó el equipo»: meetings of its posts that no longer need anybody. */
+  closed?: Record<string, "cancelled" | "past">;
 };
 export type LeerData = {
   notices: LeerNotice[];
@@ -206,8 +213,17 @@ export async function loadLeerData(
     client.rpc("list_team_notes", { p_org: orgId }),
   ]);
   const failed = { notices: false, state: false, notes: false };
-  const all = noticeRead.error ? [] : parseNoticeList(noticeRead.data);
+  let all = noticeRead.error ? [] : parseNoticeList(noticeRead.data);
   failed.notices = !!noticeRead.error;
+  // The row of «dejó el equipo» names no meeting: its posts are asked each time,
+  // so one the person may no longer read is not there. Without them, the notice
+  // still says who left and how many posts.
+  if (all.some((n) => n.kind === "team_left_posts")) {
+    const read = await client.rpc("list_left_posts");
+    const parsed = leftPostsRead.safeParse(read.data);
+    if (read.error || !parsed.success) failed.state = true;
+    all = withLeftPosts(all, parsed.success && !read.error ? parsed.data : []);
+  }
   const parsedNotes = noteList.safeParse(noteRead.data);
   failed.notes = !!noteRead.error || !parsedNotes.success;
   // The database marks a note nobody opened as unread, its author included: one
@@ -231,7 +247,14 @@ export async function loadLeerData(
     (n) => n.assignment_id,
   );
   const swapIds = idsOf(asks(["planner_swap_request"]), (n) => n.assignment_id);
-  const meetingIds = idsOf(all, (n) => n.meeting_id);
+  const meetingIds = [
+    ...new Set(
+      all.flatMap((n) => [
+        ...(n.meeting_id ? [n.meeting_id] : []),
+        ...(n.payload_json.posts ?? []).map((post) => post.meetingId),
+      ]),
+    ),
+  ];
   const wants = (kind: NoticeKind) => all.some((n) => n.kind === kind);
   const [assignments, meetings, swaps, availability, requests, reviews] =
     (await Promise.all([
@@ -346,6 +369,13 @@ export async function loadLeerData(
       .map((m) => m.id),
   );
   open.closedMeetings = new Set([...cancelledIds, ...pastIds]);
+  const closedOf = (posts: LeftPost[]) => {
+    const closed: Record<string, "cancelled" | "past"> = {};
+    for (const { meetingId } of posts)
+      if (cancelledIds.has(meetingId)) closed[meetingId] = "cancelled";
+      else if (pastIds.has(meetingId)) closed[meetingId] = "past";
+    return closed;
+  };
   if (swaps) {
     if (swaps.error) unreadable();
     else
@@ -391,6 +421,9 @@ export async function loadLeerData(
           !!notice.meeting_id &&
           !cancelledIds.has(notice.meeting_id) &&
           pastIds.has(notice.meeting_id),
+        ...(notice.payload_json.posts
+          ? { closed: closedOf(notice.payload_json.posts) }
+          : {}),
       })),
     notes: allNotes.filter((n) => !n.archived && (!n.mine || n.unread)),
     archived: allNotes.filter((n) => n.archived),

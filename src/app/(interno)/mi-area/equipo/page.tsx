@@ -93,6 +93,7 @@ const consultErrors: Record<string, string> = {
   "consulta-permiso": "No tenés permiso para consultar a este equipo.",
   "consulta-asignada":
     "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
+  "consulta-nadie": "Ya tiene puesto. No hace falta preguntarle.",
   "consulta-guardar": "No se pudo consultar. Reintentá.",
 };
 
@@ -241,6 +242,7 @@ export default async function AreaTeam({
           error={params.error}
           titled={Boolean(titled)}
           from={params.desde}
+          day={params.dia}
           programTeamId={managed.find((x) => x.areaKey === "program")?.teamId}
         />
       </>

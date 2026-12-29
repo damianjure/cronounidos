@@ -17,6 +17,15 @@ const successes: Record<string, string> = {
   borrador:
     "Reemplazo guardado en borrador. Vale cuando Coordinación publique los cambios.",
   pedido: "Pedido enviado al equipo.",
+  "pedido-responsable": "Pedido enviado al Responsable del equipo.",
+  "pedido-coordinacion":
+    "El equipo no tiene Responsable con cuenta: el pedido fue a Coordinación.",
+  "pedido-administracion":
+    "El pedido fue a Admin: el equipo no tiene un Responsable que pueda abrir esta reunión.",
+  "pedido-propio":
+    "Puesto agregado. El pedido te queda a vos, en Bandeja › Responder.",
+  "pedido-cubierto":
+    "Puesto agregado y cubierto: lo tomó una persona que había dicho «Puedo».",
   preguntadas: "Pregunta enviada.",
   nota: "Nota guardada.",
   "nota-asignacion": "Nota para la persona guardada.",

@@ -1721,3 +1721,38 @@ Entrega 1 de [PLAN-ANTES-DE-TESTERS](PLAN-ANTES-DE-TESTERS.md), aprobada por el 
 - **Más:** debajo del nombre van todos los equipos, agrupados por nivel, y «Pastor» si corresponde.
 - **En vivo, antes de empezar:** cuenta respuestas, no personas: «14 respuestas pendientes».
 - **Reuniones habituales sin cargar:** «Guardá título, día, hora y equipos de una reunión que se repite, para no cargarlos cada vez.»
+
+### Pedidos y notas al equipo (aprobado el 29/12/2026)
+
+Entregas 2 y 3 del [plan](PLAN-ANTES-DE-TESTERS.md).
+
+- **Pedido de un puesto:** la tarjeta lleva «Elegir quién», que abre los puestos de esa reunión, además de la respuesta escrita. Cubierto el puesto, sale de «Responder» y quien lo pidió lee «Puesto cubierto: Bajo en Música.».
+- **La respuesta se lee en el aviso**, no la pregunta.
+- **Nota a un equipo sin nadie ese día:** antes de enviar dice «Nadie de Sonido tiene puesto ese día. La lee su Responsable.». Si no hay Responsable con cuenta, que no la va a leer nadie.
+
+### Disponibilidad del equipo (aprobado el 29/12/2026)
+
+Entrega 4 del [plan](PLAN-ANTES-DE-TESTERS.md).
+
+- **Un solo formulario:** «Días puntuales» o «Un mes entero».
+- **Cada día** muestra «Con puesto», con la función, y «Sin responder». A quien ya tiene puesto no se le pregunta.
+- **Día cancelado:** «Reunión cancelada. No hace falta.». Si cambió de día, ofrece volver a preguntar.
+- **Aviso a quien preguntó:** «Respondieron 3 de 5», un solo renglón que se actualiza. Con varios días agrega «Faltan 11 respuestas, contando cada día».
+
+### Alguien deja el equipo (aprobado el 29/12/2026)
+
+Entrega 5 del [plan](PLAN-ANTES-DE-TESTERS.md).
+
+- Un aviso por persona: «Hernán Castro dejó el equipo Música · Quedaron 2 puestos sin cubrir», y debajo un renglón por puesto con su enlace.
+- Un puesto que esa persona no puede ver cuenta en el número y no aparece en la lista.
+- En «Responder», un puesto sin cubrir de un borrador dice «Sin cubrir: Bajo, Batería»; los nombres quedan para las reuniones publicadas.
+
+### Ficha de la persona: cumpleaños, nota e invitación (aprobado el 29/12/2026)
+
+Entrega 6 del [plan](PLAN-ANTES-DE-TESTERS.md).
+
+- Bloque «Cumpleaños y nota», con «Editar cumpleaños» y «Editar nota interna». En la ficha propia es solo «Cumpleaños».
+- «Lo cargó Tomás» o «Lo cargaste vos» cuando la fecha viene de «Mi cuenta»; ahí no hay botón de editar.
+- Si la lectura falla: «No se pudieron cargar. Recargá la página para verlos o cambiarlos.», sin nada para editar: guardar vacío borra.
+- «Acceso», sin cuenta: «Invitación enviada el 20/12 · vence el 27/12», «Invitación vencida el 27/12» o «Todavía sin cuenta». El estado no confirma que el correo haya llegado.
+- **Funciones:** «Sin funciones» solo lo lee quien puede verlas; a los demás no se les dice nada.

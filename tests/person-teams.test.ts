@@ -110,3 +110,8 @@ it("a Responsable's functions are not offered to who only assigns", () => {
     "Solo esta persona o Admin puede cambiar sus funciones.",
   );
 });
+
+it("«Sin funciones» only shows to who may read the functions", () => {
+  expect(withRule(true, false, true)).toContain("Sin funciones");
+  expect(withRule(false, false, true)).not.toContain("Sin funciones");
+});

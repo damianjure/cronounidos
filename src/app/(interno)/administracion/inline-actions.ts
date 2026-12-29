@@ -101,6 +101,8 @@ async function invitationAction(
       message: "No se pudo completar. La invitación ya cambió de estado.",
     };
   revalidatePath("/personas");
+  // Also offered in the person's ficha.
+  revalidatePath("/personas/[id]", "page");
   return { ok: true, message: done };
 }
 export async function cancelDirectoryInvitation(
