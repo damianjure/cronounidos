@@ -177,7 +177,7 @@ describe("under the month", () => {
     expect(text).toContain("Te toca: Guitarra · Confirmado");
     expect(text).toContain("Te toca · Sin responder");
     expect(text).toContain(
-      "Faltan 8 de 13 confirmaciones · Falta un rol crítico",
+      "Faltan 8 de 13 confirmaciones · Falta un puesto crítico",
     );
     expect(text).toContain("Falta 1 confirmación");
     expect(text).toContain("Todo confirmado");

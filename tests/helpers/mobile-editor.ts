@@ -29,14 +29,14 @@ export async function openFirstActivityEditor(page: Page, mobile: boolean) {
   await select.click();
 }
 /**
- * The private note field. When the note is empty the editor shows «+ Nota
- * privada» instead (plan UI/UX 17/12/2026): tapping it opens the field.
+ * The note of the activity: «Nota para el equipo», or «Nota para Coordinación»
+ * without a team. When it is empty the editor shows «+ Nota para…» instead (plan
+ * UI/UX 17/12/2026): tapping it opens the field.
  */
 export async function privateNote(scope: Page | Locator) {
-  const field = scope.getByLabel("Nota privada", { exact: true });
+  const field = scope.getByLabel(/^Nota para (el equipo|Coordinación)$/);
   const add = scope.getByRole("button", {
-    name: "+ Nota privada",
-    exact: true,
+    name: /^\+ Nota para (el equipo|Coordinación)$/,
   });
   if (await add.isVisible()) await add.click();
   return field;

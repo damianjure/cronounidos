@@ -176,7 +176,7 @@ export function AgendaView({
 /** Who takes part, on one line under the name; nothing to say, no line. */
 function AgendaWho({ block: b }: { block: AgendaBlock }) {
   const guests = b.guests ?? [];
-  const parallel = sectionCount(b, "Actividades paralelas");
+  const parallel = sectionCount(b, "Actividades en simultáneo");
   const line = [
     peopleLabel(b.people),
     guests.length &&
@@ -185,7 +185,7 @@ function AgendaWho({ block: b }: { block: AgendaBlock }) {
         .map((g) => g.name)
         .join(", ")}${guests.length > 2 ? ` y ${guests.length - 2} más` : ""}`,
     b.teams.map((t) => t.name).join(", "),
-    parallel && countLabel(parallel, "paralela", "paralelas"),
+    parallel && `${parallel} en simultáneo`,
   ].filter(Boolean);
   // The dot stays with the word before it, so no line starts with one.
   return line.length > 0 && <small>{line.join("\u00a0· ")}</small>;

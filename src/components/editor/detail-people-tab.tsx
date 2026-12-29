@@ -215,8 +215,8 @@ export function DetailPeopleTab({
                 </small>
                 <input
                   className="guest-role"
-                  aria-label={`Rol de ${g.name}`}
-                  placeholder="Rol (ej.: Expositora)"
+                  aria-label={`Función de ${g.name}`}
+                  placeholder="Función (ej.: Expositora)"
                   maxLength={80}
                   value={g.role}
                   disabled={busy}
@@ -298,7 +298,7 @@ export function DetailPeopleTab({
                   !teamPosts[r.teamId ?? ""] && (
                     <select
                       className="guest-role"
-                      aria-label={`Rol de ${name}`}
+                      aria-label={`Función de ${name}`}
                       value={r.roleId ?? ""}
                       disabled={busy}
                       onChange={(e) =>
@@ -314,7 +314,7 @@ export function DetailPeopleTab({
                         })
                       }
                     >
-                      <option value="">Sin rol</option>
+                      <option value="">Sin función</option>
                       {roles.map((role) => (
                         <option key={role.id} value={role.id}>
                           {role.name}

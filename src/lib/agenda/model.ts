@@ -13,6 +13,7 @@ import {
   isHeaderBlock,
   FREE_TIME_NAME,
 } from "@/lib/editor/model";
+import { teamNoteLabel } from "@/lib/editor/team-note";
 
 export type AgendaPerson = { id: string; name: string; role: string };
 export type AgendaGuest = { name: string; role: string };
@@ -130,7 +131,7 @@ export function programSpan(
 // How many items a block has under one of its detail sections.
 export function sectionCount(
   block: Pick<AgendaBlock, "sections">,
-  title: "Canciones" | "Actividades paralelas",
+  title: "Canciones" | "Actividades en simultáneo",
 ) {
   return block.sections?.find((s) => s.title === title)?.items.length ?? 0;
 }
@@ -272,7 +273,7 @@ export function editorAgenda(
             ? [
                 {
                   id: "notes",
-                  title: "Indicaciones de la actividad",
+                  title: teamNoteLabel(!!b.teamId),
                   text: b.notes,
                 },
               ]

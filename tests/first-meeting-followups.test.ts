@@ -39,15 +39,15 @@ describe("after saving the roles", () => {
     const html = render([], "/personas/cargar");
     expect(html).toContain('href="/personas/cargar"');
     expect(html).toContain("Cargar personas");
-    expect(html).not.toContain("Guardar 0 roles");
+    expect(html).not.toContain("Guardar 0 funciones");
   });
   it("keeps the save button while roles are chosen", () => {
     const html = render(["Voz"], "/personas/cargar");
-    expect(html).toContain("Guardar 1 rol");
+    expect(html).toContain("Guardar 1 función");
     expect(html).not.toContain('href="/personas/cargar"');
   });
   it("keeps the save button when there is no next step", () => {
-    expect(render([])).toContain("Guardar 0 roles");
+    expect(render([])).toContain("Guardar 0 funciones");
   });
 });
 

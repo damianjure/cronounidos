@@ -184,10 +184,10 @@ describe("/personas: equipos y roles siguen la regla de la base", () => {
   it("con «Editar funciones» global sin alcance sobre el equipo: no ve cómo editarlo", async () => {
     mountRoles(false, false);
     const html = await render();
-    expect(html).toContain("Roles del equipo");
+    expect(html).toContain("Funciones del equipo");
     expect(html).not.toContain("Gestionar equipo");
-    expect(html).not.toContain("Agregar rol");
-    expect(html).not.toContain("Agregar rol general");
+    expect(html).not.toContain("Agregar función");
+    expect(html).not.toContain("Agregar función general");
     // Creating teams is still allowed; that button lives on the team list.
     const list = renderToStaticMarkup(
       await People({ searchParams: Promise.resolve({ view: "equipos" }) }),
@@ -199,8 +199,8 @@ describe("/personas: equipos y roles siguen la regla de la base", () => {
     mountRoles(true, false);
     const html = await render();
     expect(html).toContain("Gestionar equipo");
-    expect(html).toContain("Agregar rol");
-    expect(html).not.toContain("Agregar rol general");
+    expect(html).toContain("Agregar función");
+    expect(html).not.toContain("Agregar función general");
   });
 });
 
@@ -281,7 +281,7 @@ describe("/personas › Equipos: los números siguen lo que la cuenta puede leer
 
 describe("/personas: un rol en uso no se elimina", () => {
   const TEXT =
-    "Este rol está en uso y no se puede eliminar. Podés desactivarlo desde Editar.";
+    "Esta función está en uso y no se puede eliminar. Podés desactivarla desde Editar.";
   const refused = async (query: Record<string, string>) => {
     mount(true, true);
     m.params = new URLSearchParams(query);
@@ -303,7 +303,7 @@ describe("/personas: un rol en uso no se elimina", () => {
     expect(html.match(/role="alert"/g)).toHaveLength(1);
     const at = html.indexOf(TEXT);
     expect(html.lastIndexOf("directory-team-section", at)).toBeGreaterThan(-1);
-    expect(html.indexOf("Roles del equipo")).toBeGreaterThan(at);
+    expect(html.indexOf("Funciones del equipo")).toBeGreaterThan(at);
   });
 
   it("un rol general, que no tiene equipo, lo dice arriba", async () => {

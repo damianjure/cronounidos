@@ -1,4 +1,5 @@
 import { DRAFT_REQUIRED_MESSAGE } from "./review";
+import { exactDuration } from "./duration-step";
 import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { countLabel, searchText } from "./presentation";
@@ -161,10 +162,10 @@ const overflowFix = (
   block: number,
 ) => {
   if (sub.offsetSeconds < block)
-    return `poné su duración en ${block - sub.offsetSeconds} o menos`;
+    return `poné «Dura» en ${exactDuration(block - sub.offsetSeconds)} o menos`;
   if (sub.durationSeconds <= block)
-    return `poné su comienzo en ${block - sub.durationSeconds} o menos`;
-  return `poné su comienzo en 0 y su duración en ${block} o menos`;
+    return `poné «Empieza a los» en ${exactDuration(block - sub.durationSeconds)} o menos`;
+  return `poné «Empieza a los» en 0 min y «Dura» en ${exactDuration(block)} o menos`;
 };
 export const snapshotSchema = z
   .object({
@@ -223,7 +224,7 @@ export const snapshotSchema = z
         if (end > b.durationSeconds)
           ctx.addIssue({
             code: "custom",
-            message: `«${sub.title}» va del segundo ${sub.offsetSeconds} al ${end} y «${b.name}» dura ${b.durationSeconds}: ${overflowFix(sub, b.durationSeconds)}.`,
+            message: `«${sub.title}» va de ${exactDuration(sub.offsetSeconds)} a ${exactDuration(end)} y «${b.name}» dura ${exactDuration(b.durationSeconds)}: ${overflowFix(sub, b.durationSeconds)}.`,
             path: ["blocks", index, "subactivities"],
           });
         validateFields(sub.fieldSchema, sub.customFields, (msg) =>

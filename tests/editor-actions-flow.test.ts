@@ -348,7 +348,7 @@ describe("block operations", () => {
       1,
     );
     expect(env.toast).toHaveBeenCalledWith(
-      "Paralela agregada. Tocá la actividad para editarla.",
+      "Actividad en simultáneo agregada. Tocá la actividad para editarla.",
     );
   });
 

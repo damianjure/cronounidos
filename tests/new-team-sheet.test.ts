@@ -133,7 +133,7 @@ beforeEach(() => {
 describe("«Equipo nuevo»", () => {
   it("sends the roles, also the one typed and not added, then adds people", async () => {
     type(100, "Puerta");
-    tap("+ Otro rol");
+    tap("+ Otra función");
     type(100, "Sala");
     await send();
     expect(m.create).toHaveBeenCalledWith({

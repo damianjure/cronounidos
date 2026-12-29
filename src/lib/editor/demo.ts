@@ -31,7 +31,7 @@ export function demoEditor(): { snapshot: EditorSnapshot; catalog: Catalog } {
     catalog: {
       teams: [{ id: id(2), name: "Equipo ficticio" }],
       people: [{ id: id(3), name: "Alex Ejemplo" }],
-      roles: [{ id: id(4), name: "Rol de prueba", teamId: id(2) }],
+      roles: [{ id: id(4), name: "Función de prueba", teamId: id(2) }],
       blockTypes: [{ id: id(9), name: "Mensaje", fieldSchema: [] }],
       songs: [
         {

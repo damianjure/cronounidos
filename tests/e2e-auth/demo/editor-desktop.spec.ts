@@ -110,9 +110,9 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   await (await privateNote(page)).fill("Nota ficticia pendiente");
   await tab(page, "Personas").click();
   await tab(page, "Datos").click();
-  await expect(page.getByLabel("Nota privada", { exact: true })).toHaveValue(
-    "Nota ficticia pendiente",
-  );
+  await expect(
+    page.getByLabel("Nota para Coordinación", { exact: true }),
+  ).toHaveValue("Nota ficticia pendiente");
   // El aviso de salida por enlace es el diálogo propio (antes `window.confirm`):
   // el clic se cancela y pregunta; «Seguir editando» deja todo como estaba.
   const leaveDialog = page.getByRole("alertdialog", {
@@ -129,18 +129,18 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
     .click();
   await expect(leaveDialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/demo\/editor$/);
-  await expect(page.getByLabel("Nota privada", { exact: true })).toHaveValue(
-    "Nota ficticia pendiente",
-  );
+  await expect(
+    page.getByLabel("Nota para Coordinación", { exact: true }),
+  ).toHaveValue("Nota ficticia pendiente");
   const dialogSeen = page.waitForEvent("dialog");
   const reload = page.evaluate(() => window.location.reload());
   const dialog = await dialogSeen;
   expect(dialog.type()).toBe("beforeunload");
   await dialog.dismiss();
   await reload;
-  await expect(page.getByLabel("Nota privada", { exact: true })).toHaveValue(
-    "Nota ficticia pendiente",
-  );
+  await expect(
+    page.getByLabel("Nota para Coordinación", { exact: true }),
+  ).toHaveValue("Nota ficticia pendiente");
   await page
     .getByRole("button", { name: "Guardar ahora", exact: true })
     .click();
@@ -149,7 +149,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "+ Nota privada", exact: true }),
+    page.getByRole("button", { name: "+ Nota para Coordinación", exact: true }),
   ).toBeVisible();
   // «Cerrar sin guardar» sí navega fuera del editor cuando hay cambios sin guardar.
   await (await privateNote(page)).fill("Otra nota");
@@ -360,7 +360,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(show).toBeChecked();
   for (const hidden of [
     "Equipo principal",
-    "Nota privada",
+    "Nota para Coordinación",
     "Indicación para en vivo",
   ])
     await expect(page.getByLabel(hidden, { exact: true })).toHaveCount(0);
@@ -416,8 +416,8 @@ test("responsables: un toque agrega y saca, invitado de una sola vez y crear per
   await expect(section).toContainText("Invitado");
   await expect(count).toContainText("Responsables (2)");
   // The guest role is free text, not limited to team roles.
-  await page.getByLabel("Rol de Pr. Juan Ficticio").fill("Expositor");
-  await expect(page.getByLabel("Rol de Pr. Juan Ficticio")).toHaveValue(
+  await page.getByLabel("Función de Pr. Juan Ficticio").fill("Expositor");
+  await expect(page.getByLabel("Función de Pr. Juan Ficticio")).toHaveValue(
     "Expositor",
   );
   // Creating a person also adds them.

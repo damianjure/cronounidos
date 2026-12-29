@@ -269,5 +269,5 @@ export function rolesLabel(rows: ConfirmationRow[]) {
   const names = [
     ...new Set(rows.map((row) => row.roleName ?? row.teamName).filter(Boolean)),
   ];
-  return names.length ? names.join(", ") : "Sin rol";
+  return names.length ? names.join(", ") : "Sin función";
 }

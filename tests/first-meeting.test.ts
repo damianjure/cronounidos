@@ -17,7 +17,7 @@ it("proposes the next Sunday, never today", () => {
 });
 
 it("starts with the roles and moves on as steps get done", () => {
-  expect(firstMeetingCard(empty).action.label).toBe("Cargar los roles");
+  expect(firstMeetingCard(empty).action.label).toBe("Cargar las funciones");
   const roles = { count: 8, teams: 4 };
   expect(firstMeetingCard({ ...empty, roles }).action.label).toBe(
     "Cargar personas",
@@ -39,7 +39,7 @@ it("says who loads the roles this person cannot", () => {
     lockedTeams: ["Música", "Sonido"],
   });
   expect(card.steps[0]!.detail).toBe(
-    "Música y Sonido: los carga Admin o su responsable",
+    "Música y Sonido: las carga Admin o su responsable",
   );
   expect(card.action.label).toBe("Cargar personas");
 });
