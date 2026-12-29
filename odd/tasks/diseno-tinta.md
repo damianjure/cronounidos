@@ -35,4 +35,5 @@ Entrega: commits por parte, sin push ni PR hasta el OK del propietario. Pruebas:
 
 - 28/12/2026 · Recorrido local (T6): 5 cuentas inventadas a 360 px en claro (230 vistas), 3 en oscuro (138), 2 a 1280 px en claro y oscuro (184); sin errores ni desbordes. En vivo con la reunión corriendo en tres momentos (normal, últimos 2 minutos, pasado). Menús, hojas, diálogo de cierre, aviso y día con dos actividades.
 - Fallas halladas y corregidas: enlaces de los menús negros sobre negro en claro (`tests/dark-layers.test.ts`), manija tapada por «Mover» en escritorio, texto cortado en Escenario con demora larga, lista de reuniones pegada al borde, nombres de dos líneas encima de la fecha.
-- Falta: celular real, solo con el OK del propietario. Push, PR y publicación sin autorizar.
+- 28/12/2026 · Celular real (S23, Chrome, con el OK del propietario): 5 cuentas inventadas, 2 en claro y 3 en oscuro (230 vistas), sin errores ni desbordes; En vivo y Escenario con la reunión corriendo; menús, hoja de agregar, ficha y «Publicar» abiertos con toques, en claro y oscuro. Sin fallas nuevas.
+- Falta: push, PR y publicación, sin autorizar. No se corrió el e2e con cuenta.
