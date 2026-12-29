@@ -819,6 +819,14 @@ Ingreso, registro, recuperar y clave nueva. Aprobado por el propietario el 12/12
 
 ## Parte 6 · Inicio, Avisos y Mi servicio
 
+### Inicio en itinerario — 28/12/2026
+
+Aprobado por el propietario sobre bocetos ([wireframes/exploracion-ui](wireframes/exploracion-ui/)). Cambia el aspecto y dónde va cada fecha, no qué se muestra a cada rol.
+
+- **La tarjeta de «Ahora» es oscura en los dos temas** y muestra el recuadro del día, el nombre, el puesto y los botones de respuesta.
+- **Con dos cosas el mismo día, la tarjeta es el día:** la primera queda abierta con sus botones y la otra va en un renglón (hora, nombre, puesto y respuesta) que la abre. «Tus fechas» no la repite.
+- **«Tus fechas» y «Próximas»:** un renglón por fecha con los días que faltan a la derecha.
+
 Lo que ve cada persona al abrir la app: qué le toca, qué le piden y cómo responde.
 
 ### Bandeja y simplificar por rol — adoptado el 21/12/2026
@@ -960,6 +968,14 @@ Aprobado por el propietario sobre capturas a 360 px, claro y oscuro. En «Person
 
 
 ## Parte 7 · Cronograma, Calendario y la reunión
+
+### Programa en cápsulas — 28/12/2026
+
+Aprobado por el propietario sobre bocetos. El Programa y el editor muestran lo mismo que antes; cambia cómo se ve cada actividad.
+
+- La hora a la izquierda, la cápsula del color del equipo y, al lado, el nombre, las personas, el equipo y la duración. La cápsula es más alta cuanto más dura la actividad. Va rellena si la persona o su equipo participan.
+- Las partes de una actividad se despliegan debajo, como antes.
+- Descansos y actividades sin equipo van en gris.
 
 La lista de reuniones, el calendario y las pantallas de cada reunión: Programa, Personas, Cierre y Compartir.
 
@@ -1253,6 +1269,15 @@ Aprobado por el propietario el 18/12/2026 sobre boceto (`docs/wireframes/publica
 - **El guardado se ve automático.** Mientras espera el autoguardado (4 s) el título sigue diciendo el estado de la reunión («Borrador · sin publicar», etc.), no «Cambios sin guardar». En la barra, donde estaba «Guardar ahora» hay un texto de estado (`.editor-save-status`): «Guardando…» con cambios pendientes o guardando, «Guardado» al terminar. Si un guardado falla: «No se guardó» en rojo (`--danger`) y el botón «Reintentar». El botón manual «Guardar ahora» / «Guardado ✓» se conserva donde no hay autoguardado (modo demo) y con «Guardado sin confirmar». **Reemplaza la decisión del 24/11/2026** (ver `docs/DESIGN-HISTORIAL.md`): «Guardar ahora» ya no aparece mientras haya algo para guardar. No cambian el aviso al salir con cambios, la copia local ni que «Publicar» guarde primero lo pendiente. Si otra persona guardó antes (23/12/2026), «Reintentar» no aparece porque volvería a fallar: junto al título queda «No se guardó» y el aviso trae «Recargar» y, si hay cambios, «Lo que cambiaste acá se pierde al recargar.»
 
 ## Parte 8 · En vivo
+
+### En vivo en franjas — 28/12/2026
+
+Aprobado por el propietario sobre bocetos. Reemplaza la tarjeta violeta de «Ahora» y el pliegue único de «Después» (17/12/2026). Los controles y permisos no cambian.
+
+- **«Ahora»** es una franja de ancho completo del color del equipo, con el reloj en Nunito redondeada.
+- **«Sigue»** queda siempre abierta, con quién va y las indicaciones. **«Después»** es una franja por actividad, cerrada, que se abre al tocar.
+- **Últimos dos minutos:** «Prepararse»; el reloj se achica y crece lo que sigue. Pasada la hora, lo dice con texto y no solo con color.
+- La Vista escenario usa las mismas franjas y letras, en grande.
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.
 

@@ -19,16 +19,20 @@ Entrega: commits por parte, sin push ni PR hasta el OK del propietario. Pruebas:
 
 ## Tasks
 
-- [ ] T1 · S2, S3, S4, S5 · tokens, tonos, capas y letra · inline
-- [ ] T2 · S6 · Inicio y filas con días · inline
-- [ ] T3 · S7 · Programa y editor en cápsulas · inline
-- [ ] T4 · S8 · En vivo y Escenario en franjas · inline
-- [ ] T5 · S9 · resto de pantallas por rol · inline
-- [ ] T6 · S1, S10 · recorrido local por rol, claro y oscuro, 360 y 1280 px · inline
-- [ ] T7 · DESIGN.md, DECISIONS.md, STATUS.md y PENDIENTES.md · inline
+- [x] T1 · S2, S3, S4, S5 · tokens, tonos, capas y letra · inline · 35a1615
+- [x] T2 · S6 · Inicio y filas con días · inline · 35a1615
+- [x] T3 · S7 · Programa y editor en cápsulas · inline · 35a1615
+- [x] T4 · S8 · En vivo y Escenario en franjas · inline · 35a1615
+- [x] T5 · S9 · resto de pantallas por rol · inline · 35a1615
+- [x] T6 · S1, S10 · recorrido local por rol, claro y oscuro, 360 y 1280 px · inline
+- [x] T7 · DESIGN.md, DECISIONS.md, STATUS.md y PENDIENTES.md · inline
 
 ## Log
 
 - L1 (28/12/2026), pedido original: «commiteá los bocetos Hace el cambio en la app. Primero hacelo local a ver cómo queda y hace un recorrido de toda la app. Y después, solo das el ok ahí, hagamos el cambio en el celular. ¿Te parece?»
 - L2: bocetos commiteados en 214ce0d. `por-rol.html` va sin las capturas del «antes» (regla 9 de `AGENTS.md`).
 - L3: `scripts/mapa/check.mjs` encontró la paleta vigente «Grafito y Ciruela» (`docs/DECISIONS.md:1222`) y seis tonos de equipo (`src/lib/team-tone.ts`). Este pedido las reemplaza.
+
+- 28/12/2026 · Recorrido local (T6): 5 cuentas inventadas a 360 px en claro (230 vistas), 3 en oscuro (138), 2 a 1280 px en claro y oscuro (184); sin errores ni desbordes. En vivo con la reunión corriendo en tres momentos (normal, últimos 2 minutos, pasado). Menús, hojas, diálogo de cierre, aviso y día con dos actividades.
+- Fallas halladas y corregidas: enlaces de los menús negros sobre negro en claro (`tests/dark-layers.test.ts`), manija tapada por «Mover» en escritorio, texto cortado en Escenario con demora larga, lista de reuniones pegada al borde, nombres de dos líneas encima de la fecha.
+- Falta: celular real, solo con el OK del propietario. Push, PR y publicación sin autorizar.

@@ -1231,6 +1231,8 @@ Aprobado por el propietario con la maqueta de Crono y de la reunión. Solo prese
 
 ## Paleta Grafito y Ciruela — 14/12/2026
 
+> Reemplazada el 28/12/2026 por «Diseño Tinta», al final de este documento.
+
 El propietario confirmó que Grafito y Ciruela es la identidad de la app y reemplaza Tinta y celeste. Los tokens vigentes se mantienen en `src/app/tokens.css`. La selección se indica con fondo y texto, con ciruela más moderada en modo oscuro. En vivo conserva el violeta y los estados mantienen sus significados. Esta decisión se limita al sistema de diseño. Los cinco cambios de pantalla aprobados siguen en propuesta.
 
 ## Paleta «Tinta y celeste» — 25/11/2026
@@ -1771,3 +1773,14 @@ Decidido por el propietario.
 - Hay una clave por iglesia. Solo Admin la crea, la regenera o la anula, y se muestra una sola vez.
 - La clave va en **Administración › Iglesia**, no en Calendario: no todos van a usar ProDeck y no tiene que ocupar una pantalla de uso diario.
 - Nunca salen borradores, notas, indicaciones, nombres de personas o invitados, mensajes, anuncios, archivos ni enlaces internos.
+
+## Diseño Tinta — 28/12/2026
+Decidido por el propietario sobre los bocetos de [wireframes/exploracion-ui](wireframes/exploracion-ui/), con ocho estilos comparados. Es solo presentación: no cambian datos, permisos ni rutas.
+- **Una forma para cada cosa:** una fecha es un renglón de itinerario, un equipo es una cápsula, En vivo va en franjas, y buscar o cargar es una lista simple.
+- **Inicio:** la tarjeta oscura es lo primero; el resto, renglones con los días que faltan. Con dos cosas el mismo día, la tarjeta es el día y la segunda va en un renglón adentro.
+- **En vivo:** «Sigue» queda siempre abierto y lo demás en franjas que se abren al tocar. En los últimos dos minutos dice «Prepararse» y crece lo que sigue.
+- **Paleta Tinta:** reemplaza Grafito y Ciruela. El color queda para equipos (ocho tonos) y estados. El fondo oscuro es lavado y el claro no encandila.
+- **Carteles, menús y hojas siempre oscuros; aviso corto negro en claro y lavado en oscuro; borde en todos.**
+- **Letra redondeada** en los números y títulos de En vivo y Escenario (Nunito, junto a la que ya se usaba).
+- **«Seguir editando»** es el botón principal de «¿Cerrar sin guardar?».
+- Quedan afuera el ingreso y el logo.
