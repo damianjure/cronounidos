@@ -18,8 +18,7 @@ export function HomeNow({
   nextMeeting,
   nextCard,
   canEdit,
-  readyAreas,
-  totalAreas,
+  areas,
   pendingTeamsHref,
   staff,
   ahora,
@@ -43,8 +42,7 @@ export function HomeNow({
   | "nextMeeting"
   | "nextCard"
   | "canEdit"
-  | "readyAreas"
-  | "totalAreas"
+  | "areas"
   | "pendingTeamsHref"
   | "staff"
   | "ahora"
@@ -72,8 +70,7 @@ export function HomeNow({
           meeting={nextMeeting}
           card={nextCard}
           canEdit={canEdit}
-          readyAreas={readyAreas}
-          totalAreas={totalAreas}
+          areas={areas}
           pendingTeamsHref={pendingTeamsHref}
         />
       )}

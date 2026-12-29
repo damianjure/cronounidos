@@ -66,6 +66,8 @@
 /* Escenario: read from the back of the room, so the band takes the screen. */
 .live-stage { gap: 0; }
 .live-stage-actions { padding-top: var(--space-3); }
+/* «Sigue» is always whole: if anything has to give, it is never this band. */
+.live-stage > * { flex-shrink: 0; }
 .live-stage .live-band { margin-inline: calc(-1 * var(--space-4)); }
 .live-stage .live-now { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: var(--space-2); }
 .live-stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
@@ -75,7 +77,7 @@
 .live-stage .live-band > h2.live-stage-now { font-size: var(--text-live-stage-now); line-height: var(--leading-display); }
 .live-stage-timer { font-size: var(--text-live-stage-timer); }
 .live-stage .live-columns .live-stage-timer { font-size: var(--text-live-stage-timer); }
-.live-stage:has(.live-next[data-prepare]) .live-stage-timer { font-size: var(--text-live-hero-timer); }
+.live-stage:has(.live-next[data-prepare]) .live-stage-timer { font-size: var(--text-live-stage-hero); }
 /* A long status wraps: it is never cut. */
 .live-stage-status { min-width: 0; min-height: 40px; display: inline-flex; align-items: center; white-space: normal; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--band-shade); font-size: var(--text-xl); font-weight: var(--weight-bold); }
 .live-stage-status[data-long] { border-radius: var(--radius); }
@@ -85,3 +87,24 @@
 .live-stage .live-next[data-prepare] > .live-stage-next { font-size: var(--text-live-stage-now); }
 .live-stage-next-note { font-size: var(--text-live-stage-note); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .live-band > .field { margin-block: var(--space-2) var(--space-4); }
+/* A short phone: what frames the clock tightens first. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .live-stage .live-now { gap: var(--space-1); }
+  .live-stage-status { min-height: 32px; font-size: var(--text-md); }
+  .live-stage-timer { line-height: 1; }
+}
+/* A phone lying down has no height to stack: «Ahora» and «Sigue» side by side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .live-stage[open] { display: grid; grid-template: auto auto minmax(min-content, 1fr) auto / minmax(0, 3fr) minmax(0, 2fr); }
+  .live-stage > :is(.live-stage-top, .live-stage-message, .live-stage-actions) { grid-column: 1 / -1; }
+  .live-stage-top { grid-row: 1; }
+  .live-stage-message { grid-row: 2; }
+  .live-stage > .live-band { grid-row: 3; }
+  .live-stage-actions { grid-row: 4; }
+  .live-stage > .live-now { grid-column: 1; margin-right: 0; gap: 0; }
+  .live-stage .live-tag, .live-stage-meta, .live-stage-next-note { font-size: var(--text-md); }
+  .live-stage-status { min-height: 32px; font-size: var(--text-md); }
+  .live-stage .live-now > .live-stage-timer { line-height: 1; }
+  .live-stage .live-band > .live-stage-next { font-size: var(--text-live-stage-next); }
+  .live-stage > .live-band:not(.live-now) { grid-column: 2; margin-left: 0; align-content: center; }
+}
