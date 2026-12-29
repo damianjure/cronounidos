@@ -2249,3 +2249,52 @@ No están hechos. Se retiran con el mismo criterio.
 ## Movido el 28/12/2026 desde PENDIENTES.md (enlace de una reunión)
 
 - [x] ~~Compartir una reunión publicada en un chat de WhatsApp real y ver la imagen, el título y el horario.~~ Hecho el 28/12/2026: el propietario mandó el enlace por WhatsApp y la imagen sale bien, después de corregir su dirección repetida (PR 657). (enlace de una reunión, 27/12/2026)
+
+## Movido el 29/12/2026 desde PENDIENTES.md (orden de la lista)
+
+Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta. El resumen anterior decía:
+
+> **Resumen (28/12/2026):** 214 abiertos: 4 en «Ahora», 2 por decidir, 145 de código, 42 para probar en celular o cuenta real, 19 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 21/12/2026 se revisaron todos contra el código; el 22/12/2026, solo lo que cambió desde entonces: se tacharon los ya hechos, se unieron los repetidos y lo terminado pasó al historial. El 24/12/2026 se revisaron de nuevo contra el código los de código y pruebas, y 56 pasaron al historial. El 26/12/2026 se revisaron otra vez y el propietario aprobó sacar 102: hechos, repetidos y los que no conviene hacer. Ese día se hicieron además los 23 arreglos elegidos para antes de los testers y doce cambios más de pantallas. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+
+### Antes en «Ahora»
+
+- [x] ~~Barra inferior con letra grande (F8-04).~~ Hecho el 26/12/2026: probado en el Samsung S23 con el ajuste del sistema a 1,3 y a 2; los nombres se ven enteros, el título no queda debajo de «+» y «SÁB» entra en su cuadro.
+  - Repetido en otra sección: Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11). (Segunda pasada corta en el celular, 19/11/2026)
+
+### Antes en «Prueba completa por rol (24/12/2026)»
+
+- [x] ~~Alta · «En vivo» abre la reunión equivocada cuando hay dos el mismo día: con una en curso a las 19:00, la barra abrió la de las 23:30 sin forma de cambiar. Elige la primera publicada de hoy y ordena solo por fecha, no por hora ni por la que está en curso (`src/lib/nav-context.ts`). Inicio y Reuniones muestran el mismo orden.~~ Hecho el 24/12/2026. Abre la que está en curso y, si ninguna, la más cercana por hora. Inicio, Equipo y Reuniones ordenan también por hora.
+- [x] ~~Alta · «No puedo» respondido en Inicio o Bandeja sigue «sin avisar» en Disponibilidad, y un toque lo pasa a «puedo». El 23/12 se resolvió solo para «Puedo» (`src/lib/availability/told-days.ts`).~~ Hecho el 24/12/2026. Los dos se ven. Si dos equipos preguntaron por el mismo día, un «Puedo» alcanza.
+- [x] ~~Alta · A quien ya no está en el equipo le siguen preguntando «¿Podés el…?»: responde, lee «Respuesta guardada» y el Responsable no lo ve. `list_my_availability_requests` no mira si sigue en el equipo; requiere una migración.~~ Hecho el 24/12/2026. La lista mira si sigue en el equipo (migración `20270218125800`); si vuelve, la pregunta vuelve.
+- [x] ~~Alta · Formularios que borran lo escrito cuando un campo tiene un error: Mis datos (el segundo «Guardar» deja el nombre viejo y dice «Datos guardados»), los links de una canción y «Agregar enlace» en el material de Multimedia. Ya existe `keep-form.tsx` para conservarlo. Revisar los que usan el mismo patrón, sin repetir en pantalla: `song-details-form`, `song-bpm-form`, `cross-team-request`, `parallel-program-form`, `my-message` y `program-invitations`.~~ Hecho el 24/12/2026. Mis datos, los tres formularios de una canción, «Tu mensaje», pedir un equipo, las invitaciones y los enlaces de Material y del setlist conservan lo escrito. `parallel-program-form` ya lo hacía.
+
+### Antes en «Recorrido final por rol, antes de los testers (23/12/2026)»
+
+- [x] ~~Alta · Aprobar una cuenta «Sin vincular» cuando la persona ya está cargada sin correo crea una segunda persona y los puestos quedan en la primera (`ensure_my_person`).~~ Hecho el 23/12/2026: la ficha pregunta «¿Ya está en el directorio?» y no deja aprobar sin responder. Compara nombre completo o correo; un nombre escrito distinto no se detecta.
+- [x] ~~Alta · Equipo desactivado: después de guardar, la casilla «Activo» vuelve tildada y otro «Guardar» lo reactiva (`directory-form.tsx`).~~ Hecho el 23/12/2026. «Necesaria», en las tareas de un equipo, tenía la misma causa y también se corrigió.
+- [x] ~~Alta · Conflicto en el editor: dice «Recargá» y el único botón es «Reintentar», que vuelve a fallar (`src/lib/editor/model.ts`).~~ Hecho el 23/12/2026: el aviso trae «Recargar» y dice que lo cambiado ahí se pierde; «Reintentar» no aparece.
+- [x] ~~Alta · Días que puedo: los días marcados se pierden sin aviso al salir sin «Avisar»; y después de «Puedo» en Inicio el calendario dice «sin avisar».~~ Hecho el 23/12/2026: pregunta «¿Salir sin avisar?» y muestra como «puedo» lo respondido en Inicio o Bandeja.
+- [x] ~~Agregar una canción al setlist propone la actividad «Previa»; ahí no aparece en el Programa y no se puede mover.~~ Hecho el 23/12/2026: la primera vez se elige y después propone la última usada.
+- [x] ~~«Hacer responsable» no dice que mandó una propuesta; el botón queda igual.~~ Hecho el 23/12/2026: avisa «Propuesta enviada» y, mientras espera, la ficha dice «Falta que la acepte» en lugar del botón.
+- [x] ~~Agregar una persona por correo sale bien y muestra «Ya está en este equipo», como si fallara.~~ Hecho el 23/12/2026: quien se acaba de agregar ya no cuenta como repetido.
+- [x] ~~Suspendida: «Guardar acceso» es el botón principal y siempre falla; el que sirve es «Reaprobar acceso».~~ Hecho el 23/12/2026: queda solo «Reaprobar acceso», como botón principal.
+- [x] ~~Alta · Admin no tiene en pantalla cómo llegar a «Enlace o QR» de un equipo ni a los permisos de un Integrante («Asignar puestos», «Manejar integrantes»): solo escribiendo la dirección, porque `mi-area/page.tsx` muestra «El equipo» solo a su Responsable. (los permisos, 24/12/2026)~~ Hecho el 24/12/2026: Admin ve «El equipo» en cualquier equipo, sin «Formaciones», que siguen siendo del Responsable.
+- [x] ~~Se puede crear el equipo «música» existiendo «Música».~~ Hecho el 24/12/2026 en la app; la base sigue frenando solo el nombre idéntico.
+- [x] ~~La misma reunión dice «2 de 16 confirmaron» en la lista y «5 de 12 puestos confirmados» en Personas.~~ Hecho el 24/12/2026: la lista cuenta puestos obligatorios, igual que Personas.
+
+### Antes en «En vivo»
+
+- [x] ~~Vivo, seguimiento: entre tarjetas hay 16 px y el Estándar pide 8, y los títulos «Ahora» y «Te toca» miden 20 px/700 contra 18/800 de la regla de títulos (`scripts/auditar-diseno.mjs`); ya estaba antes de la tanda de indicaciones. (Medición 19/12/2026)~~ Hecho con el diseño Tinta (PR 661): el seguimiento ya no tiene tarjetas sueltas, son franjas pegadas con su propia letra.
+
+### Antes en «Personas, equipos y permisos»
+
+- [x] ~~Reunión › Personas mide unos 4000 px a 360 y repite 10 veces «Proponer reemplazo» como botón principal: boceto antes de tocarla.~~ Rehecha el 22/12/2026: 1847 px. (Revisión general, 22/12/2026)
+- [x] ~~Correr `tests/e2e-auth/availability.spec.ts` con el Supabase local.~~ Corrida el 22/12/2026: la lista única pasa; se corta más adelante, en el aviso de la Bandeja (ver arriba). (Mi servicio, 21/12/2026)
+- [x] ~~Decidir si quien asigna en un equipo ve las fechas en que su Responsable no puede y si puede cambiarle las funciones.~~ Decidido el 24/12/2026: ve las fechas; las funciones solo las cambia esa persona o Admin (migración `20270218125500`).
+- [x] ~~«Guardar funciones» falla siempre para el Responsable de Programa en otro equipo y para un Integrante con «Asignar».~~ Decidido y hecho el 24/12/2026: pueden guardarlas (migración `20270218125600`). (Prueba de «Funciones de un Responsable», 24/12/2026)
+
+### Antes en «Diseño, textos y pantallas»
+
+- [x] ~~`DESIGN.md` se contradice (espaciado 24/32/48 en una sección y 12/8/20 en otra; título de sección 18 y 20) y describe Avisos, Pedidos, Notas y Respuestas como pantallas: dejar un estándar corto y vigente y pasar el resto al historial. `CLAUDE.md` todavía dice «aire 16/8/32». (auditoría general, 22/12/2026)~~ Hecho: el estándar es uno solo desde el 22/12/2026. El 29/12/2026 se corrigieron los nombres de pantallas y del menú que ya no existen, y `CLAUDE.md` ya no tiene la cifra vieja.
+- [x] ~~Revisar los toasts (avisos que aparecen y desaparecen: «Borrador creado», «Actividad agregada…», errores): ya usan solo tokens (`src/components/ui/sonner.tsx:31-34`); falta comprobar el contraste y el color por tipo (éxito, aviso, error), en claro y oscuro. Pedido del propietario el 12/12/2026. (Lista de Reuniones, 11/12/2026)~~ Hecho con el diseño Tinta (PR 661): borde verde si salió bien y amarillo si no se pudo; `tests/design-tokens.test.ts` exige 4,5:1 en el texto y 3:1 en el borde, en claro y oscuro.
+- [x] ~~Manija de arrastre de 28 px de ancho (regla: 44). (Pasada por el cronograma, 12/12/2026)~~ Hecho con el diseño Tinta (PR 661): medida el 29/12/2026 a 360 px en cinco reuniones, 44 × 44.

@@ -1,9 +1,9 @@
 ---
-name: Crono Unidos
-description: Reglas de diseño vigentes de Crono Unidos: identidad Tinta, tokens por función, escalas y una sola forma para cada componente. Los valores servidos viven en src/app/tokens.css.
+name: Crono US
+description: Reglas de diseño vigentes de Crono US: identidad Tinta, tokens por función, escalas y una sola forma para cada componente. Los valores servidos viven en src/app/tokens.css.
 ---
 
-# Sistema de diseño: Crono Unidos
+# Sistema de diseño: Crono US
 
 Este documento tiene las reglas que valen para **toda** la app. Es corto a propósito: una regla por cosa, sin historia.
 
@@ -34,7 +34,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 - **«Equipo», nunca «área»:** «Mi equipo», «Equipos listos 1 de 2», «Quitar del equipo», «Responsable del equipo». Lo vigila `tests/vocabulario.test.ts`.
 - **«Admin» es el rol** («Hablá con Admin», «Admin revisa tu cuenta»); «Administración» queda solo como título de la sección. No se escribe «administrador».
 - **«Planificación» no es un rol ni una sección; «Producción» no es un rol.**
-- **«Reunión» para el evento; «Cronograma» es la pantalla** («Buscala en Cronograma»). «Encuentro» no se usa.
+- **«Reunión» para el evento; «Reuniones» es la pantalla y su entrada en el menú** (10/12/2026). «Cronograma» queda solo en la ruta `/cronograma`. «Encuentro» no se usa.
 - **«Setlist», no «Repertorio» (decidido 09/12/2026):** la pantalla de canciones de una reunión se llama «Setlist»; la ruta `/repertorio/…` y los identificadores no se renombran.
 - **Errores:** en impersonal y con una sola fórmula, «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.» Sin «Supabase», «Auth», «membresía», «migraciones», «instancias» ni nombres de variables; si algo es del servicio, «Avisá a Admin».
 
@@ -48,16 +48,14 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Responsable de ese equipo | Coordinador de reunión |
 | Integrante de ese equipo | Integrante de Coordinación |
 | Pestaña de la reunión con los bloques en orden | Programa (no cambia) |
-| Campana y bandeja `/avisos` | Avisos |
-| Pantalla `/respuestas` | Responder |
+| Donde se responde y se leen los avisos (`/bandeja`) | Bandeja (pestañas Responder · Leer · Enviado) |
 | Rol especial de quien pastorea | Pastor (nunca «Consulta») |
 | Pestaña de `/personas` con las invitaciones | Invitaciones (nunca «Accesos») |
-| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Responder · Mi servicio · Equipo · Reuniones · Pedidos · Más. Siempre queda marcada una: la sección abierta o, si no está en la barra, «Más» (26/12/2026) |
+| Barra de abajo (21/12/2026) | Inicio · Bandeja · Reuniones · Más. El tercer lugar es «Equipo» para el Responsable de un equipo, y «En vivo» mientras hay una reunión en curso. Siempre queda marcada una: la sección abierta o, si no está en la barra, «Más» (26/12/2026) |
 | Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
 | Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 
-
-**«Responder» y «Avisos» (aprobado 13/12/2026, sobre capturas):** reemplaza lo escrito antes en este documento cuando dice «Avisos» para `/respuestas` o «Notificaciones» para `/avisos`. Los enlaces que llevan a responder dicen «Responder» (no «Responder en Avisos»), el de una respuesta ya dada «Cambiar respuesta», y en Mi servicio «Ver consultas en Responder». El bloque «Notificaciones» de Mi cuenta (hora del recordatorio de tareas) no cambia.
+**«Bandeja» (21/12/2026):** un solo lugar para responder, leer avisos y ver lo enviado; no hay campana. Reemplaza las pantallas «Responder», «Avisos» y «Pedidos»: sus direcciones viejas llevan a la pestaña que corresponde. El botón para contestar dice «Responder» y el de una respuesta ya dada, «Cambiar respuesta». El bloque «Notificaciones» de Mi cuenta no cambia.
 
 **Un solo nombre para cada cosa (22/12/2026, aprobado por el propietario):**
 
@@ -102,7 +100,7 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 | Tono de equipo N (0–7, texto/tinte/relleno) | `--team-N` / `--team-N-bg` / `--team-N-solid` | ciruela, petróleo, fucsia, azul, verde azulado, violeta, índigo, malva | los mismos, aclarados; el relleno no cambia |
 | Sin equipo | `--team-none` | igual a `--muted` | igual a `--muted` |
 | Aviso corto (fondo/texto) | `--toast-bg` / `--toast-fg` | `#0c0c0f` / `#ffffff` | `#4d4d58` / `#ffffff` |
-| Borde de lo que se abre encima (gris/bien/no se pudo/borrar/En vivo) | `--overlay-edge` / `-ok` / `-warn` / `-bad` / `-live` | `#9a9aa5` / `#7ddc9a` / `#f6c665` / `#ff9d94` / `#c4a5ff` | igual |
+| Borde de lo que se abre encima (gris/bien/no se pudo/borrar/En vivo) | `--overlay-edge` / `--overlay-ok` / `--overlay-warn` / `--overlay-bad` / `--overlay-live` | `#9a9aa5` / `#7ddc9a` / `#f6c665` / `#ff9d94` / `#c4a5ff` | igual |
 
 - **Equipos:** el tono sale del nombre del equipo, por orden alfabético entre los equipos de la iglesia, y es el mismo en toda la app (`src/lib/activity-tone.ts`, `TeamTonesProvider`). Una actividad lleva el tono de su equipo; una sin equipo o un descanso va en gris. El color siempre va junto al nombre y nunca es rojo, amarillo ni verde de estado.
 - **Estados y lateral:** `--danger` y `--sync-offline` son alias de `--status-red`; `--sync-online`, de `--status-green`. Las rayas `--coverage-stripe-*` y los primeros planos de los chips reutilizan los `--status-*` correspondientes. El lateral no tiene una barra de otro color y conserva la separación con `--line`.
@@ -126,7 +124,7 @@ No se escriben a mano radios, capas ni `44px`: se usa el token. Quedan fuera de 
 
 **Profundidad.** La tarjeta se separa del fondo por su color, sin línea. Sin gradientes decorativos ni texturas. Las sombras son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector.
 
-**Estado con color.** El acento de marca no sustituye verde, amarillo, rojo ni gris. Todo estado lleva texto además de color.
+**En vivo y Escenario van siempre en oscuro**, aunque la app esté en claro, y solo «Ahora» lleva de fondo el color del equipo (08/12 y 29/12/2026). El detalle está en [DESIGN-PANTALLAS › En vivo en franjas](docs/DESIGN-PANTALLAS.md#en-vivo-en-franjas--28122026).
 
 ## Estándar de pantalla
 
@@ -332,7 +330,7 @@ Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbo
 - **Agregar en serie (25/12/2026):** el campo desde el que se agregan varias cosas seguidas no se deshabilita ni pierde el foco al guardar, así el teclado queda abierto. Con el teclado abierto, ese campo queda a la vista, arriba de la barra inferior.
 - **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Mi cuenta → Este dispositivo y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
 - **Instalación PWA:** pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar el prompt.
-- **Icono y arranque de la app instalada** (aprobado por el propietario 08/12/2026): el arranque usa fondo oscuro (`background_color` y `theme_color` = `--bg` oscuro) y el icono es el de la marca del encabezado: glifo `Clock` en `--accent` sobre mosaico `--wash`, ambos del tema oscuro. Se regenera con `node scripts/generate-app-icons.mjs`.
+- **Icono y arranque de la app instalada** (aprobado por el propietario 08/12/2026): el arranque usa fondo oscuro (`background_color` y `theme_color` = `--bg` oscuro) y el icono es el de la marca del encabezado: glifo `Clock` en `--accent` sobre mosaico `--wash`, ambos del tema oscuro. Los archivos publicados son los del 21/12/2026, todavía en ciruela: no correr `node scripts/generate-app-icons.mjs` hasta decidir el logo, porque los pasaría a los colores de Tinta.
 - **Inicio** (el orden de «Ahora» lo reemplazó «Inicio y Avisos: seis arreglos», 04/12/2026): prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. «Mi espacio» lleva a Inicio protegido, no al login.
 - **Filtros y búsqueda:** compartibles sin nombres personales en la URL; los términos de búsqueda viven solo en la pestaña y se limpian al salir. `theme-color` usa el fondo resuelto claro/oscuro.
 - **Contacto del directorio:** correo/teléfono en formulario separado de nombres y Auth, con etiqueta `htmlFor/id` estable; ayuda y error enlazados por `aria-describedby`. Error conserva entradas, estado pendiente evita doble envío, éxito requiere persistencia comprobada; lectura y edición según permisos, nunca solo ocultación CSS. ([CONTACTOS-DIRECTORIO](docs/CONTACTOS-DIRECTORIO.md))

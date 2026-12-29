@@ -1,17 +1,17 @@
 ---
-name: Crono Unidos, diseño por pantalla
-description: Sistema de diseño único de Crono Unidos: identidad Grafito y Ciruela, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
+name: Crono US, diseño por pantalla
+description: Especificaciones de cada pantalla de Crono US, con su fecha y origen. Las reglas generales y la identidad vigente (Tinta) están en DESIGN.md; los valores servidos, en src/app/tokens.css.
 ---
 
 # Diseño por pantalla: especificaciones con fecha
 
 > **Desde el 22/12/2026 las reglas generales viven en [DESIGN.md](../DESIGN.md).** Este archivo es el documento anterior completo: conserva las especificaciones de cada pantalla y las decisiones con su fecha y origen. Sigue vigente para el detalle de una pantalla; si choca con `DESIGN.md`, manda `DESIGN.md`. Los cambios nuevos de una pantalla se anotan acá, en su Parte; una regla que vale para toda la app va en `DESIGN.md`.
 
-Este es el único documento de diseño, UI y UX visual del proyecto. Todo documento que hable de diseño enlaza aquí; las propuestas, auditorías y cierres anteriores se conservan como historial (ver «Documentos relacionados»).
+**Qué mirar en cada uno (29/12/2026):** los colores, el vocabulario y el menú vigentes están en `DESIGN.md`. Las partes 1 y 2 de este archivo describen la identidad anterior y quedan como historial. Las propuestas, auditorías y cierres anteriores están en «Documentos relacionados».
 
 ## Cómo leer este documento
 
-Este es el único documento de diseño del proyecto. Está ordenado de lo general a lo particular, como los sistemas de diseño de la industria (fundamentos → reglas → componentes → pantallas → proceso):
+Está ordenado de lo general a lo particular, como los sistemas de diseño de la industria (fundamentos → reglas → componentes → pantallas → proceso):
 
 | Parte | Qué responde | Quién la usa |
 | --- | --- | --- |
@@ -124,9 +124,11 @@ Qué es este documento, de dónde salen los valores y con qué palabras se nombr
 
 ### Estado y fuentes de verdad
 
-**Identidad vigente (decisión del propietario, 13/12/2026): Grafito y Ciruela, ajustada.** Reemplaza Tinta y celeste (25/11/2026). Claro: superficies grafito claro y acento ciruela. Oscuro: superficies grafito y acento ciruela claro. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](DECISIONS.md), «Paleta «Grafito y Ciruela», ajustada — 13/12/2026»; confirmada como identidad de la app el 14/12/2026 ([DECISIONS.md](DECISIONS.md#paleta-grafito-y-ciruela--14122026)).
+**Reemplazado por Tinta el 28/12/2026.** Los valores vigentes están en [DESIGN.md › Fundamentos visuales](../DESIGN.md#fundamentos-visuales) y en `src/app/tokens.css`; lo que sigue se conserva como historial.
 
-**Estado de implementación:** `src/app/tokens.css` sirve la paleta Grafito y Ciruela y los tokens violetas del vivo. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
+**Identidad del 13 al 28/12/2026: Grafito y Ciruela, ajustada** (decisión del propietario). Reemplazó Tinta y celeste (25/11/2026). Claro: superficies grafito claro y acento ciruela. Oscuro: superficies grafito y acento ciruela claro. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](DECISIONS.md), «Paleta «Grafito y Ciruela», ajustada — 13/12/2026»; confirmada como identidad de la app el 14/12/2026 ([DECISIONS.md](DECISIONS.md#paleta-grafito-y-ciruela--14122026)).
+
+**Estado de implementación:** `src/app/tokens.css` sirve Tinta desde el 28/12/2026. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
 
 | Qué | Dónde |
 |---|---|
@@ -193,6 +195,8 @@ Color, tipografía, escalas, profundidad y forma. Todo se define una vez en `src
 
 ### Tokens por función
 
+**Reemplazado por Tinta el 28/12/2026.** Los valores vigentes están en [DESIGN.md › Fundamentos visuales](../DESIGN.md#fundamentos-visuales) y en `src/app/tokens.css`; lo que sigue se conserva como historial.
+
 Los nombres de los tokens se conservan para que sigan resolviendo los consumidores existentes.
 
 | Función | Token | Claro | Oscuro |
@@ -227,6 +231,8 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 
 ### Paleta «Grafito y Ciruela», ajustada — aprobada el 13/12/2026
+
+**Reemplazado por Tinta el 28/12/2026.** Los valores vigentes están en [DESIGN.md › Fundamentos visuales](../DESIGN.md#fundamentos-visuales) y en `src/app/tokens.css`; lo que sigue se conserva como historial.
 
 Aprobada por el propietario sobre los [bocetos por rol](wireframes/ux-por-rol/README.md). Los valores están en «Tokens por función». Se conservan los colores de estado, salvo el rojo del tema oscuro (`#fd736a`, para no confundirse con el ciruela), y el violeta del vivo. No cambian pestañas, tamaños ni aire. El contraste lo vigilan `tests/design-tokens.test.ts`, `tests/contrast-tokens.test.ts` y `tests/team-tones.test.ts`.
 
