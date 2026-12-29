@@ -42,7 +42,9 @@ describe("nota de la actividad", () => {
     expect(tab(team, "")).toContain("+ Nota para el equipo");
     const html = tab(team, "Entrar suave");
     expect(html).toContain('aria-label="Nota para el equipo"');
-    expect(html).toContain("Puede leerla todo el equipo Música.");
+    expect(html).toContain(
+      "Pueden leerla todo el equipo Música, Coordinación y Admin.",
+    );
   });
 
   it("sin equipo: «Nota para Coordinación», y no promete un equipo", () => {

@@ -127,11 +127,13 @@ it("calls it «Nota para el equipo» and says who reads it, while writing", asyn
   withBlocks([block(1)]);
   const html = await render();
   expect(html).toContain('aria-label="Nota para el equipo"');
-  expect(html).toContain("Puede leerla todo el equipo Sonido.");
+  expect(html).toContain(
+    "Pueden leerla todo el equipo Sonido, Coordinación y Admin.",
+  );
   withBlocks([block(1)], false);
   const reading = await render();
   expect(reading).toContain("<h3>Nota para el equipo</h3>");
-  expect(reading).not.toContain("Puede leerla");
+  expect(reading).not.toContain("leerla todo el equipo");
 });
 it("goes back to the meeting, not to the list", async () => {
   withBlocks([block(1)]);

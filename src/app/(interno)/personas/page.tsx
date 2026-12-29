@@ -790,7 +790,11 @@ export default async function People({
                           ))}
                       </ul>
                       {!roles.some((r) => r.team_id === team.id) && (
-                        <p className="muted">Sin funciones definidas.</p>
+                        <p className="muted">
+                          {reads.has(null) || reads.has(team.id)
+                            ? "Sin funciones definidas."
+                            : "No podés ver las funciones de este equipo."}
+                        </p>
                       )}
                       {can(team.id, "edit") && (
                         <details>

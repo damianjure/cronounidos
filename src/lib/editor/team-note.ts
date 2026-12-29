@@ -11,5 +11,5 @@ export function teamNoteLabel(hasTeam: boolean) {
 /** Lo que se dice al escribirla. */
 export function teamNoteReaders(hasTeam: boolean, teamName?: string) {
   if (!hasTeam) return "Pueden leerla Coordinación y Admin.";
-  return `Puede leerla todo el equipo ${teamName ?? "de la actividad"}.`;
+  return `Pueden leerla todo el equipo ${teamName ?? "de la actividad"}, Coordinación y Admin.`;
 }
