@@ -3,7 +3,7 @@
 
 /* Floating layers: always dark (their tokens come from tokens.css) with an edge
    that shows on any page. It takes a color only when it means something. */
-:is(.detail-sheet:not(.detail-sheet-side), .block-picker, .confirm-dialog, .team-request-dialog, .menu-content, .overflow-menu-panel, .schedule-filter-sheet) { color-scheme: dark; border: 2px solid var(--layer-edge, var(--overlay-edge)); }
+:is(.detail-sheet:not(.detail-sheet-side), .block-picker, .confirm-dialog, .team-request-dialog, .menu-content, .overflow-menu-panel, .schedule-filter-sheet) { color: var(--text); color-scheme: dark; border: 2px solid var(--layer-edge, var(--overlay-edge)); }
 .detail-sheet:not(.detail-sheet-side), .schedule-filter-sheet { border-bottom: 0; }
 /* Only what the content needs, with the page still in sight above it. */
 .detail-sheet:not(.detail-sheet-side) { height: auto; }
@@ -270,3 +270,28 @@
   .section-tabs > :is(a, button) { padding-inline: var(--space-2-half); }
   .section-tabs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-1); border-radius: var(--radius-card); background: var(--panel); }
 }
+
+/* Details found walking every screen (28/12/2026). */
+/* A meeting name on two lines keeps its date below, never under it. */
+@media (max-width: 767px) { .main .schedule-row-main h3 a { padding-block: var(--space-3); min-height: 0; } }
+/* One own date: its days, the meeting and the answer. */
+.main .service-date { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.service-date p { margin: 0; font-size: var(--text-sm); }
+/* An activity that opens: its mark, its name, the arrow. */
+.main .fold-row > summary:has(> .team-dot) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.main .fold-row > summary:has(> .team-dot)::after { grid-column: 3; grid-row: 1; }
+.home-next-kicker .st { vertical-align: baseline; min-height: 0; padding-block: 0; }
+.diag-figures li { border-color: var(--card-edge); border-radius: var(--radius-card); }
+/* A long material scrolls: its activity's icon stays at the start. */
+.material-block > .capsule { align-items: flex-start; padding-top: var(--space-3); }
+.main .team-fold > summary:has(> .team-dot) { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
+.main .team-fold > summary:has(> .team-dot)::after { grid-column: 4; }
+/* With a mouse the row shows both ways to move it, one beside the other. */
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block { grid-template-columns: 46px auto minmax(0, 1fr) 44px 44px; grid-template-areas: "capsule time duration handle move" "capsule title title handle move" "capsule meta meta handle move"; }
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block.is-header { grid-template-columns: minmax(0, 1fr) 44px 44px; grid-template-areas: "title handle move" "meta handle move"; }
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .block-move-menu { grid-area: move; align-self: center; }
+}
+/* The list of meetings sits inside its card, not on its edge. */
+@media (min-width: 701px) { .shell:not([data-preview="mobile"]) .main.estandar:has(.schedule-bar) > .panel { padding-inline: var(--space-4); } }
+.schedule-meta:has(.team-bar) { align-items: flex-start; }

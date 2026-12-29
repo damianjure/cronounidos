@@ -30,8 +30,8 @@ export const DEFAULT_TONES = toneNames(
   ].map((name) => ({ id: name, name })),
 );
 
-const REST = /^(cafe|almuerzo|descanso|preparacion|break)(?!\p{L})/u;
-/** A break: a pause in the programme, no team's activity. */
+const REST = /^(cafe|almuerzo|descanso|preparacion|break|libre|tiempo libre)(?!\p{L})/u;
+/** A break or free time: a pause in the programme, no team's activity. */
 export const isBreak = (name: string) => REST.test(searchText(name));
 
 /**
