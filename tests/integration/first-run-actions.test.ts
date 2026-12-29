@@ -128,7 +128,7 @@ describe("an empty church", () => {
       isDraft: false,
       steps: [
         {
-          name: "Roles de los equipos",
+          name: "Funciones de los equipos",
           done: false,
           detail: "Qué hace cada persona",
         },
@@ -136,7 +136,7 @@ describe("an empty church", () => {
         { name: "Reunión", done: false, detail: "Actividades y puestos" },
         { name: "Publicar", done: false, detail: "Recién ahí se avisa" },
       ],
-      action: { label: "Cargar los roles", href: "/personas/roles" },
+      action: { label: "Cargar las funciones", href: "/personas/roles" },
     });
   });
 });
@@ -150,7 +150,7 @@ describe("who else sees the card, and failed reads", () => {
   it("names to the rest of Coordinación the teams they cannot load", async () => {
     const result = await card(U.programCollab);
     expect(result!.steps[0]!.detail).toMatch(
-      /^.*Música.* y .*: los carga Admin o su responsable$/,
+      /^.*Música.* y .*: las carga Admin o su responsable$/,
     );
     expect(result!.action.href).not.toBe("/personas/roles");
   });
@@ -183,7 +183,7 @@ describe("who else sees the card, and failed reads", () => {
   });
   it("leaves out the step it cannot read instead of guessing", async () => {
     for (const [table, step] of [
-      ["roles", "Roles de los equipos"],
+      ["roles", "Funciones de los equipos"],
       ["people", "Personas"],
     ] as const) {
       const result = await loadFirstMeeting(failing(table), org, TODAY);
@@ -256,7 +256,7 @@ describe("createRoles", () => {
           [w.teams.sound!, "CONSOLA"],
         ]),
       ),
-    ).toEqual({ message: "Elegí o escribí un rol que falte." });
+    ).toEqual({ message: "Elegí o escribí una función que falte." });
     expect(await count("roles")).toBe(before);
   });
   it("lets the team's Responsable add to their own team", async () => {
@@ -422,7 +422,7 @@ describe("loadFirstMeeting along the way", () => {
   it("marks roles and people as done and offers to arm the meeting", async () => {
     const result = await card(U.admin);
     expect(result!.steps[0]).toMatchObject({ done: true });
-    expect(result!.steps[0]!.detail).toMatch(/^\d+ roles en 2 equipos$/);
+    expect(result!.steps[0]!.detail).toMatch(/^\d+ funciones en 2 equipos$/);
     expect(result!.steps[1]).toMatchObject({
       done: true,
       detail: `${await count("people", `org_id='${org}' and active`)} cargadas`,
