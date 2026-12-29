@@ -8,6 +8,8 @@
 /* Only what the content needs, with the page still in sight above it. */
 .detail-sheet:not(.detail-sheet-side) { height: auto; }
 .menu-content, .overflow-menu-panel { border-radius: var(--radius-card); }
+/* A menu taller than the screen (a phone lying down) scrolls inside. */
+.menu-content { max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; }
 /* In En vivo they carry its violet; what deletes stays red. */
 :root:has([data-force-dark]) :is(.detail-sheet, .confirm-dialog, .menu-content) { --layer-edge: var(--live-now-bg); }
 .confirm-dialog:has(.confirm-actions .button-danger) { --layer-edge: var(--overlay-bad); }

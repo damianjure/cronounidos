@@ -101,8 +101,9 @@
   --text-live-timer: clamp(2.5rem, 10vw, 5rem);
   --text-live-hero-timer: clamp(4rem, 24vw, 7rem);
   --text-live-next-hero: clamp(1.5rem, 6vw, 2rem);
-  --text-live-stage-now: clamp(2rem, 9vw, 4.5rem);
-  --text-live-stage-timer: clamp(4rem, 30vw, 15rem);
+  --text-live-stage-now: clamp(1.75rem, min(8vw, 10dvh), 4.5rem);
+  --text-live-stage-timer: clamp(3.5rem, min(24vw, 26dvh), 15rem);
+  --text-live-stage-hero: clamp(3.5rem, min(24vw, 26dvh), 7rem);
   --text-live-stage-meta: clamp(1.25rem, 3vw, 1.5rem);
   --text-live-stage-tag: clamp(0.85rem, 2vw, 1.1rem);
   --text-live-stage-note: clamp(1.1rem, 2.8vw, 1.4rem);

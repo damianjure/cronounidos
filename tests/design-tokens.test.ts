@@ -128,10 +128,15 @@ describe("design tokens", () => {
         [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]),
       ),
     );
-    // next/font injects these two at runtime.
+    // next/font injects these two at runtime; Radix, the room left for a menu.
     const missing = [...used].filter(
       (v) =>
-        !defined.has(v) && !["--font-nunito-sans", "--font-nunito"].includes(v),
+        !defined.has(v) &&
+        ![
+          "--font-nunito-sans",
+          "--font-nunito",
+          "--radix-dropdown-menu-content-available-height",
+        ].includes(v),
     );
     expect(missing).toEqual([]);
   });

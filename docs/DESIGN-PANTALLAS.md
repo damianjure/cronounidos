@@ -1277,7 +1277,7 @@ Aprobado por el propietario sobre bocetos. Reemplaza la tarjeta violeta de «Aho
 - **«Ahora»** es una franja de ancho completo del color del equipo, con el reloj en Nunito redondeada.
 - **«Sigue»** queda siempre abierta, con quién va y las indicaciones. **«Después»** es una franja por actividad, cerrada, que se abre al tocar.
 - **Últimos dos minutos:** «Prepararse»; el reloj se achica y crece lo que sigue. Pasada la hora, lo dice con texto y no solo con color.
-- La Vista escenario usa las mismas franjas y letras, en grande.
+- La Vista escenario usa las mismas franjas y letras, en grande. El reloj y el nombre se achican según el ancho y el alto de la pantalla, para que «Sigue» se vea siempre completo. Con el celular acostado, «Ahora» y «Sigue» van uno al lado del otro (28/12/2026, propietario).
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.
 

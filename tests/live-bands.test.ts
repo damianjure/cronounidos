@@ -56,4 +56,25 @@ describe("the bands of En vivo", () => {
       /\.live-timer, \.live-stage-timer \{[^}]*font-family: var\(--font-live\)/,
     );
   });
+
+  // Owner, 28/12/2026: on the stage «Sigue» is always seen whole.
+  it("the stage never cuts what comes next, and a phone lying down shows it beside", () => {
+    expect(css).toMatch(/\.live-stage > \* \{ flex-shrink: 0; \}/);
+    for (const token of ["timer", "hero", "now"])
+      expect(tokens).toMatch(
+        new RegExp(`--text-live-stage-${token}: clamp\\([^;]*dvh`),
+      );
+    const lying = css
+      .split("@media (orientation: landscape) and (max-height: 500px)")[1]!
+      .slice(0, 900);
+    expect(lying).toMatch(/\.live-stage\[open\] \{ display: grid;/);
+    expect(lying).toMatch(/\.live-band:not\(\.live-now\) \{ grid-column: 2;/);
+  });
+
+  // Lying down, the live menu went past the screen and its first row was lost.
+  it("a menu never grows past the screen", () => {
+    expect(css).toMatch(
+      /\.menu-content \{ max-height: var\(--radix-dropdown-menu-content-available-height\); overflow-y: auto;/,
+    );
+  });
 });

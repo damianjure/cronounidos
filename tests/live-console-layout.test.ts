@@ -223,12 +223,12 @@ it("omits zero confirmation categories from the prestart notice", () => {
 it("the stage scales the clock, the title and the status up for a distant reader", () => {
   expect(
     resolveDesignTokens(cssValue(".live-stage-timer", "font-size") ?? ""),
-  ).toBe("clamp(4rem, 30vw, 15rem)");
+  ).toBe("clamp(3.5rem, min(24vw, 26dvh), 15rem)");
   expect(
     resolveDesignTokens(
       cssValue(".live-stage .live-band > h2.live-stage-now", "font-size") ?? "",
     ),
-  ).toBe("clamp(2rem, 9vw, 4.5rem)");
+  ).toBe("clamp(1.75rem, min(8vw, 10dvh), 4.5rem)");
   expect(
     resolveDesignTokens(cssValue(".live-stage-meta", "font-size") ?? ""),
   ).toBe("clamp(1.25rem, 3vw, 1.5rem)");
