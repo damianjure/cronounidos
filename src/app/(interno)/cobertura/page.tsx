@@ -3,12 +3,14 @@ import { monthTitle } from "@/lib/availability/calendar";
 import { notFound } from "next/navigation";
 import { isDbError } from "@/lib/db-errors";
 import { requireAccess } from "@/lib/auth";
+import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
   coverageColor,
   attentionDetail,
   matrixRows,
   monthCoverageStats,
+  noPostsText,
   participantCoverageFailed,
   participantCoverageRows,
   participantMatrixRows,
@@ -44,11 +46,16 @@ export default async function Coverage({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const args = { p_org: access.orgId, p_from: range.from, p_to: range.to };
-  const [calendar, matrix, participants, scope] = await Promise.all([
+  const [calendar, matrix, participants, scope, ledTeams] = await Promise.all([
     access.client.rpc("calendar_overview", args),
     access.client.rpc("coverage_matrix", args),
     access.client.rpc("participant_coverage", args),
     access.client.rpc("coverage_scope", { p_org: access.orgId }),
+    // Only to say «tu equipo» or «tus equipos»: a failed read says one.
+    loadMyResponsibleTeams().then(
+      (teams) => teams.length,
+      () => 1,
+    ),
   ]);
   if (calendar.error || matrix.error) {
     if (isDbError(calendar.error ?? matrix.error, "forbidden")) notFound();
@@ -56,9 +63,8 @@ export default async function Coverage({
   }
   // The month also lists what already finished; here only what can still be
   // completed counts.
-  const meetings = calendarSnapshot
-    .parse(calendar.data)
-    .meetings.filter((meeting) => !meeting.finished);
+  const listed = calendarSnapshot.parse(calendar.data).meetings;
+  const meetings = listed.filter((meeting) => !meeting.finished);
   // Participants and groups join as one «Participantes» row each; a failure
   // there leaves the positions matrix intact.
   const extra = participantCoverageRows.safeParse(participants.data);
@@ -74,6 +80,7 @@ export default async function Coverage({
     timeZone: "America/Argentina/Buenos_Aires",
   }).format(new Date());
   const stats = monthCoverageStats(meetings, rows, today);
+  const hasPosts = stats.meetings > 0 && stats.total > 0;
   const monthLabel = monthTitle(
     Number(month.slice(0, 4)),
     Number(month.slice(5, 7)),
@@ -108,7 +115,18 @@ export default async function Coverage({
           previous={range.previous}
           next={range.next}
         />
-        {stats.meetings > 0 && (
+        {stats.meetings > 0 && !hasPosts && (
+          <p className="ink-card-line">
+            <strong>
+              {noPostsText({
+                teams: scope.data === "team" ? ledTeams : null,
+                had: listed.some((m) => m.finished && m.total > 0),
+                optional: rows.length > 0,
+              })}
+            </strong>
+          </p>
+        )}
+        {hasPosts && (
           <>
             <SummaryBar part={stats.confirmed} total={stats.total} />
             <p className="ink-card-line">
@@ -132,7 +150,7 @@ export default async function Coverage({
           estar incompleta.
         </p>
       )}
-      {stats.meetings > 0 && (
+      {hasPosts && (
         <section className="coverage-overview" aria-label="Para atender">
           <div>
             <h2 className="inicio-group-title">Para atender</h2>

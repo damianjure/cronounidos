@@ -365,3 +365,19 @@ describe("the page", () => {
     expect(html).toContain("R1");
   });
 });
+
+// Audit 29/12/2026: a meeting without posts never reads as confirmed.
+describe("a meeting without required posts", () => {
+  it.each([
+    [false, "Sin puestos requeridos"],
+    [true, "Sin puestos de tu equipo"],
+  ])("own team %s: «%s», never «Todo confirmado»", (ownTeam, text) => {
+    for (const date of ["2027-01-03", "2027-01-10"]) {
+      const html = words(
+        panel(render([meeting(1, date)], { ownTeam, initialDay: date })),
+      );
+      expect(html).toContain(text);
+      expect(html).not.toContain("Todo confirmado");
+    }
+  });
+});

@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  led: vi.fn(),
+}));
+vi.mock("@/lib/rehearsal-meeting", () => ({ loadMyResponsibleTeams: m.led }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -9,6 +14,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 import Coverage from "../src/app/(interno)/cobertura/page";
+import { noPostsText } from "@/lib/staffing/coverage";
 
 const uid = (n: number) =>
   `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -82,6 +88,7 @@ const draw = async (query: Record<string, string> = {}) =>
   );
 beforeEach(() => {
   vi.resetAllMocks();
+  m.led.mockResolvedValue([{ id: "t", name: "Música" }]);
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -190,6 +197,41 @@ describe("Cobertura (S1, S3)", () => {
     setup({ rows: matrix.filter((r) => r.meetingId === MEETING_DONE) });
     const html = await draw();
     expect(html).toContain("Todo confirmado.");
+  });
+});
+
+// Audit 29/12/2026: a Responsable without posts read «0 de 0 confirmados» and
+// «Todo confirmado.».
+describe("Cobertura sin puestos en el mes", () => {
+  const summary = async () => {
+    const html = await draw();
+    return html.slice(0, html.indexOf("Ver el mes en tabla"));
+  };
+  it.each([
+    ["team", 1, "Tu equipo no tiene puestos este mes."],
+    ["team", 2, "Tus equipos no tienen puestos este mes."],
+    ["all", 2, "No hay puestos este mes."],
+  ])("%s, %i equipo(s): «%s»", async (scope, teams, text) => {
+    setup({ scope, rows: [] });
+    m.led.mockResolvedValue(Array(teams).fill({ id: "t", name: "Música" }));
+    const html = await summary();
+    expect(html).toContain(text);
+    expect(html).not.toContain("0 de 0");
+    expect(html).not.toContain("Todo confirmado");
+    expect(html).not.toContain("Para atender");
+  });
+  it("a failed read of the teams does not break the screen", async () => {
+    setup({ scope: "team", rows: [] });
+    m.led.mockRejectedValue(new Error("x"));
+    expect(await summary()).toContain("Tu equipo no tiene puestos este mes.");
+  });
+  it("does not deny optional posts nor the ones of a finished meeting", () => {
+    const text = (had: boolean, optional: boolean) =>
+      noPostsText({ teams: 1, had, optional });
+    expect(text(false, true)).toBe(
+      "Tu equipo no tiene puestos requeridos este mes.",
+    );
+    expect(text(true, false)).toBe("Tu equipo no tiene más puestos este mes.");
   });
 });
 
