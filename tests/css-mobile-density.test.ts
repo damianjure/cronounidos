@@ -85,6 +85,10 @@ it("ghost buttons get a thin border and a 44px height only in dialogs and /mi-ar
 it("the stage tag never wraps and the status badge is compact", () => {
   expect(cssValue(".live-stage .live-tag", "white-space")).toBe("nowrap");
   expect(cssValue(".live-stage .live-tag", "flex-shrink")).toBe("0");
+  // «Sigue · hora · demorado…» can be long: it wraps instead of being cut.
+  expect(cssValue(".live-stage .live-next .live-tag", "white-space")).toBe(
+    "normal",
+  );
   expect(cssValue(".live-stage-status", "min-height")).toBe("40px");
   expect(cssValue(".live-stage-status", "min-width")).toBe("0");
   // A long status wraps: it is never cut (owner, 10/12/2026 and 27/12/2026).

@@ -69,7 +69,9 @@
 .live-stage .live-band { margin-inline: calc(-1 * var(--space-4)); }
 .live-stage .live-now { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: var(--space-2); }
 .live-stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.live-stage .live-tag { min-width: 0; font-size: var(--text-live-stage-meta); }
+.live-stage .live-tag { flex-shrink: 0; white-space: nowrap; font-size: var(--text-live-stage-meta); }
+/* «Sigue» carries the time and the delay: a long one takes two lines, never cut. */
+.live-stage .live-next .live-tag { white-space: normal; }
 .live-stage .live-band > h2.live-stage-now { font-size: var(--text-live-stage-now); line-height: var(--leading-display); }
 .live-stage-timer { font-size: var(--text-live-stage-timer); }
 .live-stage .live-columns .live-stage-timer { font-size: var(--text-live-stage-timer); }
