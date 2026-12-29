@@ -24,6 +24,7 @@ export function HomeNow({
   staff,
   ahora,
   emphasized,
+  sameDay,
   turn,
   movedFrom,
   emphasisLinks,
@@ -48,6 +49,7 @@ export function HomeNow({
   | "staff"
   | "ahora"
   | "emphasized"
+  | "sameDay"
   | "turn"
   | "movedFrom"
   | "emphasisLinks"
@@ -81,6 +83,7 @@ export function HomeNow({
           assignment={emphasized}
           inline={turn?.inline ?? null}
           turn={turn}
+          sameDay={sameDay}
           movedFrom={movedFrom}
           answered={!emphasized.pending}
           links={emphasisLinks}

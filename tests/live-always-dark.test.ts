@@ -11,7 +11,9 @@ const tokens = readFileSync("src/app/tokens.css", "utf8");
 
 describe("live screens are always dark", () => {
   it("applies the dark tokens to the page that carries the marker", () => {
-    expect(tokens).toContain(":root:has([data-force-dark]),\n.dark {");
+    expect(tokens).toMatch(
+      /:root:has\(\[data-force-dark\]\),[^{}]*\n\.dark \{/,
+    );
   });
 
   it("renders an invisible marker", () => {

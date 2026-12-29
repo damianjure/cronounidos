@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { DateTile } from "@/components/date-tile";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { StatusPill } from "@/components/status-pill";
 import { dateLabel } from "@/lib/date-label";
 import { meetingPill } from "@/lib/home-admin";
@@ -35,7 +35,6 @@ export function NextMeetingCard({
   totalAreas: number;
   pendingTeamsHref?: string;
 }) {
-  const focused = pendingTeamsHref && totalAreas > 0 && !card.live;
   const published = card.live || meeting.status !== "draft";
   const coverage = `Equipos listos ${readyAreas} de ${totalAreas}`;
   // Live: whoever edits opens the console, everyone else follows it.
@@ -52,11 +51,11 @@ export function NextMeetingCard({
       : `/cronograma/${meeting.id}/ver?volver=inicio`;
   return (
     <section
-      className={focused ? "home-next home-next-focus" : "home-next"}
+      className="home-next home-next-focus"
       aria-labelledby="next-meeting-title"
     >
-      <p className="home-next-kicker">{card.kicker}</p>
-      <p>
+      <p className="home-next-kicker">
+        {card.kicker} · {shortDayLabel(meeting.date)}{" "}
         <StatusPill
           tone={published ? "ok" : "neutral"}
           icon={published ? "check" : "edit"}
@@ -64,16 +63,9 @@ export function NextMeetingCard({
           {meetingPill({ status: meeting.status, live: card.live })}
         </StatusPill>
       </p>
-      <div className="home-card-head">
-        <DateTile date={meeting.date} kind="weekday" />
-        <h3 id="next-meeting-title">
-          <Link href={href}>{meeting.title}</Link>
-        </h3>
-      </div>
-      {/* The tile shows the day; the full date is read once, not drawn twice. */}
-      <time className="visually-hidden" dateTime={meeting.date}>
-        {dateLabel(meeting.date)}
-      </time>
+      <h3 id="next-meeting-title">
+        <Link href={href}>{meeting.title}</Link>
+      </h3>
       {card.live && (
         <Link className="live-bar" href={href}>
           <span className="live-bar-pulse" aria-hidden="true" />
@@ -131,8 +123,8 @@ export function TeamStaffingCard({
       className="home-next home-next-focus"
       aria-labelledby="team-card-title"
     >
+      <p className="home-next-kicker">{shortDayLabel(meeting.date)}</p>
       <div className="home-card-head">
-        <DateTile date={meeting.date} kind="weekday" />
         <h3 id="team-card-title">{meeting.title}</h3>
         <span className="st" data-tone="warn">
           {coverage}
@@ -178,7 +170,6 @@ export function OpenPostsCard({ posts }: { posts: OpenPost[] }) {
       aria-labelledby="open-post-title"
     >
       <div className="home-card-head">
-        <DateTile date={first.date} kind="weekday" />
         <h3 id="open-post-title">Falta {first.role}</h3>
         <span className="st" data-tone="warn">
           {first.teamName}

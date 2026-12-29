@@ -1,5 +1,7 @@
 "use client";
 
+import { TeamDot } from "@/components/team-dot";
+import { useTeamTone } from "@/components/activity-capsule";
 import Link from "next/link";
 import { useState } from "react";
 import { KeepForm } from "@/components/keep-form";
@@ -17,6 +19,7 @@ export function BulkRolesForm({
   /** Where to go once the roles are saved and nothing is left to add. */
   nextHref?: string;
 }) {
+  const toneOf = useTeamTone();
   const all = teams.flatMap((t) => t.suggested.map((n) => `${t.id}:${n}`));
   const [chosen, setChosen] = useState(() => new Set(all));
   const [other, setOther] = useState("");
@@ -35,8 +38,15 @@ export function BulkRolesForm({
       {teams
         .filter((t) => t.suggested.length > 0)
         .map((team) => (
-          <fieldset className="panel bulk-roles-team" key={team.id}>
-            <legend>{team.name}</legend>
+          <fieldset
+            className="panel bulk-roles-team"
+            data-team={toneOf(team.name)}
+            key={team.id}
+          >
+            <legend>
+              <TeamDot team={team.name} />
+              {team.name}
+            </legend>
             <div className="filter-chips">
               {team.suggested.map((name) => {
                 const value = `${team.id}:${name}`;

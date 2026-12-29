@@ -34,46 +34,6 @@
   font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
 }
-.live-stage-now {
-  font-size: var(--text-live-stage-now);
-  line-height: var(--leading-display);
-}
-.live-stage-timer {
-  font-size: var(--text-live-stage-timer);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-flat);
-  font-variant-numeric: tabular-nums;
-  max-width: none;
-}
-.live-stage-meta {
-  font-size: var(--text-live-stage-meta);
-  color: var(--muted);
-  max-width: none;
-}
-.live-stage .live-card {
-  margin-top: 0;
-  padding: var(--space-live-stage-card);
-  border-radius: 16px;
-  border-style: solid;
-}
-.live-stage .live-tag {
-  font-size: var(--text-live-stage-tag);
-}
-.live-stage-next-note {
-  font-size: var(--text-live-stage-note);
-  color: var(--muted);
-  max-width: none;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.live-stage-next {
-  font-size: var(--text-live-stage-next);
-  line-height: var(--leading-tight);
-  font-weight: var(--weight-strong);
-  max-width: none;
-}
 .live-stage-actions {
   margin-top: auto;
   display: flex;

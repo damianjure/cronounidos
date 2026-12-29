@@ -384,15 +384,24 @@ export async function buildHome(
   const emphasisLinks = emphasized
     ? contenidoLinks(emphasized.id, preparedContents)
     : [];
+  // What else the person has that same day: the card is the day (owner,
+  // 28/12/2026), so «Tus fechas» does not repeat it.
+  const sameDay = emphasized
+    ? ownMeetings.filter(
+        (meeting) =>
+          meeting.id !== emphasized.id && meeting.date === emphasized.date,
+      )
+    : [];
+  const inCard = new Set(sameDay.map((meeting) => meeting.id));
   const listedAssignments = upcomingDates(
-    ownMeetings,
+    ownMeetings.filter((meeting) => !inCard.has(meeting.id)),
     emphasized?.id,
     SUMMARY_ROWS,
   );
   // An assignment that «Tus fechas» already lists with its state and the same
   // way to answer it is not repeated here (tanda 7: one meeting, one place).
   const listedAnswerHrefs = new Set(
-    listedAssignments.map((meeting) => answerPath(meeting.id)),
+    [...listedAssignments, ...sameDay].map((meeting) => answerPath(meeting.id)),
   );
   // The first question to answer goes inside «Para hacer» (a date of a meeting,
   // else a team asking about its days); it and the meeting «Ahora» asks to
@@ -416,7 +425,7 @@ export async function buildHome(
   // they have no dates of their own to show.
   const ownShown = new Set([
     ...listedAssignments.map((meeting) => meeting.id),
-    ...(emphasized ? [emphasized.id] : []),
+    ...(emphasized ? [emphasized.id, ...inCard] : []),
   ]);
   const nearby = foldedMeetings.filter((meeting) => !ownShown.has(meeting.id));
   // The example is for a church that has no meeting yet (owner, 17/12/2026).
@@ -477,6 +486,7 @@ export async function buildHome(
     foldedMeetings,
     answeredNext,
     emphasized,
+    sameDay,
     turn,
     movedFrom,
     emphasisLinks,

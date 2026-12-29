@@ -51,7 +51,7 @@ describe("«Te toca» in the editor", () => {
         contents: ["musica", "material"],
       } as never),
     );
-    expect(html).toContain("Te toca Guitarra · ");
+    expect(html).toContain("Te toca Guitarra");
     expect(html).toContain("10:00");
     expect(html).not.toContain("date-tile");
     expect(html).not.toContain("Domingo");

@@ -39,6 +39,8 @@ export type ConfirmOptions = {
   confirmLabel: string;
   /** Red confirm button, for what cannot be taken back or signs the person out. */
   destructive?: boolean;
+  /** Confirming loses what the person wrote: staying is the main button. */
+  discards?: boolean;
   /** Defaults to «Cancelar». */
   cancelLabel?: string;
 };
@@ -106,13 +108,19 @@ export function useConfirm() {
           {options?.body}
           <div className="confirm-actions">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">
+              <Button variant={options?.discards ? "default" : "outline"}>
                 {resolveCancelLabel(options?.cancelLabel)}
               </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button
-                variant={options?.destructive ? "danger" : "default"}
+                variant={
+                  options?.destructive
+                    ? "danger"
+                    : options?.discards
+                      ? "outline"
+                      : "default"
+                }
                 onClick={(event) => confirmAction(event, retire, settle)}
               >
                 {options?.confirmLabel}

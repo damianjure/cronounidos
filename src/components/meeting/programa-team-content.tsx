@@ -1,5 +1,6 @@
 import { cache } from "react";
 import Link from "next/link";
+import { TeamDot } from "@/components/team-dot";
 import { ChevronRight } from "lucide-react";
 import { originQuery } from "@/lib/back-to";
 import { requireAccess } from "@/lib/auth";
@@ -61,9 +62,12 @@ export async function ProgramaTeamContent({
             className="team-content-link"
             href={`/cronograma/${id}/equipos/${team.id}${origin}`}
           >
-            <span>{team.name}</span>
-            <span className="muted">
-              {blocks} {blocks === 1 ? "actividad" : "actividades"}
+            <TeamDot team={team.name} />
+            <span className="tap-row-text">
+              <strong>{team.name}</strong>
+              <small>
+                {blocks} {blocks === 1 ? "actividad" : "actividades"}
+              </small>
             </span>
             <ChevronRight size={18} aria-hidden="true" />
           </Link>

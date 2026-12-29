@@ -33,22 +33,20 @@ const heading = (props: Record<string, unknown> = {}) =>
   renderToStaticMarkup(h(MeetingHeading, { nav, facts, ...props }));
 
 describe("the card of MeetingHeading", () => {
-  it("has the tile with weekday, day and month, then title, hours, series and state", () => {
+  it("says the title, then the day, hours, series and state", () => {
     const html = heading();
     expect(html).toContain("meeting-card");
-    expect(html).toContain(
-      '<span class="date-tile" aria-hidden="true"><span>dom</span><strong>27</strong><span>dic</span></span>',
-    );
+    // The day is said once: no tile repeats it (28/12/2026).
+    expect(html).not.toContain("date-tile");
     expect(text(html)).toContain(
       "Domingo completoDom 27/12 · 10:00–12:17 · Raíces N.º 1Publicada",
     );
   });
-  it("leaves out what could not be read, and the tile without a date", () => {
+  it("leaves out what could not be read", () => {
     expect(text(heading({ facts: undefined }))).toContain(
       "Dom 27/12 · 10:00Publicada",
     );
     const undated = heading({ nav: { ...nav, date: "", time: "" } });
-    expect(undated).not.toContain("date-tile");
     expect(text(undated)).toBe("Domingo completoRaíces N.º 1Publicada");
   });
 });
@@ -145,7 +143,6 @@ describe("the card of the phone editor", () => {
     expect(html).toContain(
       "meeting-heading meeting-card editor-mobile-heading",
     );
-    expect(html).toContain('class="date-tile"');
     const tabs = html.indexOf("Secciones de la reunión");
     expect(html.indexOf("Raíces N.º 1")).toBeLessThan(tabs);
     expect(html.indexOf("Aviso suelto")).toBeGreaterThan(tabs);

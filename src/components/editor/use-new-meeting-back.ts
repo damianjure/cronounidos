@@ -59,6 +59,7 @@ export function useNewMeetingBack({
       title: "¿Cerrar sin guardar?",
       description: TYPED_IS_LOST,
       confirmLabel: "Cerrar sin guardar",
+      discards: true,
       cancelLabel: "Seguir editando",
     });
     asking.current = false;

@@ -34,7 +34,6 @@ import {
   visibleMoments,
 } from "@/lib/meeting-nav";
 import { loadAttentionRows } from "@/lib/meeting-summary-attention";
-import { readOrgTeamTones } from "@/lib/meeting-summary-tones";
 import { readMeetingSummary, summaryIsOver } from "@/lib/summary-meeting";
 import {
   hasAdminFeedbackAccess,
@@ -117,7 +116,7 @@ export default async function Cierre({
   const scoped = teamSummary !== null;
   const full = fullSummary !== null;
   const over = summary ? summaryIsOver(summary.status) : finished;
-  const [recap, attention, teams, nonTeam, observations, feedback, tones] =
+  const [recap, attention, teams, nonTeam, observations, feedback] =
     await Promise.all([
       finished && !scoped ? readRecap(access, id) : null,
       summary && !over
@@ -131,7 +130,6 @@ export default async function Cierre({
       finished && !scoped ? readNonTeamAttendance(access, id) : null,
       full ? readMeetingObservations(access, id) : null,
       finished && full ? readFeedback(access, id) : null,
-      readOrgTeamTones(access),
     ]);
   const others = nonTeam?.kind === "loaded" ? nonTeam.data : null;
   const received =
@@ -202,7 +200,6 @@ export default async function Cierre({
         team={scoped}
         finished={finished}
         nonTeam={others}
-        tones={tones}
       />
       {nonTeam?.kind === "failure" && <NonTeamFailure />}
       {fullSummary && !over && (

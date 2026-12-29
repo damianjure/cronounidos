@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { Avatar } from "@/components/avatar";
+import { TeamAvatar } from "@/components/team-avatar";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { useDirtyForms } from "@/components/ui/use-dirty-forms";
 import { useGuardedStack } from "@/components/ui/use-guarded-stack";
@@ -25,7 +25,14 @@ export type TeamMemberItem = {
  * member's sheet (function, remove) instead of a «Gestionar integrante»
  * dropdown. Whoever cannot manage gets a link to the person's file instead.
  */
-export function TeamMemberRows({ items }: { items: TeamMemberItem[] }) {
+export function TeamMemberRows({
+  team,
+  items,
+}: {
+  /** Its name: the color of the rows. */
+  team: string;
+  items: TeamMemberItem[];
+}) {
   const forms = useDirtyForms();
   const sheet = useGuardedStack<string>(forms.unsaved);
   const open = items.find((i) => i.id === sheet.current);
@@ -37,7 +44,7 @@ export function TeamMemberRows({ items }: { items: TeamMemberItem[] }) {
           {list.map((item) => {
             const body = (
               <>
-                <Avatar initials={item.initials} />
+                <TeamAvatar team={team} initials={item.initials} />
                 <span className="tap-row-text">
                   <strong>{item.name}</strong>
                   <small>

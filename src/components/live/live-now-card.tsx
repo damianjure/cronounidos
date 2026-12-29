@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type LiveSnapshot } from "@/lib/live/model";
 import { closingOffsetLabel, timerCaption } from "@/lib/live/presentation";
 import { LiveNotes } from "@/components/live/live-notes";
+import { useActivityTone, useTeamTone } from "@/components/activity-capsule";
 import type { LiveView } from "./live-view";
 
 export function LiveNowCard({
@@ -31,9 +32,23 @@ export function LiveNowCard({
     progress,
     partNow,
   } = view;
+  const tone = useActivityTone();
+  const teamTone = useTeamTone();
+  const activeTone =
+    active &&
+    tone({
+      name: active.name,
+      free: focus.free,
+      teams: active.people.map((p) => p.team),
+    });
+  // The team named is the one the band is painted with.
+  const activeTeam = active?.people.find(
+    (p) => p.team && teamTone(p.team) === activeTone,
+  )?.team;
   return (
     <section
-      className="panel live-card live-now"
+      className="live-band live-now"
+      data-team={activeTone ?? undefined}
       data-stale={!online || undefined}
       data-active={!!active || undefined}
       data-overtime={overtime || undefined}
@@ -41,9 +56,10 @@ export function LiveNowCard({
       aria-label="Actividad en curso"
     >
       {active && (
-        <div className="live-now-head">
-          <p className="live-tag">{nowTag}</p>
-        </div>
+        <p className="live-tag">
+          {nowTag}
+          {!focus.free && activeTeam ? ` · ${activeTeam}` : ""}
+        </p>
       )}
       <h2>{heading}</h2>
       {allDone && !canStartClose && (

@@ -168,7 +168,7 @@ describe("S23: approved texts", () => {
     open: [{ role: "Cámara" }],
   };
   const head = renderToStaticMarkup(
-    h(TeamCoverageHead, { team: team as never, tone: 1 }),
+    h(TeamCoverageHead, { team: team as never }),
   ).replaceAll("<!-- -->", "");
 
   it("«Nadie confirmó», and «0 de 2» is not read with «confirmados» again", () => {

@@ -387,6 +387,7 @@ const snapshot = (over: Record<string, unknown> = {}) => ({
     liveNote: null,
     areaIndications: [],
     parts: [],
+    people: [],
     ...block,
   })),
   // `readLive` parses the answer and fills those lists in; this mock skips

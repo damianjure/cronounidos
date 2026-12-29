@@ -15,6 +15,7 @@ import { stageNextNote } from "@/lib/live/stage-note";
 import type { liveMenu } from "@/lib/live/menu";
 import { StageControls } from "./stage-controls";
 import { StageMessage } from "./stage-message";
+import { useActivityTone } from "@/components/activity-capsule";
 import type { LiveView } from "./live-view";
 
 export function LiveStageView({
@@ -54,6 +55,13 @@ export function LiveStageView({
     nextAll,
     nextPeople,
   } = view;
+  const tone = useActivityTone();
+  const toneOf = (block: NonNullable<typeof active | typeof next>) =>
+    tone({
+      name: block.name,
+      free: block.kind === "free",
+      teams: block.people.map((p) => p.team),
+    });
   return (
     <dialog
       ref={stageDialog}
@@ -80,7 +88,8 @@ export function LiveStageView({
         <StageMessage body={snapshot.stageMessage.body} />
       )}
       <section
-        className="live-card live-now"
+        className="live-band live-now"
+        data-team={active ? toneOf(active) : undefined}
         data-active={!!active || undefined}
         data-overtime={overtime || undefined}
         data-free={focus.free || undefined}
@@ -148,7 +157,8 @@ export function LiveStageView({
       </section>
       {next ? (
         <section
-          className="live-card live-next"
+          className="live-band live-next"
+          data-team={toneOf(next)}
           data-prepare={focus.prepare || undefined}
         >
           <p className="live-tag">
@@ -180,7 +190,7 @@ export function LiveStageView({
             ))}
         </section>
       ) : (
-        <p className="live-stage-next">
+        <p className="live-band live-stage-next">
           {focus.last
             ? "Después: cierre de la reunión"
             : "Sin actividades pendientes"}

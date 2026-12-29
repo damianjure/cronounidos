@@ -3,7 +3,7 @@
 export function StageMessage({ body }: { body: string }) {
   return (
     <section
-      className="live-card live-message"
+      className="live-band live-message"
       role="status"
       aria-label="Mensaje de la consola"
     >

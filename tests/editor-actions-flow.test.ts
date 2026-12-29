@@ -416,6 +416,7 @@ describe("the activity detail", () => {
       description: "Lo que cambiaste se pierde.",
       confirmLabel: "Cerrar sin guardar",
       cancelLabel: "Seguir editando",
+      discards: true,
     });
     expect(names(screen)[0]).toBe("Cambiada");
     env.confirm.mockResolvedValue(true);

@@ -14,13 +14,13 @@ const sections = [
 
 export type AdminSection = (typeof sections)[number]["key"];
 
-// The screens of Administración, one tap apart. One row that scrolls on
-// phones; the current pill is brought into view.
+// The screens of Administración, one tap apart. Two by two on
+// phones, one row from there on.
 export function AdminTabs({ current }: { current: AdminSection }) {
   return (
     <LinkTabs
       label="Secciones de administración"
-      className="section-tabs section-tabs-compact"
+      className="section-tabs section-tabs-compact section-tabs-grid"
       current={current}
       tabs={sections}
       accessory={<ScrollCurrentIntoView />}

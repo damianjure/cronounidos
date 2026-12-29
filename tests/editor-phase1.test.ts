@@ -84,15 +84,13 @@ it("says why publishing is blocked, in words", () => {
 });
 
 // B1 row (12/12/2026: 64px, the second line is pulled under the title)
-it("the row is 64px: 44px handle, name wraps up to two lines", () => {
-  expect(cssValue(row, "min-height")).toBe("64px");
+it("the row's controls are 44px and the name wraps up to two lines", () => {
   expect(cssValue(`${row} .drag-handle`, "min-height")).toBe("44px");
-  expect(cssValue(`${row} .duration-field input`, "min-height")).toBe("44px");
+  expect(cssValue(`${row} button.duration-field`, "min-height")).toBe("44px");
   expect(cssValue(`${row} .block-select`, "min-height")).toBe("44px");
   expect(cssValue(`${row} .block-name-line strong`, "-webkit-line-clamp")).toBe(
     "2",
   );
-  expect(squash(cssValue(row, "padding-block"))).toBe("0");
 });
 it("«Sin responsable» is a warning in words, not muted grey", () => {
   expect(cssValue(".block-people-empty", "color")).toBe("var(--status-yellow)");

@@ -10,25 +10,34 @@
  * Light theme on :root; .dark overrides only what changes. Tokens not redefined
  * under .dark keep the same value in both themes. ::backdrop is listed because
  * dialog backdrops do not inherit custom properties in every browser, and
- * .login-field because the login's plum side looks the same in both themes.
+ * .login-field because the login's dark side looks the same in both themes. The
+ * overlays are listed here and in the dark block: they are always dark, and an
+ * alias such as --primary-bg only follows its new value where it is declared.
  */
 :root,
 ::backdrop,
+:where(dialog:not(.live-stage, .detail-sheet-side)),
+.confirm-dialog,
+.menu-content,
+.overflow-menu-panel,
+.schedule-filter-sheet,
+.ink-card,
 .login-field {
-  /* Grafito y Ciruela, adjusted: DECISIONS.md, 13/12/2026. */
-  --bg: #ebeef2;
-  --panel: #f8f9fb;
-  --text: #24232b;
-  --muted: #504953;
-  --control: #756d79;
-  --accent: #71435e;
+  /* Tinta: DECISIONS.md, 28/12/2026. Buttons and cards are ink; color is left
+     for teams and states. */
+  --bg: #e7e7ea;
+  --panel: #f6f6f7;
+  --text: #1b1b1f;
+  --muted: #4c4c54;
+  --control: #6c6c75;
+  --accent: #1b1b1f;
   --primary-bg: var(--accent);
-  --primary-text: var(--panel);
+  --primary-text: #ffffff;
   /* --line and --wash are approved values; skeleton is 10%/5% text on --panel. */
-  --line: #d9d5dc;
-  --wash: #f1ebf0;
-  --skeleton: #e3e4e6;
-  --skeleton-shine: #edeef1;
+  --line: #d0d0d5;
+  --wash: #dadade;
+  --skeleton: #e0e0e1;
+  --skeleton-shine: #ebebec;
   --selection-bg: var(--accent);
   --selection-fg: var(--primary-text);
   --sidebar: var(--bg);
@@ -38,7 +47,9 @@
   /* State marker: the one dot that replaces side-stripe borders. */
   --dot-size: 10px;
   /* Modals, sheets, pickers and toasts share this one corner radius. */
-  --radius-dialog: var(--radius);
+  --radius-dialog: 24px;
+  /* Cards and rows of the app; what sits inside one keeps --radius. */
+  --radius-card: 20px;
   /* Toast sits just under the top bar, centered; offset = bar height + gap. */
   --toast-top: 72px;
   /* Spacing (4px grid) and type scale; 14px is the floor for secondary text. */
@@ -58,6 +69,8 @@
   --space-group: 20px;
   --font-system: "Avenir Next", "Segoe UI", sans-serif;
   --font-ui: var(--font-nunito-sans, var(--font-system)), var(--font-system);
+  /* Clock and titles of En vivo and the stage: the rounded sister. */
+  --font-live: var(--font-nunito, var(--font-ui)), var(--font-ui);
   /* 100% is the size the person chose (Chrome for Android passes the system one
      because of the «text-scale» meta in layout.tsx). Text can grow with it,
      never shrink below the design size. Every size below is in rem for this. */
@@ -86,10 +99,10 @@
   --text-doc-note: 13px;
   --text-doc-footer: 12px;
   --text-live-timer: clamp(2.5rem, 10vw, 5rem);
-  --text-live-hero-timer: clamp(3rem, 17.8vw, 5rem);
+  --text-live-hero-timer: clamp(4rem, 24vw, 7rem);
   --text-live-next-hero: clamp(1.5rem, 6vw, 2rem);
   --text-live-stage-now: clamp(2rem, 9vw, 4.5rem);
-  --text-live-stage-timer: clamp(3.5rem, 24vw, 10rem);
+  --text-live-stage-timer: clamp(4rem, 30vw, 15rem);
   --text-live-stage-meta: clamp(1.25rem, 3vw, 1.5rem);
   --text-live-stage-tag: clamp(0.85rem, 2vw, 1.1rem);
   --text-live-stage-note: clamp(1.1rem, 2.8vw, 1.4rem);
@@ -165,43 +178,47 @@
   --google-yellow: #fbbc05;
   --google-green: #34a853;
   /* Coverage and status colors, paired with text labels (never color alone). */
-  --status-red: #b42318;
+  --status-red: #a3262a;
   --status-yellow: #7a4a00;
   --status-green: #1b6932;
-  --status-gray: #504953;
+  --status-gray: #4c4c54;
   --danger: var(--status-red);
   /* Live mode: violet Ahora/Sigue, red overtime; always labelled. */
   --live-now-bg: #6d28d9;
   --live-now-fg: var(--primary-text);
+  /* Bands of En vivo: the part already gone is shaded; «Reunión cerrada». */
+  --band-shade: rgb(0 0 0 / 0.3);
+  --live-closed: #5b21b6;
+  --status-red-solid: #a3262a;
   /* Rounded sRGB mix: 88% Ahora text over Ahora fill. */
-  --live-now-muted: #e7e0f7;
+  --live-now-muted: #ede5fa;
   /* Rounded sRGB mix: 12% violet over --panel (18% in dark). */
-  --live-next-bg: #e7e0f7;
+  --live-next-bg: #e6ddf3;
   --live-next-line: var(--live-now-bg);
   --live-next-tag: var(--live-now-bg);
   --live-tag-text: var(--primary-text);
   --live-nav: var(--live-now-bg);
   /* Rounded sRGB mix: 12% red over --panel. */
-  --live-over-bg: #f0dfe0;
+  --live-over-bg: #ecddde;
   --live-over-line: var(--status-red);
   --live-over-tag: var(--status-red);
   /* Text on the red overtime tag: white on the light theme's dark red. */
   --live-over-tag-fg: #ffffff;
 
   /* Status pills: neutral is an approved fill; others reuse coverage-*. */
-  --status-neutral-bg: #e9e7ec;
+  --status-neutral-bg: #e2e2e6;
   --status-neutral-fg: var(--muted);
 
-  /* Emphasis card (direction H): the single dark card per screen. Plum since
-     13/12/2026: fg/bg and btn 11 in light, muted/bg 7.6. */
+  /* Emphasis card (direction H): the single dark card per screen. Ink since
+     28/12/2026. */
   /* Card border: light keeps the 45% control mix; dark uses a fixed 3:1 edge. */
-  --card-edge: color-mix(in srgb, var(--control) 45%, var(--line));
-  --emphasis-bg: #4a2b3f;
-  --emphasis-fg: #fbf4f7;
-  --emphasis-muted: #dcc5d2;
+  --card-edge: var(--panel);
+  --emphasis-bg: #1b1b1f;
+  --emphasis-fg: #ffffff;
+  --emphasis-muted: #d4d4da;
   --emphasis-good: #a9ecbd;
-  --emphasis-btn-bg: #fbf4f7;
-  --emphasis-btn-fg: #4a2b3f;
+  --emphasis-btn-bg: #ffffff;
+  --emphasis-btn-fg: #1b1b1f;
   /* Edge of the emphasis card: invisible in light, a 3:1 line in dark. */
   --emphasis-edge: var(--emphasis-bg);
 
@@ -219,24 +236,39 @@
   --avatar-4-fg: #5b21b6;
   --avatar-5-bg: #e0f2fe;
   --avatar-5-fg: #075985;
-  /* Team tones (always next to the team name, never alone): strong for text
-     and dots, -bg for tints. Assigned to teams in stage E5. 07/12/2026.
-     08/12/2026 (owner): never the hues of red, yellow or green status (OKLCH
-     hues 188, 353, 220, 255, 290, 325; checked in tests/team-tones.test.ts).
-     09/12/2026 (owner, option B): Multimedia moves from olive to cyan and Música
-     from teal to rose, away from the green and yellow status hues. */
-  --team-0: #026f69;
-  --team-0-bg: #defaf7;
-  --team-1: #aa3f73;
-  --team-1-bg: #feeff4;
-  --team-2: #036b83;
-  --team-2-bg: #dbf5fe;
-  --team-3: #1662b5;
-  --team-3-bg: #e7f1fe;
-  --team-4: #6752b5;
-  --team-4-bg: #efeefe;
-  --team-5: #904393;
-  --team-5-bg: #fde9fd;
+  /* Team tones (28/12/2026, owner: Tinta). The interface is ink, so these eight
+     are the only decorative color. By team name, in turn: text and dots, -bg
+     for tints and -solid (white text, both themes) for capsules and the live
+     bands. They keep their distance from each other and from the red, yellow
+     and green of the states (tests/team-tones.test.ts). */
+  --team-0: #6b2f4e;
+  --team-0-bg: #d5c6ce;
+  --team-0-solid: #6b2f4e;
+  --team-1: #00637d;
+  --team-1-bg: #c5d9df;
+  --team-1-solid: #00637d;
+  --team-2: #ad1a73;
+  --team-2-bg: #ead3e2;
+  --team-2-solid: #ad1a73;
+  --team-3: #1156c1;
+  --team-3-bg: #c8d6ec;
+  --team-3-solid: #1156c1;
+  --team-4: #0f4640;
+  --team-4-bg: #bfcccb;
+  --team-4-solid: #0f4640;
+  --team-5: #7d1296;
+  --team-5-bg: #d9bfe0;
+  --team-5-solid: #7d1296;
+  --team-6: #2a1c9c;
+  --team-6-bg: #c5c2e1;
+  --team-6-solid: #2a1c9c;
+  --team-7: #7f4c86;
+  --team-7-bg: #e3dbe5;
+  --team-7-solid: #7f4c86;
+  /* An activity with no team. */
+  --team-none: var(--muted);
+  --team-none-solid: #4a4a52;
+  --on-solid: #ffffff;
 
   /* Browser toolbar color before the theme is known (generated in TS). */
   --browser-chrome: var(--bg);
@@ -259,11 +291,11 @@
   --coverage-stripe-yellow: var(--status-yellow);
   --coverage-stripe-green: var(--status-green);
   /* Coverage badge: red/green use 8%/6% of their state color over --panel. */
-  --coverage-red-bg: #f9eded;
+  --coverage-red-bg: #efe5e7;
   --coverage-red-fg: var(--status-red);
   --coverage-yellow-bg: #fdebc9;
   --coverage-yellow-fg: var(--status-yellow);
-  --coverage-green-bg: #f2f7f3;
+  --coverage-green-bg: #e9eeeb;
   --coverage-green-fg: var(--status-green);
   --warning-line: var(--status-yellow);
   /* Live sync indicator. */
@@ -271,6 +303,16 @@
   --sync-polling: var(--status-yellow);
   --sync-offline: var(--status-red);
   /* Elevation and scrims. */
+  /* Short notices: black by day, washed at night, always with light text. */
+  --toast-bg: #0c0c0f;
+  --toast-fg: #ffffff;
+  --toast-muted: #d4d4da;
+  /* The edge every floating layer carries; colored when it says something. */
+  --overlay-edge: #9a9aa5;
+  --overlay-ok: #7ddc9a;
+  --overlay-warn: #f6c665;
+  --overlay-bad: #ff9d94;
+  --overlay-live: #c4a5ff;
   --shadow-faint: #0001;
   --shadow-soft: #0002;
   --shadow-medium: #0003;
@@ -291,43 +333,47 @@
 /* Live screens are always dark (owner decision 08/12/2026): a page holding
    <ForceDarkTheme /> takes the dark tokens whatever the app theme is. */
 :root:has([data-force-dark]),
+:where(dialog:not(.live-stage, .detail-sheet-side)),
+.confirm-dialog,
+.menu-content,
+.overflow-menu-panel,
+.schedule-filter-sheet,
+.ink-card,
 .dark {
-  --bg: #1c1b20;
-  --panel: #2b2930;
-  --text: #ece8ed;
-  --muted: #c9c0cb;
-  --control: #988e9d;
-  --accent: #d9a8c3;
-  --primary-text: #211b20;
-  --selection-bg: #b888a3;
-  --line: #514b56;
-  --wash: #3b333b;
-  --skeleton: #3e3c43;
-  --skeleton-shine: #353339;
-  --status-red: #fd736a;
+  --bg: #1d1d21;
+  --panel: #2a2a30;
+  --text: #f2f2f4;
+  --muted: #c6c6cf;
+  --control: #9a9aa5;
+  --accent: #f2f2f4;
+  --primary-text: #1b1b1f;
+  --selection-bg: var(--accent);
+  --line: #46464e;
+  --wash: #41414a;
+  --skeleton: #3e3e44;
+  --skeleton-shine: #34343a;
+  --status-red: #ff9d94;
   --status-yellow: #f6c665;
   --status-green: #7ddc9a;
-  --status-gray: #c9c0cb;
+  --status-gray: #c6c6cf;
   --live-now-bg: #c4a5ff;
-  --live-now-muted: #352c3b;
-  --live-next-bg: #473f55;
+  --live-now-muted: #2f2c3a;
+  --live-next-bg: #464055;
   --live-nav: var(--live-now-bg);
-  --live-over-bg: #443237;
+  --live-over-bg: #483a3e;
   /* Dark text on the dark theme's light red overtime tag. */
   --live-over-tag-fg: var(--bg);
-  --status-neutral-bg: #3a3640;
-  --coverage-red-bg: #3d2a2d;
+  --status-neutral-bg: #3b3b44;
+  --coverage-red-bg: #432e33;
   --coverage-yellow-bg: #4a3a14;
-  --coverage-green-bg: #25342d;
-  --card-edge: #7b7382;
-  /* Plum card with a 3:1 edge instead of a light card at night (07/12/2026,
-     recolored 13/12/2026). */
-  --emphasis-bg: #46303e;
-  --emphasis-fg: #fbf4f7;
-  --emphasis-muted: #dcc5d2;
-  --emphasis-btn-bg: #fbf4f7;
-  --emphasis-btn-fg: #46303e;
-  --emphasis-edge: #8f6f82;
+  --coverage-green-bg: #26362f;
+  --card-edge: var(--panel);
+  --emphasis-bg: #3b3b44;
+  --emphasis-fg: #ffffff;
+  --emphasis-muted: #d4d4da;
+  --emphasis-btn-bg: #ffffff;
+  --emphasis-btn-fg: #1b1b1f;
+  --emphasis-edge: var(--emphasis-bg);
   --avatar-0-bg: #3a2a12;
   --avatar-0-fg: #f6c665;
   --avatar-1-bg: #1e2b4a;
@@ -340,18 +386,54 @@
   --avatar-4-fg: #c4a5ff;
   --avatar-5-bg: #132c3d;
   --avatar-5-fg: #8fd3ff;
-  --team-0: #0bbdb3;
-  --team-0-bg: #032d2a;
-  --team-1: #eb79ad;
-  --team-1-bg: #371d28;
-  --team-2: #0cb0d4;
-  --team-2-bg: #082e38;
-  --team-3: #54a0fe;
-  --team-3-bg: #192a3f;
-  --team-4: #9e8afa;
-  --team-4-bg: #29253e;
-  --team-5: #cf78d5;
-  --team-5-bg: #342135;
+  --team-0: #ffc4e4;
+  --team-0-bg: #5d4f5b;
+  --team-1: #3fe0f5;
+  --team-1-bg: #2f565f;
+  --team-2: #ff80b0;
+  --team-2-bg: #4c3844;
+  --team-3: #54acff;
+  --team-3-bg: #2f3a49;
+  --team-4: #12b8a4;
+  --team-4-bg: #273b3e;
+  --team-5: #f07bf5;
+  --team-5-bg: #4a3750;
+  --team-6: #b3bcff;
+  --team-6-bg: #4b4d62;
+  --team-7: #c39ac4;
+  --team-7-bg: #3c3742;
   /* Over the inline value the theme script leaves on <html>. */
   color-scheme: dark !important;
+}
+.dark {
+  --toast-bg: #4d4d58;
+}
+/* A dark card keeps its night tokens in both themes; its own surface is ink on
+   the light page and one step up from the night one. */
+:root {
+  --ink-surface: #1b1b1f;
+}
+.dark {
+  --ink-surface: #3b3b44;
+}
+/* Windows, menus and sheets: darker than the night page, in both themes. */
+:where(dialog:not(.live-stage, .detail-sheet-side)),
+.confirm-dialog,
+.menu-content,
+.overflow-menu-panel,
+.schedule-filter-sheet {
+  --bg: #1f1f24;
+  --panel: #0f0f12;
+  --line: #3b3b44;
+  --wash: #2a2a30;
+  --status-neutral-bg: #2a2a30;
+}
+/* The sign-in keeps the plum it was approved with (PR 659): the owner left it
+   out of the Tinta change. */
+.login-field {
+  --emphasis-bg: #4a2b3f;
+  --emphasis-fg: #fbf4f7;
+  --emphasis-muted: #dcc5d2;
+  --emphasis-btn-bg: #fbf4f7;
+  --emphasis-btn-fg: #4a2b3f;
 }

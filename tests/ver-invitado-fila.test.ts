@@ -23,7 +23,9 @@ const block = (guests: { name: string; role?: string }[]) =>
   }) as never;
 const text = async (el: ReturnType<typeof createElement>) => {
   const { prelude } = await prerender(el);
-  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+  return (await new Response(prelude).text())
+    .replaceAll("<!-- -->", "")
+    .replaceAll("\u00a0", " ");
 };
 
 describe("/ver program row: guest without role", () => {
@@ -33,7 +35,7 @@ describe("/ver program row: guest without role", () => {
         blocks: [block([{ name: "Ramiro Luque", role: "Predicación" }])],
       }),
     );
-    expect(out).toContain("40 min · Invitado: Ramiro Luque · Programa");
+    expect(out).toContain("Invitado: Ramiro Luque · Programa");
     expect(out).not.toContain("Ramiro Luque · Predicación");
   });
 

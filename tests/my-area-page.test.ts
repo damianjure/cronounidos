@@ -238,7 +238,9 @@ it("opens the block whose indication was just saved and says it there", async ()
     },
   });
   const html = await render({ ok: "indicacion", bloque: uid(60) });
-  expect(html).toMatch(/<details open=""><summary><span>Alabanza/);
+  expect(html).toMatch(
+    /<details open=""><summary><span class="team-dot"[^>]*>.*?<\/span><span>Alabanza/,
+  );
   expect(html.match(/Indicación guardada\./g)).toHaveLength(1);
 });
 it("marks pending area state as pending, never as ready", async () => {

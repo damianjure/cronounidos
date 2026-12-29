@@ -117,7 +117,7 @@ it("gives the stage message its own, larger type instead of the next-activity si
     return Number(cap?.[1]);
   };
   expect(size(".live-stage-message-text")).toBeGreaterThan(
-    size(".live-stage-next"),
+    size(".live-stage .live-band > .live-stage-next"),
   );
 });
 
@@ -154,18 +154,14 @@ it("once closed, the stage message goes after the summary and apart from it", ()
   );
 });
 
-it("keeps the console blocks 16 px apart and its controls apart from the text", () => {
-  expect(cssValue(".live-columns > :first-child", "margin-top")).toBe("0");
-  expect(cssValue(".live-after-list", "margin-top")).toBe("var(--space-4)");
+it("keeps the console's controls apart from the text", () => {
   expect(cssValue(".live-stage-message", "margin")).toBe("0 0 var(--space-4)");
   expect(cssValue(".live-heading ~ .notice", "margin-bottom")).toBe(
     "var(--space-4)",
   );
-  expect(cssValue(".live-next > .field", "margin-bottom")).toBe(
-    "var(--space-3)",
-  );
+  expect(cssValue(".live-band .button", "margin-top")).toBe("var(--space-3)");
   expect(cssValue(".live-meta", "column-gap")).toBe("var(--space-2)");
-  expect(cssValue(".follow-now > .list-action", "min-height")).toBe("44px");
+  expect(cssValue(".main .follow-now .list-action", "min-height")).toBe("44px");
 });
 
 // C-01 supersedes A3d: one rhythm verdict, not health plus start offset.
@@ -227,9 +223,11 @@ it("omits zero confirmation categories from the prestart notice", () => {
 it("the stage scales the clock, the title and the status up for a distant reader", () => {
   expect(
     resolveDesignTokens(cssValue(".live-stage-timer", "font-size") ?? ""),
-  ).toBe("clamp(3.5rem, 24vw, 10rem)");
+  ).toBe("clamp(4rem, 30vw, 15rem)");
   expect(
-    resolveDesignTokens(cssValue(".live-stage-now", "font-size") ?? ""),
+    resolveDesignTokens(
+      cssValue(".live-stage .live-band > h2.live-stage-now", "font-size") ?? "",
+    ),
   ).toBe("clamp(2rem, 9vw, 4.5rem)");
   expect(
     resolveDesignTokens(cssValue(".live-stage-meta", "font-size") ?? ""),
@@ -464,7 +462,7 @@ it("keeps «Siguiente» in the sticky bar at the bottom, within thumb reach", ()
     /\.live-actionbar \{ position:sticky; bottom:calc\(var\(--bottom-nav-h\)/,
   );
 });
-it("folds «Después» closed by default", () => {
+it("draws «Después» as closed lines, one per activity", () => {
   const html = renderToStaticMarkup(
     h(LiveConsole, {
       initial: liveSnapshot.parse({
@@ -477,9 +475,16 @@ it("folds «Después» closed by default", () => {
       }),
     }),
   );
-  const fold = html.match(/<details class="live-after-list"[^>]*>/);
-  expect(fold).not.toBeNull();
-  expect(fold![0]).not.toContain("open");
+  const after = html.match(
+    /<section class="live-after-list"[\s\S]*?<\/section>/,
+  )![0];
+  // One line for each activity to come: its time and name in sight, the rest
+  // under it, closed.
+  const lines = after.match(/<details[^>]*>/g)!;
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain("live-band live-line");
+  expect(lines[0]).not.toContain("open");
+  expect(after.split("</summary>")[0]).toContain("Ofrenda");
   expect(html).toMatch(/Después · 1 actividad/);
 });
 it("moves «Vista escenario» into «Más» for who operates, and keeps the button for readers", () => {

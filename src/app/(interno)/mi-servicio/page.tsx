@@ -116,7 +116,7 @@ export default async function MiServicio({
             className="panel service-summary"
             aria-label="Tu perfil de servicio"
           >
-            <div className="service-who">
+            <div className="ink-card service-who">
               {name && <strong>{name}</strong>}
               <ServiceTeamSummary teams={roles.teams} />
             </div>

@@ -1,6 +1,7 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
 import { useMobileLayout } from "@/components/use-mobile-layout";
@@ -340,6 +341,7 @@ function UpcomingRow({ meeting, today, showCoverage }: RowProps) {
     meeting.draft && "Borrador",
   ].filter(Boolean);
   const parts = [
+    shortDayLabel(meeting.date),
     meeting.startLocalTime,
     ...(notes.length ? notes : [meeting.teamName ?? meeting.typeName]),
   ].filter(Boolean);
@@ -348,8 +350,7 @@ function UpcomingRow({ meeting, today, showCoverage }: RowProps) {
       href={meetingHref(meeting)}
       lead={
         <span className="calendar-tile" data-mine={meeting.mine && true}>
-          <DateTile date={meeting.date} kind="weekday" />
-          <span className="visually-hidden">{dayLabel(meeting.date)}: </span>
+          <DateTile date={meeting.date} />
         </span>
       }
       title={meeting.title}

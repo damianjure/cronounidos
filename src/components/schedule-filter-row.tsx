@@ -44,6 +44,7 @@ export function ScheduleFilterRow({
             onClick={press}
           >
             <Search size={20} aria-hidden="true" />
+            <span className="schedule-search-word">Buscar</span>
           </button>
         )}
         {calendar}

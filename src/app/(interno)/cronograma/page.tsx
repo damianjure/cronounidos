@@ -1,3 +1,5 @@
+import { DateTile } from "@/components/date-tile";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { warm } from "@/components/meeting/warm-tabs";
 import {
   CalendarDays,
@@ -383,7 +385,8 @@ export default async function Schedule({
           <div className="schedule-days">
             {days.map((day) => (
               <section key={day.date} className="schedule-day-group">
-                <h2 className="schedule-day">
+                <DateTile date={day.date} />
+                <h2 className="schedule-day visually-hidden">
                   <time dateTime={day.date}>{weekdayDateLabel(day.date)}</time>
                 </h2>
                 <ul className="member-list schedule-list">
@@ -414,9 +417,17 @@ export default async function Schedule({
                               </Link>
                             </h3>
                             <div className="schedule-meta">
-                              {startTime && (
-                                <time dateTime={startTime}>{startTime}</time>
-                              )}
+                              <span className="muted">
+                                {shortDayLabel(day.date)}
+                                {startTime && (
+                                  <>
+                                    {" · "}
+                                    <time dateTime={startTime}>
+                                      {startTime}
+                                    </time>
+                                  </>
+                                )}
+                              </span>
                               {/* «Publicada» is the normal state: only what is
                             out of the ordinary gets a pill. */}
                               {m.status !== "published" && (

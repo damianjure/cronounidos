@@ -115,7 +115,7 @@ describe("option 1: the emphasis card on Inicio", () => {
     // Inside the meeting the title is not repeated as a heading: it is on top.
     expect(html).not.toContain('<h3 id="next-step-title">Domingo completo');
     expect(html).toContain(
-      '<strong id="next-step-title">Te toca Multimedia · ',
+      '<strong id="next-step-title">Te toca Multimedia</strong>',
     );
     expect(html).not.toContain("home-next-kicker");
   });
@@ -129,9 +129,6 @@ describe("rule 11 on Inicio: section titles", () => {
     expect(title).toMatch(/text-transform:\s*none/);
     expect(title).toMatch(/color:\s*var\(--text\)/);
     expect(title).toMatch(/justify-content:\s*space-between/);
-  });
-  it("the «Te toca» line spans the whole card at 1280 too", () => {
-    expect(rule(".emphasis-turn")).toMatch(/max-width:\s*none/);
   });
   it("the emphasis card's time uses tabular numbers", () => {
     expect(rule(".emphasis-when")).toMatch(

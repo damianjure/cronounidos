@@ -1,0 +1,272 @@
+/* Tinta (owner, 28/12/2026; DESIGN.md «Identidad»). The interface is ink and
+   color belongs to teams and states. */
+
+/* Floating layers: always dark (their tokens come from tokens.css) with an edge
+   that shows on any page. It takes a color only when it means something. */
+:is(.detail-sheet:not(.detail-sheet-side), .block-picker, .confirm-dialog, .team-request-dialog, .menu-content, .overflow-menu-panel, .schedule-filter-sheet) { color-scheme: dark; border: 2px solid var(--layer-edge, var(--overlay-edge)); }
+.detail-sheet:not(.detail-sheet-side), .schedule-filter-sheet { border-bottom: 0; }
+/* Only what the content needs, with the page still in sight above it. */
+.detail-sheet:not(.detail-sheet-side) { height: auto; }
+.menu-content, .overflow-menu-panel { border-radius: var(--radius-card); }
+/* In En vivo they carry its violet; what deletes stays red. */
+:root:has([data-force-dark]) :is(.detail-sheet, .confirm-dialog, .menu-content) { --layer-edge: var(--live-now-bg); }
+.confirm-dialog:has(.confirm-actions .button-danger) { --layer-edge: var(--overlay-bad); }
+
+/* Short notice: its edge and its icon say how it went before the words do. */
+[data-sonner-toaster] [data-sonner-toast] { --notice: var(--overlay-edge); border: 2px solid var(--notice); box-shadow: 0 8px 24px var(--shadow-strong); }
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] { --notice: var(--overlay-ok); }
+[data-sonner-toaster] [data-sonner-toast]:is([data-type="error"], [data-type="warning"]) { --notice: var(--overlay-warn); }
+[data-sonner-toast] [data-icon] { color: var(--notice); }
+[data-sonner-toaster] [data-sonner-toast] [data-description] { color: var(--toast-muted); }
+[data-sonner-toaster] [data-sonner-toast] [data-button] { background: var(--toast-fg); color: var(--toast-bg); }
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] { background: var(--toast-bg); color: var(--toast-fg); border-color: var(--notice); }
+
+/* Tabs: a pill, the open one filled with ink. */
+.section-tabs { background: transparent; padding: 0; gap: var(--space-compact); }
+.section-tabs > :is(a, button), .view-tabs > :is(a, button) { border-radius: var(--radius-pill); }
+
+/* Activity capsule: the color of its team, the icon of its type. Soft by
+   default, filled when the reader takes part. The dashes join it to the next. */
+.capsule { --k: var(--team-none); --k-solid: var(--team-none-solid); --k-bg: var(--wash); display: grid; place-items: center; width: 46px; border-radius: var(--radius-pill); background: var(--k-bg); color: var(--k); }
+.capsule[data-mine] { background: var(--k-solid); color: var(--on-solid); }
+.capsule svg { width: 20px; height: 20px; }
+[data-team="0"] { --k: var(--team-0); --k-solid: var(--team-0-solid); --k-bg: var(--team-0-bg); }
+[data-team="1"] { --k: var(--team-1); --k-solid: var(--team-1-solid); --k-bg: var(--team-1-bg); }
+[data-team="2"] { --k: var(--team-2); --k-solid: var(--team-2-solid); --k-bg: var(--team-2-bg); }
+[data-team="3"] { --k: var(--team-3); --k-solid: var(--team-3-solid); --k-bg: var(--team-3-bg); }
+[data-team="4"] { --k: var(--team-4); --k-solid: var(--team-4-solid); --k-bg: var(--team-4-bg); }
+[data-team="5"] { --k: var(--team-5); --k-solid: var(--team-5-solid); --k-bg: var(--team-5-bg); }
+[data-team="6"] { --k: var(--team-6); --k-solid: var(--team-6-solid); --k-bg: var(--team-6-bg); }
+[data-team="7"] { --k: var(--team-7); --k-solid: var(--team-7-solid); --k-bg: var(--team-7-bg); }
+
+/* The programme: capsules on one column, what happens beside them. */
+.agenda-list { list-style: none; margin: 0; padding: 0; }
+.agenda-list > li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: var(--space-3); padding-bottom: var(--space-3); }
+.agenda-list > li:not(:last-child)::before { content: ""; position: absolute; left: 22px; top: 23px; bottom: 0; border-left: 2px dashed var(--control); }
+.agenda-list .capsule { position: relative; }
+.agenda-list > li.agenda-section { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); padding-block: var(--space-2) var(--space-3); }
+.agenda-list > li.agenda-section::before { content: none; }
+.agenda-section strong { font-size: var(--text-section); }
+.agenda-section .muted { font-size: var(--text-sm); }
+.agenda-list > li.agenda-folded { grid-template-columns: 46px minmax(0, 1fr); align-items: center; min-height: 32px; font-size: var(--text-sm); }
+.agenda-folded time { position: relative; background: var(--bg); text-align: center; font-variant-numeric: tabular-nums; }
+.agenda-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 var(--space-2); width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.agenda-row > span:first-child { display: grid; gap: var(--space-compact); min-width: 0; }
+.agenda-row > svg { margin-top: var(--space-4); color: var(--muted); }
+.agenda-row strong { font-size: var(--text-md); font-weight: var(--weight-heavy); line-height: var(--leading-control); overflow-wrap: anywhere; }
+.agenda-row small { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-ui); }
+.agenda-row .agenda-when, .agenda-row .agenda-when time { font-variant-numeric: tabular-nums; }
+.agenda-tag { color: var(--text); font-weight: var(--weight-bold); }
+.agenda-row.is-free strong { color: var(--muted); font-weight: var(--weight-strong); }
+.agenda-row[aria-expanded="true"] strong { text-decoration: underline; text-underline-offset: 4px; }
+.agenda-parts { grid-column: 1 / -1; display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.agenda-part { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: var(--space-2); padding-left: var(--space-2-half); border-left: 3px solid color-mix(in srgb, var(--k, var(--control)) 45%, var(--bg)); font-size: var(--text-sm); }
+.agenda-part time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.agenda-part strong { font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.agenda-part > span { display: grid; min-width: 0; }
+
+/* The editor: the same column, with the row's controls beside the capsule.
+   Time and duration on top, the name, who is in charge; «Mover» at the end. */
+.timeline-panel { border: 0; background: transparent; padding: 0; }
+.shell .editor-timeline .editor-block { position: relative; display: grid; grid-template-columns: 46px auto minmax(0, 1fr) 44px; grid-template-areas: "capsule time duration handle" "capsule title title handle" "capsule meta meta handle"; column-gap: var(--space-3); align-content: start; align-items: start; touch-action: pan-y; }
+.shell .editor-timeline .editor-block .capsule { grid-area: capsule; position: relative; align-self: stretch; cursor: pointer; }
+.shell .editor-timeline .editor-block.selected .capsule, .editor-block[data-dragging] .capsule { background: var(--k-solid); color: var(--on-solid); }
+.shell .editor-timeline .editor-block .drag-handle { grid-area: handle; align-self: center; width: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); touch-action: none; }
+.shell .editor-timeline .editor-block .drag-handle:is(:active, [aria-pressed="true"]) { color: var(--text); background: var(--wash); }
+.shell .editor-timeline .editor-block .planned-time { grid-area: time; line-height: var(--space-5); color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shell .editor-timeline .editor-block .planned-time small { font-size: var(--text-sm); }
+/* The duration is a 44 px button drawn as text: its area grows over the time's line. */
+.shell .editor-timeline .editor-block .duration-field { grid-area: duration; justify-self: start; display: inline-flex; align-items: center; margin: 0 0 0 calc(var(--space-2) * -1); color: var(--muted); font-size: var(--text-sm); line-height: var(--space-5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shell .editor-timeline .editor-block .duration-field:not(:empty)::before { content: "·"; margin-right: var(--space-1); }
+.shell .editor-timeline .editor-block button.duration-field { min-width: 44px; min-height: 44px; margin-block: calc(var(--space-2-half) * -1); padding: 0; border: 0; background: transparent; font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.shell .editor-timeline .editor-block button.duration-field[aria-expanded="true"] { color: var(--text); font-weight: var(--weight-bold); }
+.shell .editor-timeline .editor-block .block-select { grid-area: title; min-width: 0; min-height: 44px; margin-block: calc(var(--space-2-half) * -1); padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; overflow: hidden; overflow-wrap: break-word; touch-action: manipulation; }
+.shell .editor-timeline .editor-block .block-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shell .editor-timeline .editor-block .block-name-line { align-items: flex-start; padding-block: var(--space-2-half); min-width: 0; }
+.shell .editor-timeline .editor-block .block-name-line strong { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; font-weight: var(--weight-heavy); line-height: var(--leading-control); }
+.shell .editor-timeline .editor-block .block-meta { grid-area: meta; }
+.shell .editor-timeline .editor-block .block-move-menu { grid-area: handle; align-self: end; }
+.shell .editor-timeline .editor-block .block-move-menu > summary { touch-action: manipulation; }
+.editor-block:is(.is-free, [data-dragging]) { background: var(--bg); }
+.shell .editor-timeline .editor-block.is-free .block-name-line strong { color: var(--muted); font-weight: var(--weight-strong); }
+.editor-block > :is(.block-parts, .block-songs, .duration-chips, .swipe-actions) { grid-column: 2 / -1; }
+.editor-block > :is(.block-parts, .block-songs) { border-top: 0; margin-top: 0; }
+/* A section has no capsule: its name and its total take the row. */
+.shell .editor-timeline .editor-block.is-header { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "title handle" "meta handle"; padding-block: var(--space-2); }
+.shell .editor-timeline .editor-block.is-header :is(.planned-time, .duration-field) { display: none; }
+.shell .editor-timeline .editor-block.is-header .block-name-line strong { font-size: var(--text-section); }
+/* Between two activities: the dashes that join them and «+» over them. */
+.editor-insert-row { position: relative; display: flex; margin: 0; list-style: none; }
+.editor-insert-row::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; border-left: 2px dashed var(--control); }
+.editor-insert-row button { position: relative; display: grid; grid-template-columns: 46px; place-items: center; justify-content: start; width: 100%; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.editor-insert-row button::before { content: ""; position: absolute; left: 11px; width: 24px; height: 24px; border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--bg); }
+.editor-insert-row button svg { position: relative; }
+.editor-insert-row button:is(:hover, :focus-visible) { color: var(--text); }
+.editor-insert-row button:is(:hover, :focus-visible)::before { border-color: var(--accent); }
+.editor-timeline[data-dragging] .editor-insert-row { display: none; }
+@media (prefers-reduced-motion: reduce) { .editor-block { transition: none !important; } }
+@media (max-width: 15em) {
+  .shell .editor-timeline .editor-block:not(.is-header) { grid-template-columns: 46px minmax(0, 1fr) 44px; grid-template-areas: "capsule time handle" "capsule duration handle" "capsule title title" "capsule meta meta"; }
+}
+
+/* A team's round mark, beside its name: solid on the reader's own post. */
+:where(.team-dot) { --k: var(--team-none); --k-solid: var(--team-none-solid); --k-bg: var(--wash); }
+.team-dot { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--radius-pill); background: var(--k-bg); color: var(--k); }
+.team-dot[data-mine] { background: var(--k-solid); color: var(--on-solid); }
+.team-dot svg { width: 20px; height: 20px; }
+.tap-row-icon { width: 36px; height: 36px; border-radius: var(--radius-pill); }
+
+/* Rows that start with a date go straight on the page, not inside a card. */
+.main .tap-list:has(> .tap-row .date-tile) { padding: 0; background: none; border: 0; border-radius: 0; }
+
+/* Inicio's day card: a dark head with the day, and under it, on the card's own
+   surface, the posts and the answers. Two meetings that day share it: one open
+   and the other on a line. */
+.main .day-card { padding: 0; overflow: hidden; border-radius: var(--radius-card); }
+.day-card-head { padding: var(--space-3) var(--space-4) var(--space-4); background: var(--emphasis-bg); color: var(--emphasis-fg); }
+.day-card-head > p { margin: 0; color: var(--emphasis-muted); font-size: var(--text-sm); }
+.main .day-card-head > h2 { margin: 0; color: inherit; font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: var(--leading-compact); }
+.day-move { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2-half); margin: var(--space-2) 0 0; }
+.day-move > div { display: flex; flex-direction: column-reverse; }
+.day-move dd { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: var(--leading-compact); font-variant-numeric: tabular-nums; }
+.day-move dt { color: var(--emphasis-muted); font-size: var(--text-sm); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+.day-move-line { position: relative; height: 2px; background: color-mix(in srgb, var(--emphasis-fg) 50%, transparent); transform: translateY(-10px); }
+.day-move-line::before, .day-move-line::after { content: ""; position: absolute; top: -5px; left: 0; width: 12px; height: 12px; border: 2px solid var(--emphasis-fg); border-radius: var(--radius-pill); background: var(--emphasis-fg); }
+.day-move-line::after { left: auto; right: 0; background: var(--emphasis-bg); }
+.day-card-body { padding: 0 var(--space-4) var(--space-4); }
+.main .day-card-body > * { margin: 0; }
+.day-posts { list-style: none; margin: 0; padding: 0; }
+.day-posts > li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2-half); padding-block: var(--space-2-half); border-bottom: 1px solid var(--line); }
+.day-posts strong, .day-posts small { display: block; line-height: var(--leading-snug); }
+.day-posts strong { font-weight: var(--weight-bold); }
+.day-posts small { color: var(--muted); font-size: var(--text-sm); }
+.main .day-card-body > :is(.day-note, .emphasis-note) { padding-block: var(--space-2-half); border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+.main .day-card-body > .day-stretch { padding-top: var(--space-3); font-size: var(--text-md); font-weight: var(--weight-heavy); }
+.main .day-card-body > .answer-stack { margin-top: var(--space-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.main .day-card-body > .answer-stack > :first-child, .main .day-card-body > .answer-stack > :last-child:nth-child(even) { grid-column: 1 / -1; }
+.main .day-card-body > .editor-toolbar { margin-top: var(--space-2); }
+.day-other { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2-half) var(--space-4); border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.day-card-head + .day-other { border-top: 0; border-bottom: 1px solid var(--line); }
+.day-other time { font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+.day-other strong, .day-other small { display: block; line-height: var(--leading-snug); }
+.day-other small { color: var(--muted); font-size: var(--text-sm); }
+
+/* States read as colored words in rows; the pill's box stays for chips. */
+.main :is(.tap-row, .day-posts, .schedule-row-main) .st { min-height: 0; padding: 0; background: none; box-shadow: none; font-weight: var(--weight-bold); }
+.main .tap-row .st[data-tone="warn"], .day-posts .st[data-tone="warn"], .schedule-row-main .st[data-tone="warn"] { color: var(--coverage-yellow-fg); }
+.te-toca-when { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.main .te-toca-state { font-size: var(--text-sm); }
+/* The state under a meeting's title or in a list row is a colored word too. */
+.main :is(.meeting-card, .schedule-meta) :is(.st, .schedule-state) { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; font-weight: var(--weight-bold); }
+.main :is(.meeting-card, .schedule-meta) .schedule-state::before { content: none; }
+.schedule-row-main h3 { font-weight: var(--weight-heavy); }
+
+/* A team's fill: how much of it is ready, in its color. */
+:where(.team-fill) { --k: var(--team-none); --k-solid: var(--team-none-solid); --k-bg: var(--wash); }
+.team-fill { display: inline-block; width: 30px; height: 14px; flex: none; overflow: hidden; border-radius: var(--radius-pill); background: var(--k-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 35%, transparent); }
+.team-fill > i { display: block; height: 100%; background: var(--k-solid); }
+.main .team-chip { padding: 0; border: 0; border-radius: 0; background: none; gap: var(--space-1-half); font-weight: var(--weight-bold); }
+.main .team-chips { gap: 0 var(--space-3); }
+
+/* A filter is an outlined pill, so it never looks like the screen's tabs. */
+.filter-pills > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) { background: var(--wash); color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Color is for teams and states: a person's initials are neutral. */
+.shell .avatar[data-tone] { background: var(--wash); color: var(--text); border-color: transparent; }
+
+/* Inicio's dark cards say when on their first line. */
+.home-next-focus > .home-next-kicker, .day-card-head > .home-next-kicker { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; color: var(--emphasis-muted); font-size: var(--text-sm); }
+.home-next-focus > .home-next-kicker .st { padding: 0; min-height: 0; border: 0; box-shadow: none; background: none; }
+.main .te-toca-toggle { gap: var(--space-2-half); }
+.schedule-search-word { display: none; }
+@media (max-width: 700px) {
+  .shell .schedule-views { flex-wrap: wrap; gap: var(--space-2); }
+  .main.estandar.estandar .schedule-views > .filter-pills { flex: 1 0 100%; }
+  .shell .schedule-views > .schedule-search-toggle { flex: 1; justify-content: flex-start; gap: var(--space-2); padding-inline: var(--space-3); border: 1px solid var(--control); border-radius: var(--radius); background: var(--panel); color: var(--muted); }
+  .shell .schedule-views > .schedule-calendar { width: 44px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--panel); }
+  .shell .schedule-search-word { display: inline; }
+  .shell .fecha-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-2) var(--space-3); }
+  .shell .fecha-row > .date-tile { grid-row: span 2; align-self: start; }
+  .shell .fecha-row > .button { justify-self: start; }
+}
+.main .home-next-kicker { text-transform: none; letter-spacing: 0; }
+.main .home-next-focus > .home-progress, .main .home-next-focus > .home-progress + * { margin-top: var(--space-2); }
+.main .home-next-focus > .button { margin-top: var(--space-3); }
+.home-next-focus > .home-next-kicker .st { min-height: 0; vertical-align: baseline; }
+.main .editor-to-complete { margin-block: calc(-1 * var(--space-2)); }
+
+/* The dark card that opens a screen with its figures: night tokens in both
+   themes (tokens.css) over the ink surface. */
+.main .ink-card { padding: var(--space-4); border: 0; border-radius: var(--radius-card); background: var(--ink-surface); color: var(--text); color-scheme: dark; }
+.main .ink-card h2 { margin: 0; color: inherit; font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: var(--leading-compact); }
+.main .ink-card > p { margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-sm); }
+.main .ink-card > .ink-card-figure { margin: var(--space-1) 0 0; color: var(--text); font-size: var(--text-2xl); font-weight: var(--weight-heavy); line-height: var(--leading-display); font-variant-numeric: tabular-nums; }
+.main .ink-card .button-outline { background: var(--text); color: var(--primary-text); border-color: var(--text); }
+.ink-card-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.ink-card-line strong { color: var(--text); }
+.summary-bar { display: block; height: 8px; margin-top: var(--space-3); overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 25%, transparent); }
+.summary-bar > span { display: block; height: 100%; border-radius: inherit; background: currentColor; }
+.main .coverage-card .coverage-month-nav { margin: 0; }
+.main .coverage-card .coverage-month { order: -1; text-align: left; }
+.main .coverage-card .coverage-month-nav { gap: var(--space-2); }
+.main .coverage-card .coverage-month-nav .button { width: 44px; padding: 0; }
+:is(.report-range, .filter-pills, h2) + .ink-card { margin-top: var(--space-3); }
+.main .ink-card + :is(.panel, .feedback-card, ul) { margin-top: var(--space-2); }
+.main.estandar .service-summary.panel { padding: 0; overflow: hidden; }
+.main .service-summary > .ink-card { border-radius: 0; }
+.main .service-summary > .service-stats { margin: 0; padding: var(--space-3) var(--space-2); }
+.main .ink-card.account-cover .avatar { background: var(--text); color: var(--primary-text); }
+.main .ink-card.account-cover { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.main .ink-card.account-cover > .button { grid-column: 1 / -1; justify-self: start; }
+.recap-hero { text-align: left; border-radius: var(--radius-card); }
+
+/* A person's initials take the color of their team where it is known. */
+:where(.avatar) { --k: var(--text); --k-bg: var(--wash); }
+.shell .avatar[data-team][data-tone] { background: var(--k-bg); color: var(--k); }
+
+/* A row that opens with its team's mark. */
+.main .team-line { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: var(--space-3); }
+.main .team-fold > summary { grid-template-columns: 36px minmax(0, 1fr) auto auto; column-gap: var(--space-3); }
+.main .team-fold > summary::after { grid-column: 4; }
+.cierre-teams .person-row > summary > h3 { margin: 0; flex: none; }
+.bulk-roles-team > legend { display: flex; align-items: center; gap: var(--space-2); }
+.bulk-roles-team .filter-chips button[aria-pressed="true"] { background: var(--k-solid); color: var(--on-solid); border-color: var(--k-solid); }
+
+/* The setlist and the material: one tall capsule beside its songs. */
+.main .setlist { padding: 0; border: 0; border-radius: 0; background: none; }
+.main .setlist > li + li { border-top: 0; }
+.main .setlist .song-row { padding: 0; align-items: stretch; }
+.main .setlist .song-row > :not(.song-row-number) { align-self: center; }
+.main .setlist .song-row-number { display: grid; place-items: center; width: 46px; min-height: 60px; background: var(--k-solid, var(--team-none-solid)); color: var(--on-solid); font-size: var(--text-md); font-weight: var(--weight-heavy); }
+.main .setlist > li:first-child .song-row-number { border-start-start-radius: var(--radius-pill); border-start-end-radius: var(--radius-pill); }
+.main .setlist > li:last-child .song-row-number { border-end-start-radius: var(--radius-pill); border-end-end-radius: var(--radius-pill); }
+.material-block { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: var(--space-3); }
+.main .material-block { margin-top: var(--space-4); }
+.material-block > .stack { gap: var(--space-3); }
+.link-list:empty { display: none; }
+.material-meeting { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-3); padding-block: var(--space-3); }
+.material-meeting + .material-meeting { border-top: 1px solid var(--line); }
+.material-meeting > * { grid-column: 2; }
+.material-meeting > .date-tile { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+.main .material-meeting > :is(h3, p) { margin: 0; }
+.main .material-meeting > .editor-toolbar { margin: var(--space-2) 0 0; }
+.main .fold-list summary:has(> .team-dot) { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); }
+
+/* The first answer still waiting: its day on the dark head, as in Inicio. */
+.main.estandar .bandeja-turn { padding: 0; overflow: hidden; }
+.bandeja-turn > .request-card-head { padding: var(--space-4); background: var(--emphasis-bg); color: var(--emphasis-fg); }
+.main .bandeja-turn > .request-card-head :is(p, h3, .date-tile, .date-tile *) { color: inherit; }
+.main .bandeja-turn > .request-card-head p { color: var(--emphasis-muted); }
+.main .bandeja-turn > :not(.request-card-head) { margin-inline: var(--space-4); }
+.main .bandeja-turn > :last-child { margin-bottom: var(--space-4); }
+
+/* Cards have no line around them: their surface over the page is the edge. */
+.main :is(.tap-list, .account-card, .home-next:not(.home-next-focus)) { border-color: var(--card-edge); }
+.main .panel.empty { border-radius: var(--radius-card); }
+/* The only button of a dark card is its solid one. */
+.main .home-next-focus > .button-outline:not(.button + .button-outline) { background: var(--emphasis-btn-bg); color: var(--emphasis-btn-fg); border-color: var(--emphasis-btn-bg); }
+
+@media (max-width: 700px) {
+  .section-tabs > :is(a, button) { padding-inline: var(--space-2-half); }
+  .section-tabs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-1); border-radius: var(--radius-card); background: var(--panel); }
+}

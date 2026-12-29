@@ -6,7 +6,7 @@
   padding: var(--space-5);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
 }
 .coverage-summary p {
   margin: 0;
@@ -63,18 +63,6 @@
 .editor-toolbar > details[open] {
   flex-basis: 100%;
 }
-.live-timer[data-state="ok"],
-.live-stage-timer[data-state="ok"] {
-  color: var(--coverage-green-fg);
-}
-.live-timer[data-state="last-quarter"],
-.live-stage-timer[data-state="last-quarter"] {
-  color: var(--coverage-yellow-fg);
-}
-.live-timer[data-state="over"],
-.live-stage-timer[data-state="over"] {
-  color: var(--live-over-tag);
-}
 /* Accesos by task: only on phones; desktop keeps every section visible. */
 .admin-views { display: none; }
 @media (max-width: 700px) {
@@ -127,11 +115,6 @@
   }
 }
 @media (min-width: 1024px) {
-  .live-primary > .live-columns {
-    grid-template-columns: 1fr;
-  }
-}
-@media (min-width: 1024px) {
   .live-side .live-plan {
     margin-top: 0;
     position: sticky;
@@ -142,9 +125,6 @@
 }
 
 /* Escenario: el mensaje de la consola se lee desde lejos, más grande que el nombre de la actividad. */
-.live-stage .live-message {
-  border-width: 4px;
-}
 .live-stage-message-text {
   margin: 0;
   font-size: var(--text-live-stage-message);
@@ -175,34 +155,6 @@
 }
 
 /* «AHORA» and its status read together; on stage the status is a pill, not grey meta text. */
-.live-now-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.live-now-head > p {
-  margin: 0;
-}
-.live-stage-status {
-  display: inline-block;
-  margin-block: var(--space-2);
-  padding: var(--space-1) var(--space-4);
-  border: 2px solid currentColor;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-live-stage-status);
-  font-weight: var(--weight-bold);
-}
-.live-stage-status[data-state="ok"] {
-  color: var(--coverage-green-fg);
-}
-.live-stage-status[data-state="last-quarter"] {
-  color: var(--coverage-yellow-fg);
-}
-.live-stage-status[data-state="over"] {
-  color: var(--live-over-tag);
-}
 
 /* Disclosure: one drawn chevron instead of the native triangle, at the touch
    minimum. Menus that show their own trigger icon stay without it.

@@ -114,9 +114,16 @@ describe("M · the three answers on the card", () => {
     );
     expect(turn.inline?.expected.map((r) => r.id)).toEqual([id(2), id(3)]);
     const html = card({}, turn);
-    expect(html).toContain("Proyección · Multimedia");
-    expect(html).toContain("Sonido · Música");
-    expect(html).toMatch(/Cámara 1 · Multimedia[^<]*No puede/);
+    const posts = html
+      .match(/<ul class="day-posts">[\s\S]*?<\/ul>/)![0]
+      .split("</li>")
+      .map((row) =>
+        row.replace(/<svg.*?<\/svg>/gs, "").replace(/<[^>]+>/g, "|"),
+      );
+    const of = (post: string) => posts.find((row) => row.includes(post))!;
+    expect(of("Proyección")).toMatch(/Multimedia.*Pendiente/);
+    expect(of("Sonido")).toMatch(/Música.*Pendiente/);
+    expect(of("Cámara 1")).toMatch(/Multimedia.*No puede/);
   });
   it("activities answered one by one stay in Responder, and the card says so", () => {
     const turn = ownTurn(
@@ -211,7 +218,8 @@ describe("P · the date changed", () => {
     const html = card({ movedFrom: { date: "2099-12-20", time: "10:00" } });
     expect(html).toContain("Cambió la fecha");
     expect(html).toContain("Antes");
-    expect(html).toContain("20/12 · 10:00");
+    expect(html).toContain("Antes · 10:00");
+    expect(html).toContain("<s>Dom 20/12</s>");
     expect(html).toContain("Ahora");
     expect(html).toContain("27/12");
     expect(html).toContain("vale para un solo día");

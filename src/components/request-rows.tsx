@@ -1,3 +1,4 @@
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
 import type { requestList } from "@/lib/music/repertoire";
@@ -15,9 +16,9 @@ export function RequestRows({
         <TapRow
           key={request.id}
           href={`/bandeja?tab=responder#pedido-${request.id}`}
-          lead={<DateTile date={request.date} kind="weekday" />}
+          lead={<DateTile date={request.date} />}
           title={request.body}
-          detail={`${request.meetingTitle} · Para ${request.to}`}
+          detail={`${shortDayLabel(request.date)} · ${request.meetingTitle} · Para ${request.to}`}
         />
       ))}
     </TapList>

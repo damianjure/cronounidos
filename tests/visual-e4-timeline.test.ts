@@ -147,20 +147,11 @@ describe("E4 · option 3, the programa filter as chips", () => {
 });
 
 describe("E4 · option 3, the timeline draws one line and nothing over the time", () => {
-  it("rows inside a section do not add a second vertical line", () => {
-    expect(css).toMatch(
-      /\.agenda-workspace \.agenda-list > li\[data-in-section\] \{ border-left: 0; \}/,
-    );
-  });
-  it("the colour of the kind moves from the dot to the node, so it never covers the time", async () => {
+  it("the colour is the capsule's, so it never covers the time", async () => {
     // No old dot is drawn any more: neither the bar on the row nor the 14 px
     // circle on the item.
     expect(css).not.toMatch(/\.agenda-row\[data-tone\]::before/);
     expect(css).not.toMatch(/\.agenda-list > li[^{]*::after/);
-    for (const t of ["music", "speaker", "forum", "rest"])
-      expect(css).toMatch(
-        new RegExp(`\\.agenda-node\\[data-tone="${t}"\\] \\{ --tone: var\\(--`),
-      );
     const out = await text(
       createElement(AgendaView, {
         blocks: [
@@ -171,7 +162,9 @@ describe("E4 · option 3, the timeline draws one line and nothing over the time"
         ],
       }),
     );
-    expect(out).toMatch(/class="agenda-node" data-tone="music"/);
+    expect(out).toMatch(
+      /<li class="capsule-row" data-team="2"><span class="capsule" data-team="2"/,
+    );
   });
 });
 

@@ -5,19 +5,27 @@ import { answerChip, coverageChip, dueChip } from "@/lib/status-chip";
 const css = readAppCss();
 
 describe("date tile", () => {
-  it("prints the month for the original tile and the weekday for «Dom 22»", () => {
-    expect(dateTileParts("2026-11-22")).toEqual({ label: "nov", day: 22 });
-    expect(dateTileParts("2026-11-22", "weekday")).toEqual({
-      label: "dom",
-      day: 22,
+  const today = "2026-12-28";
+  it("counts the days left, and says «Hoy»", () => {
+    expect(dateTileParts("2026-12-28", today)).toEqual({
+      number: "Hoy",
+      label: "",
     });
-    expect(dateTileParts("2026-11-19", "weekday").label).toBe("jue");
+    expect(dateTileParts("2026-12-29", today)).toEqual({
+      number: "1",
+      label: "día",
+    });
+    // Over the year's end.
+    expect(dateTileParts("2027-01-03", today)).toEqual({
+      number: "6",
+      label: "días",
+    });
   });
 
-  it("uses the calendar day, never the neighbour, near midnight in Argentina", () => {
-    expect(dateTileParts("2026-12-01", "weekday")).toEqual({
-      label: "mar",
-      day: 1,
+  it("shows the day itself once it is past", () => {
+    expect(dateTileParts("2026-12-01", today)).toEqual({
+      number: "1",
+      label: "dic",
     });
   });
 });

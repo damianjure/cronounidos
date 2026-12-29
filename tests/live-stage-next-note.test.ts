@@ -38,14 +38,14 @@ describe("stage view markup", () => {
   const src = readFileSync("src/components/live/live-stage-view.tsx", "utf8");
   const stage = src.slice(src.indexOf("<dialog"));
   it("shows the note inside the «Sigue» card only", () => {
-    const next = stage.slice(stage.indexOf('className="live-card live-next"'));
+    const next = stage.slice(stage.indexOf('className="live-band live-next"'));
     expect(next).toContain("live-stage-next-note");
     expect(next).toContain("stageNextNote(menu, next)");
   });
   it("leaves «Ahora» as it was (no note there)", () => {
     const now = stage.slice(
-      stage.indexOf('className="live-card live-now"'),
-      stage.indexOf('className="live-card live-next"'),
+      stage.indexOf('className="live-band live-now"'),
+      stage.indexOf('className="live-band live-next"'),
     );
     expect(now).not.toContain("liveNote");
     expect(now).not.toContain("stage-next-note");

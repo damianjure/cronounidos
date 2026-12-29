@@ -702,7 +702,7 @@ it("the card names the team and the post, and shows the manager's note", async (
   });
   const html = await render();
   expect(html).toContain(
-    '<p class="muted">22/11 · Cámara 1 · Cámara y video</p>',
+    '<p class="muted">Dom 22/11 · Cámara 1 · Cámara y video</p>',
   );
   // The meeting post says nothing extra; a specific activity is named under it.
   expect(html).not.toContain("Puesto de la reunión");
@@ -1034,7 +1034,7 @@ it("the turn card shows the published time of one's own turn", async () => {
     ],
   });
   expect(await render()).toContain(
-    '<p class="muted">22/11 · 10:00 · Cámara 1 · Cámara y video</p>',
+    '<p class="muted">Dom 22/11 · 10:00 · Cámara 1 · Cámara y video</p>',
   );
 });
 it("without a calendar read the card just leaves the time out", async () => {
@@ -1048,7 +1048,7 @@ it("without a calendar read the card just leaves the time out", async () => {
   });
   const html = await render();
   expect(html).toContain(
-    '<p class="muted">22/11 · Cámara 1 · Cámara y video</p>',
+    '<p class="muted">Dom 22/11 · Cámara 1 · Cámara y video</p>',
   );
   expect(html).not.toContain(turnsFailed);
 });

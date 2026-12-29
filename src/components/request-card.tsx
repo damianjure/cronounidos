@@ -1,3 +1,4 @@
+import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 
 /**
@@ -31,10 +32,13 @@ export function RequestCard({
       aria-label={label}
     >
       <header className="request-card-head">
-        <DateTile date={date} kind="weekday" />
+        <DateTile date={date} />
         <div>
           <h3>{title}</h3>
-          {detail && <p className="muted">{detail}</p>}
+          <p className="muted">
+            {shortDayLabel(date)}
+            {detail && <> · {detail}</>}
+          </p>
         </div>
       </header>
       {children}

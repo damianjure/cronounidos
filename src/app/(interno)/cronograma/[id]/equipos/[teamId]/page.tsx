@@ -103,6 +103,7 @@ export default async function TeamNotes({
       <PersonasTeamNotes
         id={id}
         teamId={teamId}
+        team={notes.teamName}
         notes={notes}
         openMoment={query.momento}
         availabilityException={query.error === "disponibilidad"}

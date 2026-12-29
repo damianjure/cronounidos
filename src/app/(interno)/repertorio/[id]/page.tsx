@@ -391,7 +391,7 @@ async function MusicScreen({
           </div>
         )}
         {data.items.length > 0 && (
-          <ol className="panel song-list" style={plainList}>
+          <ol className="song-list setlist" style={plainList}>
             {data.items.map((s, index) => {
               const row = songRowDetail(
                 s.key,

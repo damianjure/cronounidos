@@ -1,3 +1,4 @@
+import { SummaryBar } from "@/components/summary-bar";
 import type { AdminFeedbackData } from "@/app/(interno)/feedback/admin/data";
 import {
   feedbackLabels,
@@ -25,6 +26,7 @@ export function AdminFeedbackResults({
     (row.userId && profiles.get(row.userId)) ||
     `Participante ${row.userId ?? row.personId ?? row.requestId}`;
   const pending = rows.filter((row) => !row.submittedAt);
+  const answered = `${totals.submitted} respuesta${totals.submitted === 1 ? "" : "s"} de ${totals.requested} pedido${totals.requested === 1 ? "" : "s"}.`;
   return (
     <>
       {rows.length === 0 && compact ? (
@@ -40,10 +42,17 @@ export function AdminFeedbackResults({
         </section>
       ) : (
         <>
-          <p className="notice">
-            {totals.submitted} respuesta{totals.submitted === 1 ? "" : "s"} de{" "}
-            {totals.requested} pedido{totals.requested === 1 ? "" : "s"}.
-          </p>
+          {compact ? (
+            <p className="notice">{answered}</p>
+          ) : (
+            <section className="ink-card" aria-label="Respuestas">
+              <p className="ink-card-figure">
+                {totals.submitted} de {totals.requested}
+              </p>
+              <SummaryBar part={totals.submitted} total={totals.requested} />
+              <p>{answered}</p>
+            </section>
+          )}
           {totals.submitted > 0 && (
             <ul>
               {feedbackCategory.options.map((category) => (

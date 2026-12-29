@@ -171,7 +171,7 @@ form.auth-form {
   padding: var(--space-3) var(--space-3);
   min-height: 46px;
   color: var(--text);
-  background: var(--bg);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
@@ -239,24 +239,12 @@ form.auth-form {
 .auth-links a { text-decoration: underline; }
 /* The notice over the form lines up with the card below it. */
 .auth-main > .notice { max-width: 460px; margin-inline: auto; }
-.agenda-row {
-  grid-template-columns: 75px 1fr auto;
-}
-.agenda-row:last-child {
-  border: 0;
-}
-.agenda-row time {
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-strong);
-}
 .auth-copy { margin-top: var(--space-3); }
 .auth-setup-copy { margin: var(--space-4) 0 var(--space-5); }
 .list-clean { list-style: none; padding: 0; margin: 0; }
 .list-indent { margin: 0; padding-left: var(--space-4); }
 .stack-compact { display: grid; gap: var(--space-2); }
-.agenda-tag { margin-left: var(--space-2); font-weight: var(--weight-bold); }
 /* Actividad ajena a la vista: una línea, sin acciones, para no perder el orden. */
-.agenda-folded { display: flex; gap: var(--space-3); padding-block: var(--space-1); font-size: var(--text-sm); }
 /* Live screens keep their own chip (rule 6 does not reach «En vivo»). */
 .main:has([data-force-dark]) .pill {
   display: inline-block;
@@ -331,7 +319,7 @@ form.auth-form {
   gap: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 .more-links a {
@@ -474,12 +462,7 @@ form.auth-form {
   .intro {
     padding: var(--space-5);
   }
-  .agenda-row {
-    grid-template-columns: 60px 1fr auto;
-    gap: var(--space-2);
-    font-size: var(--text-sm);
   }
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;

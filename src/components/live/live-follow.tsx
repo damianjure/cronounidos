@@ -1,6 +1,7 @@
 "use client";
 import { minutesLabel } from "@/lib/live/model";
 import Link from "next/link";
+import { useActivityTone } from "@/components/activity-capsule";
 import { timeLabel } from "@/lib/date-label";
 import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
@@ -48,6 +49,7 @@ function LiveFollowBody({
   showSummary,
 }: LiveFollowProps) {
   useLiveFollowRefresh(meetingId, !finished);
+  const tone = useActivityTone();
   const clock = (instant: number) => timeLabel(instant, timezone);
   if (finished)
     return (
@@ -70,14 +72,16 @@ function LiveFollowBody({
       </section>
     );
   if (!view) return null;
+  const lead = view.now ?? view.next;
   return (
     <>
       <section
-        className="follow-now"
+        className="live-band follow-now"
+        data-team={lead ? tone(lead) : undefined}
         aria-label="Ahora"
         data-state={view.status}
       >
-        <p className="follow-tag">
+        <p className="live-tag">
           {view.status === "interrupted"
             ? "Interrumpida"
             : view.status === "ready"
@@ -98,12 +102,10 @@ function LiveFollowBody({
             : ""}
         </h2>
         {view.status === "ready" && view.startsAt !== null && (
-          <p className="follow-left muted">
-            Empieza a las {clock(view.startsAt)}
-          </p>
+          <p className="follow-left">Empieza a las {clock(view.startsAt)}</p>
         )}
         {view.now && view.status === "running" && (
-          <p className="follow-left muted">
+          <p className="follow-left">
             Empezó {clock(view.now.startedAt)} ·{" "}
             {view.now.overtime
               ? "se pasó del tiempo previsto"
@@ -137,8 +139,12 @@ function LiveFollowBody({
         )}
       </section>
       {view.turn && (
-        <section className="follow-turn" aria-label="Te toca">
-          <p className="follow-tag">
+        <section
+          className="live-band follow-turn"
+          data-team={tone(view.turn)}
+          aria-label="Te toca"
+        >
+          <p className="live-tag">
             Te toca · {clock(view.turn.startsAt)}
             {view.status === "running"
               ? ` · en ${minutesLabel(view.turn.inMinutes * 60)}`

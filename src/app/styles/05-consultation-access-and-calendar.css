@@ -58,8 +58,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.detail-list,
-.agenda-list {
+.detail-list {
   list-style: none;
   padding: 0;
   margin: var(--space-3) 0;
@@ -69,8 +68,7 @@
   border-bottom: 1px solid var(--line);
 }
 .detail-list small,
-.detail-link small,
-.agenda-row small {
+.detail-link small {
   display: block;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -79,8 +77,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.detail-link,
-.agenda-row {
+.detail-link {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -100,18 +97,12 @@ p.detail-link {
   margin: 0;
   cursor: default;
 }
-.detail-link > span,
-.agenda-row > span {
+.detail-link > span {
   min-width: 0;
   flex: 1;
 }
-.detail-link svg,
-.agenda-row svg {
+.detail-link svg {
   flex-shrink: 0;
-}
-.agenda-row time {
-  font-variant-numeric: tabular-nums;
-  flex: 0 0 48px;
 }
 /* Mobile: flechas accesibles al enfocar, sin controles permanentes. */
 @media (max-width: 1023px) {
@@ -266,13 +257,6 @@ h3 {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
-.agenda-row[aria-expanded="true"] {
-  background: var(--wash);
-}
-.agenda-row {
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-sm);
-}
 .agenda-workspace.with-detail {
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
   align-items: start;
@@ -336,10 +320,6 @@ h3 {
 .shell.auth-shell {
   padding-left: 0;
 }
-.agenda-row {
-  font-size: var(--text-md);
-}
-.agenda-row small,
 .detail-list small,
 .detail-link small {
   font-size: var(--text-sm);
@@ -490,43 +470,9 @@ h3 {
 .shell:has(.editor-mobile-heading) .editor-timeline {
   margin: var(--space-3) 0;
 }
-.shell:has(.editor-mobile-heading) .editor-block {
-  grid-template-columns: 44px 46px minmax(0, 1fr) auto;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-.shell:has(.editor-mobile-heading) .editor-block .duration-field {
-  grid-column: 4;
-  grid-row: 1;
-  position: relative;
-  gap: 0;
-}
-.shell:has(.editor-mobile-heading) .editor-block .duration-field input {
-  width: 78px;
-  padding: var(--space-2) var(--space-editor-duration-action) var(--space-2) var(--space-2);
-  appearance: textfield;
-}
-.shell:has(.editor-mobile-heading)
-  .editor-block
-  .duration-field
-  input::-webkit-inner-spin-button {
-  appearance: none;
-  margin: 0;
-}
-.shell:has(.editor-mobile-heading) .editor-block .duration-field > span:last-child {
-  position: absolute;
-  right: 10px;
-  color: var(--muted);
-  font-size: var(--text-xs);
-  pointer-events: none;
-}
 /* Las flechas accesibles aparecen al enfocar sin empujar el layout: si
    ocuparan una fila nueva, al perder el foco todo lo de abajo subiría y un
    toque posterior caería sobre otro control. */
-.shell:has(.editor-mobile-heading) .editor-block {
-  position: relative;
-}
 .shell:has(.editor-mobile-heading) .editor-block .block-move-menu:focus-within {
   position: absolute;
   top: 50%;

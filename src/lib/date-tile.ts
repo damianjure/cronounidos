@@ -1,22 +1,25 @@
-const monthFormatter = new Intl.DateTimeFormat("es-AR", {
+import { argentinaDate } from "@/lib/schedule-list";
+
+const month = new Intl.DateTimeFormat("es-AR", {
   month: "short",
   timeZone: "UTC",
 });
-const weekdayFormatter = new Intl.DateTimeFormat("es-AR", {
-  weekday: "short",
-  timeZone: "UTC",
-});
-
-export type DateTileKind = "month" | "weekday";
-
-const cleaned = (text: string) => text.replace(".", "");
+const noon = (date: string) => new Date(`${date}T12:00:00Z`);
 
 /**
- * What a date tile prints: «nov 19» (month, the original tile) or «dom 22»
- * (weekday, the phone UI of 24/11/2026). The CSS capitalises the small line.
+ * The number that leads a row with a date: how many days are left («8 días»,
+ * «Hoy»), and the day itself once it is past («27 dic»). It never replaces the
+ * date: the row says it too.
  */
-export function dateTileParts(date: string, kind: DateTileKind = "month") {
-  const d = new Date(`${date}T12:00:00Z`);
-  const formatter = kind === "weekday" ? weekdayFormatter : monthFormatter;
-  return { label: cleaned(formatter.format(d)), day: d.getUTCDate() };
+export function dateTileParts(date: string, today = argentinaDate()) {
+  const days = Math.round(
+    (noon(date).getTime() - noon(today).getTime()) / 86_400_000,
+  );
+  if (days === 0) return { number: "Hoy", label: "" };
+  if (days > 0)
+    return { number: String(days), label: days > 1 ? "días" : "día" };
+  return {
+    number: String(noon(date).getUTCDate()),
+    label: month.format(noon(date)).replace(".", ""),
+  };
 }
