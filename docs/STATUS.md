@@ -5,7 +5,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (29/12/2026)
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218140000_agregar_persona_sin_privilegio`.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218140100_solo_admin_nombra_responsables`.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los íconos y los correos siguen en ciruela hasta que se decida el logo.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -26,6 +26,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **29/12 · Solo Admin nombra Responsables** (migración `20270218140100`): el Coordinador ya no nombra, quita ni invita Responsables, tampoco en los equipos que gestiona; sigue invitando Integrantes y Pastor. «Agregar persona» le ofrece «Invitar a Pastor», sin elegir el acceso. Probado como Coordinador y Admin en la copia local a 360 px, claro y oscuro; falta un celular real.
 - **29/12 · Menos carga y un solo camino** (entregas 7 a 9 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); cinco migraciones, de `20270218135700` a `20270218140000`): la ficha de la actividad muestra solo lo de su tipo; las canciones se cargan únicamente en el Setlist, con los grupos y especiales ahí mismo; «Agregar persona» es una sola hoja y, si no es tu equipo, lo confirma el Responsable. Con esto quedan publicadas las nueve entregas. Probado por rol en la copia local a 360 px; falta un celular real.
 - **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`; PR 666): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.
 - **29/12 · Lo que la app dice es cierto** (entrega 1 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); sin migraciones; PR 665): al cambiar el día, Bandeja y la reunión dicen cuál era antes; la cobertura se actualiza al publicar; el Setlist se lee en el celular; rol, función y puesto ya no se mezclan. Probado con ocho cuentas en la copia local; falta un celular real.

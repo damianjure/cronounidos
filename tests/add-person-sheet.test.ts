@@ -71,16 +71,16 @@ it("with several teams it asks for one, as pills and never a select", () => {
   expect(html).not.toContain("<select");
   expect(html).not.toContain("Lo confirma");
 });
-it("Pastor, Responsable and the long form only for whoever has them", () => {
+it("Pastor and the long form only for whoever has them", () => {
   const plain = render({ teams: [team()] });
-  expect(plain).not.toContain("Invitar a Pastor o Responsable");
+  expect(plain).not.toContain("Invitar a Pastor");
   expect(plain).not.toContain("Cargar con todos los datos");
   const all = render({
     teams: [team()],
-    access: { people: [], options: [] },
+    pastor: { people: [] },
     full,
   });
-  expect(all).toContain("Invitar a Pastor o Responsable");
+  expect(all).toContain("Invitar a Pastor");
   expect(all).toContain("Cargar con todos los datos");
 });
 it("the new person is asked for with a note and without functions, or stored", () => {

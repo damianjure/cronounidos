@@ -19,57 +19,13 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/directory-invitation", () => ({
   sendDirectoryInvitation: m.send,
 }));
-import {
-  accessOptions,
-  canInviteProgramAccess,
-  parseAccess,
-} from "@/lib/program-invites";
+import { canInvitePastor, parseAccess } from "@/lib/program-invites";
 import { ProgramInvitations } from "@/components/program-invitations";
 import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
 
 const P = "11111111-1111-4111-8111-111111111111";
 const M = "22222222-2222-4222-8222-222222222222";
-const G = "44444444-4444-4444-8444-444444444444";
 const person = "33333333-3333-4333-8333-333333333333";
-const teams = [
-  {
-    id: P,
-    name: "Programa",
-    active: true,
-    area_key: "program",
-    program_managed: false,
-  },
-  // A base team stays out even if someone flagged it as run by Programa.
-  {
-    id: M,
-    name: "Música",
-    active: true,
-    area_key: "music",
-    program_managed: true,
-  },
-  {
-    id: G,
-    name: "Acogida",
-    active: true,
-    area_key: null,
-    program_managed: true,
-  },
-  // Nobody of Coordinación names who leads a team it does not run.
-  {
-    id: "y",
-    name: "Sonido",
-    active: true,
-    area_key: null,
-    program_managed: false,
-  },
-  {
-    id: "x",
-    name: "Vieja",
-    active: false,
-    area_key: null,
-    program_managed: true,
-  },
-];
 const form = (o: Record<string, string>) => {
   const f = new FormData();
   for (const [k, v] of Object.entries(o)) f.set(k, v);
@@ -81,29 +37,10 @@ beforeEach(() => {
 });
 
 it("only the Responsable de Programa sees the option; a team Responsable, an Integrante and others do not", () => {
-  expect(canInviteProgramAccess({ programLevel: "responsible" })).toBe(true);
-  expect(canInviteProgramAccess({ programLevel: "collaborator" })).toBe(false);
-  expect(canInviteProgramAccess({ programLevel: null })).toBe(false);
-  expect(canInviteProgramAccess(null)).toBe(false);
-});
-
-it("offers Pastor and Responsable only of the teams Programa runs: an Integrante goes through the team", () => {
-  expect(accessOptions(teams).map((o) => o.label)).toEqual([
-    "Pastor",
-    "Responsable de Acogida",
-  ]);
-});
-
-it("uses the area key, not the stored name, without changing option values", () => {
-  expect(
-    accessOptions([
-      { ...teams[0], name: "Nombre guardado" },
-      { ...teams[2], name: "Programa" },
-    ]),
-  ).toEqual([
-    { value: "pastor", label: "Pastor" },
-    { value: `responsible:${G}`, label: "Responsable de Programa" },
-  ]);
+  expect(canInvitePastor({ programLevel: "responsible" })).toBe(true);
+  expect(canInvitePastor({ programLevel: "collaborator" })).toBe(false);
+  expect(canInvitePastor({ programLevel: null })).toBe(false);
+  expect(canInvitePastor(null)).toBe(false);
 });
 
 it("parses the access choice and rejects anything else", () => {
@@ -116,14 +53,14 @@ it("parses the access choice and rejects anything else", () => {
     expect(parseAccess(bad)).toBeNull();
 });
 
-it("the panel renders the options and says delivery is not confirmed", () => {
+it("the panel invites only a Pastor and says delivery is not confirmed", () => {
   const html = renderToStaticMarkup(
     createElement(ProgramInvitations, {
       people: [{ id: person, name: "Ana Prueba" }],
-      options: accessOptions(teams),
     }),
   );
-  expect(html).toContain("Responsable de Acogida");
+  expect(html).toContain('name="access" value="pastor"');
+  expect(html).not.toContain("Responsable");
   // The person is searched by typing, not listed in a select.
   expect(html).toContain('role="combobox"');
   expect(html).toMatch(/no confirma|no promete|no garantiza/i);

@@ -18,7 +18,7 @@ flowchart TD
 
   ADM -->|"todo; puede pertenecer a equipos"| TODO["Toda la organización"]
   RP -->|"plan, assign, edit_roles, confirm, read_people,<br/>read_content, operate_live, publish (globales)"| TODO
-  RP -->|"crea equipos y nombra Responsables;<br/>gestiona facultades de equipos sin Responsable<br/>creados por Programa o autorizados por Administración"| EQ["Equipos"]
+  RP -->|"crea equipos;<br/>gestiona facultades de equipos sin Responsable<br/>creados por Programa o autorizados por Administración"| EQ["Equipos"]
   IP -->|"plan, edit_schedule, read_people y read_content globales"| TODO
   IP -.->|"facultades individuales, globales: asignar puestos · confirmar · editar funciones · control del vivo"| TODO
   RE -->|"assign, edit_roles, confirm, read_people, read_content<br/>solo en su equipo; lee el borrador completo;<br/>crea ensayos; gestiona facultades de su equipo"| EQ
@@ -43,12 +43,12 @@ Trazo continuo = permiso por nivel. Trazo punteado = facultad individual, apagad
 ```mermaid
 flowchart LR
   A["Administración"] -->|"correo o enlace"| X1["cualquier acceso, incluida Administración<br/>(entra directo con Google, correo verificado)"]
-  P["Responsable de Programa"] --> X2["Integrante, Integrante de Programa, Pastor;<br/>Responsable solo en equipos con program_managed<br/>(nunca base ni Programa)"]
+  P["Responsable de Programa"] --> X2["Integrante, Integrante de Programa, Pastor"]
   R["Responsable de equipo"] --> X3["solo Integrantes de su equipo"]
   L["Enlace de un solo uso"] --> X4["solo Integrante de un equipo (Programa incluido);<br/>abrirlo no lo consume, se canjea al iniciar sesión;<br/>vence a los 30 días"]
 ```
 
-Programa invita Responsables solo donde puede nombrarlos (`set_team_responsible`, equipos con `teams.program_managed`). La base lo exige también al invitar (`private.user_may_invite`, `20270121103000`).
+Solo Administración nombra, quita e invita Responsables (decisión del 29/12/2026). La base lo exige en `set_team_responsible`, al aceptar la propuesta, al sacar a alguien del equipo y al invitar (`private.user_may_invite`), con `20270218140100`.
 
 La regla se evalúa al crear, al gestionar y otra vez al canjear (si quien invitó perdió el permiso, no canjea). A quien ya tiene cuenta el acceso se le suma, nunca se le quita ni reemplaza.
 

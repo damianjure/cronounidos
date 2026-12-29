@@ -126,8 +126,8 @@ describe("naming Responsables", () => {
     team = await teamId(U.programResp, "Hospitalidad");
   });
 
-  it("Programa names a Responsable of a team it created; the team scope is exactly the Responsable's", async () => {
-    await naming(U.programResp, team, U.other);
+  it("Admin names the Responsable of a team Programa created; the team scope is exactly the Responsable's", async () => {
+    await naming(U.admin, team, U.other);
     for (const p of [
       "assign",
       "confirm",
@@ -147,7 +147,7 @@ describe("naming Responsables", () => {
   });
 
   it("removing the Responsable removes its grants at once", async () => {
-    await naming(U.programResp, team, U.other, false);
+    await naming(U.admin, team, U.other, false);
     expect(await w.can(U.other, "assign", team)).toBe(false);
     expect(await w.grants(U.other)).toEqual([]);
   });
@@ -158,20 +158,21 @@ describe("naming Responsables", () => {
       U.admin,
       `select public.set_member_faculty('${org}','${team}','${id(U.soundCollab)}','assign',true)`,
     );
-    await naming(U.programResp, team, U.soundCollab);
+    await naming(U.admin, team, U.soundCollab);
     const f = await w.db.query(
       `select 1 from public.member_faculties where team_id='${team}'`,
     );
     expect(f.rows).toEqual([]);
-    await naming(U.programResp, team, U.soundCollab, false);
+    await naming(U.admin, team, U.soundCollab, false);
     await w.save(U.soundCollab, null, []);
   });
 
-  it("not on teams Programa did not create or authorize, nor base teams, nor Programa itself", async () => {
+  it("Programa names nobody: neither in its own team nor in any other", async () => {
     const cocina = await w.db.query<{ id: string }>(
       `select id from public.teams where name='Cocina'`,
     );
     for (const t of [
+      team,
       cocina.rows[0].id,
       w.teams.music,
       w.teams.sound_stream,
@@ -182,8 +183,9 @@ describe("naming Responsables", () => {
       );
   });
 
-  it("only Programa's Responsable and Administración; target must be an approved member of the org", async () => {
+  it("only Admin; target must be an approved member of the org", async () => {
     for (const who of [
+      U.programResp,
       U.programCollab,
       U.musicResp,
       U.pastor,
@@ -191,7 +193,7 @@ describe("naming Responsables", () => {
       U.foreignAdmin,
     ])
       await expect(naming(who, team, U.other)).rejects.toThrow(/Forbidden/);
-    await expect(naming(U.programResp, team, U.foreignAdmin)).rejects.toThrow(
+    await expect(naming(U.admin, team, U.foreignAdmin)).rejects.toThrow(
       /Invalid account/,
     );
   });
@@ -257,13 +259,13 @@ describe("faculties of teams without Responsable", () => {
   });
 
   it("once the team has a Responsable, Programa no longer manages its faculties; the Responsable does", async () => {
-    await naming(U.programResp, mine, U.other);
+    await naming(U.admin, mine, U.other);
     await expect(faculty(U.programResp, mine, U.soundCollab)).rejects.toThrow(
       /Forbidden/,
     );
     await faculty(U.other, mine, U.soundCollab);
     expect(await w.can(U.soundCollab, "assign", mine)).toBe(true);
-    await naming(U.programResp, mine, U.other, false);
+    await naming(U.admin, mine, U.other, false);
   });
 
   it("Programa never reaches faculties of Música, an existing team with its own Responsable", async () => {
@@ -295,7 +297,7 @@ describe("hardening (second review)", () => {
 
   it("naming a Responsable waits for a concurrent faculty change on the same account", async () => {
     const t = await teamId(U.programResp, "Carrera");
-    await naming(U.programResp, t, U.musicCollab);
+    await naming(U.admin, t, U.musicCollab);
     // the account is now Responsable: a faculty can no longer be set on it
     await expect(
       w.as(

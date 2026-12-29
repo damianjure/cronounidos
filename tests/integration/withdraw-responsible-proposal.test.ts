@@ -80,7 +80,7 @@ describe("withdraw_team_responsible_proposal", () => {
     expect((await status()).status).toBe("pending");
   });
 
-  it("lets Coordinación withdraw only on a team it runs", async () => {
+  it("refuses Coordinación even on a team it runs, and lets Admin", async () => {
     await w.save(U.programResp, null, [
       { team: w.teams.program, level: "responsible" },
     ]);
@@ -96,17 +96,17 @@ describe("withdraw_team_responsible_proposal", () => {
         `select public.withdraw_team_responsible_proposal('${t}','${id(TARGET)}') as r`,
       );
     await call(
-      U.programResp,
+      U.admin,
       `select public.set_team_responsible('${own}','${id(TARGET)}',true)`,
     );
-    expect((await on(U.programResp, own)).rows[0].r).toBe("withdrawn");
-    for (const t of [team, w.teams.program])
+    for (const t of [own, team, w.teams.program])
       await expect(on(U.programResp, t)).rejects.toThrow(/Forbidden/);
     await expect(on(U.admin, w.teams.program)).rejects.toThrow(/Forbidden/);
+    expect((await on(U.admin, own)).rows[0].r).toBe("withdrawn");
 
     // Accepted from another screen meanwhile: told so, and nothing changes.
     await call(
-      U.programResp,
+      U.admin,
       `select public.set_team_responsible('${own}','${id(TARGET)}',true)`,
     );
     const pending = (
@@ -118,7 +118,7 @@ describe("withdraw_team_responsible_proposal", () => {
       TARGET,
       `select public.respond_team_responsible('${pending}',true)`,
     );
-    expect((await on(U.programResp, own)).rows[0].r).toBe("accepted");
+    expect((await on(U.admin, own)).rows[0].r).toBe("accepted");
   });
 
   it("leaves «Quitar como Responsable» working as before", async () => {

@@ -141,7 +141,7 @@ describe("reading is not editing or publishing", () => {
 });
 
 describe("Responsables of teams Programa runs do not read drafts", () => {
-  it("Programa cannot delegate draft reading by creating a team and naming a Responsable", async () => {
+  it("a team Programa created gives its Responsable no draft reading", async () => {
     const t = (
       await w.as<{ id: string }>(
         U.programResp,
@@ -149,7 +149,7 @@ describe("Responsables of teams Programa runs do not read drafts", () => {
       )
     ).rows[0].id;
     await w.as(
-      U.programResp,
+      U.admin,
       `select public.set_team_responsible('${t}','${id(U.musicCollab)}',true)`,
     );
     const p = await w.db.query<{ id: string }>(

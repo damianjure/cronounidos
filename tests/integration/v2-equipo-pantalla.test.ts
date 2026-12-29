@@ -41,11 +41,11 @@ beforeAll(async () => {
     )
   ).rows[0].id;
   await w.as(
-    U.programResp,
+    U.admin,
     `select public.set_team_responsible('${jovenes}','${id(U.musicCollab)}',true)`,
   );
   await w.as(
-    U.programResp,
+    U.admin,
     `select public.set_team_responsible('${jovenes}','${id(U.musicCollab)}',false)`,
   );
   await w.as(
@@ -99,7 +99,10 @@ describe("list_area_team", () => {
   it("opens a Programa-run team without Responsable to Programa, faculties only", async () => {
     const r = await listTeam(U.programResp, jovenes);
     expect(r.canManageMembers).toBe(false);
-    expect(r.canNameResponsible).toBe(true);
+    // Only Admin names who leads a team (29/12/2026).
+    expect(r.canNameResponsible).toBe(false);
+    expect(r.candidates).toEqual([]);
+    expect((await listTeam(U.admin, jovenes)).canNameResponsible).toBe(true);
   });
 
   it("stays closed to who cannot manage faculties of that team", async () => {
@@ -155,7 +158,7 @@ describe("account names are not handed to who cannot use them", () => {
       (await listTeam(U.musicResp, w.teams.music)).candidates.length,
     ).toBeGreaterThan(0);
     expect(
-      (await listTeam(U.programResp, jovenes)).candidates.length,
+      (await listTeam(U.admin, jovenes)).candidates.length,
     ).toBeGreaterThan(0);
   });
 });

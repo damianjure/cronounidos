@@ -6,16 +6,13 @@ import { RequiredLabel } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
 import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
 import { DELIVERY_NOTE } from "@/lib/invitations";
-import type { AccessOption } from "@/lib/program-invites";
 
-/** «Agregar persona»: Coordinación invites a Pastor or names who leads a team it runs. */
+/** «Agregar persona»: Coordinación invites a Pastor. */
 export function ProgramInvitations({
   people,
-  options,
   selectedPerson,
 }: {
   people: { id: string; name: string }[];
-  options: AccessOption[];
   selectedPerson?: string;
 }) {
   const id = useId();
@@ -38,6 +35,7 @@ export function ProgramInvitations({
           if (state.message && !state.ok) event.preventDefault();
         }}
       >
+        <input type="hidden" name="access" value="pastor" />
         <PillPicker
           mode="single"
           options={people}
@@ -51,19 +49,6 @@ export function ProgramInvitations({
           noMatch="Nadie coincide."
           required
         />
-        <label className="field">
-          Acceso
-          <select name="access" required defaultValue="">
-            <option value="" disabled>
-              Elegí el acceso
-            </option>
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
         <div className="field">
           <label htmlFor={`${id}-email`}>
             <RequiredLabel>Correo</RequiredLabel>

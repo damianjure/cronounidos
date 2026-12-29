@@ -61,9 +61,10 @@ export class World {
   }
 
   /** Applies the migrations from `first` on (the ones `create` held back). */
-  async applyFrom(first: string) {
+  /** Applies the migrations from `first` on, up to `before` (not included). */
+  async applyFrom(first: string, before = "9") {
     for (const f of readdirSync("supabase/migrations").sort())
-      if (f >= first)
+      if (f >= first && f < before)
         await this.db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
     await setMailQuiet(this.db);
   }

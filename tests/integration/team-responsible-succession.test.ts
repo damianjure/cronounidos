@@ -60,7 +60,7 @@ afterAll(async () => await w.db.close());
 
 describe("nombrar Responsable es una propuesta", () => {
   it("antes de aceptar nadie es Responsable, Programa sigue gestionando y la persona recibe el aviso", async () => {
-    await naming(U.programResp, U.musicCollab, true);
+    await naming(U.admin, U.musicCollab, true);
     expect(await level(U.musicCollab)).toBe("collaborator");
     expect((await proposalOf(U.musicCollab)).status).toBe("pending");
     await faculty(U.programResp, U.plain, "confirm"); // no falla: Programa gestiona
@@ -99,9 +99,7 @@ describe("nombrar Responsable es una propuesta", () => {
   });
 
   it("avisa: al que nombró, a los Integrantes (quién gestiona) y al nuevo Responsable (resumen de facultades)", async () => {
-    expect(await notices(U.programResp, "responsible_accepted")).toHaveLength(
-      1,
-    );
+    expect(await notices(U.admin, "responsible_accepted")).toHaveLength(1);
     const managers = await notices(U.soundCollab, "team_manager_changed");
     expect(managers).toHaveLength(1);
     expect(managers[0]).toMatchObject({ team: "Jóvenes" });
@@ -127,7 +125,7 @@ describe("nombrar Responsable es una propuesta", () => {
 describe("rechazo, reemplazo y salida", () => {
   it("quitar al Responsable lo deja como Integrante, devuelve la gestión a Programa y avisa a los Integrantes", async () => {
     const before = (await notices(U.plain, "team_manager_changed")).length;
-    await naming(U.programResp, U.musicCollab, false);
+    await naming(U.admin, U.musicCollab, false);
     expect(await level(U.musicCollab)).toBe("collaborator");
     expect(
       (
@@ -164,20 +162,18 @@ describe("rechazo, reemplazo y salida", () => {
 
   it("rechazar no cambia nada y avisa a quien propuso", async () => {
     await w.save(U.musicCollab, null, [{ team, level: "collaborator" }]);
-    await naming(U.programResp, U.musicCollab, true);
+    await naming(U.admin, U.musicCollab, true);
     await respond(U.musicCollab, (await proposalOf(U.musicCollab)).id, false);
     expect((await proposalOf(U.musicCollab)).status).toBe("declined");
     expect(await level(U.musicCollab)).toBe("collaborator");
     await faculty(U.programResp, U.plain, "confirm");
-    expect(await notices(U.programResp, "responsible_declined")).toHaveLength(
-      1,
-    );
+    expect(await notices(U.admin, "responsible_declined")).toHaveLength(1);
   });
 
   it("un nombramiento nuevo cancela la propuesta pendiente anterior", async () => {
-    await naming(U.programResp, U.musicCollab, true);
+    await naming(U.admin, U.musicCollab, true);
     const first = await proposalOf(U.musicCollab);
-    await naming(U.programResp, U.soundCollab, true);
+    await naming(U.admin, U.soundCollab, true);
     expect(
       (
         await w.db.query<{ status: string }>(
@@ -190,7 +186,7 @@ describe("rechazo, reemplazo y salida", () => {
     );
     await respond(U.soundCollab, (await proposalOf(U.soundCollab)).id, true);
     expect(await level(U.soundCollab)).toBe("responsible");
-    await naming(U.programResp, U.soundCollab, false);
+    await naming(U.admin, U.soundCollab, false);
   });
 
   it("quien no puede nombrar no crea propuestas, y la tabla no se escribe directo", async () => {
@@ -232,7 +228,7 @@ describe("propuestas frente a otros caminos", () => {
       { team: t.program, level: "responsible" },
     ]);
     await w.save(U.soundCollab, null, [{ team, level: "collaborator" }]);
-    await naming(U.programResp, U.musicCollab, true);
+    await naming(U.admin, U.musicCollab, true);
     const p = await proposalOf(U.musicCollab);
     await w.save(U.soundCollab, null, [{ team, level: "responsible" }]);
     expect((await proposalOf(U.musicCollab)).status).toBe("cancelled");
@@ -243,11 +239,12 @@ describe("propuestas frente a otros caminos", () => {
   });
 
   it("si quien propuso pierde su autoridad, aceptar no da el cargo", async () => {
-    await naming(U.programResp, U.musicCollab, true);
+    await naming(U.admin, U.musicCollab, true);
     const p = await proposalOf(U.musicCollab);
-    await w.save(U.programResp, null, [
-      { team: w.teams.program, level: "collaborator" },
-    ]);
+    // As a proposal the Coordinador made while they still could (until 29/12/2026).
+    await w.db.exec(
+      `update public.team_responsible_proposals set proposed_by='${id(U.programResp)}' where id='${p.id}'`,
+    );
     await respond(U.musicCollab, p.id, true);
     expect((await proposalOf(U.musicCollab)).status).toBe("cancelled");
     expect(await level(U.musicCollab)).toBe("collaborator");
@@ -257,7 +254,7 @@ describe("propuestas frente a otros caminos", () => {
     await w.save(U.programResp, null, [
       { team: w.teams.program, level: "responsible" },
     ]);
-    await naming(U.programResp, U.musicCollab, true);
+    await naming(U.admin, U.musicCollab, true);
     const r = await w.as(
       U.plain,
       `select * from public.team_responsible_proposals`,
@@ -265,8 +262,8 @@ describe("propuestas frente a otros caminos", () => {
     expect(r.rows).toHaveLength(0);
   });
 
-  it("Programa no nombra en un equipo base ni en Programa", async () => {
-    for (const base of [w.teams.music, w.teams.program])
+  it("Programa no nombra en ningún equipo, tampoco en los que gestiona", async () => {
+    for (const base of [team, w.teams.music, w.teams.program])
       await expect(
         w.as(
           U.programResp,

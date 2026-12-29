@@ -806,7 +806,8 @@ describe("the commented reverse", () => {
     const o = other.w.db;
     try {
       const before = await defs(o);
-      await other.w.applyFrom(KIND);
+      // Up to solo_admin_nombra_responsables, which rewrites one of the five.
+      await other.w.applyFrom(KIND, "20270218140100");
       await setMailQuiet(o);
       await o.exec(
         "update auth.users set email='u'||right(id::text,12)::int||'@example.invalid',email_confirmed_at=now()",

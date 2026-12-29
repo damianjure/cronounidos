@@ -55,7 +55,7 @@ describe("set_team_responsible_for_person", () => {
     expect(level.rows).toHaveLength(0);
   });
 
-  it("el Responsable del propio equipo no puede nombrar (solo Administración y Programa)", async () => {
+  it("el Responsable del propio equipo no puede nombrar (solo Admin)", async () => {
     await expect(naming(U.soundCollab, person)).rejects.toThrow(/Forbidden/);
     await expect(naming(U.plain, person)).rejects.toThrow(/Forbidden/);
     await expect(naming(null as unknown as number, person)).rejects.toThrow();
@@ -104,22 +104,22 @@ describe("responsible_naming_info (qué ve la hoja del integrante)", () => {
       insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${free}','${id(912)}') on conflict do nothing`);
   });
 
-  it("Programa puede nombrar en un equipo sin Responsable y ve qué integrantes tienen cuenta", async () => {
+  it("solo Admin puede nombrar en un equipo sin Responsable y ve qué integrantes tienen cuenta", async () => {
     // Control positivo de los rechazos de abajo.
-    const j = await info(U.programResp, free);
+    const j = await info(U.admin, free);
     expect(j.canName).toBe(true);
     expect(j.accounts).toContain(id(912));
-    await w.as(
-      U.programResp,
-      `select public.set_team_responsible_for_person('${free}','${id(912)}',true)`,
-    );
+    const call = `select public.set_team_responsible_for_person('${free}','${id(912)}',true)`;
+    expect(await info(U.programResp, free)).toEqual({ canName: false });
+    await expect(w.as(U.programResp, call)).rejects.toThrow(/Forbidden/);
+    await w.as(U.admin, call);
     const n = await w.db.query(
       `select 1 from public.team_responsible_proposals where team_id='${free}' and user_id='${id(U.plain)}' and status='pending'`,
     );
     expect(n.rows).toHaveLength(1);
   });
 
-  it("Administración también; no Programa en un equipo que ya tiene Responsable, ni el propio Responsable, ni un Integrante", async () => {
+  it("en un equipo con Responsable, Admin sí; no Programa, ni el propio Responsable, ni un Integrante", async () => {
     expect((await info(U.admin, team)).canName).toBe(true);
     expect(await info(U.programResp, team)).toEqual({ canName: false });
     // Programa tampoco puede nombrar ahí por la función de la hoja.

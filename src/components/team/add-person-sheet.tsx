@@ -41,11 +41,10 @@ import {
   type AddRow,
 } from "@/lib/add-person";
 import { findPersonMatches } from "@/lib/person-matches";
-import type { AccessOption } from "@/lib/program-invites";
 
 const EMPTY = { firstName: "", lastName: "", email: "", note: "" };
 const SHOWN = 8;
-const ACCESS = "Invitar a Pastor o Responsable";
+const PASTOR = "Invitar a Pastor";
 const UNCONFIRMED =
   "No pudimos confirmar el cambio. Revisá la conexión y la lista del equipo antes de reintentar.";
 const joined = (name: string, team: string) => `${name} se sumó a ${team}.`;
@@ -64,7 +63,7 @@ export function AddPersonSheet({
   teams,
   team: fixed,
   icon,
-  access,
+  pastor,
   full,
 }: {
   teams: AddableTeam[];
@@ -72,15 +71,15 @@ export function AddPersonSheet({
   team?: string;
   /** Draws the button as this icon. */
   icon?: ReactNode;
-  /** Coordinación: a Pastor, or who leads a team it runs. */
-  access?: { people: { id: string; name: string }[]; options: AccessOption[] };
+  /** Coordinación: who it may invite as Pastor. */
+  pastor?: { people: { id: string; name: string }[] };
   /** The long form, for whoever may create people in the directory. */
   full?: PersonCreateOptions;
 }) {
   const only = fixed ?? (teams.length === 1 ? teams[0].id : "");
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
-  // «search», «new», «link», «many», «access», «full», or a row's id.
+  // «search», «new», «link», «many», «pastor», «full», or a row's id.
   const sheet = useGuardedStack<string>(() => dirty, {
     busy,
     onDiscard: () => setDirty(false),
@@ -121,7 +120,7 @@ export function AddPersonSheet({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  if (!teams.length && !full && !access) return null;
+  if (!teams.length && !full && !pastor) return null;
 
   const team = teams.find((t) => t.id === teamId);
   const asking = team?.mode === "ask";
@@ -298,7 +297,7 @@ export function AddPersonSheet({
     new: `Persona nueva en ${team?.name}`,
     link: "Enlace o QR",
     many: `Sumar a ${team?.name}`,
-    access: "Pastor o Responsable",
+    pastor: PASTOR,
   };
   const title =
     titles[view ?? ""] ??
@@ -321,7 +320,7 @@ export function AddPersonSheet({
   const others = [
     listable.length > 1 && more("many", "Sumar varias"),
     team?.invite && more("link", "Enlace o QR"),
-    access && more("access", ACCESS),
+    pastor && more("pastor", PASTOR),
     full &&
       more(
         "full",
@@ -517,8 +516,8 @@ export function AddPersonSheet({
                 selected={many}
                 onChange={setMany}
               />
-            ) : view === "access" && access ? (
-              <ProgramInvitations {...access} />
+            ) : view === "pastor" && pastor ? (
+              <ProgramInvitations {...pastor} />
             ) : view === "full" && full ? (
               <PersonCreateForm
                 key={version}

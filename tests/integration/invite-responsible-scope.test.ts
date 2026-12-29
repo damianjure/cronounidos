@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { U, World, id, org } from "../helpers/access-world";
 
-// Owner decision 10/12/2026 (DECISIONS.md, «Documentos sin contradicciones»):
-// the Responsable de Programa invites Responsables only where they may name
-// them, that is, teams with program_managed. Never base teams nor Programa.
+// Owner decision 29/12/2026 (DECISIONS.md, «Solo Admin nombra Responsables»):
+// nobody but Admin invites a Responsable, not even the Responsable de Programa
+// in the teams it runs (it could since 10/12/2026).
 let w: World;
 const managed = id(900),
   custom = id(901);
@@ -31,9 +31,14 @@ beforeAll(async () => {
 afterAll(async () => await w.db.close());
 
 describe("who the Responsable de Programa may invite", () => {
-  it("invites a Responsable only to a program-managed team", async () => {
-    expect(await mayInvite(U.programResp, managed, "responsible")).toBe(true);
-    for (const team of [w.teams.music, w.teams.sound, w.teams.program, custom])
+  it("invites a Responsable to no team, managed or not", async () => {
+    for (const team of [
+      managed,
+      w.teams.music,
+      w.teams.sound,
+      w.teams.program,
+      custom,
+    ])
       expect(await mayInvite(U.programResp, team, "responsible")).toBe(false);
   });
   it("a base team flagged as program-managed is still out of reach", async () => {
@@ -49,6 +54,7 @@ describe("who the Responsable de Programa may invite", () => {
       expect(await mayInvite(U.programResp, team, "collaborator")).toBe(true);
   });
   it("Administración still invites a Responsable anywhere", async () => {
-    expect(await mayInvite(U.admin, w.teams.music, "responsible")).toBe(true);
+    for (const team of [w.teams.music, managed])
+      expect(await mayInvite(U.admin, team, "responsible")).toBe(true);
   });
 });

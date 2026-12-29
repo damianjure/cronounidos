@@ -504,6 +504,12 @@ const reshapedLater = [
   "lyrics_review_status",
   "mark_lyrics_reviewed_everywhere",
   "live_lyrics_updates",
+  // solo_admin_nombra_responsables
+  "can_name_team_responsible",
+  "set_team_responsible",
+  "respond_team_responsible",
+  "withdraw_team_responsible_proposal",
+  "user_may_invite",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
