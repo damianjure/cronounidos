@@ -51,14 +51,17 @@
   color: var(--muted);
 }
 .live-actionbar {
-  /* Its main button is dark too: white, it was the brightest thing on the stage
-     (owner, 29/12/2026). Busy and disabled follow from the tokens. */
-  --primary-bg: var(--wash);
-  --primary-text: var(--text);
   background: var(--panel);
   box-shadow: 0 -8px 12px var(--bg);
 }
-.live-actionbar .button-primary {
+/* Only in En vivo and Escenario (the setlist and a new meeting share the bar):
+   the main button is dark too; white, it was the brightest thing on the stage
+   (owner, 29/12/2026). Busy and disabled follow from the tokens. */
+.live-actionbar-dark {
+  --primary-bg: var(--wash);
+  --primary-text: var(--text);
+}
+.live-actionbar-dark .button-primary {
   border: 1px solid var(--control);
 }
 .live-actionbar > button {

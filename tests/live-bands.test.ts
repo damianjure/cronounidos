@@ -77,11 +77,35 @@ describe("the bands of En vivo", () => {
   // White, it was the brightest thing on the stage. The tokens change, not the
   // button, so its busy and disabled states follow.
   it("the main button of the live bar is dark in every state", () => {
-    expect(cssValue(".live-actionbar", "--primary-bg")).toBe("var(--wash)");
-    expect(cssValue(".live-actionbar", "--primary-text")).toBe("var(--text)");
-    expect(cssValue(".live-actionbar .button-primary", "border")).toBe(
+    const bar = ".live-actionbar-dark";
+    expect(cssValue(bar, "--primary-bg")).toBe("var(--wash)");
+    expect(cssValue(bar, "--primary-text")).toBe("var(--text)");
+    expect(cssValue(`${bar} .button-primary`, "border")).toBe(
       "1px solid var(--control)",
     );
+    for (const file of ["live-action-bar", "live-console"]) {
+      const source = readFileSync(`src/components/live/${file}.tsx`, "utf8");
+      expect(source, file).toContain('"live-actionbar live-actionbar-dark"');
+      expect(source, file).not.toContain('"live-actionbar"');
+    }
+  });
+
+  // The setlist and a new meeting share the bar, on a light page: grey, their
+  // main button looked switched off (found 29/12/2026).
+  it("the same bar outside the live screens keeps the app's main button", () => {
+    expect(cssValue(".live-actionbar", "--primary-bg")).toBeUndefined();
+    expect(cssValue(".live-actionbar", "--primary-text")).toBeUndefined();
+    expect(cssValue(".live-actionbar .button-primary", "border")).toBe(
+      undefined,
+    );
+    for (const file of [
+      "src/app/(interno)/repertorio/[id]/page.tsx",
+      "src/components/editor/creation-check.tsx",
+    ]) {
+      const source = readFileSync(file, "utf8");
+      expect(source, file).toContain("live-actionbar ");
+      expect(source, file).not.toContain("live-actionbar-dark");
+    }
   });
 
   it("the team's colour wins over the band's own default", () => {

@@ -419,7 +419,10 @@ export function LiveConsole({
           />
         )}
       {!operating && interrupted.canRequest && (
-        <section className="live-actionbar" aria-label="Interrumpir jornada">
+        <section
+          className="live-actionbar live-actionbar-dark"
+          aria-label="Interrumpir jornada"
+        >
           {requestInterruption}
         </section>
       )}
