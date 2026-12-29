@@ -217,7 +217,10 @@ describe("/bandeja", () => {
       ...base(),
       meetings: [
         card(1, "2099-03-10", "pending"),
-        card(2, "2099-03-17", "pending"),
+        {
+          ...card(2, "2099-03-17", "pending"),
+          movedFrom: { date: "2099-03-16", time: "10:00" },
+        },
         card(3, "2099-03-24", "pending"),
       ],
     });
@@ -226,7 +229,10 @@ describe("/bandeja", () => {
     expect(folds).toHaveLength(2);
     expect(folds.some((f) => / open/.test(f))).toBe(false);
     expect(html).toMatch(
-      /<summary><strong>Reunión 2<\/strong><small>[^<]*1 por contestar<\/small>/,
+      /<summary><strong>Reunión 2<\/strong><small>[^<]*cambió el día · 1 por contestar<\/small>/,
+    );
+    expect(html).toMatch(
+      /<summary><strong>Reunión 3<\/strong><small>(?![^<]*cambió)[^<]*1 por contestar<\/small>/,
     );
     // The first one keeps its buttons in view; every card keeps its anchor.
     expect(html.indexOf("Confirmar")).toBeLessThan(html.indexOf("fold-row"));
