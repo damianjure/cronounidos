@@ -116,6 +116,13 @@
   display: grid;
   gap: var(--space-3);
 }
+.team-request-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.team-request-row > .check { flex: 1 1 auto; }
 @media (max-width: 430px) {
   .team-request-dialog {
     inset: auto 0 0;

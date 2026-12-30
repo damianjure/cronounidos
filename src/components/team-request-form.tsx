@@ -85,6 +85,15 @@ export function TeamRequestForm({
     setOpen(true);
   }
 
+  // Sending replaces the whole list, so the others stay as they are marked.
+  function askAgain(team: string) {
+    for (const box of form.current!.querySelectorAll<HTMLInputElement>(
+      'input[name="team"]',
+    ))
+      if (box.value === team) box.checked = true;
+    review();
+  }
+
   function close() {
     setOpen(false);
     if (notified) setDismissed(true);
@@ -95,20 +104,43 @@ export function TeamRequestForm({
     <form ref={form} action={requestTeams} className="team-request-form">
       <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
       {rows.map((row) => (
-        <label className="check" key={row.id}>
-          <input
-            type="checkbox"
-            name="team"
-            value={row.id}
-            defaultChecked={row.state === "checked"}
-            disabled={row.state === "member"}
-          />
-          <span>
-            {row.name}
-            {row.state === "member" && " · ya participás"}
-            {row.offered && row.state !== "member" && " · te lo propusieron"}
-          </span>
-        </label>
+        <div className="team-request-row" key={row.id}>
+          <label className="check">
+            <input
+              type="checkbox"
+              name="team"
+              value={row.id}
+              defaultChecked={row.state === "checked"}
+              disabled={row.state === "member"}
+            />
+            <span>
+              {row.name}
+              {row.state === "member" && " · ya participás"}
+              {row.offered &&
+                !row.status &&
+                row.state !== "member" &&
+                " · te lo propusieron"}
+            </span>
+          </label>
+          {row.status && (
+            <span
+              className="st st-wrap"
+              data-tone={row.state === "declined" ? "neutral" : "warn"}
+            >
+              {row.status}
+            </span>
+          )}
+          {row.state === "declined" && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => askAgain(row.id)}
+            >
+              Volver a pedir
+              <span className="visually-hidden"> {row.name}</span>
+            </Button>
+          )}
+        </div>
       ))}
       <label className="field">
         <span>Nota (opcional)</span>

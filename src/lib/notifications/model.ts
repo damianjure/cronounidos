@@ -121,6 +121,8 @@ const noticePayload = z.object({
   declined: z.boolean().optional(),
   // That same notice, for the team that invited: it can invite another one.
   reinvite: z.boolean().optional(),
+  // The answer to the person's own request to join; `person` is who answered.
+  mine: z.boolean().optional(),
   role: z.string().optional(),
   activity: z.string().optional(),
   previousDate: z.string().optional(),
@@ -465,11 +467,21 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         detail: answered,
       };
     case "join_request_declined":
+      if (p.mine)
+        return {
+          title: `${p.team ?? "El equipo"} no te suma por ahora`,
+          detail: `${p.person ? `Respondió ${p.person}. ` : ""}Podés volver a pedirlo.`,
+        };
       return {
         title: `${p.team ?? "El equipo"} no suma a ${p.person ?? "la persona"}`,
         detail: "Podés pedir a otra persona o a otro equipo",
       };
     case "join_request_accepted":
+      if (p.mine)
+        return {
+          title: `Ya sos parte de ${p.team ?? "ese equipo"}`,
+          detail: p.person ? `Respondió ${p.person}` : "",
+        };
       return {
         title: `${p.team ?? "El equipo"} suma a ${p.person ?? "la persona"}`,
         detail: "Falta que la persona acepte",
@@ -898,6 +910,7 @@ export function noticeLink(
     posts?: LeftPost[];
     count?: number;
     reinvite?: boolean;
+    mine?: boolean;
   } = {},
 ) {
   if (kind === "note_received" || kind === "note_reply")
@@ -907,13 +920,16 @@ export function noticeLink(
       href: `/mi-area/equipo?tab=disponibilidad&equipo=${payload.teamId ?? ""}`,
       label: "Ver quién puede",
     };
-  if (kind === "join_request_accepted" || kind === "join_request_declined")
+  if (kind === "join_request_accepted" || kind === "join_request_declined") {
+    if (payload.mine)
+      return { href: "/cuenta?abrir=equipos", label: "Ver tus equipos" };
     return {
       href: payload.teamId
         ? `/mi-area/equipo?area=${encodeURIComponent(payload.teamId)}&tab=personas`
         : "/mi-area/equipo",
       label: "Ver el equipo",
     };
+  }
   if (kind === "team_person_requested")
     return {
       href: payload.teamId

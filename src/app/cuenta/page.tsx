@@ -220,6 +220,7 @@ export default async function Account({
           id="account-teams"
           guarded
           title="Equipos y función"
+          openOnLoad={params.abrir === "equipos"}
           summary={teamsSummary}
           icon={<Music2 size={18} aria-hidden="true" />}
         >

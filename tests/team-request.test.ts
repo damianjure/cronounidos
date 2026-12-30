@@ -23,7 +23,13 @@ const info = {
 it("pre-checks the teams the inviter chose and the ones already requested", () => {
   expect(teamChoiceRows(info)).toEqual([
     { id: A, name: "Música", state: "checked", offered: true },
-    { id: B, name: "Media", state: "checked", offered: false },
+    {
+      id: B,
+      name: "Media",
+      state: "checked",
+      offered: false,
+      status: "Esperando respuesta",
+    },
     { id: C, name: "Video", state: "member", offered: false },
   ]);
 });

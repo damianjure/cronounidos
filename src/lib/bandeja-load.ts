@@ -43,7 +43,10 @@ import { argentinaDate } from "@/lib/schedule-list";
 import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
 import { coverageRanges, matrixRows } from "@/lib/staffing/coverage";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
-import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
+import {
+  loadJoinRequestsToAnswer,
+  type JoinRequestToAnswer,
+} from "@/lib/team-request-inbox";
 
 /** The parts of «Responder» that are read apart, so one can fail alone. */
 export type BandejaSource =
@@ -105,6 +108,8 @@ type BandejaPerson = {
   teamId: string;
   teamName: string;
   personName: string;
+  /** Asked to join: answered here. Without it, a row that opens Equipo. */
+  join?: JoinRequestToAnswer;
 };
 type BandejaGap = {
   meetingId: string;
@@ -392,24 +397,31 @@ export async function loadBandeja({
       );
     }),
     guard("personas", [] as BandejaPerson[], async () => {
-      const responsibleTeams = ((await ctxRead)?.areas ?? []).filter(
+      const ctx = await ctxRead;
+      const responsibleTeams = (ctx?.areas ?? []).filter(
         (a) => a.level === "responsible",
       );
       const found = new Map<string, BandejaPerson>();
+      if (ctx?.admin || responsibleTeams.length) {
+        const joins = await loadJoinRequestsToAnswer(client, orgId);
+        if (joins.error) failed.add("personas");
+        for (const join of joins.rows)
+          found.set(join.id, {
+            id: join.id,
+            teamId: join.teamId,
+            teamName: join.teamName,
+            personName: join.personName,
+            join,
+          });
+      }
       await Promise.all(
         responsibleTeams.map(async (team) => {
-          const [joins, asked] = await Promise.all([
-            loadTeamRequestInbox(client, orgId, team.teamId),
-            loadTeamPersonRequests(client, orgId, team.teamId),
-          ]);
-          if (joins.error || asked.error) failed.add("personas");
-          for (const r of joins.rows)
-            found.set(r.id, {
-              id: r.id,
-              teamId: team.teamId,
-              teamName: r.teamName,
-              personName: r.personName,
-            });
+          const asked = await loadTeamPersonRequests(
+            client,
+            orgId,
+            team.teamId,
+          );
+          if (asked.error) failed.add("personas");
           for (const r of asked.rows)
             if (r.status === "pending" && !r.mine)
               found.set(r.id, {
@@ -421,7 +433,7 @@ export async function loadBandeja({
         }),
       );
       // Nobody leads that team with an account: Admin confirms.
-      if ((await ctxRead)?.admin) {
+      if (ctx?.admin) {
         const orphans = await loadTeamPersonRequests(client, orgId, null);
         if (orphans.error) failed.add("personas");
         for (const r of orphans.rows)

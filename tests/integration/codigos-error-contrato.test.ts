@@ -518,6 +518,10 @@ const reshapedLater = [
   "cancel_task_responsible_proposal",
   "accept_area_task_proposal",
   "reject_area_task_proposal",
+  // pedido_de_sumarse_en_la_bandeja
+  "join_requests_to_answer",
+  "submit_my_team_requests",
+  "my_team_invitation",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

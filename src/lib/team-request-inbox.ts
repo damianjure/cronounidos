@@ -13,6 +13,36 @@ export type TeamRequestInboxData = {
 const rowsSchema = z.array(
   z.object({ id: z.uuid(), personName: z.string(), teamName: z.string() }),
 );
+const toAnswerSchema = z.array(
+  z.object({
+    id: z.uuid(),
+    personName: z.string(),
+    teamId: z.uuid(),
+    teamName: z.string(),
+    /** The Responsable who asked for this person; null when they asked. */
+    askedBy: z.string().nullable(),
+    note: z.string().nullable(),
+  }),
+);
+export type JoinRequestToAnswer = z.infer<typeof toAnswerSchema>[number];
+/** The requests that wait for this person's word (Bandeja › Responder). The
+ * database decides which: their teams, and those nobody leads for Admin. */
+export async function loadJoinRequestsToAnswer(
+  client: SupabaseClient,
+  orgId: string,
+): Promise<{ rows: JoinRequestToAnswer[]; error: boolean }> {
+  try {
+    const { data, error } = await client.rpc("join_requests_to_answer", {
+      p_org: orgId,
+    });
+    const parsed = toAnswerSchema.safeParse(data);
+    return error || !parsed.success
+      ? { rows: [], error: true }
+      : { rows: parsed.data, error: false };
+  } catch {
+    return { rows: [], error: true };
+  }
+}
 const noteSchema = z.array(z.object({ id: z.uuid(), note: z.string() }));
 /** Only request labels, not the general people directory. The RPC enforces
  * manager scope even when the optional team filter is absent or tampered with.
