@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 232 abiertos: 7 en «Ahora», 3 por decidir, 152 de código, 46 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 233 abiertos: 7 en «Ahora», 3 por decidir, 152 de código, 47 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -232,8 +232,9 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
-### En el Android (Samsung S23) (12)
+### En el Android (Samsung S23) (13)
 
+- [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace y con la tarjetita («Te invitaron a un equipo en Crono US»); y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
 - [ ] Escenario con el celular acostado de verdad y en una sala a oscuras, y el ícono de un equipo listo en Inicio. El propietario ya vio el resto del diseño Tinta en su S23, en la app publicada (29/12/2026). (diseño Tinta, 28/12/2026)
 - [ ] En vivo: iniciar una reunión, ceder el control, volver a la actividad anterior e interrumpir. La consola, Escenario y el mensaje ya se vieron en el S23 con la app local (28 y 29/12/2026). (velocidad y En vivo, 27/12/2026)
 - [ ] Repaso corto de lo publicado del 21 al 26/12/2026 que quedó «sin probar en un teléfono real»: calendario del mes (#634), «Quitar del puesto» (#641), equipo nuevo en una sola hoja (#619), carteles y pantalla sin conexión (#627). Lo de cada uno, en [STATUS-HISTORIAL](STATUS-HISTORIAL.md#movido-desde-statusmd-el-29122026). (orden de los documentos, 29/12/2026)

@@ -31,20 +31,35 @@ export const SHARE_NOTE = "Compartir no confirma que llegó.";
 export function invitationShareText(url: string) {
   return `Te invito a sumarte a un equipo en Crono US: ${url}`;
 }
+/** For one person: who it is for, which team, and that nobody else can use it. */
+export function personInvitationText(p: {
+  name: string;
+  team: string;
+  url: string;
+}) {
+  const [first] = p.name.trim().split(/\s+/);
+  return `Hola, ${first}. Te invito a sumarte a ${p.team} en Crono US. Este enlace es solo para vos y sirve una vez: ${p.url}`;
+}
 export type ShareEnv = {
-  share?: (data: { title: string; text: string; url: string }) => Promise<void>;
+  share?: (data: {
+    title: string;
+    text: string;
+    url?: string;
+  }) => Promise<void>;
   clipboard?: { writeText: (text: string) => Promise<void> };
 };
 export async function shareInvitation(
   url: string,
   env: ShareEnv,
+  /** A message that already carries the link. */
+  text?: string,
 ): Promise<"shared" | "copied" | "cancelled" | "unavailable"> {
   if (env.share) {
     try {
       await env.share({
         title: "Invitación a Crono US",
-        text: invitationShareText(url),
-        url,
+        // Some apps paste the text and the url: here the link goes once.
+        ...(text ? { text } : { text: invitationShareText(url), url }),
       });
       return "shared";
     } catch (e) {
@@ -54,7 +69,7 @@ export async function shareInvitation(
   }
   if (env.clipboard) {
     try {
-      await env.clipboard.writeText(url);
+      await env.clipboard.writeText(text ?? url);
       return "copied";
     } catch {
       return "unavailable";

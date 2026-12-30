@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 // A small Supabase-shaped client over PGlite, so server actions and readers can
 // run against every migration with the row-level policies of one user. It
 // covers only the builder calls those actions use: select (with exact counts),
-// insert, delete, eq/neq/is/not-is/gte/lte/gt/in filters, order, limit,
+// insert, delete, eq/neq/is/not-is/gte/lte/gt/in/or filters, order, limit,
 // maybeSingle and rpc.
 // Every statement runs as `authenticated` with that user's id, one at a time
 // (a lock keeps a `Promise.all` from mixing two users' roles).
@@ -124,6 +124,19 @@ export function pgliteClient(db: PGlite, userId: string) {
       this.where.push(
         `${quote(column)}::text = any(${this.param(values.map(String))}::text[])`,
       );
+      return this;
+    }
+    /** Only «column.is.null» and «column.eq.value», as the readers use it. */
+    or(filters: string) {
+      const parts = filters.split(",").map((filter) => {
+        const [column = "", operator, ...rest] = filter.split(".");
+        if (operator === "is" && rest[0] === "null")
+          return `${quote(column)} is null`;
+        if (operator === "eq")
+          return `${quote(column)} = ${this.param(rest.join("."))}`;
+        throw new Error("or() only supports is.null and eq here");
+      });
+      this.where.push(`(${parts.join(" or ")})`);
       return this;
     }
     order(column: string, options?: { ascending?: boolean }) {

@@ -2,6 +2,7 @@
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LinkShare } from "@/components/invitaciones/link-share";
+import { personInvitationText } from "@/lib/share";
 import { QrInvitation } from "@/components/invitaciones/qr-invitation";
 import { createPersonLink } from "@/app/(interno)/mi-area/invitaciones-actions";
 
@@ -97,7 +98,17 @@ function TargetLink({
           {link.message}
         </p>
       )}
-      {link.url && <LinkShare key={link.url} url={link.url} />}
+      {link.url && (
+        <LinkShare
+          key={link.url}
+          url={link.url}
+          text={personInvitationText({
+            name: personName,
+            team: target.areaKey === "program" ? "Coordinación" : target.name,
+            url: link.url,
+          })}
+        />
+      )}
     </>
   );
 }

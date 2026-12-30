@@ -19,7 +19,15 @@
 }
 .bulk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .bulk-ready > summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; font-weight: var(--weight-strong); }
-.bulk-ready li { min-height: 44px; display: flex; align-items: center; }
+.bulk-ready li { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); overflow-wrap: anywhere; }
+
+/* «Invitar a varios» (29/12/2026): the lists are one card with thin separators. */
+.bulk-review .add-results { display: block; }
+.bulk-review .notice.invite-done { border-color: var(--coverage-green-fg); background: var(--coverage-green-bg); }
+.invite-many > :not(section) + section { margin-top: var(--space-3); }
+.main.estandar .invite-many section > .panel { padding-block: var(--space-1); }
+.add-results > .invite-open { flex-wrap: wrap; }
+.invite-open > .field { flex: 1 0 100%; }
 
 /* Inicio, contestar ahí mismo (13/12/2026). */
 .emphasis-note { overflow-wrap: anywhere; }
