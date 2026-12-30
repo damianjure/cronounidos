@@ -21,13 +21,16 @@ export function DirectoryForm({
     name?: string;
   };
   teamId?: string | null;
-  /** Only Administración deactivates a person; others see the box locked. */
+  /**
+   * Only Administración deactivates a person, or a team that has a Responsable;
+   * others see the box locked.
+   */
   canDeactivate?: boolean;
 }) {
   // An active person cannot be deactivated here without Administración;
   // reactivating and creating stay open.
   const lockActive =
-    kind === "people" &&
+    kind !== "roles" &&
     !canDeactivate &&
     item?.active !== false &&
     Boolean(item);
@@ -135,7 +138,16 @@ export function DirectoryForm({
         Activo
       </label>
       {lockActive && (
-        <p className="muted">Solo Admin puede desactivar a una persona.</p>
+        <>
+          {/* A locked box sends nothing, which would read as «not active»: this
+          says to leave it as it is, whatever it is by now. */}
+          <input type="hidden" name="activeLocked" value="1" />
+          <p className="muted">
+            {kind === "teams"
+              ? "Solo Admin puede desactivar un equipo con Responsable."
+              : "Solo Admin puede desactivar a una persona."}
+          </p>
+        </>
       )}
       {state.message && (
         <p
@@ -173,7 +185,9 @@ export function DirectoryNotice() {
                 ? "El registro está en uso o no se puede eliminar."
                 : params.get("error") === "bloqueado"
                   ? "Los equipos base no se pueden eliminar."
-                  : "No se pudo guardar. Revisá si ya existe o está en uso."}
+                  : params.get("error") === "con-responsable"
+                    ? "Solo Admin puede eliminar un equipo que tiene Responsable o una propuesta en espera."
+                    : "No se pudo guardar. Revisá si ya existe o está en uso."}
       </p>
     );
   // Other flags carry their own notice (PersonasNotices): never show two.

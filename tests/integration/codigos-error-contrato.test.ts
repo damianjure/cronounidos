@@ -181,6 +181,7 @@ const reshapedLater = [
   "notify_request_covered",
   "prune_request_notices",
   "request_notices_on_leave",
+  "guard_led_team",
   "request_notices_on_change",
   "request_post_removed",
   "live_message_teams",

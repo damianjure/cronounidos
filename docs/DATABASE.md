@@ -417,6 +417,12 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - `private.request_notices_on_leave()` borra los avisos de pedidos de quien ya no puede abrir la reunión privada de un equipo. La llaman disparadores diferidos en `assignments`, `block_participants`, `meeting_groups`, `team_memberships` y `profiles`. Al guardar un programa las participaciones se borran y se vuelven a escribir: solo cuenta el acceso que queda al final. Una cuenta suspendida los conserva hasta volver.
 - Ninguna de las dos toca, al aplicarse, datos guardados.
 
+## Solo Admin desactiva o borra un equipo con Responsable (migración `20270218141600`, 30/12/2026, sin aplicar al Supabase real)
+
+- El disparador `teams_guard_led` (`private.guard_led_team()`) rechaza con `42501` «Led team is locked» que alguien que no sea Admin desactive o borre un equipo con Responsable, con una propuesta para serlo en espera o con una invitación como Responsable sin vencer. Tampoco puede el propio Responsable.
+- Sin nada de eso, todo sigue como antes. Cambiar el nombre y volver a activar no se tocan. Los equipos base siguen bloqueados para todos (`private.guard_base_team`).
+- No toca datos guardados. Pruebas: `tests/integration/only-admin-names-responsables.test.ts`.
+
 ## Despertar a Supabase y limpiar el historial de tareas (migración `20270218141000`, aplicada al Supabase real el 30/12/2026)
 
 - `private.keep_supabase_awake()` pide `/auth/v1/health` una vez por minuto (trabajo `crono-unidos-keep-supabase-awake`). Lo que se duerme es la puerta de entrada: en 24 horas de registros, comprobar la sesión tardó unos 750 ms tras dos minutos o más sin pedidos (5 casos), unos 320 con pausas de 15 a 60 s (6 casos) y 32 en uso seguido. No lee datos.
