@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/retry-notice";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { MeetingAskCard } from "@/components/availability/meeting-ask";
@@ -318,11 +319,11 @@ export function BandejaResponder({
           {messages.error}
         </p>
       )}
-      {load.failed.map((source) => (
-        <p key={source} role="alert" className="notice error">
-          {SOURCE_FAILED[source]} Reintentá.
-        </p>
-      ))}
+      {load.failed.length > 0 && (
+        <RetryNotice
+          text={`${load.failed.map((source) => SOURCE_FAILED[source]).join(" ")} Reintentá.`}
+        />
+      )}
       {!load.ownPersonId && !load.failed.includes("turnos") && <NotLinked />}
       {segments(items, firstTurn).map((segment) =>
         segment.folded ? (

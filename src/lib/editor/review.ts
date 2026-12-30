@@ -17,7 +17,7 @@ export const reviewSchema = z
 export type MeetingReview = z.infer<typeof reviewSchema>;
 
 export const DRAFT_REQUIRED_MESSAGE =
-  "Primero editá el cronograma: no hay cambios para revisar.";
+  "Primero editá el programa: no hay cambios para revisar.";
 
 export const PENDING_LABEL = "En espera de aprobación";
 export const SENT_MESSAGE =

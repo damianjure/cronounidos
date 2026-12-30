@@ -61,7 +61,7 @@ export function describePublish(
   const review: string[] = [];
   if (p.overlaps)
     review.push(
-      `${countLabel(p.overlaps, "solapamiento", "solapamientos")} de horario`,
+      countLabel(p.overlaps, "choque de horario", "choques de horario"),
     );
   if (critical > 0)
     review.push(

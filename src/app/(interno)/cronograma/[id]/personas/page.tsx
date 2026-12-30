@@ -594,8 +594,9 @@ export default async function Personas({
                   state="Qué cambia al instante y qué no"
                 >
                   <p>
-                    Los cambios de puestos se ven al instante, sin volver a
-                    publicar. Un reemplazo empieza como pendiente.
+                    Los cambios de puestos se ven al instante. El contenido de
+                    cada equipo, en cambio, se ve al publicar. Un reemplazo
+                    empieza como pendiente.
                   </p>
                   {rehearsal && rehearsalInvites && (
                     <p>

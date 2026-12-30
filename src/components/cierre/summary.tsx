@@ -174,7 +174,7 @@ export function SummaryProgramLinks({
   return (
     <p>
       <Link className="button button-outline" href={`/cronograma/${id}/ver`}>
-        Ver cronograma
+        Ver el programa
       </Link>{" "}
       {canEdit && (
         <Link className="button button-outline" href={`/cronograma/${id}`}>

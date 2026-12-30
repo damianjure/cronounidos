@@ -761,7 +761,7 @@ function creationFailure(
     : isDbError(error, "invalidDeadline")
       ? "La nueva fecha límite no puede haber pasado."
       : isDbError(error, "retryInputChanged")
-        ? "Este intento ya creó una reunión con otros datos. Buscala en Cronograma."
+        ? "Este intento ya creó una reunión con otros datos. Buscala en Reuniones."
         : isDbError(error, "forbidden")
           ? readableError(error)
           : NOTHING_SAVED;

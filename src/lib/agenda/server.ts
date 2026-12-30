@@ -225,7 +225,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     a.client.rpc("get_program_songs", { p_revision: revisionId }),
   ]);
   if (revision.error || blocks.error)
-    throw new Error("No se pudo cargar el cronograma autorizado.");
+    throw new Error("No se pudo cargar el programa.");
   if (!revision.data) notFound();
   const r = revision.data;
   // «Mío / Mi equipo» only exists for an account linked to a person. The user's

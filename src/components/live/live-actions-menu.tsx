@@ -30,7 +30,7 @@ const ITEMS: Record<LiveMenuAction, { label: string; icon: LucideIcon }> = {
   stage: { label: "Vista escenario", icon: Monitor },
   note: { label: "Ver indicación de la actividad", icon: FileText },
   handover: { label: "Ceder el control", icon: ArrowLeftRight },
-  interrupt: { label: "Interrumpir jornada", icon: Pause },
+  interrupt: { label: "Interrumpir reunión", icon: Pause },
   previous: { label: "Volver", icon: Undo2 },
   finish_block: { label: "Finalizar actividad sin avanzar", icon: SkipForward },
   release: { label: "Soltar el control", icon: LogOut },

@@ -93,16 +93,6 @@ export function ContactForm({
       <Button type="submit" disabled={pending}>
         {pending ? "Guardando…" : "Guardar contacto"}
       </Button>
-      <details className="page-help">
-        <summary>Cómo funciona</summary>
-        <dl className="facts">
-          <dt>Quién edita</dt>
-          <dd>
-            Admin y el Coordinador de reunión. Los Responsables solo consultan
-            los de su equipo.
-          </dd>
-        </dl>
-      </details>
     </form>
   );
 }

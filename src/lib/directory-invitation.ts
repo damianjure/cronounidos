@@ -28,14 +28,13 @@ export async function sendDirectoryInvitation(
     .maybeSingle();
   if (request.error || !request.data)
     return {
-      message:
-        "No pudimos consultar la solicitud. No se envió un nuevo correo.",
+      message: "No pudimos consultar el pedido. No se envió un nuevo correo.",
     };
   if (["pending", "approved"].includes(request.data.status))
     return {
       ok: true,
       message:
-        "La invitación ya fue solicitada. No se reenvió; revisá la aprobación pendiente.",
+        "La invitación ya fue pedida. No se reenvió; revisá la aprobación pendiente.",
     };
   if (request.data.status === "needs_review") {
     if (!request.data.user_id)
@@ -98,7 +97,7 @@ export async function sendDirectoryInvitation(
     };
   if (!claim.attemptId || !claim.email || !claim.personId)
     return {
-      message: "Solicitud incompleta. Consultá con Admin antes de reintentar.",
+      message: "Pedido incompleto. Consultá con Admin antes de reintentar.",
     };
   // Who invites, which organization and which team go into the email so the
   // person knows what they are being asked to join. Any failed read just leaves

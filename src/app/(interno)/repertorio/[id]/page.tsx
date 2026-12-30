@@ -1,3 +1,5 @@
+import { isDbError } from "@/lib/db-errors";
+import { RetryNotice } from "@/components/retry-notice";
 import { KeepForm } from "@/components/keep-form";
 import { SideForm } from "@/components/side-form";
 import Link from "next/link";
@@ -139,7 +141,11 @@ export default async function RepertoirePage({
           volver={query.volver ?? (nav ? "reunion" : undefined)}
         />
         <h1>Setlist</h1>
-        <p className="notice">No tenés acceso al setlist de esta reunión.</p>
+        {isDbError(found.error, "forbidden") ? (
+          <p className="notice">No tenés acceso al setlist de esta reunión.</p>
+        ) : (
+          <RetryNotice text="No se pudo cargar el setlist. Reintentá." />
+        )}
       </>
     );
   const links = blockLinks.safeParse(linksRaw.data);
@@ -723,9 +729,9 @@ async function MusicScreen({
             <details className="page-help">
               <summary>Cómo funciona</summary>
               <p className="muted">
-                Al compartir avisamos a Multimedia y al resto de la reunión. Lo
-                que falte no lo frena. Los cifrados y las notas internas quedan
-                en Música.
+                Al compartir avisamos a Multimedia y al resto de la reunión.
+                Podés compartir aunque falten datos, pero no sin canciones. Los
+                cifrados y las notas internas quedan en Música.
               </p>
             </details>
           )}

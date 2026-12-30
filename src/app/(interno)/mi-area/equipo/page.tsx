@@ -899,7 +899,7 @@ export default async function AreaTeam({
                   <>
                     <dt>Responsable</dt>
                     <dd>
-                      Al aceptar, el equipo se gestiona solo y cada Integrante
+                      Cuando acepta, pasa a manejar el equipo. Cada Integrante
                       conserva lo que puede hacer.
                     </dd>
                   </>

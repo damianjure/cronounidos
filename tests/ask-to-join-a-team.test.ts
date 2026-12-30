@@ -186,12 +186,8 @@ describe("Bandeja › Responder", () => {
     return f;
   };
   it.each([
-    ["approve", "sumar", "Solicitud aprobada. Le avisamos a quien la pidió."],
-    [
-      "reject",
-      "no-sumar",
-      "Solicitud rechazada. Le avisamos a quien la pidió.",
-    ],
+    ["approve", "sumar", "Pedido aprobado. Le avisamos a quien lo hizo."],
+    ["reject", "no-sumar", "Pedido rechazado. Le avisamos a quien lo hizo."],
   ])("%s from the Bandeja says so on the same list", async (d, ok, text) => {
     m.rpc.mockResolvedValue({ error: null });
     await expect(resolveTeamRequest({}, form(d, "bandeja"))).rejects.toThrow(

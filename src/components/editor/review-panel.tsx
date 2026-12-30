@@ -78,7 +78,7 @@ export function ReviewPanel({
     const reason = await askReason({
       title: "Devolver el borrador",
       description:
-        "Quien lo preparó va a ver este motivo. El cronograma publicado no cambia.",
+        "Quien lo preparó va a ver este motivo. Lo publicado no cambia.",
       confirmLabel: "Devolver",
       cancelLabel: "Cancelar",
       minLength: 1,

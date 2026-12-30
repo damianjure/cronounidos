@@ -14,7 +14,7 @@ import type { useLiveCommands } from "./use-live-commands";
 type Commands = ReturnType<typeof useLiveCommands>;
 type Candidates = ReturnType<typeof useLiveCandidates>;
 export type LiveDialogName =
-  "message" | "note" | "handover" | "interrupt" | "close" | null;
+  "message" | "note" | "handover" | "interrupt" | "release" | "close" | null;
 
 export function LiveDialogs({
   snapshot,
@@ -30,6 +30,7 @@ export function LiveDialogs({
   candidateError,
   handOver,
   interrupt,
+  changeControl,
   operate,
 }: {
   snapshot: LiveSnapshot;
@@ -45,6 +46,7 @@ export function LiveDialogs({
   candidateError: string;
   handOver: Commands["handOver"];
   interrupt: Commands["interrupt"];
+  changeControl: Commands["changeControl"];
   operate: Commands["operate"];
 }) {
   const { active, notes } = view;
@@ -109,7 +111,7 @@ export function LiveDialogs({
       <LiveDialog
         host={host}
         open={dialog === "interrupt"}
-        title="¿Interrumpir la jornada?"
+        title="¿Interrumpir la reunión?"
         description={
           <ul>
             <li>Se avisa a las personas asignadas.</li>
@@ -133,6 +135,29 @@ export function LiveDialogs({
             }}
           >
             Pedir la interrupción
+          </Button>
+        </div>
+      </LiveDialog>
+      <LiveDialog
+        host={host}
+        open={dialog === "release"}
+        title="¿Soltar el control?"
+        description="Nadie dirige el vivo hasta que alguien lo tome."
+        closeButton={false}
+        onClose={() => setDialog(null)}
+      >
+        <div className="confirm-actions">
+          <Button variant="outline" onClick={() => setDialog(null)}>
+            Volver
+          </Button>
+          <Button
+            disabled={pending || !online}
+            onClick={() => {
+              void changeControl("release");
+              setDialog(null);
+            }}
+          >
+            Soltar el control
           </Button>
         </div>
       </LiveDialog>

@@ -30,7 +30,7 @@ export function errorCopy({
 }
 
 export const STALE_MESSAGE =
-  "Respuesta no recibida. Sincronizá antes de reintentar; el mismo pedido es seguro.";
+  "No llegó la respuesta. Mirá si el cambio se hizo; si no, reintentá.";
 
 /** The "response not received" notice goes away once a read works again. */
 export function clearStale(message: string, syncOk: boolean) {

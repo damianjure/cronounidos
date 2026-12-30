@@ -115,7 +115,7 @@ describe("live console", () => {
     expect(source).toMatch(
       /setMessage\(\(current\) => clearStale\(current, true\)\)/,
     );
-    expect(source).not.toContain('"Respuesta no recibida.');
+    expect(source).not.toContain('"No llegó la respuesta.');
   });
 });
 

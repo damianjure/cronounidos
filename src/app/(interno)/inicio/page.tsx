@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/retry-notice";
 import { RereadAfterSave } from "@/components/reread-after-save";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -147,9 +148,7 @@ export default async function Dashboard({
       )}
       <HomeTodo {...home} responses={responses} />
       {assignmentsFailed && !showingAll && (
-        <p className="muted" role="status">
-          No se pudieron cargar tus asignaciones. Reintentá.
-        </p>
+        <RetryNotice text="No se pudieron cargar tus asignaciones. Reintentá." />
       )}
       {showDates && (
         <AssignmentDates

@@ -24,7 +24,7 @@ export function ChangePasswordForm({
   const type = show ? "text" : "password";
   return (
     <form method="post" onSubmit={onSubmit} ref={ref}>
-      <UnsavedFields description="La clave nueva no se guardó." />
+      <UnsavedFields description="La contraseña nueva no se guardó." />
       <RequiredLegend />
       {withPassword && (
         <label className="field">

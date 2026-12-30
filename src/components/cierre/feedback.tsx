@@ -38,7 +38,7 @@ export function AdminFeedbackResults({
         </details>
       ) : rows.length === 0 ? (
         <section className="panel empty">
-          <h3>Todavía no hay solicitudes para esta reunión.</h3>
+          <h3>Todavía no hay pedidos para esta reunión.</h3>
         </section>
       ) : (
         <>

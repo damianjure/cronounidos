@@ -2,6 +2,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
 vi.mock("server-only", () => ({}));
+// A failed read offers «Reintentar», which refreshes through the router.
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 // The Bandeja's number has its own tests; here nothing waits for an answer.
 vi.mock("@/lib/bandeja-load", () => ({
@@ -65,6 +70,7 @@ it("keeps the page when one card query fails and flags only that card", async ()
   setup({ upcoming: { data: null, error: failure } });
   const html = await render();
   expect(html).toContain("No se pudieron cargar las próximas reuniones");
+  expect(html).toContain("Reintentar</button>");
   expect(html).not.toContain("No se pudieron cargar tus asignaciones");
 });
 it("flags assignments when my_assignment_calendar fails or is malformed", async () => {
@@ -73,7 +79,9 @@ it("flags assignments when my_assignment_calendar fails or is malformed", async 
   expect(failed).toContain("No se pudieron cargar tus asignaciones");
   expect(failed).not.toContain("No tenés nada para responder");
   setup({ mine: { data: [{ nope: 1 }], error: null } });
-  expect(await render()).toContain("No se pudieron cargar tus asignaciones");
+  const malformed = await render();
+  expect(malformed).toContain("No se pudieron cargar tus asignaciones");
+  expect(malformed).toContain("Reintentar</button>");
 });
 it("renders even if every query fails", async () => {
   setup({

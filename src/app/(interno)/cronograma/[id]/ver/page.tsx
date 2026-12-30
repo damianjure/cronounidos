@@ -1,5 +1,5 @@
 import { Consultation } from "./consultation";
-export const metadata = { title: "Vista del cronograma" };
+export const metadata = { title: "Vista del programa" };
 
 export default async function ConsultationPage({
   params,

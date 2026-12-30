@@ -80,7 +80,7 @@ export function PersonasParticipants({
         <p>
           Cada participante o grupo cuenta como un puesto requerido en la
           cobertura: {summary.confirmed}/{summary.total} confirmados. Los
-          invitados de una vez no están acá: siguen en el editor.
+          invitados por única vez no están acá: se cargan en el programa.
         </p>
       </details>
       <section className="fold-block">

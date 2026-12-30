@@ -77,9 +77,6 @@ export function LiveAfter({ view }: { view: LiveView }) {
       {focus.last && (
         <section className="live-band live-after" aria-label="Después">
           <h2>Después: cierre de la reunión</h2>
-          <p className="muted">
-            Al finalizar esta actividad, cerrá la reunión desde «Más acciones».
-          </p>
         </section>
       )}
     </>

@@ -6,6 +6,11 @@ import { AnsweredLine } from "@/components/inicio/answered-line";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
+// A failed read offers «Reintentar», which refreshes through the router.
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/components/requests/mark-notices-read", () => ({
@@ -935,6 +940,7 @@ it("a failed requests read is said, never «Estás al día»", async () => {
   setup({ failing: ["list_requests"] });
   const html = await render();
   expect(html).toContain("No pudimos cargar tus pedidos");
+  expect(html.match(/Reintentar<\/button>/g)).toHaveLength(1);
   expect(html).not.toContain("Estás al día");
 });
 

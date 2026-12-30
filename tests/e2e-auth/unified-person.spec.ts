@@ -43,7 +43,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
     .getByRole("button", { name: "Guardar e invitar…", exact: true })
     .click();
   const confirm = dialog.getByRole("button", {
-    name: "Confirmar y guardar e invitar",
+    name: "Guardar e invitar",
     exact: true,
   });
   await page.screenshot({ path: info.outputPath("alta-revision.png") });

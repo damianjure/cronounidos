@@ -982,7 +982,9 @@ export async function SongsLibrary({
           <span className="song-nowrap">
             {shortDateLabel(nextMeeting.date)}.
           </span>{" "}
-          <Link href={recursosHref("materiales", {})}>Cambiar</Link>
+          <Link href={recursosHref("materiales", {})}>
+            Agregar a otra reunión
+          </Link>
         </p>
       )}
       <ul className="song-list">{songRows.map((entry) => entry.row)}</ul>

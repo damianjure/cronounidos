@@ -218,7 +218,7 @@ it("shows the templates only to Admin and the Coordinador", async () => {
   expect(html).not.toContain("Plantillas de reunión");
   expect(html).not.toContain("Plantilla en blanco");
   expect(html).not.toContain("<dt>Plantillas</dt>");
-  expect(html).not.toContain("Aplicar a existentes");
+  expect(html).not.toContain("<dt>Aplicar a reuniones existentes</dt>");
 });
 
 it("«Nueva plantilla» does not open by its address to who may not keep them", async () => {

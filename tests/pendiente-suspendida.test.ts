@@ -64,7 +64,7 @@ it("a suspended account sees its own screen: it can ask for a review, never for 
   // The only action: ask Admin to look at the case (it never reactivates).
   expect(html).toContain("Pedir que revisen mi caso");
   expect(html).not.toContain("Solicitud registrada");
-  expect(html).not.toContain("Solicitud enviada");
+  expect(html).not.toContain("Pedido enviado");
   expect(html).not.toContain("Estamos revisando tu cuenta");
   // It can leave, and is offered no list of meetings.
   expect(html).not.toContain("agenda");
@@ -113,10 +113,8 @@ it("a stale «solicitado» mark never says a suspended account was registered", 
 it("an already pending membership says it once, with no second request and no dead button", async () => {
   pendingAs("pending");
   const html = await render();
-  expect(html).toContain(
-    "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar.",
-  );
-  expect(html).not.toContain("Solicitud enviada");
+  expect(html).toContain("Admin tiene que aprobarla. Te avisamos por correo.");
+  expect(html).not.toContain("Pedido enviado");
   expect(html.match(/<form/g)).toHaveLength(1); // only «Cerrar sesión»
   expect(html).not.toContain("Solicitar acceso");
   expect(html).not.toContain("Solicitud registrada");
@@ -129,7 +127,7 @@ it.each([["none"], [undefined]] as const)(
     pendingAs(membership);
     const html = await render();
     expect(html).toContain("Solicitar acceso");
-    expect(html).not.toContain("Solicitud enviada");
+    expect(html).not.toContain("Pedido enviado");
     expect(html).not.toContain("suspendida");
   },
 );
