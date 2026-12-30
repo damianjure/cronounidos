@@ -4,6 +4,7 @@ import {
   useConfirm,
   type ConfirmOptions,
 } from "@/components/ui/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 import { createConfirmSubmit } from "@/lib/confirm-submit";
 import { CONFIRMED_FIELD } from "@/lib/confirmed";
 
@@ -16,7 +17,8 @@ function markConfirmed(form: unknown, value: string) {
 }
 
 // A server-action form that asks first; the submit logic lives in
-// createConfirmSubmit so it can be tested without a DOM.
+// createConfirmSubmit so it can be tested without a DOM. A send that fails is
+// answered in the form (KeepForm): what was typed stays.
 export function ConfirmForm({
   action,
   confirm: options,
@@ -52,7 +54,7 @@ export function ConfirmForm({
   );
   return (
     <>
-      <form
+      <KeepForm
         action={action}
         className={className}
         onSubmit={(event) =>
@@ -71,7 +73,7 @@ export function ConfirmForm({
           <input type="hidden" name={CONFIRMED_FIELD} defaultValue="" />
           {children}
         </fieldset>
-      </form>
+      </KeepForm>
       {!ready && (
         <p className="muted" id="confirm-preparing" role="status">
           Preparando el botón… un segundo.

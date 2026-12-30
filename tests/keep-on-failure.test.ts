@@ -106,6 +106,13 @@ describe("every form where something is written survives a failed send", () => {
     );
   });
 
+  // «Cancelar tarea» and «Eliminar tarea» ask first and carry a reason.
+  it("the form that asks first is one of them", () => {
+    const source = readFileSync("src/components/confirm-form.tsx", "utf8");
+    expect(source).toContain("<KeepForm");
+    expect(source).not.toMatch(/<form\b/);
+  });
+
   it("no screen is left with one", () => {
     const left = globSync("src/**/*.tsx")
       .filter((file) => !/(keep|side)-form\.tsx$/.test(file))
