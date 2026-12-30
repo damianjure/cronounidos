@@ -60,9 +60,12 @@ export default async function Account({
   }
   if (access.state === "unconfigured") redirect("/ingresar");
   // Before approval the first-time screen is still «Completá tus datos».
-  // A suspended account has nothing to complete: /pendiente explains it and
+  // A suspended or refused account has nothing to complete: /pendiente explains it and
   // lets the person sign out.
-  if (access.state === "pending" && access.membership === "suspended")
+  if (
+    access.state === "pending" &&
+    (access.membership === "suspended" || access.membership === "rejected")
+  )
     redirect("/pendiente");
   if (access.state !== "approved") redirect("/completar-perfil");
   // An approved account still without its data finishes «Completá tus datos» first.

@@ -26,6 +26,9 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (esperan publicación, después de la tanda de siete arreglos; migraciones `20270218140800` y `20270218140900`, antes que la app; cambian permisos). Publicar la app enseguida de aplicarlas: mientras tanto se pierde el correo de quien pide que revisen su cuenta (el aviso en la app llega igual):
+  - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
+  - En vivo, quien tiene un puesto puede avisar «No puedo seguir». Le llega a quien responde por su equipo y el puesto no se pierde hasta que alguien acepta.
 - **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140655`, que van antes que la app):
   - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
   - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.

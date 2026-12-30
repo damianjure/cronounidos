@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -26,6 +28,7 @@ vi.mock("@/lib/team-request-inbox", () => ({
 vi.mock("@/lib/team-person-requests", () => ({
   loadTeamPersonRequests: m.people,
 }));
+import { StepDownCard } from "@/components/bandeja/no-puede-seguir";
 import { bandejaList } from "@/lib/bandeja";
 import { loadBandeja } from "@/lib/bandeja-load";
 
@@ -494,6 +497,94 @@ describe("loadBandeja", () => {
     expect(load.gaps[0].left).toEqual(["Ana"]);
     expect(calls("coverage_matrix")).toBe(1);
     expect(calls("team_stepped_down")).toBe(1);
+  });
+
+  describe("«No puedo seguir» in a running meeting", () => {
+    const step = (role = "FOH") => ({
+      id: id(200),
+      assignment_id: id(201),
+      meeting_id: id(60),
+      title: "Culto",
+      team_id: id(70),
+      team_name: "Sonido",
+      role_name: role,
+      person_name: "Tomás Ríos",
+    });
+    const open = (roles: string[], people: [string, string][]) => {
+      m.nav.mockResolvedValue(RESPONSIBLE);
+      m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+      m.rpc.mockImplementation(async (name: string) => {
+        if (down.includes(name))
+          return { data: null, error: { message: "down" } };
+        const data: Record<string, unknown[]> = {
+          live_replacements_to_choose: [step()],
+          coverage_matrix: roles.map((roleName) => ({
+            meetingId: id(60),
+            teamId: id(70),
+            teamName: "Sonido",
+            roleId: id(90),
+            roleName,
+            priority: "required",
+            status: "unavailable",
+          })),
+          team_stepped_down: people.map(([personName, roleName]) => ({
+            personName,
+            roleName,
+          })),
+        };
+        return { data: data[name] ?? [], error: null };
+      });
+    };
+
+    it("is one card, first, and not repeated as an open post", async () => {
+      open(["FOH"], [["Tomás Ríos", "FOH"]]);
+      const load = await loadBandeja(reader);
+      expect(load.stepDowns.map((s) => s.personName)).toEqual(["Tomás Ríos"]);
+      expect(load.gaps).toEqual([]);
+      expect(bandejaList(load).map((i) => i.kind)).toEqual(["vivo", "turno"]);
+      expect(calls("live_replacements_to_choose")).toBe(1);
+    });
+
+    it("the other open posts of the team keep their row", async () => {
+      open(
+        ["FOH", "Monitores"],
+        [
+          ["Tomás Ríos", "FOH"],
+          ["Diego Paz", "Monitores"],
+        ],
+      );
+      const load = await loadBandeja(reader);
+      expect(load.gaps.map((g) => g.names)).toEqual([["Diego Paz"]]);
+    });
+
+    it("a failed read says so and hides no open post", async () => {
+      open(["FOH"], [["Tomás Ríos", "FOH"]]);
+      down = ["live_replacements_to_choose"];
+      const load = await loadBandeja(reader);
+      expect(load.failed).toContain("puestos");
+      expect(load.gaps.map((g) => g.names)).toEqual([["Tomás Ríos"]]);
+    });
+
+    it("is not asked for who covers no team", async () => {
+      await loadBandeja(reader);
+      expect(calls("live_replacements_to_choose")).toBe(0);
+    });
+
+    it("says who, which post and where the replacement is chosen", async () => {
+      open(["FOH"], []);
+      const load = await loadBandeja(reader);
+      const html = renderToStaticMarkup(
+        createElement(StepDownCard, { step: load.stepDowns[0] }),
+      );
+      const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      expect(text).toContain("Ahora Tomás no puede seguir");
+      expect(text).toContain(
+        "Sonido · FOH · Culto. El puesto está sin cubrir.",
+      );
+      expect(html).toContain(
+        `href="/cronograma/${id(60)}/personas?reemplazos=1#reemplazos"`,
+      );
+    });
   });
 
   it("a draft names nobody: its open posts are said as posts, never as people", async () => {

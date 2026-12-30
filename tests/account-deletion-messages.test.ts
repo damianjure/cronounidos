@@ -26,7 +26,8 @@ import { AccessBlock } from "../src/components/personas/access-block";
 const user = "11111111-1111-4111-8111-111111111111";
 const chain = (table: string) => {
   const c: Record<string, unknown> = {};
-  for (const k of ["select", "eq", "not", "order"]) c[k] = () => c;
+  for (const k of ["select", "eq", "is", "not", "order", "limit"])
+    c[k] = () => c;
   const rows =
     table === "memberships"
       ? [

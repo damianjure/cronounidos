@@ -51,6 +51,12 @@ describe("presentación del directorio", () => {
       "Cuenta suspendida",
     );
     expect(
+      accountLabel([{ status: "suspended", approved: false, rejected: true }]),
+    ).toBe("Cuenta no aprobada");
+    expect(
+      accountLabel([{ status: "suspended", approved: true, rejected: false }]),
+    ).toBe("Cuenta suspendida");
+    expect(
       accountLabel([
         { status: "approved", approved: true },
         { status: "pending", approved: false },

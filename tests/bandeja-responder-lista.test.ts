@@ -31,6 +31,7 @@ const everything: BandejaInput = {
   feedback: [{ id: id(14) }],
   people: [{ id: id(15) }],
   accounts: [{ userId: id(16) }],
+  accountReviews: [{ userId: id(17) }],
   meetings: [meeting(20, "2099-03-03", "pending")],
   availability: [{ team_id: id(21), date: "2099-03-17" }],
   asks: [{ meeting_id: id(22), date: "2099-03-24" }],
@@ -39,11 +40,14 @@ const everything: BandejaInput = {
   returned: [{ meetingId: id(25), date: "2099-04-14" }],
   gaps: [{ meetingId: id(26), teamId: id(27), date: "2099-04-21" }],
   swaps: [{ notice: { id: id(28) }, date: "2099-04-28" }],
+  stepDowns: [{ id: id(29) }],
 };
 
 describe("bandejaList", () => {
   it("puts meeting-dated things first, nearest to farthest, then the rest", () => {
-    const list = bandejaList(everything);
+    // What a running meeting needs now goes before any date.
+    const [now, ...list] = bandejaList(everything);
+    expect(now.kind).toBe("vivo");
     const dated = list.filter((i) => i.date);
     expect(dated.map((i) => i.date)).toEqual(
       [...dated.map((i) => i.date)].sort(),
