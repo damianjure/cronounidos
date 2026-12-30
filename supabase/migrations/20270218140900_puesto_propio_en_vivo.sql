@@ -15,7 +15,7 @@
 -- Additive. Reverse: create return_live_replacement again as in 20261124150000
 -- with the error codes of its last version, and drop the two new functions.
 
-create function public.my_live_posts(p_meeting uuid)
+create or replace function public.my_live_posts(p_meeting uuid)
 returns table(assignment_id uuid, team_id uuid, team_name text, role_name text,
   request_id uuid, told text[], has_lead boolean, only_me boolean)
 language sql stable security definer set search_path = '' as $$
@@ -48,7 +48,7 @@ $$;
 revoke all on function public.my_live_posts(uuid) from public, anon;
 grant execute on function public.my_live_posts(uuid) to authenticated;
 
-create function public.live_replacements_to_choose(p_org uuid)
+create or replace function public.live_replacements_to_choose(p_org uuid)
 returns table(id uuid, assignment_id uuid, meeting_id uuid, title text, team_id uuid,
   team_name text, role_name text, person_name text)
 language sql stable security definer set search_path = '' as $$
