@@ -114,6 +114,9 @@ test("un formulario con estado propio también conserva lo escrito", async ({
     );
   await login(page);
   await page.goto(`/personas?view=equipos&team=${teamId}`);
+  // On a phone the functions are behind their own tab.
+  const tab = page.getByRole("tab", { name: "Funciones", exact: true });
+  if (await tab.isVisible()) await tab.click();
   const form = page
     .locator("form")
     .filter({ has: page.locator(`input[name="teamId"][value="${teamId}"]`) })
