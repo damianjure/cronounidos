@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
 import { setAssignmentNote } from "@/lib/confirmation-actions";
 import { MAX_NOTE } from "@/lib/confirmations/model";
@@ -26,7 +27,7 @@ export function AssignmentNoteForm({
   return (
     <details className="tarjeta-note-form">
       <summary>{note ? "Cambiar la nota" : "Dejar una nota"}</summary>
-      <form action={setAssignmentNote} className="field-grid">
+      <KeepForm action={setAssignmentNote} className="field-grid">
         <input type="hidden" name="meetingId" value={meetingId} />
         <input type="hidden" name="assignmentId" value={assignmentId} />
         {back && <input type="hidden" name="back" value={back} />}
@@ -45,7 +46,7 @@ export function AssignmentNoteForm({
           />
         </label>
         <SubmitButton variant="outline">Guardar nota</SubmitButton>
-      </form>
+      </KeepForm>
     </details>
   );
 }

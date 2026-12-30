@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import type { editorContext } from "@/lib/editor/server";
 import {
   summarizeMeetings,
@@ -18,6 +19,21 @@ const chunk = <T>(list: T[], size: number) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
     list.slice(i * size, (i + 1) * size),
   );
+
+const setlistRows = z.array(z.object({ meeting_id: z.string() }));
+
+/** The meetings whose Setlist the reader can open: the database answers a row
+ * only for those. Null when it could not be read. */
+async function openSetlists(client: Client, ids: string[]) {
+  if (!ids.length) return null;
+  const { data, error } = await client.rpc("repertoire_song_counts", {
+    p_meetings: ids,
+  });
+  const parsed = error ? null : setlistRows.safeParse(data);
+  return parsed?.success
+    ? new Set(parsed.data.map((row) => row.meeting_id))
+    : null;
+}
 
 // Reads as the signed-in editor: every table below keeps its own RLS, so this
 // widens nothing. A failed read throws; the page shows its usual error.
@@ -133,9 +149,12 @@ export async function loadContentsByMeeting(
   ]);
   if (series.error || messages.error || resources.error || songs.error)
     throw new Error("No se pudieron cargar las reuniones.");
-  const setlist = ids.length
-    ? await loadSetlistSongs(client, orgId, { meetings: ids })
-    : [];
+  const upcomingIds = new Set((upcoming.data ?? []).map((m) => m.id));
+  // Only the upcoming ones link to their Setlist.
+  const [setlist, openable] = await Promise.all([
+    ids.length ? loadSetlistSongs(client, orgId, { meetings: ids }) : [],
+    openSetlists(client, [...upcomingIds]),
+  ]);
   const setlistSongs = setlist && new Map<string, string[]>();
   for (const row of setlist ?? [])
     setlistSongs?.set(row.meeting_id, [
@@ -157,9 +176,10 @@ export async function loadContentsByMeeting(
     songs: (songs.data ?? []) as SongRow[],
     preachers,
   });
-  const upcomingIds = new Set((upcoming.data ?? []).map((m) => m.id));
   return {
-    upcoming: all.filter((m) => upcomingIds.has(m.id)),
+    upcoming: all
+      .filter((m) => upcomingIds.has(m.id))
+      .map((m) => ({ ...m, opensSetlist: openable?.has(m.id) })),
     past: all.filter((m) => !upcomingIds.has(m.id)),
     // Dates of use per catalog item, for «Usada en…».
     usage: (() => {

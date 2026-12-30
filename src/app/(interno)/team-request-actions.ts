@@ -1,6 +1,7 @@
 "use server";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 export type TeamRequestActionState = { error?: string; success?: string };
 export async function resolveTeamRequest(
@@ -36,7 +37,13 @@ export async function resolveTeamRequest(
   }
   revalidatePath("/personas");
   revalidatePath("/mi-area/equipo");
-  // Stay in the current inbox: no caller-controlled return URL or redirect.
+  revalidatePath("/bandeja");
+  // The card leaves the Bandeja once answered, so the list says it was done.
+  if (form.get("volver") === "bandeja")
+    redirect(
+      `/bandeja?tab=responder&ok=${parsed.data.decision === "approve" ? "sumar" : "no-sumar"}`,
+    );
+  // Stay in the current inbox: no caller-controlled return URL.
   return {
     success:
       parsed.data.decision === "approve"

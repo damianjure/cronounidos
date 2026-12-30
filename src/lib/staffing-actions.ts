@@ -191,7 +191,10 @@ export async function askTeam(
     p_to_user: null,
     p_body: value.data.body,
   });
-  if (error) return inForm("permiso");
+  if (error)
+    return inForm(
+      isDbError(error, "teamCannotAnswer") ? "sinDestinatario" : "permiso",
+    );
   redirect(
     withQuery(await staffingPage(form, value.data.meetingId), "ok=pedido"),
   );

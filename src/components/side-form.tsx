@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { FormResult } from "@/components/keep-form";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { STAY } from "@/lib/stay-form";
 
@@ -110,8 +111,10 @@ export function SideForm({
   );
   const [state, submit] = useActionState(
     async (_: { message: string; saved: boolean }, form: FormData) => {
-      const result = await action(savedText ? stay(form) : form);
-      const message = result?.message ?? "";
+      const { message } = await keepOnFailure<FormResult>(
+        async () =>
+          (await action(savedText ? stay(form) : form)) ?? { message: "" },
+      )({ message: "" }, form);
       if (!message) clear();
       return { message, saved: !message };
     },

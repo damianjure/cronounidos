@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
 import type { FormResult } from "@/lib/ux-forms";
@@ -49,6 +50,7 @@ import {
   type PreviousMeeting,
   canLeaveWhenStep,
   stampAttempt,
+  UNCONFIRMED_COPY,
   UNCONFIRMED_CREATION,
   type CreateAttempt,
 } from "@/lib/new-meeting";
@@ -108,9 +110,12 @@ export function NewMeetingForm({
     previousState: FormResult,
     data: FormData,
   ): Promise<FormResult> {
-    // Copying and «Repetir cada semana» carry no attempt id.
+    // Copying and «Repetir cada semana» carry no attempt id: a retry could
+    // create them twice, so an unanswered one sends the person to look first.
     if (data.get("copySource") || data.get("repeatUntil"))
-      return createMeeting(previousState, data);
+      return keepOnFailure<FormResult>(createMeeting, () => ({
+        message: UNCONFIRMED_COPY,
+      }))(previousState, data);
     attempt.current = stampAttempt(attempt.current, data);
     try {
       return await createMeeting(previousState, data);

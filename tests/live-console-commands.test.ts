@@ -254,6 +254,64 @@ it("answers a hand-over offer", async () => {
   ]);
 });
 
+const offerEnded = (outcome: "declined" | "expired" | null) => ({
+  ...noParts(),
+  relay: {
+    hasController: true,
+    isMe: true,
+    controllerName: "Martín Ríos",
+    takenAt: null,
+    silentSeconds: 0,
+    lost: false,
+    substituteName: null,
+    isSubstitute: false,
+    handover: {
+      pending: false,
+      toMe: false,
+      byMe: outcome !== null,
+      toName: outcome ? "Laura Méndez" : null,
+      secondsLeft: 0,
+      outcome,
+      toUserId: outcome ? uid(40) : null,
+    },
+  },
+});
+
+it.each([
+  ["declined", "Laura no puede tomar el control ahora. Seguís vos."],
+  ["expired", "Laura no respondió a tiempo. Seguís con el control."],
+] as const)(
+  "says the offer was %s before the current activity",
+  async (outcome, text) => {
+    world.parts = offerEnded(outcome);
+    const screen = await console_();
+    const labels = screen
+      .all((n) => typeof n.props["aria-label"] === "string")
+      .map((n) => n.props["aria-label"]);
+    expect(textOf(screen.labelled("Respuesta a la cesión"))).toContain(text);
+    expect(labels.indexOf("Respuesta a la cesión")).toBeLessThan(
+      labels.indexOf("Actividad en curso"),
+    );
+  },
+);
+
+it("offers again to the same person, or closes the notice", async () => {
+  world.parts = offerEnded("declined");
+  const screen = await console_();
+  await screen.press("Ofrecer de nuevo");
+  expect(world.actions.handOverLive).toHaveBeenCalledWith(MEETING, uid(40));
+  world.parts = offerEnded(null);
+  await screen.press("Entendido");
+  expect(world.actions.dismissHandoverOutcome).toHaveBeenCalledWith(MEETING);
+  expect(screen.labelled("Respuesta a la cesión")).toBeUndefined();
+});
+
+it("shows nothing when the own offer was cancelled", async () => {
+  world.parts = offerEnded(null);
+  const screen = await console_();
+  expect(screen.labelled("Respuesta a la cesión")).toBeUndefined();
+});
+
 it("acknowledges a revoked control and reads again", async () => {
   world.parts = {
     ...noParts(),

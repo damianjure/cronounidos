@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -428,7 +429,7 @@ export async function TeamAvailability({
       </div>
       <div data-kind="mes" id="pedir-dias">
         <p className="muted">Cada persona marca qué días puede servir.</p>
-        <form action={requestTeamDays} className="field-grid">
+        <KeepForm action={requestTeamDays} className="field-grid">
           <input type="hidden" name="teamId" value={team.teamId} />
           <label className="field">
             Mes
@@ -445,7 +446,7 @@ export async function TeamAvailability({
             </select>
           </label>
           <SubmitButton pendingText="Enviando…">Pedir días</SubmitButton>
-        </form>
+        </KeepForm>
         {aboutDays && answer}
       </div>
     </section>

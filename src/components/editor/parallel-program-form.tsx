@@ -1,5 +1,6 @@
 "use client";
 
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState } from "react";
 import { addParallelProgram } from "@/app/(interno)/cronograma/[id]/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -30,11 +31,18 @@ export function ParallelFields({ state }: { state: ParallelState }) {
 }
 
 export function ParallelProgramForm({ parentId }: { parentId: string }) {
-  const [state, submit] = useActionState(addParallelProgram, {
-    failed: false,
-    name: "",
-    start: "10:00",
-  });
+  const [state, submit] = useActionState(
+    keepOnFailure<ParallelState>(addParallelProgram, (_, __, form) => ({
+      failed: true,
+      name: String(form.get("name") ?? ""),
+      start: String(form.get("start") ?? ""),
+    })),
+    {
+      failed: false,
+      name: "",
+      start: "10:00",
+    },
+  );
   return (
     <details className="parallel-add">
       <summary>+ Agregar programa paralelo</summary>

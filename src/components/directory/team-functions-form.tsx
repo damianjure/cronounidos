@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useState } from "react";
 import { saveTeamFunctions } from "@/app/(interno)/personas/create-actions";
 import { Button } from "@/components/ui/button";
@@ -19,14 +20,16 @@ export function TeamFunctionsForm({
   const [values, setValues] = useState(selected);
   const [expected, setExpected] = useState(selected);
   const [state, action, pending] = useActionState(
-    async (
-      previous: import("@/lib/person-create-input").PersonCreateResult,
-      form: FormData,
-    ) => {
-      const result = await saveTeamFunctions(previous, form);
-      if (result.ok) setExpected([...values]);
-      return result;
-    },
+    keepOnFailure(
+      async (
+        previous: import("@/lib/person-create-input").PersonCreateResult,
+        form: FormData,
+      ) => {
+        const result = await saveTeamFunctions(previous, form);
+        if (result.ok) setExpected([...values]);
+        return result;
+      },
+    ),
     { message: "" },
   );
   return (

@@ -26,6 +26,8 @@ const base: LiveRelay = {
     byMe: false,
     toName: null,
     secondsLeft: 0,
+    outcome: null,
+    toUserId: null,
   },
 };
 beforeEach(() => vi.useFakeTimers());

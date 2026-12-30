@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useState } from "react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { SubmitButton } from "@/components/submit-button";
@@ -19,7 +20,9 @@ export function AddDaysForm({
   /** Inside Mi servicio: saving comes back there. */
   embedded: boolean;
 }) {
-  const [state, action] = useActionState(addUnavailability, { message: "" });
+  const [state, action] = useActionState(keepOnFailure(addUnavailability), {
+    message: "",
+  });
   const { ref } = useFormFeedback(state);
   const [values, setValues] = useState({ startsOn: "", endsOn: "", note: "" });
   const set =

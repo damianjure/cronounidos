@@ -36,7 +36,8 @@ function Checklist({ meeting }: { meeting: MeetingContents }) {
           <span aria-hidden="true">○</span> {reason}
         </li>
       ))}
-      {meeting.songs > 0 && (
+      {/* Without access, the line below says how many there are. */}
+      {meeting.songs > 0 && meeting.opensSetlist !== false && (
         <li data-state="ok">
           <span aria-hidden="true">✓</span> Canciones ({meeting.songs})
         </li>
@@ -137,11 +138,17 @@ function Meeting({
           {linked.length === 0 && meeting.blocks.length > 0 && (
             <p className="muted">Sin enlace</p>
           )}
-          <div className="card-links">
-            <TapList>
-              <TapRow href={`/repertorio/${meeting.id}`} title="Canciones" />
-            </TapList>
-          </div>
+          {meeting.opensSetlist === false ? (
+            <p className="muted">
+              Canciones: {meeting.songs}, a cargo de Música
+            </p>
+          ) : (
+            <div className="card-links">
+              <TapList>
+                <TapRow href={`/repertorio/${meeting.id}`} title="Canciones" />
+              </TapList>
+            </div>
+          )}
         </>
       )}
     </li>

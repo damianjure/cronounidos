@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { cache } from "react";
 import { SongSheet } from "@/components/songs/song-sheet";
 import { appPath } from "@/lib/app-path";
@@ -161,7 +162,7 @@ export async function SongsLibrary({
           Ya existe: «{s.title}» · {TAG_TEXT[s.area_tag]}
         </p>
       ))}
-      <form action={addLibrarySong} className="stack">
+      <KeepForm action={addLibrarySong} className="stack">
         <label className="field">
           Título
           <input name="title" required maxLength={200} defaultValue={nuevo} />
@@ -179,7 +180,7 @@ export async function SongsLibrary({
           </select>
         </label>
         <SubmitButton>Agregar</SubmitButton>
-      </form>
+      </KeepForm>
     </details>
   ) : null;
   const okMessage = !query.ok

@@ -28,6 +28,7 @@ const state = vi.hoisted(() => {
       applyLiveChanges: vi.fn(),
       closeInterruptedLive: vi.fn(),
       dismissControlLoss: vi.fn(),
+      dismissHandoverOutcome: vi.fn(),
       controlLive: vi.fn(),
       handOverLive: vi.fn(),
       answerLiveHandover: vi.fn(),

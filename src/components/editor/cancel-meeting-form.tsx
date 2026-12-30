@@ -47,6 +47,7 @@ export function CancelMeetingForm({
   version,
   published,
   past,
+  publicLink,
 }: {
   id: string;
   version: number;
@@ -54,6 +55,7 @@ export function CancelMeetingForm({
   published: boolean;
   /** Its day already passed: the Responsables are not told. */
   past: boolean;
+  publicLink?: boolean;
 }) {
   const router = useRouter();
   const [confirmDialog, confirm] = useConfirm();
@@ -62,9 +64,9 @@ export function CancelMeetingForm({
   const request = async () => {
     const ok = await confirm({
       title: "¿Cancelar esta reunión?",
-      description: cancelMeetingFacts({ published, past }).map((fact) => (
-        <p key={fact}>{fact}</p>
-      )),
+      description: cancelMeetingFacts({ published, past, publicLink }).map(
+        (fact) => <p key={fact}>{fact}</p>,
+      ),
       confirmLabel: "Cancelar reunión",
       destructive: true,
       cancelLabel: "Volver",

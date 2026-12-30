@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { InvitationActions } from "@/components/directory/access-forms";
@@ -54,13 +55,23 @@ export function InviteLink({
   teamName: string;
 }) {
   const id = useId();
-  const [link, linkAction, linking] = useActionState(createTeamLink, {
-    message: "",
-  });
+  const [link, linkAction, linking] = useActionState(
+    keepOnFailure(createTeamLink),
+    {
+      message: "",
+    },
+  );
   return (
     <>
       <p className="muted">Para una sola persona. Vence en 30 días.</p>
-      <form action={linkAction} className="editor-fields">
+      <form
+        action={linkAction}
+        className="editor-fields"
+        onReset={(event) => {
+          // React resets a form after its action: a refusal keeps what was typed.
+          if (link.message && !link.ok) event.preventDefault();
+        }}
+      >
         <input type="hidden" name="team" value={team} />
         <div className="field">
           <label htmlFor={`${id}-ref`}>Referencia o apodo (opcional)</label>
