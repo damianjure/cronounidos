@@ -26,6 +26,7 @@ function worker(prefix = "", cached = true) {
       "chrono-public-shell:root:v5",
       "chrono-public-shell:root:v6",
       "chrono-public-shell:root:v7",
+      "chrono-public-shell:root:v8",
       "chrono-public-shell:root:v9",
       "chrono-public-shell:crono:v2",
       "chrono-public-shell:crono:v3",
@@ -33,6 +34,7 @@ function worker(prefix = "", cached = true) {
       "chrono-public-shell:crono:v5",
       "chrono-public-shell:crono:v6",
       "chrono-public-shell:crono:v7",
+      "chrono-public-shell:crono:v8",
       "chrono-public-shell:crono:v9",
     ]),
     delete: vi.fn(async (key: string) => key.length > 0),
@@ -152,6 +154,7 @@ it("logout elimina solo las cachés propias, sin afectar otras aplicaciones", as
     "chrono-public-shell:root:v5",
     "chrono-public-shell:root:v6",
     "chrono-public-shell:root:v7",
+    "chrono-public-shell:root:v8",
     "chrono-public-shell:root:v9",
   ]);
 });
@@ -179,6 +182,7 @@ it("/crono instala fallback dentro del prefijo y conserva cachés ajenas", async
     "chrono-public-shell:crono:v5",
     "chrono-public-shell:crono:v6",
     "chrono-public-shell:crono:v7",
+    "chrono-public-shell:crono:v8",
   ]);
   w.handlers.get("message")!({ data: "LOGOUT", waitUntil });
   await pending;
