@@ -5,7 +5,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218140900_puesto_propio_en_vivo`.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141000_despertar_supabase`.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los íconos y los correos siguen en ciruela hasta que se decida el logo.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -20,12 +20,15 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 | Silencio de correos de 22 a 8 | 21/12/2026 | En la base. No frena los de cuenta y seguridad, los reintentos ni «Mañana te toca» |
 | Borrado de registros de correo a los 90 días | 22/12/2026 | Tarea diaria de la base |
 | Visita cada cinco minutos, para que la app no se duerma | 27/12/2026 | Tarea de la base |
+| Pedido por minuto a Supabase, para que no se duerma | 30/12/2026 | Tarea de la base (`crono-unidos-keep-supabase-awake`) |
+| Borrado del historial de tareas de la base a los 7 días | 30/12/2026 | Tarea de la base (`crono-unidos-cron-history`) |
 | «Escribinos por WhatsApp» | 27/12/2026 | `SUPPORT_WHATSAPP` (Vercel) |
 | Guía «Cómo se usa Crono US» | 27/12/2026 | Borrar `HELP_GUIDE_URL` (Vercel) y volver a publicar |
 | Lectura para ProDeck | 28/12/2026 | Administración › Iglesia › «Conectar ProDeck», con una clave por iglesia |
 
 ## Últimos cambios
 
+- **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
 - **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
   - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
   - En vivo, quien tiene un puesto puede avisar «No puedo seguir». Le llega a quien responde por su equipo y el puesto no se pierde hasta que alguien acepta.
@@ -50,7 +53,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **26 y 27/12 · Velocidad:** las pantallas de la reunión, entre 2 y 3 veces más rápidas; Inicio abre antes (PR 643, 645 y 646).
 - **26/12 · Volver a una actividad en vivo**, «Quitar del puesto» y plantillas solo del Coordinador (PR 641).
 - **26/12 · Calendario** con tus días, lo que sigue y lo que ya pasó (PR 634, 636 y 638).
-- **26/12 · Arreglos antes de los testers** y letra grande del celular (PR 631 a 633 y 637).
 
 ## Falta comprobar
 
