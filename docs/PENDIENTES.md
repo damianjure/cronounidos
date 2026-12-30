@@ -145,8 +145,10 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · Una cuenta todavía sin aprobar se puede asignar sin que la pantalla diga que no va a recibir el aviso. (revisión de permisos, 26/12/2026)
 - [ ] La base no rechaza asignar a una cuenta suspendida o eliminada: las listas ya no la ofrecen, pero una pantalla vieja o una lectura fallida todavía podría asignarla. Ya pasaba antes de ocultarlas. (revisión de la parte de base de datos, 26/12/2026)
 
-### Música y canciones (9)
+### Música y canciones (11)
 
+- [ ] Baja · Decidir: con el setlist ya compartido y al día, Coordinación no ve los enlaces de Spotify y YouTube, que sí ve mientras se prepara. Quien está en Transmisión y Coordinación también los pierde al compartirse. (siete ajustes de roles, 30/12/2026)
+- [ ] Baja · Decidir: quien está en Multimedia y Coordinación no ve el tono, y quien está en Transmisión y Coordinación sí. Lo de Multimedia es anterior a los siete ajustes. (siete ajustes de roles, 30/12/2026)
 - [ ] Baja · Coordinación ya lee el setlist en preparación, pero la lista de reuniones y la copia sin conexión siguen diciendo «Setlist sin compartir». Decidir el texto. (siete ajustes de roles, 30/12/2026)
 - [ ] Baja · «Última vez que se tocó» y el historial de una canción siguen contando una que se quitó del Setlist. (revisión de la entrega 8, 29/12/2026)
 - [ ] Baja · Grupos y especiales: alguien asignado sin equipo ni función cuenta como cantante y puede cargar la canción. (revisión de permisos de la entrega 8, 29/12/2026)

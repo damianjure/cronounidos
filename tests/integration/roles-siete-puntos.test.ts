@@ -158,7 +158,8 @@ describe("Transmisión lee el setlist como Multimedia", () => {
     await expect(
       call(streamResp, `public.get_material('${draft}')`),
     ).rejects.toThrow(/Forbidden/);
-    await expect(setlist(streamResp, rehearsal)).rejects.toThrow(/Forbidden/);
+    for (const u of [streamResp, streamProgram])
+      await expect(setlist(u, rehearsal), `u${u}`).rejects.toThrow(/Forbidden/);
   });
 });
 
@@ -182,6 +183,10 @@ describe("Pastor y el setlist", () => {
         )
       ).rows,
     ).toEqual([{ shared: true }]);
+    // Transmisión plus Coordinación also reads the shared copy as Coordinación.
+    const both = await setlist(streamProgram, published);
+    expect(both).toEqual(await setlist(U.programCollab, published));
+    expect(both.shared.items[0].key).toBe("G");
     expect(JSON.stringify(r)).not.toContain(CHORDS);
     expect(JSON.stringify(r)).not.toContain(NOTES);
   });
