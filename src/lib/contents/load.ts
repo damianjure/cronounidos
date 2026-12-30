@@ -43,41 +43,83 @@ export async function loadContentsByMeeting(
   today: string,
   preachers: Map<string, string>,
 ) {
-  const upcoming = await client
-    .from("meetings")
-    .select("id,title,date,status,series_id")
-    .eq("org_id", orgId)
-    .is("parent_meeting_id", null)
-    .neq("status", "cancelled")
-    .gte("date", today)
-    .order("date")
-    .limit(20);
-  const past = await client
-    .from("meetings")
-    .select("id,title,date,status,series_id")
-    .eq("org_id", orgId)
-    .is("parent_meeting_id", null)
-    .neq("status", "cancelled")
-    .lt("date", today)
-    .order("date", { ascending: false })
-    .limit(30);
-  if (upcoming.error || past.error)
+  // What does not depend on another answer is asked at once: each read that
+  // waits for the previous one adds a whole round trip to the page.
+  const [upcoming, past, series, messages, resources, songs] =
+    await Promise.all([
+      client
+        .from("meetings")
+        .select("id,title,date,status,series_id")
+        .eq("org_id", orgId)
+        .is("parent_meeting_id", null)
+        .neq("status", "cancelled")
+        .gte("date", today)
+        .order("date")
+        .limit(20),
+      client
+        .from("meetings")
+        .select("id,title,date,status,series_id")
+        .eq("org_id", orgId)
+        .is("parent_meeting_id", null)
+        .neq("status", "cancelled")
+        .lt("date", today)
+        .order("date", { ascending: false })
+        .limit(30),
+      readAll(
+        () => client.from("series").select("id,title").eq("org_id", orgId),
+        ["id"],
+      ),
+      readAll(
+        () =>
+          client
+            .from("messages")
+            .select("id,title,slides_url")
+            .eq("org_id", orgId),
+        ["id"],
+      ),
+      readAll(
+        () =>
+          client
+            .from("resources")
+            .select("id,title,url,storage_path")
+            .eq("org_id", orgId),
+        ["id"],
+      ),
+      readAll(
+        () => client.from("songs").select("id,lyrics").eq("org_id", orgId),
+        ["id"],
+      ),
+    ]);
+  if (
+    upcoming.error ||
+    past.error ||
+    series.error ||
+    messages.error ||
+    resources.error ||
+    songs.error
+  )
     throw new Error("No se pudieron cargar las reuniones.");
   const meetings = [
     ...(upcoming.data ?? []),
     ...(past.data ?? []),
   ] as MeetingRow[];
   const ids = meetings.map((m) => m.id);
-  const revisions = ids.length
-    ? await readAll(
-        () =>
-          client
-            .from("meeting_revisions")
-            .select("id,meeting_id,revision")
-            .in("meeting_id", ids),
-        ["id"],
-      )
-    : { data: [], error: null };
+  const upcomingIds = new Set((upcoming.data ?? []).map((m) => m.id));
+  const [revisions, setlist, openable] = await Promise.all([
+    ids.length
+      ? readAll(
+          () =>
+            client
+              .from("meeting_revisions")
+              .select("id,meeting_id,revision")
+              .in("meeting_id", ids),
+          ["id"],
+        )
+      : { data: [], error: null },
+    ids.length ? loadSetlistSongs(client, orgId, { meetings: ids }) : [],
+    // Only the upcoming ones link to their Setlist.
+    openSetlists(client, [...upcomingIds]),
+  ]);
   if (revisions.error) throw new Error("No se pudieron cargar las reuniones.");
   // Keep only the latest revision of each meeting before reading blocks.
   const latest = new Map<string, RevisionRow>();
@@ -121,40 +163,6 @@ export async function loadContentsByMeeting(
       links("block_messages", "block_id,message_id"),
       links("resource_links", "block_id,resource_id"),
     ]);
-  const [series, messages, resources, songs] = await Promise.all([
-    readAll(
-      () => client.from("series").select("id,title").eq("org_id", orgId),
-      ["id"],
-    ),
-    readAll(
-      () =>
-        client
-          .from("messages")
-          .select("id,title,slides_url")
-          .eq("org_id", orgId),
-      ["id"],
-    ),
-    readAll(
-      () =>
-        client
-          .from("resources")
-          .select("id,title,url,storage_path")
-          .eq("org_id", orgId),
-      ["id"],
-    ),
-    readAll(
-      () => client.from("songs").select("id,lyrics").eq("org_id", orgId),
-      ["id"],
-    ),
-  ]);
-  if (series.error || messages.error || resources.error || songs.error)
-    throw new Error("No se pudieron cargar las reuniones.");
-  const upcomingIds = new Set((upcoming.data ?? []).map((m) => m.id));
-  // Only the upcoming ones link to their Setlist.
-  const [setlist, openable] = await Promise.all([
-    ids.length ? loadSetlistSongs(client, orgId, { meetings: ids }) : [],
-    openSetlists(client, [...upcomingIds]),
-  ]);
   const setlistSongs = setlist && new Map<string, string[]>();
   for (const row of setlist ?? [])
     setlistSongs?.set(row.meeting_id, [
