@@ -222,7 +222,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ### En el Android (Samsung S23) (13)
 
-- [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace; y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
+- [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace y con la tarjetita («Te invitaron a un equipo en Crono US»); y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
 - [ ] Escenario con el celular acostado de verdad y en una sala a oscuras, y el ícono de un equipo listo en Inicio. El propietario ya vio el resto del diseño Tinta en su S23, en la app publicada (29/12/2026). (diseño Tinta, 28/12/2026)
 - [ ] En vivo: iniciar una reunión, ceder el control, volver a la actividad anterior e interrumpir. La consola, Escenario y el mensaje ya se vieron en el S23 con la app local (28 y 29/12/2026). (velocidad y En vivo, 27/12/2026)
 - [ ] Repaso corto de lo publicado del 21 al 26/12/2026 que quedó «sin probar en un teléfono real»: calendario del mes (#634), «Quitar del puesto» (#641), equipo nuevo en una sola hoja (#619), carteles y pantalla sin conexión (#627). Lo de cada uno, en [STATUS-HISTORIAL](STATUS-HISTORIAL.md#movido-desde-statusmd-el-29122026). (orden de los documentos, 29/12/2026)

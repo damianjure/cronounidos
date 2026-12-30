@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { OWN_HOME } from "@/lib/own-home";
 import { cookies } from "next/headers";
+import { appBaseUrl } from "@/lib/app-path";
 import { accessContext } from "@/lib/auth";
 import { LINK_COOKIE, isLinkToken, linkJoinMessage } from "@/lib/invitations";
 import { joinRoleLabel } from "@/lib/qr-invitation";
@@ -10,9 +11,20 @@ import { dismissLink, joinAsPerson, joinTeam, rememberLink } from "./actions";
 
 // Session-dependent: never frozen at build time.
 export const dynamic = "force-dynamic";
+const base = appBaseUrl(process.env.APP_URL);
 export const metadata = {
   title: "Unirme a un equipo",
+  // Next adds the base path (/crono) to the image on its own: only the origin.
+  ...(base ? { metadataBase: new URL(new URL(base).origin) } : {}),
   referrer: "no-referrer" as const,
+  // What a chat shows under the link: never the person, the team or the token.
+  openGraph: {
+    title: "Te invitaron a un equipo en Crono US",
+    description: "Abrí el enlace para ingresar o crear tu cuenta.",
+    siteName: "Crono US",
+    locale: "es_AR",
+    type: "website" as const,
+  },
 };
 
 /**

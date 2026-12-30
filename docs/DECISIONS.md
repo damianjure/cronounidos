@@ -10,6 +10,7 @@ El propietario preguntó si el camino de las invitaciones era correcto. Lo era d
 - **No cambia quién puede invitar:** Admin, y cada Responsable en su equipo. El Coordinador lo hace en los equipos que gestiona Coordinación y no tienen Responsable; en los demás sigue pidiéndolo por «Agregar persona».
 - **«Compartido» no es «recibido»:** dice que se abrió el mensaje para enviarlo.
 - **El mensaje nombra a la persona y al equipo,** también en «Enlace para esta persona».
+- **La tarjetita del enlace (30/12/2026, aprobada sobre boceto):** en el chat, toda invitación con enlace muestra el reloj y «Te invitaron a un equipo en Crono US». No dice a quién ni a qué equipo. Los demás mensajes de WhatsApp quedan como están: el propietario los vio comparados y eligió «Solo la tarjetita».
 
 ## Solo Admin nombra Responsables — 29/12/2026
 

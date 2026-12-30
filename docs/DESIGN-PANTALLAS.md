@@ -1785,6 +1785,7 @@ Entrega 8 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza la carga de canciones 
 - **Quiénes aparecen:** los del equipo sin cuenta, sin invitación pendiente y sin un enlace vigente. «Quitar» los deja afuera de esta invitación, no del equipo.
 - **Después:** «Se enviaron N correos» y «Falta compartir N enlaces.». «Enlaces» lleva «1 de 2»; solo el primero que falta tiene el botón lleno y los compartidos dicen «Compartido». Si un correo falla, los demás salen igual y esa persona queda en «Sin invitar» con «Reintentar».
 - **Mensaje:** «Hola, {nombre}. Te invito a sumarte a {equipo} en Crono US. Este enlace es solo para vos y sirve una vez: {enlace}». Sin hoja de compartir, queda a la vista con «Copiar mensaje».
+- **Tarjetita del enlace en el chat** (30/12/2026; vale para toda invitación con enlace): fondo oscuro, el reloj en un cuadro claro y «Crono US»; título «Te invitaron a un equipo en Crono US»; debajo, «Abrí el enlace para ingresar o crear tu cuenta.». Misma familia que la imagen de una reunión compartida.
 - **Sin correo y sin permiso para darle un enlace** (la persona está también en otro equipo): una línea dice de quién falta el correo.
 - **Equipo:** se elige arriba solo al entrar desde «Invitaciones».
 - **«Cargar personas»:** «Una por línea: nombre, apellido y correo (opcional)». El correo se corrige en la revisión («Correo inválido», «Correo repetido»). Quien no puede guardar correos ve el texto de antes.
