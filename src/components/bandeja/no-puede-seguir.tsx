@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StatusPill } from "@/components/status-pill";
 import { firstName } from "@/lib/home-admin";
 import type { StepDown } from "@/lib/live/step-downs";
 
@@ -11,9 +12,9 @@ export function StepDownCard({ step }: { step: StepDown }) {
       data-testid="bandeja-step-down"
     >
       <p>
-        <span className="pill" data-tone="alert">
+        <StatusPill tone="bad" icon="alert">
           Ahora
-        </span>
+        </StatusPill>
       </p>
       <div>
         <h2 id={`vivo-${step.id}`}>
