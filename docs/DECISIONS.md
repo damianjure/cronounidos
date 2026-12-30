@@ -1859,3 +1859,9 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 ## Avisos de respuesta de una reunión privada — 30/12/2026
 
 - **Se borran al perder el acceso:** quien deja de poder abrir la reunión privada de un equipo pierde también los avisos de respuesta a sus pedidos que ya había recibido, incluidos los guardados de antes. El pedido y su respuesta se conservan. Decidido por el propietario. Falta cubrir a quien pierde el acceso por un cambio de puesto, de participación o de la lista del equipo ([PENDIENTES](PENDIENTES.md)).
+
+## Recorridos guiados dentro de la app — 30/12/2026
+
+- **Decidido por el propietario:** las tareas largas o complejas llevan un recorrido que señala las cosas en la pantalla. Se empieza por «Crear una reunión», con la biblioteca driver.js (MIT, sin dependencias). La regla para toda la app está en [DESIGN](../DESIGN.md), «Recorridos guiados».
+- **Se ofrece y no se impone.** La persona hace la tarea real; el recorrido nunca crea, invita ni publica.
+- **Un paso más que en el boceto:** «Ponele un título», porque en una reunión en blanco es obligatorio y sin ese paso la persona se trababa al crear.

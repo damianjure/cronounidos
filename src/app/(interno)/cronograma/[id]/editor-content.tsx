@@ -29,6 +29,7 @@ import {
   ProgramaTeamContent,
   loadTeamContentRows,
 } from "@/components/meeting/programa-team-content";
+import { EditorTour } from "@/components/tour/editor-tour";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 import { LeftFreeNotice } from "@/components/editor/left-free-notice";
@@ -318,6 +319,7 @@ export async function EditorContent({
     <>
       <WorshipViewProvider value={worship}>
         <SetlistProvider value={setlist}>
+          <EditorTour />
           <MeetingEditor
             backLink={
               <MeetingBack

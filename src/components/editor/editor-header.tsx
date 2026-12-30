@@ -181,6 +181,7 @@ export function EditorHeader({
             ) : (
               canPublish && (
                 <Button
+                  data-tour="publish"
                   disabled={publish.disabled}
                   variant={saveState.publishPrimary ? "default" : "outline"}
                   aria-describedby={
@@ -266,6 +267,7 @@ export function EditorHeader({
           {saveControl}
           {canPublish && (
             <Button
+              data-tour="publish"
               disabled={publish.disabled}
               variant={saveState.publishPrimary ? "default" : "outline"}
               onClick={() => void requestPublish()}
