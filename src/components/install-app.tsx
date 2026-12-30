@@ -118,7 +118,6 @@ export function InstallApp() {
       <div className="settings-row">
         <div>
           <h3>Instalar la aplicación</h3>
-          <p className="muted">Primero te mostramos los pasos.</p>
         </div>
         <Button
           ref={trigger}
@@ -156,14 +155,6 @@ export function InstallApp() {
             <>
               <p>Suma un ícono para abrir Crono US. Necesita conexión igual.</p>
               <ol className="install-steps">
-                <li>
-                  Revisá que estés en la dirección de Crono US que querés
-                  instalar.
-                </li>
-                <li>
-                  Abrí el instalador o seguí los pasos de tu navegador indicados
-                  abajo.
-                </li>
                 <li>
                   Confirmá «Instalar» o «Agregar» en el navegador. Podés
                   cancelar sin cambiar tu cuenta.
@@ -240,7 +231,9 @@ export function InstallApp() {
                   </li>
                 </ol>
               )}
-              <p className="muted">Sin conexión ves solo lo que ya abriste.</p>
+              <p className="muted">
+                Sin conexión ves tus puestos y las próximas reuniones.
+              </p>
             </>
           )}
           <Button variant="outline" onClick={close}>

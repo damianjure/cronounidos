@@ -40,7 +40,7 @@ import {
   withScope,
 } from "@/lib/cronograma-header";
 import { permissionRpc } from "@/lib/permission-rpc";
-export const metadata = { title: "Cronograma" };
+export const metadata = { title: "Reuniones" };
 
 export default async function Schedule({
   searchParams,
@@ -70,7 +70,8 @@ export default async function Schedule({
       : Promise.resolve(null);
   // Only «Mías» needs them to ask for the list; otherwise they just feed a count.
   const scopeIds = scope === "mine" ? await mineRead : undefined;
-  if (scopeIds === null) throw new Error("No se pudo consultar el cronograma.");
+  if (scopeIds === null)
+    throw new Error("No se pudieron consultar las reuniones.");
   let query = a.client
     .from("meeting_list")
     .select(
@@ -106,7 +107,7 @@ export default async function Schedule({
     countUpcoming(a.client, a.orgId, filters.today),
   ]);
   if (rows.error || permission.error || noteTeams.error)
-    throw new Error("No se pudo consultar el cronograma.");
+    throw new Error("No se pudieron consultar las reuniones.");
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
   // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
   const listed = rows.data?.slice(0, pageSize) ?? [];
@@ -298,7 +299,7 @@ export default async function Schedule({
       )}
       {params.cancelled && (
         <p className="notice" role="status">
-          Reunión cancelada. El enlace público ahora lo dice.
+          Reunión cancelada.
         </p>
       )}
       {nothingUpcoming ? (
@@ -452,7 +453,7 @@ export default async function Schedule({
                               )}
                               {interruptedLive.has(m.id) && (
                                 <span className="st" data-tone="bad">
-                                  Jornada interrumpida
+                                  Reunión interrumpida
                                 </span>
                               )}
                               {/* The team's coverage, apart from the program's state. */}

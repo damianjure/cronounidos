@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 // formularios, el recorrido del celular volvería a perder lo escrito en silencio.
 const FORMS: [string, string][] = [
   ["src/components/profile-form.tsx", "los datos de la persona"],
-  ["src/components/change-password-form.tsx", "la clave"],
+  ["src/components/change-password-form.tsx", "la contraseña"],
   ["src/components/songs/lyrics-form.tsx", "la letra de una canción"],
   ["src/components/songs/song-chords-form.tsx", "los acordes"],
   [

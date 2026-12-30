@@ -24,7 +24,7 @@ const render = (over: Partial<Parameters<typeof ReviewPanel>[0]> = {}) =>
 it("keeps the explanation visible while hiding the invalid submit action", () => {
   const html = render();
   expect(html).toContain("Revisión del borrador");
-  expect(html).toContain("Primero editá el cronograma");
+  expect(html).toContain("Primero editá el programa");
   expect(html).not.toContain("Enviar a revisión");
 });
 it("offers a saved unpublished draft and disables it while edits remain unsaved", () => {

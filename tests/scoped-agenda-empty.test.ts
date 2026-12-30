@@ -45,7 +45,7 @@ it("a filter with no results shows only its own message", async () => {
   for (const scope of ["mine", "team"]) {
     const out = await html(scope);
     expect(out).toMatch(/No tenés actividades|Tu equipo no tiene/);
-    expect(out).not.toContain("Todavía no hay actividades en este cronograma");
+    expect(out).not.toContain("Todavía no hay actividades en este programa");
   }
 });
 it("«Todo» with a really empty schedule keeps the general message", async () => {
@@ -54,6 +54,6 @@ it("«Todo» with a really empty schedule keeps the general message", async () =
     createElement(ScopedAgenda, { blocks: [], personalized: true }),
   );
   expect(await new Response(prelude).text()).toContain(
-    "Todavía no hay actividades en este cronograma",
+    "Todavía no hay actividades en este programa",
   );
 });

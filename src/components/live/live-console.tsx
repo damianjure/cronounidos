@@ -157,7 +157,6 @@ export function LiveConsole({
   function chooseMenuAction(action: LiveMenuAction) {
     if (action === "stage") setStage(true);
     else if (action === "sync") void refresh();
-    else if (action === "release") void changeControl("release");
     else if (action === "finish_block" || action === "previous")
       void operate(action);
     else if (action === "handover") {
@@ -223,9 +222,9 @@ export function LiveConsole({
   const changes = pendingChangesView(pendingChanges, snapshot.status);
   const requestInterruption = interrupted.canRequest && (
     <details>
-      <summary>Interrumpir jornada</summary>
+      <summary>Interrumpir reunión</summary>
       <p>
-        La jornada se detiene y se avisa a las personas asignadas. Se conservan
+        La reunión se detiene y se avisa a las personas asignadas. Se conservan
         las actividades realizadas y sus tiempos; las que no empezaron quedan
         como no realizadas. Si otra persona controla el vivo, primero se le
         pregunta si la actividad en curso terminó o se interrumpió.
@@ -394,7 +393,7 @@ export function LiveConsole({
       {interrupted.kind === "interrupted" &&
         (snapshot.canOperate || snapshot.canLead) && (
           <p className="notice" role="status" data-testid="live-interrupted">
-            Jornada interrumpida. Las actividades realizadas y sus tiempos se
+            Reunión interrumpida. Las actividades realizadas y sus tiempos se
             conservan.
           </p>
         )}
@@ -428,7 +427,7 @@ export function LiveConsole({
       {!operating && interrupted.canRequest && (
         <section
           className="live-actionbar live-actionbar-dark"
-          aria-label="Interrumpir jornada"
+          aria-label="Interrumpir reunión"
         >
           {requestInterruption}
         </section>
@@ -448,6 +447,7 @@ export function LiveConsole({
         candidateError={candidateError}
         handOver={handOver}
         interrupt={interrupt}
+        changeControl={changeControl}
         operate={operate}
       />
       {stage && (

@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/retry-notice";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -29,7 +30,7 @@ export default async function LivePage({
         <ForceDarkTheme />
         <Link className="back-link" href={backHref}>
           <ChevronLeft size={18} aria-hidden="true" />
-          Cronograma
+          Volver a la reunión
         </Link>
         <h1 className="live-title">Modo en vivo</h1>
         {result.unavailable ? (
@@ -38,9 +39,7 @@ export default async function LivePage({
             cuando la publicás.
           </p>
         ) : (
-          <p className="notice" role="alert">
-            {result.message} Solo reuniones publicadas y usuarios autorizados.
-          </p>
+          <RetryNotice text={result.message} />
         )}
       </>
     );

@@ -75,7 +75,7 @@ export function sendFeedbackEmail(
     job,
     {
       subject: "Te piden tu opinión",
-      text: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/bandeja?tab=responder#feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.\n\nElegir qué avisos recibir: ${job.origin}/cuenta?abrir=notificaciones`,
+      text: `Tenés un pedido de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/bandeja?tab=responder#feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.\n\nElegir qué avisos recibir: ${job.origin}/cuenta?abrir=notificaciones`,
       html: mailHtml({
         preheader:
           "Tenés un pedido de feedback sin responder. Toma un par de minutos.",
@@ -84,7 +84,7 @@ export function sendFeedbackEmail(
         blocks: [
           {
             kind: "p",
-            text: "Tenés una solicitud de feedback pendiente. Ingresá con tu cuenta para responder.",
+            text: "Tenés un pedido de feedback pendiente. Ingresá con tu cuenta para responder.",
           },
           {
             kind: "note",

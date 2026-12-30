@@ -360,7 +360,7 @@ it("Ahora · «Estás al día» when nothing asks for anything", async () => {
   const ahora = section(html, "Ahora");
   expect(ahora).toContain("Estás al día");
   expect(ahora).toContain('href="/cronograma"');
-  expect(plain(html)).toContain("Nada pendiente.");
+  expect(plain(html)).not.toContain("Nada pendiente");
   expect(html).not.toContain("Para hacer");
   expect(html).not.toContain("Después");
   expect(html).not.toContain("No tenés nada para responder");

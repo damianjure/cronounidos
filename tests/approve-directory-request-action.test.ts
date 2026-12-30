@@ -34,7 +34,7 @@ it("tells the Admin to choose the new access when the request is an old editor o
   });
   const r = await approveDirectoryRequest({ message: "" }, form());
   expect(r.ok).toBeUndefined();
-  expect(r.message).toBe("Solicitud antigua: elegí el acceso nuevo.");
+  expect(r.message).toBe("Pedido antiguo: elegí el acceso nuevo.");
 });
 it("tells the Admin when the account already has access", async () => {
   rpc.mockResolvedValue({

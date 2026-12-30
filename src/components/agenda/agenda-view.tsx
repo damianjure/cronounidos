@@ -65,7 +65,7 @@ export function AgendaView({
       <div
         className={`agenda-workspace${side && stack.current ? " with-detail" : ""}`}
       >
-        <ol className="agenda-list" aria-label="Actividades del cronograma">
+        <ol className="agenda-list" aria-label="Actividades del programa">
           {blocks.map((b, i) =>
             b.header ? (
               <li key={b.id} className="agenda-section">
@@ -159,7 +159,7 @@ export function AgendaView({
         </ol>
         {!blocks.length && !hideEmpty && (
           <p className="empty muted">
-            Todavía no hay actividades en este cronograma.
+            Todavía no hay actividades en este programa.
           </p>
         )}
         <AgendaDetails

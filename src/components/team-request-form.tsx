@@ -16,18 +16,17 @@ import {
 
 const RESULTS: Record<
   string,
-  { title: string; message: string; alert?: boolean }
+  { title: string; message?: string; alert?: boolean }
 > = {
   enviado: {
-    title: "Solicitud enviada",
-    message: "Pedido enviado.",
+    title: "Pedido enviado",
   },
   retiradas: {
-    title: "Solicitudes retiradas",
+    title: "Pedidos retirados",
     message: "Se retiraron los pedidos de los equipos desmarcados.",
   },
   "sin-cambios": {
-    title: "No se creó una solicitud nueva",
+    title: "No se creó un pedido nuevo",
     message: "Ya había un pedido para esos equipos. No se envió otro.",
   },
   error: {
@@ -52,7 +51,7 @@ export function TeamRequestForm({
   const [selected, setSelected] = useState<string[]>([]);
   const notified = notice ? RESULTS[notice] : undefined;
   // COMP-4: once the result was closed, the dialog goes back to the review
-  // content; otherwise «Revisar solicitud» kept showing the old result.
+  // content; otherwise «Revisar pedido» kept showing the old result.
   const result = dismissed ? undefined : notified;
 
   useEffect(() => {
@@ -167,7 +166,7 @@ export function TeamRequestForm({
         />
       </label>
       <Button type="button" onClick={review}>
-        Revisar solicitud
+        Revisar pedido
       </Button>
       <dialog
         ref={dialog}
@@ -180,11 +179,18 @@ export function TeamRequestForm({
         }}
       >
         <h2 id="team-request-dialog-title">
-          {result?.title ?? "Confirmá tu pedido"}
+          {/* Without a message, the title itself is what gets announced. */}
+          {result && !result.message ? (
+            <span role="status">{result.title}</span>
+          ) : (
+            (result?.title ?? "Confirmá tu pedido")
+          )}
         </h2>
         {result ? (
           <>
-            <p role={result.alert ? "alert" : "status"}>{result.message}</p>
+            {result.message && (
+              <p role={result.alert ? "alert" : "status"}>{result.message}</p>
+            )}
             <div className="confirm-actions">
               <Button type="button" onClick={close}>
                 Cerrar
@@ -214,9 +220,7 @@ export function TeamRequestForm({
                 Volver a revisar
               </Button>
               <SubmitButton pendingText="Guardando…" onClick={sendOnCleanStack}>
-                {selected.length === 0
-                  ? "Retirar solicitudes"
-                  : "Enviar solicitud"}
+                {selected.length === 0 ? "Retirar pedidos" : "Enviar pedido"}
               </SubmitButton>
             </div>
           </>

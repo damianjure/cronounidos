@@ -53,7 +53,7 @@ function targets(
     }
   }
   if (!links.length || kinds.includes("Actividad paralela")) {
-    links.push({ href: programHref, label: "Ver el cronograma" });
+    links.push({ href: programHref, label: "Ver el programa" });
   }
   return links;
 }

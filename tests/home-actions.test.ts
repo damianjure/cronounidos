@@ -8,6 +8,11 @@ const m = vi.hoisted(() => ({
   profile: null as unknown,
 }));
 vi.mock("server-only", () => ({}));
+// A failed read offers «Reintentar», which refreshes through the router.
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 // The Bandeja's number has its own tests; here nothing waits for an answer.
 vi.mock("@/lib/bandeja-load", () => ({
@@ -80,7 +85,7 @@ it("planner gets creation CTA only through existing permission RPC", async () =>
 it("reader gets consultation and no admin or creation affordance", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain("Ver cronograma");
+  expect(html).toContain("Ver reuniones");
   expect(html).not.toContain("/cronograma/nueva");
   expect(html).not.toContain("Administrar accesos");
 });
@@ -89,7 +94,7 @@ it("permission lookup failure is not a false lack-of-permission fallback", async
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("No pudimos verificar tus permisos");
   expect(html).not.toContain("Preparar una reunión");
-  expect(html).not.toContain("Ver cronograma</a></button>");
+  expect(html).not.toContain("Ver reuniones</a></button>");
 });
 
 it("upcoming authorized list opens consultation without exposing edit", async () => {
@@ -216,7 +221,7 @@ it("without assignments to answer it says so", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Estás al día");
-  expect(html).toContain("Nada pendiente.");
+  expect(html).not.toContain("Nada pendiente");
   expect(html).not.toContain("Para hacer");
 });
 it("assignment lookup failure is not shown as an empty list", async () => {

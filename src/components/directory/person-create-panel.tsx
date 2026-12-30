@@ -527,7 +527,7 @@ export function PersonCreateForm({
                   value="invite"
                   disabled={pending}
                 >
-                  {pending ? "Guardando…" : "Confirmar y guardar e invitar"}
+                  {pending ? "Guardando…" : "Guardar e invitar"}
                 </Button>
                 <Button
                   type="button"

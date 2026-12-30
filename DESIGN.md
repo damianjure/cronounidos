@@ -61,7 +61,14 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 - **«Actividad»**, nunca «bloque», para cada renglón del programa: también en plantillas, material, indicaciones, permisos y avisos. Donde este documento dice «bloque» en un texto de pantalla, vale «actividad». Lo vigila `tests/vocabulario.test.ts`.
 - **«Rol», «función» y «puesto»** (29/12/2026): **rol** es Responsable, Integrante, Admin o Pastor; **función**, lo que alguien sabe hacer (Guitarra); **puesto**, el lugar a cubrir en una reunión. Una actividad dentro de otra va «en simultáneo», nunca «paralela»; «Programa paralelo» es otra cosa, una reunión con su propio vivo. Lo vigila `tests/vocabulario.test.ts`.
-- **«Publicada»** para la reunión. «Publicado» queda para el programa, el cronograma y el ensayo.
+- **«Publicada»** para la reunión. «Publicado» queda para el programa y el ensayo.
+- **Revisión de todos los textos (30/12/2026, aprobada por el propietario sobre el antes y después).** Lo vigila `tests/vocabulario.test.ts`:
+  - **«Programa»** es lo que se arma y se publica; no se dice «cronograma» ni «agenda publicada».
+  - **«Reunión»** también en En vivo, nunca «jornada»: «Interrumpir reunión», «Reanudar la reunión», «Cerrar reunión».
+  - **«Contraseña»** para entrar a la app; «clave» es solo la de ProDeck.
+  - **«Pedido»**, no «solicitud», para lo que alguien espera que le respondan.
+  - **«Choque de horario»**, no «solapamiento».
+- **Una falla no se cuenta como falta de permiso (30/12/2026):** «No tenés acceso…» va solo cuando la base lo niega. Si algo no cargó, se dice qué y va el botón «Reintentar» al lado (`RetryNotice`).
 - **«Diciembre de 2026»**: el mes con su año lleva «de» y mayúscula. Sale de `monthTitle` (`src/lib/availability/calendar.ts`).
 - **«2 h 17 min»**, nunca «137 min»: desde una hora se dice en horas. Excepciones: el número grande del cierre («1 h 15», boceto aprobado) y las comparaciones cortas («28 de 30 min»).
 

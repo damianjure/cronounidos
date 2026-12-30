@@ -14,7 +14,7 @@ it("keeps unpublished meetings distinct from permission denials", () => {
     liveReadFailure({ code: "CU224", message: "Published meeting required" }),
   ).toEqual({
     message:
-      "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+      "No se pudo sincronizar la reunión. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     denied: false,
     unavailable: true,
   });
@@ -23,7 +23,7 @@ it("keeps unpublished meetings distinct from permission denials", () => {
 it("keeps technical live read failures distinct from permission denials", () => {
   expect(liveReadFailure({ message: "database unavailable" })).toEqual({
     message:
-      "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+      "No se pudo sincronizar la reunión. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     denied: false,
     unavailable: false,
   });
@@ -61,7 +61,7 @@ it.each([
   "no se encontró la configuración de network del equipo",
 ])("does not call a server-side failure a lost connection (%s)", (message) => {
   expect(liveReadFailure({ message }).message).toBe(
-    "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+    "No se pudo sincronizar la reunión. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
   );
 });
 it.each([

@@ -143,7 +143,7 @@ export async function createPerson(
         invitationId,
       ).catch(() => ({
         message:
-          "Persona guardada. No se pudo confirmar el acceso; revisá la solicitud sin crear otra persona.",
+          "Persona guardada. No se pudo confirmar el acceso; revisá el pedido sin crear otra persona.",
       }));
       message = sent.message;
     } else

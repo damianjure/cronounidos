@@ -259,9 +259,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
               <details>
                 <summary>Reemplazar archivo privado</summary>
                 <p className="muted">
-                  Solo si el recurso aún no está vinculado a ninguna actividad o
-                  anuncio. El nuevo archivo usa otra ruta privada; el anterior
-                  se limpia después de confirmar el cambio.
+                  Solo si no está en uso. El archivo anterior se borra.
                 </p>
                 <KeepForm
                   action={replaceResourceFile}

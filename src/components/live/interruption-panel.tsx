@@ -95,7 +95,7 @@ export function InterruptionPanel({
           disabled={busy}
           onClick={() => onAct("cancel")}
         >
-          Cancelar la solicitud
+          Cancelar el pedido
         </Button>
       )}
       {view.canCancel && !view.canConfirm && (

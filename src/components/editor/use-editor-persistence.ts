@@ -186,7 +186,7 @@ export function useEditorPersistence({
             ? "Cambio simulado. No se guardaron datos reales."
             : publish
               ? "Cambios publicados."
-              : "Borrador guardado. La agenda publicada no cambió.",
+              : "Borrador guardado. Lo publicado no cambió.",
           // One save toast at a time: a newer save replaces the previous one.
           {
             id: "editor-save",

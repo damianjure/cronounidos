@@ -271,7 +271,7 @@ export async function handOverLive(
           ? "Ya no tenés el control del vivo."
           : isDbError(error, "forbidden")
             ? "Tu acceso no permite ceder el control: lo cede Admin o el Coordinador de reunión."
-            : "No se pudo ceder el control. Revisá tu conexión y permisos.",
+            : "No se pudo ceder el control. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
@@ -427,7 +427,7 @@ export async function controlLive(
             ? "Para tomar el control tenés que estar confirmado en esta reunión."
             : forbidden
               ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
-              : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
+              : "No se pudo cambiar el control. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
@@ -457,12 +457,12 @@ export async function setLiveSubstitute(
         ? "La reunión ya empezó: el suplente no se cambia."
         : isDbError(error, "invalidSubstitute")
           ? "Esa persona no puede tomar el control del vivo."
-          : "No se pudo guardar el suplente. Revisá tu conexión y permisos.",
+          : "No se pudo guardar el suplente. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     };
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
-// E15 T4: «Interrumpir jornada». Quien decide es el servidor (can_lead_live).
+// E15 T4: «Interrumpir reunión». Quien decide es el servidor (can_lead_live).
 export async function interruptLive(
   meetingId: string,
   action: "request" | "answer" | "confirm" | "cancel",
@@ -494,7 +494,7 @@ export async function interruptLive(
           : isDbError(error, "meetingNotRunning")
             ? "La reunión no está en curso."
             : isDbError(error, "noPendingInterruption")
-              ? "La solicitud ya no está pendiente."
+              ? "El pedido ya no está pendiente."
               : isDbError(error, "forbidden")
                 ? "No tenés permiso para esta acción."
                 : "No se pudo completar. Revisá tu conexión y reintentá.",
@@ -503,7 +503,7 @@ export async function interruptLive(
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
-// E15 T5: reanudar la jornada interrumpida o cerrarla («Cerrar jornada»).
+// E15 T5: reanudar la reunión interrumpida o cerrarla («Cerrar reunión»).
 export async function resumeLive(
   meetingId: string,
   blockId: string | null,
@@ -551,7 +551,7 @@ export async function closeInterruptedLive(
 }
 function resumeFailure(error: DbErrorLike) {
   return isDbError(error, "meetingNotInterrupted")
-    ? "La jornada ya no está interrumpida."
+    ? "La reunión ya no está interrumpida."
     : isDbError(error, "invalidRemainingTime")
       ? "El tiempo restante no puede ser menor al propuesto ni mayor a la duración planificada."
       : isDbError(error, "activityChoiceRequired")
@@ -617,7 +617,7 @@ function changesFailure(error: DbErrorLike) {
       : isDbError(error, "currentActivityRemoved")
         ? "Los cambios quitan la actividad en curso: confirmalo para aplicarlos."
         : isDbError(error, "meetingNotRunning")
-          ? "La jornada no está en curso. Reanudala para aplicar los cambios."
+          ? "La reunión no está en curso. Reanudala para aplicar los cambios."
           : isDbError(error, "publishPermissionRequired")
             ? "Necesitás permiso de publicar para enviar cambios al vivo."
             : isDbError(error, "liveNotLive")
