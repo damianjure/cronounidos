@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { use, useSyncExternalStore } from "react";
 import { usesPageStandard } from "@/lib/pantalla-estandar";
-import { BookOpen, Clock, MessageCircle } from "lucide-react";
+import { BookOpen, MessageCircle } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { NavMenuIcon } from "@/components/ui-icons";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
@@ -112,10 +113,7 @@ export function Shell({
         </a>
         <header className="auth-header">
           <Link href="/" className="logo" aria-label="Crono US · ir a Inicio">
-            <span className="brand-mark">
-              <Clock size={25} aria-hidden="true" />
-            </span>
-            <span>Crono US</span>
+            <BrandLogo />
           </Link>
         </header>
         <main id="contenido" className="auth-main">
@@ -145,12 +143,7 @@ export function Shell({
       {!guest && (
         <aside className="sidebar">
           <Link href="/inicio" className="logo">
-            <span className="brand-mark">
-              <Clock size={25} />
-            </span>
-            <span>
-              Crono US<small>Unidos para Servir</small>
-            </span>
+            <BrandLogo tagline="Unidos para Servir" />
           </Link>
           <nav aria-label="Navegación principal">
             {menuGroups.map(({ title, keys }) => {
@@ -206,10 +199,7 @@ export function Shell({
           className="logo"
           aria-label={guest ? "Crono US · ir a Inicio" : undefined}
         >
-          <span className="brand-mark">
-            <Clock size={23} aria-hidden={guest || undefined} />
-          </span>
-          <span>Crono US</span>
+          <BrandLogo />
         </Link>
         {guest ? (
           (navigation.access === "anonymous" ||

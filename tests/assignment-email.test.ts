@@ -209,7 +209,11 @@ it.each([
   for (const attr of html.match(/bgcolor=[^ >]+/g) ?? [])
     expect(attr).toMatch(/^bgcolor="#[0-9a-f]{6}"$/);
   expect(html).not.toMatch(/<div[^>]*background/);
-  expect(html).not.toMatch(/<(img|svg|style|link)\b/i);
+  expect(html).not.toMatch(/<(svg|style|link)\b/i);
+  // The logo is the only image (owner, 30/12/2026).
+  const images = html.match(/<img[^>]*>/g);
+  expect(images).toHaveLength(1);
+  expect(images![0]).toMatch(/src="https:\/\/[^"?]+\/icons\/mail-mark\.png"/);
   expect(html).not.toMatch(/\sclass=/);
   expect(html).not.toContain("Dejar de recibir");
 });

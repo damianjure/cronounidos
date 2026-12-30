@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { it, expect } from "vitest";
+import brand from "@/lib/brand.json";
 import {
   projectAgenda,
   OFFLINE_TTL_MS,
@@ -230,6 +231,18 @@ it("offline.html keeps the public copy honest and loads the reader", () => {
   expect(html).toContain('id="offline-data"');
   expect(html).toContain("offline-reader.js");
   expect(html).not.toContain("no guardamos reuniones");
+});
+
+it("offline.html carries the same logo as the app, named once", () => {
+  const html = readFileSync("public/offline.html", "utf8");
+  const header = html.match(/<header[\s\S]*?<\/header>/)![0];
+  for (const d of [...brand.symbol.bars, brand.name.d])
+    expect(header.split(`d="${d}"`)).toHaveLength(2);
+  expect(header.match(/aria-hidden="true"/g)).toHaveLength(2);
+  expect(header.replace(/<[^>]+>/g, "").trim()).toBe("Crono US");
+  expect(readFileSync("src/app/offline.css/layout.css", "utf8")).toContain(
+    ".brand-mark path:last-child { stroke: var(--brand-next); }",
+  );
 });
 
 it("an open offline view hides on logout/user switch, lost storage, expiry and pagehide", () => {

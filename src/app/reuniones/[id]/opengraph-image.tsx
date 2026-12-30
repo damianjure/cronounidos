@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { cardTitle, publicTimes } from "@/lib/agenda/public-meeting";
 import { loadPublicMeeting } from "@/lib/agenda/public-meeting-load";
 import { meetingDateKey } from "@/lib/agenda/public-summary";
+import { BrandImage } from "@/components/brand-image";
 import { designTokens } from "@/lib/design-tokens";
 
 const dayPart = (options: Intl.DateTimeFormatOptions) => (dateKey: string) =>
@@ -38,8 +39,8 @@ export default async function Image({
   } as const;
   if (!meeting)
     return new ImageResponse(
-      <div style={{ ...base, justifyContent: "center", fontSize: 96 }}>
-        Crono US
+      <div style={{ ...base, justifyContent: "center" }}>
+        <BrandImage height={240} />
       </div>,
       size,
     );
@@ -87,6 +88,11 @@ export default async function Image({
               ? "Ya terminó"
               : publicTimes(card, rows)}
         </div>
+      </div>
+      <div
+        style={{ position: "absolute", right: 48, bottom: 32, display: "flex" }}
+      >
+        <BrandImage height={52} />
       </div>
     </div>,
     size,

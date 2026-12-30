@@ -271,6 +271,9 @@ describe.each(Object.entries(palettes))("Tinta: %s", (_, palette) => {
     ["live-next-line", "live-next-bg"],
     ["live-next-tag", "panel"],
     ["live-next-tag", "live-next-bg"],
+    ["brand-next", "bg"],
+    ["brand-next", "panel"],
+    ["brand-next-on-ink", "emphasis-bg"],
   ])("--%s UI on --%s reaches WCAG AA (3:1)", (fg, bg) => {
     expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(3);
   });

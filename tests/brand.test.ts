@@ -3,7 +3,12 @@ import sharp from "sharp";
 import manifest from "@/app/manifest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { BrandLogo } from "@/components/brand-logo";
+import brand from "@/lib/brand.json";
 import { designTokens } from "@/lib/design-tokens";
+import { readAppCss } from "./helpers/app-css";
 
 it("la PWA conserva su identidad técnica y muestra Crono US", () => {
   expect(manifest()).toMatchObject({
@@ -61,25 +66,67 @@ it("los iconos «any» tienen esquinas transparentes y los de máscara no", () =
   expect(colorType("apple-touch-icon.png")).toBe(2);
 });
 
-// The icons are pictures: a palette change does not reach them until
-// scripts/generate-app-icons.mjs runs again.
+const token = (name: string) =>
+  readFileSync("src/app/tokens.css", "utf8").match(
+    new RegExp(`--${name}: (#[0-9a-f]{6});`),
+  )?.[1];
+
+// The icons are pictures: neither a palette change nor a new drawing reaches
+// them until scripts/generate-app-icons.mjs runs again.
 it.each([
-  ["icon-192.png", 0.55],
-  ["icon-512.png", 0.55],
-  ["maskable-512.png", 0.45],
-  ["apple-touch-icon.png", 0.45],
-])("%s lleva la tinta y el reloj blanco del diseño", async (name, glyph) => {
+  ["icon-192.png", 0.66],
+  ["icon-512.png", 0.66],
+  ["maskable-512.png", 0.54],
+  ["apple-touch-icon.png", 0.64],
+])("%s shows the ring on ink, violet bar last", async (name, share) => {
   const { data, info } = await sharp(`public/icons/${name}`)
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
+  const { box, bars } = brand.symbol;
+  // A point of the drawing, where the generator puts it in the picture.
   const at = (x: number, y: number) => {
-    const i =
-      (Math.round(y * info.width) * info.width + Math.round(x * info.width)) *
-      info.channels;
+    const px = (v: number, i: 0 | 1) =>
+      Math.round(
+        info.width / 2 +
+          ((v - box[i] - box[i + 2] / 2) * share * info.width) / box[3],
+      );
+    const i = (px(y, 1) * info.width + px(x, 0)) * info.channels;
     return `#${data.subarray(i, i + 3).toString("hex")}`;
   };
-  expect(at(0.5, 0.1)).toBe(designTokens.emphasis.bg);
-  // Top of the clock's circle: 2 of the 24 units of its drawing.
-  expect(at(0.5, 0.5 - glyph * (10 / 24))).toBe(designTokens.emphasis.fg);
+  // Where each bar starts, and the empty centre of the ring.
+  const colors = bars.map((d) => {
+    const [x, y] = d.slice(1).split("A")[0].split(" ").map(Number);
+    return at(x, y);
+  });
+  const { bg, fg } = designTokens.emphasis;
+  expect(colors).toEqual([fg, fg, fg, token("brand-next-on-ink")]);
+  expect(at(109, 120)).toBe(bg);
+});
+
+it("every header shows the logo, and a screen reader hears its name once", () => {
+  const shell = readFileSync("src/components/shell.tsx", "utf8");
+  expect(shell.match(/<BrandLogo\b/g)).toHaveLength(3);
+  expect(shell).not.toMatch(/\bClock\b/);
+  const html = renderToStaticMarkup(createElement(BrandLogo));
+  expect(html.match(/<svg[^>]*aria-hidden="true"/g)).toHaveLength(2);
+  expect(html.replace(/<[^>]+>/g, "")).toBe("Crono US");
+  expect(html).not.toContain("<small>");
+  expect(
+    renderToStaticMarkup(createElement(BrandLogo, { tagline: "Lema" })),
+  ).toContain("<small>Lema</small>");
+});
+
+it("the logo moves only while a screen loads, and never with reduced motion", () => {
+  const css = readAppCss();
+  expect(css).toMatch(
+    /\.shell:has\(\.loading-region:not\(\[data-stage="stalled"\]\)\) \.brand-mark path \{[^}]*animation: brand-next [^;]*var\(--bar, 0\)/,
+  );
+  for (const bar of [1, 2, 3])
+    expect(css).toContain(
+      `.brand-mark path:nth-child(${bar + 1}) { --bar: ${bar}; }`,
+    );
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion: reduce\) \{\s*\.shell \.brand-mark path \{ animation: none !important; \}/,
+  );
 });
