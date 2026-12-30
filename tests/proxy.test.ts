@@ -74,6 +74,35 @@ it("el proxy omite exactamente /api/latido y no otras rutas con ese prefijo", ()
   expect(proxyRuns("/inicio")).toBe(true);
 });
 
+// Google vuelve acá antes de que haya sesión: el proxy corre y deja pasar el
+// pedido entero, sin mandarlo al ingreso.
+it.each(["", "/crono"])(
+  "sin sesión se llega al regreso de Google (base «%s»)",
+  async (base) => {
+    authError({ name: "AuthSessionMissingError", status: 400 });
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", base);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable");
+    const response = await proxy(
+      new NextRequest(
+        `https://example.invalid${base}/auth/google?state=s1&code=c1`,
+        {
+          headers: { cookie: "crono-google=s1.n1.v1" },
+          nextConfig: { basePath: base },
+        },
+      ),
+    );
+    expect(proxyRuns("/auth/google")).toBe(true);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(forwarded(response, "x-crono-path")).toBe(
+      "/auth/google?state=s1&code=c1",
+    );
+    expect(forwarded(response, "cookie")).toContain("crono-google=s1.n1.v1");
+  },
+);
+
 // F1-19: el proxy avisa a las páginas que la sesión venció (había cookie de
 // sesión y Auth ya no reconoce a la persona) y de qué ruta venía. Las
 // cabeceras las pone solo el proxy: las que traiga el navegador se descartan.

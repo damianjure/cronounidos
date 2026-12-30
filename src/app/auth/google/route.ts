@@ -2,7 +2,11 @@ import type { NextRequest } from "next/server";
 import { appBasePath } from "@/lib/app-path";
 import { leaveAuth, leaveSignedIn } from "@/lib/auth-return";
 import { supabaseConfig } from "@/lib/env";
-import { GOOGLE_TRIP_COOKIE, finishGoogleTrip } from "@/lib/google-oauth";
+import {
+  GOOGLE_TRIP_COOKIE,
+  finishGoogleTrip,
+  sessionFailed,
+} from "@/lib/google-oauth";
 import { serverClient } from "@/lib/supabase/server";
 
 async function signedIn(request: NextRequest) {
@@ -11,12 +15,18 @@ async function signedIn(request: NextRequest) {
     request.cookies.get(GOOGLE_TRIP_COOKIE)?.value,
   );
   if (!identity) return false;
-  const client = await serverClient();
-  const { error } = await client.auth.signInWithIdToken({
-    provider: "google",
-    ...identity,
-  });
-  return !error;
+  try {
+    const client = await serverClient();
+    const { error } = await client.auth.signInWithIdToken({
+      provider: "google",
+      ...identity,
+    });
+    if (error) sessionFailed(error);
+    return !error;
+  } catch (error) {
+    sessionFailed(error);
+    return false;
+  }
 }
 
 /** Google comes back here when the app has its own client (google-oauth.ts). */
