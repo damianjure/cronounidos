@@ -29,7 +29,7 @@ export function linkRequestWhatsappUrl(displayName: string) {
 // integration (AGENTS.md).
 export const SHARE_NOTE = "Compartir no confirma que llegó.";
 export function invitationShareText(url: string) {
-  return `Te invito a sumarte a un equipo en Crono US: ${url}`;
+  return `Hola. Te invito a sumarte a un equipo en Crono US. Entrá con este enlace: ${url}`;
 }
 /** For one person: who it is for, which team, and that nobody else can use it. */
 export function personInvitationText(p: {
@@ -41,11 +41,7 @@ export function personInvitationText(p: {
   return `Hola, ${first}. Te invito a sumarte a ${p.team} en Crono US. Este enlace es solo para vos y sirve una vez: ${p.url}`;
 }
 export type ShareEnv = {
-  share?: (data: {
-    title: string;
-    text: string;
-    url?: string;
-  }) => Promise<void>;
+  share?: (data: { title: string; text: string }) => Promise<void>;
   clipboard?: { writeText: (text: string) => Promise<void> };
 };
 export async function shareInvitation(
@@ -58,8 +54,8 @@ export async function shareInvitation(
     try {
       await env.share({
         title: "Invitación a Crono US",
-        // Some apps paste the text and the url: here the link goes once.
-        ...(text ? { text } : { text: invitationShareText(url), url }),
+        // No separate url: some apps would paste the link twice.
+        text: text ?? invitationShareText(url),
       });
       return "shared";
     } catch (e) {

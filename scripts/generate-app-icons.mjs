@@ -1,6 +1,7 @@
-// Genera los iconos de la app instalada (public/icons/*.png) con la marca del
-// encabezado: el glifo Clock de lucide sobre el mosaico `.brand-mark` del tema
-// oscuro (fondo --brand-mark-bg = --wash, trazo --brand-mark-fg = --accent).
+// Genera los iconos de la app instalada (public/icons/*.png): el glifo Clock de
+// lucide, blanco sobre tinta (--emphasis-fg y --emphasis-bg del tema claro), como
+// los correos y la tarjetita de las invitaciones.
+// Al cambiar esos colores, volver a correrlo y subir la versión de public/sw.js.
 // Los colores salen de src/app/tokens.css y la geometría del glifo de lucide.
 // Uso: node scripts/generate-app-icons.mjs
 import { readFileSync } from "node:fs";
@@ -8,17 +9,14 @@ import sharp from "sharp";
 import { __iconData } from "../node_modules/lucide-react/dist/esm/icons/clock.mjs";
 
 const tokens = readFileSync("src/app/tokens.css", "utf8");
-const darkStart = tokens.indexOf(".dark {");
-const dark = tokens.slice(darkStart, tokens.indexOf("}", darkStart));
 const light = tokens.slice(0, tokens.indexOf("}", tokens.indexOf(":root,")));
 const lookup = (name) => {
-  const m = (dark.match(new RegExp(`--${name}:\\s*([^;]+);`)) ??
-    light.match(new RegExp(`--${name}:\\s*([^;]+);`)))?.[1].trim();
+  const m = light.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1].trim();
   const alias = m?.match(/^var\(--([\w-]+)\)$/);
   return alias ? lookup(alias[1]) : m;
 };
-const tile = lookup("brand-mark-bg");
-const stroke = lookup("accent");
+const tile = lookup("emphasis-bg");
+const stroke = lookup("emphasis-fg");
 const strokeWidth = lookup("icon-stroke-strong");
 if (!/^#[\da-f]{6}$/i.test(tile) || !/^#[\da-f]{6}$/i.test(stroke)) {
   throw new Error(`Colores de marca inválidos: ${tile} ${stroke}`);

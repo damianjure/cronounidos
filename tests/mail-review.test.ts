@@ -17,7 +17,9 @@ describe("sent to review", () => {
       origin,
       to,
     );
-    expect(r.subject).toBe("Hay un programa para revisar");
+    expect(r.subject).toBe(
+      "Programa para revisar: Reunión general, domingo 27 de diciembre",
+    );
     expect(r.page.title).toBe("Hay un programa para revisar");
     expect(r.page.subtitle).toBe("Reunión general · Domingo 27 de diciembre");
     expect(r.text).toContain("Laura te lo mandó para que lo revises.");
@@ -45,7 +47,9 @@ describe("returned", () => {
       origin,
       to,
     );
-    expect(r.subject).toBe("Te devolvieron un programa");
+    expect(r.subject).toBe(
+      "Te devolvieron un programa: Reunión general, domingo 27 de diciembre",
+    );
     expect(r.page.title).toBe("Te devolvieron un programa");
     expect(r.page.subtitle).toBe("Reunión general · Domingo 27 de diciembre");
     expect(r.text).toContain(

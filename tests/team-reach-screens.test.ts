@@ -30,8 +30,16 @@ vi.mock("@/app/(interno)/pedidos/actions", () => ({ sendRequest: vi.fn() }));
 
 import { NewRehearsalForm } from "@/components/editor/new-rehearsal-form";
 import { RecipientFields } from "@/components/recipient-fields";
-import { loadRequestSheetData } from "@/components/requests/new-request-form";
-import { blockedText, markReach, sendableLabel } from "@/lib/team-reach";
+import {
+  loadRequestSheetData,
+  NewRequestSheet,
+} from "@/components/requests/new-request-form";
+import {
+  blockedText,
+  markReach,
+  recipientGaps,
+  sendableLabel,
+} from "@/lib/team-reach";
 import { fakeClient } from "./bandeja-leer-fake";
 import { findAll, mount, open, textOf } from "./helpers/hook-host";
 
@@ -154,6 +162,174 @@ describe("choosing who it is for", () => {
     ref.current = { value: "ujieres" };
     await s.settle();
     expect(off(s)).toBe(true);
+  });
+});
+
+describe("the private meeting of a team", () => {
+  const REHEARSAL = "10000000-0000-4000-8000-000000000001";
+  const SUNDAY = "10000000-0000-4000-8000-000000000002";
+  const PASTOR = "40000000-0000-4000-8000-000000000001";
+  const meetings = (owner: string | null) => ({
+    meetings: {
+      data: [
+        {
+          id: REHEARSAL,
+          title: "Ensayo",
+          date: "2099-01-02",
+          owner_team_id: owner,
+        },
+        {
+          id: SUNDAY,
+          title: "Domingo",
+          date: "2099-01-04",
+          owner_team_id: null,
+        },
+      ],
+    },
+    teams: { data: teams },
+  });
+  const gaps = [
+    { meetingId: REHEARSAL, teamId: SOUND, userId: null },
+    { meetingId: REHEARSAL, teamId: null, userId: PASTOR },
+  ];
+
+  it("the sheet asks who can open it, and only when there is one", async () => {
+    const one = fakeClient(meetings(DOOR), { request_reach: { data: gaps } });
+    expect(await (await loadRequestSheetData(one.client, "org")).gaps).toEqual(
+      gaps,
+    );
+    const none = fakeClient(meetings(null), { request_reach: { data: gaps } });
+    expect(await (await loadRequestSheetData(none.client, "org")).gaps).toEqual(
+      [],
+    );
+    expect(none.calls).not.toContain("rpc:request_reach");
+  });
+
+  it("a private meeting names its team, short enough for a phone", async () => {
+    const { client } = fakeClient(meetings(DOOR));
+    const data = await loadRequestSheetData(client, "org");
+    const labels: string[] = [];
+    const flat = (node: unknown): string =>
+      Array.isArray(node)
+        ? node.map(flat).join("")
+        : typeof node === "string"
+          ? node
+          : "";
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== "object" || !("props" in node)) return;
+      const { type, props } = node as {
+        type: unknown;
+        props: { children?: unknown };
+      };
+      if (type === "option") labels.push(flat(props.children));
+      walk(props.children);
+    };
+    walk(NewRequestSheet({ userId: "u", data }));
+    expect(labels).toHaveLength(2);
+    expect(labels[0]).toMatch(/Ensayo · Puerta$/);
+    expect(labels[1]).toMatch(/Domingo$/);
+  });
+
+  it("the sheet does not wait for the marks", async () => {
+    const { client } = fakeClient(meetings(DOOR));
+    const rpc = client.rpc.bind(client);
+    client.rpc = ((name: string) =>
+      name === "request_reach"
+        ? new Promise(() => {})
+        : rpc(name)) as unknown as typeof client.rpc;
+    expect((await loadRequestSheetData(client, "org")).canSend).toBe(true);
+  });
+
+  it("a failed read marks nobody and keeps the button", async () => {
+    const { client } = fakeClient(meetings(DOOR), {
+      request_reach: { data: null, error: { message: "down" } },
+    });
+    const data = await loadRequestSheetData(client, "org");
+    expect(data.canSend).toBe(true);
+    expect(await data.gaps).toEqual([]);
+  });
+
+  const inMeeting = (meeting: string) => {
+    const marks = Promise.resolve(
+      recipientGaps(gaps, teams, [{ user_id: PASTOR, name: "Ana" }]),
+    );
+    const s = mount(() =>
+      open(
+        RecipientFields({
+          name: "to",
+          label: "Para",
+          placeholder: "Elegí un equipo",
+          submit: "Enviar pedido",
+          dependsOn: "meetingId",
+          gaps: marks,
+          options: [
+            {
+              value: `team:${SOUND}`,
+              label: "Sonido",
+            },
+            {
+              value: `user:${PASTOR}`,
+              label: "Pastor · Ana",
+            },
+            {
+              value: `team:${DOOR}`,
+              label: "Puerta",
+            },
+          ],
+        }),
+      ),
+    );
+    const select = () => findAll(s.output, (n) => n.type === "select")[0];
+    const form = {
+      elements: {
+        namedItem: (name: string) =>
+          name === "meetingId" ? { value: meeting } : null,
+      },
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    const state = () => ({
+      off: findAll(s.output, (n) => n.type === "SubmitButton")[0].props
+        .disabled,
+      alert: findAll(s.output, (n) => n.props.role === "alert").map(textOf),
+    });
+    const ref = select().props.ref as { current: unknown };
+    const choose = async (value: string) => {
+      ref.current = { value, form };
+      await s.settle();
+      (select().props.onChange as (e: object) => void)({ target: { value } });
+    };
+    return { choose, state, list: () => textOf(select()) };
+  };
+
+  it("turns the button off for whoever cannot open it", async () => {
+    const { choose, state, list } = inMeeting(REHEARSAL);
+    await choose(`team:${SOUND}`);
+    expect(list()).toContain("Sonido · no puede verla");
+    expect(list()).not.toContain("Puerta · no puede verla");
+    expect(state()).toEqual({
+      off: true,
+      alert: [
+        "Nadie de Sonido puede ver esta reunión: el pedido no le llegaría a nadie. Primero el equipo tiene que aceptar la invitación, o elegí otra reunión.",
+      ],
+    });
+    await choose(`user:${PASTOR}`);
+    expect(state()).toEqual({
+      off: true,
+      alert: [
+        "Ana no puede ver esta reunión: el pedido no le llegaría. Elegí otra reunión.",
+      ],
+    });
+    await choose(`team:${DOOR}`);
+    expect(state()).toEqual({ off: false, alert: [] });
+  });
+
+  it("says nothing of them in another meeting", async () => {
+    const { choose, state, list } = inMeeting(SUNDAY);
+    await choose(`team:${SOUND}`);
+    expect(list()).not.toContain("no puede verla");
+    expect(state()).toEqual({ off: false, alert: [] });
   });
 });
 

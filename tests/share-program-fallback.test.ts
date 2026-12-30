@@ -6,6 +6,12 @@ const src = readFileSync(
   "src/components/share-program/share-program.tsx",
   "utf8",
 );
+it("the PDF goes with the meeting and the day", () => {
+  const call = src.slice(src.indexOf("await navigator.share"));
+  expect(call.slice(0, call.indexOf("});"))).toContain(
+    "text: `${program.title} · ${publicWhen(program)}`",
+  );
+});
 it("COMP-7: si compartir falla (no es cancelar), el PDF se descarga y se dice", () => {
   const block = src.slice(src.indexOf("await navigator.share"));
   expect(block).toMatch(
