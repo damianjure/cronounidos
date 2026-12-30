@@ -2356,3 +2356,12 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 Cotejado con el código publicado, sin recorrer las pantallas.
 
 - [x] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) Hecho: en `day-picker.tsx` cada día lleva también su nombre completo.
+
+## Movido el 30/12/2026 desde PENDIENTES.md (cotejo con el código)
+
+Comprobado leyendo el código publicado, sin recorrer las pantallas.
+
+- [x] ~~Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)~~ El texto ya dice «En la Bandeja ves todo igual» (`notice-preferences.tsx`).
+- [x] ~~Reuniones › Lista a 360 px: el tercer filtro queda cortado en «Hi» por la lupa y el ícono de calendario. (segunda tanda de las reglas únicas, 22/12/2026)~~ A 360 px los filtros ocupan su propia fila y la lupa y el calendario van abajo (`21-tinta.css`). Leído en el código, sin medir en pantalla.
+- [x] ~~Calendario a 768/1280: leyenda de 180 caracteres a la vista (duda del chequeo; el selector de día ya no está). (Cronograma y Calendario: revisión de flujo, 04/12/2026)~~ La leyenda larga debajo del mes es lo decidido en DESIGN-PANTALLAS.
+- [x] ~~Baja · Al eliminar una canción que está en un setlist, el aviso dice que está en uso pero no en qué reunión (`where-used.ts` solo mira las actividades). (revisión de permisos, 26/12/2026)~~ El aviso ya nombra las reuniones que tienen la canción en su Setlist (`where-used.ts`).
