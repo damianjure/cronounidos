@@ -1,3 +1,7 @@
+## 30/12/2026
+
+- **Supabase ya no se duerme y el historial de tareas se limpia solo (30/12/2026; migración `20270218141000`, aplicada al Supabase real el mismo día con el sí del propietario; sin cambios en la app):** la base hace un pedido por minuto a Supabase; el mismo pedido pasó de 821 ms tras 11 minutos sin uso (un caso) a 107 (siete casos). `cron.job_run_details` conserva siete días: de 224.100 registros a 23.365 y de 39 a 3,9 MB; la base, de 68 a 33 MB. Las 14 tareas anteriores siguen activas y ninguna falló en los diez minutos siguientes. No obliga a un plan pago: los pedidos del plan gratis no tienen límite. Falta medir una pantalla entera con sesión y en celular. Medidas en [PERFORMANCE](PERFORMANCE.md); cómo se apaga, en [DATABASE](DATABASE.md).
+
 ## Movido desde STATUS.md el 29/12/2026
 
 STATUS había crecido a 86 entradas, casi todas de trabajo ya publicado. Pasan acá tal como estaban, sin corregir: un «falta un celular real» o «sin probar» es de la fecha de su entrada. Lo que sigue abierto está en [PENDIENTES.md](PENDIENTES.md).
