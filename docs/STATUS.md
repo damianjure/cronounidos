@@ -28,6 +28,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **30/12 · Siete arreglos de la auditoría UX/UI** (sin migraciones ni permisos nuevos): avisos cortos que se leen, Personas y Cobertura con cuentas que coinciden, «En vivo» en el menú una hora antes, «Deshacer» al agregar una canción y Puntualidad en palabras. Probado con tres roles en la copia local; falta un celular real.
 - **30/12 · Pedidos sobre la reunión privada de un equipo** (publicado el 30/12/2026; migraciones `20270218141100` y `20270218141200`; cambian permisos). Probado por rol en la copia local a 360 px, claro y oscuro; falta con una cuenta real y un celular:
   - El pedido y su aviso llegan solo a quien puede abrir esa reunión. Si no hay nadie, no se envía; la base también lo rechaza (`CU540`).
   - «Nuevo pedido» marca a quien «no puede verla», explica por qué y nombra el equipo dueño de la reunión.
