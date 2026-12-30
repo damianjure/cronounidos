@@ -108,7 +108,7 @@ export function NewRequestSheet({
           name="to"
           label="Para"
           className="field"
-          placeholder="Elegí un equipo"
+          placeholder="Elegí a quién"
           submit="Enviar pedido"
           dependsOn="meetingId"
           gaps={data.gaps.then((gaps) =>

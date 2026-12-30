@@ -1742,11 +1742,11 @@ Entregas 2 y 3 del [plan](PLAN-ANTES-DE-TESTERS.md).
 - **La respuesta se lee en el aviso**, no la pregunta.
 - **Nota a un equipo sin nadie ese día:** antes de enviar dice «Nadie de Sonido tiene puesto ese día. La lee su Responsable.». Si no hay Responsable con cuenta, que no la va a leer nadie.
 
-**Equipos que no pueden recibir (29/12/2026).** Un equipo que no puede recibir sigue en la lista, marcado con el motivo («nadie con cuenta» o «nadie puede responder»). Al elegirlo se explica por qué y se apaga el botón.
+**Equipos que no pueden recibir (29/12/2026).** Un equipo que no puede recibir sigue en la lista, marcado con el motivo («nadie con cuenta» o «nadie puede responder»). Al elegirlo se explica por qué y se apaga el botón. En «Nuevo pedido», «Para» arranca en «Elegí a quién», porque la lista también incluye Pastores.
 
 **Pedido sobre la reunión privada de un equipo (aprobado el 30/12/2026).** En «Nuevo pedido», la reunión lleva al final el nombre de su equipo, sin «reunión de», para que entre a 360 px: «jue 31 dic · Ensayo del jueves · Música». Quien no puede abrirla sigue en «Para», marcado «no puede verla», con el botón apagado y uno de estos avisos:
 
-- Equipo: «Nadie de Transmisión puede ver esta reunión: el pedido no le llegaría a nadie. Primero el equipo tiene que aceptar la invitación, o elegí otra reunión.»
+- Equipo: «Nadie de Transmisión puede ver esta reunión: el pedido no le llegaría a nadie. Invitá al equipo y esperá a que acepte, o elegí otra reunión.»
 - Pastor: «Ricardo Sosa no puede ver esta reunión: el pedido no le llegaría. Elegí otra reunión.»
 
 **Pedir sumarse a un equipo (29/12/2026).** En Mi cuenta › Equipos y función cada pedido dice a quién espera o que no se aceptó; en ese caso ofrece «Volver a pedir». El Responsable lo aprueba o rechaza desde Bandeja › Responder, y la persona recibe el aviso.
