@@ -22,12 +22,13 @@ vi.mock("@/lib/rehearsal-meeting", async (original) => ({
   ...(await original<object>()),
   loadRehearsalInfo: async () => ({ manages: m.manages() }),
 }));
+vi.mock("@/components/meeting/led-draft", () => ({ LedDraft: () => null }));
 vi.mock("@/app/(interno)/cronograma/[id]/ver/consultation", () => ({
   Consultation: () => null,
 }));
 import { EditorContent } from "../src/app/(interno)/cronograma/[id]/editor-content";
 import { Consultation } from "../src/app/(interno)/cronograma/[id]/ver/consultation";
-import { MeetingMissing } from "../src/components/meeting/meeting-missing";
+import { LedDraft } from "../src/components/meeting/led-draft";
 
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
@@ -46,13 +47,13 @@ it("sin permiso de editar y con la reunión visible: la vista de consulta en el 
   expect(m.notFound).not.toHaveBeenCalled();
 });
 
-it("sin permiso de editar y sin ver la reunión: «No encontramos» como elemento, no notFound()", async () => {
+it("sin permiso de editar y sin ver la reunión: el borrador de solo lectura o «No encontramos», no notFound()", async () => {
   m.visible.mockResolvedValue(false);
   const out = (await EditorContent({ id, query: {} })) as {
     type: unknown;
-    props: { noindex?: boolean };
+    props: { id: string };
   };
-  expect(out.type).toBe(MeetingMissing);
-  expect(out.props.noindex).toBe(true);
+  expect(out.type).toBe(LedDraft);
+  expect(out.props.id).toBe(id);
   expect(m.notFound).not.toHaveBeenCalled();
 });

@@ -5,12 +5,14 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   rpc: vi.fn(),
   songs: vi.fn(),
+  reads: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/components/songs/songs-library", async () => {
   const React = await import("react");
   return {
     loadSongPermissions: m.songs,
+    readsSongLibrary: m.reads,
     SongsLibrary: () => React.createElement("p", null, "tab-canciones"),
   };
 });
@@ -42,6 +44,7 @@ beforeEach(() => {
   });
   m.rpc.mockResolvedValue({ data: true, error: null });
   m.songs.mockResolvedValue([]);
+  m.reads.mockReturnValue(true);
 });
 
 it("Canciones asks for its permissions along with the one of the page", async () => {
@@ -59,6 +62,21 @@ it("the other tabs do not ask for the permissions of Canciones", async () => {
   await render({ tab: "materiales" });
   await render({ tab: "contenidos" });
   expect(m.songs).not.toHaveBeenCalled();
+});
+
+it("un Integrante sin biblioteca de canciones entra directo a Materiales, sin pestañas", async () => {
+  m.rpc.mockResolvedValue({ data: false, error: null });
+  m.reads.mockReturnValue(false);
+  const queries: Record<string, string>[] = [{}, { tab: "materiales" }];
+  for (const query of queries) {
+    const html = await render(query);
+    expect(html).toContain("tab-materiales");
+    expect(html).not.toContain("tab-canciones");
+    expect(html).not.toContain(">Canciones<");
+  }
+  // A failed read is not a refusal: Canciones stays and says what happened.
+  m.songs.mockRejectedValue(new Error("boom"));
+  expect(await render()).toContain("tab-canciones");
 });
 
 it("una sola pantalla con las tres pestañas para quien coordina", async () => {

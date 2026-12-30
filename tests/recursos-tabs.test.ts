@@ -23,6 +23,19 @@ it("Canciones y Materiales son para todos; Contenidos reutilizables solo para qu
   expect(recursosTabs(true)).toEqual(["canciones", "materiales", "contenidos"]);
 });
 
+it("quien no lee la biblioteca de canciones entra directo a Materiales", () => {
+  expect(recursosTabs(false, false)).toEqual(["materiales"]);
+  expect(recursosTab({}, false, false)).toBe("materiales");
+  // Un enlace a Canciones muestra el aviso que dice de quién es.
+  expect(recursosTab({ tab: "canciones" }, false, false)).toBe("canciones");
+  const strip = (current: "materiales" | "canciones") =>
+    renderToStaticMarkup(
+      h(RecursosTabs, { current, canCoordinate: false, canReadSongs: false }),
+    );
+  expect(strip("materiales")).toBe("");
+  expect(strip("canciones")).toContain('href="/recursos?tab=materiales"');
+});
+
 it("sin pestaña elegida abre Canciones", () => {
   expect(recursosTab({}, true)).toBe("canciones");
   expect(recursosTab({}, false)).toBe("canciones");

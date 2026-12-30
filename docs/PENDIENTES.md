@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 239 abiertos: 8 en «Ahora», 4 por decidir, 151 de código, 50 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 249 abiertos: 8 en «Ahora», 4 por decidir, 160 de código, 51 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -113,8 +113,12 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Pedir la interrupción cuando uno mismo tiene el control pregunta dos veces qué pasó con la actividad («Terminó / Se interrumpió» y «Qué pasa con la actividad en curso»), y el recuadro queda pegado a «Planificado vs. real»; lo mismo «Jornada interrumpida» con la barra de botones. Falta mostrar antes y después. (recorrido, 27/12/2026)
 - [ ] Baja · La oferta de «Ceder el control» tardó 5,4 s en llegarle a la otra persona (una medición local); vence a los 2 minutos. Las respuestas de control sí avisan al instante. (recorrido, 27/12/2026)
 
-### Personas, equipos y permisos (25)
+### Personas, equipos y permisos (29)
 
+- [ ] Media · `get_draft_snapshot` sigue abierta por API para un Responsable de equipo: devuelve notas y el identificador de un predicador oculto. La pantalla nueva usa `led_draft`, que no los trae. Limitarla a quien edita, revisando antes quién más la usa. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
+- [ ] Baja · Predicador oculto en la reunión publicada: `get_agenda_relevance` todavía marca «Mi equipo» en su actividad y `get_program_parts` lo nombra a quien puede verlo en el directorio. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
+- [ ] Baja · En Personas, `get_block_staffing` nombra a un predicador oculto ante el Responsable del equipo con el que fue asignado. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
+- [ ] Media · Un Integrante de Coordinación no puede reemplazar a un predicador oculto, pero sí borrar su mensaje si todavía no se usó, o elegir otro mensaje en el borrador: el predicador se pierde sin que sepa quién era. Decidir si se cierra. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Si un pedido se manda o se responde en el mismo instante en que se retira al equipo invitado, su aviso puede quedar: `create_request` y `answer_request` leen la reunión sin bloquearla. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Las otras respuestas sobre una reunión privada (invitación a un ensayo, tarea o reemplazo aceptados o rechazados, `private.notify_answer`) también llevan título y fecha, y se conservan si quien las recibió pierde después el acceso. (avisos de pedidos de reuniones privadas, 30/12/2026)
@@ -142,8 +146,11 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · Una cuenta todavía sin aprobar se puede asignar sin que la pantalla diga que no va a recibir el aviso. (revisión de permisos, 26/12/2026)
 - [ ] La base no rechaza asignar a una cuenta suspendida o eliminada: las listas ya no la ofrecen, pero una pantalla vieja o una lectura fallida todavía podría asignarla. Ya pasaba antes de ocultarlas. (revisión de la parte de base de datos, 26/12/2026)
 
-### Música y canciones (8)
+### Música y canciones (11)
 
+- [ ] Baja · Decidir: con el setlist ya compartido y al día, Coordinación no ve los enlaces de Spotify y YouTube, que sí ve mientras se prepara. Quien está en Transmisión y Coordinación también los pierde al compartirse. (siete ajustes de roles, 30/12/2026)
+- [ ] Baja · Decidir: quien está en Multimedia y Coordinación no ve el tono, y quien está en Transmisión y Coordinación sí. Lo de Multimedia es anterior a los siete ajustes. (siete ajustes de roles, 30/12/2026)
+- [ ] Baja · Coordinación ya lee el setlist en preparación, pero la lista de reuniones y la copia sin conexión siguen diciendo «Setlist sin compartir». Decidir el texto. (siete ajustes de roles, 30/12/2026)
 - [ ] Baja · «Última vez que se tocó» y el historial de una canción siguen contando una que se quitó del Setlist. (revisión de la entrega 8, 29/12/2026)
 - [ ] Baja · Grupos y especiales: alguien asignado sin equipo ni función cuenta como cantante y puede cargar la canción. (revisión de permisos de la entrega 8, 29/12/2026)
 - [ ] Baja · ProDeck muestra una sola vez la canción que se toca en dos actividades. (revisión de la entrega 8, 29/12/2026)
@@ -169,8 +176,10 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
 - [ ] Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
 
-### Diseño, textos y pantallas (43)
+### Diseño, textos y pantallas (45)
 
+- [ ] Baja · Setlist para quien solo lee: hay 32 entre las tarjetas de canción y el Estándar pide 8. Es anterior a los siete ajustes. (siete ajustes de roles, 30/12/2026)
+- [ ] Baja · Reuniones con un filtro puesto, a 360 px: el botón «Buscar» se corta al lado de «Filtros» y «Limpiar filtros». (siete ajustes de roles, 30/12/2026)
 - [ ] Baja · Administración › Iglesia: el campo «Dirección de la iglesia» no ocupa el ancho de la tarjeta, en escritorio queda pegado a su rótulo y deja un hueco grande abajo. (visto al sumar «Conectar ProDeck», 28/12/2026)
 - [ ] Baja · Calendario en tablet parada (820 px): dentro del día el nombre queda en «10:00 ·…» y «Sin puestos» se parte. Ya estaba. (el mes y lo que sigue, 26/12/2026)
 - [ ] Baja · Reunión › Personas: «Te toca…» se ve más fino que en las otras pestañas, porque `.vista-personas-reunion strong` afina todas las negritas de la pantalla. Ya estaba. (ficha de la reunión, 25/12/2026)
@@ -268,8 +277,9 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · R-23 · Personas con aviso · sev. 1: solo comprobable con lector de pantalla o navegador; el nodo viene de `loading-region.tsx` y `page-skeleton.tsx`. (h:313) (Defectos del recorrido en navegador, 13/11/2026)
 - [ ] Probar con VoiceOver o TalkBack reales los anuncios del vivo, el foco y «Cargando la agenda»: solo se comprobó en el navegador. (Recorrido como usuario, 20/12/2026; primera carga 12/11/2026) _(3 ítems unidos el 22/12/2026)_
 
-### En producción o con cuenta real (20)
+### En producción o con cuenta real (21)
 
+- [ ] Siete ajustes de roles: con cuentas reales, un Responsable abre un borrador, el Pastor ve el setlist compartido y un integrante entra a Recursos. (siete ajustes de roles, 30/12/2026)
 - [ ] Ingreso «Tu lugar»: entrar con una cuenta real, con contraseña y con Google hasta el final, y verlo en el teléfono con la letra del sistema grande y el teclado abierto. Con Google ya entró el propietario (30/12/2026); falta una cuenta nueva y con contraseña. (ingreso nuevo, 28/12/2026)
 - [ ] ProDeck: la lectura de Crono US ya está instalada en la Mac del propietario (28/12/2026); falta crear la clave en Administración › Iglesia, ver el orden y el bloque en vivo en la cabina y medir cuánto tarda en producción. (lectura para ProDeck, 28/12/2026)
 - [ ] Probar una invitación por correo real de punta a punta en `/registro` (la plantilla quedó pegada en el Supabase real el 21/12/2026). (Pasada F1, 18/11/2026)

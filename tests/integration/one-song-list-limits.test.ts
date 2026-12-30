@@ -128,6 +128,7 @@ beforeAll(async () => {
   await area(U.musicCollab, "music", "collaborator");
   await area(U.soundResp, "sound", "responsible");
   await area(U.soundCollab, "sound", "collaborator");
+  await w.save(U.pastor, "consulta", []);
   await area(MM, "multimedia", "collaborator");
   const placed: [meeting: number, block: number, song: number][] = [
     [N.draft, 1, 1],
@@ -450,7 +451,7 @@ describe("Material", () => {
 describe("a song the programme plays in two activities", () => {
   it("is in both, before and after Música saves and shares", async () => {
     // Not shared yet: who only serves does not even learn which song it is.
-    const unshared = await setlist(U.programResp, N.twice);
+    const unshared = await setlist(U.pastor, N.twice);
     expect(unshared).toMatchObject({ scope: "shared", shared: null });
     expect(unshared).not.toHaveProperty("repeats");
     const both = [["C1"], ["C1", "C2"]];

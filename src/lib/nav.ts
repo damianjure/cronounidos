@@ -149,6 +149,9 @@ export function navigationFor(
   // DECISIONS 10/12/2026: one «Reuniones» entry with the «Calendario / Lista»
   // views, for every role (L2: the Integrante gets the List too).
   const keys = new Set<NavKey>(["cronograma", "recursos", "cuenta"]);
+  // The library holds nothing for who is only Pastor.
+  if (menuRoles(context).every((role) => role === "pastor"))
+    keys.delete("recursos");
   for (const { work, links } of profiles) {
     keys.add(work);
     for (const key of links) keys.add(key);

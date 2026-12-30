@@ -15,12 +15,18 @@ La pantalla de Google nombra el sitio al que devuelve a la persona. Por Supabase
 - **Quién abre la sesión:** Supabase, con la identidad firmada por Google (`signInWithIdToken`). Aprobación, invitaciones y permisos no cambian. Con el **mismo** cliente OAuth, la identidad de cada persona es la misma y no se duplican cuentas.
 - **Cuidados:** estado, nonce y PKCE nuevos en cada intento, en una cookie de 10 minutos que el navegador no puede leer por código y que se borra al volver.
 
-**Encendido en Production el 30/12/2026** y probado por el propietario con su cuenta real. Así se hizo, y así se repite si hay que cambiar la clave (Google admite dos por cliente; la del 20/10/2026 la usa Supabase):
+**Encendido en Production el 30/12/2026** y probado por el propietario con su cuenta real. Así se hizo:
 
 1. En Google Cloud, cliente **Crono US · Preview**: agregar la URI de redirección `https://unidos.digital/crono/auth/google`, **sin quitar** la de Supabase.
 2. En el mismo cliente, agregar una clave nueva, sin borrar la que usa Supabase. Google no vuelve a mostrar una clave ya creada.
 3. En Vercel, Production: cargar `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (como dato sensible) y volver a desplegar. El propietario pega la clave; nunca por chat.
 4. Probar enseguida: una cuenta que ya entraba con Google conserva su perfil y sus equipos; una cuenta nueva queda pendiente; cancelar vuelve al ingreso.
+
+**Para cambiar la clave de la app más adelante:** Google admite dos por cliente y las dos están en uso: la del 20/10/2026 es de Supabase y **no se toca**; la del 30/12/2026 es la de la app. Hay que liberar primero el lugar de la de la app:
+
+1. En Vercel, Production, borrar `GOOGLE_CLIENT_SECRET` y volver a desplegar. El ingreso con Google sigue andando por Supabase.
+2. En Google Cloud, inhabilitar y borrar la clave del 30/12/2026, y crear la nueva.
+3. Cargarla en Vercel, volver a desplegar y probar el ingreso.
 
 Comprobado el 30/12/2026: Google muestra el dominio de la dirección de regreso («Ir a unidos.digital»). Para que diga «Crono US» con su logo hacen falta las [páginas públicas](producto/PAGINAS-PUBLICAS-GOOGLE-2026-12-30.md).
 
