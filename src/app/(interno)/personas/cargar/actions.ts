@@ -36,7 +36,8 @@ export async function createPeople(raw: unknown): Promise<BulkResult> {
   const parsed = input.safeParse(raw);
   if (!parsed.success) return nothing("Revisá la lista.");
   const a = await requireApprovedAccess();
-  if (!a) return nothing("Volvé a ingresar. Tus datos siguen acá.");
+  if (!a)
+    return nothing("Tu sesión venció. Ingresá de nuevo. Tus datos siguen acá.");
   const { teamId, roleIds, people } = parsed.data;
   const results: BulkRowResult[] = [];
   for (const person of people) {

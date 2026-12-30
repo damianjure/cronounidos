@@ -26,7 +26,7 @@ export function PasteLink({
   const [saving, setSaving] = useState(false);
   async function add() {
     if (!safeUrl.safeParse(url.trim()).success) {
-      setMessage("Pegá un enlace HTTPS válido, sin credenciales.");
+      setMessage("Pegá un enlace que empiece con https://");
       return;
     }
     if (!title.trim() || title.trim().length > 200) {

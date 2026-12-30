@@ -387,7 +387,7 @@ const googleIdentity: MailKind = {
       { label: "Cuándo", value: when(new Date(p.at), now) },
     ];
     const notYou =
-      "Cambiá la contraseña ahora y avisale a un líder del equipo para que revise tu cuenta.";
+      "Cambiá la contraseña ahora y avisá a Admin para que revise tu cuenta.";
     const href = `${origin}/cuenta`;
     const footer =
       "Los avisos de seguridad llegan siempre: no se pueden apagar.";
@@ -658,7 +658,7 @@ const invitationExpired: MailKind = {
     const title = p.person
       ? `Venció la invitación de ${p.person}`
       : "Venció una invitación";
-    const body = `Pasaron ${p.days} días y no entró. Podés reenviársela o sacarlo de la lista.`;
+    const body = `Pasaron ${p.days} días y no entró. Podés reenviarla o quitarla de la lista.`;
     const label = team ? `Ver invitaciones de ${team}` : "Ver invitaciones";
     const href = `${origin}${team ? "/mi-area/equipo" : "/personas"}`;
     const kicker = team ? `Invitaciones de ${team}` : "Invitaciones";

@@ -699,7 +699,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .getByRole("textbox", { name: "Nombre del enlace" })
     .fill("Plan del equipo");
   await page
-    .getByRole("textbox", { name: "URL HTTPS" })
+    .getByRole("textbox", { name: "Enlace", exact: true })
     .fill("https://example.invalid/plan");
   await page.getByRole("button", { name: "Agregar enlace" }).click();
   await expect(page.getByRole("status")).toContainText(

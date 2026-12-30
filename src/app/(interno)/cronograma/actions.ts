@@ -61,7 +61,7 @@ async function editorAccess() {
       message:
         error instanceof Error
           ? error.message
-          : "Volvé a ingresar para editar.",
+          : "Tu sesión venció. Ingresá de nuevo para editar.",
     };
   }
 }
@@ -78,7 +78,7 @@ async function meetingEditorAccess(meetingId: string) {
       message:
         error instanceof Error
           ? error.message
-          : "Volvé a ingresar para editar.",
+          : "Tu sesión venció. Ingresá de nuevo para editar.",
     };
   }
 }
@@ -438,7 +438,7 @@ async function usualAlreadyThere(
   const existing = found.data?.[0];
   if (!existing) return null;
   return {
-    message: `Ya hay una reunión de esta reunión habitual el ${weekdayDateLabel(String(existing.date))}. Puede ser un duplicado.`,
+    message: `Ya se creó esta reunión habitual para el ${weekdayDateLabel(String(existing.date))}. Puede ser un duplicado.`,
     fieldErrors: { duplicate: String(existing.id) },
   };
 }
@@ -529,7 +529,7 @@ export async function createMeeting(
             ["startLocalTime", "Ingresá una hora válida."],
             [
               "timezone",
-              "Ingresá una zona IANA válida, por ejemplo America/Argentina/Buenos_Aires.",
+              "Escribí la zona horaria así: America/Argentina/Buenos_Aires",
             ],
             ["meetingTypeId", "Seleccioná un tipo válido."],
             ["seriesId", "Seleccioná una serie válida."],
@@ -697,7 +697,7 @@ export async function createMeeting(
   if (made.data.duplicate)
     return {
       message:
-        "Ya hay una reunión creada desde esta reunión habitual para esa fecha. Puede ser un duplicado.",
+        "Ya se creó esta reunión habitual para esa fecha. Puede ser un duplicado.",
       fieldErrors: { duplicate: made.data.meetingId },
     };
   redirect(`/cronograma/${made.data.meetingId}?creada=1`);
@@ -842,11 +842,14 @@ export async function createBlockLink(input: {
     return {
       ok: false,
       message:
-        "Pegá un enlace HTTPS sin credenciales y escribí un título de hasta 200 caracteres.",
+        "Pegá un enlace que empiece con https:// y escribí un título de hasta 200 caracteres.",
     };
   const a = await editorContext().catch(() => null);
   if (!a)
-    return { ok: false, message: "Volvé a ingresar para agregar el enlace." };
+    return {
+      ok: false,
+      message: "Tu sesión venció. Ingresá de nuevo para agregar el enlace.",
+    };
   const { data, error } = await a.client
     .from("resources")
     .insert({
@@ -930,7 +933,10 @@ export async function quickCreatePerson(input: {
     return { ok: false, message: "Completá nombre y apellido." };
   const a = await editorContext().catch(() => null);
   if (!a)
-    return { ok: false, message: "Volvé a ingresar para crear la persona." };
+    return {
+      ok: false,
+      message: "Tu sesión venció. Ingresá de nuevo para crear la persona.",
+    };
   const { requestId, ...payload } = parsed.data;
   const result = await a.client
     .rpc("create_directory_person", {

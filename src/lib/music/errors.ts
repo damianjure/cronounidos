@@ -52,7 +52,7 @@ export const errorText: Record<string, string> = {
   "sin-destinatario":
     "En ese equipo nadie puede responder todavía: no se envió. Avisales por fuera de la app o elegí otro equipo.",
   playlist: "Pegá una playlist de Spotify o YouTube.",
-  enlace: "Usá un enlace https válido, sin usuario ni contraseña.",
+  enlace: "Pegá un enlace que empiece con https://",
   vacio: "Agregá al menos una canción antes de compartir.",
   "sin-material": "Todavía no hay material en esa actividad.",
   parcial:

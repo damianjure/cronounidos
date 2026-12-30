@@ -62,7 +62,7 @@ export const teamFields = {
     duration: "Duración",
     people: "Personas asignadas",
     role: "Función",
-    subactivities: "Subactividades",
+    subactivities: "Actividades en simultáneo",
     songs: "Títulos de canciones",
     numbering: "Numeración de actividades",
   },

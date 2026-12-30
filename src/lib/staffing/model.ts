@@ -160,5 +160,5 @@ export const staffingMessages: Record<string, string> = {
     "Ya tenés un lugar en este equipo para la reunión. Liberalo antes de cambiar la respuesta.",
   sinDestinatario:
     "En ese equipo nadie puede responder todavía: no se envió. Avisales por fuera de la app.",
-  guardar: "No se pudo guardar. Revisá permisos y pertenencia al equipo.",
+  guardar: "No se guardó. Reintentá; si sigue igual, avisá a Admin.",
 };

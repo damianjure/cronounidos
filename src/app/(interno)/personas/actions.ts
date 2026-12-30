@@ -137,7 +137,7 @@ export async function saveDirectoryItem(
       ? values.team_id
       : null;
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Tu sesión no permite guardar. Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const permission = await permissionRpc(a.client, "has_permission", {
     p_org: a.orgId,
     p_permission: kind.data === "people" ? "assign" : "edit_roles",
@@ -342,7 +342,8 @@ export async function savePersonContact(
       }),
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar para guardar." };
+  if (!a)
+    return { message: "Tu sesión venció. Ingresá de nuevo para guardar." };
   const permission = await permissionRpc(a.client, "has_permission", {
     p_org: a.orgId,
     p_permission: "manage_contacts",

@@ -1,7 +1,7 @@
 import { test, expect } from "../helpers/local-browser";
 import { demoGoto } from "../helpers/demo-login";
 
-// «Tema», «Vista Desktop/Mobile» and «Instalar app» live in the sheet «Este
+// «Tema», «Vista computadora/celular» and «Instalar app» live in the sheet «Este
 // dispositivo» of «Mi cuenta», which only exists for an approved member.
 async function openDevice(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: /Este dispositivo/ }).click();
@@ -35,7 +35,7 @@ test("vista Mobile de previsualización solo desktop", async ({
   ).toHaveCount(0);
   await page.goto("/cuenta");
   const device = await openDevice(page);
-  const switcher = device.getByRole("button", { name: "Vista Desktop" });
+  const switcher = device.getByRole("button", { name: "Vista computadora" });
   if (isMobile) {
     await expect(switcher).toHaveCount(0);
     return;
@@ -57,7 +57,7 @@ test("vista Mobile de previsualización solo desktop", async ({
   await (
     await openDevice(page)
   )
-    .getByRole("button", { name: "Vista Mobile" })
+    .getByRole("button", { name: "Vista celular" })
     .click();
   await expect(page.locator(".shell")).toHaveAttribute(
     "data-preview",

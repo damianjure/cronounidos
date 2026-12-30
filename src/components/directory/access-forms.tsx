@@ -88,7 +88,7 @@ export function DirectoryRequestControls({
         <input type="hidden" name="requestId" value={id} />
         <p>Envío en curso o pendiente de confirmar.</p>
         <Button variant="outline" disabled={pending}>
-          Comprobar estado sin reenviar
+          Ver si salió
         </Button>
         {state.message && <p role="status">{state.message}</p>}
       </form>
@@ -143,7 +143,9 @@ export function DirectoryRequestControls({
             {summary} · {value}.{" "}
             {status === "pending"
               ? "Queda unida a esta ficha. No pierde permisos que ya tenga."
-              : "La cuenta seguirá pendiente. Solicitar el correo no confirma su entrega."}
+              : status === "needs_review"
+                ? "Se registra el acceso sin enviar otro correo."
+                : "Le va a llegar un correo para entrar."}
           </p>
           <Button ref={reviewConfirm} type="submit" disabled={pending}>
             {pending

@@ -15,7 +15,8 @@ export function songUrl(
   const text = value?.trim();
   if (!text) return null;
   const parsed = safeUrl.safeParse(text);
-  if (!parsed.success) throw new Error("Usá un enlace HTTPS válido.");
+  if (!parsed.success)
+    throw new Error("Pegá un enlace que empiece con https://");
   const u = new URL(text);
   if (u.port) throw new Error("No se admiten puertos personalizados.");
   if (provider === "spotify") {
@@ -45,7 +46,8 @@ export function playlistUrl(value: string | null | undefined): string | null {
   const text = value?.trim();
   if (!text) return null;
   const parsed = safeUrl.safeParse(text);
-  if (!parsed.success) throw new Error("Usá un enlace HTTPS válido.");
+  if (!parsed.success)
+    throw new Error("Pegá un enlace que empiece con https://");
   const u = new URL(text);
   if (u.port) throw new Error("No se admiten puertos personalizados.");
   if (u.hostname === "open.spotify.com") {
