@@ -42,6 +42,7 @@ import { pendingReviewsSchema, type PendingReview } from "@/lib/review-inbox";
 import { argentinaDate } from "@/lib/schedule-list";
 import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
 import { coverageRanges, matrixRows } from "@/lib/staffing/coverage";
+import { loadStepDowns, type StepDown } from "@/lib/live/step-downs";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import {
   loadJoinRequestsToAnswer,
@@ -172,6 +173,8 @@ export type BandejaLoad = {
   people: BandejaPerson[];
   accounts: PendingAccount[];
   gaps: BandejaGap[];
+  /** «No puedo seguir» in a running meeting, still without a replacement. */
+  stepDowns: StepDown[];
   failed: BandejaSource[];
 };
 
@@ -222,6 +225,10 @@ export async function loadBandeja({
   ).catch(() => null);
   const rpc: OnceRpc = shared?.rpc ?? ((fn, args) => client.rpc(fn, args));
   const today = argentinaDate();
+  // Asked once: it is a card of its own and it leaves the row of open posts.
+  const stepDownRead = ctxRead.then((ctx) =>
+    coverScope(ctx)?.size === 0 ? [] : loadStepDowns(rpc, orgId),
+  );
 
   const [
     confirmar,
@@ -234,6 +241,7 @@ export async function loadBandeja({
     people,
     accounts,
     gaps,
+    stepDowns,
     swaps,
     times,
     changes,
@@ -483,6 +491,9 @@ export async function loadBandeja({
         if (!parsed.success) throw new Error("coverage");
         return parsed.data;
       });
+      // A post left in a running meeting has its own card. If those could not be
+      // read, the row stays: an open post is never hidden.
+      const live = await stepDownRead.catch(() => [] as StepDown[]);
       const holes = new Map<string, BandejaGap & { posts: string[] }>();
       for (const r of rows) {
         const meeting = byId.get(r.meetingId);
@@ -505,6 +516,12 @@ export async function loadBandeja({
         };
         hole.posts.push(r.roleName);
         holes.set(key, hole);
+      }
+      for (const step of live) {
+        const key = `${step.meetingId}-${step.teamId}`;
+        const at = holes.get(key)?.posts.indexOf(step.roleName) ?? -1;
+        if (at >= 0) holes.get(key)!.posts.splice(at, 1);
+        if (holes.get(key)?.posts.length === 0) holes.delete(key);
       }
       // Who stepped down is a nicety: without it (a draft, a failed read) the
       // row says which posts are open.
@@ -530,11 +547,25 @@ export async function loadBandeja({
           const pick = (left: boolean) =>
             names.data
               .filter((n) => !!n.leftTeam === left)
+              .filter(
+                (n) =>
+                  !live.some(
+                    (step) =>
+                      step.meetingId === hole.meetingId &&
+                      step.teamId === hole.teamId &&
+                      step.personName === n.personName &&
+                      step.roleName === n.roleName,
+                  ),
+              )
               .map((n) => n.personName);
-          return { ...hole, names: pick(false), left: pick(true) };
+          const [stepped, left] = [pick(false), pick(true)];
+          return stepped.length || left.length
+            ? { ...hole, names: stepped, left }
+            : { ...hole, posts };
         }),
       );
     }),
+    guard("puestos", [] as StepDown[], () => stepDownRead),
     // A swap asked on a post this person staffs: they approve or reject it.
     // Read from the real state (the request is pending, the meeting is open),
     // never from `read_at`: «Marcar leídos» must not silence it.
@@ -641,6 +672,7 @@ export async function loadBandeja({
     people,
     accounts,
     gaps,
+    stepDowns,
     failed: rolesFailed ? ["permisos", ...failed] : [...failed],
   };
 }

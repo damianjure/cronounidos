@@ -148,6 +148,9 @@ vi.mock("@/components/live/live-message-composer", () => ({
 vi.mock("@/components/live/live-replacements", () => ({
   LiveReplacements: stub("LiveReplacements"),
 }));
+vi.mock("@/components/live/live-own-posts", () => ({
+  LiveOwnPosts: stub("LiveOwnPosts"),
+}));
 vi.mock("@/components/live/lyrics-updated-signal", () => ({
   LyricsUpdatedSignal: stub("LyricsUpdatedSignal"),
 }));

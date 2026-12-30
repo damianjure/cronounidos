@@ -14,6 +14,7 @@ import {
   ProposalsPanel,
 } from "@/components/respuestas/confirm-tab";
 import { SwapCard } from "@/components/bandeja/cambio";
+import { StepDownCard } from "@/components/bandeja/no-puede-seguir";
 import {
   FeedbackCard,
   FeedbackHistory,
@@ -221,6 +222,10 @@ function Card({
             "Cuenta por aprobar · Revisar",
           )
         : null;
+    }
+    case "vivo": {
+      const step = load.stepDowns.find((s) => s.id === id);
+      return step ? <StepDownCard step={step} /> : null;
     }
     case "puesto": {
       const gap = load.gaps.find((g) => `${g.meetingId}-${g.teamId}` === id);
