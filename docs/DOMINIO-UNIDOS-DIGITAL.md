@@ -1,5 +1,12 @@
 # Dominio de Crono US — preparación del 18/10/2026
 
+## Direcciones decididas (30/12/2026)
+
+- **La app queda en `unidos.digital/crono`.** No se muda: los enlaces enviados, la app instalada, los avisos y el ingreso siguen igual.
+- **`crono.unidos.digital` es un atajo.** Lleva directo a `unidos.digital/crono/`, sin pasar por la portada. La regla está en `next.config.ts`; en Vercel la dirección está agregada al proyecto y en Cloudflare hay un CNAME `crono`, sin proxy.
+- **La portada `unidos.digital` es para Media US** (idea del propietario, sin diseñar ni construir): una página para el equipo de media con el acceso a Crono US, otras aplicaciones, Canva y Notion. Hoy la portada redirige a la app de forma temporal.
+- **Falta decidir** antes de construirla: quién la ve (abierta o con ingreso) y si va en un proyecto aparte.
+
 ## Destino y alcance
 
 - URL solicitada: **https://unidos.digital/crono**.
