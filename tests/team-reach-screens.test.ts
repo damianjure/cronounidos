@@ -30,7 +30,10 @@ vi.mock("@/app/(interno)/pedidos/actions", () => ({ sendRequest: vi.fn() }));
 
 import { NewRehearsalForm } from "@/components/editor/new-rehearsal-form";
 import { RecipientFields } from "@/components/recipient-fields";
-import { loadRequestSheetData } from "@/components/requests/new-request-form";
+import {
+  loadRequestSheetData,
+  NewRequestSheet,
+} from "@/components/requests/new-request-form";
 import {
   blockedText,
   markReach,
@@ -200,6 +203,32 @@ describe("the private meeting of a team", () => {
       [],
     );
     expect(none.calls).not.toContain("rpc:request_reach");
+  });
+
+  it("a private meeting names its team, short enough for a phone", async () => {
+    const { client } = fakeClient(meetings(DOOR));
+    const data = await loadRequestSheetData(client, "org");
+    const labels: string[] = [];
+    const flat = (node: unknown): string =>
+      Array.isArray(node)
+        ? node.map(flat).join("")
+        : typeof node === "string"
+          ? node
+          : "";
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== "object" || !("props" in node)) return;
+      const { type, props } = node as {
+        type: unknown;
+        props: { children?: unknown };
+      };
+      if (type === "option") labels.push(flat(props.children));
+      walk(props.children);
+    };
+    walk(NewRequestSheet({ userId: "u", data }));
+    expect(labels).toHaveLength(2);
+    expect(labels[0]).toMatch(/Ensayo · Puerta$/);
+    expect(labels[1]).toMatch(/Domingo$/);
   });
 
   it("the sheet does not wait for the marks", async () => {

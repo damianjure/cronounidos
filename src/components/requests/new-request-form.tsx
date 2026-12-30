@@ -99,8 +99,7 @@ export function NewRequestSheet({
             {data.meetings.map((m) => (
               <option key={m.id} value={m.id}>
                 {meetingOptionLabel(m.date, m.title)}
-                {owner(m.owner_team_id) &&
-                  ` · reunión de ${owner(m.owner_team_id)}`}
+                {owner(m.owner_team_id) && ` · ${owner(m.owner_team_id)}`}
               </option>
             ))}
           </select>
