@@ -183,6 +183,28 @@ La base pide `/auth/v1/health` una vez por minuto (migración `20270218141000`, 
 - El caso dormido es uno solo, pero coincide con los registros del día anterior: comprobar la sesión tardó unos 750 ms tras dos minutos o más sin uso (5 casos).
 - **No se midió una pantalla entera.** Comprobar una sesión hace más trabajo que este pedido: Auth y la API de datos todavía abren sus conexiones a la base en la primera visita, y eso no cambia.
 
+## Nota del 30/12/2026: recorrido completo y Contenidos
+
+Se midieron 31 pantallas con cuatro roles: build de producción local, datos ficticios, 45 ms agregados por viaje, 360 px, procesador frenado 4 veces, tres vueltas. Mediana del servidor 286 ms y del contenido visible 560 ms (máximo 1.120), sin errores en el navegador ni desbordes horizontales. La única que se apartaba era Recursos › Contenidos.
+
+**Qué cambió.** Contenidos hacía 12 viajes en fila. Las mismas 40 lecturas se piden juntas cuando no dependen entre sí, y quedan 8. Lo cuida `tests/contents-load-rounds.test.ts`. No hay caché ni cambios de datos o permisos.
+
+Antes y después alternados, mediana de 8 pedidos (3 en «pasadas») y 4 aperturas (2 en «pasadas»), en ms:
+
+| Vista | Rol | Servidor, antes | Después | Contenido visible, antes | Después |
+|---|---|---:|---:|---:|---:|
+| Por reunión, próximas | Admin | 743 | 532 | 868 | 724 |
+| Por reunión, próximas | Programa | 778 | 526 | 816 | 620 |
+| Por reunión, pasadas | Admin | 762 | 525 | 984 | 688 |
+| Por reunión, pasadas | Programa | 763 | 514 | 792 | 616 |
+| Catálogo | Admin | 777 | 511 | 1000 | 884 |
+| Catálogo | Programa | 752 | 522 | 796 | 608 |
+| Materiales (control, sin cambios) | Admin | 451 | 450 | 588 | 600 |
+
+- Textos, enlaces, botones y campos son idénticos en las tres vistas y los dos roles.
+- **Se dejan como están:** Programa y Personas de la reunión, Mi área y En vivo (330 a 530 ms). La ganancia posible es chica.
+- Es una medida local: falta la app publicada, con sesión real y en celular.
+
 ## Nota del 30/12/2026: volver a una pantalla ya vista
 
 **Qué cambió.** Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos y Personas se recuerdan 30 segundos (`unstable_dynamicStaleTime`). Una acción que llama a `revalidatePath` las olvida todas; el editor, que guarda sin redibujarse, avisa con `noteSaved()`.

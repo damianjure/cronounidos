@@ -155,21 +155,6 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
   const seriesCounts = new Map<string, number>();
   // Series the person may not rename: it includes meetings they cannot see.
   const lockedSeries = new Set<string>();
-  await Promise.all(
-    (rows[0].data ?? []).map(async (row) => {
-      const summary = await a.client.rpc("series_summary", {
-        p_series: row.id,
-      });
-      const value = summary.data as {
-        count?: number;
-        canRename?: boolean;
-      } | null;
-      if (!summary.error && value?.canRename === false)
-        lockedSeries.add(row.id);
-      if (!summary.error && typeof value?.count === "number")
-        seriesCounts.set(row.id, value.count);
-    }),
-  );
   // Messages that name each series: they use it as much as a meeting does.
   const messagesBySeries = new Map<string, number>();
   for (const message of (rows[2].data ?? []) as Item[])
@@ -190,12 +175,22 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
   for (const row of preacherRows)
     if (row.personId && (controls.canSee || !row.hidden))
       preacherNames.set(row.messageId, personName.get(row.personId) ?? "");
-  const contents = await loadContentsByMeeting(
-    a.client,
-    a.orgId,
-    today,
-    preacherNames,
-  );
+  const [contents] = await Promise.all([
+    loadContentsByMeeting(a.client, a.orgId, today, preacherNames),
+    ...(rows[0].data ?? []).map(async (row) => {
+      const summary = await a.client.rpc("series_summary", {
+        p_series: row.id,
+      });
+      const value = summary.data as {
+        count?: number;
+        canRename?: boolean;
+      } | null;
+      if (!summary.error && value?.canRename === false)
+        lockedSeries.add(row.id);
+      if (!summary.error && typeof value?.count === "number")
+        seriesCounts.set(row.id, value.count);
+    }),
+  ]);
   const usage = contents.usage as Record<CatalogKind, Map<string, string[]>>;
   const found = sections.findIndex((s) => s.kind === params.tipo);
   const openKind = sections[found >= 0 ? found : 1].kind;
