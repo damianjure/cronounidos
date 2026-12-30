@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 243 abiertos: 9 en «Ahora», 32 por decidir (7 son propuestos para sacar), 122 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y pasaron al historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 236 abiertos: 9 en «Ahora», 25 por decidir, 122 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -79,18 +79,6 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
 - [ ] **C151 · Falta** · Baja · Con la app abierta, una versión nueva se ve recién al cambiar de pantalla o al volver a abrirla, sin aviso. Decidir si hace falta avisar. (publicación de Tinta, 29/12/2026)
 - [ ] **C152 · Falta** · Baja · «Sonido» y «Sonido Stream» llevan el mismo ícono (`team-dot.tsx`): se distinguen por el color y el nombre. (diseño Tinta, 29/12/2026)
 - [ ] **C106 · Falta** · Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
-
-### Propuestos para sacar
-
-El cotejo con el código no encontró una falla que arreglar. Siguen acá hasta que digas que sí.
-
-- [ ] **C7 · Falta** · Textos distintos para lo mismo: «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026) «Aún no lo sé» ya es igual en toda la app (30/12/2026).
-- [ ] **C39 · A medias** · Los ensayos de equipo pueden quedar creados a medias. (UX por rol, 13/12/2026) **Cotejo 30/12/2026:** El ensayo queda creado si falla una invitación, pero la pantalla ya lo avisa y es a propósito.
-- [ ] **C64 · Falta** · Baja · «Pedir para otro equipo»: una oferta vencida no se renueva sola y hay que pedir de nuevo. (revisión de permisos de la entrega 9, 29/12/2026)
-- [ ] **C89 · Falta · base** · Baja · Grupos y especiales: alguien asignado sin equipo ni función cuenta como cantante y puede cargar la canción. (revisión de permisos de la entrega 8, 29/12/2026) **Cotejo 30/12/2026:** El código lo hace a propósito (`sings_in`).
-- [ ] **C91 · Falta** · Baja · Los correos de asignación y el calendario no nombran las canciones cargadas solo en el Setlist. (revisión de la entrega 8, 29/12/2026) **Cotejo 30/12/2026:** Ni los correos de asignación ni el calendario nombran canción alguna, tampoco las del programa: no es una falla del Setlist.
-- [ ] **C144 · Medir antes** · Baja · Pestañas al borde en Cobertura y Personas. (revisión independiente, 14/12/2026) Los otros dos textos que pedía ya no están en la app (30/12/2026). **Cotejo 30/12/2026:** No se pudo saber a qué se refiere: las pestañas que se deslizan son el diseño escrito.
-- [ ] **C158 · A medias** · Cuenta eliminada: el mensaje sigue siendo el genérico «Account deleted» y al ingresar no se explica. Falta también un mensaje propio para una oferta repetida. (E17 T8, primera carga 12/11/2026; verificación contra el código, 20/11/2026) **Cotejo 30/12/2026:** La oferta repetida ya tiene mensaje. Al ingresar no se explica a propósito: diría que la cuenta existe.
 
 ## Por construir o arreglar (código)
 

@@ -2365,3 +2365,15 @@ Comprobado leyendo el código publicado, sin recorrer las pantallas.
 - [x] ~~Reuniones › Lista a 360 px: el tercer filtro queda cortado en «Hi» por la lupa y el ícono de calendario. (segunda tanda de las reglas únicas, 22/12/2026)~~ A 360 px los filtros ocupan su propia fila y la lupa y el calendario van abajo (`21-tinta.css`). Leído en el código, sin medir en pantalla.
 - [x] ~~Calendario a 768/1280: leyenda de 180 caracteres a la vista (duda del chequeo; el selector de día ya no está). (Cronograma y Calendario: revisión de flujo, 04/12/2026)~~ La leyenda larga debajo del mes es lo decidido en DESIGN-PANTALLAS.
 - [x] ~~Baja · Al eliminar una canción que está en un setlist, el aviso dice que está en uso pero no en qué reunión (`where-used.ts` solo mira las actividades). (revisión de permisos, 26/12/2026)~~ El aviso ya nombra las reuniones que tienen la canción en su Setlist (`where-used.ts`).
+
+## Sacado el 30/12/2026 (por decisión del propietario)
+
+El cotejo con el código no encontró una falla que arreglar.
+
+- [x] ~~C7 · Textos distintos para lo mismo: «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026) «Aún no lo sé» ya es igual en toda la app (30/12/2026).~~ El botón es distinto porque cada rol puede mandar cosas distintas.
+- [x] ~~C39 · Los ensayos de equipo pueden quedar creados a medias. (UX por rol, 13/12/2026)~~ La pantalla ya avisa si una invitación falla, y es a propósito.
+- [x] ~~C64 · Baja · «Pedir para otro equipo»: una oferta vencida no se renueva sola y hay que pedir de nuevo. (revisión de permisos de la entrega 9, 29/12/2026)~~ Es razonable volver a pedir cuando la oferta venció.
+- [x] ~~C89 · Baja · Grupos y especiales: alguien asignado sin equipo ni función cuenta como cantante y puede cargar la canción. (revisión de permisos de la entrega 8, 29/12/2026)~~ El código lo hace a propósito (`sings_in`).
+- [x] ~~C91 · Baja · Los correos de asignación y el calendario no nombran las canciones cargadas solo en el Setlist. (revisión de la entrega 8, 29/12/2026)~~ Ni los correos ni el calendario nombran canción alguna: no es una falla del Setlist.
+- [x] ~~C144 · Baja · Pestañas al borde en Cobertura y Personas. (revisión independiente, 14/12/2026) Los otros dos textos que pedía ya no están en la app (30/12/2026).~~ No se pudo saber a qué se refería; las pestañas que se deslizan son el diseño escrito.
+- [x] ~~C158 · Cuenta eliminada: el mensaje sigue siendo el genérico «Account deleted» y al ingresar no se explica. Falta también un mensaje propio para una oferta repetida. (E17 T8, primera carga 12/11/2026; verificación contra el código, 20/11/2026)~~ La oferta repetida ya tiene mensaje, y explicar al ingresar que la cuenta fue eliminada revelaría que existía.
