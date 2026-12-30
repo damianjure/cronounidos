@@ -2,7 +2,7 @@
 
 Qué está publicado, qué está encendido y qué falta comprobar. El detalle de cada cambio, con sus pruebas, está en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md); lo que falta hacer, en [PENDIENTES.md](PENDIENTES.md).
 
-## Hoy (29/12/2026)
+## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
 - **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141000_despertar_supabase`.
@@ -29,10 +29,10 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Últimos cambios
 
 - **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
-- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (esperan publicación, después de la tanda de siete arreglos; migraciones `20270218140800` y `20270218140900`, antes que la app; cambian permisos). Publicar la app enseguida de aplicarlas: mientras tanto se pierde el correo de quien pide que revisen su cuenta (el aviso en la app llega igual):
+- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
   - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
   - En vivo, quien tiene un puesto puede avisar «No puedo seguir». Le llega a quien responde por su equipo y el puesto no se pierde hasta que alguien acepta.
-- **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140655`, que van antes que la app):
+- **29/12 · Siete arreglos del recorrido por rol** (publicado el 30/12/2026, PR 670; seis migraciones, de `20270218140200` a `20270218140655`). Probado por rol en la copia local; falta con una cuenta real y un celular:
   - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
   - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.
   - Quien invitó a un ensayo, propuso un reemplazo o propuso una tarea recibe un aviso con la respuesta, si todavía puede abrir esa reunión.
