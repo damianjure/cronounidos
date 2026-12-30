@@ -309,6 +309,32 @@ describe("loadPersonasNav", () => {
     });
   });
 
+  it("los cambios sin publicar llegan solo a quien edita la reunión", async () => {
+    tables.meetings = {
+      ...parallel,
+      status: "published",
+      published_revision_id: published,
+    };
+    tables.meeting_revisions = [
+      {
+        id: draft,
+        title: "Borrador",
+        local_date: "2026-12-06",
+        start_local_time: "10:30:00",
+      },
+      { id: published, title: "Publicada", local_date: "2026-11-29" },
+    ];
+    expect(personasData(await loadPersonasNav(id)).draft).toBeUndefined();
+    rpcs.can_edit_meetings = true;
+    expect(personasData(await loadPersonasNav(id)).draft).toEqual({
+      id: draft,
+      date: "2026-12-06",
+      time: "10:30",
+    });
+    tables.meetings = { ...parallel, status: "draft" };
+    expect(personasData(await loadPersonasNav(id)).draft).toBeUndefined();
+  });
+
   it("confirmar a terceros no exige permiso de asignar", async () => {
     const outcome = await loadPersonasNav(id);
     expect(outcome).toMatchObject({

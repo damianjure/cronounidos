@@ -182,20 +182,25 @@ export function withParticipants<
 }
 
 // Month overview shown above the matrix: totals plus the meetings that still
-// need attention. Optional posts never count; participants arrive as rows.
+// need attention, both over what is still to come (a past meeting nobody closed
+// can no longer be completed). Optional posts never count; participants arrive
+// as rows.
 export function monthCoverageStats(
   meetings: { id: string; title: string; date: string }[],
   rows: MatrixRow[],
   today: string,
 ) {
-  const required = rows.filter((r) => r.priority !== "optional");
+  const upcoming = meetings.filter((m) => m.date >= today);
+  const ids = new Set(upcoming.map((m) => m.id));
+  const required = rows.filter(
+    (r) => r.priority !== "optional" && ids.has(r.meetingId),
+  );
   const count = (list: MatrixRow[], status: MatrixRow["status"]) =>
     list.filter((r) => r.status === status).length;
   const criticalOpen = required.filter(
     (r) => r.priority === "critical" && r.status !== "confirmed",
   );
-  const attention = meetings
-    .filter((m) => m.date >= today)
+  const attention = upcoming
     .map((m) => {
       const own = required.filter((r) => r.meetingId === m.id);
       return {

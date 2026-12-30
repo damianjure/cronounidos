@@ -510,21 +510,52 @@ describe("loadBandeja", () => {
       role_name: role,
       person_name: "Tomás Ríos",
     });
-    const open = (roles: string[], people: [string, string][]) => {
+    // `left`: the post whose holder stepped down live, by its place in `roles`.
+    const open = (
+      roles: (string | { name: string; priority: string })[],
+      people: [string, string][],
+      left = 0,
+    ) => {
+      const posts = roles.map((r) =>
+        typeof r === "string" ? { name: r, priority: "required" } : r,
+      );
+      const team = staffingFor(60, [{ id: id(70), canAssign: true }]);
+      const seats = posts.map((post, i) => ({
+        id: id(300 + i),
+        role: post.name,
+        priority: post.priority,
+        index: i + 1,
+        assignment: {
+          id: i === left ? id(201) : id(400 + i),
+          personId: id(500 + i),
+          personName: "Alex Ejemplo",
+          status: "unavailable",
+          respondedAt: null,
+        },
+        history: [],
+      }));
       m.nav.mockResolvedValue(RESPONSIBLE);
       m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
       m.rpc.mockImplementation(async (name: string) => {
         if (down.includes(name))
           return { data: null, error: { message: "down" } };
+        if (name === "get_meeting_staffing")
+          return {
+            data: {
+              ...team,
+              teams: team.teams.map((t) => ({ ...t, positions: seats })),
+            },
+            error: null,
+          };
         const data: Record<string, unknown[]> = {
           live_replacements_to_choose: [step()],
-          coverage_matrix: roles.map((roleName) => ({
+          coverage_matrix: posts.map(({ name: roleName, priority }) => ({
             meetingId: id(60),
             teamId: id(70),
             teamName: "Sonido",
             roleId: id(90),
             roleName,
-            priority: "required",
+            priority,
             status: "unavailable",
           })),
           team_stepped_down: people.map(([personName, roleName]) => ({
@@ -555,6 +586,32 @@ describe("loadBandeja", () => {
       );
       const load = await loadBandeja(reader);
       expect(load.gaps.map((g) => g.names)).toEqual([["Diego Paz"]]);
+    });
+
+    it("an optional post left live never hides a required one of the same name", async () => {
+      open(
+        [{ name: "FOH", priority: "optional" }, "FOH"],
+        [
+          ["Tomás Ríos", "FOH"],
+          ["Diego Paz", "FOH"],
+        ],
+      );
+      const load = await loadBandeja(reader);
+      expect(load.stepDowns.map((s) => s.personName)).toEqual(["Tomás Ríos"]);
+      expect(load.gaps.map((g) => g.names)).toEqual([["Diego Paz"]]);
+    });
+
+    it("of two required posts with the same name only the one left live goes", async () => {
+      open(["FOH", "FOH"], [], 1);
+      const load = await loadBandeja(reader);
+      expect(load.gaps.map((g) => g.posts)).toEqual([["FOH"]]);
+    });
+
+    it("without knowing which post was left, no open post is hidden", async () => {
+      open(["FOH"], []);
+      down = ["get_meeting_staffing"];
+      const load = await loadBandeja(reader);
+      expect(load.gaps.map((g) => g.posts)).toEqual([["FOH"]]);
     });
 
     it("a failed read says so and hides no open post", async () => {

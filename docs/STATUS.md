@@ -5,8 +5,8 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141000_despertar_supabase`.
-- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también, salvo cuatro correos de cuenta, que esperan la carga en el panel de Supabase. El logo nuevo está en la app; falta publicarlo.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141200_avisos_de_pedido_sin_acceso`.
+- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo está en la app y en los correos; falta publicarlo y, después, volver a cargar las cuatro plantillas de cuenta en Supabase.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -29,6 +29,11 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Últimos cambios
 
 - **30/12 · Logo nuevo** (sin publicar; sin migraciones): «Ya viene» reemplaza al reloj en la barra, el menú lateral, el ingreso, el ícono y el arranque, y se mueve mientras carga una pantalla. Falta un celular real y buscar marcas parecidas.
+- **30/12 · Siete arreglos de la auditoría UX/UI** (sin migraciones ni permisos nuevos): avisos cortos que se leen, Personas y Cobertura con cuentas que coinciden, «En vivo» en el menú una hora antes, «Deshacer» al agregar una canción y Puntualidad en palabras. Probado con tres roles en la copia local; falta un celular real.
+- **30/12 · Pedidos sobre la reunión privada de un equipo** (publicado el 30/12/2026; migraciones `20270218141100` y `20270218141200`; cambian permisos). Probado por rol en la copia local a 360 px, claro y oscuro; falta con una cuenta real y un celular:
+  - El pedido y su aviso llegan solo a quien puede abrir esa reunión. Si no hay nadie, no se envía; la base también lo rechaza (`CU540`).
+  - «Nuevo pedido» marca a quien «no puede verla», explica por qué y nombra el equipo dueño de la reunión. «Para» arranca en «Elegí a quién».
+  - Al retirar un equipo invitado, sus avisos de pedidos de esa reunión se borran. La respuesta a un pedido se avisa solo a quien todavía puede abrirla.
 - **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
 - **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
   - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
@@ -41,8 +46,9 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
   - No se puede mandar un pedido ni invitar a un ensayo a un equipo donde nadie lo recibiría; la base también lo rechaza (`CU540`).
   - Quien pide sumarse a un equipo recibe la respuesta y puede volver a pedir; el Responsable contesta desde la Bandeja.
   - Contenidos muestra las canciones sin enlace a quien no puede abrir el setlist.
-- **30/12 · Un solo estilo para los mensajes** (sin migraciones): los correos pasan a Tinta y sus asuntos dicen qué reunión y qué día; la invitación de equipo saluda y el PDF compartido lleva la reunión y la fecha. El ícono de la app también pasa a Tinta, con el mismo reloj. Falta cargar cuatro plantillas en el panel de Supabase.
+- **30/12 · Un solo estilo para los mensajes** (sin migraciones): los correos pasan a Tinta y sus asuntos dicen qué reunión y qué día; la invitación de equipo saluda y el PDF compartido lleva la reunión y la fecha. El ícono de la app también pasa a Tinta, con el mismo reloj. PR 674, publicado; las cuatro plantillas de cuenta ya están cargadas en el panel de Supabase.
 - **29/12 · Invitar a varios** (publicado el 30/12/2026, PR 669; sin migraciones): la lista de «Cargar personas» acepta el correo y, al terminar, invita al equipo entero: por correo a quien tiene, con un enlace a quien no. El enlace llega a WhatsApp con una tarjetita. Falta un celular y correos reales.
+- **30/12 · Ningún puesto obligatorio se esconde en la Bandeja** (sin migraciones): si alguien deja en vivo un puesto opcional, el obligatorio con el mismo nombre sigue en la lista de puestos sin cubrir. Probado en la copia local; falta un celular real.
 - **29/12 · Solo Admin nombra Responsables** (migración `20270218140100`): el Coordinador ya no nombra, quita ni invita Responsables, tampoco en los equipos que gestiona; sigue invitando Integrantes y Pastor. «Agregar persona» le ofrece «Invitar a Pastor», sin elegir el acceso. Probado como Coordinador y Admin en la copia local a 360 px, claro y oscuro; falta un celular real.
 - **29/12 · Menos carga y un solo camino** (entregas 7 a 9 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); cinco migraciones, de `20270218135700` a `20270218140000`): la ficha de la actividad muestra solo lo de su tipo; las canciones se cargan únicamente en el Setlist, con los grupos y especiales ahí mismo; «Agregar persona» es una sola hoja y, si no es tu equipo, lo confirma el Responsable. Con esto quedan publicadas las nueve entregas. Probado por rol en la copia local a 360 px; falta un celular real.
 - **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`; PR 666): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.

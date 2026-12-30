@@ -19,8 +19,10 @@
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] { --notice: var(--overlay-ok); }
 [data-sonner-toaster] [data-sonner-toast]:is([data-type="error"], [data-type="warning"]) { --notice: var(--overlay-warn); }
 [data-sonner-toast] [data-icon] { color: var(--notice); }
-[data-sonner-toaster] [data-sonner-toast] [data-description] { color: var(--toast-muted); }
-[data-sonner-toaster] [data-sonner-toast] [data-button] { background: var(--toast-fg); color: var(--toast-bg); }
+/* `data-styled` is part of the selector the library uses for both: without it the
+   two weigh the same and the one loaded last wins (dark grey on black). */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] { color: var(--toast-muted); }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] { height: var(--size-touch); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--toast-fg); color: var(--toast-bg); font-size: var(--text-sm); }
 [data-sonner-toaster] [data-sonner-toast] [data-close-button] { background: var(--toast-bg); color: var(--toast-fg); border-color: var(--notice); }
 
 /* Tabs: a pill, the open one filled with ink. */

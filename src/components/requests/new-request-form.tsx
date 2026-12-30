@@ -11,6 +11,9 @@ import { argentinaDate } from "@/lib/schedule-list";
 import {
   blockedText,
   markReach,
+  meetingReach,
+  recipientGaps,
+  type MeetingGap,
   sendableLabel,
   type SendableTeam,
 } from "@/lib/team-reach";
@@ -19,7 +22,18 @@ import { sendRequest } from "@/app/(interno)/pedidos/actions";
 export type RequestSheetData = {
   /** pastor_recipients refuses non-senders; a failed read hides the button too. */
   canSend: boolean;
-  meetings: { id: string; title: string; date: string }[];
+  /** `owner_team_id`: the private meeting of that team. */
+  meetings: {
+    id: string;
+    title: string;
+    date: string;
+    owner_team_id: string | null;
+  }[];
+  /**
+   * Who could not open which of those private meetings. Not awaited: it checks
+   * every account in every one of them, and the page must not wait for that.
+   */
+  gaps: Promise<MeetingGap[]>;
   teams: SendableTeam[];
   pastors: { user_id: string; name: string }[];
 };
@@ -37,7 +51,7 @@ export async function loadRequestSheetData(
   const [meetings, teams, pastors, marked] = await Promise.all([
     client
       .from("meetings")
-      .select("id,title,date")
+      .select("id,title,date,owner_team_id")
       .is("parent_meeting_id", null)
       .gte("date", argentinaDate())
       .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
@@ -47,9 +61,15 @@ export async function loadRequestSheetData(
     client.rpc("pastor_recipients", { p_org: orgId }),
     markReach(client, orgId, names, "requests"),
   ]);
+  const choices: RequestSheetData["meetings"] = meetings.data ?? [];
   return {
+    gaps: meetingReach(
+      client,
+      orgId,
+      choices.flatMap((m) => (m.owner_team_id ? [m.id] : [])),
+    ),
     canSend: !pastors.error && !meetings.error && !teams.error,
-    meetings: meetings.data ?? [],
+    meetings: choices,
     teams: marked,
     pastors: (pastors.data ?? []) as { user_id: string; name: string }[],
   };
@@ -61,8 +81,10 @@ export function NewRequestSheet({
   data,
 }: {
   userId: string;
-  data: Pick<RequestSheetData, "meetings" | "teams" | "pastors">;
+  data: Pick<RequestSheetData, "meetings" | "teams" | "pastors" | "gaps">;
 }) {
+  const owner = (id: string | null) =>
+    data.teams.find((t) => t.id === id)?.name;
   return (
     <SheetDialog id="nuevo-pedido" title="Nuevo pedido">
       <DraftForm
@@ -77,6 +99,7 @@ export function NewRequestSheet({
             {data.meetings.map((m) => (
               <option key={m.id} value={m.id}>
                 {meetingOptionLabel(m.date, m.title)}
+                {owner(m.owner_team_id) && ` · ${owner(m.owner_team_id)}`}
               </option>
             ))}
           </select>
@@ -85,8 +108,12 @@ export function NewRequestSheet({
           name="to"
           label="Para"
           className="field"
-          placeholder="Elegí un equipo"
+          placeholder="Elegí a quién"
           submit="Enviar pedido"
+          dependsOn="meetingId"
+          gaps={data.gaps.then((gaps) =>
+            recipientGaps(gaps, data.teams, data.pastors),
+          )}
           options={[
             ...data.teams.map((t) => ({
               value: `team:${t.id}`,

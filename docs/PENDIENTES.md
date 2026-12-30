@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 235 abiertos: 7 en «Ahora», 3 por decidir, 152 de código, 49 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 238 abiertos: 7 en «Ahora», 3 por decidir, 156 de código, 48 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -39,7 +39,7 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
   - Unido el 26/12/2026: también en Inicio de Coordinación, la reunión de hoy va antes que la propia asignación. Hoy es lo que dice DESIGN-PANTALLAS («Ahora»): lo propio va primero solo si es de la próxima reunión; decidir si se cambia.
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
-### Recorrido de las nueve fichas (29/12/2026) (8)
+### Recorrido de las nueve fichas (29/12/2026) (7)
 
 Origen: prueba local a 360 px con cuentas ficticias.
 
@@ -47,7 +47,6 @@ Origen: prueba local a 360 px con cuentas ficticias.
 - [ ] Baja · Completar perfil: «Tus equipos» queda pegado al botón «Guardar y continuar».
 - [ ] Baja · Permisos: quien es Responsable de un equipo podría aprobar por la base el pedido que otro hizo para sumarlo a él. La Bandeja no se lo ofrece; `resolve_team_request` no lo rechaza. Ya era así antes de esta tanda.
 - [ ] Baja · Si un Responsable pidió sumar a alguien y esa persona manda su propia lista de equipos sin ese, el pedido se cancela y quien lo hizo no se entera (`submit_my_team_requests`).
-- [ ] Baja · Bandeja: si alguien deja en vivo un puesto opcional y en ese equipo falta otro obligatorio con el mismo nombre, la fila de puestos sin cubrir puede esconder el obligatorio (`src/lib/bandeja-load.ts` los compara por nombre).
 - [ ] Baja · En vivo: si Admin ofrece un control que no tiene nadie, no ve si lo rechazaron; si lo tiene otra persona, la respuesta le llega a esa persona.
 - [ ] Baja · Espacios fuera de regla a 360 px, de antes de esta tanda: 32 px después de las pestañas de Contenidos (`section-tabs`), 16 px en las pestañas de la reunión (`reunion-moments`) y 16 px en En vivo (`live-layout`).
 - [ ] La reunión del 07/11/2026 sigue «en vivo» en la app real desde ese día: hay que cerrarla. Revisar también si conviene avisar cuando un vivo queda abierto de un día para otro. (publicación, 30/12/2026)
@@ -119,8 +118,13 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Pedir la interrupción cuando uno mismo tiene el control pregunta dos veces qué pasó con la actividad («Terminó / Se interrumpió» y «Qué pasa con la actividad en curso»), y el recuadro queda pegado a «Planificado vs. real»; lo mismo «Jornada interrumpida» con la barra de botones. Falta mostrar antes y después. (recorrido, 27/12/2026)
 - [ ] Baja · La oferta de «Ceder el control» tardó 5,4 s en llegarle a la otra persona (una medición local); vence a los 2 minutos. Las respuestas de control sí avisan al instante. (recorrido, 27/12/2026)
 
-### Personas, equipos y permisos (21)
+### Personas, equipos y permisos (26)
 
+- [ ] Avisos de pedidos de una reunión privada: quien pierde el acceso porque lo sacan de un puesto, de una participación o de la lista del equipo conserva el aviso, con título, fecha y texto. Hoy se borran solo al retirar un equipo o cambiar cargos, permisos o la cuenta. Requiere una migración que llame a `private.prune_request_notices` también en esos casos. (revisión de permisos, 30/12/2026)
+- [ ] Baja · Si un pedido se manda o se responde en el mismo instante en que se retira al equipo invitado, su aviso puede quedar: `create_request` y `answer_request` leen la reunión sin bloquearla. (revisión de permisos, 30/12/2026)
+- [ ] Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)
+- [ ] Avisos de respuesta (`request_answered`) de una reunión privada recibidos antes de perder el acceso: se conservan. Borrarlos está en construcción en la rama `claude/angry-kepler-1b2414`. (avisos de pedidos de reuniones privadas, 30/12/2026)
+- [ ] Baja · Si la cuenta de quien pidió está suspendida cuando le responden sobre una reunión privada, no recibe ese aviso al volver; la respuesta queda en Pedidos. (avisos de pedidos de reuniones privadas, 30/12/2026)
 - [ ] Baja · «Pedir para otro equipo»: una oferta vencida no se renueva sola y hay que pedir de nuevo. (revisión de permisos de la entrega 9, 29/12/2026)
 - [ ] Baja · «Enlace para esta persona»: si la base no responde al crearlo, el aviso dice que no tenés permiso en vez de «Probá de nuevo»; y si falla la lectura de los enlaces abiertos, la ficha no muestra ninguno ni avisa. (revisión de permisos, 24/12/2026)
 - [ ] Baja · «Enlace para esta persona» no compara el correo de la cuenta que entra con el correo guardado en la ficha: si son distintos, entra igual. Decidir si avisa o lo rechaza. (deudas de permisos, 24/12/2026)
@@ -293,13 +297,12 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] «Enlace para esta persona» y su código QR: probarlos de punta a punta con una cuenta real. (deudas técnicas, 25/12/2026)
 - [ ] Respaldo diario de la base real: comprobar que la copia también llega fuera de la Mac, explicar en [RECUPERACION](RECUPERACION.md) cómo se restaura y decidir si suma los archivos subidos (hoy guarda solo los datos). (respaldo, 26/12/2026)
 
-### En paneles externos (Supabase, Brevo, Google) (5)
+### En paneles externos (Supabase, Brevo, Google) (4)
 
 - [ ] Confirmar en Brevo qué código devuelve cuando se acaba el crédito: la app frena la cola con 401, 402 y 403 sin haberlo visto en un caso real. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 - [ ] Supabase real, «Max rows» (Project Settings › API): confirmar que es 1000. Con un valor menor, las listas largas seguirían cortadas sin aviso (`PAGE_SIZE` en `src/lib/read-all.ts`). (deuda técnica, 24/12/2026)
 - [ ] Supabase real: confirmar que corre el borrado diario de los registros de correo de más de 90 días. (retención de correos, 22/12/2026)
-- [ ] Supabase real, Authentication › Emails: cargar las cuatro plantillas en Tinta de `supabase/templates/` (invitación, confirmar correo, contraseña nueva y contraseña cambiada). Hasta entonces salen en ciruela. (un solo estilo para los mensajes, 30/12/2026)
 
 ## Pruebas y deuda técnica
 

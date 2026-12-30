@@ -120,7 +120,9 @@ export default async function Coverage({
             <strong>
               {noPostsText({
                 teams: scope.data === "team" ? ledTeams : null,
-                had: listed.some((m) => m.finished && m.total > 0),
+                had: listed.some(
+                  (m) => (m.finished || m.date < today) && m.total > 0,
+                ),
                 optional: rows.length > 0,
               })}
             </strong>

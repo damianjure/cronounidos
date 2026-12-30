@@ -43,7 +43,11 @@ import { pendingReviewsSchema, type PendingReview } from "@/lib/review-inbox";
 import { argentinaDate } from "@/lib/schedule-list";
 import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
 import { coverageRanges, matrixRows } from "@/lib/staffing/coverage";
-import { loadStepDowns, type StepDown } from "@/lib/live/step-downs";
+import {
+  leftRequiredPost,
+  loadStepDowns,
+  type StepDown,
+} from "@/lib/live/step-downs";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import {
   loadJoinRequestsToAnswer,
@@ -528,7 +532,18 @@ export async function loadBandeja({
         hole.posts.push(r.roleName);
         holes.set(key, hole);
       }
-      for (const step of live) {
+      // Names repeat: an optional post, never listed here, may share its name
+      // with a required one that is still open.
+      const counted = await Promise.all(
+        live.map(
+          async (step) =>
+            !!holes
+              .get(`${step.meetingId}-${step.teamId}`)
+              ?.posts.includes(step.roleName) &&
+            (await leftRequiredPost(rpc, step)),
+        ),
+      );
+      for (const step of live.filter((_, i) => counted[i])) {
         const key = `${step.meetingId}-${step.teamId}`;
         const at = holes.get(key)?.posts.indexOf(step.roleName) ?? -1;
         if (at >= 0) holes.get(key)!.posts.splice(at, 1);

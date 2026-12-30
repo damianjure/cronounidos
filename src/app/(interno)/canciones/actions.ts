@@ -202,7 +202,7 @@ export async function addSongToNextMeeting(form: FormData) {
       RedirectType.replace,
     );
   return redirect(
-    `/canciones?ok=agregada-reunion&reunion=${next.id}`,
+    `/canciones?ok=agregada-reunion&reunion=${next.id}&agregada=${p.data.songId}`,
     RedirectType.replace,
   );
 }

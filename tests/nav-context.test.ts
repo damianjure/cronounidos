@@ -117,12 +117,16 @@ describe("loadNavContext", () => {
   const fakeClient = ({
     meetings = tables.meeting_list,
     running = [],
+    finished = [],
+    blocks = [],
     admin = true,
     onMeetingsRead,
     onRead,
   }: {
     meetings?: Record<string, unknown>[];
     running?: string[];
+    finished?: string[];
+    blocks?: Record<string, unknown>[];
     onRead?: (table: string) => void;
     admin?: boolean;
     onMeetingsRead?: (results: unknown) => void;
@@ -165,8 +169,19 @@ describe("loadNavContext", () => {
           table === "meeting_list"
             ? meetings
             : table === "meeting_live_state"
-              ? running.map((id) => ({ meeting_id: id, status: "running" }))
-              : (tables[table] ?? []),
+              ? [
+                  ...running.map((id) => ({
+                    meeting_id: id,
+                    status: "running",
+                  })),
+                  ...finished.map((id) => ({
+                    meeting_id: id,
+                    status: "finished",
+                  })),
+                ]
+              : table === "meeting_blocks"
+                ? blocks
+                : (tables[table] ?? []),
           table,
         );
       },
@@ -226,6 +241,7 @@ describe("loadNavContext", () => {
     const at = (id: string, start: string) => ({
       ...meeting(id, "2026-11-01", "published"),
       start_local_time: start,
+      published_revision_id: "rev",
     });
     const evening = at(team, "19:00:00");
     const late = at(me, "23:30:00");
@@ -248,14 +264,57 @@ describe("loadNavContext", () => {
       expect(await live("23:00")).toBe(late.id);
     });
 
+    it("shows one hour before the start, not earlier", async () => {
+      const meetings = [evening];
+      expect(await live("01:15", { meetings: [late] })).toBeUndefined();
+      expect(await live("17:59", { meetings })).toBeUndefined();
+      expect(await live("18:00", { meetings })).toBe(evening.id);
+    });
+
+    it("leaves when the live is closed, or at the planned end if nobody opened it", async () => {
+      const meetings = [evening];
+      const blocks = [5400, 1800].map((duration_seconds) => ({
+        revision_id: "rev",
+        duration_seconds,
+      }));
+      expect(await live("20:59", { meetings, blocks })).toBe(evening.id);
+      expect(await live("21:00", { meetings, blocks })).toBeUndefined();
+      expect(
+        await live("21:30", { meetings, blocks, running: [evening.id] }),
+      ).toBe(evening.id);
+      expect(
+        await live("19:30", { meetings, blocks, finished: [evening.id] }),
+      ).toBeUndefined();
+      // The length could not be read: the day of the meeting, as before.
+      expect(await live("22:30", { meetings })).toBe(evening.id);
+    });
+
+    it("follows a meeting past midnight and one that starts after it", async () => {
+      const blocks = [{ revision_id: "rev", duration_seconds: 3600 }];
+      const next = {
+        ...late,
+        date: "2026-11-02",
+        start_local_time: "00:30:00",
+      };
+      const last = { ...late, date: "2026-10-31" };
+      expect(await live("00:10", { meetings: [last], blocks })).toBe(last.id);
+      expect(await live("00:40", { meetings: [last], blocks })).toBeUndefined();
+      // Left open by mistake: yesterday's live does not light up today.
+      expect(
+        await live("11:00", { meetings: [last], blocks, running: [last.id] }),
+      ).toBeUndefined();
+      expect(await live("23:45", { meetings: [next], blocks })).toBe(next.id);
+    });
+
     it("opens the running one, whatever its time", async () => {
       expect(await live("23:20", { running: [evening.id] })).toBe(evening.id);
       expect(await live("18:18", { running: [late.id] })).toBe(late.id);
     });
 
-    it("asks which one runs only when there are several", async () => {
+    it("asks how they stand only on a day with a meeting", async () => {
       const onRead = vi.fn();
-      await live("18:18", { meetings: [evening], onRead });
+      const tomorrow = { ...evening, date: "2026-11-02" };
+      await live("12:00", { meetings: [tomorrow], onRead });
       expect(onRead).not.toHaveBeenCalledWith("meeting_live_state");
       await live("18:18", { onRead });
       expect(onRead).toHaveBeenCalledWith("meeting_live_state");
