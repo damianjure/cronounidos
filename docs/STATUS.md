@@ -28,6 +28,8 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **30/12 · Equipos con Responsable** (migración `20270218141600`, sin aplicar todavía al Supabase real): solo Admin los desactiva o borra. Falta con una cuenta real.
+- **30/12 · Puestos de noche y avisos de reuniones privadas** (migraciones `20270218141400` y `20270218141500`, sin aplicar todavía al Supabase real; la segunda borra avisos): un puesto de hoy se ve hasta la medianoche, y quien deja de participar de la reunión privada de un equipo pierde los avisos de sus pedidos. Falta con una cuenta real.
 - **30/12 · Logo nuevo** (sin migraciones): «Ya viene» reemplaza al reloj en la barra, el menú lateral, el ingreso, el ícono y el arranque, y se mueve mientras carga una pantalla. En el ícono, la C va un poco más chica y apenas a la izquierda, para que se vea centrada. Falta un celular real y buscar marcas parecidas.
 - **30/12 · Siete arreglos de la auditoría UX/UI** (sin migraciones ni permisos nuevos): avisos cortos que se leen, Personas y Cobertura con cuentas que coinciden, «En vivo» en el menú una hora antes, «Deshacer» al agregar una canción y Puntualidad en palabras. Probado con tres roles en la copia local; falta un celular real.
 - **30/12 · Avisos de respuesta de una reunión privada** (publicado el 30/12/2026; migración `20270218141300`; borra avisos): quien deja de poder abrirla pierde también los avisos de respuesta a sus pedidos. El pedido y su respuesta se conservan. En la base real no había ninguno para borrar. Falta con una cuenta real.

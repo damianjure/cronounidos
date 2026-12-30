@@ -1859,3 +1859,9 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 ## Avisos de respuesta de una reunión privada — 30/12/2026
 
 - **Se borran al perder el acceso:** quien deja de poder abrir la reunión privada de un equipo pierde también los avisos de respuesta a sus pedidos que ya había recibido, incluidos los guardados de antes. El pedido y su respuesta se conservan. Decidido por el propietario. Falta cubrir a quien pierde el acceso por un cambio de puesto, de participación o de la lista del equipo ([PENDIENTES](PENDIENTES.md)).
+
+## Desactivar o borrar un equipo con Responsable — 30/12/2026
+
+- **Solo Admin.** Decidido por el propietario. Antes podía cualquiera que editara el equipo, y el Responsable se quedaba con un cargo sin efecto.
+- **Cuenta como tenerlo** una propuesta o una invitación para ser Responsable que todavía espera respuesta.
+- **El propio Responsable tampoco puede.** Sigue pudiendo cambiarle el nombre.

@@ -9,7 +9,7 @@ describe("offered days", () => {
   const day = async (offset: number) =>
     (
       await x.w.db.query<{ d: string }>(
-        `select (current_date+${offset})::text d`,
+        `select ((now() at time zone 'America/Argentina/Buenos_Aires')::date+${offset})::text d`,
       )
     ).rows[0].d;
   const offer = (who: number, person: string, days: string[]) =>

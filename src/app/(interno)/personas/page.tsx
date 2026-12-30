@@ -373,6 +373,14 @@ export default async function People({
       ...(functionsOfPerson.get(f.person_id) ?? []),
       f,
     ]);
+  // Teams with a Responsable: only Admin deactivates or deletes them.
+  const led = new Set(
+    teams
+      .filter((t) =>
+        references.some((r) => r.label === `Responsable · ${t.name}`),
+      )
+      .map((t) => t.id),
+  );
   const referencesOfPerson = new Map<string, typeof references>();
   for (const r of references)
     referencesOfPerson.set(r.person_id, [
@@ -567,9 +575,15 @@ export default async function People({
                           <summary>Gestionar equipo</summary>
                           <details>
                             <summary>Editar equipo</summary>
-                            <DirectoryForm kind="teams" item={team} />
+                            <DirectoryForm
+                              kind="teams"
+                              item={team}
+                              canDeactivate={canAdmin || !led.has(team.id)}
+                            />
                           </details>
-                          <DeleteForm kind="teams" id={team.id} />
+                          {(canAdmin || !led.has(team.id)) && (
+                            <DeleteForm kind="teams" id={team.id} />
+                          )}
                         </details>
                       )}
                     </>

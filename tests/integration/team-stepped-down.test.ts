@@ -122,7 +122,9 @@ it("a team's private rehearsal tells nobody outside its audience, not even who p
 });
 
 it("an inactive team's Responsable is refused", async () => {
-  await db.exec(`update public.teams set active=false where id='${team}'`);
+  // Nobody signed in: with a Responsable, only Admin deactivates the team.
+  await db.exec(`select set_config('request.jwt.claim.sub','',false);
+    update public.teams set active=false where id='${team}'`);
   try {
     await asUser(1);
     await expect(stepped(meeting)).rejects.toThrow("Forbidden");

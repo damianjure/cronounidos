@@ -195,9 +195,13 @@ describe("insert with a foreign area_key", () => {
 });
 
 describe("common teams keep working as before", () => {
-  it("lets their Responsable rename and archive, and Admin delete a common team", async () => {
+  it("lets their Responsable rename them, and Admin archive and delete a common team", async () => {
     await actor(commonResp, updateTeam(closing, "name='Cierre del culto'"));
-    await actor(commonResp, updateTeam(closing, "active=false"));
+    // Owner decision 30/12/2026: with a Responsable, only Admin archives it.
+    await expect(
+      actor(commonResp, updateTeam(closing, "active=false")),
+    ).rejects.toThrow(/Led team is locked/);
+    await actor(admin, updateTeam(closing, "active=false"));
     expect(await team(closing)).toEqual({
       name: "Cierre del culto",
       active: false,
