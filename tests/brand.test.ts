@@ -74,10 +74,10 @@ const token = (name: string) =>
 // The icons are pictures: neither a palette change nor a new drawing reaches
 // them until scripts/generate-app-icons.mjs runs again.
 it.each([
-  ["icon-192.png", 0.66],
-  ["icon-512.png", 0.66],
-  ["maskable-512.png", 0.54],
-  ["apple-touch-icon.png", 0.64],
+  ["icon-192.png", 0.56],
+  ["icon-512.png", 0.56],
+  ["maskable-512.png", 0.46],
+  ["apple-touch-icon.png", 0.54],
 ])("%s shows the ring on ink, violet bar last", async (name, share) => {
   const { data, info } = await sharp(`public/icons/${name}`)
     .removeAlpha()
@@ -102,6 +102,34 @@ it.each([
   const { bg, fg } = designTokens.emphasis;
   expect(colors).toEqual([fg, fg, fg, token("brand-next-on-ink")]);
   expect(at(109, 120)).toBe(bg);
+});
+
+// The ring opens to the right, so with equal margins it looks off to the right
+// inside a tile: the owner chose this position on 30/12/2026, on a comparison.
+it.each([
+  "icon-192.png",
+  "icon-512.png",
+  "maskable-512.png",
+  "apple-touch-icon.png",
+])("%s keeps the ring slightly to the left of the middle", async (name) => {
+  const { data, info } = await sharp(`public/icons/${name}`)
+    .flatten({ background: designTokens.emphasis.bg })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let [left, right, top, bottom] = [info.width, 0, info.height, 0];
+  for (let y = 0; y < info.height; y++)
+    for (let x = 0; x < info.width; x++) {
+      if (data[(y * info.width + x) * info.channels] < 100) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y + 1);
+    }
+  // How much wider the right margin is, against the ring's height.
+  const lean = (info.width - right - left) / (bottom - top);
+  expect(lean).toBeGreaterThan(0.035);
+  expect(lean).toBeLessThan(0.07);
+  expect(Math.abs(info.height - bottom - top)).toBeLessThanOrEqual(1);
 });
 
 it("every header shows the logo, and a screen reader hears its name once", () => {
