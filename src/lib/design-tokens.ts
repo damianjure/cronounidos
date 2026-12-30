@@ -4,6 +4,7 @@ export const designTokens = {
   browserChrome: "#e7e7ea",
   paper: "#fff",
   emphasis: { bg: "#1b1b1f", fg: "#ffffff" },
+  brandNextOnInk: "#b59bff",
 } as const;
 
 /** Phone browser bar: the color of the screen shown, not of the saved theme. */

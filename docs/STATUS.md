@@ -6,7 +6,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
 - **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141000_despertar_supabase`.
-- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también, salvo cuatro correos de cuenta, que esperan la carga en el panel de Supabase. El ícono conserva el reloj hasta que se decida el logo.
+- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también, salvo cuatro correos de cuenta, que esperan la carga en el panel de Supabase. El logo nuevo está en la app; falta publicarlo.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -28,6 +28,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **30/12 · Logo nuevo** (sin publicar; sin migraciones): «Ya viene» reemplaza al reloj en la barra, el menú lateral, el ingreso, el ícono y el arranque, y se mueve mientras carga una pantalla. Falta un celular real y buscar marcas parecidas.
 - **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
 - **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
   - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.

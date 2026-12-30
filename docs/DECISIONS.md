@@ -1,5 +1,14 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Logo de Crono US — 30/12/2026
+
+El propietario eligió «Ya viene» entre las rondas de `logo-sencillo` («Me gusta el Outfit y me gusta la número 2») y aprobó el antes y después («Construilo así»).
+
+- **Símbolo:** cuatro barras iguales en ronda, que arman la C; la última es lo próximo. Que recuerde al círculo de «cargando» es a propósito: viene el programa.
+- **Color:** violeta en esa barra. Es el mismo de En vivo en el tema claro; la regla de que el color queda para equipos y estados sigue, y el logo es la única excepción.
+- **Letra:** Outfit SemiBold (licencia OFL), en trazos y solo en el logo. La app sigue en Nunito Sans.
+- **No está registrado.** Falta buscar marcas parecidas antes de imprimir o pagar algo.
+
 ## Un solo estilo para los mensajes — 30/12/2026
 
 El propietario pidió ver todos los mensajes de WhatsApp y los correos, y aprobó el antes y después («construirlo así»).
@@ -7,7 +16,7 @@ El propietario pidió ver todos los mensajes de WhatsApp y los correos, y aprob�
 - **Correos en Tinta,** con una sola banda para todos. Los de seguridad ya no se distinguen por el color, sino por su texto.
 - **Asuntos parejos:** qué pasó, qué reunión y qué día. «Venció la de…» pasa a «Venció la invitación de…» y «Tu feedback en Crono US», a «Te piden tu opinión».
 - **WhatsApp:** la invitación de equipo saluda y el PDF del programa lleva la reunión y la fecha. Los demás mensajes quedan como están.
-- **Ícono de la app en Tinta,** con el mismo reloj, sin esperar el logo («Sí, pasá el ícono a Tinta»).
+- **Ícono de la app en Tinta,** con el mismo reloj, sin esperar el logo («Sí, pasá el ícono a Tinta»). Ese mismo día lo reemplazó el logo.
 
 ## Invitar a varios de una vez — 29/12/2026
 

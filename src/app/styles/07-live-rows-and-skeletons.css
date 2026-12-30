@@ -185,6 +185,21 @@
   .loading-region { animation-duration: 1ms; }
   .skeleton::after { display: none; }
 }
+
+/* While a screen loads, the logo's bars dim and light up around the ring, the
+   violet one last. Each cycle starts fully lit, so a quick load never blinks. */
+.shell:has(.loading-region:not([data-stage="stalled"])) .brand-mark path { animation: brand-next 1.6s ease-in-out calc(150ms + var(--bar, 0) * 200ms) infinite; }
+.brand-mark path:nth-child(2) { --bar: 1; }
+.brand-mark path:nth-child(3) { --bar: 2; }
+.brand-mark path:nth-child(4) { --bar: 3; }
+@keyframes brand-next {
+  0%, 25% { opacity: 1; }
+  47%, 55% { opacity: 0.22; }
+  73%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell .brand-mark path { animation: none !important; }
+}
 /* Primary action sits on the title row instead of floating below the filters. */
 .section-title-split {
   display: flex;

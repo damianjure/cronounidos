@@ -1,4 +1,5 @@
 // @vitest-environment node
+import sharp from "sharp";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -21,6 +22,29 @@ it("draws the chat image of an invitation", async () => {
   const bytes = new Uint8Array(await Image().arrayBuffer());
   expect([...bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
   expect(bytes.length).toBeGreaterThan(5_000);
+});
+
+it("draws the logo on ink, with its violet bar, and no tile behind", async () => {
+  const { default: Image } = await import("../src/app/unirse/opengraph-image");
+  const { data, info } = await sharp(Buffer.from(await Image().arrayBuffer()))
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const columns = { white: new Set<number>(), violet: new Set<number>() };
+  for (let i = 0; i < data.length; i += info.channels) {
+    const hex = data.subarray(i, i + 3).toString("hex");
+    const x = (i / info.channels) % info.width;
+    if (hex === "ffffff") columns.white.add(x);
+    if (hex === "b59bff") columns.violet.add(x);
+  }
+  // The violet bar sits in the symbol, left of the name.
+  expect(columns.violet.size).toBeGreaterThan(40);
+  expect(Math.max(...columns.violet)).toBeLessThan(info.width / 3);
+  // Symbol and name centred together, with room at both sides.
+  const left = Math.min(...columns.white);
+  const right = info.width - Math.max(...columns.white);
+  expect(left).toBeGreaterThan(80);
+  expect(Math.abs(left - right)).toBeLessThan(6);
 });
 
 it("says it is an invitation, without the person, the team or the link", async () => {
