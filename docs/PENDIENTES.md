@@ -2,12 +2,13 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 235 abiertos: 8 en «Ahora», 2 por decidir, 151 de código, 50 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 237 abiertos: 9 en «Ahora», 3 por decidir, 151 de código, 50 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
 ## Ahora
 
+- [ ] Google vuelve a la app: el código está, apagado hasta cargar las claves. Falta agregar la dirección de regreso y una clave nueva en Google Cloud, cargarlas en Vercel y probar con una cuenta que ya entraba, una nueva y cancelando. Pasos y vuelta atrás en [GOOGLE-AUTH](GOOGLE-AUTH.md). (pedido del propietario, 30/12/2026)
 - [ ] Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página; mientras sea privada, los testers no la pueden abrir. Le faltan tres recorridos: cargar una canción, invitar con enlace o QR y abrir el enlace público sin cuenta. (guía visual, 29/12/2026)
 - [ ] Reunión de prueba para los testers (domingo 3/1/2027, ya publicada en la app real): el propietario decidió moverla y falta que elija la fecha (29/12/2026). Asignarle un puesto a cada uno, porque un integrante sin puesto no la ve. Al terminar, cancelarla y decidir si se borran los ejemplos que se cargaron: siete funciones de equipo, dos canciones, un mensaje y un anuncio. (testers, 27/12/2026)
 - [ ] Marca propia: el logo ya está en la app (30/12/2026). Falta buscar marcas parecidas (en Argentina, en el INPI) antes de imprimir o pagar algo, y decidir si se registra. (opción 9 del lienzo de mejoras visuales, 07/12/2026; logo, 30/12/2026)
@@ -23,6 +24,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Recorridos guiados que siguen al de «Crear una reunión»: «Cargar equipos» (Admin), «Preparar mi equipo» (Responsable) y una bienvenida corta por rol en Inicio, que reemplaza «Tu cuenta está lista». Falta tu sí después de ver el primero, y definir qué ve quien colabora en Programa y quien no tiene equipo. (recorridos guiados, 30/12/2026)
 
 Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
+- [ ] Páginas públicas para Google (presentación, privacidad y condiciones): el borrador está en [PAGINAS-PUBLICAS-GOOGLE](producto/PAGINAS-PUBLICAS-GOOGLE-2026-12-30.md). Falta decidir el nombre legal y el domicilio del responsable, la regla para menores de 18 y el borrado completo a pedido. Sin ellas Google no muestra a todos el nombre ni el logo; no frena a los testers. (panel de Google, 30/12/2026)
 
 ## Por construir o arreglar (código)
 

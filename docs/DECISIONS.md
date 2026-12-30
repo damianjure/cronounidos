@@ -1878,3 +1878,10 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **Solo Admin.** Decidido por el propietario. Antes podía cualquiera que editara el equipo, y el Responsable se quedaba con un cargo sin efecto.
 - **Cuenta como tenerlo** una propuesta o una invitación para ser Responsable que todavía espera respuesta.
 - **El propio Responsable tampoco puede.** Sigue pudiendo cambiarle el nombre.
+
+## Google vuelve a la app — 30/12/2026
+
+- **Pedido por el propietario:** que la pantalla de Google deje de mostrar la dirección técnica de la base.
+- **Elegido:** que Google devuelva a la persona a la app y Supabase abra la sesión con la identidad firmada. Es gratis. Se descartó el dominio propio de Supabase, que cuesta 10 dólares por mes además de un plan pago.
+- **El camino por Supabase queda como respaldo:** se usa si faltan las claves en Vercel.
+- **El costo:** la clave del cliente de Google pasa a estar también en Vercel, solo del lado del servidor.
