@@ -271,3 +271,11 @@ it("«Cómo se usa Crono US» shows only with a valid https address", async () =
   expect(await render()).toContain('aria-label="Ayuda"');
   vi.unstubAllEnvs();
 });
+
+it("offers the tour to create a meeting only to who plans meetings", async () => {
+  const person = { special: null, programLevel: null, areas: [] };
+  m.context.mockResolvedValue({ ...person, admin: true });
+  expect(await render()).toContain('href="/cronograma/nueva?recorrido=1"');
+  m.context.mockResolvedValue({ ...person, admin: false });
+  expect(await render()).not.toContain("recorrido=1");
+});
