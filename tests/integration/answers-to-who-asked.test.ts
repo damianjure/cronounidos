@@ -98,6 +98,32 @@ describe("a team invited to a rehearsal", () => {
     expect(await answer(inv, true)).toMatch(/Not pending/);
     expect(await told()).toEqual([]);
   });
+  it.each([true, false])(
+    "answers %s: who invited and can no longer open the rehearsal is not told",
+    async (yes) => {
+      const inv = await invite();
+      const db = x.w.db;
+      await db.exec(`begin;
+        delete from public.area_roles where user_id='${id(U.musicResp)}';
+        delete from public.team_memberships where person_id=(select person_id from public.profiles where user_id='${id(U.musicResp)}');
+        delete from public.assignment_notifications;
+        select set_config('request.jwt.claim.sub','${id(U.soundResp)}',true);`);
+      try {
+        await db.exec(
+          `select public.respond_rehearsal_invitation('${inv}',${yes})`,
+        );
+        const { rows } = await db.query<{ status: string }>(
+          `select status::text from public.rehearsal_invitations where id='${inv}'`,
+        );
+        expect(rows[0].status).toBe(yes ? "accepted" : "rejected");
+        expect(
+          (await told()).filter((r) => r.user_id === id(U.musicResp)),
+        ).toEqual([]);
+      } finally {
+        await db.exec("rollback");
+      }
+    },
+  );
   it("a new day: yes tells who invited; no tells each person once and opens the invitations", async () => {
     const inv = await invite();
     await answer(inv, true);
