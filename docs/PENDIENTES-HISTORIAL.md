@@ -2329,3 +2329,4 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 ## Movido el 30/12/2026 desde PENDIENTES.md
 
 - [x] Velocidad: despertar también a Supabase, con un pedido por minuto a su dirección pública. Hecho y encendido el 30/12/2026 (migración `20270218141000`), con la limpieza del historial de tareas de la base. (velocidad, 27/12/2026)
+- [x] ~~Avisos de respuesta (`request_answered`) de una reunión privada recibidos antes de perder el acceso: se conservan. (avisos de pedidos de reuniones privadas, 30/12/2026)~~ Se borran, también los ya guardados: migración `20270218141300`, sin aplicar todavía en la base real. (30/12/2026)

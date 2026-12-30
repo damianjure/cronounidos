@@ -1840,3 +1840,7 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **Grupos y especiales, al construirlos:** el Responsable de Música y el Coordinador pueden cargarlos siempre, también si quien canta tiene cuenta. Si dos personas corrigen la misma canción, la segunda recibe un aviso y no pisa a la primera.
 - **Baja, al construirla:** el aviso guarda la cantidad y no los títulos: qué puestos muestra se decide cada vez que se lee, según lo que esa persona puede ver en ese momento.
 - **Alcance y fecha:** las nueve entregas van antes de los testers, junto con ocho mejoras que estaban para después. La prueba del 3/1/2027 se mueve.
+
+## Avisos de respuesta de una reunión privada — 30/12/2026
+
+- **Se borran al perder el acceso:** quien deja de poder abrir la reunión privada de un equipo pierde también los avisos de respuesta a sus pedidos que ya había recibido, incluidos los guardados de antes. El pedido y su respuesta se conservan. Decidido por el propietario. Falta cubrir a quien pierde el acceso por un cambio de puesto, de participación o de la lista del equipo ([PENDIENTES](PENDIENTES.md)).
