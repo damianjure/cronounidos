@@ -1859,3 +1859,10 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 ## Avisos de respuesta de una reunión privada — 30/12/2026
 
 - **Se borran al perder el acceso:** quien deja de poder abrir la reunión privada de un equipo pierde también los avisos de respuesta a sus pedidos que ya había recibido, incluidos los guardados de antes. El pedido y su respuesta se conservan. Decidido por el propietario. Falta cubrir a quien pierde el acceso por un cambio de puesto, de participación o de la lista del equipo ([PENDIENTES](PENDIENTES.md)).
+
+## Recordar las pantallas ya vistas — 30/12/2026
+
+- **Decidido por el propietario:** volver a Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos o Personas dentro de los 30 segundos las muestra al instante, sin volver a pedirlas.
+- **El costo:** lo que cambió otra persona en ese rato puede tardar hasta 30 segundos en verse. Lo que guarda uno mismo se ve enseguida.
+- **Quedan afuera** En vivo, Bandeja y la ficha de una reunión: ahí el dato tiene que ser el último.
+- **No se hizo** dejar de comprobar la sesión en cada pantalla: ahorra unas 45 milésimas y un celular perdido podría seguir entrando hasta que venza la sesión.

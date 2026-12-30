@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import { DateTile } from "@/components/date-tile";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { warm } from "@/components/meeting/warm-tabs";
@@ -41,6 +42,8 @@ import {
 } from "@/lib/cronograma-header";
 import { permissionRpc } from "@/lib/permission-rpc";
 export const metadata = { title: "Cronograma" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 export default async function Schedule({
   searchParams,
@@ -279,6 +282,7 @@ export default async function Schedule({
   ) : null;
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <h1>Reuniones</h1>
         <div className="page-heading-actions">{headerActions}</div>

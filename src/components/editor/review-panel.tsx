@@ -1,4 +1,5 @@
 "use client";
+import { noteSaved } from "@/lib/remembered-screens";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,7 @@ export function ReviewPanel({
     );
     if (!result.ok) return setError(result.message);
     onReview(result.review);
+    noteSaved();
     toast.success(SENT_MESSAGE);
   }
   async function giveBack() {
@@ -89,6 +91,7 @@ export function ReviewPanel({
     );
     if (!result.ok) return setError(result.message);
     onReview(result.review);
+    noteSaved();
     toast.success("Borrador devuelto.");
   }
   const sentAt = review?.submittedAt
