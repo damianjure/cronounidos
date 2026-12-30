@@ -31,6 +31,7 @@ const everything: BandejaInput = {
   feedback: [{ id: id(14) }],
   people: [{ id: id(15) }],
   accounts: [{ userId: id(16) }],
+  accountReviews: [{ userId: id(17) }],
   meetings: [meeting(20, "2099-03-03", "pending")],
   availability: [{ team_id: id(21), date: "2099-03-17" }],
   asks: [{ meeting_id: id(22), date: "2099-03-24" }],

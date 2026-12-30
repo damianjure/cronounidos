@@ -6,7 +6,7 @@ import { googleAuthEnabled, googleAuthorizeUrl } from "@/lib/google-auth";
 import { appBaseUrl, appBasePath } from "@/lib/app-path";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
-import { accessContext } from "@/lib/auth";
+import { accessContext, type OwnMembership } from "@/lib/auth";
 import { credentials, loginInput } from "@/lib/auth-validation";
 import {
   authFailure,
@@ -202,11 +202,11 @@ export async function requestAccess(_form: FormData) {
   const slug = accessRequestOrgSlug();
   if (!slug) redirect("/pendiente?error=configuracion");
   // request_access never reactivates (on conflict do nothing), so for a
-  // suspended or already pending membership it would change nothing and
+  // suspended, refused or already pending membership it would change nothing and
   // «Solicitud registrada» would be false: send them to /pendiente, which
-  // already says which of the two they are. A lookup that fails asks for
+  // already says which of them they are. A lookup that fails asks for
   // nothing and says so.
-  let own: "none" | "pending" | "suspended" = "none";
+  let own: OwnMembership = "none";
   try {
     const access = await accessContext();
     if (access.state === "pending") own = access.membership;
@@ -220,7 +220,7 @@ export async function requestAccess(_form: FormData) {
   redirect("/pendiente?solicitado=1");
 }
 
-// «Pedir que revisen mi caso» (cuenta suspendida): solo deja un aviso para
+// «Pedir que revisen mi caso» (suspendida o no aprobada): solo deja un aviso para
 // Admin. No reactiva nada; la base rechaza a quien no está suspendido.
 export async function requestAccountReview(_form: FormData) {
   void _form; // Server Action signature; nothing comes from the form.

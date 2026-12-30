@@ -363,6 +363,34 @@ describe("«Pidieron revisar una cuenta»", () => {
     expect(await queued(U.plain)).toEqual([]);
   });
 
+  it("says which account and, only when it was refused, since when", async () => {
+    await ask();
+    const [suspended] = await queued();
+    expect(suspended.payload).toEqual({
+      type: "account",
+      person: "Ana Demo",
+      userId: id(U.plain),
+    });
+    await db().exec(`
+      delete from private.mail_outbox;
+      delete from public.assignment_notifications where kind='account_review_requested';
+      update public.memberships set rejected_at='2026-12-29T15:00:00Z' where user_id='${id(U.plain)}'`);
+    await x.w.as(U.plain, "select public.request_account_review()");
+    expect((await queued())[0].payload).toMatchObject({
+      userId: id(U.plain),
+      rejectedOn: "2026-12-29",
+    });
+  });
+
+  it("is not sent once an administrator left the account as it is", async () => {
+    await ask();
+    await x.w.as(
+      U.admin,
+      `select public.dismiss_account_review('${org}','${id(U.plain)}')`,
+    );
+    expect(await claim()).toEqual([]);
+  });
+
   it("is not queued for a notice sent to someone who cannot approve", async () => {
     await db().exec(
       `insert into public.assignment_notifications(org_id,user_id,meeting_id,kind,payload_json)
@@ -510,8 +538,9 @@ describe("the migration", () => {
             ||(select string_agg(tgname,',' order by tgname) from pg_trigger where not tgisinternal)) s`,
         )
       ).rows[0].s;
-    const before = await snapshot();
+    // Later migrations patch these functions: compare its first run and its second.
     await db().exec(sql);
+    const before = await snapshot();
     await db().exec(sql);
     expect(await snapshot()).toBe(before);
   });

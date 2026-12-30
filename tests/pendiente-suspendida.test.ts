@@ -35,7 +35,9 @@ const render = async (params: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await Pending({ searchParams: Promise.resolve(params) }),
   );
-const pendingAs = (membership?: "none" | "pending" | "suspended") =>
+const pendingAs = (
+  membership?: "none" | "pending" | "suspended" | "rejected",
+) =>
   m.access.mockResolvedValue({
     state: "pending",
     user: { id: "u" },
@@ -67,6 +69,30 @@ it("a suspended account sees its own screen: it can ask for a review, never for 
   // It can leave, and is offered no list of meetings.
   expect(html).not.toContain("agenda");
   expect(html).toContain("Cerrar sesión");
+});
+
+it("an account Admin refused reads that it was not approved, never «suspendida»", async () => {
+  pendingAs("rejected");
+  const html = await render();
+  expect(html).toContain("<h1>No aprobaron tu cuenta</h1>");
+  expect(html).toContain(
+    "Admin revisó tu pedido y no lo aprobó. Nunca llegaste a tener acceso. Si creés que es un error, pedí que lo revisen.",
+  );
+  expect(html).not.toMatch(/suspend/i);
+  // The same two actions, and none that asks for access again.
+  expect(html).toContain("Pedir que revisen mi caso");
+  expect(html).toContain("Cerrar sesión");
+  expect(html).not.toContain("Solicitar acceso");
+  expect(m.claim).not.toHaveBeenCalled();
+});
+
+it("a refused account that asked for a review is told so, without promising it «again»", async () => {
+  pendingAs("rejected");
+  const html = await render({ revision: "enviada" });
+  expect(html).toContain(
+    "Listo: Admin va a ver tu pedido. Si la aprueba, vas a poder entrar.",
+  );
+  expect(html).not.toContain("de nuevo");
 });
 
 it("a suspended account never claims an invitation nor is sent to the profile form", async () => {

@@ -1,5 +1,10 @@
 export type DirectoryState = "all" | "active" | "inactive";
-export type DirectoryAccount = { status: string; approved: boolean };
+export type DirectoryAccount = {
+  status: string;
+  approved: boolean;
+  /** Admin refused it: it never had access. */
+  rejected?: boolean;
+};
 /** ADM-13: name order for the directory lists, ascending or descending, in Spanish. */
 export const byName =
   (sort: string) => (a: { name: string }, b: { name: string }) =>
@@ -33,7 +38,8 @@ export function accountLabel(accounts: DirectoryAccount[] | null) {
   if (!accounts.length) return "Sin cuenta vinculada";
   if (accounts.length > 1) return "Varias cuentas vinculadas";
   const a = accounts[0];
-  if (a.status === "suspended") return "Cuenta suspendida";
+  if (a.status === "suspended")
+    return a.rejected ? "Cuenta no aprobada" : "Cuenta suspendida";
   if (a.status === "deleted") return "Cuenta eliminada";
   return a.status === "approved" && a.approved
     ? "Cuenta aprobada"

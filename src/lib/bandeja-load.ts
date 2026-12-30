@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { loadAccountReviews, type AccountReview } from "@/lib/account-review";
 import { loadMeetingAsks, type MeetingAsk } from "@/lib/availability/asks";
 import {
   availabilityRequests,
@@ -60,6 +61,7 @@ export type BandejaSource =
   | "borradores"
   | "personas"
   | "cuentas"
+  | "revisiones"
   | "puestos"
   | "cambios";
 
@@ -73,6 +75,7 @@ export const SOURCE_FAILED: Record<BandejaSource, string> = {
   borradores: "No pudimos cargar los borradores.",
   personas: "No pudimos cargar quién quiere sumarse a tu equipo.",
   cuentas: "No pudimos cargar las cuentas por aprobar.",
+  revisiones: "No pudimos cargar quién pidió que revisen su cuenta.",
   puestos: "No pudimos revisar los puestos sin cubrir de tu equipo.",
   cambios: "No pudimos cargar los pedidos de cambio de puesto.",
 };
@@ -172,6 +175,8 @@ export type BandejaLoad = {
   returned: BandejaReturned[];
   people: BandejaPerson[];
   accounts: PendingAccount[];
+  /** Accounts without access that asked to be looked at again (Admin only). */
+  accountReviews: AccountReview[];
   gaps: BandejaGap[];
   /** «No puedo seguir» in a running meeting, still without a replacement. */
   stepDowns: StepDown[];
@@ -240,6 +245,7 @@ export async function loadBandeja({
     returned,
     people,
     accounts,
+    accountReviews,
     gaps,
     stepDowns,
     swaps,
@@ -458,6 +464,11 @@ export async function loadBandeja({
     guard("cuentas", [] as PendingAccount[], async () =>
       (await ctxRead)?.admin ? await loadPendingAccounts(client, orgId) : [],
     ),
+    guard("revisiones", [] as AccountReview[], async () =>
+      (await ctxRead)?.admin
+        ? await loadAccountReviews(client, orgId, userId)
+        : [],
+    ),
     guard("puestos", [] as BandejaGap[], async () => {
       const [ctx, next] = await Promise.all([
         ctxRead,
@@ -671,6 +682,7 @@ export async function loadBandeja({
     returned,
     people,
     accounts,
+    accountReviews,
     gaps,
     stepDowns,
     failed: rolesFailed ? ["permisos", ...failed] : [...failed],

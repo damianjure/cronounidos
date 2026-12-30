@@ -527,6 +527,10 @@ const reshapedLater = [
   "join_requests_to_answer",
   "submit_my_team_requests",
   "my_team_invitation",
+  // cuenta_no_aprobada
+  "stamp_membership_rejected",
+  "request_account_review",
+  "dismiss_account_review",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

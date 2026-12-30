@@ -121,6 +121,7 @@ const base = () => ({
   returned: [],
   people: [],
   accounts: [],
+  accountReviews: [],
   gaps: [],
   failed: [] as string[],
 });
@@ -335,7 +336,38 @@ describe("/bandeja", () => {
     const html = await render();
     expect(html).not.toContain("Borrador para aprobar");
     expect(html).not.toContain("Cuenta por aprobar");
+    expect(html).not.toContain("pidió que revisen su cuenta");
     expect(html).not.toContain("Piden sumar a");
+  });
+
+  it("a request to review an account says who, their email and the date, and opens that account", async () => {
+    m.load.mockResolvedValue({
+      ...base(),
+      accountReviews: [
+        {
+          userId: id(71),
+          personId: null,
+          name: "Ana Ríos",
+          email: "ana@ejemplo.invalid",
+          rejectedAt: "2099-12-29T15:00:00Z",
+        },
+        {
+          userId: id(72),
+          personId: id(73),
+          name: "Beto Paz",
+          email: null,
+          rejectedAt: null,
+        },
+      ],
+    });
+    const html = await render();
+    expect(html).toContain("Ana Ríos pidió que revisen su cuenta");
+    expect(html).toContain("ana@ejemplo.invalid · No aprobada el 29/12");
+    expect(html).toContain(`href="/personas/${id(71)}?cuenta=1"`);
+    // A real suspension keeps its word, and opens the person's ficha.
+    expect(html).toContain("Beto Paz pidió que revisen su cuenta");
+    expect(html).toContain("Cuenta suspendida");
+    expect(html).toContain(`href="/personas/${id(73)}"`);
   });
 
   it("draws reviews, accounts and team requests for who the loader gave them to", async () => {
