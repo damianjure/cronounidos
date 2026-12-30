@@ -148,7 +148,9 @@ export default async function Schedule({
     found.sort(
       (x, y) =>
         x.date.localeCompare(y.date) ||
-        (x.start_local_time ?? "~").localeCompare(y.start_local_time ?? "~") ||
+        (x.start_local_time ?? "24").localeCompare(
+          y.start_local_time ?? "24",
+        ) ||
         x.id.localeCompare(y.id),
     );
   const page = found.slice(start - from, start - from + pageSize + 1);

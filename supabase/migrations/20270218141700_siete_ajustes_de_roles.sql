@@ -15,6 +15,15 @@ $$;
 revoke all on function private.is_coordination(uuid) from public, anon;
 grant execute on function private.is_coordination(uuid) to authenticated;
 
+-- What an Integrante de Coordinación reads of a meeting stops at the private
+-- rehearsals of a team, even with a post there; the Responsable keeps what they had.
+create or replace function private.coordinates_meeting(p_org uuid, p_owner_team uuid)
+returns boolean language sql stable security definer set search_path to '' as $$
+  select coalesce(private.is_production(p_org) or (p_owner_team is null and private.is_coordination(p_org)), false)
+$$;
+revoke all on function private.coordinates_meeting(uuid, uuid) from public, anon;
+grant execute on function private.coordinates_meeting(uuid, uuid) to authenticated;
+
 CREATE OR REPLACE FUNCTION public.can_open_material(p_org uuid)
  RETURNS boolean
  LANGUAGE sql
@@ -36,7 +45,7 @@ declare m public.meetings; rv uuid;
 begin
   select * into m from public.meetings where id = p_meeting and private.rehearsal_ok(p_meeting);
   if m.id is null or not private.is_member(m.org_id)
-    or not (private.can(m.org_id, 'administer') or private.is_coordination(m.org_id) or private.is_multimedia_member(m.org_id)) then
+    or not (private.can(m.org_id, 'administer') or private.coordinates_meeting(m.org_id, m.owner_team_id) or private.is_multimedia_member(m.org_id)) then
     raise exception 'Forbidden' using errcode = '42501';
   end if;
   select id into rv from public.meeting_revisions where meeting_id = m.id order by revision desc limit 1;
@@ -67,7 +76,7 @@ declare m public.meetings;
 begin
   select * into m from public.meetings where id = p_meeting;
   if m.id is null or not private.is_member(m.org_id) or not private.rehearsal_ok(m.id) then raise exception 'Forbidden' using errcode = '42501'; end if;
-  if not (private.is_coordination(m.org_id) or private.is_multimedia_writer(m.org_id)) or m.published_revision_id is null then return '[]'::jsonb; end if;
+  if not (private.coordinates_meeting(m.org_id, m.owner_team_id) or private.is_multimedia_writer(m.org_id)) or m.published_revision_id is null then return '[]'::jsonb; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('blockKey', x.client_key, 'name', x.name, 'position', x.sort_order, 'url', x.url)
       order by x.sort_order, x.first_order, x.url)
     from (select b.client_key, b.name, b.sort_order, ms.slides_url as url, min(bm.sort_order) as first_order
@@ -163,15 +172,17 @@ CREATE OR REPLACE FUNCTION public.list_block_links(p_meeting uuid)
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-declare m public.meetings; my_area text;
+declare m public.meetings; my_area text; coordination boolean;
 begin
   select * into m from public.meetings where id = p_meeting and private.rehearsal_ok(p_meeting);
   if m.id is null or not private.is_member(m.org_id) then raise exception 'Forbidden' using errcode = '42501'; end if;
   -- Reading only: block_link_area still decides who adds or removes a link.
-  my_area := case when private.is_coordination(m.org_id) then 'production' else private.block_link_area(m.org_id) end;
-  if my_area is null then return '[]'::jsonb; end if;
+  -- An Integrante de Coordinación reads the ones of Multimedia besides their own.
+  my_area := private.block_link_area(m.org_id);
+  coordination := private.coordinates_meeting(m.org_id, m.owner_team_id);
+  if my_area is null and not coordination then return '[]'::jsonb; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'blockKey', l.block_key, 'area', l.area, 'label', l.label, 'url', l.url) order by l.created_at)
-    from public.block_links l where l.meeting_id = m.id and (my_area = 'production' or l.area = my_area or l.area = 'production')), '[]'::jsonb);
+    from public.block_links l where l.meeting_id = m.id and (my_area = 'production' or l.area = my_area or l.area = 'production' or (coordination and l.area = 'multimedia'))), '[]'::jsonb);
 end $function$
 ;
 
@@ -185,7 +196,7 @@ declare m public.meetings;
 begin
   select * into m from public.meetings where id = p_meeting and private.rehearsal_ok(p_meeting);
   if m.id is null or not private.is_member(m.org_id)
-    or not (private.can(m.org_id, 'administer') or private.is_coordination(m.org_id) or private.is_multimedia_member(m.org_id)) then
+    or not (private.can(m.org_id, 'administer') or private.coordinates_meeting(m.org_id, m.owner_team_id) or private.is_multimedia_member(m.org_id)) then
     raise exception 'Forbidden' using errcode = '42501';
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object(
@@ -218,7 +229,7 @@ declare m public.meetings;
 begin
   select * into m from public.meetings where id = p_meeting and private.rehearsal_ok(p_meeting);
   if m.id is null or not private.is_member(m.org_id)
-    or not (private.can(m.org_id, 'administer') or private.is_coordination(m.org_id) or private.is_multimedia_member(m.org_id)) then
+    or not (private.can(m.org_id, 'administer') or private.coordinates_meeting(m.org_id, m.owner_team_id) or private.is_multimedia_member(m.org_id)) then
     raise exception 'Forbidden' using errcode = '42501';
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object('songId', l.song_id, 'title', s.title, 'status', l.status, 'via', l.via,
@@ -238,7 +249,7 @@ AS $function$
 declare m public.messages; cur public.message_preachers;
 begin
   -- Locks the message: the first time somebody hides a name there is no row to lock.
-  select * into m from public.messages where id = p_message for update;
+  select * into m from public.messages where id = p_message for no key update;
   if m.id is null or auth.uid() is null or not private.is_member(m.org_id) then raise exception 'Forbidden' using errcode = '42501'; end if;
   if (p_person is not null or p_clear) and not private.can(m.org_id, 'plan') then raise exception 'Forbidden' using errcode = '42501'; end if;
   if p_hidden is not null and not private.can_hide_preacher(m.org_id) then raise exception 'Forbidden' using errcode = '42501'; end if;
@@ -264,7 +275,7 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'title', coalesce(r.title, m.title),
       'date', coalesce(r.local_date, m.date), 'startLocalTime', to_char(coalesce(r.start_local_time, m.start_local_time), 'HH24:MI'))
       order by coalesce(r.local_date, m.date), coalesce(r.start_local_time, m.start_local_time), m.id)
-    from public.meetings m left join public.meeting_revisions r on r.id = m.draft_revision_id and r.meeting_id = m.id
+    from public.meetings m join public.meeting_revisions r on r.id = m.draft_revision_id and r.meeting_id = m.id
     where m.org_id = p_org and m.status = 'draft' and m.published_revision_id is null
       and m.owner_team_id is null and m.parent_meeting_id is null
       and coalesce(r.local_date, m.date) >= (now() at time zone m.timezone)::date), '[]'::jsonb);
@@ -283,7 +294,8 @@ begin
   select * into r from public.meeting_revisions where id = m.draft_revision_id and meeting_id = m.id;
   if auth.uid() is null or r.id is null or not private.is_team_responsible(m.org_id)
     or m.status <> 'draft' or m.published_revision_id is not null
-    or m.owner_team_id is not null or m.parent_meeting_id is not null then
+    or m.owner_team_id is not null or m.parent_meeting_id is not null
+    or coalesce(r.local_date, m.date) < (now() at time zone m.timezone)::date then
     raise exception 'Forbidden' using errcode = '42501';
   end if;
   select p.person_id into me from public.profiles p where p.user_id = auth.uid() and p.org_id = m.org_id;
@@ -308,14 +320,19 @@ begin
       )
       select jsonb_agg(jsonb_build_object('blockKey', b.client_key, 'name', b.name, 'kind', b.kind, 'durationSeconds', b.duration_seconds,
         'teamId', b.team_id, 'teamName', (select t.name from public.teams t where t.id = b.team_id),
-        'mine', me is not null and exists (select 1 from staffed s where s.block_id = b.id and s.person_id = me),
+        'mine', me is not null and exists (select 1 from staffed s where s.block_id = b.id and s.person_id = me)
+          or me is not null and exists (select 1 from public.block_parts bp where bp.block_id = b.id and bp.person_id = me),
         'myTeam', exists (select 1 from public.teams t where t.org_id = m.org_id and private.in_team(m.org_id, t.id)
-          and (t.id = b.team_id or exists (select 1 from staffed s where s.block_id = b.id and s.team_id = t.id))),
+          and (t.id = b.team_id or exists (select 1 from staffed s where s.block_id = b.id and s.team_id = t.id
+            -- Not a hint about the hidden preacher.
+            and (s.person_id is not distinct from me or not exists (select 1 from hidden h where h.block_id = b.id and coalesce(h.person_id, s.person_id) = s.person_id))))),
         'people', coalesce((select jsonb_agg(jsonb_build_object('personId', s.person_id, 'name', s.name, 'role', s.role, 'teamId', s.team_id, 'teamName', s.team) order by s.name, s.id)
           from staffed s where s.block_id = b.id and not exists (select 1 from hidden h where h.block_id = b.id and coalesce(h.person_id, s.person_id) = s.person_id)), '[]'::jsonb),
-        'guests', coalesce((select jsonb_agg(jsonb_build_object('name', g.name, 'role', g.role) order by g.sort_order) from public.block_guests g where g.block_id = b.id), '[]'::jsonb),
+        'guests', coalesce((select jsonb_agg(jsonb_build_object('name', g.name, 'role', g.role) order by g.sort_order) from public.block_guests g where g.block_id = b.id
+          and not exists (select 1 from hidden h where h.block_id = b.id and h.person_id is null)), '[]'::jsonb),
         'parts', coalesce((select jsonb_agg(jsonb_build_object('key', bp.client_key, 'title', bp.title, 'durationSeconds', bp.duration_seconds,
             'person', (select p.first_name || ' ' || p.last_name from public.people p where p.id = bp.person_id and p.org_id = m.org_id
+              and (private.can_view_directory_person(p.org_id, p.id) or private.my_person(p.org_id, p.id))
               and not exists (select 1 from hidden h where h.block_id = b.id and coalesce(h.person_id, p.id) = p.id))) order by bp.sort_order, bp.id)
           from public.block_parts bp where bp.block_id = b.id), '[]'::jsonb)) order by b.sort_order)
       from public.meeting_blocks b where b.revision_id = r.id), '[]'::jsonb));

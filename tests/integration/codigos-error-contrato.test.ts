@@ -553,6 +553,7 @@ const reshapedLater = [
   // siete_ajustes_de_roles (30/12/2026): quién lee el setlist, el material y los
   // borradores, y quién cambia lo oculto. Lo cuida roles-siete-puntos.test.ts.
   "is_coordination",
+  "coordinates_meeting",
   "led_drafts",
   "led_draft",
   "can_open_material",

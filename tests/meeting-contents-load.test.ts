@@ -65,7 +65,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   answers = {
     my_team_functions: ok([]),
-    can_open_material: ok(false),
+    lyrics_review_status: { data: null, error: { code: "42501" } },
     list_block_links: ok([]),
   };
   m.rpc.mockImplementation((name: string) =>
@@ -193,7 +193,7 @@ it("Sonido sees nothing new, and reads neither songs nor material", async () => 
 
 it("Programa/Admin keep opening Material to load it", async () => {
   as([]);
-  answers.can_open_material = ok(true);
+  answers.lyrics_review_status = ok([]);
   expect(await loadMeetingContents(id)).toEqual({
     tabs: ["material"],
     shortcuts: ["material"],

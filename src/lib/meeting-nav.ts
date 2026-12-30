@@ -605,7 +605,9 @@ export const loadMeetingContents = cache(
           : null,
         has("material")
           ? null
-          : a.client.rpc("can_open_material", { p_org: a.orgId }),
+          : // Same door as `get_material`, for this very meeting: a private
+            // rehearsal closes it for an Integrante de Coordinación.
+            a.client.rpc("lyrics_review_status", { p_meeting: id }),
       ]);
       let songs = 0;
       // A row for the meeting means the setlist is readable, whatever `songs` says.
@@ -638,7 +640,11 @@ export const loadMeetingContents = cache(
         );
       }
       const open = (list: ContenidoTab[]) =>
-        withMaterialAccess(list, canOpen?.data === true, has("material"));
+        withMaterialAccess(
+          list,
+          canOpen !== null && !canOpen.error,
+          has("material"),
+        );
       const own = orderedTabs(teams, {
         musica: songsReadable,
         material: materialReadable,

@@ -39,6 +39,7 @@ type Row = {
   id: string;
   title: string;
   date: string;
+  start_local_time?: string;
   status: string;
   version: number;
   draft_revision_id: string | null;
@@ -661,6 +662,18 @@ describe("borradores del Responsable de equipo (30/12/2026)", () => {
     expect(titles(await render())).toEqual(["Reunión general"]);
     setup({ canEdit: false, rows: [row()], led: "error" });
     expect(titles(await render())).toEqual(["Reunión general"]);
+  });
+
+  it("el mismo día, la que no tiene hora va última, como en la base", async () => {
+    setup({
+      canEdit: false,
+      rows: [row({ date: "2026-11-28", start_local_time: "20:00:00" })],
+      led: [draft({ startLocalTime: null })],
+    });
+    expect(titles(await render())).toEqual([
+      "Reunión general",
+      "Reunión de jóvenes",
+    ]);
   });
 
   it("con más de una página, ninguna reunión se pierde ni se repite", async () => {
