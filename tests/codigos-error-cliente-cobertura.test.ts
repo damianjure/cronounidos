@@ -84,7 +84,7 @@ const cases: Case[] = [
     "legacyAccessRequest",
     () =>
       approveDirectoryRequest({ message: "" }, form({ requestId: request })),
-    /Solicitud antigua/,
+    /Pedido antiguo/,
   ],
   [
     "approveDirectoryRequest",

@@ -108,11 +108,11 @@ export default async function CompleteProfile({
           (owner report: «cuenta pendiente atrapada»). Same action as Mi cuenta. */}
       {access.state !== "approved" && (
         <details>
-          <summary>Cambiar la clave</summary>
+          <summary>Cambiar la contraseña</summary>
           <p className="muted">
             {hasPassword(access.user)
               ? "Al cambiarla cerramos tus sesiones abiertas en otros dispositivos. La de este queda abierta."
-              : "Todavía no tenés clave: entrás con Google."}
+              : "Todavía no tenés contraseña: entrás con Google."}
           </p>
           <ChangePasswordForm withPassword={hasPassword(access.user)} />
         </details>

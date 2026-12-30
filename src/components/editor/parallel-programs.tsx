@@ -22,7 +22,7 @@ export function ParallelCreated({ parentId }: { parentId: string }) {
 /** A program that has not started says its time instead. */
 const LIVE_LABEL: Partial<Record<LiveStatus, string>> = {
   running: "En curso",
-  interrupted: "Jornada interrumpida",
+  interrupted: "Reunión interrumpida",
   finished: "Finalizada",
 };
 

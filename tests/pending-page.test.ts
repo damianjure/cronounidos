@@ -80,7 +80,7 @@ it.each(["", "BAD"])(
     vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", slug);
     const html = await render();
     expect(html).toContain(
-      "Todavía no podemos enviar tu solicitud. Escribile a tu líder y puede invitarte.",
+      "Todavía no podemos enviar tu pedido. Escribile a tu líder y puede invitarte.",
     );
     expect(html).not.toContain("Solicitar acceso");
     expect(html).toContain("Cerrar sesión");
@@ -152,18 +152,15 @@ it.each([
   m.claim.mockResolvedValue({ data: { approved: false, reason } });
   expect(await render()).toContain(copy);
 });
-// Approving an account sends no email today (only the feedback email exists),
-// so the screen must not promise one. See PENDIENTES, «Registro».
-it("marks a submitted request in one message, without a dead button or an email promise", async () => {
+// Approving an account queues the «account_approved» mail (migration
+// 20270218122300), so the screen can say it (owner, 30/12/2026).
+it("marks a submitted request in one message, without a dead button", async () => {
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const html = await render({ solicitado: "1" });
   expect(html).toContain("<h1>Estamos revisando tu cuenta</h1>");
-  expect(html).toContain(
-    "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar.",
-  );
+  expect(html).toContain("Admin tiene que aprobarla. Te avisamos por correo.");
   expect(html).not.toContain("Solicitud registrada");
-  expect(html).not.toContain("Solicitud enviada");
+  expect(html).not.toContain("Pedido enviado");
   expect(html).not.toMatch(/<button[^>]*disabled/);
   expect(html).not.toContain("Solicitar acceso");
-  expect(html).not.toMatch(/avisamos por correo/i);
 });

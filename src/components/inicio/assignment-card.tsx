@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/retry-notice";
 import Link from "next/link";
 import { CalendarCheck, CalendarDays, ChevronRight } from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
@@ -530,9 +531,7 @@ export function AssignmentDates({
         </TapList>
       )}
       {failed && (
-        <p className="muted" role="status">
-          No se pudieron cargar las próximas reuniones. Reintentá.
-        </p>
+        <RetryNotice text="No se pudieron cargar las próximas reuniones. Reintentá." />
       )}
       {days && (
         <TapList>

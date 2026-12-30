@@ -12,7 +12,7 @@ describe("invitationRole", () => {
   it.each([
     ["member", "Integrante"],
     ["leader", "Responsable de Música"],
-    ["editor", "Editor de cronogramas"],
+    ["editor", "Editor de programas"],
     ["planner", "Coordinador de reunión"],
     ["admin", "Admin"],
   ])("%s is called %s", (role, label) =>
@@ -49,7 +49,7 @@ describe("invitationData", () => {
       display_name: "Ana Pérez",
       invited_by: "Damián",
       org_name: "Unidos",
-      role_label: "Editor de cronogramas",
+      role_label: "Editor de programas",
     });
     expect(d.perm_1).toBeDefined();
   });

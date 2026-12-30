@@ -14,7 +14,7 @@ export type InterruptionView = {
   answer: "finish" | "interrupt" | null;
 };
 
-// What the console shows about «Interrumpir jornada». The server decides who may
+// What the console shows about «Interrumpir reunión». The server decides who may
 // confirm (get_live_interruption.canConfirm); this only shapes it for display.
 export function interruptionView(
   interruption: LiveInterruption | null,

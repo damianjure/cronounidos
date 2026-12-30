@@ -549,16 +549,23 @@ export default async function Catalogos({
                   <dt>Plantillas</dt>
                   <dd>
                     Se crean acá o desde el editor, con «Guardar como
-                    plantilla». Los cambios valen para reuniones nuevas y sus
-                    confirmaciones empiezan de cero.
+                    plantilla». Los cambios valen para las reuniones nuevas, que
+                    empiezan sin confirmaciones.
                   </dd>
-                  <dt>Aplicar a existentes</dt>
+                  <dt>Aplicar a reuniones existentes</dt>
                   <dd>
-                    Si alguna cambió, no se modifica ninguna. Responsables y
-                    confirmaciones quedan solo en actividades con igual nombre y
-                    tipo; las asignaciones anteriores van al historial. Una
-                    publicada mantiene su versión y recibe un borrador; si ya
-                    tiene uno abierto, no aparece.
+                    Si una de las elegidas cambió mientras tanto, no se aplica
+                    en ninguna.
+                  </dd>
+                  <dt>Responsables</dt>
+                  <dd>
+                    Siguen, con su respuesta, solo donde la actividad tiene el
+                    mismo nombre y tipo. Los demás quedan en el historial.
+                  </dd>
+                  <dt>Reuniones publicadas</dt>
+                  <dd>
+                    No cambian hasta que publiques el borrador. Si ya tienen
+                    uno, no aparecen en la lista.
                   </dd>
                 </>
               )}

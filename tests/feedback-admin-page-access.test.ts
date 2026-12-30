@@ -62,7 +62,7 @@ it("shows an empty state instead of zero totals when a meeting has no requests",
   const html = renderToStaticMarkup(
     await AdminFeedback({ searchParams: Promise.resolve({}) }),
   );
-  expect(html).toContain("Todavía no hay solicitudes para esta reunión.");
+  expect(html).toContain("Todavía no hay pedidos para esta reunión.");
   expect(html).not.toContain("diez minutos");
-  expect(html).not.toContain("0 respuestas de 0 solicitudes");
+  expect(html).not.toContain("0 respuestas de 0 pedidos");
 });

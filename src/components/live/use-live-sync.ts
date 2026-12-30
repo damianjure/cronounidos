@@ -177,7 +177,7 @@ export function useLiveSync(
               ok: false,
               ...(failure ?? {
                 message:
-                  "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+                  "No se pudo sincronizar la reunión. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
                 denied: false,
                 unavailable: false,
               }),

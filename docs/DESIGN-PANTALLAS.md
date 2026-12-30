@@ -1039,7 +1039,9 @@ Encabezado con «+» redondo (`.icon-button.icon-button-round`, `aria-label` «N
 
 - **Editor › publicar sin conexión (25/12/2026):** «No se pudo publicar» · «No hay conexión con el servidor. No se publicó nada y tus cambios siguen acá.» · «Seguir editando» / «Reintentar».
 - **Editor en celular, ajustes (25/12/2026, propietario, aprobado con boceto):** las cuatro pestañas entran enteras a 360 px. Con un nombre de dos líneas, la hora y la duración se alinean con la primera. El final de la pantalla deja 8 px entre tarjetas también sin enlace a la agenda; el enlace dice «Ver agenda pública». El detalle está en [REVISION-TEXTOS-25-12](REVISION-TEXTOS-25-12.md).
-- **En vivo › «¿Interrumpir la jornada?» (25/12/2026, propietario, aprobado con boceto):** lista con viñetas en lugar de un párrafo, sin ✕, con «Pedir la interrupción» y «Volver».
+- **En vivo › «¿Soltar el control?» (30/12/2026, propietario):** pregunta antes de soltar: «Nadie dirige el vivo hasta que alguien lo tome.», con «Volver» y «Soltar el control».
+- **Cancelar una invitación pregunta antes (30/12/2026, propietario):** «¿Cancelar la invitación?», «Deja de servir. Para sumarla, hay que mandar otra.», con «Volver» y «Cancelar invitación». Vale en Invitaciones, la ficha y el equipo.
+- **En vivo › «¿Interrumpir la reunión?» (25/12/2026, propietario, aprobado con boceto; decía «la jornada» hasta el 30/12/2026):** lista con viñetas en lugar de un párrafo, sin ✕, con «Pedir la interrupción» y «Volver».
 - **Editor › agregar: campo rápido y hoja «Agregar» (12/12/2026, propietario; etapa 1 de armar el cronograma en dos pasadas):** se van los tres botones grandes («Agregar actividad», «Tiempo libre», «Encabezado») y el menú «Bloque predefinido…». Al final de la lista hay un campo «Escribí una actividad y Enter» (44 px) con un botón «+» y chips de tipos (4 como máximo y «Más ⌄»; 44 px, en dos filas a 360 px). Enter agrega la fila al final con 5 min, sin abrir el detalle ni avisar con un aviso por cada una, y el foco queda en el campo para la siguiente; un nombre que coincide exacto con un tipo toma ese tipo (y sus campos), cualquier otro es una actividad personalizada. «Más» y el «+» entre filas abren la misma hoja: arriba «Dentro de «X»» con **Parte** (una después de otra, suman el tiempo; si la actividad no tenía partes la divide en dos y abre «N partes ⌄») y **Paralela** (al mismo tiempo), solo si arriba hay una actividad (no encabezado ni tiempo libre); después «Tipo de actividad…» (el selector completo), «Tiempo libre», «Encabezado» y las predefinidas y plantillas. En escritorio el encabezado de «Actividades» lleva un solo botón «Agregar» que abre la hoja. Ensayo (modo simple) conserva su botón directo. Pendiente de las etapas 2 y 3: chips de duración en la fila, tiempo total por encabezado y aviso «Para completar».
 - **Editor › duración desde la fila (12/12/2026, propietario; etapa 2):** el tiempo de la fila («5 min») es un botón de 44 px que abre, debajo de la fila, chips de 44 px con 5, 10, 15, 25 y 30 min más «Otro…»; el vigente va marcado. Elegir uno cambia la duración de esa fila (y mueve las horas de las siguientes) y cierra; «Otro…» cambia los chips por un campo de minutos enfocado (Enter o «Listo»; acepta 12,5). Escape cierra sin cambiar. Una actividad con partes, un encabezado y el modo simple del ensayo siguen con el tiempo como texto (en las partes es la suma).
 - **Editor › total por sección y «Para completar» (12/12/2026, propietario; etapa 3):** la fila de un encabezado dice el tiempo y las actividades de su sección («10 min · 2 actividades»; el tiempo libre suma tiempo pero no cuenta como actividad); sin actividades sigue diciendo «Sin tiempo». Arriba de la lista, una línea de 44 px «Faltan N responsables ›» («Falta 1 responsable ›»; antes «Para completar: N sin responsables», cambiado el 21/12/2026) en el color de aviso de «Sin responsable» (`--status-yellow`) cuenta las actividades sin responsable ni invitado (nunca encabezados ni tiempo libre; la Alabanza con responsable compartido cuenta como cubierta); cada toque lleva a la siguiente actividad y le da foco. Desaparece cuando no falta ninguna.
@@ -1374,13 +1376,13 @@ Aprobado por el propietario sobre un boceto de antes y después («Sí, aplicá 
 - **«Pantalla completa ›»** y «Ver cierre ›» miden 44 px de alto para tocar.
 - **Después (27/12/2026, «Termina esos pendientes»):** antes de iniciar, la hora de la primera actividad sale una vez, en su etiqueta; los nombres de «Quiénes intervienen» se alinean con su título; «Siguiente: {actividad}» lleva el espacio en escritorio. El título de la próxima actividad es más grande para quien solo mira, a propósito.
 
-### En vivo: jornada interrumpida y «Cerrar reunión» — 30/12/2026
+### En vivo: reunión interrumpida y «Cerrar reunión» — 30/12/2026
 
 Pedido por el propietario.
 
-- **Interrumpida:** la pantalla de En vivo y la Vista escenario dicen «Interrumpida» y «La jornada está interrumpida», para quien mira y para quien opera. No muestran reloj, ni «Sigue», ni la hora en que termina: hasta que alguien la reanude no se sabe.
+- **Interrumpida:** la pantalla de En vivo y la Vista escenario dicen «Interrumpida» y «La reunión está interrumpida», para quien mira y para quien opera. No muestran reloj, ni «Sigue», ni la hora en que termina: hasta que alguien la reanude no se sabe.
 - **Quien opera** lee además «Las actividades realizadas y sus tiempos se conservan.», a 16 px de la tarjeta de arriba, sin repetir que está interrumpida.
-- **«Cerrar reunión» e «Interrumpir jornada» abiertos en la barra:** el botón de adentro ocupa el ancho de la tarjeta y puede partir el texto en dos renglones; «···» conserva su alto.
+- **«Cerrar reunión» e «Interrumpir reunión» abiertos en la barra:** el botón de adentro ocupa el ancho de la tarjeta y puede partir el texto en dos renglones; «···» conserva su alto.
 
 ### Ceder el control, después de publicar y enviar a revisión — 14/12/2026
 
@@ -1724,7 +1726,7 @@ El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de ve
 
 Lo vigila `tests/auth-email-templates.test.ts`.
 
-**Elegir qué correos llegan (aprobado el 21/12/2026).** En Mi cuenta › Notificaciones, un solo formulario con un solo «Guardar»: sección «Correos» («Elegí qué te llega por correo. En Avisos ves todo igual.»), tres interruptores iguales para todos (**aprobado el 21/12/2026**, reemplaza la lista por tipo): «Lo que me toca» («Asignaciones, cambios y el recordatorio del día anterior.»), «Pedidos y respuestas» («Lo que espera tu respuesta y lo que te contestan.») y «Resúmenes» («Tu semana, los lunes.»). No se puede apagar un solo tipo. Cada opción es un interruptor nativo (`role="switch"`) de al menos 44 px; apagar uno frena solo el correo, el aviso en la app queda. La fila fija «Seguridad y cuenta» no tiene interruptor («Siempre llegan: contraseña, ingreso con Google, invitación.»). Sigue «Recordatorio de tareas» con la hora. El resumen de la fila es «Correos: N de M · Tareas HH:00» (M es 3). Un rechazo al guardar deja el panel abierto con lo elegido. `/cuenta?abrir=notificaciones` abre la hoja.
+**Elegir qué correos llegan (aprobado el 21/12/2026).** En Mi cuenta › Notificaciones, un solo formulario con un solo «Guardar»: sección «Correos» («Elegí qué te llega por correo. En la Bandeja ves todo igual.»), tres interruptores iguales para todos (**aprobado el 21/12/2026**, reemplaza la lista por tipo): «Lo que me toca» («Asignaciones, cambios y el recordatorio del día anterior.»), «Pedidos y respuestas» («Lo que espera tu respuesta y lo que te contestan.») y «Resúmenes» («Tu semana, los lunes.»). No se puede apagar un solo tipo. Cada opción es un interruptor nativo (`role="switch"`) de al menos 44 px; apagar uno frena solo el correo, el aviso en la app queda. La fila fija «Seguridad y cuenta» no tiene interruptor («Siempre llegan: contraseña, ingreso con Google, invitación.»). Sigue «Recordatorio de tareas» con la hora. El resumen de la fila es «Correos: N de M · Tareas HH:00» (M es 3). Un rechazo al guardar deja el panel abierto con lo elegido. `/cuenta?abrir=notificaciones` abre la hoja.
 
 ### Lo que la app dice y no es cierto (aprobado el 29/12/2026)
 
@@ -1837,3 +1839,13 @@ Aprobados por el propietario sobre el antes y después.
 - **Personas de la reunión, con cambios sin publicar:** quien edita lee «Hay cambios sin publicar. En Programa figura 10:30–12:50.» bajo las pestañas. La hora va solo si cambió, y el día también.
 - **Recursos, «＋» de una canción:** el aviso nombra la reunión y ofrece «Deshacer». Si alguien cambió la reunión mientras tanto, no quita nada y lo dice.
 - **Reportes › Puntualidad:** las diferencias van con palabras («42 min antes», «12 min menos», «En hora», «Lo previsto»), nunca con signo.
+
+## Textos de «Cómo funciona» — 30/12/2026
+
+Aprobados por el propietario sobre la tabla de antes y después. El texto vigente es el del código; estas son las decisiones:
+
+- **La ayuda nombra lo que la pantalla muestra:** los estados y botones se citan con su nombre exacto («Nuevo», «Usar una formación»). Si cambia el botón, cambia la ayuda.
+- **Tareas** y **Ajustes › Aplicar a reuniones existentes** van como término y explicación, una consecuencia por término.
+- **Editar contacto** no lleva ayuda: solo la ve quien ya puede editar.
+- **Personas de la reunión** dice que los puestos se ven al instante y el contenido de cada equipo, al publicar.
+- **El rol** se escribe «Coordinador de reunión», nunca «el Coordinador» solo.

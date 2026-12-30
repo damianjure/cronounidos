@@ -49,7 +49,7 @@ export default async function ShareProgramPage({
         <p className="notice">
           {state.kind === "cancelled"
             ? "La reunión está cancelada: no hay programa para compartir."
-            : "Esta reunión todavía no tiene una versión publicada. Publicá el cronograma para poder generar el PDF."}
+            : "Esta reunión todavía no tiene una versión publicada. Publicá el programa para poder generar el PDF."}
         </p>
       )}
     </div>

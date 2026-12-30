@@ -28,6 +28,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **30/12 · Todos los textos, más claros** (sin migraciones ni permisos): se corrigieron los que no coincidían con la app, una falla ya no se cuenta como falta de permiso, y soltar el control del vivo o cancelar una invitación preguntan antes. Falta un celular real.
 - **30/12 · Volver a una pantalla ya vista es inmediato** (publicado el 30/12/2026; sin migraciones): las siete pantallas principales se recuerdan 30 segundos. En la copia local, de unos 320 ms a entre 14 y 41. Falta un celular real.
 - **30/12 · En vivo dice que la jornada está interrumpida** (publicado el 30/12/2026; sin migraciones): también en la pantalla de En vivo y en Escenario, para quien mira y para quien opera. Y «Cerrar reunión» ya no se sale de la tarjeta en el celular. Falta un celular real.
 - **30/12 · Equipos con Responsable** (publicado el 30/12/2026; migración `20270218141600`; cambia permisos): solo Admin los desactiva o borra. Falta con una cuenta real.

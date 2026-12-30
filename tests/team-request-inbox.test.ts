@@ -152,15 +152,15 @@ it("distinguishes empty and failed reads", () => {
     renderToStaticMarkup(
       createElement(TeamRequestInbox, { rows: [], error: null }),
     ),
-  ).toContain("No hay solicitudes pendientes");
+  ).toContain("No hay pedidos pendientes");
   const html = renderToStaticMarkup(
     createElement(TeamRequestInbox, {
       rows: [],
-      error: "No se pudieron cargar las solicitudes.",
+      error: "No se pudieron cargar los pedidos.",
     }),
   );
   expect(html).toContain('role="alert"');
-  expect(html).not.toContain("No hay solicitudes pendientes");
+  expect(html).not.toContain("No hay pedidos pendientes");
 });
 it("wires the inbox to both authorized pages", () => {
   const equipo = readFileSync(

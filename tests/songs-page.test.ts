@@ -573,7 +573,7 @@ it("«Agregar a una reunión»: el destino se nombra una vez arriba y cada canci
   expect(html.match(/class="[^"]*song-add-plus/g)).toHaveLength(2);
   expect(html).toContain(`name="songId" value="${a.id}"`);
   expect(html).toContain(`name="songId" value="${b.id}"`);
-  expect(html).toContain("Cambiar</a>");
+  expect(html).toContain("Agregar a otra reunión</a>");
 });
 
 it("si la canción ya está en esa reunión el botón dice que ya está y no se envía", async () => {

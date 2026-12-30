@@ -68,8 +68,8 @@ export function ActivityReplace({
         )}
       </Field>
       <label>
-        <input type="checkbox" name="ack" value="yes" required /> Confirmo el
-        reemplazo en borrador; no transfiere confirmación.
+        <input type="checkbox" name="ack" value="yes" required /> Entiendo que
+        la persona nueva tiene que confirmar.
         <RequiredMark />
       </label>
       <SubmitButton>Proponer reemplazo</SubmitButton>

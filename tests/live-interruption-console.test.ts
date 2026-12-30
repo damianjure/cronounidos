@@ -21,7 +21,7 @@ const pending = (over: Record<string, unknown> = {}) =>
     ...over,
   });
 
-it("E15 T4: solo quien lidera ve la acción «Interrumpir jornada»", () => {
+it("E15 T4: solo quien lidera ve la acción «Interrumpir reunión»", () => {
   expect(interruptionView(none, "running", true).canRequest).toBe(true);
   expect(interruptionView(none, "running", false).canRequest).toBe(false);
   expect(interruptionView(null, "running", true).canRequest).toBe(true);

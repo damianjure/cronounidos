@@ -22,12 +22,12 @@ const ERRORS: Record<string, string> = {
   resuelto: "Ese pedido de cambio ya fue resuelto o la asignación cambió.",
   decide: "Este cambio lo decide el responsable del equipo.",
   disponibilidad:
-    "Esa persona no puede ese día. Elegí otra o anotá el motivo en Puestos.",
+    "Esa persona no puede ese día. Elegí otra o anotá el motivo en Personas.",
   // Feedback, which shares the list now: its own codes.
   "feedback-datos":
     "Elegí una categoría y un comentario de hasta 500 caracteres.",
   "feedback-guardar":
-    "No se pudo enviar. Revisá tu conexión, permisos y si la solicitud ya fue respondida.",
+    "No se pudo enviar. Revisá tu conexión, permisos y si el pedido ya fue respondido.",
 };
 
 /** A repeated key reaches the page as a list: it says nothing. */
@@ -55,8 +55,8 @@ export function responderMessages(
           aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
           rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
           cancelado: "Cancelaste el pedido de cambio.",
-          sumar: "Solicitud aprobada. Le avisamos a quien la pidió.",
-          "no-sumar": "Solicitud rechazada. Le avisamos a quien la pidió.",
+          sumar: "Pedido aprobado. Le avisamos a quien lo hizo.",
+          "no-sumar": "Pedido rechazado. Le avisamos a quien lo hizo.",
           "cuenta-igual": "La cuenta sigue sin acceso.",
           feedback: "Feedback enviado. Lo leen Admin y vos.",
           // With a team or its responsable told, they read it too.

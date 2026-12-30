@@ -86,7 +86,7 @@ export default async function Reports({
         <summary>Cómo funciona</summary>
         <p className="muted">
           Reuniones publicadas o finalizadas del {dateLabel(from)} al{" "}
-          {dateLabel(to)}. Solo para Admin.
+          {dateLabel(to)}.
         </p>
         <p className="muted">
           Puntualidad: una actividad está a tiempo si duró hasta 1 minuto más de

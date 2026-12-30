@@ -16,7 +16,7 @@ export function NoticePreferences({
     <KeepForm action={action} className="account-notices">
       <h3>Correos</h3>
       <p className="muted">
-        Elegí qué te llega por correo. En Avisos ves todo igual.
+        Elegí qué te llega por correo. En la Bandeja ves todo igual.
       </p>
       {MAIL_TOPICS.map((t) => (
         <label key={t.key} className="notice-option">

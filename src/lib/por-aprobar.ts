@@ -53,7 +53,7 @@ export async function loadPendingAccounts(
     ),
   ]);
   if (pending.error || requests.error)
-    throw new Error("No se pudieron consultar las solicitudes.");
+    throw new Error("No se pudieron consultar los pedidos.");
   // A pending account with an invitation still open is handled in
   // «Invitaciones», not here.
   const invited = new Set(
@@ -91,8 +91,7 @@ export async function loadPorAprobar(
       loadTeamRequestInbox(client, orgId, null),
       loadTeamPersonRequests(client, orgId, null),
     ]);
-  if (accounts.error)
-    throw new Error("No se pudieron consultar las solicitudes.");
+  if (accounts.error) throw new Error("No se pudieron consultar los pedidos.");
   const unlinked = (accounts.data ?? [])
     .map(toAccount)
     .filter((m) => !m.personId && m.userId !== userId);

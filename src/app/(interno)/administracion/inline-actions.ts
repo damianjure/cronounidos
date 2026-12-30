@@ -10,7 +10,7 @@ export async function sendDirectoryRequest(
   form: FormData,
 ): Promise<FormResult> {
   const requestId = z.uuid().safeParse(form.get("requestId"));
-  if (!requestId.success) return { message: "Solicitud inválida." };
+  if (!requestId.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
   if (!a) return { message: "Volvé a ingresar." };
   const email = form.get("email");
@@ -40,7 +40,7 @@ export async function sendDirectoryRequest(
     requestId.data,
   ).catch(() => ({
     message:
-      "No se pudo confirmar el estado. No crees otra persona ni reenvíes sin revisar la solicitud.",
+      "No se pudo confirmar el estado. No crees otra persona ni reenvíes sin revisar el pedido.",
   }));
   revalidatePath("/personas");
   return result;
@@ -50,7 +50,7 @@ export async function approveDirectoryRequest(
   form: FormData,
 ): Promise<FormResult> {
   const id = z.uuid().safeParse(form.get("requestId"));
-  if (!id.success) return { message: "Solicitud inválida." };
+  if (!id.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
   if (!a) return { message: "Volvé a ingresar." };
   const result = await settle(
@@ -63,11 +63,11 @@ export async function approveDirectoryRequest(
   if (result.error) {
     const failed = result.error as { code?: string; message?: string };
     if (isDbError(failed, "legacyAccessRequest"))
-      return { message: "Solicitud antigua: elegí el acceso nuevo." };
+      return { message: "Pedido antiguo: elegí el acceso nuevo." };
     if (isDbError(failed, "accessAlreadyDefined"))
       return {
         message:
-          "La cuenta ya tiene accesos definidos. Cambialos desde su ficha, en Acceso; la solicitud no se aplicó.",
+          "La cuenta ya tiene accesos definidos. Cambialos desde su ficha, en Acceso; el pedido no se aplicó.",
       };
   }
   if (result.error)
@@ -89,7 +89,7 @@ async function invitationAction(
   done: string,
 ): Promise<FormResult> {
   const id = z.uuid().safeParse(form.get("requestId"));
-  if (!id.success) return { message: "Solicitud inválida." };
+  if (!id.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
   if (!a) return { message: "Volvé a ingresar." };
   const result = await settle(

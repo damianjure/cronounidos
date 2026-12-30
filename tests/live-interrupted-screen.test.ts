@@ -79,7 +79,7 @@ for (const [who, canOperate] of [
       expect(shown.length).toBeGreaterThan(0);
       for (const card of shown) {
         expect(card).toContain(">Interrumpida<");
-        expect(card).toContain("La jornada está interrumpida");
+        expect(card).toContain("La reunión está interrumpida");
         expect(card).not.toContain("Ahora");
         expect(card).not.toContain("Tiempo restante");
       }
@@ -92,7 +92,7 @@ it("says it once, and what is kept has air above it", () => {
   expect(html).toContain(
     "Las actividades realizadas y sus tiempos se conservan.",
   );
-  expect(html).not.toContain("Jornada interrumpida");
+  expect(html).not.toContain("Reunión interrumpida");
   expect(cssValue(".live-kept", "margin-top")).toBe("var(--space-4)");
 });
 

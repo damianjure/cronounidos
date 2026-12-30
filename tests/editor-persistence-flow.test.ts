@@ -14,7 +14,7 @@ import { env, mount, resetEnv, type Screen } from "./helpers/editor-harness";
 
 const { snapshot, catalog } = demoEditor();
 const NAMES = snapshot.blocks.map((b) => b.name);
-const NEW_VERSION = "Borrador guardado. La agenda publicada no cambió.";
+const NEW_VERSION = "Borrador guardado. Lo publicado no cambió.";
 
 const open = (props: Record<string, unknown> = {}) =>
   mount(h(MeetingEditor, { initial: snapshot, catalog, ...props }));

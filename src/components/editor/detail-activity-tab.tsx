@@ -126,7 +126,7 @@ export function DetailActivityTab({
                 }
               >
                 <option value="public">Enlace público</option>
-                <option value="internal">Solo agenda interna</option>
+                <option value="internal">Solo programa interno</option>
               </select>
             </label>
             {noteOpen ? (

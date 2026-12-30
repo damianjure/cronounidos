@@ -404,7 +404,7 @@ export async function AccessBlock({
           confirm={{
             title: "¿Suspender el acceso?",
             description:
-              "No va a poder entrar hasta que lo reapruebes. No borra la cuenta ni la persona.",
+              "No va a poder entrar hasta que lo reapruebes. Sus puestos futuros quedan para revisar y se avisa a los Responsables.",
             confirmLabel: "Suspender acceso",
             destructive: true,
           }}

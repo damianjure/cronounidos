@@ -82,7 +82,6 @@ export function LivePlan({
         <summary>
           <strong>Planificado vs. real</strong>
         </summary>
-        <p className="muted">Versión operativa {snapshot.version}</p>
         {done.length > 0 && (
           <details>
             <summary>

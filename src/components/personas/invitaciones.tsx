@@ -8,7 +8,6 @@ import {
 import { InvitationHistory } from "@/components/invitation-history";
 import { historyRows } from "@/lib/invitation-history";
 import {
-  DELIVERY_NOTE,
   emailInvitationState,
   offerStatusesById,
   stateLabel,
@@ -18,8 +17,8 @@ import { readAll } from "@/lib/read-all";
 const roleNames: Record<string, string> = {
   member: "Integrante",
   leader: "Responsable de equipo",
-  editor: "Editor (solicitud antigua: elegí el acceso nuevo)",
-  planner: "Coordinador de reunión (solicitud antigua: elegí el acceso nuevo)",
+  editor: "Editor (pedido antiguo: elegí el acceso nuevo)",
+  planner: "Coordinador de reunión (pedido antiguo: elegí el acceso nuevo)",
   admin: "Admin",
   consulta: "Pastor",
 };
@@ -73,7 +72,7 @@ export async function Invitaciones({
     ]);
   if (requestsResult.error)
     throw new Error(
-      "No se pudieron consultar las solicitudes de acceso del directorio.",
+      "No se pudieron consultar los pedidos de acceso del directorio.",
     );
   if (teamsResult.error)
     throw new Error("No se pudieron consultar los equipos.");
@@ -162,8 +161,6 @@ export async function Invitaciones({
                           needs_review: "Requiere revisión",
                         } as Record<string, string>
                       )[request.status]}
-                  {" · "}
-                  {DELIVERY_NOTE}
                 </p>
                 {request.status === "approved" &&
                   extra?.approved_via === "invitation" && (

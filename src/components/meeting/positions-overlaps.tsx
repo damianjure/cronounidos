@@ -53,7 +53,7 @@ function targets(
     }
   }
   if (!links.length || kinds.includes("Actividad paralela")) {
-    links.push({ href: programHref, label: "Ver el cronograma" });
+    links.push({ href: programHref, label: "Ver el programa" });
   }
   return links;
 }
@@ -109,9 +109,9 @@ export function PositionsOverlaps({
           </p>
         ) : (
           <p>
-            Se compara el borrador de esta reunión con los planes vigentes de
-            otras reuniones. Para resolver: reprogramá desde el cronograma,
-            reemplazá la persona o dejalo así, con motivo.
+            Compara esta reunión, con sus cambios sin publicar, con las demás.
+            Podés cambiar la hora, reemplazar a la persona o dejarlo así, con un
+            motivo.
           </p>
         )}
       </details>

@@ -68,7 +68,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
   const title = (m.title ?? "").replace(/[\r\n]+/g, " ").trim();
   const meeting = `«${title}», ${when(m.date, m.time)}`;
   const roles = m.roles.filter(Boolean).join(", ");
-  const task = roles ? `\nTu tarea: ${roles}.` : "";
+  const task = roles ? `\nTu puesto: ${roles}.` : "";
   const responder = `${origin}/bandeja?tab=responder`;
   const leer = `${origin}/bandeja?tab=leer`;
   const html = (
@@ -98,7 +98,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
     },
   ];
   const taskBox: MailBlock[] = roles
-    ? [{ kind: "box", label: "Tu tarea", value: roles }]
+    ? [{ kind: "box", label: "Tu puesto", value: roles }]
     : [];
   if (m.kind === "availability_asked")
     return {
@@ -135,7 +135,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
     ],
     meeting_cancelled: [
       "Se canceló",
-      `Se canceló ${meeting}.${roles ? `\nTu tarea era: ${roles}.` : ""}\n\nNo hace falta que respondas. Podés verlo en tu Bandeja: ${leer}`,
+      `Se canceló ${meeting}.${roles ? `\nTu puesto era: ${roles}.` : ""}\n\nNo hace falta que respondas. Podés verlo en tu Bandeja: ${leer}`,
     ],
   }[m.kind];
   const viewInbox = {
@@ -179,7 +179,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
         [
           ...dateLines,
           ...(roles
-            ? [{ kind: "p" as const, text: `Tu tarea era: ${roles}.` }]
+            ? [{ kind: "p" as const, text: `Tu puesto era: ${roles}.` }]
             : []),
           { kind: "p", text: "No hace falta que respondas.", soft: true },
         ],
@@ -188,7 +188,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
     removed: () =>
       html(
         "Cambio en tu participación",
-        "Ya no estás en esta tarea",
+        "Ya no estás en este puesto",
         `Ya no estás ${sentence}.`,
         [
           {

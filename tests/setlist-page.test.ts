@@ -49,7 +49,12 @@ const SPOTIFY = "https://open.spotify.com/track/0123456789012345678901";
 const YOUTUBE = "https://www.youtube.com/watch?v=abcdefghijk";
 const EMPTY = "Todavía no hay canciones";
 
-const render = async (view: unknown, groups: unknown = null) => {
+const DENIED = { code: "42501", message: "Forbidden" };
+const render = async (
+  view: unknown,
+  groups: unknown = null,
+  refused: unknown = null,
+) => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -62,7 +67,7 @@ const render = async (view: unknown, groups: unknown = null) => {
             : name === "get_group_songs"
               ? groups
               : null,
-        error: null,
+        error: name === "get_repertoire" ? refused : null,
       }),
       from: () => {
         const result = { data: m.songs, error: null };
@@ -98,8 +103,15 @@ beforeEach(() => {
 
 describe("Setlist sin acceso, abierto por la dirección", () => {
   const REFUSED = "No tenés acceso al setlist de esta reunión.";
+  it("una falla no se confunde con falta de permiso y deja reintentar", async () => {
+    const html = await render(null, null, { code: "XX000", message: "boom" });
+    expect(html).toContain("No se pudo cargar el setlist. Reintentá.");
+    expect(html).toContain("Reintentar</button>");
+    expect(html).not.toContain(REFUSED);
+    expect(await render(null, null, DENIED)).not.toContain("Reintentar");
+  });
   it("vuelve a la reunión cuando la persona puede verla", async () => {
-    const html = await render(null);
+    const html = await render(null, null, DENIED);
     expect(html).toContain(REFUSED);
     expect(html).toMatch(
       new RegExp(
@@ -109,7 +121,7 @@ describe("Setlist sin acceso, abierto por la dirección", () => {
   });
   it("sin acceso tampoco a la reunión, vuelve a la lista", async () => {
     m.nav = false;
-    const html = await render(null);
+    const html = await render(null, null, DENIED);
     expect(html).toContain(REFUSED);
     expect(html).toMatch(
       /<a class="back-link" href="\/cronograma">.*?Reuniones<\/a>/,

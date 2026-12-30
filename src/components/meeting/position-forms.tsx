@@ -35,8 +35,8 @@ export function PositionAdjust({
         </select>
       </label>
       <label>
-        <input type="checkbox" name="ack" value="yes" required /> Confirmo el
-        cambio operativo.
+        <input type="checkbox" name="ack" value="yes" required /> Entiendo que
+        cambia esta reunión.
         <RequiredMark />
       </label>
       <SubmitButton name="operation" value="priority">

@@ -266,7 +266,8 @@ export function CoverageMatrix({
           </span>
         </div>
         <p className="muted">
-          Los opcionales no cuentan. Con un crítico pendiente no hay verde.
+          Los puestos opcionales no cuentan. Si falta confirmar uno crítico,
+          nunca se ve en verde.
         </p>
       </details>
     </>

@@ -46,7 +46,7 @@ export function liveView(snapshot: LiveSnapshot, now: number) {
   const heading = finished
     ? "Reunión cerrada"
     : interrupted
-      ? "La jornada está interrumpida"
+      ? "La reunión está interrumpida"
       : active
         ? focus.free
           ? freeTimeLabel(active.name)
