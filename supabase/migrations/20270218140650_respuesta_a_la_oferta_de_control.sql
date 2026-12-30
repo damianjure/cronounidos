@@ -14,7 +14,7 @@
 -- (20261121150000, with the rehearsal gate of 20261204110000), drop
 -- public.dismiss_live_handover_outcome and the column.
 
-alter table private.live_handover_offers add column declined_at timestamptz;
+alter table private.live_handover_offers add column if not exists declined_at timestamptz;
 
 create or replace function private.live_handover_pending(p_meeting uuid) returns private.live_handover_offers
 language sql stable security definer set search_path = '' as $$
@@ -111,7 +111,7 @@ $$;
 
 -- «Entendido»: who offered closes the notice of how it ended. An offer still
 -- waiting for an answer is not touched.
-create function public.dismiss_live_handover_outcome(p_meeting uuid) returns void
+create or replace function public.dismiss_live_handover_outcome(p_meeting uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare m public.meetings;
 begin

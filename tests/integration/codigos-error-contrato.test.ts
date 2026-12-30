@@ -515,6 +515,12 @@ const reshapedLater = [
   "respond_team_responsible",
   "withdraw_team_responsible_proposal",
   "user_may_invite",
+  // respuesta_a_la_oferta_de_control
+  "decline_live_handover",
+  "dismiss_live_handover_outcome",
+  "hand_over_live_control",
+  "live_handover_pending",
+  "live_handover_state",
   // respuestas_a_quien_pidio
   "notify_answer",
   "notify_task_answer",
