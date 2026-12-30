@@ -1,4 +1,5 @@
 "use client";
+import { noteSaved } from "@/lib/remembered-screens";
 import {
   useRef,
   type Dispatch,
@@ -78,6 +79,7 @@ export function useDuplicateMeeting({
         copyRequest.current.id,
       );
       if (!copied.ok) return copied.message;
+      noteSaved();
       copyRequest.current = null;
       // With people copied, the copy says which posts stayed free and why.
       const from =

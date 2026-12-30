@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -33,6 +34,7 @@ export async function addParallelProgram(
     p_start: p.data.start,
   });
   if (error) return failed;
+  revalidatePath("/cronograma");
   const id = (data as { meetingId?: string } | null)?.meetingId;
   return redirect(
     id

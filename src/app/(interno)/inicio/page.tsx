@@ -1,4 +1,5 @@
 import { RetryNotice } from "@/components/retry-notice";
+import { RereadAfterSave } from "@/components/reread-after-save";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { appPath } from "@/lib/app-path";
@@ -20,6 +21,8 @@ import { earlySession } from "@/lib/early-session";
 import { loadHome, startHomeReads } from "@/lib/home-load";
 import { buildHome } from "@/lib/home-view";
 export const metadata = { title: "Inicio" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 export default async function Dashboard({
   searchParams,
@@ -110,6 +113,7 @@ export default async function Dashboard({
   }
   return (
     <div className="vista-inicio">
+      <RereadAfterSave />
       <AccountSync />
       <InvitationResults query={query} />
       <div className="page-heading">

@@ -2336,3 +2336,21 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 - [x] ~~Baja · Bandeja: si alguien deja en vivo un puesto opcional y en ese equipo falta otro obligatorio con el mismo nombre, la fila de puestos sin cubrir puede esconder el obligatorio (`src/lib/bandeja-load.ts` los compara por nombre).~~ El puesto que se deja en vivo se reconoce por su asignación, no por el nombre: uno opcional ya no saca de la fila a uno obligatorio. Si no se puede leer cuál es, la fila se queda. (revisión del PR 671, 30/12/2026)
 - [x] Supabase real, Authentication › Emails: cargar las cuatro plantillas en Tinta de `supabase/templates/` (invitación, confirmar correo, contraseña nueva y contraseña cambiada). Hecho el 30/12/2026: releídas del panel tras recargar, son idénticas a las de `main`; los asuntos ya coincidían. (un solo estilo para los mensajes, 30/12/2026)
 - [x] Supabase real, Authentication › Emails: volver a cargar las cuatro plantillas de `supabase/templates/` con el logo, después de publicar la app (PR 680). Hecho el 30/12/2026: releídas del panel tras recargar, son idénticas a las de `main`. (logo en los correos, 30/12/2026)
+
+## Movido el 30/12/2026 desde PENDIENTES.md (jornada interrumpida y «Cerrar reunión»)
+
+- [x] ~~Quien solo mira no se entera de que la jornada está interrumpida: En vivo sigue diciendo «Ahora» y la Vista escenario tampoco lo dice.~~ Las dos dicen «Interrumpida · La jornada está interrumpida», también a quien opera. (recorrido, 27/12/2026)
+- [x] ~~«Cerrar reunión» a 360 px: al abrirlo, los dos botones se salen del borde de la tarjeta y «…» queda estirado a lo alto.~~ Quedan dentro de la tarjeta y «…» conserva su alto. (carteles y textos, 25/12/2026; pasada en el celular, 25/12/2026)
+- [x] ~~Velocidad, dos opciones que cambian algo más que el código: (1) validar la sesión sin preguntarle a Supabase en cada pedido; (2) recordar unos segundos las pantallas ya vistas.~~ Decidido por el propietario el 30/12/2026: se hace la segunda, 30 segundos. La primera no: ahorra unas 45 milésimas y una sesión cerrada en otro aparato seguiría entrando hasta que venza. (velocidad, 26/12/2026)
+
+## Movido el 30/12/2026 desde PENDIENTES.md (puestos de noche y avisos al dejar de participar)
+
+- [x] ~~Media · Entre las 21 y las 24, un puesto en una reunión de hoy deja de figurar: `my_assignment_calendar` compara con `current_date`, que en la base es la fecha UTC.~~ Las 41 funciones que usan `current_date` corren con la hora de Buenos Aires (migración `20270218141400`). (recorrido de las nueve fichas, 29/12/2026)
+- [x] ~~Avisos de pedidos de una reunión privada: quien pierde el acceso porque lo sacan de un puesto, de una participación o de la lista del equipo conserva el aviso, con título, fecha y texto.~~ Ahora lo pierde, también si deja de ser referente del grupo o su cuenta pasa a otra persona (migración `20270218141500`). (revisión de permisos, 30/12/2026)
+- [x] ~~¿Archivar o borrar un equipo que tiene Responsable, o una propuesta de Admin en espera, queda solo para Admin?~~ Sí, decidido por el propietario el 30/12/2026 (migración `20270218141600`). (revisión de permisos, 29/12/2026)
+
+## Movido el 30/12/2026 desde PENDIENTES.md (documentos al día)
+
+Cotejado con el código publicado, sin recorrer las pantallas.
+
+- [x] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) Hecho: en `day-picker.tsx` cada día lleva también su nombre completo.

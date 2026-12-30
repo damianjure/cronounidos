@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { isConfirmed } from "@/lib/confirmed";
@@ -13,6 +14,7 @@ import {
 // Where an account action lands: the ficha or «Por aprobar» it came from (a
 // fixed shape, see safeReturn), otherwise directly to «Por aprobar».
 function back(form: FormData, flag: string): never {
+  if (flag.startsWith("ok=")) revalidatePath("/personas");
   redirect(
     withFlag(safeReturn(form.get("ret"), "/personas?view=por-aprobar"), flag),
   );
@@ -69,6 +71,7 @@ export async function dismissAccountReview(form: FormData) {
     p_user: p.userId,
   });
   if (error) back(form, "error=revision");
+  revalidatePath("/bandeja");
   redirect("/bandeja?ok=cuenta-igual");
 }
 export async function grantPermission(form: FormData) {

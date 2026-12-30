@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
@@ -81,6 +82,7 @@ export async function saveMemberAccess(form: FormData) {
         }`,
       ),
     );
+  revalidatePath("/personas");
   redirect(withFlag(ficha, "ok=ficha"));
 }
 
@@ -113,5 +115,6 @@ export async function deleteMemberAccount(form: FormData) {
     p_confirm: true,
   });
   if (error) redirect(withFlag(fichaPath(null, p.userId), "error=eliminar"));
+  revalidatePath("/personas");
   redirect("/personas?ok=eliminada");
 }

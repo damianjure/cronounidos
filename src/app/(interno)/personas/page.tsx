@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
@@ -67,6 +68,8 @@ type Role = {
 type Membership = { id: string; team_id: string; person_id: string };
 
 export const metadata = { title: "Personas y equipos" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 const namingInfo = z.object({
   canName: z.boolean(),
@@ -373,6 +376,14 @@ export default async function People({
       ...(functionsOfPerson.get(f.person_id) ?? []),
       f,
     ]);
+  // Teams with a Responsable: only Admin deactivates or deletes them.
+  const led = new Set(
+    teams
+      .filter((t) =>
+        references.some((r) => r.label === `Responsable · ${t.name}`),
+      )
+      .map((t) => t.id),
+  );
   const referencesOfPerson = new Map<string, typeof references>();
   for (const r of references)
     referencesOfPerson.set(r.person_id, [
@@ -441,6 +452,7 @@ export default async function People({
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <div>
           <h1>Personas y equipos</h1>
@@ -567,9 +579,15 @@ export default async function People({
                           <summary>Gestionar equipo</summary>
                           <details>
                             <summary>Editar equipo</summary>
-                            <DirectoryForm kind="teams" item={team} />
+                            <DirectoryForm
+                              kind="teams"
+                              item={team}
+                              canDeactivate={canAdmin || !led.has(team.id)}
+                            />
                           </details>
-                          <DeleteForm kind="teams" id={team.id} />
+                          {(canAdmin || !led.has(team.id)) && (
+                            <DeleteForm kind="teams" id={team.id} />
+                          )}
                         </details>
                       )}
                     </>

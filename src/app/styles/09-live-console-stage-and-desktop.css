@@ -68,6 +68,19 @@
   min-height: 48px;
   white-space: nowrap;
 }
+/* «Cerrar reunión» and «Interrumpir reunión» open in the bar: what is inside
+   stays in the card, and «…» keeps its height. */
+.live-actionbar > details {
+  flex: 1;
+  min-width: 0;
+}
+.live-actionbar > details > .button {
+  width: 100%;
+  white-space: normal;
+}
+.live-actionbar:has(> details[open]) {
+  align-items: flex-start;
+}
 
 /* ---- Wireframes: stage view ---- */
 .live-stage {

@@ -43,7 +43,8 @@ export function LiveHeader({
   message: string;
   answersHref: string;
 }) {
-  const { waiting, finished, timing, clock, pendingAnswers } = view;
+  const { waiting, finished, interrupted, timing, clock, pendingAnswers } =
+    view;
   return (
     <>
       <div className="page-heading live-heading">
@@ -59,8 +60,9 @@ export function LiveHeader({
           )}
           <div className="live-meta">
             <p className="muted live-clock" data-waiting={waiting || undefined}>
-              <time>{timeLabel(now, snapshot.timezone)}</time> ·{" "}
-              {finished ? "cerró" : "termina"} {clock(timing.eta)}
+              <time>{timeLabel(now, snapshot.timezone)}</time>
+              {!interrupted &&
+                ` · ${finished ? "cerró" : "termina"} ${clock(timing.eta)}`}
             </p>
             <p
               className="live-sync"

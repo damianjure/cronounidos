@@ -96,7 +96,9 @@ describe("day answers", () => {
 
   it("rejects the same day twice, no days, past days and too many", async () => {
     const past = (
-      await x.w.db.query<{ d: string }>(`select (current_date - 1)::text d`)
+      await x.w.db.query<{ d: string }>(
+        `select ((now() at time zone 'America/Argentina/Buenos_Aires')::date - 1)::text d`,
+      )
     ).rows[0].d;
     for (const args of [
       [[d[7]], [d[7]]],

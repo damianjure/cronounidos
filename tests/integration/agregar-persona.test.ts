@@ -876,8 +876,18 @@ describe("permisos", () => {
            'resolve_team_request','can_read_request_note','tell_person_request_leads','tell_new_lead_of_person_requests')`,
     );
     expect(fns).toHaveLength(16);
+    // Las que usan current_date suman la zona horaria (dia_de_buenos_aires).
     for (const f of fns)
-      expect(f, f.name).toMatchObject({
+      expect(
+        {
+          ...f,
+          config: f.config.replace(
+            ",TimeZone=America/Argentina/Buenos_Aires",
+            "",
+          ),
+        },
+        f.name,
+      ).toMatchObject({
         config: '{"search_path=\\"\\""}',
         anon: false,
       });

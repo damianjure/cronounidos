@@ -21,6 +21,7 @@ export function LiveNowCard({
     focus,
     active,
     finished,
+    interrupted,
     allDone,
     clock,
     heading,
@@ -55,7 +56,7 @@ export function LiveNowCard({
       data-free={focus.free || undefined}
       aria-label="Actividad en curso"
     >
-      {active && (
+      {(active || interrupted) && (
         <p className="live-tag">
           {nowTag}
           {!focus.free && activeTeam ? ` · ${activeTeam}` : ""}

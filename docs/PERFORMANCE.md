@@ -182,3 +182,21 @@ La base pide `/auth/v1/health` una vez por minuto (migración `20270218141000`, 
 
 - El caso dormido es uno solo, pero coincide con los registros del día anterior: comprobar la sesión tardó unos 750 ms tras dos minutos o más sin uso (5 casos).
 - **No se midió una pantalla entera.** Comprobar una sesión hace más trabajo que este pedido: Auth y la API de datos todavía abren sus conexiones a la base en la primera visita, y eso no cambia.
+
+## Nota del 30/12/2026: volver a una pantalla ya vista
+
+**Qué cambió.** Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos y Personas se recuerdan 30 segundos (`unstable_dynamicStaleTime`). Una acción que llama a `revalidatePath` las olvida todas; el editor, que guarda sin redibujarse, avisa con `noteSaved()`.
+
+**Medida local.** Build de producción a 360 px, con una red simulada de 100 ms por viaje. Del toque a ver el contenido, mediana de 4 vueltas:
+
+| Rol | Pantalla | Antes | Después |
+|---|---|---:|---:|
+| Admin | Inicio | 326 ms | 17 ms |
+| Admin | Reuniones | 318 ms | 31 ms |
+| Integrante | Inicio | 326 ms | 41 ms |
+| Integrante | Reuniones | 317 ms | 14 ms |
+
+- **La primera vuelta a Inicio** después de ingresar sigue tardando unos 310 ms: la página con la que arranca la app no queda recordada.
+- **Un cambio propio** hecho en el editor se vio en la lista a los 170 ms de volver, dentro de los 30 segundos.
+- **Al cambiar de cuenta** en el mismo aparato, la segunda persona vuelve a pedir todo.
+- Falta medirlo publicado y en un celular real.
