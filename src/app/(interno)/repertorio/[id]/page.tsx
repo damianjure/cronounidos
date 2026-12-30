@@ -35,6 +35,7 @@ import { UndoCard } from "@/components/music/undo-card";
 import { repertoireUndoOffer } from "@/lib/music/undo";
 import { EmptyState } from "@/components/empty-state";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
+import { MeetingBack } from "@/components/meeting/meeting-back";
 import { SetlistHeader } from "@/components/music/setlist-header";
 import { renderLoadProblem } from "@/components/load-state";
 import { loadMeetingNav, type MeetingNav } from "@/lib/meeting-nav";
@@ -132,6 +133,10 @@ export default async function RepertoirePage({
   if (found.error || !view.success)
     return (
       <>
+        <MeetingBack
+          id={id}
+          volver={query.volver ?? (nav ? "reunion" : undefined)}
+        />
         <h1>Setlist</h1>
         <p className="notice">No tenés acceso al setlist de esta reunión.</p>
       </>
