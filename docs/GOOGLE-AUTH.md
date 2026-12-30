@@ -1,10 +1,28 @@
 # Acceso con Google — ampliación autorizada
 
-20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario; ingreso real y sesión persistente comprobados en Preview para su cuenta. En ese corte Production Google seguía apagado; el estado remoto actual no se revalidó.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
+20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario; ingreso real y sesión persistente comprobados en Preview para su cuenta. En ese corte Production Google seguía apagado.** Al 30/12/2026 el botón está encendido en Production. `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
 
 ## Qué hace
 
-Supabase Auth con PKCE identifica a la persona. La sesión sigue pasando por `getUser`, perfil aprobado, membresía y permisos/RLS existentes. Google por sí mismo no otorga acceso a equipos; una invitación vigente y un correo verificado pueden activar la preaprobación conforme a las reglas de la base, mientras algunos roles siguen requiriendo aprobación administrativa. No se solicitan permisos de Drive, contactos, calendario ni tokens offline. Client Secret no pertenece a Next.js, al cliente ni a `NEXT_PUBLIC_*`.
+Supabase Auth con PKCE identifica a la persona. La sesión sigue pasando por `getUser`, perfil aprobado, membresía y permisos/RLS existentes. Google por sí mismo no otorga acceso a equipos; una invitación vigente y un correo verificado pueden activar la preaprobación conforme a las reglas de la base, mientras algunos roles siguen requiriendo aprobación administrativa. No se solicitan permisos de Drive, contactos, calendario ni tokens offline. Client Secret nunca va al navegador ni a `NEXT_PUBLIC_*`; desde el 30/12/2026 el servidor de la app puede tenerlo (ver abajo).
+
+## Volver a la app y no a Supabase (30/12/2026)
+
+La pantalla de Google nombra el sitio al que devuelve a la persona. Por Supabase es la dirección técnica del proyecto; con este camino es la app. El código está en `src/lib/google-oauth.ts` y `src/app/auth/google/route.ts`.
+
+- **Cuándo se usa:** con `GOOGLE_AUTH_ENABLED=true` y las dos variables `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`, solo en el servidor. Si falta alguna, el ingreso sigue por Supabase como antes.
+- **Volver atrás:** borrar esas dos variables en Vercel y volver a desplegar. No hay migraciones.
+- **Quién abre la sesión:** Supabase, con la identidad firmada por Google (`signInWithIdToken`). Aprobación, invitaciones y permisos no cambian. Con el **mismo** cliente OAuth, la identidad de cada persona es la misma y no se duplican cuentas.
+- **Cuidados:** estado, nonce y PKCE nuevos en cada intento, en una cookie de 10 minutos que el navegador no puede leer por código y que se borra al volver.
+
+Para encenderlo, en este orden:
+
+1. En Google Cloud, cliente **Crono US · Preview**: agregar la URI de redirección `https://unidos.digital/crono/auth/google`, **sin quitar** la de Supabase.
+2. En el mismo cliente, agregar una clave nueva, sin borrar la que usa Supabase. Google no vuelve a mostrar una clave ya creada.
+3. En Vercel, Production: cargar `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (como dato sensible) y volver a desplegar. El propietario pega la clave; nunca por chat.
+4. Probar enseguida: una cuenta que ya entraba con Google conserva su perfil y sus equipos; una cuenta nueva queda pendiente; cancelar vuelve al ingreso.
+
+Google no documenta con todas las letras qué dirección muestra sin verificar la marca: hay que mirarlo. Para que diga «Crono US» con su logo hacen falta las [páginas públicas](producto/PAGINAS-PUBLICAS-GOOGLE-2026-12-30.md).
 
 ## Configuración pendiente, en orden
 
