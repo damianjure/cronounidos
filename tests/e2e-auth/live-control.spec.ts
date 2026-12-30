@@ -174,6 +174,11 @@ commit;`,
     await page
       .getByRole("menuitem", { name: "Soltar el control", exact: true })
       .click();
+    // It asks first: the live is left with nobody.
+    await page
+      .getByRole("dialog", { name: "¿Soltar el control?" })
+      .getByRole("button", { name: "Soltar el control", exact: true })
+      .click();
     await expect(panel).toContainText("El vivo está sin controlador");
     const taken = await second.rpc("take_live_control", {
       p_meeting: meetingId,

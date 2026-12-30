@@ -11,7 +11,7 @@ export async function resolveTeamRequest(
   const a = await requireAccess();
   if (a.state !== "approved")
     return {
-      error: "Necesitás una cuenta aprobada para resolver solicitudes.",
+      error: "Necesitás una cuenta aprobada para resolver pedidos.",
     };
   const parsed = z
     .object({ request: z.uuid(), decision: z.enum(["approve", "reject"]) })
@@ -20,7 +20,7 @@ export async function resolveTeamRequest(
       decision: form.get("decision"),
     });
   if (!parsed.success)
-    return { error: "La solicitud no es válida. Actualizá la página." };
+    return { error: "El pedido no es válido. Actualizá la página." };
   // The RPC rechecks the actor's authority and locks the pending request.
   try {
     const { error } = await a.client.rpc("resolve_team_request", {
@@ -47,7 +47,7 @@ export async function resolveTeamRequest(
   return {
     success:
       parsed.data.decision === "approve"
-        ? "Solicitud aprobada."
-        : "Solicitud rechazada.",
+        ? "Pedido aprobado."
+        : "Pedido rechazado.",
   };
 }

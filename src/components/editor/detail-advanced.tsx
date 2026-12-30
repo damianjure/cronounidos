@@ -54,7 +54,7 @@ export function DetailAdvanced({
                 !(await confirm({
                   title: "¿Aplicar la definición actual a esta actividad?",
                   description:
-                    "Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
+                    "Los valores incompatibles se quitarán del borrador. Lo publicado no cambia hasta publicar.",
                   confirmLabel: "Aplicar definición",
                   cancelLabel: "Mantener la actual",
                 }))

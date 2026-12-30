@@ -1,7 +1,11 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  confirms: [] as unknown[],
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({
@@ -10,6 +14,12 @@ vi.mock("@/lib/auth", () => ({
 }));
 vi.mock("@/lib/directory-invitation", () => ({
   sendDirectoryInvitation: vi.fn(),
+}));
+vi.mock("@/components/confirm-form", () => ({
+  ConfirmForm: (props: { confirm: unknown; children: ReactNode }) => {
+    m.confirms.push(props.confirm);
+    return createElement("form", null, props.children);
+  },
 }));
 import {
   cancelDirectoryInvitation,
@@ -84,6 +94,15 @@ it("the buttons for a live invitation, and the message for a cancelled one", () 
   const html = renderToStaticMarkup(createElement(InvitationActions, { id }));
   expect(html).toContain("Renovar 30 días");
   expect(html).toContain("Cancelar invitación");
+  // Cancelling cannot be undone, so it asks first; renewing does not.
+  expect(m.confirms).toEqual([
+    expect.objectContaining({
+      title: "¿Cancelar la invitación?",
+      confirmLabel: "Cancelar invitación",
+      cancelLabel: "Volver",
+      destructive: true,
+    }),
+  ]);
   expect(html.match(/name="requestId"/g)).toHaveLength(2);
   const cancelled = renderToStaticMarkup(
     createElement(DirectoryRequestControls, {

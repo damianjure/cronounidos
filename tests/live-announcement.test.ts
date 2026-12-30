@@ -25,7 +25,7 @@ describe("what a screen reader hears during the live", () => {
 
   it("says when it stops, and nothing before it starts", () => {
     expect(liveAnnouncement({ ...running, status: "interrupted" })).toBe(
-      "La jornada está interrumpida.",
+      "La reunión está interrumpida.",
     );
     expect(liveAnnouncement({ ...running, status: "finished" })).toBe(
       "La reunión terminó.",

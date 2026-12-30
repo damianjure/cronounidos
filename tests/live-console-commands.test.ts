@@ -21,7 +21,7 @@ afterEach(uninstall);
 
 const NEXT = "Siguiente: Prédica";
 const BUSY = "Procesando…";
-const STALE = "Respuesta no recibida";
+const STALE = "No llegó la respuesta";
 const reads = () => world.read.mock.calls.length;
 const sent = () => world.actions.operateLive.mock.calls.map(([c]) => c);
 const controlling = () => ({
@@ -127,7 +127,16 @@ it("the menu finishes a block, syncs, releases and opens its dialogs", async () 
   const before = reads();
   await select("sync");
   expect(reads()).toBe(before + 1);
+  // Releasing leaves the live with nobody: it asks before doing it.
   await select("release");
+  expect(openDialogs()).toEqual(["¿Soltar el control?"]);
+  expect(world.actions.controlLive).not.toHaveBeenCalled();
+  await screen.press("Volver");
+  expect(openDialogs()).toEqual([]);
+  expect(world.actions.controlLive).not.toHaveBeenCalled();
+  await select("release");
+  await screen.press("Soltar el control");
+  expect(openDialogs()).toEqual([]);
   expect(world.actions.controlLive).toHaveBeenLastCalledWith(
     MEETING,
     "release",
@@ -400,17 +409,17 @@ it("resumes with the chosen activity and minutes, and closes for good only after
     },
   };
   const screen = await console_({ status: "interrupted" });
-  const panel = () => [screen.labelled("Reanudar la jornada")];
+  const panel = () => [screen.labelled("Reanudar la reunión")];
   const one = (type: string, index = 0) =>
     findAll(panel(), (n) => n.type === type)[index];
   await screen.call(one("select"), "onChange", {
     target: { value: uid(10) },
   });
   await screen.call(one("input"), "onChange", { target: { value: "5" } });
-  await screen.press("Reanudar la jornada");
+  await screen.press("Reanudar la reunión");
   expect(world.actions.resumeLive).toHaveBeenCalledWith(MEETING, uid(10), 300);
   expect(one("select").props.value).toBe("");
-  const closeButton = "Cerrar jornada definitivamente";
+  const closeButton = "Cerrar reunión definitivamente";
   expect(screen.button(closeButton).props.disabled).toBe(true);
   await screen.press(closeButton);
   expect(world.actions.closeInterruptedLive).not.toHaveBeenCalled();

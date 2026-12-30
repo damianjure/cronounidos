@@ -68,7 +68,7 @@
   min-height: 48px;
   white-space: nowrap;
 }
-/* «Cerrar reunión» and «Interrumpir jornada» open in the bar: what is inside
+/* «Cerrar reunión» and «Interrumpir reunión» open in the bar: what is inside
    stays in the card, and «…» keeps its height. */
 .live-actionbar > details {
   flex: 1;

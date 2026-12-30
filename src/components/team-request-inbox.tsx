@@ -25,7 +25,7 @@ function Answer({
       <form
         className={bandeja ? "editor-toolbar" : undefined}
         action={action}
-        aria-label={`Resolver solicitud de ${row.personName} para ${row.teamName}`}
+        aria-label={`Resolver pedido de ${row.personName} para ${row.teamName}`}
         aria-busy={pending}
       >
         <input type="hidden" name="request" value={row.id} />
@@ -99,13 +99,13 @@ export function JoinRequestCard({
 export function TeamRequestInbox({ rows, error }: TeamRequestInboxData) {
   return (
     <section className="panel" aria-labelledby="team-requests-title">
-      <h2 id="team-requests-title">Solicitudes para sumarse a equipos</h2>
+      <h2 id="team-requests-title">Pedidos para sumarse a equipos</h2>
       {error ? (
         <p role="alert" className="notice error">
           {error}
         </p>
       ) : rows.length === 0 ? (
-        <p className="muted">No hay solicitudes pendientes.</p>
+        <p className="muted">No hay pedidos pendientes.</p>
       ) : (
         <ul className="member-list">
           {rows.map((row) => (

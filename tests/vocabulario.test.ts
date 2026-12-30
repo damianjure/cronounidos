@@ -174,6 +174,32 @@ describe("vocabulario visible", () => {
     ).toEqual([]);
   });
 
+  // Revisión de todos los textos (30/12/2026).
+  it("el evento es «reunión», no «jornada»", () => {
+    expect(offenders(/\b[Jj]ornadas?\b/)).toEqual([]);
+  });
+
+  it("lo que se arma es el «programa»: ni «cronograma» ni «agenda publicada»", () => {
+    // Queda en la ruta, en identificadores y en la demostración de /demo.
+    expect(
+      offenders(
+        /\b([Ee]l|[Uu]n|[Ee]ste|[Dd]el|[Vv]er|[Ee]ditar|[Pp]ublicar|de) cronogramas?\b|agenda publicada|["«>]Cronograma["»<]/,
+      ).filter((line) => !line.includes("src/app/demo/")),
+    ).toEqual([]);
+  });
+
+  it("dos horarios que se pisan son un «choque de horario»", () => {
+    expect(offenders(/\b[Ss]olapamientos?\b/)).toEqual([]);
+  });
+
+  it("para entrar se usa la «contraseña»; «clave» es solo la de ProDeck", () => {
+    expect(
+      offenders(/\b([Cc]ambiar la|La|tenés) clave\b/).filter(
+        (line) => !/prodeck/i.test(line),
+      ),
+    ).toEqual([]);
+  });
+
   it("«Administración» solo es título de sección; el rol se llama «Admin»", () => {
     const allowed = [
       "lib/nav.ts", // ítem de menú de la sección

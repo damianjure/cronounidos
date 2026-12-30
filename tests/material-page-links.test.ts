@@ -29,11 +29,11 @@ import { removeLink } from "../src/app/(interno)/material/[id]/actions";
 const MEETING = "50000000-0000-4000-8000-000000000001";
 const BLOCK = "60000000-0000-4000-8000-000000000001";
 const LINK = "70000000-0000-4000-8000-000000000001";
-const mount = (view: unknown, canLink = true) => {
+const mount = (view: unknown, canLink = true, code = "42501") => {
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "get_material")
       return view === null
-        ? { data: null, error: { code: "42501", message: "Forbidden" } }
+        ? { data: null, error: { code, message: "Forbidden" } }
         : { data: view, error: null };
     if (name === "list_block_links")
       return {
@@ -75,6 +75,14 @@ it("S8: the no-access state has a way back to Recursos", async () => {
   const html = await render();
   expect(html).toContain("lo ven Multimedia");
   expect(html).toContain('href="/recursos?tab=materiales"');
+  expect(html).not.toContain("Reintentar");
+});
+it("a failed read is not told as a lack of permission, and can be retried", async () => {
+  mount(null, true, "XX000");
+  const html = await render();
+  expect(html).toContain("No se pudo cargar el material. Reintentá.");
+  expect(html).toContain("Reintentar</button>");
+  expect(html).not.toContain("lo ven Multimedia");
 });
 
 const view = {

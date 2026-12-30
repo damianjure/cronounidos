@@ -8,7 +8,7 @@ export function liveAnnouncement(state: {
   mine?: boolean;
 }) {
   if (state.status === "finished") return "La reunión terminó.";
-  if (state.status === "interrupted") return "La jornada está interrumpida.";
+  if (state.status === "interrupted") return "La reunión está interrumpida.";
   if (state.status !== "running") return "";
   const now = state.now
     ? `Ahora: ${state.now}${state.part ? `, ${state.part}` : ""}${state.mine ? ", te toca" : ""}.`

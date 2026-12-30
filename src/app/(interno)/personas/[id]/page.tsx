@@ -27,7 +27,7 @@ import {
   type PersonLinkTarget,
 } from "@/components/invitaciones/person-link";
 import { InvitationList, type LinkRow } from "@/components/team-invitations";
-import { DELIVERY_NOTE, memberLinkState } from "@/lib/invitations";
+import { memberLinkState } from "@/lib/invitations";
 import { personInvitationLine } from "@/lib/person-invitation";
 import { readPersonPrivate } from "@/lib/person-private";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
@@ -75,7 +75,10 @@ function SheetHelp({
         {invited && (
           <>
             <dt>Invitación</dt>
-            <dd>{DELIVERY_NOTE} Renovar no manda otro correo.</dd>
+            <dd>
+              Que figure enviada no asegura que el correo haya llegado. Renovar
+              no manda otro correo.
+            </dd>
           </>
         )}
         {account && (

@@ -315,7 +315,7 @@ const STEPS = [
   },
   {
     title: "Sumá tu foto y teléfono.",
-    text: "Lo ven solo los líderes de tu equipo.",
+    text: "El teléfono lo ve solo Admin. Vos elegís si los demás ven tu foto.",
   },
   {
     title: "Agregala a la pantalla del celular.",

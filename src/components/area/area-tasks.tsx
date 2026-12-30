@@ -324,13 +324,20 @@ export function AreaTasks({
                 )}
                 <details className="page-help">
                   <summary>Cómo funciona</summary>
-                  <p className="muted">
-                    Cambiar el texto, la nota o las personas de una tarea lista
-                    la vuelve a pendiente y avisa a las asignadas. Cancelar la
-                    saca de la preparación y de los recordatorios, y queda en el
-                    historial; se avisa a quienes la tenían. Eliminar es para
-                    tareas creadas por error.
-                  </p>
+                  <dl className="facts">
+                    <dt>Cambiar una tarea lista</dt>
+                    <dd>
+                      Si tocás el texto, la nota o las personas, vuelve a
+                      pendiente y se avisa.
+                    </dd>
+                    <dt>Cancelar</dt>
+                    <dd>
+                      Deja de contar y de recordarse, pero queda en
+                      «Canceladas». Se avisa a quienes la tenían.
+                    </dd>
+                    <dt>Eliminar</dt>
+                    <dd>Solo si se creó por error. También se avisa.</dd>
+                  </dl>
                 </details>
               </details>
             )}

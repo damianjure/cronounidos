@@ -188,7 +188,7 @@ export function CalendarSubscription({
         <summary>Cómo funciona</summary>
         <dl className="facts">
           <dt>Mi calendario</dt>
-          <dd>Solo tuyo. Lo que no respondiste figura como tentativo.</dd>
+          <dd>Solo tuyo. Lo que no respondiste figura sin confirmar.</dd>
           <dt>De la iglesia</dt>
           <dd>Sin borradores, reuniones de equipo ni nombres.</dd>
           <dt>El enlace</dt>

@@ -541,5 +541,5 @@ export const noticeErrorMessages: Record<string, string> = {
     "Ya hay un pedido de cambio esperando para esa asignación.",
   resuelto: "Ese pedido de cambio ya fue resuelto o la asignación cambió.",
   disponibilidad:
-    "Esa persona no puede ese día. Elegí otra o anotá el motivo en Puestos.",
+    "Esa persona no puede ese día. Elegí otra o anotá el motivo en Personas.",
 };

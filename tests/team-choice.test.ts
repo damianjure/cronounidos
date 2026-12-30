@@ -49,7 +49,7 @@ it("announces the result: sent as status, failure as alert", async () => {
   m.rpc.mockResolvedValue({ data: info, error: null });
   expect(
     renderToStaticMarkup(await TeamChoice({ notice: "enviado" })),
-  ).toContain('role="status"');
+  ).toContain('role="status">Pedido enviado<');
   expect(renderToStaticMarkup(await TeamChoice({ notice: "error" }))).toContain(
     'role="alert"',
   );
@@ -59,17 +59,17 @@ it("renders a modal that confirms requests and makes withdrawal explicit", async
   const html = renderToStaticMarkup(await TeamChoice({}));
   expect(html).toContain('aria-modal="true"');
   expect(html).toContain("Confirmá tu pedido");
-  expect(html).toContain("Retirar solicitudes");
+  expect(html).toContain("Retirar pedidos");
   expect(html).toContain(
     "Sin equipos marcados, se retiran tus pedidos pendientes.",
   );
-  expect(html).toContain("Revisar solicitud");
+  expect(html).toContain("Revisar pedido");
 });
 it("does not show the old generic success notice for a zero-row result", async () => {
   m.rpc.mockResolvedValue({ data: info, error: null });
   const html = renderToStaticMarkup(
     await TeamChoice({ notice: "sin-cambios" }),
   );
-  expect(html).toContain("No se creó una solicitud nueva");
+  expect(html).toContain("No se creó un pedido nuevo");
   expect(html).not.toContain("Listo: pedimos esos equipos");
 });

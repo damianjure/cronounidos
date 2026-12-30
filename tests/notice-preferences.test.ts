@@ -21,7 +21,7 @@ it("renders the three approved switches, the same for everybody", async () => {
   let at = -1;
   for (const text of [
     "Correos",
-    "Elegí qué te llega por correo. En Avisos ves todo igual.",
+    "Elegí qué te llega por correo. En la Bandeja ves todo igual.",
     "Lo que me toca",
     "Asignaciones, cambios y el recordatorio del día anterior.",
     "Pedidos y respuestas",

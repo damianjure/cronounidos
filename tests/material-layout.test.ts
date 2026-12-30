@@ -164,7 +164,7 @@ it("the intro paragraph moves into a folded «Cómo funciona»", async () => {
   const html = await render();
   expect(html).toContain("<summary>Cómo funciona</summary>");
   const help = html.indexOf("<summary>Cómo funciona</summary>");
-  const para = html.indexOf("hasta que lo marques como preparado");
+  const para = html.indexOf("se avisa a quienes preparan el material");
   expect(para).toBeGreaterThan(help);
   // The page-heading no longer carries it.
   expect(html.indexOf("<h1")).toBeLessThan(help);

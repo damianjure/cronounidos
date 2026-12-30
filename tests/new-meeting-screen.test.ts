@@ -169,7 +169,7 @@ describe("short texts", () => {
       h(NewMeetingForm, { types: [], series: [], templates: [] }),
     );
     for (const text of [
-      "Programa · Personas · Publicar",
+      "Armás el programa, sumás a las personas y la publicás.",
       "Todavía no hay plantillas.",
     ]) {
       expect(beforeFold(html)).not.toContain(text);

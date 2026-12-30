@@ -494,7 +494,6 @@ export async function buildHome(
     forYouList,
     nearby,
     hasMeetings,
-    quiet,
     showSetup,
     showAfter,
     serves,

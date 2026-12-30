@@ -93,7 +93,7 @@ function LiveFollowBody({
         </p>
         <h2>
           {view.status === "interrupted"
-            ? "La jornada está interrumpida"
+            ? "La reunión está interrumpida"
             : (view.now?.name ??
               (view.status === "ready"
                 ? "Todavía no empezó"

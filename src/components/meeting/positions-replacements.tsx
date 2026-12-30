@@ -41,9 +41,9 @@ export function PositionsReplacements({
       <details className="page-help">
         <summary>Cómo funcionan los reemplazos</summary>
         <p>
-          Si alguien no puede seguir, el puesto queda sin cubrir hasta que una
-          persona concreta acepta. Una propuesta por vez; si la persona no tiene
-          cuenta, registrá el reemplazo a mano.
+          Si alguien no puede seguir, su puesto queda sin cubrir hasta que otra
+          persona acepte. Se propone a una por vez; si no tiene cuenta, registrá
+          el reemplazo a mano.
         </p>
       </details>
       <ul className="member-list">

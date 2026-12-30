@@ -126,7 +126,7 @@ describe("reviewPanelState", () => {
       });
       expect(state.showSubmit).toBe(false);
       expect(state.submitNote).toBe(
-        "Primero editá el cronograma: no hay cambios para revisar.",
+        "Primero editá el programa: no hay cambios para revisar.",
       );
     },
   );
@@ -176,7 +176,7 @@ describe("review actions", () => {
     });
     await expect(submitForReview(meeting, 4)).resolves.toEqual({
       ok: false,
-      message: "Primero editá el cronograma: no hay cambios para revisar.",
+      message: "Primero editá el programa: no hay cambios para revisar.",
     });
   });
   it("send the saved version and return the review", async () => {

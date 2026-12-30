@@ -44,13 +44,13 @@ describe("ventana de publicación", () => {
         positions: { unassigned: 2, pending: 1, criticalUnassigned: 1 },
       }).review,
     ).toEqual([
-      "1 solapamiento de horario",
+      "1 choque de horario",
       "1 puesto crítico sin asignar",
       "1 puesto sin asignar",
       "1 pendiente",
     ]);
     expect(describePublish({ ...base, overlaps: 2 }).review).toEqual([
-      "2 solapamientos de horario",
+      "2 choques de horario",
     ]);
   });
   it("sin pendientes no hay lista", () => {
@@ -112,7 +112,7 @@ describe("publicar con fecha nueva", () => {
     ]);
     // Everyone answers again, so «por confirmar» would be noise.
     expect(text.review).toEqual([
-      "1 solapamiento de horario",
+      "1 choque de horario",
       "2 puestos sin asignar",
     ]);
   });
