@@ -7,6 +7,7 @@ El propietario pidió ver todos los mensajes de WhatsApp y los correos, y aprob�
 - **Correos en Tinta,** con una sola banda para todos. Los de seguridad ya no se distinguen por el color, sino por su texto.
 - **Asuntos parejos:** qué pasó, qué reunión y qué día. «Venció la de…» pasa a «Venció la invitación de…» y «Tu feedback en Crono US», a «Te piden tu opinión».
 - **WhatsApp:** la invitación de equipo saluda y el PDF del programa lleva la reunión y la fecha. Los demás mensajes quedan como están.
+- **Ícono de la app en Tinta,** con el mismo reloj, sin esperar el logo («Sí, pasá el ícono a Tinta»).
 
 ## Invitar a varios de una vez — 29/12/2026
 

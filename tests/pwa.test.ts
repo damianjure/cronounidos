@@ -26,14 +26,14 @@ function worker(prefix = "", cached = true) {
       "chrono-public-shell:root:v5",
       "chrono-public-shell:root:v6",
       "chrono-public-shell:root:v7",
-      "chrono-public-shell:root:v8",
+      "chrono-public-shell:root:v9",
       "chrono-public-shell:crono:v2",
       "chrono-public-shell:crono:v3",
       "chrono-public-shell:crono:v4",
       "chrono-public-shell:crono:v5",
       "chrono-public-shell:crono:v6",
       "chrono-public-shell:crono:v7",
-      "chrono-public-shell:crono:v8",
+      "chrono-public-shell:crono:v9",
     ]),
     delete: vi.fn(async (key: string) => key.length > 0),
     match: vi.fn(async () => new Response("Offline público")),
@@ -96,7 +96,7 @@ it("activación elimina versiones viejas y toma control", async () => {
   expect(w.caches.delete).toHaveBeenCalledWith("chrono-public-shell:root:v3");
   expect(w.caches.delete).toHaveBeenCalledWith("chrono-public-shell:root:v4");
   expect(w.caches.delete).not.toHaveBeenCalledWith(
-    "chrono-public-shell:root:v8",
+    "chrono-public-shell:root:v9",
   );
   expect(w.self.clients.claim).toHaveBeenCalledOnce();
 });
@@ -131,7 +131,7 @@ it("navegación usa red; si falla usa fallback público, nunca documento autenti
   const response = (await pending) as Response;
   expect(await response.text()).toBe("Offline público");
   expect(w.caches.match).toHaveBeenCalledWith("/offline.html", {
-    cacheName: "chrono-public-shell:root:v8",
+    cacheName: "chrono-public-shell:root:v9",
   });
 });
 it("logout elimina solo las cachés propias, sin afectar otras aplicaciones", async () => {
@@ -152,7 +152,7 @@ it("logout elimina solo las cachés propias, sin afectar otras aplicaciones", as
     "chrono-public-shell:root:v5",
     "chrono-public-shell:root:v6",
     "chrono-public-shell:root:v7",
-    "chrono-public-shell:root:v8",
+    "chrono-public-shell:root:v9",
   ]);
 });
 it("/crono instala fallback dentro del prefijo y conserva cachés ajenas", async () => {
@@ -183,10 +183,10 @@ it("/crono instala fallback dentro del prefijo y conserva cachés ajenas", async
   w.handlers.get("message")!({ data: "LOGOUT", waitUntil });
   await pending;
   expect(w.caches.delete.mock.calls.map((c) => c[0])).toContain(
-    "chrono-public-shell:crono:v8",
+    "chrono-public-shell:crono:v9",
   );
   expect(w.caches.delete).not.toHaveBeenCalledWith(
-    "chrono-public-shell:root:v8",
+    "chrono-public-shell:root:v9",
   );
   expect(w.caches.delete).not.toHaveBeenCalledWith("otra-app-cache");
 });
@@ -220,7 +220,7 @@ it("/crono usa su fallback público sin cachear navegación privada", async () =
   });
   expect(await ((await pending) as Response).text()).toBe("Offline público");
   expect(w.caches.match).toHaveBeenCalledWith("/crono/offline.html", {
-    cacheName: "chrono-public-shell:crono:v8",
+    cacheName: "chrono-public-shell:crono:v9",
   });
   expect(w.cache.addAll).not.toHaveBeenCalled();
 });
@@ -256,7 +256,7 @@ it.each(["", "/crono"])(
     expect(((await pending) as Response).status).toBe(503);
     expect(w.caches.open).not.toHaveBeenCalled();
     expect(w.caches.match).toHaveBeenLastCalledWith(`${prefix}/offline.html`, {
-      cacheName: `chrono-public-shell:${prefix ? "crono" : "root"}:v8`,
+      cacheName: `chrono-public-shell:${prefix ? "crono" : "root"}:v9`,
     });
   },
 );
