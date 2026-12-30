@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
 
 // The whole Setlist page, as each area receives it.
-const m = vi.hoisted(() => ({ access: vi.fn(), songs: [] as unknown[] }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  songs: [] as unknown[],
+  nav: true,
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -18,7 +22,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/meeting-nav", async (original) => ({
   ...(await original<typeof import("@/lib/meeting-nav")>()),
   loadMeetingNav: async () => ({
-    kind: "loaded",
+    kind: m.nav ? "loaded" : "not-found",
     data: {
       title: "Domingo ficticio",
       date: "2027-01-03",
@@ -89,6 +93,28 @@ const shared = (songId: string) => ({
 });
 beforeEach(() => {
   m.songs = [];
+  m.nav = true;
+});
+
+describe("Setlist sin acceso, abierto por la dirección", () => {
+  const REFUSED = "No tenés acceso al setlist de esta reunión.";
+  it("vuelve a la reunión cuando la persona puede verla", async () => {
+    const html = await render(null);
+    expect(html).toContain(REFUSED);
+    expect(html).toMatch(
+      new RegExp(
+        `<a class="back-link" href="/cronograma/${uid(1)}">.*?Reunión</a>`,
+      ),
+    );
+  });
+  it("sin acceso tampoco a la reunión, vuelve a la lista", async () => {
+    m.nav = false;
+    const html = await render(null);
+    expect(html).toContain(REFUSED);
+    expect(html).toMatch(
+      /<a class="back-link" href="\/cronograma">.*?Reuniones<\/a>/,
+    );
+  });
 });
 
 describe("Setlist sin canciones", () => {

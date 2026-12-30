@@ -49,6 +49,9 @@ export type MeetingContents = {
   blocks: BlockSummary[];
   /** Reasons the meeting still lacks something; «Sin enlace» is never one. */
   missing: string[];
+  /** False when the reader cannot open its Setlist: the count goes without a
+   * link. Unset when it is not known, and the page itself answers. */
+  opensSetlist?: boolean;
 };
 
 export type ContentsInput = {

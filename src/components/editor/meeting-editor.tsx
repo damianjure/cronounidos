@@ -29,6 +29,7 @@ import { useCatalogAdditions } from "./use-catalog-additions";
 import { useEditSheet } from "./use-edit-sheet";
 import { usePublishFlow } from "./use-publish-flow";
 import { useDuplicateMeeting } from "./use-duplicate-meeting";
+import { CancelMeetingForm } from "./cancel-meeting-form";
 import { EditorMetadata } from "./editor-metadata";
 import { useBlockActions } from "./use-block-actions";
 import { EditorTimeline } from "./editor-timeline";
@@ -74,6 +75,8 @@ export function MeetingEditor({
   live = false,
   headerNotes,
   shareAction,
+  liveAction,
+  cancellable = null,
   statusLine,
   missing = null,
   userId = null,
@@ -115,6 +118,10 @@ export function MeetingEditor({
   headerNotes?: React.ReactNode;
   // «Compartir programa» inside «Más acciones», when the person can share.
   shareAction?: React.ReactNode;
+  /** Parallel program: its way into the live, right under the title. */
+  liveAction?: React.ReactNode;
+  /** Parallel program: it is in no list, so it is cancelled from here. */
+  cancellable?: { past: boolean } | null;
   /** «Qué falta»: the coverage line under the title (Preparar › Programa). */
   statusLine?: React.ReactNode;
   /** Open posts and tasks; null when they are not known (or in the demo). */
@@ -328,6 +335,17 @@ export function MeetingEditor({
       meetingId={snapshot.meetingId}
       duplicateSheet={duplicateSheet}
       templateSheet={templateSheet}
+      cancelAction={
+        cancellable && (
+          <CancelMeetingForm
+            id={snapshot.meetingId}
+            version={snapshot.version}
+            published={!!snapshot.publishedRevisionId}
+            past={cancellable.past}
+            publicLink={false}
+          />
+        )
+      }
     />
   );
   // «Modo práctica» says it under the title, through `statusLine`.
@@ -419,10 +437,16 @@ export function MeetingEditor({
         publish={publish}
         backLink={backLink}
         series={series}
-        headerNotes={headerNotes}
+        headerNotes={
+          <>
+            {mobile && liveAction}
+            {headerNotes}
+          </>
+        }
         tabs={tabs}
         statusLine={
           <>
+            {!mobile && liveAction}
             {(!missing || !lacksSomething) && statusLine}
             <MissingCard items={missing} activities={lacking} />
           </>
