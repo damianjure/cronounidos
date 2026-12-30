@@ -22,6 +22,12 @@ vi.mock("@/components/editor/creation-notices", async () => ({
 vi.mock("@/components/ui/button", async () => ({
   Button: (await import("./helpers/hook-host")).stub("Button"),
 }));
+vi.mock("@/components/account-sheet", async () => ({
+  SheetDialog: (await import("./helpers/hook-host")).stub("SheetDialog"),
+}));
+vi.mock("@/components/draft-form", async () => ({
+  DraftForm: (await import("./helpers/hook-host")).stub("DraftForm"),
+}));
 vi.mock("@/components/form-feedback", () => ({
   useFormFeedback: () => ({ ref: null, attrs: () => ({}), error: () => null }),
 }));
@@ -111,6 +117,24 @@ describe("marking the teams", () => {
     ]);
     expect(calls.filter((c) => c === "from:teams")).toHaveLength(1);
   });
+});
+
+it("«Para» starts empty with words that also fit the Pastors of the list", () => {
+  const s = mount(() =>
+    open(
+      NewRequestSheet({
+        userId: "me",
+        data: {
+          meetings: [],
+          teams: [{ id: SOUND, name: "Sonido" }],
+          pastors: [{ user_id: "ana", name: "Ana" }],
+          gaps: Promise.resolve([]),
+        },
+      }),
+    ),
+  );
+  const [to] = findAll(s.output, (n) => n.props.name === "to");
+  expect(textOf(to)).toBe("Elegí a quiénSonidoPastor · Ana");
 });
 
 describe("choosing who it is for", () => {
@@ -311,7 +335,7 @@ describe("the private meeting of a team", () => {
     expect(state()).toEqual({
       off: true,
       alert: [
-        "Nadie de Sonido puede ver esta reunión: el pedido no le llegaría a nadie. Primero el equipo tiene que aceptar la invitación, o elegí otra reunión.",
+        "Nadie de Sonido puede ver esta reunión: el pedido no le llegaría a nadie. Invitá al equipo y esperá a que acepte, o elegí otra reunión.",
       ],
     });
     await choose(`user:${PASTOR}`);
