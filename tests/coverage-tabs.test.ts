@@ -62,7 +62,7 @@ it("la leyenda y la aclaración quedan plegadas en «Cómo funciona»", () => {
   );
   expect(full).toMatch(/<details[^>]*>\s*<summary>Cómo funciona/);
   expect(full).toContain(
-    "Los opcionales no cuentan. Con un crítico pendiente no hay verde.",
+    "Los puestos opcionales no cuentan. Si falta confirmar uno crítico, nunca se ve en verde.",
   );
 });
 it("«Para atender» trae el porcentaje de cada reunión sin cambiar el cálculo", () => {

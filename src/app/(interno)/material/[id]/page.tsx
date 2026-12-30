@@ -394,8 +394,9 @@ export default async function Material({
       <details className="page-help">
         <summary>Cómo funciona</summary>
         <p>
-          Lo recibido por actividad. «En preparación» hasta que lo marques como
-          preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
+          Cada actividad está en «Nuevo» hasta que la marques como preparada. Si
+          algo cambia, vuelve a «Nuevo» y se avisa a quienes preparan el
+          material.
         </p>
       </details>
     </>

@@ -462,8 +462,8 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
           <details className="page-help">
             <summary>Cómo funciona</summary>
             <p>
-              Un enlace no cambia los permisos del proveedor: compartí el
-              archivo con tu equipo desde Drive o Canva.
+              Agregar el enlace no da acceso al archivo: compartilo con tu
+              equipo desde Drive o Canva.
             </p>
           </details>
         )}

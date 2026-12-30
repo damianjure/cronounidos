@@ -104,10 +104,9 @@ export function TeamFormations({
           </dd>
           <dt>Consultar</dt>
           <dd>
-            Al preparar una reunión, en la pestaña Disponibilidad, «Consultar a
-            esta formación» le manda la consulta a cada persona con su función.
-            Si dice que puede, queda asignada. La formación sola no asigna a
-            nadie.
+            Preguntale a la formación desde Disponibilidad, o con «Usar una
+            formación» en la reunión. Quien puede queda en su puesto, si está
+            libre. La formación sola no asigna a nadie.
           </dd>
         </dl>
       </details>

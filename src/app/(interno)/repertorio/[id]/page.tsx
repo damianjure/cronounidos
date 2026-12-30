@@ -716,9 +716,9 @@ async function MusicScreen({
             <details className="page-help">
               <summary>Cómo funciona</summary>
               <p className="muted">
-                Al compartir avisamos a Multimedia y al resto de la reunión. Lo
-                que falte no lo frena. Los cifrados y las notas internas quedan
-                en Música.
+                Al compartir avisamos a Multimedia y al resto de la reunión.
+                Podés compartir aunque falten datos, pero no sin canciones. Los
+                cifrados y las notas internas quedan en Música.
               </p>
             </details>
           )}

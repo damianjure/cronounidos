@@ -1829,3 +1829,13 @@ Aprobados por el propietario sobre el antes y después.
 - **Personas de la reunión, con cambios sin publicar:** quien edita lee «Hay cambios sin publicar. En Programa figura 10:30–12:50.» bajo las pestañas. La hora va solo si cambió, y el día también.
 - **Recursos, «＋» de una canción:** el aviso nombra la reunión y ofrece «Deshacer». Si alguien cambió la reunión mientras tanto, no quita nada y lo dice.
 - **Reportes › Puntualidad:** las diferencias van con palabras («42 min antes», «12 min menos», «En hora», «Lo previsto»), nunca con signo.
+
+## Textos de «Cómo funciona» — 30/12/2026
+
+Aprobados por el propietario sobre la tabla de antes y después. El texto vigente es el del código; estas son las decisiones:
+
+- **La ayuda nombra lo que la pantalla muestra:** los estados y botones se citan con su nombre exacto («Nuevo», «Usar una formación»). Si cambia el botón, cambia la ayuda.
+- **Tareas** y **Ajustes › Aplicar a reuniones existentes** van como término y explicación, una consecuencia por término.
+- **Editar contacto** no lleva ayuda: solo la ve quien ya puede editar.
+- **Personas de la reunión** dice que los puestos se ven al instante y el contenido de cada equipo, al publicar.
+- **El rol** se escribe «Coordinador de reunión», nunca «el Coordinador» solo.

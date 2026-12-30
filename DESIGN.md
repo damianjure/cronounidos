@@ -260,7 +260,7 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
 **Texto explicativo**
 - Cada pantalla muestra como máximo una frase que dice qué se hace ahí, con el verbo primero y sin explicar el sistema («Proponé a alguien para cubrir el puesto»).
 - El cómo funciona, los casos raros y los «qué pasa si» van en un pliegue cerrado (`details.page-help`), y la explicación siempre después del estado vacío o de la acción.
-- El título del pliegue es «Cómo funciona», corto y fijo, siempre. «Cuándo pasa» solo aparece si la pantalla tiene una regla de tiempo real (plazos, recordatorios, caducidad); si no la hay, no se agrega. Sin títulos largos tipo «Cómo se actualizan los puestos y su cobertura».
+- El título del pliegue es «Cómo funciona», corto y fijo, siempre. «Cuándo pasa» solo aparece si la pantalla tiene una regla de tiempo real (plazos, recordatorios, caducidad); si no la hay, no se agrega. Sin títulos largos tipo «Cómo se actualizan los puestos y su cobertura». Única excepción (30/12/2026): en Personas de la reunión, donde hay varios pliegues juntos, cada uno dice de qué trata («Cómo funcionan los reemplazos», «Cómo se detectan», «Cómo cuentan en la cobertura»).
 - No se repite lo que la pantalla ya muestra: si cada fila dice «0 de 2 confirmados», no hace falta una frase que lo cuente.
 - Prueba: si quitás el párrafo y se sigue entendiendo qué tocar, se pliega o se borra.
 
