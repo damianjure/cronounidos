@@ -12,6 +12,13 @@ export type AccountReview = {
   rejectedAt: string | null;
 };
 
+/**
+ * What `request_account_review` (SQL) writes as `person` when the account has
+ * no name. Notices from before 20270218140800 say «Una cuenta suspendida», so
+ * it is compared as a prefix. Change it here and in that function together.
+ */
+export const UNNAMED_ACCOUNT = "Una cuenta";
+
 type Profile = {
   display_name: string | null;
   email: string | null;
@@ -68,13 +75,12 @@ export async function loadAccountReviews(
     const profile = (
       Array.isArray(row.profiles) ? row.profiles[0] : row.profiles
     ) as Profile;
-    // Notices from before named nobody: «Una cuenta suspendida».
-    const named = asked && !asked.startsWith("Una cuenta") ? asked : null;
+    const named = asked && !asked.startsWith(UNNAMED_ACCOUNT) ? asked : null;
     return [
       {
         userId: id,
         personId: profile?.person_id ?? null,
-        name: named ?? (profile?.display_name || "Una cuenta"),
+        name: named ?? (profile?.display_name || UNNAMED_ACCOUNT),
         email: profile?.email ?? null,
         rejectedAt: (row.rejected_at as string | null) ?? null,
       },

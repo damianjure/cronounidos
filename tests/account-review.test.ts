@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -25,7 +26,11 @@ vi.mock("@/lib/auth", () => ({
 }));
 import { dismissAccountReview } from "../src/app/(interno)/administracion/actions";
 import { AccessBlock } from "../src/components/personas/access-block";
-import { rejectedLabel, loadAccountReviews } from "../src/lib/account-review";
+import {
+  UNNAMED_ACCOUNT,
+  loadAccountReviews,
+  rejectedLabel,
+} from "../src/lib/account-review";
 import { linkJoinMessage } from "../src/lib/invitations";
 import { responderMessages } from "../src/lib/bandeja-mensajes";
 
@@ -123,6 +128,27 @@ describe("loadAccountReviews", () => {
       "status",
       "suspended",
     ]);
+  });
+
+  it("an account without a name uses its own, and the one the database writes is known", async () => {
+    // The last migration that defines the function is the one in force.
+    const dir = "supabase/migrations";
+    const sql = readdirSync(dir)
+      .sort()
+      .map((file) => readFileSync(`${dir}/${file}`, "utf8"))
+      .filter((text) =>
+        /create or replace function public\.request_account_review\(/.test(
+          text,
+        ),
+      )
+      .at(-1)!;
+    const written = /v_name := coalesce\([\s\S]*?'([^']+)'\);/.exec(sql)?.[1];
+    expect(written).toBe(UNNAMED_ACCOUNT);
+
+    m.tables.assignment_notifications = { data: [asked(ANA, written)] };
+    m.tables.memberships = { data: [member(ANA)] };
+    const [review] = await loadAccountReviews(client, "org", "me");
+    expect(review.name).toBe("Nombre de cuenta");
   });
 
   it("an account that is no longer suspended is not listed", async () => {
