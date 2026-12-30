@@ -1864,6 +1864,7 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 
 - **Decidido por el propietario:** las tareas largas o complejas llevan un recorrido que señala las cosas en la pantalla. Se empieza por «Crear una reunión», con la biblioteca driver.js (MIT, sin dependencias). La regla para toda la app está en [DESIGN](../DESIGN.md), «Recorridos guiados».
 - **Se ofrece y no se impone.** La persona hace la tarea real; el recorrido nunca crea, invita ni publica.
+- **Los dos siguientes, aprobados sobre boceto el mismo día:** «Cargar equipos», para Admin, en Personas y equipos › Equipos; y «Preparar mi equipo», para el Responsable, en Equipo. Seis pasos cada uno.
 - **Un paso más que en el boceto:** «Ponele un título», porque en una reunión en blanco es obligatorio y sin ese paso la persona se trababa al crear.
 
 ## Recordar las pantallas ya vistas — 30/12/2026

@@ -12,6 +12,7 @@ import { TASKS_BLOCKED } from "@/app/(interno)/mi-area/equipo/ready-warning";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { staffingMessages } from "@/lib/staffing/model";
 import { PositionsMissing } from "@/components/meeting/positions-missing";
+import { MyTeamTour } from "@/components/tour/my-team-tour";
 import { RowIcon, TapList, TapRow } from "@/components/tap-row";
 import { loadAreaPage } from "@/lib/area-page-load";
 
@@ -118,6 +119,9 @@ export default async function MyArea({
         <p role="alert" className="notice error">
           No se pudieron cargar los borradores por aprobar. Reintentá.
         </p>
+      )}
+      {responsible && meeting && !proposalOnly && !listFailed && (
+        <MyTeamTour startNow={params.recorrido === "1"} />
       )}
       <PendingReviews reviews={pendingReviews} />
       {listFailed ? (

@@ -28,6 +28,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **30/12 · Recorridos «Cargar equipos» y «Preparar mi equipo»** (sin migraciones ni permisos nuevos): la primera vez, Admin en Equipos y el Responsable en Equipo pueden pedir que se les muestre cómo se hace. Quedan en Más › Ayuda. Probado en la copia local; falta un celular real.
 - **30/12 · Recorrido «Crear una reunión»** (publicado el 30/12/2026; sin migraciones ni permisos nuevos; suma la biblioteca driver.js): la primera vez, «Nueva reunión» ofrece mostrar cómo se crea, señalando cada cosa en la pantalla. Queda en «Cómo funciona» y en Más › Ayuda. Probado por rol en la copia local; falta un celular real.
 - **30/12 · Todos los textos, más claros** (sin migraciones ni permisos): se corrigieron los que no coincidían con la app, una falla ya no se cuenta como falta de permiso, y soltar el control del vivo o cancelar una invitación preguntan antes. Falta un celular real.
 - **30/12 · Volver a una pantalla ya vista es inmediato** (publicado el 30/12/2026; sin migraciones): las siete pantallas principales se recuerdan 30 segundos. En la copia local, de unos 320 ms a entre 14 y 41. Falta un celular real.
@@ -39,7 +40,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **30/12 · Avisos de respuesta de una reunión privada** (publicado el 30/12/2026; migración `20270218141300`; borra avisos): quien deja de poder abrirla pierde también los avisos de respuesta a sus pedidos. El pedido y su respuesta se conservan. En la base real no había ninguno para borrar. Falta con una cuenta real.
 - **30/12 · Pedidos sobre la reunión privada de un equipo** (PR 675 y 679; migraciones `20270218141100` y `20270218141200`; cambian permisos): el pedido y su aviso llegan solo a quien puede abrir esa reunión, y «Nuevo pedido» marca a quien no puede verla. Falta con una cuenta real y un celular.
 - **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
-- **30/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos): quien no fue aprobado puede pedir que lo revisen, y quien tiene un puesto puede avisar en vivo que no sigue. Falta con una cuenta real y un celular.
 
 ## Falta comprobar
 

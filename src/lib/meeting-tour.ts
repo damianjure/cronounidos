@@ -6,7 +6,8 @@ export type TourStep = {
   text: string;
   /** What is lit: the first of these that is on screen. */
   target: string[];
-  progress: string;
+  /** Without it, the tour counts what is on the screen. */
+  progress?: string;
   /** The card goes over it, to leave what is below free. */
   above?: boolean;
   /** The real button that «Siguiente» presses to move on. */
@@ -119,22 +120,29 @@ export function editorSteps(done: number): TourStep[] {
 
 // The offer shows once per device, like the one of «Modo práctica»: nothing is
 // stored about the person.
-const SEEN = "crono:meeting-tour-seen";
+export type TourName = "meeting" | "teams" | "my-team";
+const SEEN = (tour: TourName) => `crono:${tour}-tour-seen`;
 // The steps already done, while the new meeting opens (this tab only).
-const GOING = "crono:meeting-tour";
+const GOING = (tour: TourName) => `crono:${tour}-tour`;
 
-export function tourSeen(storage: () => Pick<Storage, "getItem">) {
+export function tourSeen(
+  storage: () => Pick<Storage, "getItem">,
+  tour: TourName = "meeting",
+) {
   try {
-    return storage().getItem(SEEN) !== null;
+    return storage().getItem(SEEN(tour)) !== null;
   } catch {
     // Blocked storage could never be dismissed: don't offer it.
     return true;
   }
 }
 
-export function markTourSeen(storage: () => Pick<Storage, "setItem">) {
+export function markTourSeen(
+  storage: () => Pick<Storage, "setItem">,
+  tour: TourName = "meeting",
+) {
   try {
-    storage().setItem(SEEN, "1");
+    storage().setItem(SEEN(tour), "1");
   } catch {
     // Nothing to remember.
   }
@@ -145,7 +153,7 @@ export function leaveForEditor(
   done: number,
 ) {
   try {
-    storage().setItem(GOING, String(done));
+    storage().setItem(GOING("meeting"), String(done));
   } catch {
     // The tour ends with the meeting created.
   }
@@ -154,16 +162,42 @@ export function leaveForEditor(
 /** The steps done before the editor; null when no tour was going on. */
 export function continueTour(storage: () => Pick<Storage, "getItem">) {
   try {
-    const done = Number(storage().getItem(GOING));
+    const done = Number(storage().getItem(GOING("meeting")));
     return done >= 3 && done <= 5 ? done : null;
   } catch {
     return null;
   }
 }
 
-export function endTour(storage: () => Pick<Storage, "removeItem">) {
+/** A tour with nothing to count goes on in the next screen. */
+export function leaveTour(
+  storage: () => Pick<Storage, "setItem">,
+  tour: TourName,
+) {
   try {
-    storage().removeItem(GOING);
+    storage().setItem(GOING(tour), "1");
+  } catch {
+    // The tour ends here.
+  }
+}
+
+export function tourLeft(
+  storage: () => Pick<Storage, "getItem">,
+  tour: TourName,
+) {
+  try {
+    return storage().getItem(GOING(tour)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function endTour(
+  storage: () => Pick<Storage, "removeItem">,
+  tour: TourName = "meeting",
+) {
+  try {
+    storage().removeItem(GOING(tour));
   } catch {
     // Nothing was kept.
   }

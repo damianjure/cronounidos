@@ -346,7 +346,7 @@ export function AreaTasks({
       </ul>
       {canManage && (
         <details>
-          <summary>Agregar tarea</summary>
+          <summary data-tour="add-task">Agregar tarea</summary>
           <TaskForm meeting={meeting} team={team} candidates={candidates} />
         </details>
       )}
