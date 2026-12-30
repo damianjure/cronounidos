@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
 import { liveReplacementLabel } from "@/lib/live/replacements";
 import type { PositionsBoard } from "@/lib/staffing/board";
@@ -61,7 +62,7 @@ export function PositionsReplacements({
                 {r.reason ? ` · Motivo: ${r.reason}` : ""}
               </p>
               {r.status === "needed" && !view.closed && (
-                <form
+                <KeepForm
                   action={liveReplacement}
                   className="auth-form replace-pick"
                 >
@@ -93,7 +94,7 @@ export function PositionsReplacements({
                       },
                     ]}
                   />
-                </form>
+                </KeepForm>
               )}
               {!view.closed && (
                 <div className="row-actions">
@@ -120,7 +121,7 @@ export function PositionsReplacements({
       {!view.closed && (
         <details className="fold-form">
           <summary>Pedir reemplazo de un puesto</summary>
-          <form action={liveReplacement} className="auth-form">
+          <KeepForm action={liveReplacement} className="auth-form">
             <input name="meetingId" type="hidden" value={id} />
             <BackField back={back} />
             <input name="operation" type="hidden" value="request" />
@@ -150,7 +151,7 @@ export function PositionsReplacements({
               <input name="reason" maxLength={300} />
             </label>
             <SubmitButton>Necesita reemplazo</SubmitButton>
-          </form>
+          </KeepForm>
         </details>
       )}
     </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useId, useState } from "react";
 import {
   savePersonBirthday,
@@ -45,9 +46,12 @@ export function PersonNoteForm({
   const id = useId();
   const [opened] = useState(note ?? "");
   const [value, setValue] = useState(opened);
-  const [state, action, pending] = useActionState(savePersonNote, {
-    message: "",
-  } as PrivateResult);
+  const [state, action, pending] = useActionState(
+    keepOnFailure(savePersonNote),
+    {
+      message: "",
+    } as PrivateResult,
+  );
   const { ref, attrs, error } = useFormFeedback(state);
   return (
     <form
@@ -105,9 +109,12 @@ export function PersonBirthdayForm({
     month: birthday ? String(birthday.month) : "",
     year: birthday?.year ? String(birthday.year) : "",
   });
-  const [state, action, pending] = useActionState(savePersonBirthday, {
-    message: "",
-  } as PrivateResult);
+  const [state, action, pending] = useActionState(
+    keepOnFailure(savePersonBirthday),
+    {
+      message: "",
+    } as PrivateResult,
+  );
   const { ref, attrs, error } = useFormFeedback(state);
   const set =
     (name: keyof typeof values) => (event: { target: { value: string } }) =>

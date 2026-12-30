@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
@@ -37,12 +38,14 @@ export function DirectoryForm({
     active: item?.active ?? true,
   });
   const [state, action, pending] = useActionState(
-    async (previous: import("@/lib/ux-forms").FormResult, form: FormData) => {
-      const result = await saveDirectoryItem(previous, form);
-      if (result.ok && !item)
-        setValues({ firstName: "", lastName: "", name: "", active: true });
-      return result;
-    },
+    keepOnFailure(
+      async (previous: import("@/lib/ux-forms").FormResult, form: FormData) => {
+        const result = await saveDirectoryItem(previous, form);
+        if (result.ok && !item)
+          setValues({ firstName: "", lastName: "", name: "", active: true });
+        return result;
+      },
+    ),
     { message: "" },
   );
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);

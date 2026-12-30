@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { removeFromTeamNote } from "@/lib/remove-from-team";
 import Link from "next/link";
 import {
@@ -229,7 +230,7 @@ export function PersonTeams({
           label: "Agregar equipo",
           title: "Agregar equipo",
           content: (
-            <form action={addPersonToTeam} className="editor-fields">
+            <KeepForm action={addPersonToTeam} className="editor-fields">
               {carried}
               <label className="field">
                 Equipo
@@ -257,7 +258,7 @@ export function PersonTeams({
                 </label>
               )}
               <SubmitButton>Agregar</SubmitButton>
-            </form>
+            </KeepForm>
           ),
         }
       : null;

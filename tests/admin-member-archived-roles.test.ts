@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
@@ -165,7 +166,7 @@ it("starts the form again when the roles it was built from change", async () => 
         id?: string;
         children?: unknown;
       }>;
-      if (element.type === "form" && element.props.id?.startsWith("access-"))
+      if (element.type === KeepForm && element.props.id?.startsWith("access-"))
         return String(element.key);
       return find(element.props.children);
     };

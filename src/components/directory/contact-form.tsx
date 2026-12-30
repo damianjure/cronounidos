@@ -1,5 +1,6 @@
 "use client";
 
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useId, useState } from "react";
 import { savePersonContact } from "@/app/(interno)/personas/actions";
 import { useFormFeedback } from "@/components/form-feedback";
@@ -19,9 +20,12 @@ export function ContactForm({
     email: email ?? "",
     phone: phone ?? "",
   });
-  const [state, action, pending] = useActionState(savePersonContact, {
-    message: "",
-  });
+  const [state, action, pending] = useActionState(
+    keepOnFailure(savePersonContact),
+    {
+      message: "",
+    },
+  );
   const { ref, attrs, error } = useFormFeedback(state);
   return (
     <form

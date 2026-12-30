@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
 import { TaskForm } from "@/components/area/task-form";
@@ -84,7 +85,7 @@ export function AreaTasks({
               task.assignees
                 .filter((p) => p.reviewPending)
                 .map((p) => (
-                  <form
+                  <KeepForm
                     key={p.personId}
                     action={resolveTaskReview}
                     className="notice"
@@ -136,7 +137,7 @@ export function AreaTasks({
                     >
                       Quitar de la tarea
                     </SubmitButton>
-                  </form>
+                  </KeepForm>
                 ))}
             {task.needsResponsible && (
               <div className="notice" role="status">
@@ -192,7 +193,7 @@ export function AreaTasks({
                 ) : (
                   canCancel &&
                   (proposable.length ? (
-                    <form action={proposeTaskResponsible}>
+                    <KeepForm action={proposeTaskResponsible}>
                       <input type="hidden" name="meeting" value={meeting} />
                       <input type="hidden" name="team" value={team} />
                       <input type="hidden" name="task" value={task.id} />
@@ -212,7 +213,7 @@ export function AreaTasks({
                         </select>
                       </label>
                       <SubmitButton variant="outline">Proponer</SubmitButton>
-                    </form>
+                    </KeepForm>
                   ) : (
                     <p className="muted">
                       Nadie del equipo tiene cuenta para recibir la propuesta.
@@ -224,7 +225,7 @@ export function AreaTasks({
             {task.canSayCantDo && (
               <details>
                 <summary>No puedo hacerla</summary>
-                <form action={taskCantDo}>
+                <KeepForm action={taskCantDo}>
                   <input type="hidden" name="meeting" value={meeting} />
                   <input type="hidden" name="team" value={team} />
                   <input type="hidden" name="task" value={task.id} />
@@ -235,7 +236,7 @@ export function AreaTasks({
                   <SubmitButton variant="ghost" className="mi-area-ghost">
                     No puedo hacerla
                   </SubmitButton>
-                </form>
+                </KeepForm>
               </details>
             )}
             {task.canClose && (

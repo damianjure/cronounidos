@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState } from "react";
 import { saveMyMessage } from "@/app/(interno)/cronograma/[id]/ver/actions";
 import { useFormFeedback } from "@/components/form-feedback";
@@ -14,9 +15,12 @@ export function MyMessage({
   meetingId: string;
   message: Message;
 }) {
-  const [state, action, pending] = useActionState(saveMyMessage, {
-    message: "",
-  } as FormResult);
+  const [state, action, pending] = useActionState(
+    keepOnFailure(saveMyMessage),
+    {
+      message: "",
+    } as FormResult,
+  );
   const { ref, attrs, error } = useFormFeedback(state);
   return (
     <details className="fold-row">

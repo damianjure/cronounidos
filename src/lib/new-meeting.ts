@@ -176,6 +176,9 @@ export const NOTHING_SAVED = "No se guardó nada. Lo que elegiste sigue acá.";
 export const UNCONFIRMED_CREATION =
   "No sabemos si la reunión se creó. Reintentar no la duplica.";
 
+export const UNCONFIRMED_COPY =
+  "No sabemos si se creó. Fijate en Reuniones antes de probar de nuevo: lo que elegiste sigue acá.";
+
 /** The id of one create attempt and what was already confirmed for it. */
 export type CreateAttempt = {
   signature: string;

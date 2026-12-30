@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import Link from "next/link";
 import { answerRequest } from "@/app/(interno)/pedidos/actions";
 import { shortDayLabel } from "@/lib/home-emphasis";
@@ -70,14 +71,14 @@ export function RequestItem({
         </Link>
       )}
       {asksMe(r) && (
-        <form action={answerRequest} className="stack">
+        <KeepForm action={answerRequest} className="stack">
           <input type="hidden" name="requestId" value={r.id} />
           <label className="field">
             Escribí tu respuesta
             <textarea name="text" required rows={3} maxLength={2000} />
           </label>
           <SubmitButton variant="outline">Responder</SubmitButton>
-        </form>
+        </KeepForm>
       )}
     </li>
   );

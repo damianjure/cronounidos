@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useState } from "react";
 import { resolveTeamPersonRequest } from "@/app/(interno)/team-person-request-actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -21,11 +22,10 @@ function Row({
       form: FormData,
     ) => {
       // A dropped connection keeps the row: answering again finishes the job.
-      const result = await resolveTeamPersonRequest(previous, form).catch(
-        (): typeof previous => ({
-          error: "No se pudo responder. Reintentá.",
-        }),
-      );
+      const result = await keepOnFailure<typeof previous>(
+        resolveTeamPersonRequest,
+        () => ({ error: "No se pudo responder. Reintentá." }),
+      )(previous, form);
       if (result.success) onAnswered(`${row.personName}: ${result.success}`);
       return result;
     },
@@ -48,6 +48,10 @@ function Row({
         action={action}
         aria-label={`Responder el pedido de ${row.personName} para ${row.teamName}`}
         aria-busy={pending}
+        onReset={(event) => {
+          // React resets a form after its action: a refusal keeps what was typed.
+          if (state.error) event.preventDefault();
+        }}
       >
         <input type="hidden" name="request" value={row.id} />
         {rejecting ? (

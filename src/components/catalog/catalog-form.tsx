@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -60,11 +61,11 @@ export function CatalogForm({
 }) {
   const [values, setValues] = useState<Values>(item ?? empty);
   const [state, action, pending] = useActionState(
-    async (previous: FormResult, form: FormData) => {
+    keepOnFailure(async (previous: FormResult, form: FormData) => {
       const result = await saveCatalogItem(previous, form);
       if (result.ok && !item) setValues({ ...empty });
       return result;
-    },
+    }),
     { message: "" },
   );
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);

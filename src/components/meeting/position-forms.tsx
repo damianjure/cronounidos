@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import Link from "next/link";
 import { SubmitButton } from "@/components/submit-button";
 import { RequiredMark } from "@/components/ui/required";
@@ -20,7 +21,7 @@ export function PositionAdjust({
   back?: Back;
 }) {
   return (
-    <form action={adjustPosition} className="auth-form">
+    <KeepForm action={adjustPosition} className="auth-form">
       <input name="meetingId" type="hidden" value={id} />
       <BackField back={back} />
       <input name="positionId" type="hidden" value={p.id} />
@@ -46,7 +47,7 @@ export function PositionAdjust({
           Eliminar puesto sin historial
         </SubmitButton>
       )}
-    </form>
+    </KeepForm>
   );
 }
 

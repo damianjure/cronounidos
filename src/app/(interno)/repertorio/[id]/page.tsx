@@ -692,7 +692,7 @@ async function MusicScreen({
           linkData={data.canWrite}
         >
           {editable && (
-            <form action={savePlaylist} className="stack">
+            <KeepForm action={savePlaylist} className="stack">
               <Hidden id={id} version={data.version} />
               <label className="field">
                 Playlist de Spotify o YouTube (opcional)
@@ -705,7 +705,7 @@ async function MusicScreen({
                 />
               </label>
               <SubmitButton variant="outline">Guardar playlist</SubmitButton>
-            </form>
+            </KeepForm>
           )}
           {data.canShare && !data.locked && (
             <details className="page-help">

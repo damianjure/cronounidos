@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { Fragment } from "react";
 import { unstable_rethrow } from "next/navigation";
 import {
@@ -444,11 +445,11 @@ export default async function Personas({
                   Hay {unlinked} respuesta{unlinked === 1 ? "" : "s"} de este
                   día sin cargar. Te lo recordamos al publicar.
                 </p>
-                <form action={retryAvailabilityLink}>
+                <KeepForm action={retryAvailabilityLink}>
                   <input name="meetingId" type="hidden" value={id} />
                   <BackField back={back} />
                   <SubmitButton>Reintentar carga</SubmitButton>
-                </form>
+                </KeepForm>
               </div>
             )}
             {(openReplacements || query.reemplazos === "1") && (

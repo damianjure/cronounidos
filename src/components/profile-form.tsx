@@ -1,5 +1,6 @@
 "use client";
 
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { completeProfile } from "@/app/completar-perfil/actions";
@@ -166,7 +167,9 @@ export function ProfileForm({
   // Saving also asks Admin for access, so the button says it.
   asksAccess?: boolean;
 }) {
-  const [state, action] = useActionState(completeProfile, { message: "" });
+  const [state, action] = useActionState(keepOnFailure(completeProfile), {
+    message: "",
+  });
   const { ref, attrs, error } = useFormFeedback(state);
   const initials =
     [prefill.values.firstName, prefill.values.lastName]

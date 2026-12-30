@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState } from "react";
 import { saveSongDetails } from "@/app/(interno)/cronograma/contenidos/actions";
 import { useFormFeedback } from "@/components/form-feedback";
@@ -22,7 +23,9 @@ export function SongDetailsForm({
   tag: string;
 }) {
   const [state, action, pending] = useActionState(
-    (previous: FormResult, form: FormData) => saveSongDetails(previous, form),
+    keepOnFailure((previous: FormResult, form: FormData) =>
+      saveSongDetails(previous, form),
+    ),
     { message: "" } as FormResult,
   );
   const { ref, attrs, error } = useFormFeedback(state);
