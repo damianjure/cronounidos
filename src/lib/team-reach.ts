@@ -110,7 +110,7 @@ export function recipientGaps(
       mark(
         `team:${id}`,
         gaps.filter((g) => g.teamId === id),
-        `Nadie de ${name} puede ver esta reunión: el pedido no le llegaría a nadie. Primero el equipo tiene que aceptar la invitación, o elegí otra reunión.`,
+        `Nadie de ${name} puede ver esta reunión: el pedido no le llegaría a nadie. Invitá al equipo y esperá a que acepte, o elegí otra reunión.`,
       ),
     ),
     ...pastors.flatMap(({ user_id, name }) =>
