@@ -14,19 +14,34 @@ import { LiveDialog } from "./live-dialog";
 
 const POLL_MS = 10000;
 const NO_ANSWER = "No se guardó. Revisá la conexión y reintentá.";
+// Shown while the posts could not be read back; the next good read drops them.
+const NOT_READ_BACK =
+  "Se guardó. No pudimos actualizar la pantalla; seguimos intentando.";
+const UNKNOWN =
+  "No sabemos si se guardó: se cortó la conexión. Seguimos intentando.";
 
 export function LiveOwnPosts({ meetingId }: { meetingId: string }) {
   const [posts, setPosts] = useState<OwnLivePost[]>([]);
   const [asking, setAsking] = useState<OwnLivePost | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
+  const [unread, setUnread] = useState(false);
   const alive = useRef(true);
   // Only the newest read counts: one asked before the tap cannot undo it.
   const newest = useRef(0);
   const read = useCallback(async () => {
     const mine = ++newest.current;
     const found = await loadOwnLivePosts(browserClient(), meetingId);
-    if (found && alive.current && mine === newest.current) setPosts(found);
+    if (alive.current && mine === newest.current) {
+      setUnread(!found);
+      if (found) {
+        setPosts(found);
+        setMessage((now) =>
+          now === NOT_READ_BACK || now === UNKNOWN ? "" : now,
+        );
+      }
+    }
+    return found;
   }, [meetingId]);
   const waiting = posts.some((post) => post.requestId);
   useEffect(() => {
@@ -36,32 +51,32 @@ export function LiveOwnPosts({ meetingId }: { meetingId: string }) {
     };
     const first = setTimeout(visible, 0);
     document.addEventListener("visibilitychange", visible);
-    // Somebody may accept at any moment: only then it is worth asking again.
-    const poll = waiting ? setInterval(visible, POLL_MS) : undefined;
+    // Worth asking again only while somebody may accept, or after a failed read.
+    const poll = waiting || unread ? setInterval(visible, POLL_MS) : undefined;
     return () => {
       alive.current = false;
       clearTimeout(first);
       clearInterval(poll);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [read, waiting]);
+  }, [read, waiting, unread]);
 
   async function send(
     call: () => Promise<{ ok: true } | { ok: false; message: string }>,
+    /** Whether the posts show the change: the answer may be lost, not the save. */
+    saved: (posts: OwnLivePost[]) => boolean,
   ) {
     if (pending) return;
     setPending(true);
     setMessage("");
-    try {
-      const result = await call();
-      if (!result.ok) setMessage(result.message);
-    } catch {
-      setMessage(NO_ANSWER);
-    } finally {
-      // Read before the buttons answer again, whatever happened.
-      await read();
-      setPending(false);
-    }
+    const result = await call().catch(() => null);
+    // Read before the buttons answer again, whatever happened.
+    const found = await read();
+    if (result?.ok) setMessage(found ? "" : NOT_READ_BACK);
+    else if (result) setMessage(result.message);
+    else if (!found) setMessage(UNKNOWN);
+    else setMessage(saved(found) ? "" : NO_ANSWER);
+    setPending(false);
   }
   if (!posts.length && !message) return null;
   const texts = asking && stepDownTexts(asking);
@@ -84,7 +99,10 @@ export function LiveOwnPosts({ meetingId }: { meetingId: string }) {
               variant="outline"
               disabled={pending}
               onClick={() =>
-                void send(() => undoStepDownLive(meetingId, post.requestId!))
+                void send(
+                  () => undoStepDownLive(meetingId, post.requestId!),
+                  (now) => now.some((p) => p.id === post.id && !p.requestId),
+                )
               }
             >
               Ya puedo seguir
@@ -127,7 +145,11 @@ export function LiveOwnPosts({ meetingId }: { meetingId: string }) {
             onClick={() => {
               const post = asking;
               setAsking(null);
-              if (post) void send(() => stepDownLive(meetingId, post.id));
+              if (post)
+                void send(
+                  () => stepDownLive(meetingId, post.id),
+                  (now) => now.some((p) => p.id === post.id && !!p.requestId),
+                );
             }}
           >
             {texts?.send}

@@ -159,6 +159,53 @@ it("keeps asking only while a request is open", async () => {
   expect(m.rpc.mock.calls.length).toBeGreaterThan(open);
 });
 
+it("reads again by itself when the first read failed", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "offline" } });
+  const s = await screen();
+  expect(s.text()).toBe("");
+  answer(row());
+  await s.advance(10000);
+  expect(s.text()).toContain("No puedo seguir");
+});
+
+it("saved but not read back: says it was saved, then shows who was told", async () => {
+  answer(row());
+  const s = await screen();
+  await s.press("No puedo seguir");
+  m.rpc.mockResolvedValue({ data: null, error: { message: "offline" } });
+  await s.press("Avisar a Carla");
+  expect(s.text()).toContain("Se guardó.");
+  answer(row({ request_id: uid(9) }));
+  await s.advance(10000);
+  expect(s.text()).toContain("Le avisamos a Carla.");
+  expect(s.text()).not.toContain("Se guardó.");
+});
+
+it("the answer was lost but it was saved: never asks to try again", async () => {
+  answer(row());
+  const s = await screen();
+  await s.press("No puedo seguir");
+  m.ask.mockRejectedValue(new Error("offline"));
+  answer(row({ request_id: uid(9) }));
+  await s.press("Avisar a Carla");
+  expect(s.text()).toContain("Le avisamos a Carla.");
+  expect(s.text()).not.toContain("No se guardó");
+});
+
+it("neither the answer nor the read came: says it is not known", async () => {
+  answer(row());
+  const s = await screen();
+  await s.press("No puedo seguir");
+  m.ask.mockRejectedValue(new Error("offline"));
+  m.rpc.mockResolvedValue({ data: null, error: { message: "offline" } });
+  await s.press("Avisar a Carla");
+  expect(s.text()).toContain("No sabemos si se guardó");
+  answer(row());
+  await s.advance(10000);
+  expect(s.text()).not.toContain("No sabemos");
+  expect(s.text()).toContain("No puedo seguir");
+});
+
 it("names who is told in each case", () => {
   const post = {
     id: uid(2),
