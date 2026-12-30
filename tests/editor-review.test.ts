@@ -229,7 +229,9 @@ describe("review actions", () => {
     });
   });
   it("surface a lost permission as a message", async () => {
-    m.context.mockRejectedValue(new Error("Tu sesión venció. Ingresá de nuevo."));
+    m.context.mockRejectedValue(
+      new Error("Tu sesión venció. Ingresá de nuevo."),
+    );
     await expect(returnReview(meeting, "x")).resolves.toEqual({
       ok: false,
       message: "Tu sesión venció. Ingresá de nuevo.",

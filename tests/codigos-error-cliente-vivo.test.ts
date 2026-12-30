@@ -93,12 +93,7 @@ const cases: Case[] = [
     operate,
     /Otra persona cambió la reunión/,
   ],
-  [
-    "operateLive",
-    "requestConflict",
-    operate,
-    /Otra persona cambió la reunión/,
-  ],
+  ["operateLive", "requestConflict", operate, /Otra persona cambió la reunión/],
   ["sendLiveMessage", "forbidden", say, /Solo quien opera en vivo/],
   ["sendLiveMessage", "liveNotLive", say, /ya se cerró/],
   [
