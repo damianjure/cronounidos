@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   cookieSet: vi.fn(),
   cookieDelete: vi.fn(),
   oauth: vi.fn(),
   idToken: vi.fn(),
+  server: vi.fn(),
   fetch: vi.fn(),
   redirect: vi.fn((path: string) => {
     throw new Error(`redirect:${path}`);
@@ -20,11 +21,7 @@ vi.mock("next/headers", () => ({
   }),
 }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
-vi.mock("@/lib/supabase/server", () => ({
-  serverClient: async () => ({
-    auth: { signInWithOAuth: mocks.oauth, signInWithIdToken: mocks.idToken },
-  }),
-}));
+vi.mock("@/lib/supabase/server", () => ({ serverClient: mocks.server }));
 import { NextRequest } from "next/server";
 import { googleSignIn } from "@/app/auth/actions";
 import { GET } from "@/app/auth/google/route";
@@ -36,8 +33,14 @@ const RETURN_URL = "https://chrono.example.invalid/crono/auth/google";
 const sha256 = (value: string, encoding: "hex" | "base64url") =>
   createHash("sha256").update(value).digest(encoding);
 
+const logged = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
+  for (const level of ["info", "warn", "error"] as const)
+    vi.spyOn(console, level).mockImplementation((line) => logged(line));
+  mocks.server.mockResolvedValue({
+    auth: { signInWithOAuth: mocks.oauth, signInWithIdToken: mocks.idToken },
+  });
   vi.stubGlobal("fetch", mocks.fetch);
   vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
@@ -56,6 +59,12 @@ beforeEach(() => {
   mocks.fetch.mockResolvedValue(
     Response.json({ id_token: "id-de-google", access_token: "acceso" }),
   );
+});
+
+afterEach(() => {
+  vi.mocked(console.info).mockRestore();
+  vi.mocked(console.warn).mockRestore();
+  vi.mocked(console.error).mockRestore();
 });
 
 /** Presses «Continuar con Google» and returns where it goes and what it kept. */
@@ -240,4 +249,158 @@ it("con Google apagado, o sin clave, el regreso no abre sesión", async () => {
   await comeBack("state=s1&code=codigo", trip);
   expect(mocks.fetch).not.toHaveBeenCalled();
   expect(mocks.idToken).not.toHaveBeenCalled();
+});
+
+const TRIP_JAR = {
+  [TRIP]: "estado-privado.nonce-privado.verificador-privado",
+};
+const BACK = "state=estado-privado&code=codigo-privado";
+const PRIVATE = /privad|persona@|id-de-google|"acceso"|clave-de-prueba/i;
+/** The one line the failure left on the server, already parsed. */
+async function reasonOf(query = BACK, jar: Record<string, string> = TRIP_JAR) {
+  const response = await comeBack(query, jar);
+  expect(response.headers.get("location")).toBe(
+    "https://chrono.example.invalid/crono/ingresar?error=google",
+  );
+  expect(cleared(response)).toBe(true);
+  expect(logged).toHaveBeenCalledTimes(1);
+  expect(logged.mock.calls[0][0]).not.toMatch(PRIVATE);
+  return JSON.parse(logged.mock.calls[0][0]);
+}
+
+it("un ingreso que sale bien no deja ningún motivo anotado", async () => {
+  await comeBack(BACK, TRIP_JAR);
+  expect(logged).not.toHaveBeenCalled();
+});
+it("anota por qué Google rechazó el cambio, sin su explicación", async () => {
+  mocks.fetch.mockResolvedValue(
+    Response.json(
+      {
+        error: "invalid_client",
+        error_description: "clave-de-prueba de persona@example.com",
+      },
+      { status: 401 },
+    ),
+  );
+  expect(await reasonOf()).toEqual({
+    level: "warn",
+    event: "google_signin_failed",
+    stage: "google_exchange",
+    status: 401,
+    code: "invalid_client",
+  });
+});
+it("un código que no parece un código no se copia", async () => {
+  mocks.fetch.mockResolvedValue(
+    Response.json({ error: "Codigo-Privado persona" }, { status: 400 }),
+  );
+  expect(await reasonOf()).toMatchObject({ status: 400, code: "other" });
+});
+it("si Google responde un error ilegible queda igual el estado HTTP", async () => {
+  mocks.fetch.mockResolvedValue(new Response("<html>", { status: 502 }));
+  expect(await reasonOf()).toMatchObject({
+    stage: "google_exchange",
+    status: 502,
+  });
+});
+it.each([
+  [
+    "no contesta",
+    () => Promise.reject(new DOMException("privado", "TimeoutError")),
+    { name: "TimeoutError" },
+  ],
+  [
+    "no manda la identidad",
+    async () => Response.json({ access_token: "acceso" }),
+    { status: 200, code: "missing_token" },
+  ],
+])("anota que Google %s", async (_name, answer, expected) => {
+  mocks.fetch.mockImplementation(answer);
+  expect(await reasonOf()).toMatchObject({
+    event: "google_signin_failed",
+    stage: "google_exchange",
+    ...expected,
+  });
+});
+it("anota el código y el estado que devuelve Supabase, sin su mensaje", async () => {
+  mocks.idToken.mockResolvedValue({
+    error: {
+      name: "AuthApiError",
+      status: 422,
+      code: "signup_disabled",
+      message: "persona@example.com privado",
+    },
+  });
+  expect(await reasonOf()).toEqual({
+    level: "warn",
+    event: "google_signin_failed",
+    stage: "supabase_session",
+    status: 422,
+    code: "signup_disabled",
+    name: "AuthApiError",
+  });
+});
+// Auth answers the first two without a code, only with a sentence.
+it.each([
+  [
+    "la clave no está autorizada en Supabase",
+    "Unacceptable audience in id_token: [privado.apps.googleusercontent.com]",
+    "unacceptable_audience",
+  ],
+  ["el nonce no coincide", "Nonces mismatch", "nonce_mismatch"],
+  ["pasa otra cosa sin código", "privado persona@example.com", undefined],
+])("reconoce que %s", async (_name, message, code) => {
+  mocks.idToken.mockResolvedValue({
+    error: { name: "AuthApiError", status: 400, message },
+  });
+  const reason = await reasonOf();
+  expect(reason).toMatchObject({ stage: "supabase_session", status: 400 });
+  expect(reason.code).toBe(code);
+});
+it.each([
+  ["abrir el cliente", mocks.server],
+  ["abrir la sesión", mocks.idToken],
+])("si Supabase se cae al %s vuelve al ingreso", async (_name, broken) => {
+  broken.mockRejectedValue(new TypeError("privado persona@example.com"));
+  expect(await reasonOf()).toEqual({
+    level: "warn",
+    event: "google_signin_failed",
+    stage: "supabase_session",
+    name: "TypeError",
+  });
+});
+it("cancelar se anota aparte y no como una falla", async () => {
+  expect(
+    await reasonOf(
+      "state=estado-privado&error=access_denied&error_description=privado",
+    ),
+  ).toEqual({
+    level: "info",
+    event: "google_signin_cancelled",
+    stage: "google_return",
+    code: "access_denied",
+  });
+});
+it.each([
+  ["server_error", "state=estado-privado&error=server_error", TRIP_JAR],
+  ["missing_trip", BACK, {}],
+  ["state_mismatch", "state=otro-privado&code=codigo-privado", TRIP_JAR],
+  // Someone else's link must not be able to pass for a cancellation.
+  ["state_mismatch", "state=otro-privado&error=access_denied", TRIP_JAR],
+  ["missing_code", "state=estado-privado", TRIP_JAR],
+])("anota el regreso fallido: %s", async (code, query, jar) => {
+  expect(await reasonOf(query, jar as Record<string, string>)).toEqual({
+    level: "warn",
+    event: "google_signin_failed",
+    stage: "google_return",
+    code,
+  });
+});
+it("anota que falta la clave propia", async () => {
+  vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
+  expect(await reasonOf()).toMatchObject({
+    event: "google_signin_failed",
+    stage: "google_return",
+    code: "not_configured",
+  });
 });
