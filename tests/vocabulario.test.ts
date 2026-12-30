@@ -188,6 +188,23 @@ describe("vocabulario visible", () => {
     ).toEqual([]);
   });
 
+  it("la sesión cortada se dice de una sola manera", () => {
+    expect(
+      offenders(
+        /Volvé a ingresar[. ]|Sesión no autorizada|Acceso no autorizado/,
+        // requireAdmin throws it uncaught: Next shows the error page, not the text.
+      ).filter((line) => !line.startsWith("src/lib/auth.ts")),
+    ).toEqual([]);
+  });
+
+  it("los enlaces «vencen» y se piden, sin palabras técnicas", () => {
+    expect(
+      offenders(
+        /\b(expiró|solicitá)(?!\p{L})|URL HTTPS|enlace HTTPS|sin credenciales|zona IANA/iu,
+      ),
+    ).toEqual([]);
+  });
+
   it("dos horarios que se pisan son un «choque de horario»", () => {
     expect(offenders(/\b[Ss]olapamientos?\b/)).toEqual([]);
   });

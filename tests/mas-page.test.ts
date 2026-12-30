@@ -279,3 +279,25 @@ it("offers the tour to create a meeting only to who plans meetings", async () =>
   m.context.mockResolvedValue({ ...person, admin: false });
   expect(await render()).not.toContain("recorrido=1");
 });
+
+it("offers each tour to who does that task, on the team they lead", async () => {
+  const person = { admin: false, special: null, programLevel: null };
+  const teams = 'href="/personas?view=equipos&amp;recorrido=1"';
+  m.context.mockResolvedValue({ ...person, admin: true, areas: [] });
+  expect(await render()).toContain(teams);
+  m.context.mockResolvedValue({
+    ...person,
+    areas: [
+      { teamId: "a", name: "Sonido", level: "collaborator" },
+      { teamId: "b", name: "Música", level: "responsible" },
+    ],
+  });
+  const lead = await render();
+  expect(lead).toContain('href="/mi-area?area=b&amp;recorrido=1"');
+  expect(lead).not.toContain(teams);
+  m.context.mockResolvedValue({
+    ...person,
+    areas: [{ teamId: "a", name: "Sonido", level: "collaborator" }],
+  });
+  expect(await render()).not.toContain("recorrido=1");
+});

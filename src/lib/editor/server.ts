@@ -13,6 +13,7 @@ import { reviewSchema, type MeetingReview } from "./review";
 import { isProducer } from "@/lib/nav";
 import { loadNavContext } from "@/lib/nav-context";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
+import { SESSION_NOTICE } from "@/lib/session-expired";
 import { readAll } from "@/lib/read-all";
 export class EditorPermissionDeniedError extends Error {
   readonly reason =
@@ -34,7 +35,7 @@ export class MeetingNotFoundError extends Error {
 
 export const editorContext = cache(async function editorContext() {
   const a = await accessContext();
-  if (a.state !== "approved") throw new Error("Acceso no autorizado.");
+  if (a.state !== "approved") throw new Error(SESSION_NOTICE);
   const { data, error } = await permissionRpc(a.client, "can_edit_meetings", {
     p_org: a.orgId,
   });
@@ -52,7 +53,7 @@ export const meetingEditorContext = cache(async function meetingEditorContext(
   meetingId: string,
 ) {
   const a = await accessContext();
-  if (a.state !== "approved") throw new Error("Acceso no autorizado.");
+  if (a.state !== "approved") throw new Error(SESSION_NOTICE);
   const [editor, rehearsal] = await Promise.all([
     permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
     a.client.rpc("can_edit_rehearsal", { p_meeting: meetingId }),

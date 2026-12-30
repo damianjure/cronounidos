@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 237 abiertos: 8 en «Ahora», 4 por decidir, 151 de código, 50 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 239 abiertos: 8 en «Ahora», 4 por decidir, 151 de código, 50 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -20,7 +20,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por decidir (tuyo)
 
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
-- [ ] Recorridos guiados que siguen al de «Crear una reunión»: «Cargar equipos» (Admin), «Preparar mi equipo» (Responsable) y una bienvenida corta por rol en Inicio, que reemplaza «Tu cuenta está lista». Falta tu sí después de ver el primero, y definir qué ve quien colabora en Programa y quien no tiene equipo. (recorridos guiados, 30/12/2026)
+- [ ] Bienvenida corta por rol en Inicio, que reemplaza «Tu cuenta está lista». Falta definir qué ve quien colabora en Programa y quien no tiene equipo. (recorridos guiados, 30/12/2026)
 
 Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
 - [ ] Portada de `unidos.digital` para Media US: una página del equipo con el acceso a Crono US, otras aplicaciones, Canva y Notion. Hoy la portada lleva a la app. Decidir quién la ve (abierta o con ingreso) y si va en un proyecto aparte. Direcciones: [DOMINIO-UNIDOS-DIGITAL](DOMINIO-UNIDOS-DIGITAL.md). (idea del propietario, 30/12/2026)
@@ -234,7 +234,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ### En el Android (Samsung S23) (15)
 
-- [ ] Recorrido «Crear una reunión»: hacerlo entero con el teclado abierto, y cortarlo a la mitad. (recorridos guiados, 30/12/2026)
+- [ ] Recorridos «Crear una reunión», «Cargar equipos» y «Preparar mi equipo»: hacerlos enteros con el teclado abierto, y cortarlos a la mitad. (recorridos guiados, 30/12/2026)
 - [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace y con la tarjetita («Te invitaron a un equipo en Crono US»); y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
 - [ ] Escenario con el celular acostado de verdad y en una sala a oscuras, y el ícono de un equipo listo en Inicio. El propietario ya vio el resto del diseño Tinta en su S23, en la app publicada (29/12/2026). (diseño Tinta, 28/12/2026)
 - [ ] En vivo: iniciar una reunión, ceder el control, volver a la actividad anterior e interrumpir. La consola, Escenario y el mensaje ya se vieron en el S23 con la app local (28 y 29/12/2026). (velocidad y En vivo, 27/12/2026)
@@ -304,6 +304,8 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 - [ ] Baja · `scripts/medir-aire.mjs` marca dos falsas fallas: espera 0 px entre el título y las pestañas de la reunión (la regla del CSS es 16) y mide el título oculto de Contenidos. (entrega 1, 29/12/2026)
 - [ ] Falta una prueba de pantalla de «Enlace para esta persona»: que «Unirse» muestre el nombre antes de confirmar, y que el botón aparezca en el equipo y en la ficha. La base sí está probada. (revisión de permisos, 24/12/2026)
+- [ ] Baja · Dos mensajes que no dan la causa exacta: a una cuenta que quedó por aprobar, En vivo y el editor le dicen «Tu sesión venció»; y un enlace con usuario y contraseña recibe «Pegá un enlace que empiece con https://» (origen: revisión del código de los textos, 30/12/2026).
+- [ ] Baja · Dos pruebas de `tests/e2e-auth/flows.spec.ts` están viejas: «directorio» no encuentra el título del equipo nuevo y «edición parcial» no encuentra «Cargar con todos los datos» en «Agregar persona». Fallan igual en `main` (origen: última revisión de textos, 30/12/2026).
 - [ ] Baja · `tests/e2e-basepath/prefix.spec.ts` (la app bajo `/crono`) está vieja: se corrió el 26/12/2026 y fallan sus cuatro pruebas, en celular y escritorio. Espera el título «Crono US» en la inicial (hoy «Agenda»), un 307 en `/inicio` sin sesión (hoy responde 200 con la redirección adentro), tocar «Buscar» en Canciones y el formulario «Subir archivo privado» plegado. Comprobado aparte bajo `/crono`: sin sesión no se ve nada privado, siempre termina en `/crono/ingresar`, y el manifiesto es correcto. Falta actualizarla. (pruebas de navegador, 26/12/2026)
 - [ ] Integración: un no Admin con `assign` no lee roles ajenos ni los guarda; `remove_team_member` sobre un Responsable. (Ficha de persona unificada, 03/12/2026)
 - [ ] Pruebas RLS que faltan (#409; ya cubiertos Admin, integrante, Admin de otra organización, cuenta pendiente y `anon` en `tests/integration/editor.test.ts`): `get_program_people` con editor no admin y con permisos incompletos; revisión publicada ya reemplazada; otra organización contra una publicada; ensayo de equipo y programa paralelo; `get_program_parts` con persona fuera del directorio. (revisión RLS, 12/12/2026)

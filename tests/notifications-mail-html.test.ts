@@ -42,7 +42,7 @@ it.each([
   [
     "availability_asked",
     { ...base, kind: "availability_asked" },
-    "67186f652989c4deb2e3379b48bac8955864a6487618af732661491f77f50a2d",
+    "1dd8a58ecb94c428b3e0131f2ff6d96ae2e62a5296874c90882855e433818800",
   ],
 ] as const)("keeps the HTML of the %s notice unchanged", (_name, m, hash) => {
   const html = assignmentMail(m as AssignmentMessage, origin).html;

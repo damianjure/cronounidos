@@ -87,7 +87,7 @@ export function BlockTypeForm({
           >
             <option value="text">Texto</option>
             <option value="number">Número</option>
-            <option value="url">Enlace HTTPS</option>
+            <option value="url">Enlace</option>
             <option value="date">Fecha</option>
             <option value="select">Selección</option>
             <option value="checkbox">Casilla</option>

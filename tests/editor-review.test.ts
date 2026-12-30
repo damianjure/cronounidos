@@ -229,10 +229,12 @@ describe("review actions", () => {
     });
   });
   it("surface a lost permission as a message", async () => {
-    m.context.mockRejectedValue(new Error("Acceso no autorizado."));
+    m.context.mockRejectedValue(
+      new Error("Tu sesión venció. Ingresá de nuevo."),
+    );
     await expect(returnReview(meeting, "x")).resolves.toEqual({
       ok: false,
-      message: "Acceso no autorizado.",
+      message: "Tu sesión venció. Ingresá de nuevo.",
     });
   });
 });

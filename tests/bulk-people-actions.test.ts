@@ -59,7 +59,9 @@ it("confirms nothing without a session", async () => {
     people: [person(1)],
   });
   expect(result.results).toEqual([]);
-  expect(result.message).toBe("Volvé a ingresar. Tus datos siguen acá.");
+  expect(result.message).toBe(
+    "Tu sesión venció. Ingresá de nuevo. Tus datos siguen acá.",
+  );
   expect(rpc).not.toHaveBeenCalled();
 });
 

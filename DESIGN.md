@@ -68,6 +68,11 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
   - **«Contraseña»** para entrar a la app; «clave» es solo la de ProDeck.
   - **«Pedido»**, no «solicitud», para lo que alguien espera que le respondan.
   - **«Choque de horario»**, no «solapamiento».
+- **Última revisión de textos (30/12/2026, aprobada por el propietario sobre el antes y después).** Lo vigila `tests/vocabulario.test.ts`:
+  - **«Tu sesión venció. Ingresá de nuevo.»** es la única frase cuando la sesión se cortó, también en el editor y En vivo.
+  - **Los enlaces y las invitaciones «vencen»**, no «expiran», y se «pide» uno nuevo.
+  - **«Enlace que empiece con https://»**, nunca «URL», «HTTPS» sueltos ni «credenciales».
+  - **Nunca se muestra un código interno** en lugar de un nombre, ni se promete un correo que no sale.
 - **Una falla no se cuenta como falta de permiso (30/12/2026):** «No tenés acceso…» va solo cuando la base lo niega. Si algo no cargó, se dice qué y va el botón «Reintentar» al lado (`RetryNotice`).
 - **«Diciembre de 2026»**: el mes con su año lleva «de» y mayúscula. Sale de `monthTitle` (`src/lib/availability/calendar.ts`).
 - **«2 h 17 min»**, nunca «137 min»: desde una hora se dice en horas. Excepciones: el número grande del cierre («1 h 15», boceto aprobado) y las comparaciones cortas («28 de 30 min»).
@@ -324,8 +329,9 @@ Para tareas largas, un recorrido señala las cosas en la pantalla real (`src/com
 - **Se ofrece, no se impone:** la primera vez en cada aparato, con «Mostrame» y «Ahora no». Después queda en «Cómo funciona» y en Más › Ayuda.
 - **La persona hace la tarea:** el recorrido nunca crea, invita ni publica. Donde el paso es una acción que guarda, no hay «Siguiente»: se toca el botón de la pantalla.
 - **Se sale en cualquier paso** con la «×», sin perder lo cargado. Tocar afuera no lo cierra.
-- **Contador:** «Recorrido: 1 de 8», para no confundirlo con el «Paso 1 de 3» de la pantalla.
-- **Textos:** un título que dice qué hacer y una sola oración. La tarjeta no tapa lo que señala.
+- **Contador:** «Recorrido: 1 de 8», para no confundirlo con el «Paso 1 de 3» de la pantalla. Un paso que esa pantalla no tiene (un puesto vacío, por ejemplo) no aparece ni se cuenta.
+- **Para quien hace la tarea:** «Crear una reunión», Admin y Coordinación; «Cargar equipos», Admin; «Preparar mi equipo», el Responsable con una reunión por delante.
+- **Textos:** un título que dice qué hacer y una sola oración. La tarjeta no tapa lo que señala. Sobre una ventana oscura, la tarjeta va clara.
 
 ## Contratos de interacción
 

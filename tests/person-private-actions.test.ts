@@ -99,7 +99,7 @@ describe("saving the internal note", () => {
     );
     m.access.mockResolvedValue({ state: "pending" });
     expect((await note({ note: "x", expected: "" })).message).toContain(
-      "Volvé a ingresar",
+      "Tu sesión venció",
     );
   });
 });

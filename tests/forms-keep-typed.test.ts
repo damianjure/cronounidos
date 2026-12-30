@@ -55,7 +55,7 @@ describe("Material: a refusal is answered to the form", () => {
     await expect(
       addLink(form({ label: "Fondo", url: "http://ejemplo.invalid" })),
     ).resolves.toEqual({
-      message: "Usá un enlace https válido, sin usuario ni contraseña.",
+      message: "Pegá un enlace que empiece con https://",
     });
     expect(m.redirect).not.toHaveBeenCalled();
   });

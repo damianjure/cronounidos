@@ -12,7 +12,7 @@ export async function sendDirectoryRequest(
   const requestId = z.uuid().safeParse(form.get("requestId"));
   if (!requestId.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const email = form.get("email");
   if (email) {
     const parsed = z.email().max(254).safeParse(email);
@@ -52,7 +52,7 @@ export async function approveDirectoryRequest(
   const id = z.uuid().safeParse(form.get("requestId"));
   if (!id.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const result = await settle(
     a.client.rpc("approve_directory_access", {
       p_org: a.orgId,
@@ -78,8 +78,7 @@ export async function approveDirectoryRequest(
   revalidatePath("/personas");
   return {
     ok: true,
-    message:
-      "Acceso aprobado y persona vinculada explícitamente. Los permisos previos se conservaron.",
+    message: "Acceso aprobado. Conserva los permisos que ya tenía.",
   };
 }
 
@@ -91,7 +90,7 @@ async function invitationAction(
   const id = z.uuid().safeParse(form.get("requestId"));
   if (!id.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const result = await settle(
     a.client.rpc(rpcName, { p_org: a.orgId, p_request: id.data }),
     { data: false, error: true },
