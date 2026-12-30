@@ -99,7 +99,7 @@ Esta sección **reemplaza** lo anterior donde choque (los apartados viejos sigue
 
 ## Contraseñas robustas — 03/11/2026
 
-- **Largo mínimo 10**; sin reglas de composición. Claves filtradas: **chequeo propio y gratuito** con Pwned Passwords (solo 5 caracteres del hash SHA-1; si el servicio no responde, el alta continúa y se deja un aviso). La protección de Supabase no está disponible en el plan Free.
+- **Largo mínimo 10**; sin reglas de composición. Claves filtradas: **chequeo propio y gratuito** con Pwned Passwords (solo 5 caracteres del hash SHA-1; si el servicio no responde, el alta continúa y se deja un aviso). La protección de Supabase no está disponible en el plan Free. **Actualización del 30/12/2026:** con el plan Pro, el propietario pidió activarla. Se suma al chequeo propio: cubre también cuando nuestra consulta no responde y a quien llama a Auth sin pasar por la app. Quien ya tiene cuenta sigue ingresando con su contraseña.
 - **Sin captcha por ahora.** El de Supabase es un interruptor de todo el proyecto (ingreso, alta y recuperación a la vez) y uno solo en nuestra acción se esquiva llamando a Auth con la clave pública. Reconsiderar con más de ~20 altas sin confirmar por día o un caso de correo de recuperación bloqueado por cupo.
 - **Se elimina «crear con contraseña temporal»** en las altas de administración; invitar por correo es el único camino.
 - Se activan en el panel el aviso de cambio de contraseña y el cambio seguro, si el plan lo permite. Los PRs de contraseñas van separados del de perfil.
