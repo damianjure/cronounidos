@@ -264,6 +264,8 @@ it("quien planifica y además responde por un equipo sigue viendo todo", async (
 });
 
 it("un equipo archivado o un Responsable retirado dejan de ver el resumen", async () => {
+  // Nobody signed in: with a Responsable, only Admin deactivates the team.
+  await db.exec(`select set_config('request.jwt.claim.sub','',false)`);
   await db.exec(`update public.teams set active=false where id='${teamA}'`);
   try {
     await expect(summary(U.respA)).rejects.toThrow(/Forbidden/);

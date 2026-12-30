@@ -237,6 +237,9 @@ a.directory-person-link,
   gap: var(--space-3);
   scroll-margin-bottom: calc(var(--bottom-nav-h) + var(--space-live-scroll-end));
 }
+.live-kept {
+  margin-top: var(--space-4);
+}
 .live-interruption-choices {
   display: flex;
   flex-wrap: wrap;

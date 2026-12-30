@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import Link from "next/link";
 import { ErrorState } from "@/components/error-state";
 import { ServiceDates } from "@/components/mi-servicio/dates";
@@ -20,6 +21,8 @@ import { loadDisponibilidadPending } from "@/lib/respuestas";
 import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Mi servicio" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 const tabs = [
   { key: "fechas", href: "/mi-servicio", label: "Mis fechas" },
@@ -71,6 +74,7 @@ export default async function MiServicio({
 
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <h1>Mi servicio</h1>
       </div>

@@ -51,6 +51,8 @@ describe("equipo desactivado", () => {
     expect(await manages()).toBe(true);
   });
   it("deja de gestionar cuando el equipo se desactiva (DB-3)", async () => {
+    // Nobody signed in: with a Responsable, only Admin deactivates the team.
+    await db.exec(`select set_config('request.jwt.claim.sub','',false)`);
     await db.exec(`update public.teams set active=false where id='${team}'`);
     expect(await manages()).toBe(false);
   });

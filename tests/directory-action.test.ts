@@ -110,6 +110,47 @@ it("redirects a refused base-team delete to its own notice", async () => {
     "redirect:/personas?error=bloqueado",
   );
 });
+it("says that only Admin archives or deletes a team with a Responsable", async () => {
+  m.from.mockReturnValue(
+    chain({ code: "42501", message: "Led team is locked" }),
+  );
+  const f = team();
+  f.set("id", TEAM_ID);
+  f.delete("active");
+  expect(await saveDirectoryItem({ message: "" }, f)).toEqual({
+    message:
+      "Solo Admin puede desactivar un equipo que tiene Responsable o una propuesta en espera.",
+  });
+  await expect(deleteDirectoryItem(f)).rejects.toThrow(
+    "redirect:/personas?error=con-responsable",
+  );
+});
+it.each(["teams", "people"])(
+  "a locked box leaves «active» out of the update: %s",
+  async (kind) => {
+    const update = vi.fn();
+    const eq: () => unknown = () => ({
+      eq,
+      select: () => ({
+        maybeSingle: async () => ({ data: { id: TEAM_ID }, error: null }),
+      }),
+    });
+    update.mockReturnValue({ eq });
+    m.from.mockReturnValue({ update });
+    const f = new FormData();
+    f.set("kind", kind);
+    f.set("id", TEAM_ID);
+    f.set("name", "Jóvenes");
+    f.set("firstName", "Ana");
+    f.set("lastName", "Ficticia");
+    f.set("activeLocked", "1");
+    expect(await saveDirectoryItem({ message: "" }, f)).toMatchObject({
+      ok: true,
+    });
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update.mock.calls[0][0]).not.toHaveProperty("active");
+  },
+);
 it("keeps ?error=uso for other delete failures", async () => {
   m.from.mockReturnValue(chain({ code: "23503", message: "foreign key" }));
   const f = new FormData();

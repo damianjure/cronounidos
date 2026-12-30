@@ -46,3 +46,36 @@ it("reactivar y crear no se bloquean para nadie", () => {
   expect(checkbox(render(person(false), false))).not.toContain("disabled");
   expect(checkbox(render(undefined, false))).not.toContain("disabled");
 });
+
+// Owner decision 30/12/2026: the same for a team that has a Responsable.
+const renderTeam = (canDeactivate: boolean) =>
+  renderToStaticMarkup(
+    createElement(DirectoryForm, {
+      kind: "teams",
+      item: {
+        id: "11111111-1111-4111-8111-000000000002",
+        name: "Jóvenes",
+        active: true,
+      },
+      canDeactivate,
+    }),
+  );
+
+it("a team with a Responsable: the box is locked, says why and leaves «active» alone", () => {
+  const html = renderTeam(false);
+  expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*disabled/);
+  expect(html).toContain(
+    "Solo Admin puede desactivar un equipo con Responsable.",
+  );
+  // Without it, renaming the team would be read as deactivating it.
+  expect(html).toContain(
+    '<input type="hidden" name="activeLocked" value="1"/>',
+  );
+  expect(html).not.toContain('type="hidden" name="active"');
+});
+
+it("Admin, or a team that nobody leads, keeps the box open", () => {
+  const html = renderTeam(true);
+  expect(html).not.toMatch(/<input[^>]*type="checkbox"[^>]*disabled/);
+  expect(html).not.toContain("Solo Admin puede");
+});

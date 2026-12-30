@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 241 abiertos: 8 en «Ahora», 4 por decidir, 156 de código, 49 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 235 abiertos: 8 en «Ahora», 2 por decidir, 151 de código, 50 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -11,7 +11,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página; mientras sea privada, los testers no la pueden abrir. Le faltan tres recorridos: cargar una canción, invitar con enlace o QR y abrir el enlace público sin cuenta. (guía visual, 29/12/2026)
 - [ ] Reunión de prueba para los testers (domingo 3/1/2027, ya publicada en la app real): el propietario decidió moverla y falta que elija la fecha (29/12/2026). Asignarle un puesto a cada uno, porque un integrante sin puesto no la ve. Al terminar, cancelarla y decidir si se borran los ejemplos que se cargaron: siete funciones de equipo, dos canciones, un mensaje y un anuncio. (testers, 27/12/2026)
 - [ ] Marca propia: el logo ya está en la app (30/12/2026). Falta buscar marcas parecidas (en Argentina, en el INPI) antes de imprimir o pagar algo, y decidir si se registra. (opción 9 del lienzo de mejoras visuales, 07/12/2026; logo, 30/12/2026)
-- [ ] Logo en las cuentas de afuera: cambiar a mano la foto del WhatsApp de soporte, la del ingreso con Google y la del remitente `cuenta@unidos.digital` (hace falta crear su cuenta de Google; el reenvío ya funciona). Hecho el 30/12/2026: la guía de «Ayuda» y la foto de `avisos@unidos.digital`, vista en Gmail. Decidir además el «Logo» del PDF del programa: dice «Logo de la organización» y muestra el ícono de la app. (revisión de íconos pedida por el propietario, 30/12/2026)
+- [ ] Logo en las cuentas de afuera: cambiar a mano la foto del WhatsApp de soporte y la del ingreso con Google. Hecho el 30/12/2026: la guía de «Ayuda» y las fotos de `avisos@` y `cuenta@unidos.digital`, vistas en Gmail en la computadora. Decidir además el «Logo» del PDF del programa: dice «Logo de la organización» y muestra el ícono de la app. (revisión de íconos pedida por el propietario, 30/12/2026)
 - [ ] Velocidad: medir en el celular, con sesión, la entrada a Inicio después de publicar la comprobación de sesión en paralelo. Antes de ese cambio: 2,1 a 2,5 s tras unos 5 minutos sin uso. Desde el 30/12/2026 Supabase tampoco se duerme: la medida incluye las dos mejoras. (velocidad, 27/12/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md): un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
 - [ ] Seguir con lo que encontró la pasada en el celular: los cinco puntos de prioridad alta están hechos (25/12/2026) y quedan los de prioridad media y baja, en «Pasada en el celular (25/12/2026)». Falta ver los cinco en un teléfono real, sobre todo el teclado. Resultado: [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado). (pasada en el celular, 25/12/2026)
@@ -19,8 +19,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] ¿Archivar o borrar un equipo que tiene Responsable, o una propuesta de Admin en espera, queda solo para Admin? Hoy el Coordinador puede: no quita el cargo, pero lo deja sin efecto. Recomendado: solo Admin. (revisión de permisos, 29/12/2026)
-- [ ] Velocidad, dos opciones que cambian algo más que el código: (1) validar la sesión sin preguntarle a Supabase en cada pedido: ahorra un viaje en todas las pantallas, pero una sesión cerrada en otro aparato seguiría valiendo hasta que venza; (2) recordar unos segundos las pantallas ya vistas: cambia cuánto tarda en verse un dato nuevo. (velocidad, 26/12/2026)
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
 - [ ] Recorridos guiados que siguen al de «Crear una reunión»: «Cargar equipos» (Admin), «Preparar mi equipo» (Responsable) y una bienvenida corta por rol en Inicio, que reemplaza «Tu cuenta está lista». Falta tu sí después de ver el primero, y definir qué ve quien colabora en Programa y quien no tiene equipo. (recorridos guiados, 30/12/2026)
 
@@ -34,16 +32,14 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
 - [ ] Publicar un borrador que cambió después de enviarse a revisión: el motivo queda abajo de todo y «Reintentar» no sirve; avisarlo antes y ofrecer devolverlo. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Compartir el setlist no dice qué equipos ni cuántas personas reciben el aviso. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «¿Qué dejás?» muestra dos renglones casi iguales («Operador FOH · Sonido» y «… · Prueba de sonido»): agregar la hora o el nombre de la actividad al puesto general. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
-- [ ] Textos distintos para lo mismo: «Aún no lo sé» en Inicio y «Aún no sé» en la reunión; «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Textos distintos para lo mismo: «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026) «Aún no lo sé» ya es igual en toda la app (30/12/2026).
 - [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. Además, su puesto pendiente no sale en «Ahora» si no es de la reunión inmediata (recorrido final, 23/12/2026). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
   - Unido el 26/12/2026: también en Inicio de Coordinación, la reunión de hoy va antes que la propia asignación. Hoy es lo que dice DESIGN-PANTALLAS («Ahora»): lo propio va primero solo si es de la próxima reunión; decidir si se cambia.
-- [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
-### Recorrido de las nueve fichas (29/12/2026) (7)
+### Recorrido de las nueve fichas (29/12/2026) (6)
 
 Origen: prueba local a 360 px con cuentas ficticias.
 
-- [ ] Media · Entre las 21 y las 24, un puesto en una reunión de hoy deja de figurar: `my_assignment_calendar` compara con `current_date`, que en la base es la fecha UTC. Afecta «Servís acá», Mi servicio, Inicio y el calendario. Requiere una migración; conviene revisar las demás funciones que usan `current_date`.
 - [ ] Baja · Completar perfil: «Tus equipos» queda pegado al botón «Guardar y continuar».
 - [ ] Baja · Permisos: quien es Responsable de un equipo podría aprobar por la base el pedido que otro hizo para sumarlo a él. La Bandeja no se lo ofrece; `resolve_team_request` no lo rechaza. Ya era así antes de esta tanda.
 - [ ] Baja · Si un Responsable pidió sumar a alguien y esa persona manda su propia lista de equipos sin ese, el pedido se cancela y quien lo hizo no se entera (`submit_my_team_requests`).
@@ -104,23 +100,19 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; «Equipo › Cambiar» muestra solo 6 reuniones. (repaso en celular, 14/12/2026)
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. (revisión de código, 14/12/2026)
 
-### En vivo (9)
+### En vivo (7)
 
-- [ ] «Cerrar reunión» a 360 px, con las actividades finalizadas: al abrirlo, los dos botones se salen del borde de la tarjeta y «…» queda estirado a lo alto. Ya estaba; falta mostrar antes y después. (carteles y textos, 25/12/2026)
-  - Unido el 26/12/2026: sin margen contra el borde de la tarjeta (pasada en el celular, 25/12/2026).
 - [ ] «En vivo» abre pantallas distintas según de dónde se toque: la barra y el aviso abren la consola para todos; Inicio manda a quien no edita a la vista de seguimiento (`nav.ts`, `inicio/meeting-cards.tsx`). (auditoría general, 22/12/2026)
 - [ ] Material de Sonido (hallazgo 4 del recorrido por equipo 19/12/2026, **sin decidir**): una nota como «Ver la lista de canales en el material» manda a un Material que Sonido y streaming no ven; falta un lugar para el material de Sonido. Informe: docs/auditoria-flujos/recorrido-equipos-19-12.md.
 - [ ] Personas de una reunión (`/cronograma/<id>/personas`), fila de «Choques de horario»: la página mide 372 px a 360 px de pantalla (12 px de desborde horizontal; la lista `.member-list` y la ayuda «Cómo se detectan»). Ya pasaba antes de renombrar los textos. Comprobado el 19/12/2026 con la reunión de prueba del recorrido por equipos.
 
 - [ ] En vivo: una jornada interrumpida no se muestra como tal en Inicio. (E15 T6/T7, primera carga 12/11/2026)
 - [ ] Reemplazo en vivo: Puestos y Confirmaciones sí; sin aviso en consola ni al original (h:137). Avance 14/12/2026: la consola En vivo ya muestra el estado del reemplazo; falta el aviso a quien fue reemplazado. (primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)
-- [ ] **Quien solo mira no se entera de que la jornada está interrumpida (recorrido, 27/12/2026):** le llega el aviso a la Bandeja y el reloj se congela, pero En vivo sigue diciendo «Ahora» y la Vista escenario tampoco lo dice; solo lo dice «En vivo» de la reunión (`live-follow.tsx`). A quien opera se lo dice abajo de todo. Falta mostrar antes y después.
 - [ ] Pedir la interrupción cuando uno mismo tiene el control pregunta dos veces qué pasó con la actividad («Terminó / Se interrumpió» y «Qué pasa con la actividad en curso»), y el recuadro queda pegado a «Planificado vs. real»; lo mismo «Jornada interrumpida» con la barra de botones. Falta mostrar antes y después. (recorrido, 27/12/2026)
 - [ ] Baja · La oferta de «Ceder el control» tardó 5,4 s en llegarle a la otra persona (una medición local); vence a los 2 minutos. Las respuestas de control sí avisan al instante. (recorrido, 27/12/2026)
 
-### Personas, equipos y permisos (26)
+### Personas, equipos y permisos (25)
 
-- [ ] Avisos de pedidos de una reunión privada: quien pierde el acceso porque lo sacan de un puesto, de una participación o de la lista del equipo conserva el aviso, con título, fecha y texto. Hoy se borran solo al retirar un equipo o cambiar cargos, permisos o la cuenta. Requiere una migración que llame a `private.prune_request_notices` también en esos casos. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Si un pedido se manda o se responde en el mismo instante en que se retira al equipo invitado, su aviso puede quedar: `create_request` y `answer_request` leen la reunión sin bloquearla. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Las otras respuestas sobre una reunión privada (invitación a un ensayo, tarea o reemplazo aceptados o rechazados, `private.notify_answer`) también llevan título y fecha, y se conservan si quien las recibió pierde después el acceso. (avisos de pedidos de reuniones privadas, 30/12/2026)
@@ -213,7 +205,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] «Mi área (`/mi-area`)»: después de editar o cerrar una tarea la pantalla vuelve arriba (la 7 se corrigió solo para indicaciones). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] **Pedido** · Que cada acción con efecto confirme con un aviso breve cuando sale bien: recorrer la app y listar las que todavía no lo hacen. (propietario, pasada en Android, 14/11/2026)
 - [ ] Lo que ocupa todo el ancho y se achica al apretar (botones a lo ancho, filas de «Más», pliegues) puede perder toques en el borde, como le pasó a la canción. (falla de la flecha, 15/12/2026)
-- [ ] Baja · «Sin asignar» y «Vacante» juntos en un puesto; «Volver al calendario» en el ensayo sin acceso; pestañas al borde en Cobertura y Personas. (revisión independiente, 14/12/2026)
+- [ ] Baja · Pestañas al borde en Cobertura y Personas. (revisión independiente, 14/12/2026) Los otros dos textos que pedía ya no están en la app (30/12/2026).
 - [ ] Baja · 9. Inicio en dos columnas: Ahora y Para vos a la izquierda, Después a la derecha. Por qué primero: último punto aprobado del rediseño de escritorio. Nota 15/12/2026: es V06, que el propietario dejó para después (14/12/2026). (Rediseño de escritorio, 07/12/2026)
 - [ ] Baja · Visual o de texto: en Responder la fecha se parte en 4 líneas con «Aún no lo sé»; «Por aprobar» y su número cortados en Personas. (repaso en celular, 14/12/2026) El 25/12/2026, «Invitaciones» tampoco entra en la tira de pestañas.
 - [ ] Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material. (Recorrido como usuario, 20/12/2026)
@@ -298,12 +290,13 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] «Enlace para esta persona» y su código QR: probarlos de punta a punta con una cuenta real. (deudas técnicas, 25/12/2026)
 - [ ] Respaldo diario de la base real: comprobar que la copia también llega fuera de la Mac, explicar en [RECUPERACION](RECUPERACION.md) cómo se restaura y decidir si suma los archivos subidos (hoy guarda solo los datos). (respaldo, 26/12/2026)
 
-### En paneles externos (Supabase, Brevo, Google) (4)
+### En paneles externos (Supabase, Brevo, Google) (5)
 
 - [ ] Confirmar en Brevo qué código devuelve cuando se acaba el crédito: la app frena la cola con 401, 402 y 403 sin haberlo visto en un caso real. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 - [ ] Supabase real, «Max rows» (Project Settings › API): confirmar que es 1000. Con un valor menor, las listas largas seguirían cortadas sin aviso (`PAGE_SIZE` en `src/lib/read-all.ts`). (deuda técnica, 24/12/2026)
 - [ ] Supabase real: confirmar que corre el borrado diario de los registros de correo de más de 90 días. (retención de correos, 22/12/2026)
+- [ ] Baja · Brevo: borrar las dos plantillas inactivas «Prueba logo», que se usaron para probar los remitentes. (remitentes con logo, 30/12/2026)
 
 ## Pruebas y deuda técnica
 
@@ -327,7 +320,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · De la revisión de la parte de base de datos: registrar el error cuando falla `unreachable_people` en `src/lib/editor/server.ts` (hoy el editor vuelve a ofrecer a todos sin avisar), sumar el enlace cancelado a `tests/unirse-anonymous.test.ts` (visto en la app) y probar que ofrecer otra vez un día ya ofrecido levanta el «No puedo» (si no, solo se pregunta una vez más). (26/12/2026)
 - [ ] Baja · Si alguien aprueba un cambio en el mismo instante en que sacan del equipo a esa persona, una de las dos acciones puede fallar y hay que repetirla: `decide_swap` y `remove_team_member` bloquean en distinto orden. (revisión de permisos, 26/12/2026)
 - [ ] Baja · Quitar `public_meeting_header` y `public_meeting_place`: ya no las usa la app. Con una migración nueva, después de publicar el enlace de una reunión. (enlace de una reunión, 27/12/2026)
-- [ ] TypeScript 7 (PR 591, abierto por Dependabot): es un cambio de versión mayor. Probarlo con `npm run verify` completo y decidir si se toma o se cierra. (limpieza, 29/12/2026)
+- [ ] TypeScript 7 (PR 591, abierto por Dependabot): es un cambio de versión mayor. Probarlo con `npm run verify` completo y decidir si se toma o se cierra. (limpieza, 29/12/2026) Está abierto también el PR 664, con siete actualizaciones menores: probarlo aparte.
 - [ ] Quedó sin recorrer de punta a punta: «Pedir para otro equipo» (solo se abrió la hoja), cerrar la reunión en vivo e interrumpir la jornada. (prueba por rol de quién ve qué, copia local, 29/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
@@ -342,7 +335,7 @@ Decidido el 15/12/2026: lo que solo importa al sumar una segunda iglesia queda p
 ## Notas vigentes
 
 - **«Letras» (29/11/2026):** al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso); migración `20261217110000_roles_code_letras.sql`, aplicada a producción.
-- **Producción (29/11/2026):** `supabase migration list --remote` mostraba todas las migraciones locales aplicadas hasta `20261220090000`; al 21/12/2026 la última del repo es `20270218122000` (las seis de «Simplificar por rol» están aplicadas). Lo que sigue pendiente de esas migraciones es su revisión nativa de permisos y verlas en pantalla real. Falta además la revisión nativa independiente de la migración de dirección de la iglesia (`20261219090000_church_address.sql`).
+- **Producción (29/11/2026):** `supabase migration list --remote` mostraba todas las migraciones locales aplicadas hasta `20261220090000`; al 30/12/2026 la última del repo y de la base real es `20270218141600` (ver [STATUS](STATUS.md)); al 21/12/2026 era `20270218122000` (las seis de «Simplificar por rol» están aplicadas). Lo que sigue pendiente de esas migraciones es su revisión nativa de permisos y verlas en pantalla real. Falta además la revisión nativa independiente de la migración de dirección de la iglesia (`20261219090000_church_address.sql`).
 - **Turnos (29/11/2026):** no se hace «turnos de equipo»: se extiende lo existente (calendario con nombres desde `team_offered_days` y, en Puestos, «· ofreció este día» en el selector de «Persona del equipo», #283). Respaldo de la rama vieja: `~/Documents/ChatGPT/Crono Unidos/.archivo/respaldos/team-shift-plan-2026-11-29.bundle`.
 - **Escrituras al mostrar una pantalla (16/12/2026, decisión del propietario):** Inicio ya no escribe al renderizarse (#485). Dos lugares siguen escribiendo al mostrarse y **se dejan así a propósito**: no son tareas. `/pendiente` reclama la invitación (`claim_my_invitation`) porque el resultado decide la pantalla; moverlo haría ver un instante «Estamos revisando tu cuenta» en la primera entrada de quien llega por invitación, o exigiría tocar contraseña, Google y el enlace de confirmación. Disponibilidad crea la persona (`ensure_my_person`) solo si la cuenta todavía no tiene; como Inicio ya la crea al entrar, casi nunca ocurre y queda como red de seguridad. (PR #485, 16/12/2026)
 - **Nuevos pendientes:** se agregan en el tema que corresponda, con su origen y fecha entre paréntesis; lo terminado se mueve a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).

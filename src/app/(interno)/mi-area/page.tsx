@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import { CalendarCheck, Layers, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
@@ -28,6 +29,8 @@ const consultErrors: Record<string, string> = {
  * (tasks, state, indications) and, for the Responsable, the team's own pages.
  */
 export const metadata = { title: "Equipo" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 export default async function MyArea({
   searchParams,
@@ -79,6 +82,7 @@ export default async function MyArea({
   const teamPages = (id: string) => `/mi-area/equipo?area=${id}`;
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <div>
           <h1>{area.name}</h1>

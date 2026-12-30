@@ -1865,3 +1865,16 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **Decidido por el propietario:** las tareas largas o complejas llevan un recorrido que señala las cosas en la pantalla. Se empieza por «Crear una reunión», con la biblioteca driver.js (MIT, sin dependencias). La regla para toda la app está en [DESIGN](../DESIGN.md), «Recorridos guiados».
 - **Se ofrece y no se impone.** La persona hace la tarea real; el recorrido nunca crea, invita ni publica.
 - **Un paso más que en el boceto:** «Ponele un título», porque en una reunión en blanco es obligatorio y sin ese paso la persona se trababa al crear.
+
+## Recordar las pantallas ya vistas — 30/12/2026
+
+- **Decidido por el propietario:** volver a Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos o Personas dentro de los 30 segundos las muestra al instante, sin volver a pedirlas.
+- **El costo:** lo que cambió otra persona en ese rato puede tardar hasta 30 segundos en verse. Lo que guarda uno mismo se ve enseguida.
+- **Quedan afuera** En vivo, Bandeja y la ficha de una reunión: ahí el dato tiene que ser el último.
+- **No se hizo** dejar de comprobar la sesión en cada pantalla: ahorra unas 45 milésimas y un celular perdido podría seguir entrando hasta que venza la sesión.
+
+## Desactivar o borrar un equipo con Responsable — 30/12/2026
+
+- **Solo Admin.** Decidido por el propietario. Antes podía cualquiera que editara el equipo, y el Responsable se quedaba con un cargo sin efecto.
+- **Cuenta como tenerlo** una propuesta o una invitación para ser Responsable que todavía espera respuesta.
+- **El propio Responsable tampoco puede.** Sigue pudiendo cambiarle el nombre.

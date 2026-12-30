@@ -393,9 +393,12 @@ export function LiveConsole({
       )}
       {interrupted.kind === "interrupted" &&
         (snapshot.canOperate || snapshot.canLead) && (
-          <p className="notice" role="status" data-testid="live-interrupted">
-            Jornada interrumpida. Las actividades realizadas y sus tiempos se
-            conservan.
+          <p
+            className="notice live-kept"
+            role="status"
+            data-testid="live-interrupted"
+          >
+            Las actividades realizadas y sus tiempos se conservan.
           </p>
         )}
       {interrupted.kind === "interrupted" &&

@@ -4,6 +4,7 @@ import { remainingAdmins } from "@/lib/last-admin";
 const m = vi.hoisted(() => ({ admin: vi.fn(), redirect: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAdmin: m.admin }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 import { revokePermission } from "../src/app/(interno)/administracion/actions";
 

@@ -1375,6 +1375,14 @@ Aprobado por el propietario sobre un boceto de antes y después («Sí, aplicá 
 - **«Pantalla completa ›»** y «Ver cierre ›» miden 44 px de alto para tocar.
 - **Después (27/12/2026, «Termina esos pendientes»):** antes de iniciar, la hora de la primera actividad sale una vez, en su etiqueta; los nombres de «Quiénes intervienen» se alinean con su título; «Siguiente: {actividad}» lleva el espacio en escritorio. El título de la próxima actividad es más grande para quien solo mira, a propósito.
 
+### En vivo: jornada interrumpida y «Cerrar reunión» — 30/12/2026
+
+Pedido por el propietario.
+
+- **Interrumpida:** la pantalla de En vivo y la Vista escenario dicen «Interrumpida» y «La jornada está interrumpida», para quien mira y para quien opera. No muestran reloj, ni «Sigue», ni la hora en que termina: hasta que alguien la reanude no se sabe.
+- **Quien opera** lee además «Las actividades realizadas y sus tiempos se conservan.», a 16 px de la tarjeta de arriba, sin repetir que está interrumpida.
+- **«Cerrar reunión» e «Interrumpir jornada» abiertos en la barra:** el botón de adentro ocupa el ancho de la tarjeta y puede partir el texto en dos renglones; «···» conserva su alto.
+
 ### Ceder el control, después de publicar y enviar a revisión — 14/12/2026
 
 Aprobado por el propietario sobre un boceto de antes y después.
