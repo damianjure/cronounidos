@@ -122,3 +122,17 @@ it("raíz libre redirige a la app solo en build prefijado y con URL canónica", 
   const { default: root } = await import("../next.config");
   expect(await onlyRoot(root)).toEqual([]);
 });
+
+it("el atajo crono.<dominio> lleva a la app sin depender de la portada", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+  vi.stubEnv("APP_URL", "https://unidos.example.invalid/crono");
+  vi.resetModules();
+  const { default: config } = await import("../next.config");
+  expect((await config.redirects!())[0]).toEqual({
+    source: "/:path*",
+    has: [{ type: "host", value: "crono.unidos.example.invalid" }],
+    destination: "https://unidos.example.invalid/crono/",
+    basePath: false,
+    permanent: false,
+  });
+});
