@@ -15,6 +15,15 @@ const base = {
   roles: ["Sonido"],
 };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+// The logo in the band, exactly once; without it the mail is the one approved
+// before (30/12/2026), so the pins below still hold.
+const LOGO = `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding: 0 10px 0 0; vertical-align: middle"><img src="${origin}/icons/mail-mark.png" width="24" height="28" alt="" style="display: block; border: 0"></td><td style="vertical-align: middle; color: #ffffff">`;
+const withoutLogo = (html: string) => {
+  expect(html.split(LOGO)).toHaveLength(2);
+  expect(html.match(/<img/g)).toHaveLength(1);
+  const [before, after] = html.split(LOGO);
+  return before + after.replace("</td></tr></table>", "");
+};
 
 // Pins the HTML that existing notices already produce, so new optional blocks
 // in mail-html.ts cannot change it.
@@ -36,7 +45,7 @@ it.each([
   ],
 ] as const)("keeps the HTML of the %s notice unchanged", (_name, m, hash) => {
   const html = assignmentMail(m as AssignmentMessage, origin).html;
-  expect(sha(html)).toBe(hash);
+  expect(sha(withoutLogo(html))).toBe(hash);
 });
 
 it("keeps the HTML of a plain page without the new blocks unchanged", () => {
@@ -49,7 +58,7 @@ it("keeps the HTML of a plain page without the new blocks unchanged", () => {
     footnote: "Nota.",
     origin,
   });
-  expect(sha(html)).toBe(
+  expect(sha(withoutLogo(html))).toBe(
     "62a57055c8e76e01f36e0cc519f19c2e74d69545bc39c1b0ca4f4a36b908feb7",
   );
 });

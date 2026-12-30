@@ -9,7 +9,7 @@
 /* Below 1024 px brand, greeting and form share one centered column. */
 .login-shell { --login-column: 380px; --login-gutter: max(var(--space-group), calc((100% - var(--login-column)) / 2)); position: relative; }
 .login-shell .auth-header { position: absolute; z-index: 1; inset: 0 0 auto; justify-content: flex-start; padding: var(--space-3) var(--login-gutter); color: var(--emphasis-fg); }
-.login-shell .auth-header .brand-mark { width: auto; background: none; color: inherit; }
+.login-shell .auth-header { --brand-next: var(--brand-next-on-ink); }
 .login-shell .auth-header .logo:focus-visible { outline-color: var(--emphasis-fg); }
 .login-shell .auth-main { max-width: none; margin: 0; padding: 0; }
 .login { display: grid; grid-template: auto 1fr / minmax(0, 1fr); min-height: 100dvh; }

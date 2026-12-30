@@ -1,4 +1,5 @@
 // @vitest-environment node
+import sharp from "sharp";
 import { afterEach, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ rpc: vi.fn() }));
@@ -42,6 +43,39 @@ it.each([
   const bytes = await draw(cards);
   expect([...bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
   expect(bytes.length).toBeGreaterThan(5_000);
+});
+
+it.each([
+  [
+    "small, in the bottom right corner",
+    card("published", "Reunión de domingo"),
+  ],
+  [
+    "clear of a long title",
+    card("published", "Un título muy largo ".repeat(8)),
+  ],
+])("carries the logo %s", async (_, meeting) => {
+  const { data, info } = await sharp(Buffer.from(await draw([meeting])))
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number) =>
+    data.readUIntBE((y * info.width + x) * info.channels, 3);
+  const violet: [number, number][] = [];
+  const rows = new Set<number>();
+  for (let y = 0; y < info.height; y++)
+    for (let x = 460; x < info.width; x++) {
+      if (at(x, y) === 0xb59bff) violet.push([x, y]);
+      if (at(x, y) === 0xffffff) rows.add(y);
+    }
+  expect(violet.length).toBeGreaterThan(50);
+  for (const [x, y] of violet) {
+    expect(x).toBeGreaterThan(info.width * 0.7);
+    expect(y).toBeGreaterThan(info.height * 0.85);
+  }
+  // Empty lines between the text and the logo.
+  const top = Math.min(...violet.map(([, y]) => y));
+  for (let y = top - 16; y < top - 2; y++) expect(rows.has(y)).toBe(false);
 });
 
 it("anchors the image at the origin: Next already adds /crono", async () => {
