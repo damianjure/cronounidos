@@ -10,6 +10,7 @@ import {
   applyLiveChanges,
   closeInterruptedLive,
   dismissControlLoss,
+  dismissHandoverOutcome,
   controlLive,
   handOverLive,
   answerLiveHandover,
@@ -147,6 +148,10 @@ export function useLiveCommands({
     if (pending || !online) return;
     await act(() => answerLiveHandover(meetingId, answer));
   }
+  async function understoodOutcome() {
+    if (pending || !online) return;
+    await act(() => dismissHandoverOutcome(meetingId));
+  }
   async function changeControl(action: "take" | "release" | "accept") {
     if (pending || !online) return;
     setConfirmTake(false);
@@ -226,6 +231,7 @@ export function useLiveCommands({
     handOver,
     chooseSubstitute,
     answerHandover,
+    understoodOutcome,
     changeControl,
     interrupt,
     applyChanges,
