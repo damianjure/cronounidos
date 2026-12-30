@@ -21,7 +21,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por decidir (tuyo)
 
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
-- [ ] Recorridos guiados que siguen al de «Crear una reunión»: «Cargar equipos» (Admin), «Preparar mi equipo» (Responsable) y una bienvenida corta por rol en Inicio, que reemplaza «Tu cuenta está lista». Falta tu sí después de ver el primero, y definir qué ve quien colabora en Programa y quien no tiene equipo. (recorridos guiados, 30/12/2026)
+- [ ] Bienvenida corta por rol en Inicio, que reemplaza «Tu cuenta está lista». Falta definir qué ve quien colabora en Programa y quien no tiene equipo. (recorridos guiados, 30/12/2026)
 
 Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
 - [ ] Páginas públicas para Google (presentación, privacidad y condiciones): el borrador está en [PAGINAS-PUBLICAS-GOOGLE](producto/PAGINAS-PUBLICAS-GOOGLE-2026-12-30.md). Falta decidir el nombre legal y el domicilio del responsable, la regla para menores de 18 y el borrado completo a pedido. Sin ellas Google no muestra a todos el nombre ni el logo; no frena a los testers. (panel de Google, 30/12/2026)
@@ -234,7 +234,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ### En el Android (Samsung S23) (15)
 
-- [ ] Recorrido «Crear una reunión»: hacerlo entero con el teclado abierto, y cortarlo a la mitad. (recorridos guiados, 30/12/2026)
+- [ ] Recorridos «Crear una reunión», «Cargar equipos» y «Preparar mi equipo»: hacerlos enteros con el teclado abierto, y cortarlos a la mitad. (recorridos guiados, 30/12/2026)
 - [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace y con la tarjetita («Te invitaron a un equipo en Crono US»); y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
 - [ ] Escenario con el celular acostado de verdad y en una sala a oscuras, y el ícono de un equipo listo en Inicio. El propietario ya vio el resto del diseño Tinta en su S23, en la app publicada (29/12/2026). (diseño Tinta, 28/12/2026)
 - [ ] En vivo: iniciar una reunión, ceder el control, volver a la actividad anterior e interrumpir. La consola, Escenario y el mensaje ya se vieron en el S23 con la app local (28 y 29/12/2026). (velocidad y En vivo, 27/12/2026)

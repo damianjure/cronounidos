@@ -239,7 +239,7 @@ export async function PositionsMissing({
         proposed.length > 0) && (
         <>
           <h2 className="section-heading">Por resolver</h2>
-          <section className="panel">
+          <section className="panel" data-tour="open-posts">
             <ul className="member-list team-posts">
               {card?.unresolved.map((p) => (
                 <li key={p.id} id={`puesto-${p.id}`}>
@@ -308,7 +308,7 @@ export async function PositionsMissing({
           <h2 className="section-heading">
             Falta responder<span className="muted"> · {waiting}</span>
           </h2>
-          <section className="panel">
+          <section className="panel" data-tour="waiting-posts">
             <ul className="member-list team-posts">
               {card.waiting.map((p) => (
                 <li key={p.id} id={`puesto-${p.id}`}>

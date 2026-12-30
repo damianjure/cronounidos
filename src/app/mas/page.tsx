@@ -99,7 +99,24 @@ export default async function More() {
       Icon: MessageCircle,
     },
   ].flatMap(({ href, ...entry }) => (href ? [{ href, ...entry }] : []));
-  const plans = context !== null && isProducer(context);
+  // The team that the person prepares: its tour opens on its next meeting.
+  const leads = context?.areas.find((area) => area.level === "responsible");
+  // Each guided tour of the app that this account can follow.
+  const tours = [
+    context !== null &&
+      isProducer(context) && {
+        href: "/cronograma/nueva?recorrido=1",
+        title: "Cómo crear una reunión",
+      },
+    context?.admin && {
+      href: "/personas?view=equipos&recorrido=1",
+      title: "Cómo cargar equipos",
+    },
+    leads && {
+      href: `/mi-area?area=${leads.teamId}&recorrido=1`,
+      title: "Cómo preparar tu equipo",
+    },
+  ].filter((entry) => !!entry);
   return (
     <>
       <div className="page-heading">
@@ -150,17 +167,17 @@ export default async function More() {
           </section>
         );
       })}
-      {(plans || help.length > 0) && (
+      {(tours.length > 0 || help.length > 0) && (
         <section className="more-in-sidebar">
           <h2 className="more-group-title">Ayuda</h2>
           <TapList label="Ayuda">
-            {plans && (
+            {tours.map((entry) => (
               <TapRow
-                href="/cronograma/nueva?recorrido=1"
-                title="Cómo crear una reunión"
+                key={entry.href}
+                {...entry}
                 lead={<RowIcon icon={Route} />}
               />
-            )}
+            ))}
             {help.map(({ href, label, Icon }) => (
               <li key={label} className="tap-row">
                 <a href={href} target="_blank" rel="noreferrer">

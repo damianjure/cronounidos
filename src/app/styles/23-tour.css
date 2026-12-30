@@ -15,6 +15,14 @@
 .tour-card .driver-popover-arrow-side-bottom { border-bottom-color: var(--panel); }
 .tour-card .driver-popover-arrow-side-left { border-left-color: var(--panel); }
 .tour-card .driver-popover-arrow-side-right { border-right-color: var(--panel); }
+/* Over a dark sheet the card turns light, or it would be lost on it. */
+dialog:not(.detail-sheet-side) .driver-popover.tour-card { border-color: var(--text); background: var(--text); color: var(--panel); }
+dialog:not(.detail-sheet-side) .tour-card :is(.driver-popover-close-btn, .driver-popover-footer-btn, .driver-popover-progress-text) { color: var(--panel); }
+dialog:not(.detail-sheet-side) .tour-card .driver-popover-footer-btn:is(:hover, :focus-visible) { background: transparent; color: var(--panel); }
+dialog:not(.detail-sheet-side) .tour-card .driver-popover-next-btn, dialog:not(.detail-sheet-side) .tour-card .driver-popover-next-btn:is(:hover, :focus-visible) { border-color: var(--panel); background: var(--panel); color: var(--text); }
+dialog:not(.detail-sheet-side) .tour-card :is(.driver-popover-close-btn, .driver-popover-footer-btn):focus-visible { outline-color: var(--panel); }
+dialog:not(.detail-sheet-side) .tour-card .driver-popover-arrow-side-top { border-top-color: var(--text); }
+dialog:not(.detail-sheet-side) .tour-card .driver-popover-arrow-side-bottom { border-bottom-color: var(--text); }
 .tour-offer { display: grid; gap: var(--space-2); margin-bottom: var(--space-group); padding: var(--space-3); }
 .tour-offer h2 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); }
 .tour-offer-actions { display: flex; gap: var(--space-2); }
