@@ -48,11 +48,11 @@ function svg(size, { radius, share }) {
 
 const icons = [
   // purpose any: mosaico redondeado con esquinas transparentes.
-  ["icon-192.png", 192, { radius: 0.22, share: 0.66 }],
-  ["icon-512.png", 512, { radius: 0.22, share: 0.66 }],
+  ["icon-192.png", 192, { radius: 0.22, share: 0.56 }],
+  ["icon-512.png", 512, { radius: 0.22, share: 0.56 }],
   // maskable y iOS: a sangre, símbolo dentro de la zona segura (80 %).
-  ["maskable-512.png", 512, { radius: 0, share: 0.54 }],
-  ["apple-touch-icon.png", 180, { radius: 0, share: 0.64 }],
+  ["maskable-512.png", 512, { radius: 0, share: 0.46 }],
+  ["apple-touch-icon.png", 180, { radius: 0, share: 0.54 }],
 ];
 for (const [name, size, opts] of icons) {
   const image = sharp(svg(size, opts), { density: 72 });
