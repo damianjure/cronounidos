@@ -130,6 +130,25 @@ export function waitingPeople(people: PersonPlaces[]) {
     .sort((a, b) => urgent(b) - urgent(a));
 }
 
+/** Per team, how many people hold a place in it and how many still answer. */
+export function teamPeople(people: PersonPlaces[]) {
+  const teams = new Map<string, { assigned: number; waiting: number }>();
+  for (const person of people) {
+    const own = new Map<string, boolean>();
+    for (const place of person.places) {
+      const teamId = place.post?.team.id ?? place.block?.teamId;
+      if (teamId) own.set(teamId, own.get(teamId) || isWaiting(place.status));
+    }
+    for (const [teamId, waits] of own) {
+      const team = teams.get(teamId) ?? { assigned: 0, waiting: 0 };
+      team.assigned += 1;
+      team.waiting += Number(waits);
+      teams.set(teamId, team);
+    }
+  }
+  return teams;
+}
+
 export const placesStatus = (person: PersonPlaces) =>
   personStatus(person.places as unknown as ConfirmationRow[]);
 

@@ -5,6 +5,8 @@ import { requireAdminPage } from "@/lib/admin-page";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import {
   durationLabel,
+  sayDuration,
+  sayStart,
   reportRange,
   timingReport,
   timingRows,
@@ -16,11 +18,6 @@ type Report = {
   people: { person: string; assignments: number; declined: number }[];
 };
 const zone = ARGENTINA_ZONE;
-// Signed duration, with a true minus sign: "+2 min", "−4 min", "+2 d 3 h".
-const signed = (value: number | null) =>
-  value === null
-    ? "—"
-    : `${value > 0 ? "+" : value < 0 ? "−" : ""}${durationLabel(value)}`;
 // "28 de 30 min" while both are short; otherwise each side gets its unit.
 const ranOf = (actual: number, planned: number) =>
   actual < 60 && planned < 60
@@ -216,14 +213,16 @@ export default async function Reports({
                     </span>
                     <span>
                       <span className="muted">Empezó</span>
-                      <strong>{signed(summary.startDiff)}</strong>
+                      <strong>{sayStart(summary.startDiff)}</strong>
                     </span>
                     <span>
                       <span className="muted">Duró</span>
                       <strong>
                         {ranOf(summary.actualMinutes, summary.plannedMinutes)}
                       </strong>
-                      <span className="muted">{signed(summary.totalDiff)}</span>
+                      <span className="muted">
+                        {sayDuration(summary.totalDiff)}
+                      </span>
                     </span>
                   </span>
                 </summary>
@@ -250,7 +249,7 @@ export default async function Reports({
                             ? timeLabel(row.actualStart, zone)
                             : "No ejecutada"}
                         </td>
-                        <td>{signed(row.startDiff)}</td>
+                        <td>{sayStart(row.startDiff)}</td>
                         <td>{durationLabel(row.plannedMinutes)}</td>
                         <td>
                           {row.actualMinutes === null
@@ -263,7 +262,7 @@ export default async function Reports({
                             </span>
                           )}
                         </td>
-                        <td>{signed(row.durationDiff)}</td>
+                        <td>{sayDuration(row.durationDiff)}</td>
                       </tr>
                     ))}
                   </tbody>

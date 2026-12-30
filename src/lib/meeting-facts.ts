@@ -48,6 +48,17 @@ async function readDuration(client: Client, revisionId: string | null) {
   );
 }
 
+/** Length of one version of the program; null when it cannot be read. */
+export async function loadRevisionDuration(revisionId: string) {
+  try {
+    const access = await requireAccess();
+    if (access.state !== "approved") return null;
+    return await readDuration(access.client, revisionId);
+  } catch {
+    return null;
+  }
+}
+
 /** Length and series for the card. It never breaks the screen that asks. */
 export const loadMeetingFacts = cache(
   async (id: string): Promise<MeetingFacts> => {

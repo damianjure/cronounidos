@@ -136,12 +136,12 @@ it("shows planned against real times per finished meeting, in minutes", async ()
   // Name and date, then three labelled figures; each label sits beside its value.
   expect(summary).toContain("<strong>Celebración</strong>");
   expect(summary).toMatch(/A tiempo<\/span><strong>1 de 2<\/strong>/);
-  expect(summary).toMatch(/Empezó<\/span><strong>\+2 min<\/strong>/);
+  expect(summary).toMatch(/Empezó<\/span><strong>2 min después<\/strong>/);
   expect(summary).toMatch(
-    /Duró<\/span><strong>28 de 30 min<\/strong><span class="muted">−2 min<\/span>/,
+    /Duró<\/span><strong>28 de 30 min<\/strong><span class="muted">2 min menos<\/span>/,
   );
   expect(html).toContain(
-    "<td>Bienvenida</td><td>10:00</td><td>10:02</td><td>+2 min</td><td>10 min</td><td>12 min</td><td>+2 min</td>",
+    "<td>Bienvenida</td><td>10:00</td><td>10:02</td><td>2 min después</td><td>10 min</td><td>12 min</td><td>2 min más</td>",
   );
 });
 it("a timing report failure does not hide the rest of the reports", async () => {
@@ -178,4 +178,21 @@ it("keys two people with the same name apart", async () => {
   walk(await Reports({ searchParams: Promise.resolve({}) }));
   expect(keys).toHaveLength(2);
   expect(new Set(keys).size).toBe(2);
+});
+
+it("says early, on time and equal in words, never with a sign", async () => {
+  const { sayDuration, sayStart } = await import("../src/lib/reports");
+  expect([-42, 0, 3, 90, null].map(sayStart)).toEqual([
+    "42 min antes",
+    "En hora",
+    "3 min después",
+    "1 h 30 min después",
+    "—",
+  ]);
+  expect([-12, 0, 2, null].map(sayDuration)).toEqual([
+    "12 min menos",
+    "Lo previsto",
+    "2 min más",
+    "—",
+  ]);
 });

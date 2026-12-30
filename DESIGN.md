@@ -51,7 +51,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Donde se responde y se leen los avisos (`/bandeja`) | Bandeja (pestañas Responder · Leer · Enviado) |
 | Rol especial de quien pastorea | Pastor (nunca «Consulta») |
 | Pestaña de `/personas` con las invitaciones | Invitaciones (nunca «Accesos») |
-| Barra de abajo (21/12/2026) | Inicio · Bandeja · Reuniones · Más. El tercer lugar es «Equipo» para el Responsable de un equipo, y «En vivo» mientras hay una reunión en curso. Siempre queda marcada una: la sección abierta o, si no está en la barra, «Más» (26/12/2026) |
+| Barra de abajo (21/12/2026) | Inicio · Bandeja · Reuniones · Más. El tercer lugar es «Equipo» para el Responsable de un equipo, y «En vivo» desde una hora antes de una reunión publicada hasta que se cierra o, si nadie la inició, hasta su final previsto (30/12/2026). Siempre queda marcada una: la sección abierta o, si no está en la barra, «Más» (26/12/2026) |
 | Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
 | Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 

@@ -45,7 +45,8 @@ import { SheetHost } from "@/components/meeting/sheet-host";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
 import { withLoadPermission } from "@/lib/load-outcome";
-import { loadMeetingFacts } from "@/lib/meeting-facts";
+import { loadMeetingFacts, loadRevisionDuration } from "@/lib/meeting-facts";
+import { draftSchedule } from "@/lib/meeting-title";
 import {
   hasPersonasScreen,
   loadConfirmationScope,
@@ -81,6 +82,7 @@ import { loadReplacementProposals } from "@/lib/staffing/proposals";
 import {
   missingPlaces,
   peoplePlaces,
+  teamPeople,
   waitingPeople,
 } from "@/lib/staffing/people-places";
 import { countsState, countStatuses } from "@/lib/program/participants";
@@ -171,6 +173,7 @@ export default async function Personas({
   if (outcome.kind === "not-found") return <MeetingMissing noindex />;
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
+  const draftLength = nav.draft ? loadRevisionDuration(nav.draft.id) : null;
   // Only for a meeting this person can see: another one asks nothing else.
   warmTabs(id);
   const access = await requireAccess();
@@ -300,6 +303,7 @@ export default async function Personas({
     confirmations?.manages ? (confirmations.snapshot?.assignments ?? []) : [],
   );
   const waiting = waitingPeople(places);
+  const peopleByTeam = teamPeople(places);
   const answered = places.filter((person) => !waiting.includes(person));
   const missing = missingPlaces(board, places);
   const sheets = personasSheets({
@@ -335,6 +339,10 @@ export default async function Personas({
       ? overlapNotice(board.overlaps, query.persona)
       : null;
   const tally = board ? positionTally(board.view) : null;
+  const requiredPosts = tally
+    ? tally.confirmed + tally.pending + tally.unavailable + tally.vacant
+    : 0;
+  const optionalPosts = board ? optionalPositions(board.view) : 0;
   const unlinked = board?.unlinkedAvailability ?? 0;
   const openReplacements = (board?.replacements ?? []).some(
     (r) => r.status !== "accepted",
@@ -353,6 +361,18 @@ export default async function Personas({
       )
       .map((team) => team.id),
   );
+  // This screen shows what is published and «Programa» the draft: said here, or
+  // the same meeting seems to have two times.
+  const draftWhen = nav.draft
+    ? draftSchedule(
+        { ...nav.draft, durationSeconds: await draftLength },
+        {
+          date: nav.date,
+          time: nav.time,
+          durationSeconds: (await facts).durationSeconds,
+        },
+      )
+    : null;
   const onlyTeam = groups.length === 1 && groups[0].rows.length === 1;
   return (
     <div className="vista-personas-reunion">
@@ -382,6 +402,12 @@ export default async function Personas({
           volver={volver}
           bare
         />
+        {nav.draft && (
+          <p className="notice">
+            Hay cambios sin publicar.
+            {draftWhen && ` En Programa figura ${draftWhen}.`}
+          </p>
+        )}
         {rehearsal && rehearsalInvites && (
           <EnsayoInvitations
             meetingId={id}
@@ -417,19 +443,17 @@ export default async function Personas({
         {board && tally && (
           <>
             {/* Totals come from the teams this person sees: with no post among
-            them, someone who does not plan would read «none» of the meeting. */}
-            {(nav.canPlan ||
-              board.view.teams.some((team) => team.positions.length > 0)) && (
+            them, someone who does not plan would read «none» of the meeting.
+            With people only in activities it would say there is nothing to
+            cover right above the ones who have not answered. */}
+            {(requiredPosts > 0 ||
+              optionalPosts > 0 ||
+              (nav.canPlan && places.length === 0)) && (
               <PersonasSummary
                 confirmed={tally.confirmed}
-                total={
-                  tally.confirmed +
-                  tally.pending +
-                  tally.unavailable +
-                  tally.vacant
-                }
+                total={requiredPosts}
                 critical={criticalOpen(board.view)}
-                optional={optionalPositions(board.view)}
+                optional={optionalPosts}
               />
             )}
             {asksRead === null && (
@@ -485,7 +509,7 @@ export default async function Personas({
               </h2>
               <div className="fold-list">
                 {group.rows.map((row) =>
-                  row.waitingPosts ? (
+                  row.waitingPosts && !peopleByTeam.has(row.id) ? (
                     <p key={row.id} className="team-empty">
                       <strong>{row.name}</strong> · Sin puestos en esta reunión.
                       Los carga Coordinación.
@@ -505,6 +529,7 @@ export default async function Personas({
                         <TeamCoverageHead
                           team={row}
                           ready={readyByTeam.get(row.id)}
+                          people={peopleByTeam.get(row.id)}
                         />
                       }
                     />

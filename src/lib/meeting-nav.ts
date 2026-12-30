@@ -143,6 +143,8 @@ export type PersonasNav = MeetingNav & {
   revisionId: string | null;
   /** The day the database checks availability against (draft, else published). */
   day: string | null;
+  /** Changes not published yet, for who edits: what «Programa» shows. */
+  draft?: { id: string; date: string; time: string };
   /** May staff the meeting but not read it: only posts and answers are drawn. */
   staffingOnly?: boolean;
 };
@@ -303,6 +305,8 @@ export const loadPersonasNav = cache((id: string) =>
       : undefined;
     // Same projection as `meeting_list`: published first, else the draft.
     const shown = published ?? draft;
+    const canEdit =
+      canPlan && !["finished", "cancelled"].includes(parsed.status);
     return {
       title: shown?.title ?? parsed.title,
       date: shown?.local_date ?? parsed.date ?? "",
@@ -311,7 +315,7 @@ export const loadPersonasNav = cache((id: string) =>
       status: parsed.status,
       published: parsed.published_revision_id !== null,
       canPlan,
-      canEdit: canPlan && !["finished", "cancelled"].includes(parsed.status),
+      canEdit,
       canPublish,
       canShare: boolean.parse(share.data),
       canStaff: boolean.parse(staff.data),
@@ -321,6 +325,15 @@ export const loadPersonasNav = cache((id: string) =>
       revisionId: parsed.draft_revision_id ?? parsed.published_revision_id,
       // Same day the database checks: draft, else published, else the meeting.
       day: (draft ?? published)?.local_date ?? parsed.date ?? null,
+      ...(canEdit && draft && published
+        ? {
+            draft: {
+              id: draft.id,
+              date: draft.local_date ?? "",
+              time: draft.start_local_time?.slice(0, 5) ?? "",
+            },
+          }
+        : {}),
     };
   }),
 );

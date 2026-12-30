@@ -1072,6 +1072,7 @@ Aprobado punto por punto por el propietario.
 
 **Cobertura (`/cobertura`)** — rehecha el 21/12/2026 (aprobada por el propietario; reemplaza «Puestos» y la pestaña «Personas»)
 - Una sola vista de cobertura: las pestañas son «Calendario · Cobertura» y «Cobertura del mes» (bajo el Calendario) ofrece un solo acceso, «Cobertura». `/cobertura/personas` redirige a `/cobertura` (o, con `reunion=`, a Personas de esa reunión).
+- El total y «Para atender» cuentan lo mismo: solo reuniones de hoy en adelante. Una pasada sin cerrar queda en «Ver el mes en tabla» (30/12/2026).
 - Bajo el mes, una línea: «24 de 52 confirmados · 11 pendientes · 6 no pueden» («de tu equipo» para el Responsable de un equipo). «Pendientes» incluye «Aún no lo sé» y los puestos sin asignar.
 - «Para atender» es el contenido principal: todas las reuniones con huecos, críticas primero y después por fecha, sin pliegue «Ver las N». Cada fila abre Personas de la reunión. Sin huecos: «Todo confirmado.».
 - La matriz del mes va en un pliegue cerrado, «Ver el mes en tabla». Sus accesos a una reunión abren Personas de la reunión, no la vista de consulta.
@@ -1809,3 +1810,13 @@ Entrega 9 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza «Agregar integrantes�
 - La hoja dice quién confirma: «Lo confirma Carla.» o «Lo confirma Admin.». Con confirmación, el botón es «Pedir»; sin ella, agrega.
 - La invitación sale cuando el Responsable acepta. Quien pidió ve el estado y recibe el aviso.
 - El formulario largo queda en «Cargar con todos los datos», y la carga múltiple, en «Sumar varias».
+
+## Arreglos de la auditoría UX/UI — 30/12/2026
+
+Aprobados por el propietario sobre el antes y después.
+
+- **Aviso corto:** la segunda línea usa `--toast-muted` y el botón, los colores del aviso. El selector lleva `data-styled="true"`: sin eso gana el gris oscuro de la biblioteca. El botón mide 44 px de alto.
+- **Personas de la reunión, sin puestos cargados:** si hay personas en las actividades, no va la tarjeta «Sin puestos requeridos». Cada equipo dice «5 sin responder», «Todos respondieron» o «Nadie asignado».
+- **Personas de la reunión, con cambios sin publicar:** quien edita lee «Hay cambios sin publicar. En Programa figura 10:30–12:50.» bajo las pestañas. La hora va solo si cambió, y el día también.
+- **Recursos, «＋» de una canción:** el aviso nombra la reunión y ofrece «Deshacer». Si alguien cambió la reunión mientras tanto, no quita nada y lo dice.
+- **Reportes › Puntualidad:** las diferencias van con palabras («42 min antes», «12 min menos», «En hora», «Lo previsto»), nunca con signo.

@@ -98,3 +98,19 @@ export function durationLabel(minutes: number) {
   const h = hours % 24;
   return h ? `${days} d ${h} h` : `${days} d`;
 }
+
+/** «42 min antes», «2 min después», «En hora»: how the start went. */
+export const sayStart = (diff: number | null) =>
+  diff === null
+    ? "—"
+    : diff === 0
+      ? "En hora"
+      : `${durationLabel(diff)} ${diff < 0 ? "antes" : "después"}`;
+
+/** «12 min menos», «2 min más», «Lo previsto»: how long it ran. */
+export const sayDuration = (diff: number | null) =>
+  diff === null
+    ? "—"
+    : diff === 0
+      ? "Lo previsto"
+      : `${durationLabel(diff)} ${diff < 0 ? "menos" : "más"}`;

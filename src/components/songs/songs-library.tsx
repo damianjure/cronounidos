@@ -3,6 +3,7 @@ import { cache } from "react";
 import { SongSheet } from "@/components/songs/song-sheet";
 import { appPath } from "@/lib/app-path";
 import { FlashToast } from "@/components/flash-toast";
+import { SongAddedToast } from "@/components/songs/song-added-toast";
 import { shortDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
@@ -63,6 +64,9 @@ export type SongsQuery = {
   enlaces?: string;
   interprete?: string;
   ok?: string;
+  /** With `ok=agregada-reunion`: the meeting and the song «＋» put in it. */
+  reunion?: string;
+  agregada?: string;
   error?: string;
   /** With `error=uso`: the meetings that use the song. */
   donde?: string;
@@ -223,7 +227,7 @@ export async function SongsLibrary({
                     : "Quedó en la biblioteca.";
   const flash = (
     <>
-      {query.ok && !query.song && (
+      {query.ok && !query.song && !query.agregada && (
         <FlashToast message={okMessage} description={okDescription} />
       )}
       {query.error === "uso" && (
@@ -389,6 +393,22 @@ export async function SongsLibrary({
     openSong && canLoad ? lyricsUndoOffer(a.client, a.orgId, openSong) : null,
     openSong && canWrite ? chordsUndoOffer(a.client, a.orgId, openSong) : null,
   ]);
+  const addedTo =
+    query.ok === "agregada-reunion" && nextMeeting?.id === query.reunion
+      ? nextMeeting
+      : null;
+  // Once it is out again («Deshacer») there is nothing left to announce.
+  const addedNotice =
+    !query.agregada || query.song ? null : !addedTo ? (
+      <FlashToast message={okMessage} description={okDescription} />
+    ) : addedTo.songIds.has(query.agregada) ? (
+      <SongAddedToast
+        songId={query.agregada}
+        meetingId={addedTo.id}
+        meetingTitle={addedTo.title}
+        version={addedTo.version}
+      />
+    ) : null;
   const privateById = new Map(
     (
       (secret.data ?? []) as {
@@ -443,7 +463,9 @@ export async function SongsLibrary({
   // El aviso de éxito va adentro: el toast queda tapado por la hoja.
   const sheetNotice = query.ok && (
     <p className="notice" role="status">
-      {okMessage}. {okDescription}
+      {addedTo
+        ? `Agregada a «${addedTo.title}». Quedó en la primera actividad de música.`
+        : `${okMessage}. ${okDescription}`}
     </p>
   );
   const rowOf = (s: (typeof filtered)[number]) => {
@@ -789,6 +811,7 @@ export async function SongsLibrary({
       {/* The tab already says «Canciones»: the heading stays for readers only. */}
       <h2 className="sr-only">Canciones</h2>
       {flash}
+      {addedNotice}
       <div className="song-controls">
         <form
           className="song-search"
