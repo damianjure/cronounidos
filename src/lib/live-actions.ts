@@ -656,3 +656,44 @@ export async function dismissHandoverOutcome(
   if (error) return { ok: false, message: "No se pudo confirmar. Reintentá." };
   return { ok: true };
 }
+// «No puedo seguir» / «Ya puedo seguir»: the own post of a running meeting. The
+// database decides whose post it is and whether somebody already accepted.
+async function ownPostRequest(
+  meetingId: string,
+  target: string,
+  fn: "request_live_replacement" | "return_live_replacement",
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !z.uuid().safeParse(target).success
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc(
+    fn,
+    fn === "request_live_replacement"
+      ? { p_assignment: target, p_reason: null }
+      : { p_request: target },
+  );
+  if (error)
+    return {
+      ok: false,
+      message: isDbError(error, "replacementChanged")
+        ? "Ese pedido ya se resolvió: alguien tomó tu puesto o te lo devolvieron."
+        : isDbError(error, "liveNotLive") || isDbError(error, "meetingClosed")
+          ? "La reunión ya no está en curso."
+          : isDbError(error, "forbidden")
+            ? "Ese puesto ya no es tuyo."
+            : "No se guardó: tu puesto pudo haber cambiado. Reintentá.",
+    };
+  revalidatePath(`/cronograma/${meetingId}/personas`);
+  return { ok: true };
+}
+export async function stepDownLive(meetingId: string, assignmentId: string) {
+  return ownPostRequest(meetingId, assignmentId, "request_live_replacement");
+}
+export async function undoStepDownLive(meetingId: string, requestId: string) {
+  return ownPostRequest(meetingId, requestId, "return_live_replacement");
+}

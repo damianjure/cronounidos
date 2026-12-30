@@ -624,3 +624,12 @@ it("while confirming the start, the menu leaves the bar and comes back on cancel
   await screen.call(screen.stubs("LiveStartConfirm")[0], "onCancel");
   expect(screen.stubs("LiveActionsMenu")).toHaveLength(1);
 });
+
+it("offers «No puedo seguir» only while the meeting runs", async () => {
+  const running = await console_({ canOperate: false, canLead: false });
+  expect(running.stubs("LiveOwnPosts")[0].props.meetingId).toBe(MEETING);
+  for (const status of ["ready", "interrupted", "finished"]) {
+    const screen = await console_({ status });
+    expect(screen.stubs("LiveOwnPosts")).toHaveLength(0);
+  }
+});

@@ -248,7 +248,7 @@ export default async function Ficha({
     if (!ids.length) return null;
     const accounts = await a.client
       .from("memberships")
-      .select("user_id,status")
+      .select("user_id,status,rejected_at")
       .eq("org_id", a.orgId)
       .in("user_id", ids)
       .neq("status", "deleted");
@@ -258,6 +258,7 @@ export default async function Ficha({
     return {
       userId: first.user_id as string,
       status: first.status as string,
+      rejected: Boolean(first.rejected_at),
       approved: Boolean(
         profiles.data?.find((p) => p.user_id === first.user_id)?.approved_at,
       ),
@@ -425,8 +426,7 @@ export default async function Ficha({
           <h1>{name}</h1>
           <p className="muted">
             {person.active ? "Activa" : "Inactiva"}
-            {canAdmin &&
-              ` · ${accountLabel(account ? [{ status: account.status, approved: account.approved }] : [])}`}
+            {canAdmin && ` · ${accountLabel(account ? [account] : [])}`}
           </p>
         </div>
       </div>

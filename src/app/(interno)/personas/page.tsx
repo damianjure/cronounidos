@@ -270,7 +270,7 @@ export default async function People({
           () =>
             a.client
               .from("memberships")
-              .select("status,profiles(person_id,approved_at)")
+              .select("status,rejected_at,profiles(person_id,approved_at)")
               .eq("org_id", a.orgId),
           ["id"],
         )
@@ -342,7 +342,11 @@ export default async function People({
       const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
       accountRows.push({
         personId: profile?.person_id ?? null,
-        account: { status: m.status, approved: Boolean(profile?.approved_at) },
+        account: {
+          status: m.status,
+          approved: Boolean(profile?.approved_at),
+          rejected: Boolean(m.rejected_at),
+        },
       });
     }
   }

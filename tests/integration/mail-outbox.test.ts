@@ -438,5 +438,12 @@ it("applying the migration again changes nothing", async () => {
       "utf8",
     ),
   );
+  // The account review mail says which account, and closes once answered.
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218140800_cuenta_no_aprobada.sql",
+      "utf8",
+    ),
+  );
   expect(await snapshot()).toEqual(before);
 });

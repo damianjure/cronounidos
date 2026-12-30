@@ -192,6 +192,9 @@ describe("caducidad de avisos operativos", () => {
       U.musicCollab,
       `select kind::text from public.assignment_notifications where meeting_id='${m.closed49}'`,
     );
-    expect(mine.rows.map((r) => r.kind).sort()).toEqual([...KEPT].sort());
+    // The request to review an account is read by Admin only (29/12/2026).
+    expect(mine.rows.map((r) => r.kind).sort()).toEqual(
+      KEPT.filter((kind) => kind !== "account_review_requested").sort(),
+    );
   });
 });

@@ -52,6 +52,8 @@ function builder(table: string) {
   const b: Record<string, unknown> = {};
   b.select = () => b;
   b.order = () => b;
+  b.is = () => b;
+  b.limit = () => b;
   b.eq = (col: string, value: unknown) => {
     filters.push([col, value]);
     return b;
