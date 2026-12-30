@@ -7,7 +7,8 @@ const mmCollab = 14,
   streamResp = 15,
   streamCollab = 16,
   pastorProgram = 17,
-  musicProgram = 18;
+  musicProgram = 18,
+  streamProgram = 19;
 const draft = id(500),
   published = id(501),
   cancelled = id(502),
@@ -30,7 +31,7 @@ const share = (m: string) =>
   call(U.musicResp, `public.share_repertoire('${m}')`);
 
 beforeAll(async () => {
-  w = await World.create(5);
+  w = await World.create(6);
   const t = w.teams;
   const give = (u: number, team: string, level: string) =>
     w.save(u, null, [{ team, level }]);
@@ -45,6 +46,10 @@ beforeAll(async () => {
   await w.save(U.pastor, "consulta", []);
   await w.save(pastorProgram, "consulta", [
     { team: t.program, level: "collaborator" },
+  ]);
+  await w.save(streamProgram, null, [
+    { team: t.program, level: "collaborator" },
+    { team: t.stream, level: "collaborator" },
   ]);
   await w.save(musicProgram, null, [
     { team: t.program, level: "collaborator" },
@@ -141,6 +146,11 @@ describe("Transmisión lee el setlist como Multimedia", () => {
       expect(JSON.stringify(r)).not.toContain(NOTES);
     }
   });
+  it("quien además es de Coordinación lee lo de Coordinación, con el tono", async () => {
+    const both = await setlist(streamProgram, draft);
+    expect(both).toEqual(await setlist(U.programCollab, draft));
+    expect(both.preparation.items[0].key).toBe("G");
+  });
   it("no abre el material de Multimedia ni un ensayo privado de Música", async () => {
     expect(await call(streamResp, `public.can_open_material('${org}')`)).toBe(
       false,
@@ -163,6 +173,15 @@ describe("Pastor y el setlist", () => {
     const r = await setlist(U.pastor, published);
     expect(r.shared.items).toHaveLength(1);
     expect(r).not.toHaveProperty("preparation");
+    // What the «Música» tab of the meeting asks.
+    expect(
+      (
+        await w.as(
+          U.pastor,
+          `select shared from public.repertoire_song_counts(array['${published}']::uuid[])`,
+        )
+      ).rows,
+    ).toEqual([{ shared: true }]);
     expect(JSON.stringify(r)).not.toContain(CHORDS);
     expect(JSON.stringify(r)).not.toContain(NOTES);
   });

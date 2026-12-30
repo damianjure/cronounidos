@@ -30,3 +30,4 @@ Branch: feat/roles-siete-puntos (from origin/main c7e0272) · Delivery: ask-on-r
 - L6 Left as they were, in PENDIENTES: `get_draft_snapshot` by API, and a coordination member removing a message with its hidden preacher.
 - L7 Not verified: real accounts, a real phone, two connections racing on `set_message_preacher`.
 - L8 Permission recheck of 984a702 and the merge: both medium findings closed, no new access, nothing blocking. A hidden preacher's activity counts as missing in «Armado», so it gives nothing away.
+- L9 Native review (risk and reliability lenses, granted by the owner): approved and acknowledged on 5921df1. Its warning R3-001 was real: Transmisión plus Coordinación lost the key. Fixed with a RED test. R3-002 got a database test; R3-003 has a single caller, which already handles it.

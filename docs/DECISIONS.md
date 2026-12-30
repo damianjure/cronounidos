@@ -1879,7 +1879,7 @@ Decididos por el propietario sobre la tabla de roles; las pantallas, sobre antes
 
 - **Responsable de equipo:** ve en Reuniones los borradores generales, de hoy en adelante, y los abre solo para leer. No ve notas, canciones ni el nombre de un predicador oculto, y a quien solo está en una parte lo ve si también lo vería en la publicada. Los ensayos privados y los programas paralelos quedan afuera.
 - **Coordinación** (Responsable e Integrante): lee el setlist mientras se prepara, sin cifrados ni notas. En el ensayo privado de Música, un equipo invitado sigue viendo las canciones recién cuando se comparten.
-- **Transmisión:** lee lo mismo que Multimedia: canción, letra y enlaces. Deja de ver el tono, que antes veía si estaba convocada y el setlist se había compartido.
+- **Transmisión:** lee lo mismo que Multimedia: canción, letra y enlaces. Deja de ver el tono, que antes veía si estaba convocada y el setlist se había compartido. Quien además es de Coordinación lee lo de Coordinación, con el tono.
 - **Predicador oculto:** solo lo reemplaza quien puede ver quién es.
 - **Recursos:** los integrantes sin biblioteca de canciones entran directo a Materiales. Al Pastor no le aparece.
 - **Integrante de Coordinación:** abre el material de Multimedia, sin marcarlo como preparado ni agregar enlaces. No incluye los enlaces de Música ni los ensayos privados de un equipo, aunque tenga un puesto ahí.

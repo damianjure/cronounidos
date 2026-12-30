@@ -137,8 +137,10 @@ begin
       from private.setlist_items(m.id, false) i join public.songs s on s.org_id = i.org_id and s.id = i.song_id
       where i.meeting_id = m.id), '[]'::jsonb)) || private.setlist_repeats_json(m.id, false);
   end if;
-  -- Transmisión reads what Multimedia reads: song, lyrics and links.
-  if private.area_level(m.org_id, mm_team) is not null or (m.owner_team_id is null and private.area_level(m.org_id, broadcast_team) is not null) then
+  -- Transmisión reads what Multimedia reads: song, lyrics and links. Who is also
+  -- in Coordinación keeps the wider reading of Coordinación, below.
+  if private.area_level(m.org_id, mm_team) is not null
+    or (m.owner_team_id is null and private.area_level(m.org_id, broadcast_team) is not null and not private.is_coordination(m.org_id)) then
     draft := private.repertoire_projection(m.id, false);
     return jsonb_build_object('scope', 'multimedia', 'playlist', rep.playlist_url, 'items', private.repertoire_with_links(draft, m.org_id),
       'inPreparation', sh.meeting_id is null or (
