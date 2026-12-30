@@ -2,10 +2,10 @@
 
 Qué está publicado, qué está encendido y qué falta comprobar. El detalle de cada cambio, con sus pruebas, está en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md); lo que falta hacer, en [PENDIENTES.md](PENDIENTES.md).
 
-## Hoy (29/12/2026)
+## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218140100_solo_admin_nombra_responsables`.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141000_despertar_supabase`.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los íconos y los correos siguen en ciruela hasta que se decida el logo.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -20,16 +20,19 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 | Silencio de correos de 22 a 8 | 21/12/2026 | En la base. No frena los de cuenta y seguridad, los reintentos ni «Mañana te toca» |
 | Borrado de registros de correo a los 90 días | 22/12/2026 | Tarea diaria de la base |
 | Visita cada cinco minutos, para que la app no se duerma | 27/12/2026 | Tarea de la base |
+| Pedido por minuto a Supabase, para que no se duerma | 30/12/2026 | Tarea de la base (`crono-unidos-keep-supabase-awake`) |
+| Borrado del historial de tareas de la base a los 7 días | 30/12/2026 | Tarea de la base (`crono-unidos-cron-history`) |
 | «Escribinos por WhatsApp» | 27/12/2026 | `SUPPORT_WHATSAPP` (Vercel) |
 | Guía «Cómo se usa Crono US» | 27/12/2026 | Borrar `HELP_GUIDE_URL` (Vercel) y volver a publicar |
 | Lectura para ProDeck | 28/12/2026 | Administración › Iglesia › «Conectar ProDeck», con una clave por iglesia |
 
 ## Últimos cambios
 
-- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (esperan publicación, después de la tanda de siete arreglos; migraciones `20270218140800` y `20270218140900`, antes que la app; cambian permisos). Publicar la app enseguida de aplicarlas: mientras tanto se pierde el correo de quien pide que revisen su cuenta (el aviso en la app llega igual):
+- **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
+- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
   - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
   - En vivo, quien tiene un puesto puede avisar «No puedo seguir». Le llega a quien responde por su equipo y el puesto no se pierde hasta que alguien acepta.
-- **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140655`, que van antes que la app):
+- **29/12 · Siete arreglos del recorrido por rol** (publicado el 30/12/2026, PR 670; seis migraciones, de `20270218140200` a `20270218140655`). Probado por rol en la copia local; falta con una cuenta real y un celular:
   - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
   - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.
   - Quien invitó a un ensayo, propuso un reemplazo o propuso una tarea recibe un aviso con la respuesta, si todavía puede abrir esa reunión.
@@ -37,7 +40,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
   - No se puede mandar un pedido ni invitar a un ensayo a un equipo donde nadie lo recibiría; la base también lo rechaza (`CU540`).
   - Quien pide sumarse a un equipo recibe la respuesta y puede volver a pedir; el Responsable contesta desde la Bandeja.
   - Contenidos muestra las canciones sin enlace a quien no puede abrir el setlist.
-- **29/12 · Invitar a varios** (sin migraciones): la lista de «Cargar personas» acepta el correo y, al terminar, invita al equipo entero: por correo a quien tiene, con un enlace a quien no.
+- **29/12 · Invitar a varios** (publicado el 30/12/2026, PR 669; sin migraciones): la lista de «Cargar personas» acepta el correo y, al terminar, invita al equipo entero: por correo a quien tiene, con un enlace a quien no. El enlace llega a WhatsApp con una tarjetita. Falta un celular y correos reales.
 - **29/12 · Solo Admin nombra Responsables** (migración `20270218140100`): el Coordinador ya no nombra, quita ni invita Responsables, tampoco en los equipos que gestiona; sigue invitando Integrantes y Pastor. «Agregar persona» le ofrece «Invitar a Pastor», sin elegir el acceso. Probado como Coordinador y Admin en la copia local a 360 px, claro y oscuro; falta un celular real.
 - **29/12 · Menos carga y un solo camino** (entregas 7 a 9 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); cinco migraciones, de `20270218135700` a `20270218140000`): la ficha de la actividad muestra solo lo de su tipo; las canciones se cargan únicamente en el Setlist, con los grupos y especiales ahí mismo; «Agregar persona» es una sola hoja y, si no es tu equipo, lo confirma el Responsable. Con esto quedan publicadas las nueve entregas. Probado por rol en la copia local a 360 px; falta un celular real.
 - **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`; PR 666): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.
