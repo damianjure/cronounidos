@@ -82,3 +82,20 @@ it("adds an existing person to the team without creating anyone", async () => {
     already: false,
   });
 });
+
+it("stores the email as the person's contact and invites nobody", async () => {
+  rpc.mockResolvedValue({ data: uuid(9), error: null });
+  await createPeople({
+    teamId: null,
+    roleIds: [],
+    people: [{ ...person(1), email: " ana@ejemplo.com " }, person(2)],
+  });
+  expect(rpc.mock.calls.map((c) => c[0])).toEqual([
+    "create_directory_person",
+    "create_directory_person",
+  ]);
+  expect(rpc.mock.calls.map((c) => c[1].p_data)).toMatchObject([
+    { email: "ana@ejemplo.com", access: null },
+    { email: null, access: null },
+  ]);
+});

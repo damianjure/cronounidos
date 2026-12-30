@@ -1,5 +1,16 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Invitar a varios de una vez — 29/12/2026
+
+El propietario preguntó si el camino de las invitaciones era correcto. Lo era de a una persona; con un equipo entero eran muchos toques. Aprobó el boceto («Construilo así»).
+
+- **La lista acepta el correo:** «nombre, apellido y correo (opcional)». Al terminar de cargar un equipo se ofrece invitarlo.
+- **Quien tiene correo recibe el correo; quien no, un enlace** que se comparte de a uno. El enlace se crea recién al tocar «Compartir».
+- **Entran siempre como Integrantes de un equipo.** Responsables y Coordinación se invitan aparte, como hasta ahora.
+- **No cambia quién puede invitar:** Admin, y cada Responsable en su equipo. El Coordinador lo hace en los equipos que gestiona Coordinación y no tienen Responsable; en los demás sigue pidiéndolo por «Agregar persona».
+- **«Compartido» no es «recibido»:** dice que se abrió el mensaje para enviarlo.
+- **El mensaje nombra a la persona y al equipo,** también en «Enlace para esta persona».
+
 ## Solo Admin nombra Responsables — 29/12/2026
 
 Decisión del propietario: «solo Admin nombra Responsables, y el año de nacimiento dejalo así».

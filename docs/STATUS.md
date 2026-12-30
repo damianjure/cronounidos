@@ -26,6 +26,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **29/12 · Invitar a varios** (sin migraciones): la lista de «Cargar personas» acepta el correo y, al terminar, invita al equipo entero: por correo a quien tiene, con un enlace a quien no.
 - **29/12 · Solo Admin nombra Responsables** (migración `20270218140100`): el Coordinador ya no nombra, quita ni invita Responsables, tampoco en los equipos que gestiona; sigue invitando Integrantes y Pastor. «Agregar persona» le ofrece «Invitar a Pastor», sin elegir el acceso. Probado como Coordinador y Admin en la copia local a 360 px, claro y oscuro; falta un celular real.
 - **29/12 · Menos carga y un solo camino** (entregas 7 a 9 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); cinco migraciones, de `20270218135700` a `20270218140000`): la ficha de la actividad muestra solo lo de su tipo; las canciones se cargan únicamente en el Setlist, con los grupos y especiales ahí mismo; «Agregar persona» es una sola hoja y, si no es tu equipo, lo confirma el Responsable. Con esto quedan publicadas las nueve entregas. Probado por rol en la copia local a 360 px; falta un celular real.
 - **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`; PR 666): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.
@@ -39,7 +40,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **26 y 27/12 · Velocidad:** las pantallas de la reunión, entre 2 y 3 veces más rápidas; Inicio abre antes (PR 643, 645 y 646).
 - **26/12 · Volver a una actividad en vivo**, «Quitar del puesto» y plantillas solo del Coordinador (PR 641).
 - **26/12 · Calendario** con tus días, lo que sigue y lo que ya pasó (PR 634, 636 y 638).
-- **26/12 · Arreglos antes de los testers** y letra grande del celular (PR 631 a 633 y 637).
 
 ## Falta comprobar
 

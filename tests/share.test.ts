@@ -90,3 +90,25 @@ it("the invitation text does not promise delivery, reading or WhatsApp", async (
   expect(text).not.toMatch(/entreg|recib|le[ií]d/i);
   expect(SHARE_NOTE).toMatch(/no confirma/i);
 });
+it("a message for one person names them and the team, shared or copied whole", async () => {
+  const { personInvitationText, shareInvitation } = await import("@/lib/share");
+  const url = "https://x.invalid/u";
+  const text = personInvitationText({
+    name: "Fabián Mora",
+    team: "Alabanza",
+    url,
+  });
+  expect(text).toBe(
+    `Hola, Fabián. Te invito a sumarte a Alabanza en Crono US. Este enlace es solo para vos y sirve una vez: ${url}`,
+  );
+  const share = vi.fn().mockResolvedValue(undefined);
+  await shareInvitation(url, { share }, text);
+  // No separate url: some apps would paste the link twice.
+  expect(share.mock.calls[0]![0]).toEqual({
+    title: "Invitación a Crono US",
+    text,
+  });
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  await shareInvitation(url, { clipboard: { writeText } }, text);
+  expect(writeText).toHaveBeenCalledWith(text);
+});

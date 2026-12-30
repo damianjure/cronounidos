@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,11 +31,18 @@ export function BulkPeopleForm({
   teams,
   roles,
   existing,
+  emails,
+  invitable,
 }: {
   teams: { id: string; name: string }[];
   roles: { id: string; name: string; teamId: string }[];
   existing: BulkPerson[];
+  /** This account may store emails. */
+  emails: boolean;
+  /** Teams whose people can be invited next, without asking anybody. */
+  invitable: string[];
 }) {
+  const router = useRouter();
   const [text, setText] = useState("");
   const [teamId, setTeamId] = useState("");
   const [roleIds, setRoleIds] = useState<string[]>([]);
@@ -64,6 +72,10 @@ export function BulkPeopleForm({
     );
     if (!next.length)
       return setNotice({ title: "Escribí al menos una persona." });
+    if (!emails && next.some((r) => r.email))
+      return setNotice({
+        title: "Escribí solo nombre y apellido: los correos los carga Admin.",
+      });
     if (next.length > MAX_BULK_PEOPLE)
       return setNotice({
         title: `Hasta ${MAX_BULK_PEOPLE} personas por vez.`,
@@ -110,6 +122,7 @@ export function BulkPeopleForm({
             requestId: r.key,
             firstName: r.firstName.trim(),
             lastName: r.lastName.trim(),
+            email: r.email.trim(),
           })),
         });
         if (!results.length) return setNotice({ title: message });
@@ -122,6 +135,11 @@ export function BulkPeopleForm({
           })),
         ]);
         const next = applyResults(marked, results);
+        // Everybody is in: the next step is inviting them.
+        if (!next.length && saved.length && invitable.includes(teamId))
+          return router.push(
+            `/personas/invitar?equipo=${teamId}&cargadas=${loaded.length + saved.length}`,
+          );
         setNotice(saveSummary(saved.length, next.length));
         keep(next);
       } catch {
@@ -176,7 +194,9 @@ export function BulkPeopleForm({
         {announcement}
         <div className="panel field-grid">
           <label className="field">
-            Una por línea: nombre y apellido
+            {emails
+              ? "Una por línea: nombre, apellido y correo (opcional)"
+              : "Una por línea: nombre y apellido"}
             <textarea
               rows={8}
               value={text}
@@ -266,7 +286,10 @@ export function BulkPeopleForm({
           </summary>
           <ul className="member-list">
             {ready.map((r) => (
-              <li key={r.key}>{fullName(r)}</li>
+              <li key={r.key}>
+                {fullName(r)}
+                {r.email && <small className="muted">{r.email}</small>}
+              </li>
             ))}
           </ul>
         </details>
@@ -328,6 +351,8 @@ function ReviewRow({
               ? "No se pudo sumar al equipo"
               : "Se carga así si no lo cambiás"));
   const bad = changed || row.problem !== null || row.outcome !== undefined;
+  const badEmail =
+    row.problem === "Correo inválido" || row.problem === "Correo repetido";
   const statusId = `bulk-status-${row.key}`;
   const invalid = {
     firstName:
@@ -359,6 +384,21 @@ function ReviewRow({
               />
             </label>
           ))}
+          {/* Tied to the line, not to the value: erasing it keeps the field. */}
+          {row.line.includes("@") && (
+            <label className="field">
+              Correo (opcional)
+              <input
+                type="email"
+                value={row.email}
+                disabled={disabled}
+                autoComplete="off"
+                aria-invalid={badEmail || undefined}
+                aria-describedby={statusId}
+                onChange={(e) => onChange({ email: e.target.value })}
+              />
+            </label>
+          )}
         </div>
       )}
       {row.problem === "Ya está cargado" && !more.length && team && (

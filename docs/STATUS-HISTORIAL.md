@@ -1,3 +1,7 @@
+## Entradas nuevas
+
+- **Invitar a varios de una vez (29/12/2026; sin migraciones ni permisos nuevos; aprobado por el propietario sobre boceto):** la lista de «Cargar personas» acepta el correo y, al terminar, abre «Invitar a varios», que también se abre desde «Equipo» y desde «Invitaciones». Quien tiene correo recibe la invitación; quien no, un enlace que se comparte de a uno con un mensaje que nombra a la persona y al equipo. Usa las mismas funciones de la base que invitan de a una persona. Recorrido en la app local, en celular y escritorio, con cuentas inventadas: Admin carga cuatro personas, saca a una, invita y comparte; un Responsable lo hace desde su equipo, y un Integrante no llega a la pantalla. Contra todas las migraciones, lo que la pantalla ofrece a Admin y a un Responsable es lo que la base les acepta; Coordinación, un Integrante y el Responsable de otro equipo no entran. Falta el envío a WhatsApp en un celular real y un correo real.
+
 ## Movido desde STATUS.md el 29/12/2026
 
 STATUS había crecido a 86 entradas, casi todas de trabajo ya publicado. Pasan acá tal como estaban, sin corregir: un «falta un celular real» o «sin probar» es de la fecha de su entrada. Lo que sigue abierto está en [PENDIENTES.md](PENDIENTES.md).

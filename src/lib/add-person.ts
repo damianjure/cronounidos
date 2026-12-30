@@ -34,6 +34,22 @@ export function addableTeams(data: unknown): AddableTeam[] {
   }));
 }
 
+/**
+ * The teams whose people can be invited in one go: only where this account
+ * invites without asking. Coordinación is invited one by one.
+ */
+export function inviteManyTeams(data: unknown): AddableTeam[] {
+  const parsed = teamsSchema.safeParse(data);
+  const program = new Set(
+    (parsed.success ? parsed.data : [])
+      .filter((t) => t.areaKey === "program")
+      .map((t) => t.id),
+  );
+  return addableTeams(data).filter(
+    (t) => t.mode === "direct" && t.invite && !program.has(t.id),
+  );
+}
+
 export const addPeopleSchema = z.array(
   z.object({
     person: z.uuid().nullable(),
