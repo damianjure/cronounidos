@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { normalizeDirectorySearch } from "@/lib/directory-presentation";
 
 export const MAX_BULK_PEOPLE = 50;
@@ -10,6 +11,8 @@ export type BulkRow = {
   line: string;
   firstName: string;
   lastName: string;
+  /** Optional; empty when the line has none. */
+  email: string;
   /** Needed a look when reviewed; it stays in view while being corrected. */
   attention: boolean;
   /** «Es otra»: a namesake, said on purpose. */
@@ -24,7 +27,9 @@ type BulkProblem =
   | "Falta el apellido"
   | "Muy largo"
   | "Ya está cargado"
-  | "Repetido";
+  | "Repetido"
+  | "Correo inválido"
+  | "Correo repetido";
 
 export type CheckedRow = BulkRow & {
   problem: BulkProblem | null;
@@ -38,6 +43,7 @@ export type BulkRowResult = {
   personId?: string;
 };
 
+const validEmail = z.email().max(254);
 const clean = (value: string) => value.trim().replace(/\s+/g, " ");
 const fold = (name: string) => clean(normalizeDirectorySearch(name));
 
@@ -58,10 +64,12 @@ export function checkRows(
     );
   }
   const seen = new Set<string>();
+  const seenEmails = new Set<string>();
   return rows.map((row) => {
     const first = clean(row.firstName);
     const last = clean(row.lastName);
     const name = fold(fullName(row));
+    const email = row.email.trim().toLowerCase();
     const matches = [...(have.get(name)?.values() ?? [])];
     const problem: BulkProblem | null = !first
       ? "Falta el nombre"
@@ -69,20 +77,36 @@ export function checkRows(
         ? "Falta el apellido"
         : first.length > 100 || last.length > 100
           ? "Muy largo"
-          : row.other || row.sentName === name
-            ? null
-            : matches.length
-              ? "Ya está cargado"
-              : seen.has(name)
-                ? "Repetido"
-                : null;
+          : !row.other && row.sentName !== name && matches.length
+            ? "Ya está cargado"
+            : !row.other && row.sentName !== name && seen.has(name)
+              ? "Repetido"
+              : email && !validEmail.safeParse(email).success
+                ? "Correo inválido"
+                : // An account has one email: two people cannot share it.
+                  email && seenEmails.has(email)
+                  ? "Correo repetido"
+                  : null;
     seen.add(name);
+    seenEmails.add(email);
     return { ...row, problem, matches };
   });
 }
 
+/** «Ana Ríos ana@…», with or without commas or <>: the name and the email. */
+function splitLine(line: string) {
+  if (!line.includes("@")) return { name: line, email: "" };
+  const words = clean(line.replace(/[,;<>]/g, " ")).split(" ");
+  const isEmail = (word: string) => word.includes("@");
+  return {
+    name: words.filter((w) => !isEmail(w)).join(" "),
+    email: words.filter(isEmail).join(" "),
+  };
+}
+
 /**
- * One person per line: the first word is the name, the rest the surname.
+ * One person per line: the first word is the name, the rest the surname, and
+ * an email anywhere in it is their email.
  * A line already in `previous` keeps its key and its corrections.
  */
 export function buildRows(
@@ -99,12 +123,14 @@ export function buildRows(
     .map((line): BulkRow => {
       const at = kept.findIndex((row) => row.line === line);
       if (at >= 0) return kept.splice(at, 1)[0]!;
-      const [firstName = "", ...rest] = line.split(" ");
+      const { name, email } = splitLine(line);
+      const [firstName = "", ...rest] = name.split(" ");
       return {
         key: newKey(),
         line,
         firstName,
         lastName: rest.join(" "),
+        email,
         attention: false,
         other: false,
       };
@@ -113,12 +139,15 @@ export function buildRows(
   const checked = checkRows(rows, existing);
   return rows.map((row, at) => ({
     ...row,
-    attention: checked[at]!.problem !== null || row.line.split(" ").length > 2,
+    attention:
+      checked[at]!.problem !== null || fullName(row).split(" ").length > 2,
   }));
 }
 
 export function editRow<T extends BulkRow>(row: T, patch: Partial<BulkRow>): T {
-  return { ...row, other: false, ...patch };
+  // «Es otra» was said about the name: correcting the email keeps it.
+  const renamed = "firstName" in patch || "lastName" in patch;
+  return { ...row, other: renamed ? false : row.other, ...patch };
 }
 
 export const isReady = (row: CheckedRow) =>

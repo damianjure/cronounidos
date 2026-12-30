@@ -170,3 +170,15 @@ La pantalla sale idéntica y con la misma cantidad de pedidos. Es una simulació
 | Solo la función de la base, conexión nueva | 30 | 9,3 ms | 14,2 ms | 14,7 ms |
 
 Publicado hay que sumar la red entre la cabina, Vercel y Supabase: falta medirlo.
+
+## Nota del 30/12/2026: Supabase ya no se duerme
+
+La base pide `/auth/v1/health` una vez por minuto (migración `20270218141000`, ver [DATABASE](DATABASE.md)). Medido en los registros de la base real, con el mismo pedido:
+
+| Pedido | Casos | Total | Fuera del servicio (puerta de entrada y red) |
+|---|---:|---:|---:|
+| Tras 11 minutos sin pedidos | 1 | 821 ms | 738 ms |
+| Con un pedido por minuto | 7 | 107 ms (52 a 214) | 66 ms (33 a 95) |
+
+- El caso dormido es uno solo, pero coincide con los registros del día anterior: comprobar la sesión tardó unos 750 ms tras dos minutos o más sin uso (5 casos).
+- **No se midió una pantalla entera.** Comprobar una sesión hace más trabajo que este pedido: Auth y la API de datos todavía abren sus conexiones a la base en la primera visita, y eso no cambia.

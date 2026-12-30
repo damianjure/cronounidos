@@ -16,6 +16,7 @@ const input = z.object({
         requestId: z.uuid(),
         firstName: z.string(),
         lastName: z.string(),
+        email: z.string().optional(),
       }),
     )
     .min(1)
@@ -44,7 +45,7 @@ export async function createPeople(raw: unknown): Promise<BulkResult> {
       firstName: person.firstName,
       lastName: person.lastName,
       active: true,
-      email: "",
+      email: person.email ?? "",
       phone: "",
       birthday: null,
       note: null,

@@ -191,6 +191,8 @@ const CRUMB_LABELS: Record<string, string> = {
   "/cronograma/nueva": "Nueva reunión",
   "/calendario": "Calendario",
   "/cobertura": "Cobertura",
+  "/personas/cargar": "Cargar personas",
+  "/personas/invitar": "Invitar a varios",
 };
 
 /** The deepest destination that owns the path (the current section). */

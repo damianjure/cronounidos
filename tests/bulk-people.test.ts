@@ -181,3 +181,26 @@ it("says how many got in and how many are left", () => {
   expect(saveSummary(0, 2).title).toBe("No se cargó ninguna persona");
   expect(saveSummary(2, 0).detail).toBe("");
 });
+
+it("takes the email out of the line, wherever it is, and never into the name", () => {
+  const rows = checkRows(
+    build(
+      "Ana Ríos ana.rios@ejemplo.com\nBruno Paz, <Bruno@Ejemplo.com>\nElena Vera\nFabián Mora fabian@\nCarla Sosa ana.rios@ejemplo.com",
+    ),
+    [],
+  );
+  expect(
+    rows.map((r) => [r.firstName, r.lastName, r.email, r.problem]),
+  ).toEqual([
+    ["Ana", "Ríos", "ana.rios@ejemplo.com", null],
+    ["Bruno", "Paz", "Bruno@Ejemplo.com", null],
+    ["Elena", "Vera", "", null],
+    ["Fabián", "Mora", "fabian@", "Correo inválido"],
+    ["Carla", "Sosa", "ana.rios@ejemplo.com", "Correo repetido"],
+  ]);
+  // The email is not a third word of the name: nothing to check there.
+  expect(rows.map(needsReview)).toEqual([false, false, false, true, true]);
+  expect(
+    checkRows([editRow(rows[3]!, { email: "" })], [])[0]!.problem,
+  ).toBeNull();
+});

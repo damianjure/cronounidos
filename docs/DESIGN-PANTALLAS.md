@@ -1789,6 +1789,19 @@ Entrega 8 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza la carga de canciones 
 - **«Grupos y especiales»** es un bloque del Setlist: coro, quinteto o quien cante algo especial. Se puede guardar solo el título; «Falta la letra» queda a la vista hasta completarla en el mismo lugar.
 - **Música sin Responsable con cuenta:** carga el Coordinador. Acordes y notas internas siguen siendo de Música.
 
+### «Invitar a varios» (aprobado el 29/12/2026 sobre boceto)
+
+`/personas/invitar`. Se abre sola al terminar de cargar un equipo en «Cargar personas», y desde «Equipo» y «Invitaciones».
+
+- **Antes de invitar:** «Entran como Integrantes de {equipo}.», «Por correo» y «Con enlace» con su cantidad, cada una en una tarjeta con separadores, y un solo botón lleno: «Invitar a N personas». «Ahora no» sale sin perder nada.
+- **Quiénes aparecen:** los del equipo sin cuenta, sin invitación pendiente y sin un enlace vigente. «Quitar» los deja afuera de esta invitación, no del equipo.
+- **Después:** «Se enviaron N correos» y «Falta compartir N enlaces.». «Enlaces» lleva «1 de 2»; solo el primero que falta tiene el botón lleno y los compartidos dicen «Compartido». Si un correo falla, los demás salen igual y esa persona queda en «Sin invitar» con «Reintentar».
+- **Mensaje:** «Hola, {nombre}. Te invito a sumarte a {equipo} en Crono US. Este enlace es solo para vos y sirve una vez: {enlace}». Sin hoja de compartir, queda a la vista con «Copiar mensaje».
+- **Tarjetita del enlace en el chat** (30/12/2026; vale para toda invitación con enlace): fondo oscuro, el reloj en un cuadro claro y «Crono US»; título «Te invitaron a un equipo en Crono US»; debajo, «Abrí el enlace para ingresar o crear tu cuenta.». Misma familia que la imagen de una reunión compartida.
+- **Sin correo y sin permiso para darle un enlace** (la persona está también en otro equipo): una línea dice de quién falta el correo.
+- **Equipo:** se elige arriba solo al entrar desde «Invitaciones».
+- **«Cargar personas»:** «Una por línea: nombre, apellido y correo (opcional)». El correo se corrige en la revisión («Correo inválido», «Correo repetido»). Quien no puede guardar correos ve el texto de antes.
+
 ### «Agregar persona», una sola hoja (aprobado el 29/12/2026)
 
 Entrega 9 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza «Agregar integrantes», «Invitar con acceso» e «Invitar a alguien» como caminos separados: todas las entradas abren la misma hoja.

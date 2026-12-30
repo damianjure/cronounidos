@@ -16,6 +16,15 @@ it("crumbs match the exact path or a child, never a shared prefix", () => {
     "Nueva reunión",
   );
   expect(navCrumbs(items, "/cronogramas")).toEqual([]);
+  const people = [
+    { key: "personas", href: "/personas", label: "Personas y equipos" },
+  ] as NavItem[];
+  expect(navCrumbs(people, "/personas/invitar").at(-1)?.label).toBe(
+    "Invitar a varios",
+  );
+  expect(navCrumbs(people, "/personas/cargar").at(-1)?.label).toBe(
+    "Cargar personas",
+  );
 });
 it("the sheet subtitle joins type, start and minutes without repeating the name", () => {
   expect(editorDetailSubtitle("Ensayo", "Música", "19:00", 600)).toBe(

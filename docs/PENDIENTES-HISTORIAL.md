@@ -2326,6 +2326,10 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 - [x] ~~¿Quién puede quitar o nombrar al Responsable de un equipo que gestiona Coordinación? (revisión de permisos de la entrega 9, 29/12/2026)~~ Solo Admin, por cualquier camino. Construido con `20270218140100_solo_admin_nombra_responsables`. (29/12/2026)
 - [x] ~~¿El Coordinador y el Responsable ven también el año de nacimiento? (entrega 6, 29/12/2026)~~ No: queda como está, día y mes para ellos; el año, solo la persona y Admin. (29/12/2026)
 
+## Movido el 30/12/2026 desde PENDIENTES.md
+
+- [x] Velocidad: despertar también a Supabase, con un pedido por minuto a su dirección pública. Hecho y encendido el 30/12/2026 (migración `20270218141000`), con la limpieza del historial de tareas de la base. (velocidad, 27/12/2026)
+
 ## Movido el 30/12/2026 desde PENDIENTES.md (observaciones de la revisión del PR 671)
 
 - [x] ~~Baja · Bandeja: si alguien deja en vivo un puesto opcional y en ese equipo falta otro obligatorio con el mismo nombre, la fila de puestos sin cubrir puede esconder el obligatorio (`src/lib/bandeja-load.ts` los compara por nombre).~~ El puesto que se deja en vivo se reconoce por su asignación, no por el nombre: uno opcional ya no saca de la fila a uno obligatorio. Si no se puede leer cuál es, la fila se queda. (revisión del PR 671, 30/12/2026)

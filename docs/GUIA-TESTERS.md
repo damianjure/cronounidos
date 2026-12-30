@@ -18,6 +18,7 @@ Gracias por ayudar. Son unos 15 minutos, desde el celular. No hay respuestas mal
 3. Reemplazá a quien dijo que no puede.
 4. Cuando esté completo, tocá «Marcar equipo listo».
 5. En «Equipo», tocá «Agregar persona» y sumá a alguien. Si te llega un pedido de alta, aceptalo.
+6. Si hay dos o más personas sin cuenta, tocá «Invitar a varios» y compartí un enlace.
 
 ## Si sos de Coordinación
 
