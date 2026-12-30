@@ -1,7 +1,8 @@
-import { it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 const { access } = vi.hoisted(() => ({ access: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: access }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+const revalidate = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ revalidatePath: revalidate }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "user-agent": "Mozilla/5.0 (iPhone)" }),
 }));
@@ -13,6 +14,8 @@ import {
   readLive,
   readLiveCandidates,
   readSubstituteCandidates,
+  stepDownLive,
+  undoStepDownLive,
 } from "@/lib/live-actions";
 
 const meetingId = "11111111-1111-4111-8111-111111111111";
@@ -24,6 +27,8 @@ const command = {
 };
 let rpc: ReturnType<typeof vi.fn>;
 beforeEach(() => {
+  revalidate.mockReset();
+  access.mockReset();
   rpc = vi.fn();
   access.mockResolvedValue({
     state: "approved",
@@ -315,4 +320,71 @@ it("tomar el control con la base en Forbidden o sin confirmar muestra el motivo 
     expect(result.ok).toBe(false);
     expect(result.ok || result.message).toMatch(expected);
   }
+});
+
+const target = "44444444-4444-4444-8444-444444444444";
+describe.each([
+  [
+    "«No puedo seguir»",
+    stepDownLive,
+    "request_live_replacement",
+    { p_assignment: target, p_reason: null },
+  ],
+  [
+    "«Ya puedo seguir»",
+    undoStepDownLive,
+    "return_live_replacement",
+    { p_request: target },
+  ],
+])("%s", (_name, action, fn, args) => {
+  it("sends only the post or request and refreshes the people of the meeting", async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    expect(await action(meetingId, target)).toEqual({ ok: true });
+    expect(rpc.mock.calls).toEqual([[fn, args]]);
+    expect(revalidate.mock.calls).toEqual([
+      [`/cronograma/${meetingId}/personas`],
+    ]);
+  });
+
+  it.each([
+    ["the meeting", "x", target],
+    ["the post or request", meetingId, "x"],
+  ])("an invalid id of %s never reaches the database", async (_n, m, t) => {
+    expect(await action(m, t)).toEqual({
+      ok: false,
+      message: "Operación inválida.",
+    });
+    expect(access).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("without an approved session it is refused before the database", async () => {
+    access.mockResolvedValue({ state: "pending" });
+    expect(await action(meetingId, target)).toEqual({
+      ok: false,
+      message: "Sesión no autorizada.",
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      "Replacement changed",
+      "Ese pedido ya se resolvió: alguien tomó tu puesto o te lo devolvieron.",
+    ],
+    ["Not live", "La reunión ya no está en curso."],
+    ["Meeting closed", "La reunión ya no está en curso."],
+    ["Forbidden", "Ese puesto ya no es tuyo."],
+    [
+      "TypeError: fetch failed",
+      "No se guardó: tu puesto pudo haber cambiado. Reintentá.",
+    ],
+  ])(
+    "says what happened when the database answers «%s»",
+    async (db, message) => {
+      rpc.mockResolvedValue({ data: null, error: withCode(db) });
+      expect(await action(meetingId, target)).toEqual({ ok: false, message });
+      expect(revalidate).not.toHaveBeenCalled();
+    },
+  );
 });
