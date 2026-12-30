@@ -170,6 +170,9 @@ const reshapedLater = [
   // Un pedido o una invitación necesita a alguien que lo reciba.
   "team_accounts",
   "team_reach",
+  // Un pedido de una reunión privada llega solo a quien puede abrirla.
+  "request_team_accounts",
+  "request_reach",
   "create_request",
   "invite_team_to_rehearsal",
   "request_position",
