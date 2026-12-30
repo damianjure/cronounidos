@@ -31,7 +31,7 @@ export function useNewMeetingTour({
   const [waiting, setWaiting] = useState(false);
   const seen = useSyncExternalStore(
     subscribe,
-    () => tourSeen(window.localStorage),
+    () => tourSeen(() => window.localStorage),
     () => true,
   );
   const steps = useMemo(
@@ -44,10 +44,10 @@ export function useNewMeetingTour({
   useTour(steps, { onEnd: () => setGoing(false) });
   // Opened from «Más › Ayuda»: it was seen, so it is not offered on closing.
   useEffect(() => {
-    if (startNow) markTourSeen(window.localStorage);
+    if (startNow) markTourSeen(() => window.localStorage);
   }, [startNow]);
   const answer = (start: boolean) => {
-    markTourSeen(window.localStorage);
+    markTourSeen(() => window.localStorage);
     setAnswered(true);
     setWaiting(false);
     setGoing(start);
@@ -56,9 +56,9 @@ export function useNewMeetingTour({
     start: () => answer(true),
     /** The meeting is being created: the editor goes on with the rest. */
     leave: () => {
-      if (!going && !waiting) return endTour(window.sessionStorage);
+      if (!going && !waiting) return endTour(() => window.sessionStorage);
       leaveForEditor(
-        window.sessionStorage,
+        () => window.sessionStorage,
         createSteps(oneQuestion, hasTeams).length,
       );
       setWaiting(true);

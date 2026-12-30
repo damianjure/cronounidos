@@ -114,53 +114,56 @@ export function editorSteps(done: number): TourStep[] {
   ];
 }
 
+// The storage comes as a function: a browser that blocks it throws on reading
+// `window.sessionStorage` itself, and the editor asks for it on every meeting.
+
 // The offer shows once per device, like the one of «Modo práctica»: nothing is
 // stored about the person.
 const SEEN = "crono:meeting-tour-seen";
 // The steps already done, while the new meeting opens (this tab only).
 const GOING = "crono:meeting-tour";
 
-export function tourSeen(storage: Pick<Storage, "getItem">) {
+export function tourSeen(storage: () => Pick<Storage, "getItem">) {
   try {
-    return storage.getItem(SEEN) !== null;
+    return storage().getItem(SEEN) !== null;
   } catch {
     // Blocked storage could never be dismissed: don't offer it.
     return true;
   }
 }
 
-export function markTourSeen(storage: Pick<Storage, "setItem">) {
+export function markTourSeen(storage: () => Pick<Storage, "setItem">) {
   try {
-    storage.setItem(SEEN, "1");
+    storage().setItem(SEEN, "1");
   } catch {
     // Nothing to remember.
   }
 }
 
 export function leaveForEditor(
-  storage: Pick<Storage, "setItem">,
+  storage: () => Pick<Storage, "setItem">,
   done: number,
 ) {
   try {
-    storage.setItem(GOING, String(done));
+    storage().setItem(GOING, String(done));
   } catch {
     // The tour ends with the meeting created.
   }
 }
 
 /** The steps done before the editor; null when no tour was going on. */
-export function continueTour(storage: Pick<Storage, "getItem">) {
+export function continueTour(storage: () => Pick<Storage, "getItem">) {
   try {
-    const done = Number(storage.getItem(GOING));
+    const done = Number(storage().getItem(GOING));
     return done >= 3 && done <= 5 ? done : null;
   } catch {
     return null;
   }
 }
 
-export function endTour(storage: Pick<Storage, "removeItem">) {
+export function endTour(storage: () => Pick<Storage, "removeItem">) {
   try {
-    storage.removeItem(GOING);
+    storage().removeItem(GOING);
   } catch {
     // Nothing was kept.
   }

@@ -13,7 +13,7 @@ const subscribe = () => () => {};
 export function EditorTour({ justCreated }: { justCreated: boolean }) {
   const done = useSyncExternalStore(
     subscribe,
-    () => continueTour(window.sessionStorage),
+    () => continueTour(() => window.sessionStorage),
     () => null,
   );
   const [over, setOver] = useState(false);
@@ -22,12 +22,12 @@ export function EditorTour({ justCreated }: { justCreated: boolean }) {
     [justCreated, done, over],
   );
   useEffect(() => {
-    if (!justCreated) endTour(window.sessionStorage);
+    if (!justCreated) endTour(() => window.sessionStorage);
   }, [justCreated]);
   useTour(steps, {
     lookOnly: true,
     onEnd: () => {
-      endTour(window.sessionStorage);
+      endTour(() => window.sessionStorage);
       setOver(true);
     },
   });

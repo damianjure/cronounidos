@@ -88,26 +88,31 @@ it("never creates the meeting from a button of the tour", () => {
 
 it("is offered once per device, and not when storage is blocked", () => {
   const storage = memory();
-  expect(tourSeen(storage)).toBe(false);
-  markTourSeen(storage);
-  expect(tourSeen(storage)).toBe(true);
-  const blocked = {
-    getItem: () => {
-      throw new Error("blocked");
-    },
+  expect(tourSeen(() => storage)).toBe(false);
+  markTourSeen(() => storage);
+  expect(tourSeen(() => storage)).toBe(true);
+  // The browser throws on reading the property, not on using the storage.
+  const blocked = () => {
+    throw new Error("SecurityError");
   };
   expect(tourSeen(blocked)).toBe(true);
+  expect(continueTour(blocked)).toBeNull();
+  expect(() => {
+    markTourSeen(blocked);
+    leaveForEditor(blocked, 5);
+    endTour(blocked);
+  }).not.toThrow();
 });
 
 it("goes on in the editor only after creating from the tour", () => {
   const storage = memory();
-  expect(continueTour(storage)).toBeNull();
-  leaveForEditor(storage, 5);
-  expect(continueTour(storage)).toBe(5);
-  endTour(storage);
-  expect(continueTour(storage)).toBeNull();
+  expect(continueTour(() => storage)).toBeNull();
+  leaveForEditor(() => storage, 5);
+  expect(continueTour(() => storage)).toBe(5);
+  endTour(() => storage);
+  expect(continueTour(() => storage)).toBeNull();
   storage.setItem("crono:meeting-tour", "99");
-  expect(continueTour(storage)).toBeNull();
+  expect(continueTour(() => storage)).toBeNull();
 });
 
 it("can always be opened from «Cómo funciona»", () => {

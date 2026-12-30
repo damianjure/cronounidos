@@ -35,6 +35,9 @@ test.afterAll(() => {
   sql(`update public.teams set active=false where id='${team}';`);
 });
 
+// The copy needs the meeting that the first test creates.
+test.describe.configure({ mode: "serial" });
+
 test("el recorrido acompaña a crear una reunión y sigue en el editor", async ({
   page,
 }, info) => {
@@ -97,7 +100,15 @@ test("el recorrido acompaña a crear una reunión y sigue en el editor", async (
 
   await at("Recorrido: 5 de 8", "Creala cuando esté");
   await expect(next).toHaveCount(0);
+  // Without a connection it steps aside for the notice; trying again goes on.
+  await page.context().setOffline(true);
   await page.getByRole("button", { name: "Crear borrador" }).click();
+  await expect(
+    page.getByText("No pudimos confirmar la reunión").first(),
+  ).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await page.context().setOffline(false);
+  await page.locator(".create-bar button").last().click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}/);
 
   await at("Recorrido: 6 de 8", "Armá el programa");
