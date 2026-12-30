@@ -27,6 +27,7 @@ import {
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
+import { OpenTeamTour, TeamsTourOffer } from "@/components/tour/teams-tour";
 import { NewTeamSheet } from "@/components/directory/new-team-sheet";
 import { PersonasNotices, ROLE_IN_USE } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
@@ -86,6 +87,7 @@ export default async function People({
     team?: string;
     person?: string;
     section?: string;
+    recorrido?: string;
   }>;
 }) {
   const a = await requireAccess();
@@ -449,6 +451,8 @@ export default async function People({
       }
     />
   );
+  // The guided tour is of the whole task, and only Admin names a Responsable.
+  const offersTour = view === "equipos" && canAdmin && mayEditTeams;
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
@@ -496,6 +500,15 @@ export default async function People({
           client={a.client}
           orgId={a.orgId}
           invite={mayAssign ? addPerson() : null}
+        />
+      )}
+      {offersTour && !params.team && params.recorrido !== "1" && (
+        <TeamsTourOffer />
+      )}
+      {offersTour && params.team && params.ok === "equipo-creado" && (
+        <OpenTeamTour
+          key={params.team}
+          hasPeople={teamHasVisiblePerson.has(params.team)}
         />
       )}
       {showDirectory && (
@@ -758,7 +771,11 @@ export default async function People({
             addPerson={null}
             addTeam={
               mayEditTeams ? (
-                <NewTeamSheet home="personas" canRoles={mayEditGeneralRoles} />
+                <NewTeamSheet
+                  home="personas"
+                  canRoles={mayEditGeneralRoles}
+                  tour={offersTour && params.recorrido === "1"}
+                />
               ) : null
             }
             generalRoles={

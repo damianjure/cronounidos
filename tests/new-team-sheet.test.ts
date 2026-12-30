@@ -33,11 +33,19 @@ const m = vi.hoisted(() => ({
   join: vi.fn(),
   push: vi.fn(),
   open: null as string | null,
+  screens: [] as unknown[],
+  keepTour: vi.fn(),
   unsaved: () => false as boolean,
 }));
 vi.mock("@/app/(interno)/personas/new-team-actions", () => ({
   createTeam: m.create,
   joinTeam: m.join,
+}));
+vi.mock("@/components/tour/teams-tour", () => ({
+  useTeamsTour: (screen: unknown) => {
+    if (m.screens.at(-1) !== screen) m.screens.push(screen);
+    return m.keepTour;
+  },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: m.push }) }));
 // Only what the sheet asks of the stack: closing runs the given step, or the
@@ -118,6 +126,7 @@ const there = "/personas?view=equipos&team=t1&ok=equipo-creado";
 beforeEach(() => {
   hooks.cells = [];
   m.open = null;
+  m.screens = [];
   vi.resetAllMocks();
   vi.stubGlobal("requestAnimationFrame", () => 0);
   // Like the action: no list of people when nobody is going to be added.
@@ -131,6 +140,28 @@ beforeEach(() => {
 });
 
 describe("«Equipo nuevo»", () => {
+  // The guided tour follows these: none while the new team is opening.
+  it("tells the tour which screen is up, and hands it on with the team", async () => {
+    tree();
+    await send();
+    expect(m.keepTour).toHaveBeenCalledTimes(1);
+    (sheet()!.onClose as () => void)();
+    tree();
+    expect(m.screens).toEqual(["list", "sheet", "people", null]);
+  });
+
+  it("hands the tour on when the team was made but its roles were not", async () => {
+    m.create.mockResolvedValue({ ok: false, saved: "t1", message: "x" });
+    await send();
+    expect(m.keepTour).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not hand the tour on when nothing was created", async () => {
+    m.create.mockResolvedValue({ ok: false, message: "x" });
+    await send();
+    expect(m.keepTour).not.toHaveBeenCalled();
+  });
+
   it("sends the roles, also the one typed and not added, then adds people", async () => {
     type(100, "Puerta");
     tap("+ Otra función");
