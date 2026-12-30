@@ -29,6 +29,11 @@ const glyph = symbol.bars
   })
   .join("");
 
+// El anillo se abre a la derecha: con márgenes iguales, dentro de un fondo se ve
+// corrido hacia ese lado. Se compensa con este corrimiento, en unidades del dibujo
+// (propietario, 30/12/2026, sobre una comparación).
+const lean = 6.5;
+
 // radius: fracción del lado (0 = a sangre); share: alto del símbolo.
 function svg(size, { radius, share }) {
   const [x, y, width, height] = symbol.box;
@@ -37,17 +42,17 @@ function svg(size, { radius, share }) {
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
       `<rect width="${size}" height="${size}" rx="${size * radius}" fill="${tile}"/>` +
-      `<g transform="translate(${at(x, width)} ${at(y, height)}) scale(${scale})" fill="none" stroke-width="${symbol.stroke}" stroke-linecap="round">${glyph}</g></svg>`,
+      `<g transform="translate(${at(x + lean, width)} ${at(y, height)}) scale(${scale})" fill="none" stroke-width="${symbol.stroke}" stroke-linecap="round">${glyph}</g></svg>`,
   );
 }
 
 const icons = [
   // purpose any: mosaico redondeado con esquinas transparentes.
-  ["icon-192.png", 192, { radius: 0.22, share: 0.66 }],
-  ["icon-512.png", 512, { radius: 0.22, share: 0.66 }],
+  ["icon-192.png", 192, { radius: 0.22, share: 0.56 }],
+  ["icon-512.png", 512, { radius: 0.22, share: 0.56 }],
   // maskable y iOS: a sangre, símbolo dentro de la zona segura (80 %).
-  ["maskable-512.png", 512, { radius: 0, share: 0.54 }],
-  ["apple-touch-icon.png", 180, { radius: 0, share: 0.64 }],
+  ["maskable-512.png", 512, { radius: 0, share: 0.46 }],
+  ["apple-touch-icon.png", 180, { radius: 0, share: 0.54 }],
 ];
 for (const [name, size, opts] of icons) {
   const image = sharp(svg(size, opts), { density: 72 });
