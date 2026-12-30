@@ -98,6 +98,7 @@ export function LiveConsole({
     interrupt,
     applyChanges,
     understoodLoss,
+    understoodOutcome,
     resume,
     closeDay,
   } = useLiveCommands({
@@ -326,6 +327,8 @@ export function LiveConsole({
         changeControl={changeControl}
         answerHandover={answerHandover}
         understoodLoss={understoodLoss}
+        understoodOutcome={understoodOutcome}
+        handOver={handOver}
       />
       <div className="live-layout">
         <div className="live-primary">

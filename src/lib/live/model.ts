@@ -360,6 +360,9 @@ export const liveRelay = liveControl.extend({
       byMe: z.boolean(),
       toName: z.string().nullable(),
       secondsLeft: z.number().int().nonnegative(),
+      // How the own offer ended, until «Entendido» or a new offer.
+      outcome: z.enum(["declined", "expired"]).nullable().default(null),
+      toUserId: z.uuid().nullable().default(null),
     })
     .default({
       pending: false,
@@ -367,6 +370,8 @@ export const liveRelay = liveControl.extend({
       byMe: false,
       toName: null,
       secondsLeft: 0,
+      outcome: null,
+      toUserId: null,
     }),
 });
 export type LiveRelay = z.infer<typeof liveRelay>;

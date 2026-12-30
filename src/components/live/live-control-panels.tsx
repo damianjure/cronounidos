@@ -4,6 +4,7 @@ import { AlertTriangle, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TakeControl } from "@/components/live/take-control";
 import type { LiveControl, LiveRelay, LiveSnapshot } from "@/lib/live/model";
+import { firstName } from "@/lib/home-admin";
 import { relayNotice, secondsLeftNow } from "@/lib/live/relay";
 import type { LiveView } from "./live-view";
 import type { useLiveCommands } from "./use-live-commands";
@@ -27,6 +28,8 @@ export function LiveControlPanels({
   changeControl,
   answerHandover,
   understoodLoss,
+  understoodOutcome,
+  handOver,
 }: {
   snapshot: LiveSnapshot;
   view: LiveView;
@@ -44,8 +47,12 @@ export function LiveControlPanels({
   changeControl: Commands["changeControl"];
   answerHandover: Commands["answerHandover"];
   understoodLoss: Commands["understoodLoss"];
+  understoodOutcome: Commands["understoodOutcome"];
+  handOver: Commands["handOver"];
 }) {
   const { finished } = view;
+  const ended = relay?.handover.outcome ? relay.handover : null;
+  const asked = firstName(ended?.toName) ?? "La persona";
   const lostNotice = relayNotice(
     relay,
     relay && relayReadAt ? now - relayReadAt : 0,
@@ -179,6 +186,33 @@ export function LiveControlPanels({
             )}
           </section>
         )}
+      {/* In the flow, above the clock: it never covers it nor the next button. */}
+      {snapshot.canOperate && snapshot.status === "running" && ended && (
+        <section
+          className="notice live-control-offer"
+          aria-label="Respuesta a la cesión"
+          data-testid="live-handover-outcome"
+        >
+          <p role="status">
+            {ended.outcome === "declined"
+              ? `${asked} no puede tomar el control ahora. Seguís vos.`
+              : `${asked} no respondió a tiempo. Seguís con el control.`}
+          </p>
+          <Button
+            disabled={pending || !online || !ended.toUserId}
+            onClick={() => void handOver(ended.toUserId ?? "")}
+          >
+            Ofrecer de nuevo
+          </Button>
+          <Button
+            variant="outline"
+            disabled={pending || !online}
+            onClick={() => void understoodOutcome()}
+          >
+            Entendido
+          </Button>
+        </section>
+      )}
       {relay?.controlRevoked && (
         <section
           className="notice live-control-lost"
