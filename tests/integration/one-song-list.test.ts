@@ -48,6 +48,7 @@ const setlist = async (u: number | null, m: string) => {
     programSongs?: boolean;
     items?: Item[];
     shared?: { items: Item[] } | null;
+    preparation?: { items: Item[] } | null;
   }>(u, `get_repertoire('${m}')`);
   return r;
 };
@@ -195,7 +196,12 @@ describe("the meetings that already have songs", () => {
       blockKey: worshipKey(onlyProgram),
     });
     expect(list.programSongs).toBe(true);
-    const reader = await setlist(U.programResp, onlyProgram);
+    // Coordinación reads it while Música prepares it (30/12/2026); who only
+    // gets the shared copy does not.
+    const coordination = await setlist(U.programResp, onlyProgram);
+    expect(coordination).toMatchObject({ scope: "shared", shared: null });
+    expect(titles(coordination.preparation?.items)).toEqual(titles(list.items));
+    const reader = await setlist(U.pastor, onlyProgram);
     expect(reader).toMatchObject({ scope: "shared", shared: null });
     expect(JSON.stringify(reader)).not.toContain("Canción");
   });

@@ -173,12 +173,19 @@ describe("quién oculta o cambia", () => {
     await setP(U.programResp, null, true);
     await setP(U.admin, null, true);
   });
-  it("cambiar la persona exige planificar; no revela ni cambia lo oculto", async () => {
+  // Siete ajustes de roles (30/12/2026): quien no ve el nombre no lo reemplaza.
+  it("con el nombre oculto, solo lo cambia quien lo ve; a la vista, quien planifica", async () => {
     await expect(setP(U.plain, preacherPerson, null)).rejects.toThrow();
-    await setP(U.programCollab, preacherPerson, null);
+    await expect(setP(U.programCollab, preacherPerson, null)).rejects.toThrow(
+      /Forbidden/,
+    );
+    await setP(U.programResp, preacherPerson, null);
     expect(
       (await rows(U.programResp)).find((x) => x.messageId === msg)!.hidden,
     ).toBe(true);
+    await setP(U.admin, null, false);
+    await setP(U.programCollab, preacherPerson, null);
+    await setP(U.admin, null, true);
   });
   it("una persona de otra organización no se acepta", async () => {
     await expect(setP(U.admin, id(77777), null)).rejects.toThrow();
