@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { ErrorState } from "@/components/error-state";
 import { FlashToast } from "@/components/flash-toast";
 import { AddDaysForm } from "@/components/availability/add-days-form";
@@ -201,7 +202,7 @@ export async function AvailabilityView({
             <h2 id="link-self-title">
               {suggestion ? "Elegir otra persona" : "Vincular tu cuenta"}
             </h2>
-            <form action={linkOwnPerson} className="field-grid">
+            <KeepForm action={linkOwnPerson} className="field-grid">
               <label className="field">
                 <RequiredLabel>Tu persona en el directorio</RequiredLabel>
                 <select name="personId" required defaultValue="">
@@ -218,7 +219,7 @@ export async function AvailabilityView({
               <div>
                 <SubmitButton>Vincularme</SubmitButton>
               </div>
-            </form>
+            </KeepForm>
           </section>
         ) : (
           <section className="panel" aria-labelledby="request-link-title">

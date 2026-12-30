@@ -1,5 +1,7 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
+import { KeepForm } from "@/components/keep-form";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
@@ -92,7 +94,20 @@ export function TeamRequestForm({
   }
 
   return (
-    <form ref={form} action={requestTeams} className="team-request-form">
+    <KeepForm
+      formRef={form}
+      action={async (data) => {
+        try {
+          return await requestTeams(data);
+        } catch (error) {
+          unstable_rethrow(error);
+          // The reason shows in the form: this dialog would cover it.
+          close();
+          throw error;
+        }
+      }}
+      className="team-request-form"
+    >
       <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
       {rows.map((row) => (
         <label className="check" key={row.id}>
@@ -175,6 +190,6 @@ export function TeamRequestForm({
           </>
         )}
       </dialog>
-    </form>
+    </KeepForm>
   );
 }

@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { EmptyState } from "@/components/empty-state";
 import { ParticipantTarget } from "@/components/participant-target";
 import { ReferentPicker } from "@/components/meeting/referent-picker";
@@ -265,7 +266,7 @@ export function PersonasParticipants({
 
       <section className="fold-block">
         <h2>Agregar a la actividad</h2>
-        <form action={addParticipant} className="auth-form">
+        <KeepForm action={addParticipant} className="auth-form">
           <input type="hidden" name="meetingId" value={id} />
           <BackField back={back} />
           <label className="field">
@@ -285,10 +286,10 @@ export function PersonasParticipants({
             }))}
             groups={groups.map((g) => ({ id: g.id, label: g.name }))}
           />
-        </form>
+        </KeepForm>
         <details>
           <summary>Crear un grupo (coro, quinteto…)</summary>
-          <form action={createGroup} className="auth-form">
+          <KeepForm action={createGroup} className="auth-form">
             <input type="hidden" name="meetingId" value={id} />
             <BackField back={back} />
             <label className="field">
@@ -302,7 +303,7 @@ export function PersonasParticipants({
               }))}
             />
             <SubmitButton variant="outline">Crear grupo</SubmitButton>
-          </form>
+          </KeepForm>
         </details>
       </section>
     </>

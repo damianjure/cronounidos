@@ -213,7 +213,10 @@ export default async function Material({
                 {r.status === "pending" &&
                   caps.canMark &&
                   !view.data.locked && (
-                    <form action={markLyricsReviewed} className="review-row">
+                    <KeepForm
+                      action={markLyricsReviewed}
+                      className="review-row"
+                    >
                       <input type="hidden" name="meetingId" value={id} />
                       <input type="hidden" name="songId" value={r.songId} />
                       {(changesBySong.get(r.songId)?.otherMeetings ?? 0) >
@@ -241,7 +244,7 @@ export default async function Material({
                           Actualicé en ProPresenter
                         </SubmitButton>
                       </div>
-                    </form>
+                    </KeepForm>
                   )}
               </li>
             ))}

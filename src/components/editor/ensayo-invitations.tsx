@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { StatusPill } from "@/components/status-pill";
 import { SubmitButton } from "@/components/submit-button";
 import {
@@ -97,7 +98,10 @@ export function EnsayoInvitations({
                 {manages && !closed && row.status === "accepted" ? (
                   <details className="fold-form">
                     <summary>Retirar equipo</summary>
-                    <form action={withdrawRehearsalTeam} className="auth-form">
+                    <KeepForm
+                      action={withdrawRehearsalTeam}
+                      className="auth-form"
+                    >
                       <input type="hidden" name="meeting" value={meetingId} />
                       <input type="hidden" name="invitation" value={row.id} />
                       <p>
@@ -116,7 +120,7 @@ export function EnsayoInvitations({
                       <SubmitButton variant="danger">
                         Retirar equipo
                       </SubmitButton>
-                    </form>
+                    </KeepForm>
                   </details>
                 ) : null}
               </li>
@@ -125,7 +129,7 @@ export function EnsayoInvitations({
         </ul>
       )}
       {manages && !closed ? (
-        <form action={inviteRehearsalTeam} className="inline-form">
+        <KeepForm action={inviteRehearsalTeam} className="inline-form">
           <input type="hidden" name="meeting" value={meetingId} />
           <label>
             Invitar otro equipo
@@ -143,7 +147,7 @@ export function EnsayoInvitations({
             </select>
           </label>
           <SubmitButton>Invitar</SubmitButton>
-        </form>
+        </KeepForm>
       ) : null}
       <p className="muted">
         Lo ven solo {ownerTeamName} y los equipos que acepten.

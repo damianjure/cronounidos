@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { PATH_HEADER, signInUrl } from "@/lib/session-expired";
@@ -229,7 +230,7 @@ export default async function Account({
           {teamIds.map((teamId) => {
             const own = rows.filter((r) => r.team_id === teamId);
             return (
-              <form
+              <KeepForm
                 key={teamId}
                 action={savePrimaryFunction}
                 className="account-card"
@@ -255,7 +256,7 @@ export default async function Account({
                   </select>
                 </label>
                 <SubmitButton variant="outline">Guardar</SubmitButton>
-              </form>
+              </KeepForm>
             );
           })}
           {summary.withoutFunction.map((team) => (

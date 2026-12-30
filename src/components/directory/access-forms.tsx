@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useReviewFocus } from "@/components/use-review-focus";
 import { useActionState, useState, useId } from "react";
@@ -60,7 +61,9 @@ export function DirectoryRequestControls({
     useReviewFocus(confirmed);
   const [value, setValue] = useState(email ?? "");
   const [state, action, pending] = useActionState(
-    status === "pending" ? approveDirectoryRequest : sendDirectoryRequest,
+    keepOnFailure(
+      status === "pending" ? approveDirectoryRequest : sendDirectoryRequest,
+    ),
     { message: "" },
   );
   const { ref, attrs, error } = useFormFeedback(state);

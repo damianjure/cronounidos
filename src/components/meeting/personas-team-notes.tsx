@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { ActivityDot } from "@/components/activity-capsule";
 import { TeamCustomFields } from "@/components/editor/team-custom-fields";
 import { TeamResponsibles } from "@/components/editor/team-responsibles";
@@ -91,7 +92,7 @@ export function PersonasTeamNotes({
           </summary>
           <div className="fold-body">
             {canEdit ? (
-              <form action={saveTeamNotes} className="editor-fields">
+              <KeepForm action={saveTeamNotes} className="editor-fields">
                 <input type="hidden" name="meetingId" value={id} />
                 <BackField back={back} />
                 <input type="hidden" name="teamId" value={teamId} />
@@ -113,7 +114,7 @@ export function PersonasTeamNotes({
                   {teamNoteReaders(true, team)}
                 </p>
                 <SubmitButton variant="outline">Guardar nota</SubmitButton>
-              </form>
+              </KeepForm>
             ) : (
               <div className="editor-fields">
                 <h3>{teamNoteLabel(true)}</h3>
@@ -170,7 +171,7 @@ export function PersonasTeamNotes({
                             {resource.title}
                           </span>
                         </summary>
-                        <form action={removeTeamLink}>
+                        <KeepForm action={removeTeamLink}>
                           <input type="hidden" name="meetingId" value={id} />
                           <BackField back={back} />
                           <input type="hidden" name="teamId" value={teamId} />
@@ -193,7 +194,7 @@ export function PersonasTeamNotes({
                           <SubmitButton variant="outline">
                             Confirmar quitar enlace
                           </SubmitButton>
-                        </form>
+                        </KeepForm>
                       </details>
                     )}
                   </li>
@@ -208,7 +209,7 @@ export function PersonasTeamNotes({
                   }
                 >
                   <summary>+ Enlace</summary>
-                  <form action={addTeamLink} className="editor-fields">
+                  <KeepForm action={addTeamLink} className="editor-fields">
                     <input type="hidden" name="meetingId" value={id} />
                     <BackField back={back} />
                     <input type="hidden" name="teamId" value={teamId} />
@@ -260,7 +261,7 @@ export function PersonasTeamNotes({
                     <SubmitButton variant="outline">
                       Agregar enlace
                     </SubmitButton>
-                  </form>
+                  </KeepForm>
                 </details>
               )}
             </div>

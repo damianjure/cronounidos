@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useState } from "react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
@@ -27,9 +28,12 @@ export function NewRehearsalForm({
   invitableFailed?: boolean;
   defaultDate?: string;
 }) {
-  const [state, action, pending] = useActionState(createTeamRehearsal, {
-    message: "",
-  });
+  const [state, action, pending] = useActionState(
+    keepOnFailure(createTeamRehearsal),
+    {
+      message: "",
+    },
+  );
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [teamId, setTeamId] = useState(teams[0]?.id ?? "");
   const others = invitable.filter((team) => team.id !== teamId);

@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState } from "react";
 import { requestTeamForPerson } from "@/app/(interno)/cross-team-actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -13,7 +14,13 @@ export function CrossTeamRequest({
   people: { id: string; name: string }[];
   teams: { id: string; name: string }[];
 }) {
-  const [state, action] = useActionState(requestTeamForPerson, {});
+  const [state, action] = useActionState(
+    keepOnFailure<Awaited<ReturnType<typeof requestTeamForPerson>>>(
+      requestTeamForPerson,
+      (error) => ({ error }),
+    ),
+    {},
+  );
   if (!people.length || !teams.length) return null;
   return (
     <>

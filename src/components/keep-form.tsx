@@ -8,12 +8,14 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 
 export type FormResult = { message: string };
 
 /**
  * A form whose server action may answer with an error instead of redirecting:
- * the panel stays open, what was typed stays, and the error is shown in it.
+ * the panel stays open, what was typed stays, and the error is shown in it. A
+ * send that fails (no connection, server down) is answered the same way.
  */
 export function KeepForm({
   action,
@@ -21,21 +23,25 @@ export function KeepForm({
   className,
   onSubmit,
   children,
+  ...rest
 }: {
   action: (form: FormData) => Promise<FormResult | void> | void;
   /** For a caller that also needs the form element. */
   formRef?: RefObject<HTMLFormElement | null>;
+  id?: string;
   className?: string;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
-}) {
+} & { [key: `data-${string}` | `aria-${string}`]: string | undefined }) {
   const failed = useRef(false);
   const own = useRef<HTMLFormElement>(null);
   const ref = formRef ?? own;
   const [state, submit] = useActionState(
-    async (_: FormResult, form: FormData) => {
+    async (previous: FormResult, form: FormData) => {
       failed.current = false;
-      const result = (await action(form)) ?? { message: "" };
+      const result = await keepOnFailure<FormResult>(
+        async () => (await action(form)) ?? { message: "" },
+      )(previous, form);
       failed.current = Boolean(result.message);
       return result;
     },
@@ -52,6 +58,7 @@ export function KeepForm({
   }, [state, ref]);
   return (
     <form
+      {...rest}
       ref={ref}
       action={submit}
       className={className}

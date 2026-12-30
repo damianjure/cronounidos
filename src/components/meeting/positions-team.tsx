@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { steppedAwayText } from "@/lib/staffing/model";
 import { SubmitButton } from "@/components/submit-button";
 import { ActionForm } from "@/components/action-form";
@@ -171,7 +172,7 @@ export function PositionsTeam({
                   <ul className="team-lead-list">
                     {lead.candidates.map((c) => (
                       <li key={c.id}>
-                        <form action={setParticipationLead}>
+                        <KeepForm action={setParticipationLead}>
                           <input type="hidden" name="meetingId" value={id} />
                           <BackField back={back} />
                           <input type="hidden" name="teamId" value={team.id} />
@@ -183,7 +184,7 @@ export function PositionsTeam({
                           >
                             {c.name}
                           </SubmitButton>
-                        </form>
+                        </KeepForm>
                       </li>
                     ))}
                   </ul>
@@ -203,7 +204,7 @@ export function PositionsTeam({
               <ul className="request-posts-list">
                 {team.roles.map((r) => (
                   <li key={r.id}>
-                    <form action={requestPosition}>
+                    <KeepForm action={requestPosition}>
                       <input type="hidden" name="meetingId" value={id} />
                       <BackField back={back} />
                       <input
@@ -216,7 +217,7 @@ export function PositionsTeam({
                       <SubmitButton variant="outline">
                         Pedir {r.name}
                       </SubmitButton>
-                    </form>
+                    </KeepForm>
                   </li>
                 ))}
               </ul>
@@ -239,7 +240,7 @@ export function PositionsTeam({
                 ? "Agregar puestos (excepción)"
                 : "Agregar puestos"}
             </summary>
-            <form action={configurePosition} className="auth-form">
+            <KeepForm action={configurePosition} className="auth-form">
               <RequiredLegend />
               <input type="hidden" name="meetingId" value={id} />
               <BackField back={back} />
@@ -280,7 +281,7 @@ export function PositionsTeam({
                 />
               </label>
               <SubmitButton>Agregar puestos</SubmitButton>
-            </form>
+            </KeepForm>
           </details>
         )}
       </div>
@@ -303,13 +304,13 @@ function LeadService({
   back?: Back;
 }) {
   const form = (value: "si" | "no", button: React.ReactNode) => (
-    <form action={setLeadService}>
+    <KeepForm action={setLeadService}>
       <input type="hidden" name="meetingId" value={meetingId} />
       <BackField back={back} />
       <input type="hidden" name="teamId" value={teamId} />
       <input type="hidden" name="serves" value={value} />
       {button}
-    </form>
+    </KeepForm>
   );
   return (
     <div

@@ -1,4 +1,5 @@
 "use client";
+import { KeepForm } from "@/components/keep-form";
 import type { RefObject } from "react";
 import { SheetDialog } from "@/components/account-sheet";
 import { SubmitButton } from "@/components/submit-button";
@@ -22,7 +23,7 @@ export function TemplateSheet({
       title="Guardar como plantilla"
       dialogRef={dialogRef}
     >
-      <form action={saveTemplate} className="field-grid">
+      <KeepForm action={saveTemplate} className="field-grid">
         <RequiredLegend />
         <input type="hidden" name="meetingId" value={snapshot.meetingId} />
         <input type="hidden" name="version" value={snapshot.version} />
@@ -43,7 +44,7 @@ export function TemplateSheet({
         >
           Guardar como plantilla
         </SubmitButton>
-      </form>
+      </KeepForm>
     </SheetDialog>
   );
 }
