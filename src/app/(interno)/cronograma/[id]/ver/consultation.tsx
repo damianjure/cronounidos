@@ -30,6 +30,12 @@ import { warm, warmTabs } from "@/components/meeting/warm-tabs";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 import { OverflowMenu } from "@/components/overflow-menu";
+import {
+  ParallelLive,
+  ParallelPrograms,
+} from "@/components/editor/parallel-programs";
+import { loadParallel } from "@/lib/parallel";
+import { argentinaDate } from "@/lib/schedule-list";
 const taskRow = z.object({
   task_id: z.uuid(),
   title: z.string(),
@@ -80,6 +86,7 @@ export async function Consultation({
     rehearsal,
     navRead,
     groupsRead,
+    parallel,
   ] = await Promise.all([
     loadAgenda(id),
     access.client
@@ -102,6 +109,7 @@ export async function Consultation({
     access.client
       ? access.client.rpc("get_group_songs", { p_meeting: id })
       : null,
+    access.state === "approved" ? loadParallel(access, id) : null,
   ]);
   // Both are about the person: an account without one has nothing here.
   const tasksResult = agenda.viewer ? tasksRead : null;
@@ -142,11 +150,19 @@ export async function Consultation({
   const meetingNotes = parsedNotes.success
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
     : [];
+  const child = parallel?.kind === "child" ? parallel : null;
   const canShare = navRead.kind === "loaded" && canShareProgram(navRead.data);
   return (
     <>
       <MeetingHeading
-        back={<MeetingBack id={id} volver={volver} date={agenda.date} />}
+        back={
+          <MeetingBack
+            id={id}
+            volver={volver}
+            date={agenda.date}
+            parent={child?.parent}
+          />
+        }
         nav={{
           title: agenda.title,
           date: agenda.date,
@@ -194,6 +210,13 @@ export async function Consultation({
         volver={volver}
         bare
       />
+      {child?.live && (
+        <ParallelLive
+          id={id}
+          live={child.live}
+          today={agenda.date === argentinaDate()}
+        />
+      )}
       <PrintSheet
         title={agenda.title}
         date={agenda.date}
@@ -247,6 +270,9 @@ export async function Consultation({
         />
       </section>
       <ProgramaTeamContent id={id} volver={volver} />
+      {parallel?.kind === "main" && (
+        <ParallelPrograms parentId={id} data={parallel} canAdd={false} />
+      )}
       <MeetingNotes notes={meetingNotes} />
     </>
   );

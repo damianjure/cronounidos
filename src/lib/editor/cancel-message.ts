@@ -27,9 +27,12 @@ export function cancelErrorMessage(error: {
 export function cancelMeetingFacts({
   published,
   past,
+  publicLink = true,
 }: {
   published: boolean;
   past: boolean;
+  /** A parallel program has none. */
+  publicLink?: boolean;
 }): string[] {
   const final = "No se puede deshacer; queda en el historial.";
   if (!published) return ["No se avisa a nadie: todavía no se publicó.", final];
@@ -38,7 +41,9 @@ export function cancelMeetingFacts({
       ? "Se avisa a quienes confirmaron o están pendientes."
       : "Se avisa a quienes confirmaron o están pendientes y a los Responsables de equipo.",
     "Quien no tiene cuenta no recibe aviso.",
-    "Quien tenga el enlace público va a ver que se canceló.",
+    ...(publicLink
+      ? ["Quien tenga el enlace público va a ver que se canceló."]
+      : []),
     final,
   ];
 }

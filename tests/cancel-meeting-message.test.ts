@@ -42,6 +42,15 @@ describe("what cancelling says before doing it", () => {
     expect(facts[0]).toBe("Se avisa a quienes confirmaron o están pendientes.");
     expect(facts.join(" ")).not.toContain("Responsables");
   });
+  it("a parallel program has no public link to speak of", () => {
+    const facts = cancelMeetingFacts({
+      published: true,
+      past: false,
+      publicLink: false,
+    });
+    expect(facts.join(" ")).not.toContain("enlace público");
+    expect(facts).toHaveLength(3);
+  });
   it("a draft tells nobody and has no public link", () => {
     expect(cancelMeetingFacts({ published: false, past: false })).toEqual([
       "No se avisa a nadie: todavía no se publicó.",

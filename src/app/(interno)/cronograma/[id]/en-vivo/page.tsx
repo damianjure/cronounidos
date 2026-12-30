@@ -1,5 +1,6 @@
 import { ForceDarkTheme } from "@/components/force-dark-theme";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   MeetingHeading,
   MeetingMore,
@@ -19,6 +20,8 @@ import {
 import { LiveFollow } from "@/components/live/live-follow";
 import { withLoadPermission } from "@/lib/load-outcome";
 import { loadMeetingFacts } from "@/lib/meeting-facts";
+import { requireAccess } from "@/lib/auth";
+import { parentProgram } from "@/lib/parallel";
 import {
   canSendObservation,
   loadMeetingNav,
@@ -45,6 +48,13 @@ export default async function EnVivo({
   const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
     visibleMoments(nav).includes("envivo"),
   );
+  if (outcome.kind === "not-found") {
+    // «Reunión» in the console of a parallel program: it has no tabs, so its
+    // own page is the way back.
+    const access = await requireAccess();
+    if (access.state === "approved" && (await parentProgram(access, id)))
+      redirect(`/cronograma/${id}`);
+  }
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const [live, mine, teamNames] = nav.published
