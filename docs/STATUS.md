@@ -26,7 +26,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
-- **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140660`, que van antes que la app):
+- **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140655`, que van antes que la app):
   - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
   - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.
   - Quien invitó a un ensayo, propuso un reemplazo o propuso una tarea recibe un aviso con la respuesta, si todavía puede abrir esa reunión.
