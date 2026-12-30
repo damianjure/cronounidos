@@ -4,7 +4,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Hoy (30/12/2026)
 
-- **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`.
+- **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
 - **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141600`.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
@@ -23,11 +23,13 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 | Pedido por minuto a Supabase, para que no se duerma | 30/12/2026 | Tarea de la base (`crono-unidos-keep-supabase-awake`) |
 | Borrado del historial de tareas de la base a los 7 días | 30/12/2026 | Tarea de la base (`crono-unidos-cron-history`) |
 | «Escribinos por WhatsApp» | 27/12/2026 | `SUPPORT_WHATSAPP` (Vercel) |
+| Ingreso con Google que vuelve a la app | 30/12/2026 | Borrar `GOOGLE_CLIENT_SECRET` (Vercel) y volver a publicar; sigue por Supabase ([GOOGLE-AUTH](GOOGLE-AUTH.md)) |
 | Guía «Cómo se usa Crono US» | 27/12/2026 | Borrar `HELP_GUIDE_URL` (Vercel) y volver a publicar |
 | Lectura para ProDeck | 28/12/2026 | Administración › Iglesia › «Conectar ProDeck», con una clave por iglesia |
 
 ## Últimos cambios
 
+- **30/12 · Google vuelve a la app y atajo `crono.unidos.digital`** (PR 691; sin migraciones): la pantalla de Google dice «Ir a unidos.digital» en vez de la dirección técnica de la base. El propietario entró con su cuenta real. Falta una cuenta nueva.
 - **30/12 · Todos los textos, más claros** (sin migraciones ni permisos): se corrigieron los que no coincidían con la app, una falla ya no se cuenta como falta de permiso, y soltar el control del vivo o cancelar una invitación preguntan antes. Falta un celular real.
 - **30/12 · Volver a una pantalla ya vista es inmediato** (publicado el 30/12/2026; sin migraciones): las siete pantallas principales se recuerdan 30 segundos. En la copia local, de unos 320 ms a entre 14 y 41. Falta un celular real.
 - **30/12 · En vivo dice que la jornada está interrumpida** (publicado el 30/12/2026; sin migraciones): también en la pantalla de En vivo y en Escenario, para quien mira y para quien opera. Y «Cerrar reunión» ya no se sale de la tarjeta en el celular. Falta un celular real.
@@ -37,12 +39,10 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **30/12 · Siete arreglos de la auditoría UX/UI** (sin migraciones ni permisos nuevos): avisos cortos que se leen, Personas y Cobertura con cuentas que coinciden, «En vivo» en el menú una hora antes, «Deshacer» al agregar una canción y Puntualidad en palabras. Probado con tres roles en la copia local; falta un celular real.
 - **30/12 · Avisos de respuesta de una reunión privada** (publicado el 30/12/2026; migración `20270218141300`; borra avisos): quien deja de poder abrirla pierde también los avisos de respuesta a sus pedidos. El pedido y su respuesta se conservan. En la base real no había ninguno para borrar. Falta con una cuenta real.
 - **30/12 · Pedidos sobre la reunión privada de un equipo** (PR 675 y 679; migraciones `20270218141100` y `20270218141200`; cambian permisos): el pedido y su aviso llegan solo a quien puede abrir esa reunión, y «Nuevo pedido» marca a quien no puede verla. Falta con una cuenta real y un celular.
-- **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
-- **30/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos): quien no fue aprobado puede pedir que lo revisen, y quien tiene un puesto puede avisar en vivo que no sigue. Falta con una cuenta real y un celular.
 
 ## Falta comprobar
 
-- El ingreso con una cuenta real, con contraseña y con Google.
+- El ingreso real con contraseña y el de una cuenta nueva con Google.
 - Escenario con el celular acostado y en una sala a oscuras.
 - Los correos de revisión, del Responsable y de invitación, con un envío real.
 - ProDeck en la cabina, con una clave real.
