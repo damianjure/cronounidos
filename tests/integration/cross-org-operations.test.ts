@@ -39,7 +39,7 @@ beforeAll(async () => {
   await db.exec(`
 insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${otherOrg}','${id(FOREIGN)}','administer',null);
 insert into public.teams(id,org_id,name,area_key) values('${programa}','${org}','Programa','program');
-insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(PROGRAMA)}','${programa}','responsible');
+insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(PROGRAMA)}','${programa}','responsible'),('${org}','${id(9)}','${alabanza}','responsible');
 insert into public.meetings(id,org_id,title,date,start_local_time,owner_team_id) values('${ensayo}','${org}','Ensayo ficticio',current_date+11,'19:00','${sonido}');
 insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values
 ('${rev}','${org}','${M}',1,'${id(3)}',now()+interval '10 days','Domingo ficticio',current_date+10,'10:00'),

@@ -8,6 +8,11 @@ import { createTeamRehearsal } from "@/lib/rehearsal-actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE } from "@/lib/editor/model";
 import { rehearsalTitle } from "@/lib/rehearsal";
+import {
+  blockedText,
+  sendableLabel,
+  type SendableTeam,
+} from "@/lib/team-reach";
 
 /**
  * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
@@ -23,7 +28,7 @@ export function NewRehearsalForm({
 }: {
   /** Teams the person leads: the owner of the meeting. */
   teams: { id: string; name: string }[];
-  invitable?: { id: string; name: string }[];
+  invitable?: SendableTeam[];
   invitableFailed?: boolean;
   defaultDate?: string;
 }) {
@@ -36,6 +41,9 @@ export function NewRehearsalForm({
   const ownerName = teams.find((t) => t.id === teamId)?.name ?? "mi equipo";
   const [title, setTitle] = useState(rehearsalTitle(ownerName));
   const [invitees, setInvitees] = useState<string[]>([]);
+  const unreachable = others.filter(
+    (team) => team.blocked && invitees.includes(team.id),
+  );
   const [date, setDate] = useState(defaultDate ?? "");
   const [time, setTime] = useState("20:00");
   // El nombre propuesto sigue al equipo mientras nadie lo escriba a mano.
@@ -121,7 +129,10 @@ export function NewRehearsalForm({
                 legend="¿A quién invitás?"
                 legendClassName=""
                 name="inviteTeamIds"
-                options={others}
+                options={others.map((team) => ({
+                  id: team.id,
+                  name: sendableLabel(team),
+                }))}
                 value={invitees}
                 onChange={setInvitees}
                 noMatch="Ningún equipo coincide."
@@ -129,6 +140,11 @@ export function NewRehearsalForm({
                 searchLabel="Sumar un equipo"
               />
               <small>Cada equipo elegido recibe una invitación.</small>
+              {unreachable.map((team) => (
+                <p key={team.id} className="form-message error" role="alert">
+                  {blockedText(team, "la invitación")}
+                </p>
+              ))}
             </>
           ) : (
             <fieldset className="field">
@@ -166,7 +182,7 @@ export function NewRehearsalForm({
           </p>
         )}
         <WarningChoice fieldErrors={state.fieldErrors} pending={pending} />
-        <Button disabled={pending}>
+        <Button disabled={pending || unreachable.length > 0}>
           {pending ? "Creando…" : "Crear reunión de equipo"}
         </Button>
       </form>
