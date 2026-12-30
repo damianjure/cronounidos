@@ -11,8 +11,9 @@ import { SUMMARY_ROWS } from "@/lib/list-cuts";
 import { AssignmentDates } from "@/components/inicio/assignment-card";
 import { ResponseCard } from "@/components/inicio/response-card";
 import { InvitationResults } from "@/components/invitation-results";
+import { WelcomeTour } from "@/components/tour/welcome-tour";
 import { RehearsalInvites } from "@/components/rehearsal-invites";
-import { FirstStepsFold, WelcomeFold } from "@/components/inicio/after-folds";
+import { FirstStepsFold } from "@/components/inicio/after-folds";
 import { HomeNotices } from "@/components/inicio/home-notices";
 import { HomeNow } from "@/components/inicio/home-now";
 import { HomeTodo } from "@/components/inicio/home-todo";
@@ -38,6 +39,8 @@ export default async function Dashboard({
     fallo?: string;
     /** The outcome of an availability answer given on Inicio. */
     consulta?: string;
+    /** «Más › Ayuda» opens the welcome tour. */
+    recorrido?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -76,9 +79,9 @@ export default async function Dashboard({
     foldedMeetings,
     serves,
     showDates,
-    showAfter,
     showSetup,
-    welcomeCard,
+    welcomeRole,
+    welcomeOffer,
     foldSteps,
     steps,
     setup,
@@ -136,6 +139,13 @@ export default async function Dashboard({
         )}
       </div>
       <HomeNotices {...home} query={query} />
+      {welcomeRole && (
+        <WelcomeTour
+          role={welcomeRole}
+          offer={welcomeOffer}
+          startNow={query?.recorrido === "1"}
+        />
+      )}
       {ahoraShown && <HomeNow {...home} responses={responses} />}
       {requestsFailed && (
         <section className="panel empty" role="alert">
@@ -165,19 +175,16 @@ export default async function Dashboard({
           respond={staff}
         />
       )}
-      {showAfter && (
+      {showSetup && (
         <section className="inicio-group" aria-labelledby="despues-title">
           <h2 id="despues-title" className="inicio-group-title">
             Después
           </h2>
-          {welcomeCard && <WelcomeFold card={welcomeCard} steps={foldSteps} />}
-          {showSetup && (
-            <FirstStepsFold
-              steps={foldSteps}
-              total={steps.length - (setup.length - foldSteps.length)}
-              personal={personal}
-            />
-          )}
+          <FirstStepsFold
+            steps={foldSteps}
+            total={steps.length - (setup.length - foldSteps.length)}
+            personal={personal}
+          />
         </section>
       )}
     </div>

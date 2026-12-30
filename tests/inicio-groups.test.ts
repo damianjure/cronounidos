@@ -324,9 +324,9 @@ it("Ahora · preparing: the meeting with its progress, the pending areas and no 
   expect(html.indexOf("Para hacer")).toBeLessThan(html.indexOf("fechas-title"));
 });
 
-it("the welcome folds under «Después», never in «Ahora», with its steps and «Ocultar»", async () => {
+it("the welcome goes on top, before «Ahora», and «Primeros pasos» stays below", async () => {
   m.upcoming = [];
-  m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
+  m.roles.mockResolvedValue({ admin: true, special: null, areas: [] });
   extra.has_permission = false;
   extra.can_edit_meetings = false;
   extra.my_open_tasks = [TASK]; // something to do: not «al día»
@@ -337,17 +337,19 @@ it("the welcome folds under «Después», never in «Ahora», with its steps and
     next: null,
   };
   const html = await render();
-  expect(section(html, "Ahora", "Después")).not.toContain(
-    "Tu cuenta está lista",
+  expect(html).toContain("Entrás como Admin e Integrante de Multimedia.");
+  expect(html.indexOf("¿Te muestro lo principal?")).toBeLessThan(
+    html.indexOf("Para hacer"),
   );
-  const after = section(html, "Después");
-  expect(after).toContain("Tu cuenta está lista");
-  expect(after).toContain("Rol: Admin");
-  expect(after).toContain("Multimedia · Integrante");
-  expect(after).toContain(">Ocultar<");
+  expect(section(html, "Después")).toContain("Primeros pasos");
   expect(html).not.toContain("Estás al día");
-  // The first steps are not repeated below.
-  expect(html.match(/class="setup-steps"/g)).toHaveLength(1);
+  // Answered, or without a team that explains the menu, it is not offered.
+  const summary = extra.my_welcome as object;
+  extra.my_welcome = { ...summary, seen: true };
+  expect(await render()).not.toContain("¿Te muestro lo principal?");
+  extra.my_welcome = summary;
+  m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
+  expect(await render()).not.toContain("¿Te muestro lo principal?");
 });
 
 it("Ahora · «Estás al día» when nothing asks for anything", async () => {

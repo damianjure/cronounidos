@@ -21,7 +21,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por decidir (tuyo)
 
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
-- [ ] Bienvenida corta por rol en Inicio, que reemplaza «Tu cuenta está lista». Falta definir qué ve quien colabora en Programa y quien no tiene equipo. (recorridos guiados, 30/12/2026)
 
 Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
 - [ ] Páginas públicas para Google (presentación, privacidad y condiciones): el borrador está en [PAGINAS-PUBLICAS-GOOGLE](producto/PAGINAS-PUBLICAS-GOOGLE-2026-12-30.md). Falta decidir el nombre legal y el domicilio del responsable, la regla para menores de 18 y el borrado completo a pedido. Sin ellas Google no muestra a todos el nombre ni el logo; no frena a los testers. (panel de Google, 30/12/2026)

@@ -17,7 +17,8 @@ import {
   upcomingDates,
   type ParticipationMeeting,
 } from "@/lib/home-participation";
-import { showWelcome } from "@/lib/welcome";
+import { menuRoles } from "@/lib/nav";
+import { showWelcome, welcomeLine } from "@/lib/welcome";
 import { requestsIn } from "@/lib/entre-equipos";
 import { requestList } from "@/lib/music/repertoire";
 import { contenidoLinks, loadMeetingContents } from "@/lib/meeting-nav";
@@ -246,7 +247,10 @@ export async function buildHome(
       ? // The Bandeja's list already leaves out those of a cancelled meeting.
         (bandejaLoad?.requests ?? requestsIn(parsedRequests.data, "me-piden"))
       : [];
-  const welcomeCard = showWelcome(firstEntry) ? firstEntry : null;
+  // Without the roles read there is no telling which menu to explain.
+  const welcomeRole = roles ? menuRoles(roles)[0] : null;
+  const welcomeOffer =
+    firstEntry && showWelcome(firstEntry) ? welcomeLine(firstEntry) : null;
   const preparing =
     !!nextMeeting &&
     !!nextCard &&
@@ -431,8 +435,7 @@ export async function buildHome(
   // The example is for a church that has no meeting yet (owner, 17/12/2026).
   const hasMeetings = !!nextMeeting || ownMeetings.length > 0;
   const quiet = nothingPending && foldedMeetings.length === 0;
-  const showSetup = foldSteps.length > 0 && !welcomeCard;
-  const showAfter = showSetup || !!welcomeCard;
+  const showSetup = foldSteps.length > 0;
   // «Días que puedo servir» is for whoever serves: with a post or in a team.
   const serves = ownMeetings.length > 0 || !!roles?.areas.length;
   const showDates =
@@ -495,7 +498,6 @@ export async function buildHome(
     nearby,
     hasMeetings,
     showSetup,
-    showAfter,
     serves,
     showDates,
     staff,
@@ -504,7 +506,8 @@ export async function buildHome(
     rows,
     extras,
     ahoraShown,
-    welcomeCard,
+    welcomeRole,
+    welcomeOffer,
     pendingRequests,
     requestsFailed,
   };

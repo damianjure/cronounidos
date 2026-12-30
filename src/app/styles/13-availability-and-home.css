@@ -373,17 +373,13 @@
 }
 
 
-/* Inicio: compact welcome card and «Para vos» rows (02/12/2026). */
+/* Inicio: compact card of «Ahora» and «Para vos» rows (02/12/2026). */
 .vista-inicio .home-step {
   padding: var(--space-3);
 }
 
 .vista-inicio .home-step > * + * {
   margin-top: var(--space-2);
-}
-
-.vista-inicio .home-step .welcome-areas {
-  margin-block: 0;
 }
 
 .vista-inicio .home-step form {
@@ -508,7 +504,7 @@
   margin-top: var(--space-2);
 }
 
-/* Inicio welcome / all-clear card: its title is a real title, spacing is even. */
+/* Inicio all-clear card: its title is a real title, spacing is even. */
 .vista-inicio .home-step h3 {
   line-height: var(--leading-compact);
 }

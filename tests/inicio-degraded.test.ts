@@ -102,7 +102,7 @@ it("shows the happy path unchanged", async () => {
   expect(html).not.toContain("No pudimos cargar");
 });
 
-it("the welcome sits above the next step and does not repeat the assignment", async () => {
+it("without the roles read, the welcome waits instead of guessing the menu", async () => {
   setup({});
   const id = "11111111-1111-4111-8111-111111111111";
   const base = m.rpc.getMockImplementation()!;
@@ -125,13 +125,7 @@ it("the welcome sits above the next step and does not repeat the assignment", as
       : base(name),
   );
   const html = await render();
-  expect(html).toContain("Tu cuenta está lista");
-  expect(html).toContain("Música");
-  // The welcome is the one card of «Ahora»: first steps and «Ocultar» inside.
-  expect(html.indexOf("Ahora")).toBeLessThan(
-    html.indexOf("Tu cuenta está lista"),
-  );
-  expect(html).toContain(">Ocultar<");
+  expect(html).not.toContain("¿Te muestro lo principal?");
   expect(html).not.toContain("Tu próxima asignación");
   expect(html).not.toContain("Confirmar participación");
   expect(html).not.toContain(`/cronograma/${id}/participantes`);
