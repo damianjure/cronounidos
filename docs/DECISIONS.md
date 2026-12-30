@@ -1846,3 +1846,7 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **Decidido por el propietario:** «En vivo» entra en el menú una hora antes de la reunión publicada. Reemplaza «en día de reunión», que lo dejaba encendido desde la medianoche y sacaba «Reuniones» de la barra.
 - **Se va** al cerrar el vivo. Si nadie lo inició, al llegar el final previsto. Un vivo en curso se muestra siempre en su día, y hasta seis horas después de empezar si pasó la medianoche.
 - **Antes de esa hora** se entra desde la pestaña «En vivo» de la reunión. Los permisos no cambian.
+
+## Avisos de respuesta de una reunión privada — 30/12/2026
+
+- **Se borran al perder el acceso:** quien deja de poder abrir la reunión privada de un equipo pierde también los avisos de respuesta a sus pedidos que ya había recibido, incluidos los guardados de antes. El pedido y su respuesta se conservan. Decidido por el propietario. Falta cubrir a quien pierde el acceso por un cambio de puesto, de participación o de la lista del equipo ([PENDIENTES](PENDIENTES.md)).
