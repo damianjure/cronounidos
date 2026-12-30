@@ -2336,3 +2336,9 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 - [x] ~~Baja · Bandeja: si alguien deja en vivo un puesto opcional y en ese equipo falta otro obligatorio con el mismo nombre, la fila de puestos sin cubrir puede esconder el obligatorio (`src/lib/bandeja-load.ts` los compara por nombre).~~ El puesto que se deja en vivo se reconoce por su asignación, no por el nombre: uno opcional ya no saca de la fila a uno obligatorio. Si no se puede leer cuál es, la fila se queda. (revisión del PR 671, 30/12/2026)
 - [x] Supabase real, Authentication › Emails: cargar las cuatro plantillas en Tinta de `supabase/templates/` (invitación, confirmar correo, contraseña nueva y contraseña cambiada). Hecho el 30/12/2026: releídas del panel tras recargar, son idénticas a las de `main`; los asuntos ya coincidían. (un solo estilo para los mensajes, 30/12/2026)
 - [x] Supabase real, Authentication › Emails: volver a cargar las cuatro plantillas de `supabase/templates/` con el logo, después de publicar la app (PR 680). Hecho el 30/12/2026: releídas del panel tras recargar, son idénticas a las de `main`. (logo en los correos, 30/12/2026)
+
+## Movido el 30/12/2026 desde PENDIENTES.md (documentos al día)
+
+Cotejado con el código publicado, sin recorrer las pantallas.
+
+- [x] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) Hecho: en `day-picker.tsx` cada día lleva también su nombre completo.
