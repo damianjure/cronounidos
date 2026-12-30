@@ -510,3 +510,19 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 
 - `create_request` a un equipo e `invite_team_to_rehearsal` rechazan con `CU540` («Team has nobody to answer») cuando nadie podría recibirlo. No se guarda nada. El pedido necesita al menos una cuenta aprobada con acceso al equipo; la invitación, un Responsable con cuenta aprobada. Los permisos se comprueban antes.
 - `private.team_accounts(org, equipo)` cuenta esas cuentas; ningún rol de la app la ejecuta. `team_reach(org)` devuelve por equipo activo solo sí o no (`has_account`, `answers_requests`, `answers_invitations`), a quien puede mandar pedidos; el resto recibe `42501`.
+
+## Un pedido sobre la reunión privada de un equipo (`pedido_de_reunion_privada`, 29/12/2026)
+
+- En una reunión con `owner_team_id`, `create_request` cuenta y avisa solo a las cuentas que pueden abrirla (`private.rehearsal_ok_as`, la misma regla de `list_requests` y `answer_request`). Si no queda ninguna, rechaza con `CU540` y no guarda nada; vale también para un Pastor. Quien manda no cuenta como destinatario; el equipo de una sola persona sigue como estaba. Antes lo guardaba y el aviso mostraba título, fecha y texto a quien no podía abrirlo.
+- Un equipo invitado recibe pedidos recién cuando acepta, y los recibe su Responsable. Las reuniones de la iglesia no cambian.
+- `request_reach(org, reuniones)` devuelve los pares de reunión privada y equipo (o Pastor) que serían rechazados por eso, sin nombres ni cantidades, a quien puede mandar pedidos y solo de reuniones que puede abrir; el resto recibe `42501`. `private.request_team_accounts(org, equipo)` es la lista de quienes reciben los pedidos de un equipo; ningún rol de la app la ejecuta.
+- Quien abre una reunión privada puede deducir de `request_reach` qué equipos también la abren; el rechazo de `create_request` dice lo mismo.
+- `request_reach` revisa cada cuenta en cada reunión: en local, 17 ms con un ensayo y 750 ms con 60 ensayos y 46 cuentas. Por eso «Nuevo pedido» no la espera: las marcas llegan después y, si fallan, la base rechaza igual.
+- Pruebas: `tests/integration/request-private-meeting.test.ts` y `tests/team-reach-screens.test.ts`.
+
+## Avisos de pedidos para quien perdió el acceso (`avisos_de_pedido_sin_acceso`, 29/12/2026)
+
+- Al retirar un equipo invitado, o cuando ese equipo dice que no va en la fecha nueva, quien ya no puede abrir la reunión pierde sus avisos `request_received` de esa reunión: `private.take_team_off_rehearsal` llama a `private.prune_request_notices` por cada una de esas personas. Esa función revisa todos los avisos de pedidos de la persona, así que también borra los de otras reuniones que ya no pueda leer. Una cuenta suspendida los conserva hasta que vuelve, como en los demás casos.
+- En una reunión privada, `answer_request` avisa `request_answered` solo si quien mandó el pedido todavía puede abrirla (`private.rehearsal_ok_as`). La respuesta se guarda igual. Las reuniones de la iglesia y los programas paralelos no cambian.
+- La migración no borra avisos ya guardados. Los `request_answered` recibidos antes de perder el acceso se conservan.
+- Pruebas: `tests/integration/request-notices-after-withdrawal.test.ts`.
