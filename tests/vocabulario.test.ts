@@ -191,15 +191,16 @@ describe("vocabulario visible", () => {
   it("la sesión cortada se dice de una sola manera", () => {
     expect(
       offenders(
-        /Volvé a ingresar[. ]|Sesión no autorizada|message: "Acceso no autorizado/,
-      ),
+        /Volvé a ingresar[. ]|Sesión no autorizada|Acceso no autorizado/,
+        // requireAdmin throws it uncaught: Next shows the error page, not the text.
+      ).filter((line) => !line.startsWith("src/lib/auth.ts")),
     ).toEqual([]);
   });
 
   it("los enlaces «vencen» y se piden, sin palabras técnicas", () => {
     expect(
       offenders(
-        /\bexpiró\b|\b[Ss]olicitá\b|URL HTTPS|[Ee]nlace HTTPS|sin credenciales|zona IANA/i,
+        /\b(expiró|solicitá)(?!\p{L})|URL HTTPS|enlace HTTPS|sin credenciales|zona IANA/iu,
       ),
     ).toEqual([]);
   });
