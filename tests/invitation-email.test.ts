@@ -124,10 +124,14 @@ describe("invite.html", () => {
     expect(html).toContain("Si no esperabas esta invitación");
     expect(html).toContain("{{ .Email }}");
   });
-  it("never carries a password or a code, and loads nothing from outside", () => {
+  it("never carries a password or a code, and loads only the logo from outside", () => {
     expect(html).not.toMatch(/\{\{\s*\.Token\s*\}\}/);
     expect(html).not.toMatch(/contraseña temporal/i);
-    expect(html).not.toMatch(/<img|<script|url\(|@import|<link/i);
+    expect(html).not.toMatch(/<script|url\(|@import|<link/i);
+    // The logo is the only image (owner, 30/12/2026).
+    const images = html.match(/<img[^>]*>/g);
+    expect(images).toHaveLength(1);
+    expect(images![0]).toMatch(/src="https:\/\/[^"?]+\/icons\/mail-mark\.png"/);
   });
   it("has a preview line, a visible fallback address and no layout that needs CSS classes", () => {
     expect(html).toContain("display:none");

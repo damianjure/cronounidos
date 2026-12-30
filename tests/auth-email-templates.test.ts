@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 // Account emails sent by Supabase Auth. They follow the approved email design
@@ -30,6 +31,14 @@ const templates = {
   },
 } as const;
 
+it("the logo file is sharp at twice its size and sits on the ink of the band", async () => {
+  const { data, info } = await sharp("public/icons/mail-mark.png")
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  expect([info.width, info.height]).toEqual([96, 112]);
+  expect(data.subarray(0, 3).toString("hex")).toBe("1b1b1f");
+});
+
 describe.each(Object.entries(templates))("%s.html", (_name, t) => {
   it("is Spanish, has a preview line and dark-mode hints", () => {
     expect(t.html).toContain('lang="es"');
@@ -48,8 +57,15 @@ describe.each(Object.entries(templates))("%s.html", (_name, t) => {
     expect(t.html).toMatch(/<td[^>]*bgcolor="#1b1b1f"[^>]*>\s*<table/);
   });
 
-  it("loads nothing from outside and needs no CSS classes", () => {
-    expect(t.html).not.toMatch(/<img|<script|url\(|@import|<link|<svg/i);
+  it("loads only the logo, with the name in text beside it, and needs no CSS classes", () => {
+    expect(t.html).not.toMatch(/<script|url\(|@import|<link|<svg/i);
+    // Empty alt: with images blocked, «Crono US» is still read once.
+    expect(t.html.match(/<img[^>]*>/g)).toEqual([
+      '<img src="https://unidos.digital/crono/icons/mail-mark.png" width="24" height="28" alt="" style="display:block;border:0;">',
+    ]);
+    expect(t.html).toMatch(
+      /<img[^>]*><\/td>\s*<td[^>]*>\s*<(span|strong)[^>]*>Crono US/,
+    );
     expect(t.html).not.toMatch(/class="/);
   });
 
