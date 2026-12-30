@@ -2,10 +2,10 @@
 
 Qué está publicado, qué está encendido y qué falta comprobar. El detalle de cada cambio, con sus pruebas, está en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md); lo que falta hacer, en [PENDIENTES.md](PENDIENTES.md).
 
-## Hoy (29/12/2026)
+## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218140100_solo_admin_nombra_responsables`.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218140900_puesto_propio_en_vivo`.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los íconos y los correos siguen en ciruela hasta que se decida el logo.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -26,10 +26,10 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
-- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (esperan publicación, después de la tanda de siete arreglos; migraciones `20270218140800` y `20270218140900`, antes que la app; cambian permisos). Publicar la app enseguida de aplicarlas: mientras tanto se pierde el correo de quien pide que revisen su cuenta (el aviso en la app llega igual):
+- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
   - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
   - En vivo, quien tiene un puesto puede avisar «No puedo seguir». Le llega a quien responde por su equipo y el puesto no se pierde hasta que alguien acepta.
-- **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140655`, que van antes que la app):
+- **29/12 · Siete arreglos del recorrido por rol** (publicado el 30/12/2026, PR 670; seis migraciones, de `20270218140200` a `20270218140655`). Probado por rol en la copia local; falta con una cuenta real y un celular:
   - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
   - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.
   - Quien invitó a un ensayo, propuso un reemplazo o propuso una tarea recibe un aviso con la respuesta, si todavía puede abrir esa reunión.
