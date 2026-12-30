@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { appBasePath, appBaseUrl } from "@/lib/app-path";
 import { googleAuthEnabled } from "@/lib/google-auth";
+import { errorFields, logEvent } from "@/lib/log";
 
 /**
  * Google sign-in that comes back to the app itself. Google's screen names the
@@ -56,6 +57,51 @@ export function startGoogleTrip() {
   return { url: url.href, cookie: [state, nonce, verifier].join(".") };
 }
 
+type Stage = "google_return" | "google_exchange" | "supabase_session";
+/** Provider codes are lowercase words; anything else is not copied. */
+const providerCode = (value: unknown) =>
+  value === undefined || value === null
+    ? undefined
+    : typeof value === "string" && /^[a-z][a-z_]{0,59}$/.test(value)
+      ? value
+      : "other";
+
+/**
+ * Leaves on the server why a trip failed: the stage, the HTTP status and the
+ * provider's code. Never its message, which can name the person or the client.
+ */
+function tripFailed(
+  stage: Stage,
+  fields: { status?: number; code?: unknown; name?: string },
+) {
+  const code = providerCode(fields.code);
+  // Google sends the person back with this code when they say no.
+  const cancelled = stage === "google_return" && code === "access_denied";
+  logEvent(
+    cancelled ? "info" : "warn",
+    cancelled ? "google_signin_cancelled" : "google_signin_failed",
+    { stage, ...fields, code },
+  );
+  return null;
+}
+
+/** Supabase refused the identity, or could not be reached. */
+export function sessionFailed(error: unknown) {
+  const { status, code, message, name } = (error ?? {}) as {
+    status?: number;
+    code?: string;
+    message?: string;
+    name?: string;
+  };
+  // Auth sends these two, both ours to fix, as a sentence without a code.
+  const known = /^unacceptable audience/i.test(message ?? "")
+    ? "unacceptable_audience"
+    : /\bnonces?\b/i.test(message ?? "")
+      ? "nonce_mismatch"
+      : undefined;
+  tripFailed("supabase_session", { status, code: code ?? known, name });
+}
+
 /** The identity Google signed for the trip this browser started, or null. */
 export async function finishGoogleTrip(
   query: URLSearchParams,
@@ -64,8 +110,13 @@ export async function finishGoogleTrip(
   const client = directClient();
   const [state, nonce, verifier] = (cookie ?? "").split(".");
   const code = query.get("code");
-  if (!client || !state || !nonce || !verifier) return null;
-  if (query.get("state") !== state || query.has("error") || !code) return null;
+  const back = (reason: string) =>
+    tripFailed("google_return", { code: reason });
+  if (!client) return back("not_configured");
+  if (!state || !nonce || !verifier) return back("missing_trip");
+  if (query.get("state") !== state) return back("state_mismatch");
+  if (query.has("error")) return back(query.get("error") ?? "");
+  if (!code) return back("missing_code");
   try {
     const response = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -81,15 +132,19 @@ export async function finishGoogleTrip(
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return null;
+    const { status } = response;
+    if (!response.ok) {
+      const refusal = await response.json().catch(() => null);
+      return tripFailed("google_exchange", { status, code: refusal?.error });
+    }
     const { id_token, access_token } = (await response.json()) as Record<
       string,
       unknown
     >;
     if (typeof id_token !== "string" || typeof access_token !== "string")
-      return null;
+      return tripFailed("google_exchange", { status, code: "missing_token" });
     return { token: id_token, access_token, nonce };
-  } catch {
-    return null;
+  } catch (error) {
+    return tripFailed("google_exchange", errorFields(error));
   }
 }
