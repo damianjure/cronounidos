@@ -43,7 +43,7 @@ import {
 } from "@/components/invitaciones/person-link";
 import { InvitePersonForm } from "@/components/team/invite-person-form";
 import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
-import { addableTeams } from "@/lib/add-person";
+import { addableTeams, inviteManyTeams } from "@/lib/add-person";
 import { personLabel } from "@/lib/people-label";
 import {
   InvitationList,
@@ -910,6 +910,17 @@ export default async function AreaTeam({
             {addable.some((x) => x.id === area.teamId) && (
               <AddPersonSheet teams={addable} team={area.teamId} />
             )}
+            {linkable.length > 1 &&
+              inviteManyTeams(addableRead.data).some(
+                (x) => x.id === area.teamId,
+              ) && (
+                <Link
+                  className="button button-outline"
+                  href={`/personas/invitar?equipo=${area.teamId}&desde=equipo`}
+                >
+                  Invitar a varios
+                </Link>
+              )}
           </section>
           <InvitationList invitations={invitations} links={links} />
           {isResponsible && (

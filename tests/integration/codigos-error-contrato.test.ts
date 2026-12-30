@@ -392,6 +392,10 @@ const reshapedLater = [
   // mantener_activa (27/12/2026): función nueva que visita la portada. La cuida
   // keep-app-awake.test.ts.
   "keep_app_awake",
+  // despertar_supabase (30/12/2026): dos funciones nuevas, sin datos de la app.
+  // Las cuida keep-supabase-awake.test.ts.
+  "keep_supabase_awake",
+  "purge_cron_history",
   // Sin cuenta no hay lista de reuniones: la agenda y lo que está en curso solo
   // responden por id, y una función nueva da los datos del enlace.
   "public_agenda",

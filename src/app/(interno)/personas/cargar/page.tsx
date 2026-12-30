@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { BulkPeopleForm } from "@/components/directory/bulk-people-form";
-import { addableTeams } from "@/lib/add-person";
+import { addableTeams, inviteManyTeams } from "@/lib/add-person";
 import { requireAccess } from "@/lib/auth";
 import { permissionRpc } from "@/lib/permission-rpc";
 import { readAll } from "@/lib/read-all";
@@ -12,10 +12,15 @@ export const metadata = { title: "Cargar personas" };
 export default async function BulkPeople() {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const [assign, teams, roles, people, addable] = await Promise.all([
+  const [assign, contacts, teams, roles, people, addable] = await Promise.all([
     permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "assign",
+      p_team: null,
+    }),
+    permissionRpc(a.client, "has_permission", {
+      p_org: a.orgId,
+      p_permission: "manage_contacts",
       p_team: null,
     }),
     a.client
@@ -61,6 +66,8 @@ export default async function BulkPeople() {
         <h1>Cargar personas</h1>
       </div>
       <BulkPeopleForm
+        emails={contacts.data === true}
+        invitable={inviteManyTeams(addable.data).map((t) => t.id)}
         teams={allowed.map((t) => ({
           id: t.id as string,
           name: t.name as string,

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   DirectoryRequestControls,
@@ -109,6 +110,11 @@ export async function Invitaciones({
           Quien recibe una invitación entra directo; sin invitación, la cuenta
           queda por aprobar.
         </p>
+        {invite && (
+          <Link className="button button-outline" href="/personas/invitar">
+            Invitar a varios
+          </Link>
+        )}
         <ul className="member-list">
           {requests.map((request) => {
             const person = Array.isArray(request.people)
