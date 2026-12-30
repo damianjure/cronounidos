@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActivityTone } from "@/components/activity-capsule";
 import { timeLabel } from "@/lib/date-label";
 import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
+import { LiveOwnPosts } from "@/components/live/live-own-posts";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
 import { NoteList, TeamNoteFold } from "@/components/live/live-notes";
@@ -161,6 +162,7 @@ function LiveFollowBody({
           <TeamNoteFold teams={view.turn.teamNotes} />
         </section>
       )}
+      {view.status === "running" && <LiveOwnPosts meetingId={meetingId} />}
       <details className="follow-program">
         <summary>Ver todo el programa</summary>
         <ol>

@@ -14,6 +14,7 @@ import {
   type NoticeKind,
 } from "@/lib/notifications/model";
 import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
+import { loadStepDowns } from "@/lib/live/step-downs";
 import { loadNavContext } from "@/lib/nav-context";
 import { permissionAsker } from "@/lib/permission-rpc";
 import { noteList, type TeamNote } from "@/lib/team-notes";
@@ -351,6 +352,21 @@ export async function loadLeerData(
           )
         ).map((r) => r.id),
       );
+    }
+  }
+  // The card «no puede seguir» also covers optional posts and parallel programs.
+  if (wants("live_replacement_needed")) {
+    try {
+      const steps = await loadStepDowns(
+        (fn, args) => client.rpc(fn, args),
+        orgId,
+      );
+      open.unstaffed = new Set([
+        ...(open.unstaffed ?? []),
+        ...steps.map((s) => s.assignmentId),
+      ]);
+    } catch {
+      unreadable();
     }
   }
   const today = argentinaDate();

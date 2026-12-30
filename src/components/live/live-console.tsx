@@ -21,6 +21,7 @@ import { LiveActionBar } from "./live-action-bar";
 import { LiveDialogs, type LiveDialogName } from "./live-dialogs";
 import { LiveHeader } from "./live-header";
 import { LiveControlPanels } from "./live-control-panels";
+import { LiveOwnPosts } from "./live-own-posts";
 import { LiveNowCard } from "./live-now-card";
 import { LiveNextCard } from "./live-next-card";
 import { LiveAfter } from "./live-after";
@@ -357,6 +358,9 @@ export function LiveConsole({
             )}
             <LiveAfter view={view} />
           </div>
+          {snapshot.status === "running" && (
+            <LiveOwnPosts meetingId={snapshot.meetingId} />
+          )}
           {view.finished && stageMessage}
         </div>
         <div className="live-side">

@@ -7,6 +7,7 @@ import { isPendingCard, type ConfirmMeeting } from "./respuestas";
  * component that already answers it; nothing here changes data or permissions.
  */
 export const BANDEJA_KINDS = [
+  "vivo",
   "turno",
   "reemplazo",
   "disponibilidad",
@@ -47,6 +48,7 @@ export type BandejaInput = {
   people?: { id: string }[];
   accounts?: { userId: string }[];
   gaps?: { meetingId: string; teamId: string; date: string }[];
+  stepDowns?: { id: string }[];
   swaps?: { notice: { id: string }; date: string | null }[];
 };
 
@@ -56,7 +58,7 @@ const item = (
   date: string | null = null,
 ): BandejaItem => ({ kind, date, key: `${kind}-${key}` });
 
-/** Meeting-dated things first (nearest to farthest), then the rest in table order. */
+/** What a running meeting needs now, then meeting-dated things (nearest to farthest), then the rest in table order. */
 export function bandejaList(input: BandejaInput): BandejaItem[] {
   const all: BandejaItem[] = [
     ...(input.meetings ?? [])
@@ -88,5 +90,6 @@ export function bandejaList(input: BandejaInput): BandejaItem[] {
   const dated = all
     .filter((i) => i.date)
     .sort((a, b) => (a.date! < b.date! ? -1 : a.date! > b.date! ? 1 : 0));
-  return [...dated, ...all.filter((i) => !i.date)];
+  const live = (input.stepDowns ?? []).map((s) => item("vivo", s.id));
+  return [...live, ...dated, ...all.filter((i) => !i.date)];
 }

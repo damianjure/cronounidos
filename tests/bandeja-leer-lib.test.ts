@@ -321,3 +321,44 @@ describe("un «No puedo» nunca queda sin lugar", () => {
     expect(await read({}, true, PRODUCER, ORG)).toBe(1);
   });
 });
+
+describe("«No puedo seguir» en la reunión en curso", () => {
+  const needed = notice(1, "live_replacement_needed", {
+    assignment_id: ASSIGNMENT,
+  });
+  const read = (rpcs: Parameters<typeof fakeClient>[1]) =>
+    loadLeerData(
+      fakeClient({ assignment_notifications: { data: [needed] } }, rpcs).client,
+      ORG,
+      ME,
+    );
+
+  it("mientras está en Responder no se repite en Leer; después, sí se lee", async () => {
+    const open = await read({
+      live_replacements_to_choose: {
+        data: [
+          {
+            id: MEETING,
+            assignment_id: ASSIGNMENT,
+            meeting_id: MEETING,
+            title: "Culto",
+            team_id: ORG,
+            team_name: "Música",
+            role_name: "Guitarra",
+            person_name: "Tomás Ríos",
+          },
+        ],
+      },
+    });
+    expect(open.notices).toEqual([]);
+    expect((await read({})).notices).toHaveLength(1);
+  });
+
+  it("si no se puede leer, el aviso queda a la vista", async () => {
+    const data = await read({
+      live_replacements_to_choose: { error: { message: "down" } },
+    });
+    expect(data.notices).toHaveLength(1);
+    expect(data.failed.state).toBe(true);
+  });
+});
