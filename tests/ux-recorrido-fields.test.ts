@@ -39,9 +39,7 @@ it("the coverage table's sticky cells cannot widen the document", () => {
   expect(css).toMatch(/\.coverage-table-scroll \{[^}]*contain: paint/);
 });
 
-it("«Ocultar» of the welcome is an outline button, not a second filled one", () => {
-  const src = readFileSync("src/components/inicio/after-folds.tsx", "utf8");
-  expect(src).toContain(
-    '<SubmitButton variant="outline">Ocultar</SubmitButton>',
-  );
+it("«Ahora no» of a tour offer is an outline button, not a second filled one", () => {
+  const src = readFileSync("src/components/tour/tour-offer.tsx", "utf8");
+  expect(src).toMatch(/<Button[^<]*variant="outline"[^<]*>\s*Ahora no/);
 });

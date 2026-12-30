@@ -22,14 +22,25 @@ export const welcome = z.object({
 });
 export type Welcome = z.infer<typeof welcome>;
 
-export const LEVEL_LABEL = {
+const LEVEL_LABEL = {
   responsible: levelLabel("responsible"),
   collaborator: levelLabel("collaborator"),
 } as const;
-export const SPECIAL_LABEL = {
+const SPECIAL_LABEL = {
   consulta: "Pastor",
   admin: "Admin",
 } as const;
+
+const list = new Intl.ListFormat("es", { type: "conjunction" });
+
+/** «Entrás como Responsable de Música e Integrante de Sonido.» */
+export function welcomeLine(w: Welcome) {
+  const as = (["responsible", "collaborator"] as const).flatMap((level) => {
+    const teams = w.areas.filter((a) => a.level === level).map((a) => a.team);
+    return teams.length ? `${LEVEL_LABEL[level]} de ${list.format(teams)}` : [];
+  });
+  return `Entrás como ${list.format([...(w.special ? [SPECIAL_LABEL[w.special]] : []), ...as])}.`;
+}
 
 // Only worth showing when the person has never dismissed it and there is a
 // role or an area to say. The next assignment lives in «Tu próximo paso», not

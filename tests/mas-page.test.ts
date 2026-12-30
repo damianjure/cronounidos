@@ -299,5 +299,7 @@ it("offers each tour to who does that task, on the team they lead", async () => 
     ...person,
     areas: [{ teamId: "a", name: "Sonido", level: "collaborator" }],
   });
-  expect(await render()).not.toContain("recorrido=1");
+  const member = await render();
+  expect(member).toContain('href="/inicio?recorrido=1"');
+  expect(member.match(/recorrido=1/g)).toHaveLength(1);
 });

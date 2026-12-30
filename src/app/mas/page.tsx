@@ -11,7 +11,8 @@ import { LogoutForm } from "@/components/logout-form";
 import { RowIcon, TapList, TapRow } from "@/components/tap-row";
 import { loadMoreCounts, roleLine, type MoreCounts } from "@/lib/more-counts";
 import { loadNavContext } from "@/lib/nav-context";
-import { isProducer, menuGroups, navigationFor } from "@/lib/nav";
+import { isProducer, menuGroups, menuRoles, navigationFor } from "@/lib/nav";
+import { welcomeSteps } from "@/lib/welcome-tour";
 import { navIcons as icons } from "@/components/nav-icons";
 import { helpGuideHref } from "@/lib/help-guide";
 import { supportWhatsappHref } from "@/lib/support-whatsapp";
@@ -103,6 +104,11 @@ export default async function More() {
   const leads = context?.areas.find((area) => area.level === "responsible");
   // Each guided tour of the app that this account can follow.
   const tours = [
+    context !== null &&
+      welcomeSteps[menuRoles(context)[0]] && {
+        href: "/inicio?recorrido=1",
+        title: "Cómo moverte por la app",
+      },
     context !== null &&
       isProducer(context) && {
         href: "/cronograma/nueva?recorrido=1",

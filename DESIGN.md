@@ -330,6 +330,7 @@ Para tareas largas, un recorrido señala las cosas en la pantalla real (`src/com
 - **La persona hace la tarea:** el recorrido nunca crea, invita ni publica. Donde el paso es una acción que guarda, no hay «Siguiente»: se toca el botón de la pantalla.
 - **Se sale en cualquier paso** con la «×», sin perder lo cargado. Tocar afuera no lo cierra.
 - **Contador:** «Recorrido: 1 de 8», para no confundirlo con el «Paso 1 de 3» de la pantalla. Un paso que esa pantalla no tiene (un puesto vacío, por ejemplo) no aparece ni se cuenta.
+- **Bienvenida:** la primera vez, arriba en Inicio, «¿Te muestro lo principal?» con el rol y tres pasos sobre el menú de esa persona. Se contesta una vez por cuenta. Sin equipo no aparece. Baja lo pendiente solo hasta contestar.
 - **Para quien hace la tarea:** «Crear una reunión», Admin y Coordinación; «Cargar equipos», Admin; «Preparar mi equipo», el Responsable con una reunión por delante.
 - **Textos:** un título que dice qué hacer y una sola oración. La tarjeta no tapa lo que señala. Sobre una ventana oscura, la tarjeta va clara.
 

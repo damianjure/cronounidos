@@ -1,9 +1,37 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { markTourSeen, tourSeen, type TourName } from "@/lib/meeting-tour";
 
 const subscribe = () => () => {};
+
+export function OfferCard({
+  title,
+  detail,
+  onAnswer,
+}: {
+  title: string;
+  detail?: string;
+  onAnswer: (start: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <section className="panel tour-offer" aria-labelledby={id}>
+      <div>
+        <h2 id={id}>{title}</h2>
+        {detail && <p className="muted">{detail}</p>}
+      </div>
+      <div className="tour-offer-actions">
+        <Button type="button" onClick={() => onAnswer(true)}>
+          Mostrame
+        </Button>
+        <Button type="button" variant="outline" onClick={() => onAnswer(false)}>
+          Ahora no
+        </Button>
+      </div>
+    </section>
+  );
+}
 
 /** «¿Te muestro…?»: once per device, until it is answered either way. */
 export function TourOffer({
@@ -27,17 +55,5 @@ export function TourOffer({
     setAnswered(true);
     onAnswer(start);
   };
-  return (
-    <section className="panel tour-offer" aria-labelledby={`tour-${tour}`}>
-      <h2 id={`tour-${tour}`}>{title}</h2>
-      <div className="tour-offer-actions">
-        <Button type="button" onClick={() => answer(true)}>
-          Mostrame
-        </Button>
-        <Button type="button" variant="outline" onClick={() => answer(false)}>
-          Ahora no
-        </Button>
-      </div>
-    </section>
-  );
+  return <OfferCard title={title} onAnswer={answer} />;
 }

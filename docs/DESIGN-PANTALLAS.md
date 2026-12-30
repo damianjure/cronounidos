@@ -860,7 +860,7 @@ Adoptado por el propietario el 21/12/2026 (copia «Simplificar por rol», probad
 Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde choque.
 
 - **«Ahora»:** reunión en vivo › la asignación propia sin confirmar › pedidos e invitaciones › equipo › próxima reunión. Quien edita reuniones o cubre puestos la ve ahí cuando es de la próxima reunión. Si la asignación ocupa «Ahora», los pedidos e invitaciones van debajo, bajo «También te piden».
-- **Bienvenida:** nunca en «Ahora»; es el pliegue «Tu cuenta está lista» en «Después».
+- **Bienvenida (30/12/2026, aprobada sobre boceto; reemplaza el pliegue «Tu cuenta está lista»):** «¿Te muestro lo principal?», bajo el título y antes de «Ahora», una vez por cuenta. Tres pasos: Bandeja, el tercer lugar de la barra («Reuniones» o «Equipo») y «Más»; en la computadora, el último señala «Mi servicio» o «Personas y equipos» en el menú lateral, y Pastor tiene dos. «Primeros pasos» sigue en «Después».
 - **Pedidos propios:** en Inicio no piden respuesta a quien los mandó (siguen en Entre equipos).
 - **Equipos pendientes:** con uno, abre ese equipo; con varios, abre el pliegue «Equipos», una fila por equipo y sin tarjeta dentro de tarjeta.
 - **Tarjeta de énfasis:** enlaces y pastillas verde o gris toman el color de la tarjeta.
