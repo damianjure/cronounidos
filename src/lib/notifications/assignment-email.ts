@@ -103,15 +103,15 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
   if (m.kind === "availability_asked")
     return {
       subject: `¿Podés el ${dayName(m.date)}?`,
-      text: `¿Podés el ${dayName(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/bandeja?tab=responder#disponibilidad\n\n${footer}\n${choose(origin)}`,
+      text: `¿Podés el ${dayName(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nRespondé acá: ${origin}/bandeja?tab=responder#disponibilidad\n\n${footer}\n${choose(origin)}`,
       html: html(
         "Pregunta de fecha",
         `¿Podés el ${dayName(m.date)}?`,
-        "Contestá si podés ese día.",
+        "Respondé si podés ese día.",
         roles ? [{ kind: "p", text: `Es por: ${roles}.` }] : [],
         {
           kind: "button",
-          label: "Contestar",
+          label: "Responder",
           href: `${origin}/bandeja?tab=responder#disponibilidad`,
         },
       ),

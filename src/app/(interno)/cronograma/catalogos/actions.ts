@@ -361,7 +361,11 @@ export async function saveBlockTemplate(input: {
 }): Promise<{ ok: boolean; message: string }> {
   // CRONO-5: a lost session is a message, not a generic error.
   const a = await editorContext().catch(() => null);
-  if (!a) return { ok: false, message: "Volvé a ingresar para guardar." };
+  if (!a)
+    return {
+      ok: false,
+      message: "Tu sesión venció. Ingresá de nuevo para guardar.",
+    };
   const name = nameSchema.safeParse(input.name);
   const block = blockSchema.safeParse(input.block);
   if (!name.success || !block.success)

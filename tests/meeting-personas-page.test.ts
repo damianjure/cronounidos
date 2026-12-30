@@ -880,7 +880,9 @@ describe("mensajes", () => {
       "Esa persona o grupo ya está en la actividad.",
     );
     expect(await draw({ error: "conflicto" })).toContain("La reunión cambió.");
-    expect(await draw({ error: "inventado" })).toContain("No se pudo guardar.");
+    expect(await draw({ error: "inventado" })).toContain(
+      "No se guardó. Reintentá; si sigue igual, avisá a Admin.",
+    );
     expect(await draw({ ok: "enlace" })).toContain(
       "Enlace agregado al borrador.",
     );

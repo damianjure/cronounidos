@@ -55,7 +55,11 @@ export async function savePersonNote(
       fieldErrors: { note: "La nota admite hasta 280 caracteres." },
     };
   const a = await requireApprovedAccess();
-  if (!a) return { expected, message: "Volvé a ingresar para guardar." };
+  if (!a)
+    return {
+      expected,
+      message: "Tu sesión venció. Ingresá de nuevo para guardar.",
+    };
   const { error } = await settle(
     a.client.rpc("set_person_note_guarded", {
       p_org: a.orgId,
@@ -101,7 +105,11 @@ export async function savePersonBirthday(
       },
     };
   const a = await requireApprovedAccess();
-  if (!a) return { expected: sent, message: "Volvé a ingresar para guardar." };
+  if (!a)
+    return {
+      expected: sent,
+      message: "Tu sesión venció. Ingresá de nuevo para guardar.",
+    };
   const { error } = await settle(
     a.client.rpc("set_person_birthday_guarded", {
       p_org: a.orgId,

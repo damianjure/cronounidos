@@ -22,7 +22,9 @@ it("identifies timezone errors before accessing the database", async () => {
   }))
     f.set(k, v);
   expect(await createMeeting({ message: "" }, f)).toMatchObject({
-    fieldErrors: { timezone: expect.stringContaining("IANA") },
+    fieldErrors: {
+      timezone: expect.stringContaining("Escribí la zona horaria así"),
+    },
   });
   expect(m.context).not.toHaveBeenCalled();
 });

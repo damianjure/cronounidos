@@ -191,7 +191,7 @@ it.each([
     { ...base, kind: "availability_asked" as const, title: undefined },
     "¿Podés el domingo 4 de enero?",
     `${origin}/bandeja?tab=responder#disponibilidad"`,
-    "Contestar",
+    "Responder",
   ],
 ] as const)("%s carries the approved HTML", (_k, message, h1, href, label) => {
   const { html } = assignmentMail(message as AssignmentMessage, origin) as {

@@ -68,6 +68,11 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
   - **«Contraseña»** para entrar a la app; «clave» es solo la de ProDeck.
   - **«Pedido»**, no «solicitud», para lo que alguien espera que le respondan.
   - **«Choque de horario»**, no «solapamiento».
+- **Última revisión de textos (30/12/2026, aprobada por el propietario sobre el antes y después).** Lo vigila `tests/vocabulario.test.ts`:
+  - **«Tu sesión venció. Ingresá de nuevo.»** es la única frase cuando la sesión se cortó, también en el editor y En vivo.
+  - **Los enlaces y las invitaciones «vencen»**, no «expiran», y se «pide» uno nuevo.
+  - **«Enlace que empiece con https://»**, nunca «URL», «HTTPS» sueltos ni «credenciales».
+  - **Nunca se muestra un código interno** en lugar de un nombre, ni se promete un correo que no sale.
 - **Una falla no se cuenta como falta de permiso (30/12/2026):** «No tenés acceso…» va solo cuando la base lo niega. Si algo no cargó, se dice qué y va el botón «Reintentar» al lado (`RetryNotice`).
 - **«Diciembre de 2026»**: el mes con su año lleva «de» y mayúscula. Sale de `monthTitle` (`src/lib/availability/calendar.ts`).
 - **«2 h 17 min»**, nunca «137 min»: desde una hora se dice en horas. Excepciones: el número grande del cierre («1 h 15», boceto aprobado) y las comparaciones cortas («28 de 30 min»).

@@ -3,7 +3,7 @@ import { requireAccess } from "@/lib/auth";
 type Access = Awaited<ReturnType<typeof requireAccess>>;
 export type ApprovedAccess = Extract<Access, { state: "approved" }>;
 
-/** Acceso aprobado o `null` (la acción responde «Volvé a ingresar…»). */
+/** Acceso aprobado o `null` (la acción responde «Tu sesión venció…»). */
 export async function requireApprovedAccess(): Promise<ApprovedAccess | null> {
   const a = await requireAccess();
   return a.state === "approved" ? a : null;

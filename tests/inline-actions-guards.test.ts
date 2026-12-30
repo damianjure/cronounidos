@@ -28,7 +28,7 @@ beforeEach(() => {
 it("pide volver a ingresar si el acceso no está aprobado, sin llamar a la RPC", async () => {
   m.access.mockResolvedValue({ state: "pending" });
   expect(await cancelDirectoryInvitation({ message: "" }, form())).toEqual({
-    message: "Volvé a ingresar.",
+    message: "Tu sesión venció. Ingresá de nuevo.",
   });
   expect(m.rpc).not.toHaveBeenCalled();
 });

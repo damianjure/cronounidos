@@ -128,7 +128,7 @@ test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste"
   const device = page.getByRole("dialog");
   await device.getByLabel("Tema", { exact: true }).selectOption("dark");
   if (info.project.name.startsWith("desktop")) {
-    await device.getByRole("button", { name: "Vista Desktop" }).click();
+    await device.getByRole("button", { name: "Vista computadora" }).click();
     await expect(page.locator(".shell")).toHaveAttribute(
       "data-preview",
       "mobile",

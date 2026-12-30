@@ -267,11 +267,9 @@ export function CatalogForm({
       {kind === "resources" && (
         <div className="field-grid">
           <label className="field">
-            <RequiredLabel>
-              URL HTTPS (Drive, Canva u otro recurso)
-            </RequiredLabel>
+            <RequiredLabel>Enlace (Drive, Canva u otro)</RequiredLabel>
             <input
-              aria-label="URL HTTPS (Drive, Canva u otro recurso)"
+              aria-label="Enlace (Drive, Canva u otro)"
               type="url"
               name="url"
               required

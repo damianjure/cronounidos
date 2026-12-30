@@ -123,11 +123,11 @@ export async function saveCatalogItem(
               spotify_url: {
                 name: "spotifyUrl",
                 message:
-                  "Pegá un enlace HTTPS a una canción de Spotify, no a una playlist.",
+                  "Pegá un enlace a una canción de Spotify, no a una playlist.",
               },
               youtube_url: {
                 name: "youtubeUrl",
-                message: "Pegá un enlace HTTPS a un video de YouTube.",
+                message: "Pegá un enlace a un video de YouTube.",
               },
               bpm: {
                 name: "bpm",
@@ -135,11 +135,11 @@ export async function saveCatalogItem(
               },
               lyrics_url: {
                 name: "lyricsUrl",
-                message: "Pegá un enlace HTTPS válido, sin credenciales.",
+                message: "Pegá un enlace que empiece con https://",
               },
               url: {
                 name: "url",
-                message: "Pegá un enlace HTTPS válido, sin credenciales.",
+                message: "Pegá un enlace que empiece con https://",
               },
               series_id: {
                 name: "seriesId",
@@ -147,7 +147,7 @@ export async function saveCatalogItem(
               },
               slides_url: {
                 name: "slidesUrl",
-                message: "Pegá un enlace HTTPS válido, sin credenciales.",
+                message: "Pegá un enlace que empiece con https://",
               },
               note: {
                 name: "note",
@@ -170,7 +170,7 @@ export async function saveCatalogItem(
       message:
         error instanceof Error
           ? error.message
-          : "Volvé a ingresar para editar.",
+          : "Tu sesión venció. Ingresá de nuevo para editar.",
     };
   }
   const id = String(form.get("id") || "");
@@ -299,11 +299,11 @@ export async function saveSongMedia(
         spotify: {
           name: "spotifyUrl",
           message:
-            "Pegá un enlace HTTPS a una canción de Spotify, no a una playlist.",
+            "Pegá un enlace a una canción de Spotify, no a una playlist.",
         },
         youtube: {
           name: "youtubeUrl",
-          message: "Pegá un enlace HTTPS a un video de YouTube.",
+          message: "Pegá un enlace a un video de YouTube.",
         },
       }),
     };
@@ -313,7 +313,7 @@ export async function saveSongMedia(
   const { requireAccess } = await import("@/lib/auth");
   const a = await requireAccess();
   if (a.state !== "approved")
-    return { message: "Volvé a ingresar para editar." };
+    return { message: "Tu sesión venció. Ingresá de nuevo para editar." };
   const { error } = await a.client.rpc("update_song_media", {
     p_song: values.id,
     p_bpm: values.bpm,
@@ -362,7 +362,7 @@ export async function saveSongDetails(
   const { requireAccess } = await import("@/lib/auth");
   const a = await requireAccess();
   if (a.state !== "approved")
-    return { message: "Volvé a ingresar para editar." };
+    return { message: "Tu sesión venció. Ingresá de nuevo para editar." };
   const { error } = await a.client.rpc("update_song_details", {
     p_song: values.id,
     p_title: values.title,

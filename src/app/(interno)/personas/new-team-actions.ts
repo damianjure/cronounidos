@@ -51,7 +51,7 @@ export async function createTeam(input: NewTeam): Promise<NewTeamResult> {
   }
   const { name, saved } = parsed.data;
   const a = await requireApprovedAccess();
-  if (!a) return { ok: false, message: "Volvé a ingresar." };
+  if (!a) return { ok: false, message: "Tu sesión venció. Ingresá de nuevo." };
   let id = saved;
   if (!id) {
     // The database only refuses the very same spelling.

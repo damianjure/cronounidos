@@ -54,7 +54,7 @@ export default function LogoutCleanup() {
         {status === "ready"
           ? "Borramos la copia guardada en este dispositivo."
           : failed
-            ? "No pudimos borrar la copia local. Cerrá otras pestañas de Crono y reintentá."
+            ? "No pudimos borrar la copia local. Cerrá otras pestañas de Crono US y reintentá."
             : "Borrando los datos de este dispositivo…"}
       </p>
       {failed && (
