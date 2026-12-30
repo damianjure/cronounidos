@@ -12,6 +12,31 @@
 - **Equipos con Responsable (30/12/2026; migración `20270218141600`; decidido por el propietario):** solo Admin desactiva o borra un equipo que tiene Responsable, o una propuesta o invitación para serlo en espera. En «Editar equipo» los demás ven la casilla «Activo» bloqueada y el motivo, y no se les ofrece «Eliminar». Sin Responsable todo sigue igual.
 - **Puestos de noche y avisos de reuniones privadas (30/12/2026; migraciones `20270218141400` y `20270218141500`; pedido por el propietario):** la base trabaja en UTC, donde el día cambia a las 21 de Buenos Aires. Desde esa hora un puesto de hoy dejaba de figurar en Inicio, Mi servicio y el calendario, no se podía responder un ensayo del día y los avisos salían con la fecha siguiente. Lo mismo pasaba en 41 funciones; ahora todas usan la hora de Buenos Aires y una prueba lo vigila. Además, quien deja un puesto, una parte del programa o la lista del equipo, y con eso ya no puede abrir la reunión privada, pierde los avisos de sus pedidos. Quien conserva otra entrada, los conserva.
 
+## Movido desde STATUS.md el 30/12/2026
+
+«Últimos cambios» tenía más de diez renglones. Pasan acá tal como estaban, porque su texto completo no estaba en este archivo.
+
+- **30/12 · Pedidos sobre la reunión privada de un equipo** (publicado el 30/12/2026; migraciones `20270218141100` y `20270218141200`; cambian permisos). Probado por rol en la copia local a 360 px, claro y oscuro; falta con una cuenta real y un celular:
+  - El pedido y su aviso llegan solo a quien puede abrir esa reunión. Si no hay nadie, no se envía; la base también lo rechaza (`CU540`).
+  - «Nuevo pedido» marca a quien «no puede verla», explica por qué y nombra el equipo dueño de la reunión. «Para» arranca en «Elegí a quién».
+  - Al retirar un equipo invitado, sus avisos de pedidos de esa reunión se borran. La respuesta a un pedido se avisa solo a quien todavía puede abrirla.
+- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
+  - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
+  - En vivo, quien tiene un puesto puede avisar «No puedo seguir». Le llega a quien responde por su equipo y el puesto no se pierde hasta que alguien acepta.
+- **29/12 · Siete arreglos del recorrido por rol** (publicado el 30/12/2026, PR 670; seis migraciones, de `20270218140200` a `20270218140655`). Probado por rol en la copia local; falta con una cuenta real y un celular:
+  - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
+  - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.
+  - Quien invitó a un ensayo, propuso un reemplazo o propuso una tarea recibe un aviso con la respuesta, si todavía puede abrir esa reunión.
+  - Quien ofrece el control de En vivo ve si no lo tomaron.
+  - No se puede mandar un pedido ni invitar a un ensayo a un equipo donde nadie lo recibiría; la base también lo rechaza (`CU540`).
+  - Quien pide sumarse a un equipo recibe la respuesta y puede volver a pedir; el Responsable contesta desde la Bandeja.
+  - Contenidos muestra las canciones sin enlace a quien no puede abrir el setlist.
+- **29/12 · Solo Admin nombra Responsables** (migración `20270218140100`): el Coordinador ya no nombra, quita ni invita Responsables, tampoco en los equipos que gestiona; sigue invitando Integrantes y Pastor. «Agregar persona» le ofrece «Invitar a Pastor», sin elegir el acceso. Probado como Coordinador y Admin en la copia local a 360 px, claro y oscuro; falta un celular real.
+- **29/12 · Menos carga y un solo camino** (entregas 7 a 9 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); cinco migraciones, de `20270218135700` a `20270218140000`): la ficha de la actividad muestra solo lo de su tipo; las canciones se cargan únicamente en el Setlist, con los grupos y especiales ahí mismo; «Agregar persona» es una sola hoja y, si no es tu equipo, lo confirma el Responsable. Con esto quedan publicadas las nueve entregas. Probado por rol en la copia local a 360 px; falta un celular real.
+- **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`; PR 666): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.
+- **29/12 · Lo que la app dice es cierto** (entrega 1 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); sin migraciones; PR 665): al cambiar el día, Bandeja y la reunión dicen cuál era antes; la cobertura se actualiza al publicar; el Setlist se lee en el celular; rol, función y puesto ya no se mezclan. Probado con ocho cuentas en la copia local; falta un celular real.
+- **29/12 · Tinta** en toda la app, con En vivo y Escenario en franjas oscuras, y mensajes de ingreso que dicen qué pasó (PR 661 y 662).
+
 ## Movido desde STATUS.md el 29/12/2026
 
 STATUS había crecido a 86 entradas, casi todas de trabajo ya publicado. Pasan acá tal como estaban, sin corregir: un «falta un celular real» o «sin probar» es de la fecha de su entrada. Lo que sigue abierto está en [PENDIENTES.md](PENDIENTES.md).

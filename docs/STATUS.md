@@ -4,9 +4,9 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Hoy (30/12/2026)
 
-- **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141300_avisos_de_respuesta_sin_acceso`.
-- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase.
+- **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`.
+- **Base real:** aplicadas las migraciones hasta `20270218141300_avisos_de_respuesta_sin_acceso`. Falta aplicar tres del PR 685, de `20270218141400` a `20270218141600`.
+- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -33,38 +33,11 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **30/12 · Logo nuevo** (sin migraciones): «Ya viene» reemplaza al reloj en la barra, el menú lateral, el ingreso, el ícono y el arranque, y se mueve mientras carga una pantalla. En el ícono, la C va un poco más chica y apenas a la izquierda, para que se vea centrada. Falta un celular real y buscar marcas parecidas.
 - **30/12 · Siete arreglos de la auditoría UX/UI** (sin migraciones ni permisos nuevos): avisos cortos que se leen, Personas y Cobertura con cuentas que coinciden, «En vivo» en el menú una hora antes, «Deshacer» al agregar una canción y Puntualidad en palabras. Probado con tres roles en la copia local; falta un celular real.
 - **30/12 · Avisos de respuesta de una reunión privada** (publicado el 30/12/2026; migración `20270218141300`; borra avisos): quien deja de poder abrirla pierde también los avisos de respuesta a sus pedidos. El pedido y su respuesta se conservan. En la base real no había ninguno para borrar. Falta con una cuenta real.
-- **30/12 · Pedidos sobre la reunión privada de un equipo** (publicado el 30/12/2026; migraciones `20270218141100` y `20270218141200`; cambian permisos). Probado por rol en la copia local a 360 px, claro y oscuro; falta con una cuenta real y un celular:
-  - El pedido y su aviso llegan solo a quien puede abrir esa reunión. Si no hay nadie, no se envía; la base también lo rechaza (`CU540`).
-  - «Nuevo pedido» marca a quien «no puede verla», explica por qué y nombra el equipo dueño de la reunión. «Para» arranca en «Elegí a quién».
-  - Al retirar un equipo invitado, sus avisos de pedidos de esa reunión se borran. La respuesta a un pedido se avisa solo a quien todavía puede abrirla.
+- **30/12 · Pedidos sobre la reunión privada de un equipo** (PR 675 y 679; migraciones `20270218141100` y `20270218141200`; cambian permisos): el pedido y su aviso llegan solo a quien puede abrir esa reunión, y «Nuevo pedido» marca a quien no puede verla. Falta con una cuenta real y un celular.
 - **30/12 · Supabase ya no se duerme** (migración `20270218141000`, aplicada; sin cambios en la app): un pedido por minuto baja la espera de la puerta de entrada de unos 740 a 66 ms. El historial de tareas se limpia solo: la base pasó de 68 a 33 MB. Medidas en [PERFORMANCE](PERFORMANCE.md).
-- **29/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (publicado el 30/12/2026, PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos). Probado por rol en la copia local; falta con una cuenta real y un celular. Al publicar no había ninguna cuenta suspendida, así que a nadie le cambió el texto:
-  - Quien no fue aprobado lee «No aprobaron tu cuenta» y puede pedir que la revisen. Solo Admin recibe y cierra ese pedido; hasta que la aprueben, sigue sin acceso.
-  - En vivo, quien tiene un puesto puede avisar «No puedo seguir». Le llega a quien responde por su equipo y el puesto no se pierde hasta que alguien acepta.
-- **29/12 · Siete arreglos del recorrido por rol** (publicado el 30/12/2026, PR 670; seis migraciones, de `20270218140200` a `20270218140655`). Probado por rol en la copia local; falta con una cuenta real y un celular:
-  - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
-  - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.
-  - Quien invitó a un ensayo, propuso un reemplazo o propuso una tarea recibe un aviso con la respuesta, si todavía puede abrir esa reunión.
-  - Quien ofrece el control de En vivo ve si no lo tomaron.
-  - No se puede mandar un pedido ni invitar a un ensayo a un equipo donde nadie lo recibiría; la base también lo rechaza (`CU540`).
-  - Quien pide sumarse a un equipo recibe la respuesta y puede volver a pedir; el Responsable contesta desde la Bandeja.
-  - Contenidos muestra las canciones sin enlace a quien no puede abrir el setlist.
-- **30/12 · Un solo estilo para los mensajes** (sin migraciones): los correos pasan a Tinta y sus asuntos dicen qué reunión y qué día; la invitación de equipo saluda y el PDF compartido lleva la reunión y la fecha. El ícono de la app también pasa a Tinta, con el mismo reloj. PR 674, publicado; las cuatro plantillas de cuenta ya están cargadas en el panel de Supabase.
-- **29/12 · Invitar a varios** (publicado el 30/12/2026, PR 669; sin migraciones): la lista de «Cargar personas» acepta el correo y, al terminar, invita al equipo entero: por correo a quien tiene, con un enlace a quien no. El enlace llega a WhatsApp con una tarjetita. Falta un celular y correos reales.
-- **30/12 · Ningún puesto obligatorio se esconde en la Bandeja** (sin migraciones): si alguien deja en vivo un puesto opcional, el obligatorio con el mismo nombre sigue en la lista de puestos sin cubrir. Probado en la copia local; falta un celular real.
-- **29/12 · Solo Admin nombra Responsables** (migración `20270218140100`): el Coordinador ya no nombra, quita ni invita Responsables, tampoco en los equipos que gestiona; sigue invitando Integrantes y Pastor. «Agregar persona» le ofrece «Invitar a Pastor», sin elegir el acceso. Probado como Coordinador y Admin en la copia local a 360 px, claro y oscuro; falta un celular real.
-- **29/12 · Menos carga y un solo camino** (entregas 7 a 9 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); cinco migraciones, de `20270218135700` a `20270218140000`): la ficha de la actividad muestra solo lo de su tipo; las canciones se cargan únicamente en el Setlist, con los grupos y especiales ahí mismo; «Agregar persona» es una sola hoja y, si no es tu equipo, lo confirma el Responsable. Con esto quedan publicadas las nueve entregas. Probado por rol en la copia local a 360 px; falta un celular real.
-- **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`; PR 666): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.
-- **29/12 · Lo que la app dice es cierto** (entrega 1 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); sin migraciones; PR 665): al cambiar el día, Bandeja y la reunión dicen cuál era antes; la cobertura se actualiza al publicar; el Setlist se lee en el celular; rol, función y puesto ya no se mezclan. Probado con ocho cuentas en la copia local; falta un celular real.
-- **29/12 · Tinta** en toda la app, con En vivo y Escenario en franjas oscuras, y mensajes de ingreso que dicen qué pasó (PR 661 y 662).
-- **28/12 · Ingreso «Tu lugar»**, con movimiento (PR 659).
-- **28/12 · ProDeck** puede leer el orden de la reunión y la actividad en vivo (PR 655).
-- **27/12 · Sin cuenta no se ven reuniones**, y el enlace compartido dice de cuál es (PR 653 y 657).
-- **27/12 · Ayuda:** guía visual en el menú y chat de WhatsApp (PR 652 y 650).
-- **27/12 · En vivo:** nueve arreglos y el mensaje de escenario en medio segundo (PR 647 a 649).
-- **26 y 27/12 · Velocidad:** las pantallas de la reunión, entre 2 y 3 veces más rápidas; Inicio abre antes (PR 643, 645 y 646).
-- **26/12 · Volver a una actividad en vivo**, «Quitar del puesto» y plantillas solo del Coordinador (PR 641).
-- **26/12 · Calendario** con tus días, lo que sigue y lo que ya pasó (PR 634, 636 y 638).
+- **30/12 · Cuenta no aprobada y «No puedo seguir» en vivo** (PR 671; migraciones `20270218140800` y `20270218140900`; cambian permisos): quien no fue aprobado puede pedir que lo revisen, y quien tiene un puesto puede avisar en vivo que no sigue. Falta con una cuenta real y un celular.
+- **30/12 · Siete arreglos del recorrido por rol** (PR 670; seis migraciones, de `20270218140200` a `20270218140655`): lo escrito no se pierde si falla el envío, y quien pide o propone algo recibe la respuesta. Falta con una cuenta real y un celular.
+- **30/12 · Un solo estilo para los mensajes** (sin migraciones): los correos pasan a Tinta y sus asuntos dicen qué reunión y qué día; la invitación de equipo saluda y el PDF compartido lleva la reunión y la fecha. PR 674, publicado; las cuatro plantillas de cuenta ya están cargadas en el panel de Supabase.
 
 ## Falta comprobar
 
