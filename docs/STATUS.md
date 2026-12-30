@@ -6,7 +6,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 - **App:** <https://unidos.digital/crono>. Está publicado todo lo fusionado en `main`; no hay ninguna rama de la app esperando.
 - **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141300_avisos_de_respuesta_sin_acceso`.
-- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en los correos; falta volver a cargar en Supabase las cuatro plantillas de cuenta, que lo suman.
+- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
 
