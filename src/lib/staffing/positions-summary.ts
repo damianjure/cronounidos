@@ -91,6 +91,7 @@ export function teamCoverage(
       return {
         id: team.id,
         name: team.name,
+        posts: team.positions.length,
         /** No posts, and this person cannot add them. */
         waitingPosts: team.positions.length === 0 && !team.configure,
         ...progress,

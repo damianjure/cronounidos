@@ -1840,3 +1840,9 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **Grupos y especiales, al construirlos:** el Responsable de Música y el Coordinador pueden cargarlos siempre, también si quien canta tiene cuenta. Si dos personas corrigen la misma canción, la segunda recibe un aviso y no pisa a la primera.
 - **Baja, al construirla:** el aviso guarda la cantidad y no los títulos: qué puestos muestra se decide cada vez que se lee, según lo que esa persona puede ver en ese momento.
 - **Alcance y fecha:** las nueve entregas van antes de los testers, junto con ocho mejoras que estaban para después. La prueba del 3/1/2027 se mueve.
+
+## Cuándo aparece «En vivo» — 30/12/2026
+
+- **Decidido por el propietario:** «En vivo» entra en el menú una hora antes de la reunión publicada. Reemplaza «en día de reunión», que lo dejaba encendido desde la medianoche y sacaba «Reuniones» de la barra.
+- **Se va** al cerrar el vivo. Si nadie lo inició, al llegar el final previsto. Un vivo en curso se muestra siempre en su día, y hasta seis horas después de empezar si pasó la medianoche.
+- **Antes de esa hora** se entra desde la pestaña «En vivo» de la reunión. Los permisos no cambian.

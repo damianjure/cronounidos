@@ -854,3 +854,25 @@ it("a song that was already there is not announced as added", async () => {
   expect(html).toContain('data-flash-detail="No se agregó otra vez."');
   expect(html).not.toContain("Canción agregada");
 });
+
+it("after «＋» the notice names the meeting and offers «Deshacer»", async () => {
+  const s = song(1, "Luz");
+  mount({ songs: [s] });
+  m.next.mockResolvedValue(nextMeeting([s.id]));
+  const query = { ok: "agregada-reunion", reunion: nextMeeting().id };
+  const html = await render({ ...query, agregada: s.id });
+  expect(html).toContain('data-flash-toast="Agregada a «Reunión del domingo»"');
+  expect(html).toContain(
+    'data-flash-detail="Quedó en la primera actividad de música."',
+  );
+  expect(html).toContain('data-flash-undo="Deshacer"');
+  // Already taken out, or another meeting is next now: nothing to undo.
+  m.next.mockResolvedValue(nextMeeting([]));
+  expect(await render({ ...query, agregada: s.id })).not.toContain(
+    "data-flash-undo",
+  );
+  m.next.mockResolvedValue({ ...nextMeeting([s.id]), id: "otra" });
+  const other = await render({ ...query, agregada: s.id });
+  expect(other).not.toContain("data-flash-undo");
+  expect(other).toContain('data-flash-toast="Agregada a la reunión"');
+});

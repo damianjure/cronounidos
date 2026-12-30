@@ -62,7 +62,7 @@ beforeEach(() => {
 
 it("agrega la canción al primer bloque, conserva lo que ya había y manda la versión leída", async () => {
   await expect(addSongToNextMeeting(form())).rejects.toThrow(
-    `redirect:/canciones?ok=agregada-reunion&reunion=${MEETING}`,
+    `redirect:/canciones?ok=agregada-reunion&reunion=${MEETING}&agregada=${SONG}`,
   );
   const save = m.rpc.mock.calls.find((c) => c[0] === "save_repertoire")!;
   expect(save[1]).toMatchObject({ p_meeting: MEETING, p_expected_version: 4 });

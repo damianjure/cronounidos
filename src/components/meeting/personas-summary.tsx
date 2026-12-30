@@ -69,9 +69,18 @@ export function PersonasSummary({
 
 const NOBODY = "Nadie confirmó";
 
+type TeamPeople = { assigned: number; waiting: number };
+
+/** Without required posts, its people in the activities say how it stands. */
+function peopleLine(team: TeamRow, people?: TeamPeople) {
+  if (people?.waiting) return `${people.waiting} sin responder`;
+  if (people?.assigned) return "Todos respondieron";
+  return team.posts ? "Sin puestos requeridos" : "Nadie asignado";
+}
+
 /** What a team still needs, in one line. */
-function teamLine(team: TeamRow, ready?: TeamReadyRow) {
-  if (team.total === 0) return "Sin puestos requeridos";
+function teamLine(team: TeamRow, ready?: TeamReadyRow, people?: TeamPeople) {
+  if (team.total === 0) return peopleLine(team, people);
   if (team.open.length > 0)
     return team.confirmed === 0 && team.total > 1
       ? NOBODY
@@ -84,11 +93,13 @@ function teamLine(team: TeamRow, ready?: TeamReadyRow) {
 export function TeamCoverageHead({
   team,
   ready,
+  people,
 }: {
   team: TeamRow;
   ready?: TeamReadyRow;
+  people?: TeamPeople;
 }) {
-  const line = teamLine(team, ready);
+  const line = teamLine(team, ready, people);
   return (
     <>
       <TeamDot team={team.name} />

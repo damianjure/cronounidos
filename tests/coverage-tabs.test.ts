@@ -145,3 +145,36 @@ it("«Aún no lo sé» cuenta como pendiente en la cobertura del mes, nunca como
   expect(stats.pending).toBe(2);
   expect(stats.criticalOpen).toBe(1);
 });
+
+it("el total del mes cuenta lo mismo que «Para atender»: solo lo que viene", () => {
+  const mk = (meetingId: string, status: MatrixRow["status"]) =>
+    ({
+      meetingId,
+      teamId: "t",
+      teamName: "T",
+      roleId: crypto.randomUUID(),
+      roleName: "R",
+      priority: "required",
+      status,
+    }) as MatrixRow;
+  const stats = monthCoverageStats(
+    [
+      { id: "past", title: "Sin cerrar", date: "2026-11-15" },
+      { id: "today", title: "Hoy", date: "2026-11-16" },
+    ],
+    [
+      mk("past", "pending"),
+      mk("past", "unavailable"),
+      mk("today", "confirmed"),
+    ],
+    "2026-11-16",
+  );
+  expect(stats).toMatchObject({
+    confirmed: 1,
+    total: 1,
+    percent: 100,
+    pending: 0,
+    unavailable: 0,
+    attention: [],
+  });
+});

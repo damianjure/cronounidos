@@ -108,6 +108,8 @@ const base = {
   revisionId: uid(700) as string | null,
   day: "2099-11-22" as string | null,
   staffingOnly: false,
+  time: "" as string,
+  draft: undefined as { id: string; date: string; time: string } | undefined,
 };
 const loaded = (data: Partial<typeof base>) => ({
   kind: "loaded",
@@ -1084,5 +1086,92 @@ describe("«¿Vos también vas a servir?»", () => {
   it("no se pregunta por otra persona ni con la reunión cerrada", async () => {
     expect(await drawn(null, false)).not.toContain("vas a servir");
     expect(await drawn(null, true, true)).not.toContain("vas a servir");
+  });
+});
+
+describe("people in activities, without posts", () => {
+  const act = (n: number, status: string, teamId = musica) => ({
+    id: uid(800 + n),
+    blockId: uid(500),
+    teamId,
+    personId: uid(100 + n),
+    personName: `Persona ${n}`,
+    roleName: "Voz",
+    status,
+    note: null,
+  });
+  const staffed = (acts: unknown[], over = {}) =>
+    answers({
+      get_meeting_staffing: ok({
+        ...staffingView(),
+        teams: [
+          { ...team(musica, "Música", []), ...over },
+          { ...team(camara, "Cámara", []), ...over },
+        ],
+      }),
+      get_block_staffing: ok(acts),
+    });
+  const text = (html: string) => html.replace(/<[^>]+>/g, " ");
+
+  it("does not say «no posts» over people who still have to answer", async () => {
+    // The same person twice counts once.
+    m.rpc = staffed([
+      act(1, "pending"),
+      { ...act(1, "pending"), id: uid(890) },
+      act(2, "unsure"),
+      act(3, "confirmed"),
+    ]);
+    const html = await draw();
+    expect(html).not.toContain("Sin puestos requeridos");
+    expect(html).not.toContain("people-total");
+    expect(html).toContain("2 personas");
+    expect(text(html)).toMatch(/Música\s+2 sin responder/);
+    expect(text(html)).toMatch(/Cámara\s+Nadie asignado/);
+  });
+
+  it("with everybody answered the team says so", async () => {
+    m.rpc = staffed([act(1, "confirmed")]);
+    expect(text(await draw())).toMatch(/Música\s+Todos respondieron/);
+  });
+
+  it("whoever cannot add posts reads the same, not «Los carga Coordinación»", async () => {
+    m.rpc = staffed([act(1, "pending")], { configure: false });
+    m.nav.mockResolvedValue(loaded({ canPlan: false }));
+    const html = text(await draw());
+    expect(html).toMatch(/Música\s+1 sin responder/);
+    expect(html).toMatch(/Cámara\s+· Sin puestos en esta reunión/);
+  });
+});
+
+describe("unpublished changes", () => {
+  const draft = { id: uid(701), date: "2099-11-22", time: "10:30" };
+  const published = { published: true, status: "published", time: "10:00" };
+  const NOTICE = "Hay cambios sin publicar.";
+
+  it("says what Programa shows when the schedule differs", async () => {
+    m.nav.mockResolvedValue(loaded({ ...published, draft }));
+    const html = await draw();
+    expect(html).toContain(`${NOTICE} En Programa figura 10:30`);
+  });
+
+  it("names the day only when it changed", async () => {
+    m.nav.mockResolvedValue(
+      loaded({ ...published, draft: { ...draft, date: "2099-11-29" } }),
+    );
+    expect(await draw()).toContain("En Programa figura Dom 29/11 · 10:30");
+  });
+
+  it("with the same schedule says only that there are changes", async () => {
+    m.nav.mockResolvedValue(
+      loaded({ ...published, draft: { ...draft, time: "10:00" } }),
+    );
+    const html = await draw();
+    expect(html).toContain(NOTICE);
+    expect(html).not.toContain("En Programa figura");
+  });
+
+  it("without a draft there is no notice", async () => {
+    m.nav.mockResolvedValue(loaded(published));
+    expect(await draw()).not.toContain(NOTICE);
   });
 });
