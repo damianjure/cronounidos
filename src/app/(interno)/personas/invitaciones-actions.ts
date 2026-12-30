@@ -27,7 +27,7 @@ export async function inviteProgramAccess(
       fieldErrors: parsed.success ? {} : { email: "Ingresá un correo válido." },
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const created = await settle(
     a.client.rpc("invite_person_access", {
       p_org: a.orgId,

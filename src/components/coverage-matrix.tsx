@@ -132,7 +132,7 @@ export function CoverageMatrix({
           <table>
             <caption>
               <span>
-                Confirmados / posiciones requeridas · {meetings.length}{" "}
+                Confirmados / puestos requeridos · {meetings.length}{" "}
                 {meetings.length === 1 ? "reunión" : "reuniones"}
               </span>
             </caption>

@@ -15,7 +15,7 @@ export const safeUrl = z
     } catch {
       return false;
     }
-  }, "Usá un enlace HTTPS sin credenciales.");
+  }, "Pegá un enlace que empiece con https://");
 export const fieldDefinition = z
   .object({
     key: z
@@ -153,7 +153,7 @@ export const metadataSchema = z.object({
       } catch {
         return false;
       }
-    }, "Zona IANA inválida."),
+    }, "Escribí la zona horaria así: America/Argentina/Buenos_Aires"),
   meetingTypeId: uuid.nullable(),
   seriesId: uuid.nullable(),
 });

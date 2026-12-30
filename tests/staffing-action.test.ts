@@ -100,7 +100,7 @@ const staff = (over: Record<string, string> = {}) =>
 it.each([
   ["Person unavailable", /No está disponible ese día/],
   ["Version conflict", /La reunión cambió/],
-  ["anything else", /No se pudo guardar/],
+  ["anything else", /No se guardó\. Reintentá/],
 ])("staffing: database error %s stays in the form", async (message, text) => {
   m.rpc.mockResolvedValue({ data: null, error: withCode(message) });
   const result = await staffPosition(none, staff({ unavailableReason: "" }));

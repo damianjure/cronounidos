@@ -11,7 +11,8 @@ import { saveBlockTemplate } from "../src/app/(interno)/cronograma/catalogos/act
 import { saveCatalogItem } from "../src/app/(interno)/cronograma/contenidos/actions";
 
 // CRONO-5: a session that expires mid-action must come back as a message.
-const lost = () => m.context.mockRejectedValue(new Error("Volvé a ingresar."));
+const lost = () =>
+  m.context.mockRejectedValue(new Error("Tu sesión venció. Ingresá de nuevo."));
 
 it("crear reunión: sesión vencida → mensaje en el formulario", async () => {
   lost();
@@ -20,7 +21,7 @@ it("crear reunión: sesión vencida → mensaje en el formulario", async () => {
   form.set("date", "2029-11-04");
   form.set("startLocalTime", "10:00");
   await expect(createMeeting({ message: "" }, form)).resolves.toEqual({
-    message: "Volvé a ingresar.",
+    message: "Tu sesión venció. Ingresá de nuevo.",
   });
 });
 
@@ -37,7 +38,7 @@ it("plantilla de bloque: sesión vencida → { ok: false, message }", async () =
     saveBlockTemplate({ name: "Plantilla", block: {} }),
   ).resolves.toEqual({
     ok: false,
-    message: "Volvé a ingresar para guardar.",
+    message: "Tu sesión venció. Ingresá de nuevo para guardar.",
   });
 });
 
@@ -47,6 +48,6 @@ it("catálogo de contenidos: sesión vencida → mensaje", async () => {
   form.set("kind", "songs");
   form.set("title", "Canción");
   await expect(saveCatalogItem({ message: "" }, form)).resolves.toEqual({
-    message: "Volvé a ingresar.",
+    message: "Tu sesión venció. Ingresá de nuevo.",
   });
 });

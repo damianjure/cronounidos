@@ -129,14 +129,14 @@ export async function authAction(
   const client = await serverClient();
   const jar = await cookies();
   if (!jar.get(RESET_MARK))
-    return { message: "El enlace expiró. Solicitá uno nuevo." };
+    return { message: "El enlace venció. Pedí uno nuevo." };
   revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   const {
     data: { user },
     error: verificationError,
   } = await client.auth.getUser();
   if (verificationError || !user)
-    return { message: "El enlace expiró. Solicitá uno nuevo." };
+    return { message: "El enlace venció. Pedí uno nuevo." };
   const rejected = await checkPassword({
     email: user.email ?? undefined,
     name:

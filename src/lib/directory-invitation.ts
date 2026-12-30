@@ -93,7 +93,7 @@ export async function sendDirectoryInvitation(
       message:
         claim.status === "sending"
           ? "Hay un envío en curso. No se enviará otro correo."
-          : "El resultado requiere revisión administrativa; no se reenviará automáticamente.",
+          : "No sabemos si salió el correo. Avisá a Admin antes de reenviar.",
     };
   if (!claim.attemptId || !claim.email || !claim.personId)
     return {
@@ -171,12 +171,12 @@ export async function sendDirectoryInvitation(
     ? {
         ok: true,
         message:
-          "Invitación guardada y correo solicitado. Esto no confirma que el correo haya llegado.",
+          "Invitación guardada. El correo está en camino; si no llega, pedile que mire en spam.",
       }
     : {
         message: userId
           ? "Persona guardada. No se confirmó el acceso: revisalo antes de reenviar."
-          : "Persona guardada; el envío no se pudo confirmar. Requiere revisión antes de reenviar.",
+          : "Persona guardada. No sabemos si salió el correo: preguntale antes de reenviar.",
       };
 }
 

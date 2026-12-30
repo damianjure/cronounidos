@@ -178,7 +178,7 @@ it("el modo update exige la marca que deja un enlace de recuperación: una sesi�
   const f = new FormData();
   f.set("password", "Una-clave-larga-y-rara-93");
   const result = await authAction("update", { message: "" }, f);
-  expect(result.message).toMatch(/expiró/);
+  expect(result.message).toMatch(/venció/);
   expect(mocks.update).not.toHaveBeenCalled();
 });
 it("al verificar un enlace de recuperación se deja la marca de 15 min (AUTH-3)", async () => {
@@ -596,7 +596,7 @@ it("recuperación rechaza correo inválido", async () => {
 it("actualizar clave exige sesión validada", async () => {
   mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
   expect(await authAction("update", { message: "" }, form())).toEqual({
-    message: "El enlace expiró. Solicitá uno nuevo.",
+    message: "El enlace venció. Pedí uno nuevo.",
   });
   expect(mocks.update).not.toHaveBeenCalled();
 });

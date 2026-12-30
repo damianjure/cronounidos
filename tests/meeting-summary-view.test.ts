@@ -297,4 +297,19 @@ describe("finished meeting (Cierre)", () => {
     expect(out).not.toContain("<details");
     expect(out).not.toContain("<li>Tomás Benítez");
   });
+
+  it("someone whose name cannot be read never shows an internal id", () => {
+    const data = feedbackRows(["Tomás Benítez"]) as unknown as {
+      people: Map<string, string>;
+    };
+    data.people = new Map();
+    const out = renderToStaticMarkup(
+      createElement(AdminFeedbackResults, {
+        data: data as never,
+        compact: true,
+      }),
+    );
+    expect(out).toContain("Participante sin nombre");
+    expect(out).not.toMatch(/\b[pr]0\b/);
+  });
 });

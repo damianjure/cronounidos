@@ -666,7 +666,7 @@ async function MusicScreen({
             </span>
           </summary>
           <p className="muted">
-            Se abren en su proveedor (Canva, Drive…). Crono no descarga ni
+            Se abren en su proveedor (Canva, Drive…). Crono US no descarga ni
             cambia permisos.
           </p>
           <ul>

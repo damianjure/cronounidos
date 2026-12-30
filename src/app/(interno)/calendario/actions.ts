@@ -32,7 +32,7 @@ export async function regenerateCalendarLink(
         "Falta configurar la dirección de la aplicación: no se generó el enlace.",
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const created = await settle(
     a.client.rpc("regenerate_calendar_link", {
       p_org: a.orgId,
@@ -80,7 +80,7 @@ export async function revokeCalendarLink(
   const parsed = kind.safeParse({ kind: form.get("kind") });
   if (!parsed.success) return { message: "Calendario inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const removed = await settle(
     a.client.rpc("revoke_calendar_link", {
       p_org: a.orgId,

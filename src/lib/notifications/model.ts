@@ -385,7 +385,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       const day = shortDayLabel(p.date);
       return {
         title: `¿Podés el ${day.charAt(0).toLowerCase() + day.slice(1)}?`,
-        detail: p.activity ? `Es por: ${p.activity}.` : "Contestá si podés.",
+        detail: p.activity ? `Es por: ${p.activity}.` : "Respondé si podés.",
       };
     }
     case "availability_answered": {

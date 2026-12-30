@@ -70,7 +70,7 @@ export function DisplayModeSelect() {
         ) : (
           <Monitor size={18} aria-hidden="true" />
         )}
-        Vista {mobile ? "Mobile" : "Desktop"}
+        Vista {mobile ? "celular" : "computadora"}
       </Button>
     </div>
   );

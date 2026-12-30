@@ -274,8 +274,8 @@ export function InviteManyForm({
       )}
       {needEmail.length > 0 && (
         <p className="muted">
-          Falta el correo de {namesList(needEmail.map((p) => p.name))}.
-          Invitalos desde Equipo.
+          Falta el correo de {namesList(needEmail.map((p) => p.name))}. Podés
+          invitar desde Equipo.
         </p>
       )}
       {total > 0 && (
