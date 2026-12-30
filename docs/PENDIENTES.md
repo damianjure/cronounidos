@@ -110,9 +110,11 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 - [ ] Pedir la interrupción cuando uno mismo tiene el control pregunta dos veces qué pasó con la actividad («Terminó / Se interrumpió» y «Qué pasa con la actividad en curso»), y el recuadro queda pegado a «Planificado vs. real»; lo mismo «Jornada interrumpida» con la barra de botones. Falta mostrar antes y después. (recorrido, 27/12/2026)
 - [ ] Baja · La oferta de «Ceder el control» tardó 5,4 s en llegarle a la otra persona (una medición local); vence a los 2 minutos. Las respuestas de control sí avisan al instante. (recorrido, 27/12/2026)
 
-### Personas, equipos y permisos (27)
+### Personas, equipos y permisos (29)
 
 - [ ] Media · `get_draft_snapshot` sigue abierta por API para un Responsable de equipo: devuelve notas y el identificador de un predicador oculto. La pantalla nueva usa `led_draft`, que no los trae. Limitarla a quien edita, revisando antes quién más la usa. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
+- [ ] Baja · Predicador oculto en la reunión publicada: `get_agenda_relevance` todavía marca «Mi equipo» en su actividad y `get_program_parts` lo nombra a quien puede verlo en el directorio. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
+- [ ] Baja · En Personas, `get_block_staffing` nombra a un predicador oculto ante el Responsable del equipo con el que fue asignado. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
 - [ ] Media · Un Integrante de Coordinación no puede reemplazar a un predicador oculto, pero sí borrar su mensaje si todavía no se usó, o elegir otro mensaje en el borrador: el predicador se pierde sin que sepa quién era. Decidir si se cierra. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Si un pedido se manda o se responde en el mismo instante en que se retira al equipo invitado, su aviso puede quedar: `create_request` y `answer_request` leen la reunión sin bloquearla. (revisión de permisos, 30/12/2026)
 - [ ] Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)

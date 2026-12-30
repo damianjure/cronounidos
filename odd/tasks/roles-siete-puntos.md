@@ -29,3 +29,4 @@ Branch: feat/roles-siete-puntos (from origin/main c7e0272) · Delivery: ask-on-r
 - L5 Role walk on the local copy with eight accounts at 360 px, light and dark: matches the sketches after adding «Armado» to the draft. No overflow, no page errors.
 - L6 Left as they were, in PENDIENTES: `get_draft_snapshot` by API, and a coordination member removing a message with its hidden preacher.
 - L7 Not verified: real accounts, a real phone, two connections racing on `set_message_preacher`.
+- L8 Permission recheck of 984a702 and the merge: both medium findings closed, no new access, nothing blocking. A hidden preacher's activity counts as missing in «Armado», so it gives nothing away.
