@@ -227,7 +227,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
-### En el Android (Samsung S23) (13)
+### En el Android (Samsung S23) (14)
 
 - [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace y con la tarjetita («Te invitaron a un equipo en Crono US»); y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
 - [ ] Escenario con el celular acostado de verdad y en una sala a oscuras, y el ícono de un equipo listo en Inicio. El propietario ya vio el resto del diseño Tinta en su S23, en la app publicada (29/12/2026). (diseño Tinta, 28/12/2026)
@@ -242,6 +242,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Tocar un día vacío del calendario de escritorio y ver los acordes en escritorio: en el teléfono no aplica. (Cierre del 10/12/2026, PR #352–#358)
 - [ ] Relevamiento de UI (capturas). (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Mirar esqueletos y fundidos de la tanda de fluidez ([PLAN-FLUIDEZ](PLAN-FLUIDEZ.md)). (prueba de fluidez, 15/12/2026) El 25/12/2026 no se pudo juzgar con capturas: hay que mirarlo en la mano.
+- [ ] «Compartir programa»: mandar el PDF por WhatsApp y ver si llega con «reunión · día, hora»; WhatsApp puede descartar el texto. Y ver un correo en Tinta en Gmail, claro y oscuro. (un solo estilo para los mensajes, 30/12/2026)
 
 ### En un iPhone (4)
 
@@ -285,12 +286,13 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] «Enlace para esta persona» y su código QR: probarlos de punta a punta con una cuenta real. (deudas técnicas, 25/12/2026)
 - [ ] Respaldo diario de la base real: comprobar que la copia también llega fuera de la Mac, explicar en [RECUPERACION](RECUPERACION.md) cómo se restaura y decidir si suma los archivos subidos (hoy guarda solo los datos). (respaldo, 26/12/2026)
 
-### En paneles externos (Supabase, Brevo, Google) (4)
+### En paneles externos (Supabase, Brevo, Google) (5)
 
 - [ ] Confirmar en Brevo qué código devuelve cuando se acaba el crédito: la app frena la cola con 401, 402 y 403 sin haberlo visto en un caso real. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 - [ ] Supabase real, «Max rows» (Project Settings › API): confirmar que es 1000. Con un valor menor, las listas largas seguirían cortadas sin aviso (`PAGE_SIZE` en `src/lib/read-all.ts`). (deuda técnica, 24/12/2026)
 - [ ] Supabase real: confirmar que corre el borrado diario de los registros de correo de más de 90 días. (retención de correos, 22/12/2026)
+- [ ] Supabase real, Authentication › Emails: cargar las cuatro plantillas en Tinta de `supabase/templates/` (invitación, confirmar correo, contraseña nueva y contraseña cambiada). Hasta entonces salen en ciruela. (un solo estilo para los mensajes, 30/12/2026)
 
 ## Pruebas y deuda técnica
 

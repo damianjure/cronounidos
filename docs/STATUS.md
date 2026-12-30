@@ -26,6 +26,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **30/12 · Un solo estilo para los mensajes** (sin migraciones): los correos pasan a Tinta y sus asuntos dicen qué reunión y qué día; la invitación de equipo saluda y el PDF compartido lleva la reunión y la fecha. Falta cargar cuatro plantillas en el panel de Supabase.
 - **29/12 · Invitar a varios** (sin migraciones): la lista de «Cargar personas» acepta el correo y, al terminar, invita al equipo entero: por correo a quien tiene, con un enlace a quien no.
 - **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140655`, que van antes que la app):
   - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.

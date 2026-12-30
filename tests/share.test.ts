@@ -51,8 +51,8 @@ it("shares the invitation link through the native sheet when it exists", async (
   expect(r).toBe("shared");
   expect(share).toHaveBeenCalledWith({
     title: "Invitación a Crono US",
-    text: expect.stringContaining("https://x.invalid/unirse?t=abc"),
-    url: "https://x.invalid/unirse?t=abc",
+    // The link goes once: some apps would paste a separate url again.
+    text: "Hola. Te invito a sumarte a un equipo en Crono US. Entrá con este enlace: https://x.invalid/unirse?t=abc",
   });
   expect(writeText).not.toHaveBeenCalled();
 });

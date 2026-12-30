@@ -507,9 +507,9 @@ describe("invitation_expired", () => {
 
   it("words the approved draft", () => {
     const r = expired.render(payload, origin);
-    expect(r.subject).toBe("Venció la de Martín");
+    expect(r.subject).toBe("Venció la invitación de Martín");
     expect(r.page.kicker).toBe("Invitaciones de Sonido");
-    expect(r.page.title).toBe("Venció la de Martín");
+    expect(r.page.title).toBe("Venció la invitación de Martín");
     expect(r.text).toContain(
       "Pasaron 30 días y no entró. Podés reenviársela o sacarlo de la lista.",
     );
@@ -597,7 +597,9 @@ describe("request", () => {
       },
       origin,
     );
-    expect(r.subject).toBe("Marta Demo te ofrece una tarea");
+    expect(r.subject).toBe(
+      "Marta Demo te ofrece una tarea: Sonido de sala, domingo 27 de diciembre",
+    );
     expect(r.page.subtitle).toBe("Domingo 27 de diciembre");
     expect(r.text).toContain("Tarea: Sonido de sala");
     expect(r.text).toContain("Equipo: Música");
@@ -627,7 +629,9 @@ describe("request", () => {
       },
       origin,
     );
-    expect(r.subject).toBe("Te ofrecen una tarea");
+    expect(r.subject).toBe(
+      "Te ofrecen una tarea: Sonido de sala, domingo 27 de diciembre",
+    );
     expect(r.page.action).toMatchObject({
       href: `${origin}/mi-area?meeting=${meetingId}`,
     });
@@ -662,7 +666,9 @@ describe("request", () => {
       },
       origin,
     );
-    expect(one.subject).toBe("Letras para revisar");
+    expect(one.subject).toBe(
+      "Letras para revisar: Reunión general, domingo 27 de diciembre",
+    );
     expect(one.page.subtitle).toBe("Domingo 27 de diciembre");
     expect(one.text).toContain("1 letra cambió en Reunión general.");
     expect(one.page.action).toEqual({
