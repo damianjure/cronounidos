@@ -88,6 +88,16 @@ export const noticeKind = z.enum([
   "team_cancelled",
   // Una persona dejó un equipo: un solo aviso con todos los puestos que dejó.
   "team_left_posts",
+  // Quien pidió algo recibe la respuesta (29/12/2026).
+  "rehearsal_accepted",
+  "rehearsal_declined",
+  "join_request_accepted",
+  "join_request_declined",
+  "live_replacement_declined",
+  "task_responsible_accepted",
+  "task_responsible_withdrawn",
+  "task_proposal_accepted",
+  "task_proposal_declined",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // One post somebody left when they went out of a team.
@@ -109,6 +119,8 @@ const noticePayload = z.object({
   team: z.string().optional(),
   // The invited team said no to the new day of a rehearsal.
   declined: z.boolean().optional(),
+  // That same notice, for the team that invited: it can invite another one.
+  reinvite: z.boolean().optional(),
   role: z.string().optional(),
   activity: z.string().optional(),
   previousDate: z.string().optional(),
@@ -343,6 +355,7 @@ function teamLeft(p: AssignmentNotice["payload_json"]) {
             : "",
   };
 }
+const INVITE_ANOTHER = "Podés invitar a otro equipo";
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
   const list = (label: string, items?: string[]) =>
@@ -354,6 +367,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const meeting = [activity, title, when(p.date, p.time), p.team]
     .filter(Boolean)
     .join(" · ");
+  const answered = [title, dayTime(p.date, p.time)].filter(Boolean).join(" · ");
   switch (kind) {
     case "team_published":
       return teamPublished(p);
@@ -438,7 +452,52 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: p.declined
           ? `${p.team ?? "Un equipo"} no va al ensayo`
           : `${p.team ?? "Tu equipo"} fue retirado del ensayo`,
-        detail: meeting,
+        detail: p.reinvite ? `${answered} · ${INVITE_ANOTHER}` : meeting,
+      };
+    case "rehearsal_declined":
+      return {
+        title: `${p.team ?? "Un equipo"} no va al ensayo`,
+        detail: `${answered} · ${INVITE_ANOTHER}`,
+      };
+    case "rehearsal_accepted":
+      return {
+        title: `${p.team ?? "Un equipo"} va al ensayo`,
+        detail: answered,
+      };
+    case "join_request_declined":
+      return {
+        title: `${p.team ?? "El equipo"} no suma a ${p.person ?? "la persona"}`,
+        detail: "Podés pedir a otra persona o a otro equipo",
+      };
+    case "join_request_accepted":
+      return {
+        title: `${p.team ?? "El equipo"} suma a ${p.person ?? "la persona"}`,
+        detail: "Falta que la persona acepte",
+      };
+    case "live_replacement_declined":
+      return {
+        title: `${p.person ?? "Alguien"} no puede hacer el reemplazo en ${p.role ?? "un puesto"}`,
+        detail: `${answered} · Podés proponer a otra persona`,
+      };
+    case "task_responsible_accepted":
+      return {
+        title: `${p.person ?? "Alguien"} tomó «${p.activity ?? "sin título"}»`,
+        detail: answered,
+      };
+    case "task_responsible_withdrawn":
+      return {
+        title: `Ya no hace falta que te encargues de «${p.activity ?? "sin título"}»`,
+        detail: answered,
+      };
+    case "task_proposal_accepted":
+      return {
+        title: `${p.team ?? "El equipo"} aceptó la tarea «${p.activity ?? "sin título"}»`,
+        detail: answered,
+      };
+    case "task_proposal_declined":
+      return {
+        title: `${p.team ?? "El equipo"} no aceptó la tarea «${p.activity ?? "sin título"}»`,
+        detail: answered,
       };
     case "live_replacement_needed":
       return {
@@ -838,6 +897,7 @@ export function noticeLink(
     teamId?: string;
     posts?: LeftPost[];
     count?: number;
+    reinvite?: boolean;
   } = {},
 ) {
   if (kind === "note_received" || kind === "note_reply")
@@ -846,6 +906,13 @@ export function noticeLink(
     return {
       href: `/mi-area/equipo?tab=disponibilidad&equipo=${payload.teamId ?? ""}`,
       label: "Ver quién puede",
+    };
+  if (kind === "join_request_accepted" || kind === "join_request_declined")
+    return {
+      href: payload.teamId
+        ? `/mi-area/equipo?area=${encodeURIComponent(payload.teamId)}&tab=personas`
+        : "/mi-area/equipo",
+      label: "Ver el equipo",
     };
   if (kind === "team_person_requested")
     return {
@@ -900,6 +967,34 @@ export function noticeLink(
       };
     case "feedback_mention":
       return { href: "/bandeja?tab=responder#feedback", label: "Ver feedback" };
+    case "rehearsal_team_withdrawn":
+      return payload.reinvite
+        ? {
+            href: `/cronograma/${meetingId}/personas`,
+            label: "Invitar a otro equipo",
+          }
+        : null;
+    case "rehearsal_accepted":
+    case "rehearsal_declined":
+      return {
+        href: `/cronograma/${meetingId}/personas`,
+        label: "Ver los equipos invitados",
+      };
+    case "live_replacement_declined":
+      return {
+        href: `/cronograma/${meetingId}/personas?reemplazos=1#reemplazos`,
+        label: "Proponer a otra persona",
+      };
+    case "task_responsible_accepted":
+    case "task_responsible_withdrawn":
+    case "task_proposal_accepted":
+    case "task_proposal_declined":
+      return payload.teamId
+        ? {
+            href: `/mi-area?area=${encodeURIComponent(payload.teamId)}&meeting=${meetingId}`,
+            label: "Ver las tareas",
+          }
+        : null;
     case "team_ready":
     case "team_published":
     case "team_pending":

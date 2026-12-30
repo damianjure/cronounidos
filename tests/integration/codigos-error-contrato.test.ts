@@ -510,6 +510,14 @@ const reshapedLater = [
   "respond_team_responsible",
   "withdraw_team_responsible_proposal",
   "user_may_invite",
+  // respuestas_a_quien_pidio
+  "notify_answer",
+  "notify_task_answer",
+  "respond_live_replacement",
+  "respond_task_responsible",
+  "cancel_task_responsible_proposal",
+  "accept_area_task_proposal",
+  "reject_area_task_proposal",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
