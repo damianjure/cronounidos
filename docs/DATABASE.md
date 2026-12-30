@@ -500,3 +500,10 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 - Quien abre una reunión privada puede deducir de `request_reach` qué equipos también la abren; el rechazo de `create_request` dice lo mismo.
 - `request_reach` revisa cada cuenta en cada reunión: en local, 17 ms con un ensayo y 750 ms con 60 ensayos y 46 cuentas. Por eso «Nuevo pedido» no la espera: las marcas llegan después y, si fallan, la base rechaza igual.
 - Pruebas: `tests/integration/request-private-meeting.test.ts` y `tests/team-reach-screens.test.ts`.
+
+## Avisos de pedidos para quien perdió el acceso (`avisos_de_pedido_sin_acceso`, 29/12/2026)
+
+- Al retirar un equipo invitado, o cuando ese equipo dice que no va en la fecha nueva, quien ya no puede abrir la reunión pierde sus avisos `request_received` de esa reunión: `private.take_team_off_rehearsal` llama a `private.prune_request_notices` por cada una de esas personas. Esa función revisa todos los avisos de pedidos de la persona, así que también borra los de otras reuniones que ya no pueda leer. Una cuenta suspendida los conserva hasta que vuelve, como en los demás casos.
+- En una reunión privada, `answer_request` avisa `request_answered` solo si quien mandó el pedido todavía puede abrirla (`private.rehearsal_ok_as`). La respuesta se guarda igual. Las reuniones de la iglesia y los programas paralelos no cambian.
+- La migración no borra avisos ya guardados. Los `request_answered` recibidos antes de perder el acceso se conservan.
+- Pruebas: `tests/integration/request-notices-after-withdrawal.test.ts`.
