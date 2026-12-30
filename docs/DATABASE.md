@@ -411,13 +411,13 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - Para apagarla: `select cron.unschedule('crono-unidos-keep-awake');`.
 - Pruebas: `tests/integration/keep-app-awake.test.ts`.
 
-## La fecha de hoy y los avisos al dejar de participar (migraciones `20270218141400` y `20270218141500`, 30/12/2026, sin aplicar al Supabase real)
+## La fecha de hoy y los avisos al dejar de participar (migraciones `20270218141400` y `20270218141500`, 30/12/2026, aplicadas al Supabase real)
 
 - **`current_date` es UTC:** en la base el día cambia a las 21 de Buenos Aires. Toda función que lo use lleva `set timezone = 'America/Argentina/Buenos_Aires'`. **`create or replace function` borra ese ajuste:** quien reemplace una de esas funciones tiene que volver a escribirlo. Lo vigila `tests/integration/dia-de-buenos-aires.test.ts`, que corre con el reloj puesto a la noche.
 - `private.request_notices_on_leave()` borra los avisos de pedidos de quien ya no puede abrir la reunión privada de un equipo. La llaman disparadores diferidos en `assignments`, `block_participants`, `meeting_groups`, `team_memberships` y `profiles`. Al guardar un programa las participaciones se borran y se vuelven a escribir: solo cuenta el acceso que queda al final. Una cuenta suspendida los conserva hasta volver.
 - Ninguna de las dos toca, al aplicarse, datos guardados.
 
-## Solo Admin desactiva o borra un equipo con Responsable (migración `20270218141600`, 30/12/2026, sin aplicar al Supabase real)
+## Solo Admin desactiva o borra un equipo con Responsable (migración `20270218141600`, 30/12/2026, aplicada al Supabase real)
 
 - El disparador `teams_guard_led` (`private.guard_led_team()`) rechaza con `42501` «Led team is locked» que alguien que no sea Admin desactive o borre un equipo con Responsable, con una propuesta para serlo en espera o con una invitación como Responsable sin vencer. Tampoco puede el propio Responsable.
 - Sin nada de eso, todo sigue como antes. Cambiar el nombre y volver a activar no se tocan. Los equipos base siguen bloqueados para todos (`private.guard_base_team`).

@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import { monthTitle } from "@/lib/availability/calendar";
 import Link from "next/link";
 import { isDbError } from "@/lib/db-errors";
@@ -39,6 +40,8 @@ const subscriptionStatus = z.object({
   church: z.object({ version: z.number(), createdAt: z.string() }).nullable(),
 });
 export const metadata = { title: "Calendario" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 export default async function Calendar({
   searchParams,
@@ -228,6 +231,7 @@ export default async function Calendar({
   ] as const;
   return (
     <>
+      <RereadAfterSave />
       {participantsFailed && (
         <p className="notice" role="alert">
           No se pudieron incluir los participantes: la cobertura mostrada puede

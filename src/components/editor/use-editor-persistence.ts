@@ -1,4 +1,5 @@
 "use client";
+import { noteSaved } from "@/lib/remembered-screens";
 import {
   useEffect,
   useMemo,
@@ -155,6 +156,7 @@ export function useEditorPersistence({
     );
     if (result.ok) {
       setLastSaved(result.snapshot);
+      if (!demo) noteSaved();
       // Publishing the draft closes its pending review (the database clears it).
       setJustPublished(publish && !demo);
       if (publish && !demo) {

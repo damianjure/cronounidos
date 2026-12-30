@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
@@ -67,6 +68,8 @@ type Role = {
 type Membership = { id: string; team_id: string; person_id: string };
 
 export const metadata = { title: "Personas y equipos" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 const namingInfo = z.object({
   canName: z.boolean(),
@@ -449,6 +452,7 @@ export default async function People({
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <div>
           <h1>Personas y equipos</h1>

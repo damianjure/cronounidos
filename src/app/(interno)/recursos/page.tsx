@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import { requireAccess } from "@/lib/auth";
 import { ContenidosView } from "@/components/contenidos/contenidos-view";
 import { MaterialsLibrary } from "@/components/material/materials-library";
@@ -10,6 +11,8 @@ import { queryToStrings, recursosTab } from "./tabs";
 import { permissionRpc } from "@/lib/permission-rpc";
 
 export const metadata = { title: "Recursos" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 /**
  * «Recursos», la biblioteca general de «Más» (DECISIONS 25/11/2026): las
@@ -39,6 +42,7 @@ export default async function Recursos({
   const tab = recursosTab(query, canCoordinate);
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <h1>Recursos</h1>
       </div>

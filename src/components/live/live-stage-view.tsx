@@ -58,6 +58,7 @@ export function LiveStageView({
     nextName,
     nextAll,
     nextPeople,
+    interrupted,
   } = view;
   const tone = useActivityTone();
   const toneOf = (block: NonNullable<typeof active | typeof next>) =>
@@ -100,7 +101,7 @@ export function LiveStageView({
         data-free={focus.free || undefined}
       >
         <div className="live-stage-head">
-          <p className="live-tag">{active ? nowTag : "Ahora"}</p>
+          <p className="live-tag">{nowTag}</p>
           {active && status && rhythm && (
             <span
               className="live-stage-status"
@@ -194,7 +195,7 @@ export function LiveStageView({
               </p>
             ))}
         </section>
-      ) : (
+      ) : interrupted ? null : (
         <p className="live-band live-stage-next">
           {focus.last
             ? "Después: cierre de la reunión"

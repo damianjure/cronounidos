@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({
   requireAdmin: async () => ({ rpc: m.rpc }),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);

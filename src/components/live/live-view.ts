@@ -20,7 +20,21 @@ export function liveView(snapshot: LiveSnapshot, now: number) {
   // A Responsable or Admin always can; a confirmed Integrante too (E15 T8).
   const canStartClose = snapshot.canStartClose || snapshot.canLead;
   const timing = liveTiming(snapshot, now);
-  const focus = liveFocus(snapshot, timing, now);
+  const interrupted = snapshot.status === "interrupted";
+  // Interrupted, nothing is on and nothing follows until somebody resumes it:
+  // the clock stands still, so neither the time left nor what comes next is true.
+  const running = liveFocus(snapshot, timing, now);
+  const focus = interrupted
+    ? {
+        ...running,
+        active: null,
+        next: null,
+        last: false,
+        free: false,
+        prepare: false,
+        overtimeSeconds: 0,
+      }
+    : running;
   const { active, next } = focus;
   const finished = snapshot.status === "finished";
   const waiting = snapshot.status === "ready";
@@ -31,23 +45,25 @@ export function liveView(snapshot: LiveSnapshot, now: number) {
   const clock = (instant: number) => timeLabel(instant, snapshot.timezone);
   const heading = finished
     ? "Reunión cerrada"
-    : active
-      ? focus.free
-        ? freeTimeLabel(active.name)
-        : active.name
-      : snapshot.status === "ready"
-        ? "Lista para iniciar"
-        : allDone
-          ? canStartClose
-            ? "Actividades finalizadas. Falta cerrar la reunión"
-            : "Actividades finalizadas. Falta que el Coordinador de reunión o Admin cierre la reunión"
-          : "En espera entre actividades";
+    : interrupted
+      ? "La jornada está interrumpida"
+      : active
+        ? focus.free
+          ? freeTimeLabel(active.name)
+          : active.name
+        : snapshot.status === "ready"
+          ? "Lista para iniciar"
+          : allDone
+            ? canStartClose
+              ? "Actividades finalizadas. Falta cerrar la reunión"
+              : "Actividades finalizadas. Falta que el Coordinador de reunión o Admin cierre la reunión"
+            : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
   const timerText = overtime
     ? `+${durationLabel(focus.overtimeSeconds)}`
     : durationLabel(focus.remainingSeconds);
   const status = timerStatus(focus);
-  const nowTag = focus.free ? "Libre" : "Ahora";
+  const nowTag = interrupted ? "Interrumpida" : focus.free ? "Libre" : "Ahora";
   const rhythm = rhythmLabel(focus);
   // Pasado N min keeps its own text; only the start offset has a short form.
   const stageRhythm =
@@ -105,6 +121,7 @@ export function liveView(snapshot: LiveSnapshot, now: number) {
     active,
     next,
     finished,
+    interrupted,
     waiting,
     allDone,
     clock,
