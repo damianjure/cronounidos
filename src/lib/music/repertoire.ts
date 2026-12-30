@@ -179,6 +179,11 @@ const sharedScope = z.object({
       items: z.array(sharedItem),
     })
     .nullable(),
+  /** Only for Coordinación, while the list differs from the shared copy. */
+  preparation: z
+    .object({ playlist: nullableText, items: z.array(soundItem) })
+    .nullable()
+    .optional(),
 });
 export const repertoireView = z.discriminatedUnion("scope", [
   musicScope,
@@ -381,8 +386,16 @@ export const lyricsReviewChanges = z.array(
  * Playlist guardada que ve cada equipo que recibe el repertorio. Música la ve
  * (y edita) en su propia pantalla; el resto, acá.
  */
+/** The list Coordinación reads before Música shares it. An empty one that was
+ *  never shared says nothing yet. */
+export function inPreparation(view: RepertoireView) {
+  if (view.scope !== "shared" || !view.preparation) return null;
+  return view.preparation.items.length || view.shared ? view.preparation : null;
+}
+
 export function receivedPlaylist(view: RepertoireView): string | null {
-  if (view.scope === "shared") return view.shared?.playlist ?? null;
+  if (view.scope === "shared")
+    return (inPreparation(view) ?? view.shared)?.playlist ?? null;
   if (view.scope === "music") return null;
   return view.playlist ?? null;
 }

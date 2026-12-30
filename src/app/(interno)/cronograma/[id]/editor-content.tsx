@@ -49,7 +49,7 @@ import { permissionRpc } from "@/lib/permission-rpc";
 import { meetingVisible } from "@/lib/meeting-visible";
 import { teamPostsView } from "@/lib/editor/team-posts";
 import { slidesMarks as slidesMarksSchema } from "@/lib/music/repertoire";
-import { MeetingMissing } from "@/components/meeting/meeting-missing";
+import { LedDraft } from "@/components/meeting/led-draft";
 import { Consultation } from "./ver/consultation";
 import { readAll } from "@/lib/read-all";
 import { loadLastSeconds } from "@/lib/editor/last-minutes";
@@ -90,9 +90,9 @@ export async function EditorContent({
     if (!rehearsal?.manages) {
       // Quien no edita llega al destino que le toca sin pasar por un
       // `notFound()`/`redirect()` tardío (~1,4 s y ~2,4 s con CPU ×4): la vista
-      // de consulta en el lugar, o «No encontramos» como elemento si la reunión
-      // no es visible para esa persona.
-      if (!visible) return <MeetingMissing noindex />;
+      // de consulta en el lugar y, si la reunión no es visible para esa persona,
+      // el borrador de solo lectura (Responsable de equipo) o «No encontramos».
+      if (!visible) return <LedDraft id={id} volver={volver} />;
       return <Consultation id={id} query={{ volver: query.volver }} />;
     }
     let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;

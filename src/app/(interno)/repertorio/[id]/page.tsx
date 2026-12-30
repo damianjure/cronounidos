@@ -16,6 +16,7 @@ import { errorMessage, lockedText } from "@/lib/music/errors";
 import {
   blockLinks,
   playedIn,
+  inPreparation,
   receivedPlaylist,
   repertoireView,
   type MusicView,
@@ -168,8 +169,11 @@ export default async function RepertoirePage({
       </>
     );
 
+  const preparation = inPreparation(data);
   const items =
-    data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
+    data.scope === "shared"
+      ? ((preparation ?? data.shared)?.items ?? [])
+      : data.items;
   // Sonido and Sonido Stream see the songs as Música loads them.
   const asLoaded = data.scope === "sound" || data.scope === "sound_stream";
   return (
@@ -184,9 +188,11 @@ export default async function RepertoirePage({
               ? data.inPreparation
                 ? "En preparación"
                 : "Compartido"
-              : data.shared
-                ? `Compartido · versión ${data.shared.version}`
-                : "Música todavía no lo compartió"
+              : preparation
+                ? "En preparación"
+                : data.shared
+                  ? `Compartido · versión ${data.shared.version}`
+                  : "Música todavía no lo compartió"
         }
       />
       {message}
@@ -203,8 +209,9 @@ export default async function RepertoirePage({
             <li className="panel" key={s.songId}>
               <h2>{s.title}</h2>
               <p className="muted">
-                {s.artist ?? ""}
-                {"key" in s && s.key ? ` · Tono ${s.key}` : ""}
+                {[s.artist, "key" in s && s.key ? `Tono ${s.key}` : null]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               {"chords" in s && typeof s.chords === "string" && s.chords ? (
                 <MeetingSongChart

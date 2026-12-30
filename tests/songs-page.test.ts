@@ -391,12 +391,16 @@ it("shows the library to a Música collaborator who may write but lacks org-wide
   mount({ songs: [song(3, "Canción de Música")], read: false, write: true });
   const html = await render();
   expect(html).toContain("Canción de Música");
-  expect(html).not.toContain("Para Coordinación, Admin y Responsables");
+  expect(html).not.toContain(
+    "Para Coordinación, Admin, Responsables, Música y Multimedia",
+  );
 });
 
 it("names Coordinación when the library is unavailable", async () => {
   mount({ read: false, write: false });
-  expect(await render()).toContain("Para Coordinación, Admin y Responsables.");
+  expect(await render()).toContain(
+    "Para Coordinación, Admin, Responsables, Música y Multimedia.",
+  );
 });
 
 // V2 E13 · D5.
@@ -606,12 +610,16 @@ it("shows the library to a team Responsable without general read access", async 
   });
   const html = await render();
   expect(html).toContain("Cuán grande es Él");
-  expect(html).not.toContain("Para Coordinación, Admin y Responsables");
+  expect(html).not.toContain(
+    "Para Coordinación, Admin, Responsables, Música y Multimedia",
+  );
 });
 
 it("keeps the notice for someone who leads no team", async () => {
   mount({ read: false, write: false });
-  expect(await render()).toContain("Para Coordinación, Admin y Responsables");
+  expect(await render()).toContain(
+    "Para Coordinación, Admin, Responsables, Música y Multimedia",
+  );
 });
 
 it("lets Multimedia add songs and lyrics, without chords or music actions", async () => {

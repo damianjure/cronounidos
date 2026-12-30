@@ -33,22 +33,26 @@ const fullMaterial = {
 };
 
 let answers: Record<string, unknown>;
-const as = (teams: [string, string][]) =>
+const as = (teams: [string, string][], pastor = false) =>
   m.access.mockResolvedValue({
     state: "approved",
     orgId: org,
     user: { id: "user" },
     client: {
-      from: () => ({
+      from: (table: string) => ({
         select: () => ({
           eq: () => ({
             eq: () =>
               Promise.resolve(
                 ok(
-                  teams.map(([team_id, area_key]) => ({
-                    team_id,
-                    teams: { area_key },
-                  })),
+                  table === "pastor_access"
+                    ? pastor
+                      ? [{ user_id: "user" }]
+                      : []
+                    : teams.map(([team_id, area_key]) => ({
+                        team_id,
+                        teams: { area_key },
+                      })),
                 ),
               ),
           }),
@@ -94,6 +98,35 @@ it("songs null and 0 both mean readable; a song also gives the shortcut", async 
     tabs: ["musica"],
     shortcuts: ["musica"],
   });
+});
+
+it("the Pastor gets Música once the setlist was shared, and no shortcut", async () => {
+  as([], true);
+  answers.repertoire_song_counts = ok([
+    { meeting_id: id, songs: 2, shared: true },
+  ]);
+  expect(await loadMeetingContents(id)).toEqual({
+    tabs: ["musica"],
+    shortcuts: [],
+  });
+  answers.repertoire_song_counts = ok([
+    { meeting_id: id, songs: null, shared: false },
+  ]);
+  expect((await loadMeetingContents(id)).tabs).toEqual([]);
+  answers.repertoire_song_counts = ok([]);
+  expect((await loadMeetingContents(id)).tabs).toEqual([]);
+});
+
+it("nobody else gets Música for a shared setlist", async () => {
+  as([[SOUND, "sound"]]);
+  answers.repertoire_song_counts = ok([
+    { meeting_id: id, songs: 2, shared: true },
+  ]);
+  expect((await loadMeetingContents(id)).tabs).toEqual([]);
+  expect(m.rpc).not.toHaveBeenCalledWith(
+    "repertoire_song_counts",
+    expect.anything(),
+  );
 });
 
 it("no row for the meeting: no Música tab", async () => {

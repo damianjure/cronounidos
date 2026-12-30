@@ -13,21 +13,35 @@ export const RECURSOS_TAB_LABEL: Record<RecursosTab, string> = {
   contenidos: "Contenidos",
 };
 
-/** Canciones y Materiales son para todos; Contenidos reutilizables, para quien coordina. */
+/**
+ * Materiales es para todos; Canciones, para quien lee la biblioteca; Contenidos
+ * reutilizables, para quien coordina.
+ */
 const ORDER: RecursosTab[] = ["canciones", "materiales", "contenidos"];
 
-export function recursosTabs(canCoordinate: boolean): RecursosTab[] {
-  return canCoordinate
-    ? [...ORDER]
-    : ORDER.filter((tab) => tab !== "contenidos");
+export function recursosTabs(
+  canCoordinate: boolean,
+  canReadSongs = true,
+): RecursosTab[] {
+  return ORDER.filter(
+    (tab) =>
+      (tab !== "contenidos" || canCoordinate) &&
+      (tab !== "canciones" || canReadSongs),
+  );
 }
 
-/** `?tab=` elige la pestaña; una que no corresponde (o no existe) cae en Canciones. */
+/**
+ * `?tab=` elige la pestaña; una que no corresponde (o no existe) cae en la
+ * primera propia. Un enlace a Canciones se respeta siempre: esa pantalla explica
+ * de quién es.
+ */
 export function recursosTab(
   query: { tab?: string },
   canCoordinate: boolean,
+  canReadSongs = true,
 ): RecursosTab {
-  const tabs = recursosTabs(canCoordinate);
+  if (query.tab === "canciones") return "canciones";
+  const tabs = recursosTabs(canCoordinate, canReadSongs);
   return tabs.find((tab) => tab === query.tab) ?? tabs[0];
 }
 

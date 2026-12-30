@@ -41,6 +41,7 @@ import {
   withScope,
 } from "@/lib/cronograma-header";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { loadLedDrafts } from "@/lib/agenda/led-draft";
 export const metadata = { title: "Cronograma" };
 // Remembered for these seconds: coming back is immediate (DESIGN.md).
 export const unstable_dynamicStaleTime = 30;
@@ -88,12 +89,16 @@ export default async function Schedule({
   if (filters.q) query = query.ilike("title", `%${escapeSearch(filters.q)}%`);
   if (scopeIds?.length) query = query.in("id", scopeIds);
   const start = (filters.page - 1) * pageSize;
+  // The drafts a team Responsable may read go among the upcoming ones, by date,
+  // so every page is cut after joining both.
+  const upcoming = filters.view === "upcoming";
+  const from = upcoming ? 0 : start;
   // The number of «Mías» is only drawn: the coverage below does not wait for it.
   const mineCountRead = mineRead.then((ids) =>
     ids ? countUpcoming(a.client, a.orgId, filters.today, ids) : null,
   );
   warm(mineCountRead);
-  const [rows, permission, noteTeams, upcomingCount] = await Promise.all([
+  const [rows, permission, noteTeams, visibleCount, led] = await Promise.all([
     // A pill with no meetings of its own needs no list to know it is empty.
     scopeIds && scopeIds.length === 0
       ? Promise.resolve({ data: [] as never[], error: null })
@@ -103,16 +108,51 @@ export default async function Schedule({
             ascending: filters.view === "upcoming",
           })
           .order("id")
-          .range(start, start + pageSize),
+          .range(from, start + pageSize),
     permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
     permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
     countUpcoming(a.client, a.orgId, filters.today),
+    upcoming ? loadLedDrafts(a.client, a.orgId) : [],
   ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
   // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
-  const listed = rows.data?.slice(0, pageSize) ?? [];
+  const drafts = permission.data ? [] : led;
+  const upcomingCount =
+    visibleCount === null ? null : visibleCount + drafts.length;
+  const search = filters.q.toLowerCase();
+  const seen = new Set((rows.data ?? []).map((m) => m.id));
+  const readOnly = new Set<string>();
+  const shownDrafts =
+    scope === "all" && ["all", "draft"].includes(filters.status)
+      ? drafts.filter(
+          (d) => !seen.has(d.id) && d.title.toLowerCase().includes(search),
+        )
+      : [];
+  for (const draft of shownDrafts) readOnly.add(draft.id);
+  const found = [
+    ...(rows.data ?? []),
+    ...shownDrafts.map((d) => ({
+      id: d.id,
+      title: d.title,
+      date: d.date,
+      start_local_time: d.startLocalTime,
+      status: "draft",
+      version: 0,
+      draft_revision_id: null,
+      published_revision_id: null,
+    })),
+  ];
+  if (shownDrafts.length)
+    found.sort(
+      (x, y) =>
+        x.date.localeCompare(y.date) ||
+        (x.start_local_time ?? "~").localeCompare(y.start_local_time ?? "~") ||
+        x.id.localeCompare(y.id),
+    );
+  const page = found.slice(start - from, start - from + pageSize + 1);
+  const listed = page.slice(0, pageSize);
   const [teamLeader, faces, live, mineCount] = await Promise.all([
     permission.data
       ? false
@@ -134,13 +174,13 @@ export default async function Schedule({
     // A meeting that already started live is frozen: the database refuses to
     // cancel it, so the list must not offer it. A failed read keeps the button;
     // the action then explains the refusal.
-    rows.data?.length
+    page.length
       ? a.client
           .from("meeting_live_state")
           .select("meeting_id, status")
           .in(
             "meeting_id",
-            rows.data.map((row) => row.id),
+            page.map((row) => row.id),
           )
       : null,
     mineCountRead,
@@ -148,7 +188,7 @@ export default async function Schedule({
   const editableTeams = z
     .array(z.object({ id: z.uuid(), name: z.string() }))
     .parse(noteTeams.data ?? []);
-  const hasRows = Boolean(rows.data?.length);
+  const hasRows = page.length > 0;
   // With nothing to search, the search box and «Filtros» are noise (DESIGN.md,
   // Cronograma): show them only when there are rows or a filter/page is active.
   const showFilters =
@@ -180,7 +220,7 @@ export default async function Schedule({
   let meetingCount: number | null = null;
   if (
     permission.data &&
-    !rows.data?.length &&
+    !hasRows &&
     filters.view === "upcoming" &&
     scope === "all" &&
     !filters.q &&
@@ -400,7 +440,9 @@ export default async function Schedule({
                     const cancellable = open && !startedLive.has(m.id);
                     const live = m.published_revision_id && !cancelled;
                     const teamContent =
-                      open && !permission.data ? editableTeams : [];
+                      open && !permission.data && !readOnly.has(m.id)
+                        ? editableTeams
+                        : [];
                     const hasMenu = permission.data
                       ? open || live || cancellable
                       : teamContent.length > 0 || live;
@@ -518,7 +560,7 @@ export default async function Schedule({
               </section>
             ))}
           </div>
-          {!rows.data?.length &&
+          {!hasRows &&
             (filters.q || filters.status !== "all" ? (
               <EmptyState
                 title="No hay reuniones con esos filtros"
@@ -578,7 +620,7 @@ export default async function Schedule({
                 hint="Acá van a aparecer las reuniones que ya pasaron."
               />
             ))}
-          {(filters.page > 1 || (rows.data?.length ?? 0) > pageSize) && (
+          {(filters.page > 1 || page.length > pageSize) && (
             <nav
               className="schedule-pagination"
               aria-label="Paginación de reuniones"
@@ -592,7 +634,7 @@ export default async function Schedule({
                 </Link>
               )}
               <span>Página {filters.page}</span>
-              {(rows.data?.length ?? 0) > pageSize && (
+              {page.length > pageSize && (
                 <Link
                   className="button button-outline"
                   href={href({}, filters.page + 1)}

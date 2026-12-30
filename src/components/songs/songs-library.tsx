@@ -98,6 +98,19 @@ export const loadSongPermissions = cache(async () => {
   ]);
 });
 
+/** Whether the library opens for this person; a failed read is not a refusal. */
+export function readsSongLibrary([read, leads, music, library]: Awaited<
+  ReturnType<typeof loadSongPermissions>
+>) {
+  return (
+    Boolean(read.error) ||
+    Boolean(read.data) ||
+    leads.data === true ||
+    Boolean(music.data) ||
+    library.data === true
+  );
+}
+
 /**
  * Pestaña «Canciones» de «Recursos»: la biblioteca de siempre y, en cada ficha
  * (7.3, tramo 1), letra, YouTube, Spotify, BPM e historial de reuniones. Lee con
@@ -113,9 +126,9 @@ export async function SongsLibrary({
 }) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const [read, leads, music, library, remove] = await loadSongPermissions();
-  const { data: canRead, error: permissionError } = read;
-  const leadsRead = leads.data;
+  const permissions = await loadSongPermissions();
+  const [read, , music, library, remove] = permissions;
+  const permissionError = read.error;
   const canWrite = music.data;
   const libraryWrite = library.data;
   const canDeleteSong = remove.data;
@@ -248,15 +261,15 @@ export async function SongsLibrary({
       )}
     </>
   );
-  if (!canRead && leadsRead !== true && !canLoad)
+  if (!readsSongLibrary(permissions))
     return (
       <>
         <h2>Canciones</h2>
         {flash}
         {addPanel}
         <p className="notice">
-          Para Coordinación, Admin y Responsables. Tus canciones están en cada
-          reunión.
+          Para Coordinación, Admin, Responsables, Música y Multimedia. Tus
+          canciones están en cada reunión.
         </p>
       </>
     );
