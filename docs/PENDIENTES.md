@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 236 abiertos: 7 en «Ahora», 3 por decidir, 155 de código, 47 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 238 abiertos: 7 en «Ahora», 3 por decidir, 155 de código, 49 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -10,7 +10,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página; mientras sea privada, los testers no la pueden abrir. Le faltan tres recorridos: cargar una canción, invitar con enlace o QR y abrir el enlace público sin cuenta. (guía visual, 29/12/2026)
 - [ ] Reunión de prueba para los testers (domingo 3/1/2027, ya publicada en la app real): el propietario decidió moverla y falta que elija la fecha (29/12/2026). Asignarle un puesto a cada uno, porque un integrante sin puesto no la ve. Al terminar, cancelarla y decidir si se borran los ejemplos que se cargaron: siete funciones de equipo, dos canciones, un mensaje y un anuncio. (testers, 27/12/2026)
-- [ ] Marca propia (logo e ícono; el nombre ya es «Crono US», 21/12/2026): es lo próximo, pedido por el propietario el 28/12/2026. Hoy las pantallas usan el reloj de la biblioteca de íconos y ninguna usa el símbolo de `design/logo/`. Con el logo se decide también si los íconos de la app instalada y los correos, que siguen en ciruela, pasan a Tinta. (opción 9 del lienzo de mejoras visuales, 07/12/2026; diseño Tinta, 28/12/2026)
+- [ ] Marca propia (logo e ícono; el nombre ya es «Crono US», 21/12/2026): es lo próximo, pedido por el propietario el 28/12/2026. Hoy las pantallas usan el reloj de la biblioteca de íconos y ninguna usa el símbolo de `design/logo/`. El ícono de la app instalada y los correos ya están en Tinta (30/12/2026); con el logo cambia el reloj. (opción 9 del lienzo de mejoras visuales, 07/12/2026; diseño Tinta, 28/12/2026)
 - [ ] Velocidad: medir en el celular, con sesión, la entrada a Inicio después de publicar la comprobación de sesión en paralelo. Antes de ese cambio: 2,1 a 2,5 s tras unos 5 minutos sin uso. Desde el 30/12/2026 Supabase tampoco se duerme: la medida incluye las dos mejoras. (velocidad, 27/12/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md): un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
 - [ ] Seguir con lo que encontró la pasada en el celular: los cinco puntos de prioridad alta están hechos (25/12/2026) y quedan los de prioridad media y baja, en «Pasada en el celular (25/12/2026)». Falta ver los cinco en un teléfono real, sobre todo el teclado. Resultado: [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado). (pasada en el celular, 25/12/2026)
@@ -235,7 +235,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
-### En el Android (Samsung S23) (13)
+### En el Android (Samsung S23) (14)
 
 - [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace y con la tarjetita («Te invitaron a un equipo en Crono US»); y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
 - [ ] Escenario con el celular acostado de verdad y en una sala a oscuras, y el ícono de un equipo listo en Inicio. El propietario ya vio el resto del diseño Tinta en su S23, en la app publicada (29/12/2026). (diseño Tinta, 28/12/2026)
@@ -250,6 +250,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Tocar un día vacío del calendario de escritorio y ver los acordes en escritorio: en el teléfono no aplica. (Cierre del 10/12/2026, PR #352–#358)
 - [ ] Relevamiento de UI (capturas). (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Mirar esqueletos y fundidos de la tanda de fluidez ([PLAN-FLUIDEZ](PLAN-FLUIDEZ.md)). (prueba de fluidez, 15/12/2026) El 25/12/2026 no se pudo juzgar con capturas: hay que mirarlo en la mano.
+- [ ] «Compartir programa»: mandar el PDF por WhatsApp y ver si llega con «reunión · día, hora»; WhatsApp puede descartar el texto. Y ver un correo en Tinta en Gmail, claro y oscuro, y que el ícono de la app instalada cambie a tinta (Android puede tardar). (un solo estilo para los mensajes, 30/12/2026)
 
 ### En un iPhone (4)
 
@@ -293,12 +294,13 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] «Enlace para esta persona» y su código QR: probarlos de punta a punta con una cuenta real. (deudas técnicas, 25/12/2026)
 - [ ] Respaldo diario de la base real: comprobar que la copia también llega fuera de la Mac, explicar en [RECUPERACION](RECUPERACION.md) cómo se restaura y decidir si suma los archivos subidos (hoy guarda solo los datos). (respaldo, 26/12/2026)
 
-### En paneles externos (Supabase, Brevo, Google) (4)
+### En paneles externos (Supabase, Brevo, Google) (5)
 
 - [ ] Confirmar en Brevo qué código devuelve cuando se acaba el crédito: la app frena la cola con 401, 402 y 403 sin haberlo visto en un caso real. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 - [ ] Supabase real, «Max rows» (Project Settings › API): confirmar que es 1000. Con un valor menor, las listas largas seguirían cortadas sin aviso (`PAGE_SIZE` en `src/lib/read-all.ts`). (deuda técnica, 24/12/2026)
 - [ ] Supabase real: confirmar que corre el borrado diario de los registros de correo de más de 90 días. (retención de correos, 22/12/2026)
+- [ ] Supabase real, Authentication › Emails: cargar las cuatro plantillas en Tinta de `supabase/templates/` (invitación, confirmar correo, contraseña nueva y contraseña cambiada). Hasta entonces salen en ciruela. (un solo estilo para los mensajes, 30/12/2026)
 
 ## Pruebas y deuda técnica
 

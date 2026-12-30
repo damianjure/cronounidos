@@ -43,7 +43,7 @@ describe("Preguntar a N personas", () => {
       roles: [],
     };
     const first = assignmentMail(message, "https://x.invalid");
-    expect(first.subject).toBe("¿Podés el domingo, 4 de enero?");
+    expect(first.subject).toBe("¿Podés el domingo 4 de enero?");
     expect(first.text).not.toContain("Es por");
     expect(
       assignmentMail({ ...message, roles: ["Bienvenida"] }, "https://x.invalid")

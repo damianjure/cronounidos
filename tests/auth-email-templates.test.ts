@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Account emails sent by Supabase Auth. They follow the approved email design
-// (DESIGN.md › Correos): table layout, coloured cells with bgcolor, a graphite
-// band for account and security, plum only on the primary button and links.
+// (DESIGN.md › Correos): table layout, coloured cells with bgcolor and
+// the ink band, button and links of every other mail.
 const read = (name: string) =>
   readFileSync(`supabase/templates/${name}.html`, "utf8");
 
@@ -30,7 +30,7 @@ const templates = {
   },
 } as const;
 
-describe.each(Object.entries(templates))("%s.html", (name, t) => {
+describe.each(Object.entries(templates))("%s.html", (_name, t) => {
   it("is Spanish, has a preview line and dark-mode hints", () => {
     expect(t.html).toContain('lang="es"');
     expect(t.html).toContain("display:none");
@@ -44,11 +44,8 @@ describe.each(Object.entries(templates))("%s.html", (name, t) => {
     expect(t.html).not.toMatch(/<div[^>]*background/);
   });
 
-  it("uses the graphite band for account emails, plum for the invitation", () => {
-    const band = name === "invite" ? "#71435e" : "#24232b";
-    expect(t.html).toMatch(
-      new RegExp(`<td[^>]*bgcolor="${band}"[^>]*>\\s*<table`),
-    );
+  it("uses the ink band", () => {
+    expect(t.html).toMatch(/<td[^>]*bgcolor="#1b1b1f"[^>]*>\s*<table/);
   });
 
   it("loads nothing from outside and needs no CSS classes", () => {

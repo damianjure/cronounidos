@@ -78,7 +78,7 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
     "textContent",
     "to",
   ]);
-  expect(body.subject).toBe("Tu feedback en Crono US");
+  expect(body.subject).toBe("Te piden tu opinión");
   const html = body.htmlContent as string;
   expect(html).toContain('lang="es"');
   expect(html).toContain(">Te piden tu opinión</h1>");
@@ -90,9 +90,9 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
     "Las leés vos y Admin. Si mencionás con @ a un Responsable o a un equipo, también esas personas.",
   );
   expect(html).toMatch(
-    /bgcolor="#f0f2f5"[^>]*>[^]*?Tus respuestas son privadas/,
+    /bgcolor="#f1f1f3"[^>]*>[^]*?Tus respuestas son privadas/,
   );
-  expect(html).toContain('bgcolor="#71435e"');
+  expect(html).toContain('bgcolor="#1b1b1f"');
   expect(html).not.toMatch(/display:\s*flex/);
   expect(html).not.toMatch(/<div[^>]*background/);
   expect(JSON.stringify(body)).not.toMatch(
