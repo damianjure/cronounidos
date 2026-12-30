@@ -26,6 +26,14 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **29/12 · Siete arreglos del recorrido por rol** (esperan publicación; seis migraciones, de `20270218140200` a `20270218140660`, que van antes que la app):
+  - Si un envío falla por la conexión o el servidor, lo escrito queda y se puede reintentar.
+  - El programa paralelo se abre, se sigue en vivo y se cancela desde su reunión.
+  - Quien invitó a un ensayo, propuso un reemplazo o propuso una tarea recibe un aviso con la respuesta, si todavía puede abrir esa reunión.
+  - Quien ofrece el control de En vivo ve si no lo tomaron.
+  - No se puede mandar un pedido ni invitar a un ensayo a un equipo donde nadie lo recibiría; la base también lo rechaza (`CU540`).
+  - Quien pide sumarse a un equipo recibe la respuesta y puede volver a pedir; el Responsable contesta desde la Bandeja.
+  - Contenidos muestra las canciones sin enlace a quien no puede abrir el setlist.
 - **29/12 · Solo Admin nombra Responsables** (migración `20270218140100`): el Coordinador ya no nombra, quita ni invita Responsables, tampoco en los equipos que gestiona; sigue invitando Integrantes y Pastor. «Agregar persona» le ofrece «Invitar a Pastor», sin elegir el acceso. Probado como Coordinador y Admin en la copia local a 360 px, claro y oscuro; falta un celular real.
 - **29/12 · Menos carga y un solo camino** (entregas 7 a 9 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); cinco migraciones, de `20270218135700` a `20270218140000`): la ficha de la actividad muestra solo lo de su tipo; las canciones se cargan únicamente en el Setlist, con los grupos y especiales ahí mismo; «Agregar persona» es una sola hoja y, si no es tu equipo, lo confirma el Responsable. Con esto quedan publicadas las nueve entregas. Probado por rol en la copia local a 360 px; falta un celular real.
 - **29/12 · Cada cosa le llega a quien corresponde** (entregas 2 a 6 del [plan antes de los testers](PLAN-ANTES-DE-TESTERS.md); diez migraciones, de `20270218132500` a `20270218135200`; PR 666): el pedido de un puesto va solo al Responsable y se cierra al cubrirse; el Responsable lee siempre las notas y los mensajes a su equipo; Disponibilidad no pregunta a quien ya tiene puesto y avisa una sola vez; una baja es un aviso por persona; la ficha muestra cumpleaños, nota interna y estado de la invitación. Probado por rol en la copia local a 360 px; falta un celular real.

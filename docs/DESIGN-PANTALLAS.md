@@ -609,6 +609,8 @@ Aprobada con [wireframe-reunion-por-momento](https://github.com/damianjure/Crono
 - **Indicaciones de todos los equipos en la pestaña En vivo (20/12/2026, propietario):** quien planifica y recibe las de más de un equipo (Coordinación y Admin) ve la general, «Sigue» y «Abrir el control» (botón de contorno a todo el ancho), y debajo «Indicaciones por equipo · N» plegado. Al abrirlo hay **un recuadro por equipo**, con su nombre y la parte delante de cada indicación. Es la excepción pedida a «sin tarjeta dentro de tarjeta»: sin borde no se distinguía dónde termina un equipo. Quien sirve y el Responsable de equipo siguen viendo las suyas abiertas.
 - **Cierre** reúne Resumen (quien planifica) y Participación (al terminar). «Confirmaciones» ya no está en la reunión: en Puestos se llama «Ver respuestas».
 - Los momentos se ven según lo que cada rol ya veía: En vivo si está publicada (o quien planifica), Cierre para quien planifica o al terminar.
+- **A la misma hora (29/12/2026):** la tarjeta nombra los programas paralelos que la persona puede abrir, con «Servís acá» y «En curso» cuando corresponde. Los que no puede ver se cuentan como «Otra actividad en curso», sin el nombre. El programa paralelo tiene su propio «Iniciar en vivo» y su «Cancelar».
+
 #### Estados de carga de la reunión (etapa 1.2)
 
 En Personas, En vivo y Cierre, una carga fallida de la navegación muestra «No se pudo cargar» con «Reintentar», que vuelve a consultar la ruta actual. Si la reunión está visible en la iglesia actual pero falta permiso para esa pantalla, se usa «No tenés acceso a esto» con «Volver a Inicio». Si no hay una reunión visible de esa iglesia, se mantiene «No encontramos esta reunión», sin distinguir si pertenece a otra iglesia. El encabezado compartido puede mostrar su propio error de carga sin cambiar los permisos ni reemplazar la página. Se reutilizan `ErrorState` y `AccessDenied`, sin clases ni tokens nuevos.
@@ -1282,6 +1284,10 @@ Aprobado por el propietario el 18/12/2026 sobre boceto (`docs/wireframes/publica
 
 ## Parte 8 · En vivo
 
+### En vivo: respuesta a la oferta del control — 29/12/2026
+
+Quien ofrece el control ve cómo terminó la oferta en un cartel sobre la actividad en curso: «Laura no puede tomar el control ahora. Seguís vos.», o que nadie contestó. Trae «Ofrecer de nuevo» y «Entendido», que lo saca y no vuelve al recargar.
+
 ### En vivo en franjas — 28/12/2026
 
 Aprobado por el propietario sobre bocetos. Reemplaza la tarjeta violeta de «Ahora» y el pliegue único de «Después» (17/12/2026). Los permisos no cambian.
@@ -1731,6 +1737,10 @@ Entregas 2 y 3 del [plan](PLAN-ANTES-DE-TESTERS.md).
 - **Pedido de un puesto:** la tarjeta lleva «Elegir quién», que abre los puestos de esa reunión, además de la respuesta escrita. Cubierto el puesto, sale de «Responder» y quien lo pidió lee «Puesto cubierto: Bajo en Música.».
 - **La respuesta se lee en el aviso**, no la pregunta.
 - **Nota a un equipo sin nadie ese día:** antes de enviar dice «Nadie de Sonido tiene puesto ese día. La lee su Responsable.». Si no hay Responsable con cuenta, que no la va a leer nadie.
+
+**Equipos que no pueden recibir (29/12/2026).** Un equipo que no puede recibir sigue en la lista, marcado con el motivo («nadie con cuenta» o «nadie puede responder»). Al elegirlo se explica por qué y se apaga el botón.
+
+**Pedir sumarse a un equipo (29/12/2026).** En Mi cuenta › Equipos y función cada pedido dice a quién espera o que no se aceptó; en ese caso ofrece «Volver a pedir». El Responsable lo aprueba o rechaza desde Bandeja › Responder, y la persona recibe el aviso.
 
 ### Disponibilidad del equipo (aprobado el 29/12/2026)
 
