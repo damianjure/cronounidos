@@ -411,6 +411,16 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - Para apagarla: `select cron.unschedule('crono-unidos-keep-awake');`.
 - Pruebas: `tests/integration/keep-app-awake.test.ts`.
 
+## Despertar a Supabase y limpiar el historial de tareas (migración `20270218141000`, aplicada al Supabase real el 30/12/2026)
+
+- `private.keep_supabase_awake()` pide `/auth/v1/health` una vez por minuto (trabajo `crono-unidos-keep-supabase-awake`). Lo que se duerme es la puerta de entrada: en 24 horas de registros, comprobar la sesión tardó unos 750 ms tras dos minutos o más sin pedidos (5 casos), unos 320 con pausas de 15 a 60 s (6 casos) y 32 en uso seguido. No lee datos.
+- Medida en la base real y límites: [PERFORMANCE](PERFORMANCE.md).
+- **No hace nada sin dos valores en Vault (cargados el 30/12/2026):** `crono_unidos_supabase_url` (`https://<proyecto>.supabase.co`, sin barra final) y `crono_unidos_supabase_publishable_key` (la pública, `sb_publishable_…`). Rechaza cualquier otra dirección y cualquier clave que no sea la pública.
+- `private.purge_cron_history()` borra cada día a las 03:45 (Buenos Aires) las ejecuciones de pg_cron de más de siete días (trabajo `crono-unidos-cron-history`). pg_cron no lo hace solo: el 30/12/2026 ocupaban 39 de los 68 MB de la base. La migración además achica la tabla una vez; lo anterior a siete días no se recupera. Una ejecución sin ninguna fecha no se borra (en la base real había cero).
+- Costo en el plan gratis: los pedidos no tienen límite; unos 43.000 por mes.
+- Solo las corre el dueño de la base. Para apagarlas: `select cron.unschedule('crono-unidos-keep-supabase-awake');` y `select cron.unschedule('crono-unidos-cron-history');`.
+- Pruebas: `tests/integration/keep-supabase-awake.test.ts`. PGlite no trae pg_cron: los trabajos se probaron en una base descartable con pg_cron 1.6.4, sin internet.
+
 ## Lectura para una pantalla externa (migración `20270218132400`, 28/12/2026, aplicada)
 
 La usa `GET /api/pantalla/reunion`, que consulta ProDeck. Sigue el modelo del calendario suscripto.

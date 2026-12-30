@@ -67,7 +67,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 ## Fundamentos visuales
 
-Identidad vigente: **Tinta** (propietario, 28/12/2026; reemplaza «Grafito y Ciruela, ajustada»). Botones, selección y tarjetas destacadas en tinta; el color queda para los equipos y los estados. La franja del ingreso es una tarjeta de tinta más y sus caras llevan el color de su equipo. Los íconos y los correos siguen en ciruela hasta que se decida el logo.
+Identidad vigente: **Tinta** (propietario, 28/12/2026; reemplaza «Grafito y Ciruela, ajustada»). Botones, selección y tarjetas destacadas en tinta; el color queda para los equipos y los estados. La franja del ingreso es una tarjeta de tinta más y sus caras llevan el color de su equipo. Los correos también van en tinta (30/12/2026). Los íconos siguen en ciruela hasta que se decida el logo.
 
 Fuente de la app: Nunito Sans (`--font-ui`), con números tabulares para horas, duraciones, porcentajes y cronómetros. El reloj y los títulos de En vivo y Escenario van en Nunito redondeada, peso 700 (`--font-live`).
 
