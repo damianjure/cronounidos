@@ -104,6 +104,13 @@ export function editorSteps(done: number): TourStep[] {
       target: ['[data-tour="publish"]'],
       progress: at(3),
     },
+    // Who cannot publish has this button instead.
+    {
+      title: "Enviala a revisión",
+      text: "La publica otra persona, después de revisarla.",
+      target: ['[data-tour="review"]'],
+      progress: at(3),
+    },
   ];
 }
 

@@ -196,7 +196,6 @@ export function NewMeetingForm({
     oneQuestion,
     hasTeams: teams.length > 0,
     startNow: startTour,
-    answerFrom: state,
   });
   // Where the proposal comes from, said only while it is still untouched.
   const proposed = path === "blank" ? blank : null;

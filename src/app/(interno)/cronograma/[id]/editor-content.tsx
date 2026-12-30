@@ -319,7 +319,7 @@ export async function EditorContent({
     <>
       <WorshipViewProvider value={worship}>
         <SetlistProvider value={setlist}>
-          <EditorTour />
+          <EditorTour justCreated={!!query.creada} />
           <MeetingEditor
             backLink={
               <MeetingBack

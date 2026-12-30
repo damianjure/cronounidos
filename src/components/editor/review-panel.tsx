@@ -116,6 +116,7 @@ export function ReviewPanel({
         <>
           {/* The publisher's button is not shown: this is the main action. */}
           <Button
+            data-tour="review"
             variant={state.submitDisabled ? "outline" : "default"}
             disabled={state.submitDisabled || working}
             onClick={() => void send()}

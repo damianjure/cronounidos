@@ -15,6 +15,7 @@ import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 import {
   continueTour,
   createSteps,
+  editorSteps,
   endTour,
   leaveForEditor,
   markTourSeen,
@@ -111,4 +112,12 @@ it("goes on in the editor only after creating from the tour", () => {
 
 it("can always be opened from «Cómo funciona»", () => {
   expect(form().split("<details").at(-1)).toContain("Mostrarme paso a paso");
+});
+
+it("ends on «Publicar», or on «Enviar a revisión» for who cannot publish", () => {
+  const last = editorSteps(5).filter((s) => s.progress === "Recorrido: 8 de 8");
+  expect(last.map((s) => s.target[0])).toEqual([
+    '[data-tour="publish"]',
+    '[data-tour="review"]',
+  ]);
 });

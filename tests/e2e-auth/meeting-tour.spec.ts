@@ -116,6 +116,17 @@ test("el recorrido acompaña a crear una reunión y sigue en el editor", async (
     page.getByRole("heading", { name: "Actividades", exact: true }),
   ).toBeVisible();
   await expect(card).toHaveCount(0);
+
+  // A mark left by a tour that did not end here (a series) starts nothing.
+  await page.evaluate(() => sessionStorage.setItem("crono:meeting-tour", "5"));
+  await page.goto(new URL(page.url()).pathname);
+  await expect
+    .poll(() =>
+      page.evaluate(() => sessionStorage.getItem("crono:meeting-tour")),
+    )
+    .toBeNull();
+  await expect(card).toHaveCount(0);
+
   await page.goto("/cronograma/nueva");
   await expect(page.getByRole("button", { name: /^En blanco/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Mostrame" })).toHaveCount(0);
@@ -133,7 +144,18 @@ test("el recorrido acompaña a crear una reunión y sigue en el editor", async (
 test("el enlace de Ayuda abre el recorrido ya empezado", async ({ page }) => {
   await login(page);
   await page.goto("/cronograma/nueva?recorrido=1");
-  await expect(page.locator(".tour-card")).toContainText("Recorrido: 1 de 8");
+  const card = page.locator(".tour-card");
+  await expect(card).toContainText("Recorrido: 1 de 8");
+
+  // Escape closes the sheet first, and the tour only when nothing is over it.
+  await page.getByRole("button", { name: /^Copiar una reunión/ }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mostrame" })).toHaveCount(0);
 });
 
 test("copiar son seis pasos, abre su ventana, y se puede salir a la mitad", async ({
@@ -157,6 +179,12 @@ test("copiar son seis pasos, abre su ventana, y se puede salir a la mitad", asyn
   await page.emulateMedia({ colorScheme: "dark" });
   await page.screenshot({ path: info.outputPath("copiar-oscuro.png") });
   await page.emulateMedia({ colorScheme: "light" });
+
+  // What no step points at still works while the tour is on.
+  const title = page.getByRole("textbox", { name: "Título" });
+  await title.fill(`Copia ${info.project.name}`);
+  await title.press("ArrowLeft");
+  await expect(card).toContainText("Recorrido: 3 de 6");
 
   // Left halfway, what was typed stays and the editor opens without the tour.
   await card.getByRole("button", { name: "Salir del recorrido" }).click();

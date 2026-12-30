@@ -49,6 +49,11 @@ export function useTour(
           stagePadding: 6,
           stageRadius: 14,
           disableActiveInteraction: lookOnly,
+          // The rest is dimmed but works: a field no step points at (repeat,
+          // the title of a copy) can still be changed.
+          allowPageInteraction: !lookOnly,
+          // Its arrows would also move while writing; Escape is below.
+          allowKeyboardControl: false,
           popoverClass: "tour-card",
           showProgress: true,
           prevBtnText: "Atrás",
@@ -57,7 +62,7 @@ export function useTour(
           closeBtnLabel: "Salir del recorrido",
           steps: shown.map((step, n) => ({
             element: () => find(step) ?? document.body,
-            allowedElements: step.byHand ? ".source-card, dialog" : undefined,
+            allowedElements: step.byHand ? ".source-card" : undefined,
             popover: {
               title: step.title,
               description: step.text,
@@ -99,7 +104,15 @@ export function useTour(
         if (!left) ended();
       },
     );
+    // The Escape of an open sheet belongs to the sheet.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || document.querySelector("dialog[open]"))
+        return;
+      ended();
+    };
+    document.addEventListener("keydown", onKey);
     return () => {
+      document.removeEventListener("keydown", onKey);
       left = true;
       stop?.();
     };
