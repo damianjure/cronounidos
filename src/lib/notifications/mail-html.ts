@@ -1,17 +1,16 @@
-// HTML version of the notice emails, in the approved «Banda ciruela» design
+// HTML version of the notice emails, in the approved «Tinta» design
 // (DESIGN.md › Correos, mocks in docs/correos/). Gmail for Android shapes it:
 // tables only, background colors on the cells, no flex, no images, no classes.
 // Mail clients take no CSS variables, so the approved mail palette is spelled
 // out here (DESIGN.md › Correos); tests/design-tokens.test.ts exempts this file.
-const PLUM = "#71435e";
-const GRAPHITE = "#24232b";
-const SOFT = "#504953";
-const BOX = "#f0f2f5";
-const ON_BAND = "#f7f5f5";
-const LINE = "#c6c1ca";
-const OUTLINE = "#756d79";
-const CHIP = "#e0dde2";
-const PAGE = "#e2e6eb";
+const INK = "#1b1b1f";
+const SOFT = "#4c4c54";
+const BOX = "#f1f1f3";
+const ON_BAND = "#ffffff";
+const LINE = "#d0d0d5";
+const OUTLINE = "#4c4c54";
+const CHIP = "#dadade";
+const PAGE = "#e7e7ea";
 const CARD = "#ffffff";
 const font = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
@@ -72,7 +71,6 @@ export type MailBlock =
 
 export type MailHtmlInput = {
   preheader: string;
-  band?: "plum" | "graphite";
   // The small line in the band, after «Crono US · ».
   kicker: string;
   title: string;
@@ -102,7 +100,7 @@ const table = (inner: string, style = "") =>
 const cell = (bg: string, style: string, inner: string) =>
   `<td bgcolor="${bg}" style="background-color: ${bg}; ${style}">${inner}</td>`;
 const link = (href: string, text: string, extra = "") =>
-  `<a href="${esc(href)}" style="color: ${PLUM}; text-decoration: underline; font-weight: 600;${extra}">${esc(text)}</a>`;
+  `<a href="${esc(href)}" style="color: ${INK}; text-decoration: underline; font-weight: 600;${extra}">${esc(text)}</a>`;
 
 function block(b: MailBlock) {
   if (b.kind === "p")
@@ -119,7 +117,7 @@ function block(b: MailBlock) {
     );
   if (b.kind === "steps") {
     const row = (i: number, step: { title: string; text: string }) =>
-      `<tr><td valign="top" width="26" style="width: 26px; padding: 12px 0 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}"><span style="width: 26px; height: 26px; border-radius: 13px; background: ${CHIP}; color: ${GRAPHITE}; font-weight: 700; font-size: 14px; display: inline-block; text-align: center; line-height: 26px">${i + 1}</span></td><td valign="top" style="padding: 12px 16px 12px 12px;${i ? ` border-top: 1px solid ${LINE};` : ""} font-size: 16px; line-height: 1.4"><strong>${esc(step.title)}</strong>${step.text ? `<br><span style="color: ${SOFT}; font-size: 14px;">${esc(step.text)}</span>` : ""}</td></tr>`;
+      `<tr><td valign="top" width="26" style="width: 26px; padding: 12px 0 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}"><span style="width: 26px; height: 26px; border-radius: 13px; background: ${CHIP}; color: ${INK}; font-weight: 700; font-size: 14px; display: inline-block; text-align: center; line-height: 26px">${i + 1}</span></td><td valign="top" style="padding: 12px 16px 12px 12px;${i ? ` border-top: 1px solid ${LINE};` : ""} font-size: 16px; line-height: 1.4"><strong>${esc(step.title)}</strong>${step.text ? `<br><span style="color: ${SOFT}; font-size: 14px;">${esc(step.text)}</span>` : ""}</td></tr>`;
     return `<p style="margin: 20px 0 0; font-size: 14px; font-weight: 600; color: ${SOFT}; letter-spacing: 0.05em">${esc(b.label)}</p>${table(
       `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.items.map((step, i) => row(i, step)).join("")}</table>`)}</tr>`,
       " margin-top: 8px; border-radius: 12px",
@@ -169,7 +167,7 @@ function block(b: MailBlock) {
 
 function secondary(a: { label: string; href: string }) {
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin-top: 12px"><tr><td>${table(
-    `<tr><td bgcolor="${CARD}" align="center" style="background-color: ${CARD}; border-radius: 8px;"><a href="${esc(a.href)}" style="text-align: center; color: ${GRAPHITE}; border: 1px solid ${OUTLINE}; text-decoration: none; font-weight: 600; font-size: 16px; padding: 13px 8px; border-radius: 8px; display: block; background-color: ${CARD}">${esc(a.label)}</a></td></tr>`,
+    `<tr><td bgcolor="${CARD}" align="center" style="background-color: ${CARD}; border-radius: 8px;"><a href="${esc(a.href)}" style="text-align: center; color: ${INK}; border: 1px solid ${OUTLINE}; text-decoration: none; font-weight: 600; font-size: 16px; padding: 13px 8px; border-radius: 8px; display: block; background-color: ${CARD}">${esc(a.label)}</a></td></tr>`,
   )}</td></tr></table>`;
 }
 
@@ -177,12 +175,11 @@ function action(a: NonNullable<MailHtmlInput["action"]>) {
   if (a.kind === "link")
     return `<p style="margin: 20px 0 0; font-size: 16px">${link(a.href, a.label)}</p>`;
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin-top: 20px"><tr><td>${table(
-    `<tr><td bgcolor="${PLUM}" align="center" style="background-color: ${PLUM}; border-radius: 8px;"><a href="${esc(a.href)}" style="text-align: center; color: ${ON_BAND}; text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px 8px; border-radius: 8px; display: block; background-color: ${PLUM}">${esc(a.label)}</a></td></tr>`,
+    `<tr><td bgcolor="${INK}" align="center" style="background-color: ${INK}; border-radius: 8px;"><a href="${esc(a.href)}" style="text-align: center; color: ${ON_BAND}; text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px 8px; border-radius: 8px; display: block; background-color: ${INK}">${esc(a.label)}</a></td></tr>`,
   )}</td></tr></table>`;
 }
 
 export function mailHtml(m: MailHtmlInput) {
-  const band = m.band === "graphite" ? GRAPHITE : PLUM;
   const choose = link(
     `${m.origin}/cuenta?abrir=notificaciones`,
     "Elegir qué avisos recibir",
@@ -195,8 +192,8 @@ export function mailHtml(m: MailHtmlInput) {
   ).filter(Boolean);
   const prefs = links.length ? `<br>${links.join(" · ")}` : "";
   return `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(m.title)}</title></head><body style="margin:0;background:${PAGE};"><div style="display:none;max-height:0;overflow:hidden;">${esc(m.preheader)}</div><table role="presentation" align="center" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; max-width: 640px; width: 100%"><tr><td bgcolor="${PAGE}" style="margin: 0 auto; box-sizing: border-box; font-family: ${font}; color: ${GRAPHITE}; background-color: ${PAGE}"><div style="padding: 24px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; margin-left: auto; margin-right: auto; max-width: 560px; width: 100%; border-radius: 16px"><tr><td bgcolor="${CARD}" style="border-radius: 16px; overflow: hidden; background-color: ${CARD}">${table(
-    `<tr><td bgcolor="${band}" style="color: ${ON_BAND}; padding: 24px; border-radius: 16px 16px 0 0; background-color: ${band}"><span style="font-size: 14px; opacity: 0.9; display: block">Crono US · ${esc(m.kicker)}</span><h1 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 12px">${esc(m.title)}</h1>${m.subtitle ? `<span style="font-size: 20px; display: block; margin-top: 4px">${esc(m.subtitle)}</span>` : ""}</td></tr>`,
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(m.title)}</title></head><body style="margin:0;background:${PAGE};"><div style="display:none;max-height:0;overflow:hidden;">${esc(m.preheader)}</div><table role="presentation" align="center" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; max-width: 640px; width: 100%"><tr><td bgcolor="${PAGE}" style="margin: 0 auto; box-sizing: border-box; font-family: ${font}; color: ${INK}; background-color: ${PAGE}"><div style="padding: 24px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; margin-left: auto; margin-right: auto; max-width: 560px; width: 100%; border-radius: 16px"><tr><td bgcolor="${CARD}" style="border-radius: 16px; overflow: hidden; background-color: ${CARD}">${table(
+    `<tr><td bgcolor="${INK}" style="color: ${ON_BAND}; padding: 24px; border-radius: 16px 16px 0 0; background-color: ${INK}"><span style="font-size: 14px; opacity: 0.9; display: block">Crono US · ${esc(m.kicker)}</span><h1 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 12px">${esc(m.title)}</h1>${m.subtitle ? `<span style="font-size: 20px; display: block; margin-top: 4px">${esc(m.subtitle)}</span>` : ""}</td></tr>`,
     " border-radius: 16px 16px 0 0",
   )}<div style="padding: 4px 24px 24px">${m.blocks.map(block).join("")}${m.action ? action(m.action) : ""}${m.secondary ? secondary(m.secondary) : ""}${m.footnote ? `<p style="margin: 20px 0 0; font-size: 14px; line-height: 1.55; color: ${SOFT}">${esc(m.footnote)}</p>` : ""}</div></td></tr></table><div style="max-width: 560px; margin-left: auto; margin-right: auto; font-size: 14px; line-height: 1.5; color: ${SOFT}; text-align: center; margin-top: 20px">${esc(m.footer ?? "Te llega porque tenés una cuenta en Crono US.")}${prefs}</div></div></td></tr></table></body></html>`;
 }

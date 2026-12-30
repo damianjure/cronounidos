@@ -99,7 +99,7 @@ export async function checkOfflineBrowser(page, origin, prefix = "") {
   const ownCache = await page.evaluate(
     async (prefix) =>
       (await caches.keys()).includes(
-        `chrono-public-shell:${prefix ? "crono" : "root"}:v8`,
+        `chrono-public-shell:${prefix ? "crono" : "root"}:v9`,
       ),
     prefix,
   );

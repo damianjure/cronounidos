@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import sharp from "sharp";
 import manifest from "@/app/manifest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -58,4 +59,27 @@ it("los iconos «any» tienen esquinas transparentes y los de máscara no", () =
   expect(colorType("icon-512.png")).toBe(6);
   expect(colorType("maskable-512.png")).toBe(2);
   expect(colorType("apple-touch-icon.png")).toBe(2);
+});
+
+// The icons are pictures: a palette change does not reach them until
+// scripts/generate-app-icons.mjs runs again.
+it.each([
+  ["icon-192.png", 0.55],
+  ["icon-512.png", 0.55],
+  ["maskable-512.png", 0.45],
+  ["apple-touch-icon.png", 0.45],
+])("%s lleva la tinta y el reloj blanco del diseño", async (name, glyph) => {
+  const { data, info } = await sharp(`public/icons/${name}`)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number) => {
+    const i =
+      (Math.round(y * info.width) * info.width + Math.round(x * info.width)) *
+      info.channels;
+    return `#${data.subarray(i, i + 3).toString("hex")}`;
+  };
+  expect(at(0.5, 0.1)).toBe(designTokens.emphasis.bg);
+  // Top of the clock's circle: 2 of the 24 units of its drawing.
+  expect(at(0.5, 0.5 - glyph * (10 / 24))).toBe(designTokens.emphasis.fg);
 });

@@ -74,7 +74,7 @@ export function sendFeedbackEmail(
   return sendMail(
     job,
     {
-      subject: "Tu feedback en Crono US",
+      subject: "Te piden tu opinión",
       text: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/bandeja?tab=responder#feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.\n\nElegir qué avisos recibir: ${job.origin}/cuenta?abrir=notificaciones`,
       html: mailHtml({
         preheader:
