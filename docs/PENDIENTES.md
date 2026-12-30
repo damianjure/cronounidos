@@ -46,6 +46,7 @@ Origen: prueba local a 360 px con cuentas ficticias.
 - [ ] Baja · Completar perfil: «Tus equipos» queda pegado al botón «Guardar y continuar».
 - [ ] Baja · Permisos: quien es Responsable de un equipo podría aprobar por la base el pedido que otro hizo para sumarlo a él. La Bandeja no se lo ofrece; `resolve_team_request` no lo rechaza. Ya era así antes de esta tanda.
 - [ ] Baja · Si un Responsable pidió sumar a alguien y esa persona manda su propia lista de equipos sin ese, el pedido se cancela y quien lo hizo no se entera (`submit_my_team_requests`).
+- [ ] Baja · Bandeja: si alguien deja en vivo un puesto opcional y en ese equipo falta otro obligatorio con el mismo nombre, la fila de puestos sin cubrir puede esconder el obligatorio (`src/lib/bandeja-load.ts` los compara por nombre).
 - [ ] Baja · En vivo: si Admin ofrece un control que no tiene nadie, no ve si lo rechazaron; si lo tiene otra persona, la respuesta le llega a esa persona.
 
 ### Pasada en el celular (25/12/2026) (8)
