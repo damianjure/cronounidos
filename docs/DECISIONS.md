@@ -492,7 +492,7 @@ Aplicado también al aprobar (14/12/2026, `20270206100200`): quien tiene acceso 
 Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de producto nuevas):
 
 - **Repertorio por reunión, aparte del editor:** vive en tablas propias keyed por `meeting_blocks.client_key`, así sobrevive a cada revisión del editor. Integrarlo al programa principal y al vivo es del paso 6.
-- **Qué ve cada quien:** cualquier miembro de Música (incluido Solo ve) ve el borrador (canciones, orden, tonos, letras y playlist); cifrados y notas internas solo los ven quienes escriben en Música (Responsable, Colabora) y Admin, igual que en `song_private`. Cualquier miembro de Multimedia ve canción y letra «En preparación», sin cifrados, notas, tonos ni playlist. El resto de la audiencia de la reunión ve solo la copia compartida. Pertenecer a un área sin estar en la reunión no abre la copia (A27), salvo Multimedia, que es el destinatario del material.
+- **Qué ve cada quien:** cualquier miembro de Música (incluido Solo ve) ve el borrador (canciones, orden, tonos, letras y playlist); las notas internas solo las ven quienes escriben en Música (Responsable, Colabora) y Admin, igual que en `song_private`; los cifrados, ellos y Sonido (corregido el 30/12/2026: Sonido los lee desde el 26/11/2026). Desde el 30/12/2026 Coordinación también lo lee «En preparación» y Transmisión lee lo mismo que Multimedia ([ver](#qué-ve-cada-rol-siete-ajustes--30122026)). Cualquier miembro de Multimedia ve canción y letra «En preparación», sin cifrados, notas, tonos ni playlist. El resto de la audiencia de la reunión ve solo la copia compartida. Pertenecer a un área sin estar en la reunión no abre la copia (A27), salvo Multimedia, que es el destinatario del material.
 - **Compartir:** solo el Responsable de Música o Admin; se bloquea cuando existe el estado del vivo; volver a compartir avisa con el detalle de canciones agregadas, quitadas y cambiadas; editar no avisa.
 - **Material:** Nuevo/Preparado por bloque. Cambia a Nuevo (con aviso a Responsable y Colabora de Multimedia) solo si se modifican canciones, orden, letra o material visual; cifrados, notas privadas, tonos y playlist no lo reinician. Si ya estaba en Nuevo no se vuelve a avisar.
 - **Grupos y especiales:** hasta que el paso 6 cree el modelo de grupos, la canción y la letra para Multimedia las carga Producción/Admin o la persona asignada a ese bloque.
@@ -1879,6 +1879,18 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **Solo Admin.** Decidido por el propietario. Antes podía cualquiera que editara el equipo, y el Responsable se quedaba con un cargo sin efecto.
 - **Cuenta como tenerlo** una propuesta o una invitación para ser Responsable que todavía espera respuesta.
 - **El propio Responsable tampoco puede.** Sigue pudiendo cambiarle el nombre.
+
+## Qué ve cada rol: siete ajustes — 30/12/2026
+
+Decididos por el propietario sobre la tabla de roles; las pantallas, sobre antes y después. Migración `20270218141700`.
+
+- **Responsable de equipo:** ve en Reuniones los borradores generales, de hoy en adelante, y los abre solo para leer. No ve notas, canciones ni el nombre de un predicador oculto, y a quien solo está en una parte lo ve si también lo vería en la publicada. Los ensayos privados y los programas paralelos quedan afuera.
+- **Coordinación** (Responsable e Integrante): lee el setlist mientras se prepara, sin cifrados ni notas. En el ensayo privado de Música, un equipo invitado sigue viendo las canciones recién cuando se comparten.
+- **Transmisión:** lee lo mismo que Multimedia: canción, letra y enlaces. Deja de ver el tono, que antes veía si estaba convocada y el setlist se había compartido. Quien además es de Coordinación lee lo de Coordinación, con el tono.
+- **Predicador oculto:** solo lo reemplaza quien puede ver quién es.
+- **Recursos:** los integrantes sin biblioteca de canciones entran directo a Materiales. Al Pastor no le aparece.
+- **Integrante de Coordinación:** abre el material de Multimedia, sin marcarlo como preparado ni agregar enlaces. No incluye los enlaces de Música ni los ensayos privados de un equipo, aunque tenga un puesto ahí.
+- **Pastor:** ve el setlist solo en reuniones publicadas y cuando ya se compartió. Con otro rol además, vale lo que ese rol permite.
 
 ## Google vuelve a la app — 30/12/2026
 

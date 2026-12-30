@@ -39,6 +39,7 @@ type Row = {
   id: string;
   title: string;
   date: string;
+  start_local_time?: string;
   status: string;
   version: number;
   draft_revision_id: string | null;
@@ -68,6 +69,8 @@ type World = {
   >;
   /** The posts of every meeting; by default `POSTS`. */
   posts?: Post[] | "error";
+  /** The general drafts a team Responsable may read (`led_drafts`). */
+  led?: unknown;
 };
 type Call = {
   table: string;
@@ -166,7 +169,16 @@ function setup(world: World) {
     if (name === "can_edit_meetings")
       return Promise.resolve({ data: world.canEdit, error: null });
     if (name === "team_note_editor_teams")
-      return Promise.resolve({ data: [], error: null });
+      return Promise.resolve({
+        data: world.led ? [{ id: P1, name: "Sonido" }] : [],
+        error: null,
+      });
+    if (name === "led_drafts")
+      return Promise.resolve(
+        world.led === "error"
+          ? { data: null, error: { message: "boom" } }
+          : { data: world.led ?? [], error: null },
+      );
     if (name === "my_assignment_calendar")
       return Promise.resolve(
         world.mine === "error"
@@ -581,5 +593,111 @@ describe("piezas puras", () => {
     ])!.teams[0].people;
     expect(people.find((p) => p.name === "Ana")?.canReplace).toBe(true);
     expect(people.find((p) => p.name === "Beto")?.canReplace).toBe(false);
+  });
+});
+
+describe("borradores del Responsable de equipo (30/12/2026)", () => {
+  const draft = (over: object = {}) => ({
+    id: B,
+    title: "Reunión de jóvenes",
+    date: "2026-11-28",
+    startLocalTime: "19:00",
+    ...over,
+  });
+  const titles = (html: string) =>
+    [...html.matchAll(/<h3><a [^>]*>([^<]+)</g)].map((m) => m[1]);
+
+  it("van en orden de fecha, marcados y sin menú, y suman a «Próximas»", async () => {
+    setup({
+      canEdit: false,
+      rows: [row()],
+      total: 1,
+      led: [draft(), draft({ id: C, title: "Vigilia", date: "2026-12-05" })],
+    });
+    const html = await render();
+    expect(titles(html)).toEqual([
+      "Reunión de jóvenes",
+      "Reunión general",
+      "Vigilia",
+    ]);
+    const item = html.match(/<li data-state="draft">[\s\S]*?<\/li>/)?.[0] ?? "";
+    expect(item).toContain(`href="/cronograma/${B}/ver"`);
+    expect(item).toContain(">Borrador<");
+    expect(item).toContain("19:00");
+    expect(item).not.toContain("overflow-menu");
+    expect(pills(html)).toContain(
+      'Próximas<span class="folder-pill-count">3</span>',
+    );
+  });
+
+  it("respetan la búsqueda, el estado, «Mías» e Historial", async () => {
+    const world = {
+      canEdit: false,
+      rows: [] as Row[],
+      mine: [] as string[],
+      led: [draft()],
+    };
+    const cases: [Record<string, string>, boolean][] = [
+      [{ q: "JÓVENES" }, true],
+      [{ q: "vigilia" }, false],
+      [{ status: "draft" }, true],
+      [{ status: "published" }, false],
+      [{ scope: "mine" }, false],
+      [{ view: "history" }, false],
+    ];
+    for (const [params, seen] of cases) {
+      setup(world);
+      expect(titles(await render(params)), JSON.stringify(params)).toEqual(
+        seen ? ["Reunión de jóvenes"] : [],
+      );
+    }
+  });
+
+  it("no se repiten para quien coordina, y una falla no rompe la lista", async () => {
+    setup({
+      canEdit: true,
+      rows: [row({ id: B, status: "draft" })],
+      led: [draft()],
+    });
+    expect(titles(await render())).toEqual(["Reunión general"]);
+    setup({ canEdit: false, rows: [row()], led: "error" });
+    expect(titles(await render())).toEqual(["Reunión general"]);
+  });
+
+  it("el mismo día, la que no tiene hora va última, como en la base", async () => {
+    setup({
+      canEdit: false,
+      rows: [row({ date: "2026-11-28", start_local_time: "20:00:00" })],
+      led: [draft({ startLocalTime: null })],
+    });
+    expect(titles(await render())).toEqual([
+      "Reunión general",
+      "Reunión de jóvenes",
+    ]);
+  });
+
+  it("con más de una página, ninguna reunión se pierde ni se repite", async () => {
+    const many = Array.from({ length: 30 }, (_, i) =>
+      row({
+        id: `44444444-4444-4444-8444-${String(i).padStart(12, "0")}`,
+        title: `Publicada ${i}`,
+        date: `2027-01-${String(i + 1).padStart(2, "0")}`,
+      }),
+    );
+    const world = {
+      canEdit: false,
+      rows: many,
+      led: [
+        draft({ date: "2027-01-10" }),
+        draft({ id: C, title: "Vigilia", date: "2027-01-28" }),
+      ],
+    };
+    setup(world);
+    const first = titles(await render());
+    setup(world);
+    const second = titles(await render({ page: "2" }));
+    expect(first).toHaveLength(25);
+    expect(new Set([...first, ...second]).size).toBe(32);
+    expect(second).toContain("Vigilia");
   });
 });
