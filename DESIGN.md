@@ -320,6 +320,17 @@ Clases compartidas de la hoja de estilos (`src/app/globals.css` y sus partes en 
 | Estado vacío | `.empty-state` |
 | Campo de formulario | `.field` |
 | Diálogo de confirmación | `.confirm-dialog` |
+| Tarjeta de un recorrido guiado | `.tour-card` |
+
+### Recorridos guiados (propietario, 30/12/2026)
+
+Para tareas largas, un recorrido señala las cosas en la pantalla real (`src/components/tour/`, con driver.js).
+
+- **Se ofrece, no se impone:** la primera vez en cada aparato, con «Mostrame» y «Ahora no». Después queda en «Cómo funciona» y en Más › Ayuda.
+- **La persona hace la tarea:** el recorrido nunca crea, invita ni publica. Donde el paso es una acción que guarda, no hay «Siguiente»: se toca el botón de la pantalla.
+- **Se sale en cualquier paso** con la «×», sin perder lo cargado. Tocar afuera no lo cierra.
+- **Contador:** «Recorrido: 1 de 8», para no confundirlo con el «Paso 1 de 3» de la pantalla.
+- **Textos:** un título que dice qué hacer y una sola oración. La tarjeta no tapa lo que señala.
 
 ## Contratos de interacción
 

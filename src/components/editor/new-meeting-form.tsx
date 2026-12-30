@@ -33,6 +33,7 @@ import {
   type UsualMeeting,
 } from "@/components/editor/new-meeting-source";
 import { NewMeetingTeams } from "@/components/editor/new-meeting-teams";
+import { useNewMeetingTour } from "@/components/tour/new-meeting-tour";
 import { useMeetingDay } from "@/components/editor/use-meeting-day";
 import {
   type Step,
@@ -82,11 +83,14 @@ export function NewMeetingForm({
   intro,
   example = false,
   startWithExample = false,
+  startTour = false,
 }: {
   /** The ready-made example, offered while the church has no template. */
   example?: boolean;
   /** Opens on the date of the example: that was already chosen, in Ajustes. */
   startWithExample?: boolean;
+  /** Opens with the tour going: it was asked for in «Más › Ayuda». */
+  startTour?: boolean;
   defaultDate?: string;
   types: CatalogItem[];
   series: CatalogItem[];
@@ -187,6 +191,12 @@ export function NewMeetingForm({
   const copying = path === "copy";
   // What it brings is already decided: the date is the only question left.
   const oneQuestion = copying || path === "example";
+  const tour = useNewMeetingTour({
+    step,
+    oneQuestion,
+    hasTeams: teams.length > 0,
+    startNow: startTour,
+  });
   // Where the proposal comes from, said only while it is still untouched.
   const proposed = path === "blank" ? blank : null;
   const proposedWhen =
@@ -349,6 +359,7 @@ export function NewMeetingForm({
         ))}
       {header?.title}
       {step === "source" && intro}
+      {step === "source" && tour.offer}
       {leaveDialog}
       {typed && !pending && (
         <UnsavedGuard labels={{ description: TYPED_IS_LOST }} />
@@ -362,7 +373,7 @@ export function NewMeetingForm({
           onReset={(e) => e.preventDefault()}
           // Enter before the last question moves on instead of creating.
           onSubmit={(e) => {
-            if (step === final) return;
+            if (step === final) return tour.leave();
             e.preventDefault();
             if (step === "when") next();
           }}
@@ -500,7 +511,7 @@ export function NewMeetingForm({
                 {check(createLabel)}
               </>
             ) : (
-              <Button type="button" onClick={next}>
+              <Button type="button" data-tour="when-next" onClick={next}>
                 Siguiente
               </Button>
             )}
@@ -564,6 +575,9 @@ export function NewMeetingForm({
               siempre, sin personas asignadas.
             </dd>
           </dl>
+          <Button type="button" variant="outline" onClick={tour.start}>
+            Mostrarme paso a paso
+          </Button>
         </details>
       </section>
     </>
