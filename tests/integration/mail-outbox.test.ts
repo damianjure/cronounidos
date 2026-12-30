@@ -445,5 +445,12 @@ it("applying the migration again changes nothing", async () => {
       "utf8",
     ),
   );
+  // `create or replace` drops the Buenos Aires day of the ones that read it.
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218141400_dia_de_buenos_aires.sql",
+      "utf8",
+    ),
+  );
   expect(await snapshot()).toEqual(before);
 });

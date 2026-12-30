@@ -1866,3 +1866,9 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **El costo:** lo que cambió otra persona en ese rato puede tardar hasta 30 segundos en verse. Lo que guarda uno mismo se ve enseguida.
 - **Quedan afuera** En vivo, Bandeja y la ficha de una reunión: ahí el dato tiene que ser el último.
 - **No se hizo** dejar de comprobar la sesión en cada pantalla: ahorra unas 45 milésimas y un celular perdido podría seguir entrando hasta que venza la sesión.
+
+## Desactivar o borrar un equipo con Responsable — 30/12/2026
+
+- **Solo Admin.** Decidido por el propietario. Antes podía cualquiera que editara el equipo, y el Responsable se quedaba con un cargo sin efecto.
+- **Cuenta como tenerlo** una propuesta o una invitación para ser Responsable que todavía espera respuesta.
+- **El propio Responsable tampoco puede.** Sigue pudiendo cambiarle el nombre.
