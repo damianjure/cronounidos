@@ -28,7 +28,8 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
-- **30/12 · Siete ajustes de roles** (sin publicar; migración `20270218141700` sin aplicar; cambia permisos): el Responsable lee los borradores generales, Coordinación ve el setlist en preparación, el Pastor el compartido, y Recursos abre en lo que cada uno puede usar. Falta con una cuenta real y un celular.
+- **30/12 · Siete ajustes de roles** (PR 694; migración `20270218141700`, aplicada; cambia permisos): el Responsable lee los borradores generales, Coordinación ve el setlist en preparación, el Pastor el compartido, y Recursos abre en lo que cada uno puede usar. Falta con una cuenta real y un celular.
+- **30/12 · Recorridos «Cargar equipos» y «Preparar mi equipo»** (sin migraciones ni permisos nuevos): la primera vez, Admin en Equipos y el Responsable en Equipo pueden pedir que se les muestre cómo se hace. Quedan en Más › Ayuda. Probado en la copia local; falta un celular real.
 - **30/12 · Recorrido «Crear una reunión»** (publicado el 30/12/2026; sin migraciones ni permisos nuevos; suma la biblioteca driver.js): la primera vez, «Nueva reunión» ofrece mostrar cómo se crea, señalando cada cosa en la pantalla. Queda en «Cómo funciona» y en Más › Ayuda. Probado por rol en la copia local; falta un celular real.
 - **30/12 · Todos los textos, más claros** (sin migraciones ni permisos): se corrigieron los que no coincidían con la app, una falla ya no se cuenta como falta de permiso, y soltar el control del vivo o cancelar una invitación preguntan antes. Falta un celular real.
 - **30/12 · Volver a una pantalla ya vista es inmediato** (publicado el 30/12/2026; sin migraciones): las siete pantallas principales se recuerdan 30 segundos. En la copia local, de unos 320 ms a entre 14 y 41. Falta un celular real.

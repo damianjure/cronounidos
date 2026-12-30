@@ -417,7 +417,7 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - `private.request_notices_on_leave()` borra los avisos de pedidos de quien ya no puede abrir la reunión privada de un equipo. La llaman disparadores diferidos en `assignments`, `block_participants`, `meeting_groups`, `team_memberships` y `profiles`. Al guardar un programa las participaciones se borran y se vuelven a escribir: solo cuenta el acceso que queda al final. Una cuenta suspendida los conserva hasta volver.
 - Ninguna de las dos toca, al aplicarse, datos guardados.
 
-## Siete ajustes de roles (migración `20270218141700`, 30/12/2026, sin aplicar al Supabase real)
+## Siete ajustes de roles (migración `20270218141700`, 30/12/2026, aplicada al Supabase real)
 
 - `public.led_drafts(p_org)` y `public.led_draft(p_meeting)`: los borradores generales que nunca se publicaron, para un Responsable de equipo. La segunda arma el programa sin notas, campos, canciones ni recursos, y sin el nombre de un predicador oculto. La tabla `meetings` sigue sin mostrarle esas filas.
 - `public.get_repertoire`: Coordinación conserva `scope = 'shared'` y suma `preparation`; Transmisión recibe `scope = 'multimedia'`. Así la versión anterior de la app sigue funcionando.
