@@ -17,6 +17,12 @@ const kindSchema = z.enum(["people", "teams", "roles"]);
 
 // SQLSTATE 42501 raised by the guard_base_team trigger; plain RLS refusals share
 // the code, so the message is checked too.
+// 42501 too: the team has a Responsable, or an offer to be one still waiting.
+function isLedTeam(error: { code?: string; message?: string } | null) {
+  return (
+    error?.code === "42501" && /Led team is locked/.test(error.message ?? "")
+  );
+}
 function isLockedTeam(error: { code?: string; message?: string } | null) {
   return (
     error?.code === "42501" && /Base team is locked/.test(error.message ?? "")
@@ -29,6 +35,8 @@ const DUPLICATE_MESSAGES: Partial<Record<Kind, string>> = {
   teams: "Ya existe un equipo con ese nombre.",
   roles: "Ya existe una función con ese nombre en este equipo.",
 };
+const LED_TEAM_MESSAGE =
+  "Solo Admin puede desactivar un equipo que tiene Responsable o una propuesta en espera.";
 const LOCKED_TEAM_MESSAGE =
   "Este es un equipo base: no se puede renombrar, archivar ni eliminar.";
 
@@ -129,7 +137,7 @@ export async function saveDirectoryItem(
       ? values.team_id
       : null;
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Tu sesión no permite guardar. Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const permission = await permissionRpc(a.client, "has_permission", {
     p_org: a.orgId,
     p_permission: kind.data === "people" ? "assign" : "edit_roles",
@@ -145,6 +153,10 @@ export async function saveDirectoryItem(
       message: "No tenés permiso para guardar este cambio. Hablá con Admin.",
     };
   const target: Kind = kind.data;
+  // The box was locked: «active» stays as it is in the database, even if this
+  // page is old and Admin changed it since.
+  if (id?.success && form.get("activeLocked"))
+    delete (values as { active?: boolean }).active;
   if (
     id?.success &&
     target === "people" &&
@@ -194,6 +206,7 @@ export async function saveDirectoryItem(
       .select("id")
       .maybeSingle();
     if (isLockedTeam(error)) return { message: LOCKED_TEAM_MESSAGE };
+    if (isLedTeam(error)) return { message: LED_TEAM_MESSAGE };
     if (isDuplicate(error) && DUPLICATE_MESSAGES[target])
       return { message: DUPLICATE_MESSAGES[target] };
     if (error || !data)
@@ -241,6 +254,7 @@ export async function deleteDirectoryItem(form: FormData) {
     .select("id")
     .maybeSingle();
   if (isLockedTeam(error)) fail("bloqueado");
+  if (isLedTeam(error)) fail("con-responsable");
   // 23503: posts or assignments still name the role.
   if (kind.data === "roles" && error?.code === "23503")
     roleInUse(String(teamId || "") || null);
@@ -328,7 +342,8 @@ export async function savePersonContact(
       }),
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar para guardar." };
+  if (!a)
+    return { message: "Tu sesión venció. Ingresá de nuevo para guardar." };
   const permission = await permissionRpc(a.client, "has_permission", {
     p_org: a.orgId,
     p_permission: "manage_contacts",

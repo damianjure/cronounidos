@@ -130,7 +130,7 @@ describe("google_identity", () => {
     expect(r.text).toContain("Cuándo: Hoy, lunes 21 de diciembre, 16:47");
     expect(r.text).toContain("Si fuiste vos, no hagas nada.");
     expect(r.text).toContain(
-      "¿No fuiste vos? Cambiá la contraseña ahora y avisale a un líder del equipo para que revise tu cuenta.",
+      "¿No fuiste vos? Cambiá la contraseña ahora y avisá a Admin para que revise tu cuenta.",
     );
     expect(r.text).toContain(`Cambiar contraseña: ${origin}/cuenta`);
     expect(r.text).toContain(
@@ -511,7 +511,7 @@ describe("invitation_expired", () => {
     expect(r.page.kicker).toBe("Invitaciones de Sonido");
     expect(r.page.title).toBe("Venció la invitación de Martín");
     expect(r.text).toContain(
-      "Pasaron 30 días y no entró. Podés reenviársela o sacarlo de la lista.",
+      "Pasaron 30 días y no entró. Podés reenviarla o quitarla de la lista.",
     );
     expect(r.page.action).toEqual({
       kind: "link",

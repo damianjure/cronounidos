@@ -42,8 +42,8 @@ export function DetailAdvanced({
       {newer && (
         <div className="notice">
           <p>
-            Hay una versión nueva de este tipo. Esta actividad conserva su
-            definición hasta que decidas actualizarla.
+            Hay una versión nueva de este tipo. Esta actividad sigue como estaba
+            hasta que la actualices.
           </p>
           <Button
             type="button"
@@ -52,11 +52,11 @@ export function DetailAdvanced({
             onClick={async () => {
               if (
                 !(await confirm({
-                  title: "¿Aplicar la definición actual a esta actividad?",
+                  title: "¿Actualizar esta actividad?",
                   description:
-                    "Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
-                  confirmLabel: "Aplicar definición",
-                  cancelLabel: "Mantener la actual",
+                    "Los valores incompatibles se quitarán del borrador. Lo publicado no cambia hasta publicar.",
+                  confirmLabel: "Actualizar",
+                  cancelLabel: "Dejarla como está",
                 }))
               )
                 return;
@@ -79,7 +79,7 @@ export function DetailAdvanced({
               });
             }}
           >
-            Aplicar definición a esta actividad
+            Actualizar esta actividad
           </Button>
         </div>
       )}

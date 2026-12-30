@@ -157,7 +157,7 @@ export function DetailParallel({
         Agregar actividad en simultáneo
       </Button>
       <p className="muted">
-        Las actividades en simultáneo no desplazan el cronograma principal. No
+        Las actividades en simultáneo no desplazan el programa principal. No
         aparecen en En vivo.
       </p>
     </details>

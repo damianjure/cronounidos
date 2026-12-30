@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import { CalendarCheck, Layers, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { TASKS_BLOCKED } from "@/app/(interno)/mi-area/equipo/ready-warning";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { staffingMessages } from "@/lib/staffing/model";
 import { PositionsMissing } from "@/components/meeting/positions-missing";
+import { MyTeamTour } from "@/components/tour/my-team-tour";
 import { RowIcon, TapList, TapRow } from "@/components/tap-row";
 import { loadAreaPage } from "@/lib/area-page-load";
 
@@ -28,6 +30,8 @@ const consultErrors: Record<string, string> = {
  * (tasks, state, indications) and, for the Responsable, the team's own pages.
  */
 export const metadata = { title: "Equipo" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 export default async function MyArea({
   searchParams,
@@ -79,6 +83,7 @@ export default async function MyArea({
   const teamPages = (id: string) => `/mi-area/equipo?area=${id}`;
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <div>
           <h1>{area.name}</h1>
@@ -114,6 +119,9 @@ export default async function MyArea({
         <p role="alert" className="notice error">
           No se pudieron cargar los borradores por aprobar. Reintentá.
         </p>
+      )}
+      {responsible && meeting && !proposalOnly && !listFailed && (
+        <MyTeamTour startNow={params.recorrido === "1"} />
       )}
       <PendingReviews reviews={pendingReviews} />
       {listFailed ? (

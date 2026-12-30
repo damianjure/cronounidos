@@ -62,7 +62,7 @@ export function usePublishFlow({
       review: withoutResponsible
         ? [withoutResponsibleLine(withoutResponsible)]
         : [],
-      facts: ["Los cambios reemplazan la agenda que ven los lectores."],
+      facts: ["Los cambios reemplazan el programa que ven los lectores."],
     };
     // EDIT-13: both reads travel in one call and run together there.
     // Without a connection the call rejects instead of answering.

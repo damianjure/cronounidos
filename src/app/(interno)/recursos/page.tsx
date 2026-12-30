@@ -1,8 +1,10 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import { requireAccess } from "@/lib/auth";
 import { ContenidosView } from "@/components/contenidos/contenidos-view";
 import { MaterialsLibrary } from "@/components/material/materials-library";
 import {
   loadSongPermissions,
+  readsSongLibrary,
   SongsLibrary,
 } from "@/components/songs/songs-library";
 import { RecursosTabs } from "./tab-links";
@@ -10,6 +12,8 @@ import { queryToStrings, recursosTab } from "./tabs";
 import { permissionRpc } from "@/lib/permission-rpc";
 
 export const metadata = { title: "Recursos" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 /**
  * «Recursos», la biblioteca general de «Más» (DECISIONS 25/11/2026): las
@@ -36,13 +40,23 @@ export default async function Recursos({
     p_org: access.orgId,
   });
   const canCoordinate = !permission.error && permission.data === true;
-  const tab = recursosTab(query, canCoordinate);
+  // Quien coordina lee las canciones. Si la lectura falla, la pestaña queda y es
+  // ella la que lo dice.
+  const canReadSongs =
+    canCoordinate ||
+    (await loadSongPermissions().then(readsSongLibrary, () => true));
+  const tab = recursosTab(query, canCoordinate, canReadSongs);
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <h1>Recursos</h1>
       </div>
-      <RecursosTabs current={tab} canCoordinate={canCoordinate} />
+      <RecursosTabs
+        current={tab}
+        canCoordinate={canCoordinate}
+        canReadSongs={canReadSongs}
+      />
       {tab === "canciones" && (
         <SongsLibrary query={query} canEdit={canCoordinate} />
       )}

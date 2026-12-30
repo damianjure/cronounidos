@@ -234,7 +234,7 @@ export function PersonasTeamNotes({
                       />
                     </label>
                     <label className="field">
-                      <RequiredLabel>URL HTTPS</RequiredLabel>
+                      <RequiredLabel>Enlace</RequiredLabel>
                       <input
                         name="url"
                         type="url"

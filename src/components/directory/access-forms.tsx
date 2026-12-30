@@ -1,4 +1,5 @@
 "use client";
+import { ConfirmForm } from "@/components/confirm-form";
 import { keepOnFailure } from "@/lib/keep-on-failure";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useReviewFocus } from "@/components/use-review-focus";
@@ -73,15 +74,7 @@ export function DirectoryRequestControls({
     return (
       <p className="muted">Invitación cancelada: ya no habilita a nadie.</p>
     );
-  if (status === "approved")
-    return (
-      <>
-        {steps}
-        <p className="muted">
-          Acceso aprobado. Revisá los permisos efectivos antes de reducirlos.
-        </p>
-      </>
-    );
+  if (status === "approved") return <>{steps}</>;
   if (status === "needs_review" && !userKnown)
     return (
       <p className="notice">
@@ -95,7 +88,7 @@ export function DirectoryRequestControls({
         <input type="hidden" name="requestId" value={id} />
         <p>Envío en curso o pendiente de confirmar.</p>
         <Button variant="outline" disabled={pending}>
-          Comprobar estado sin reenviar
+          Ver si salió
         </Button>
         {state.message && <p role="status">{state.message}</p>}
       </form>
@@ -149,14 +142,16 @@ export function DirectoryRequestControls({
           <p>
             {summary} · {value}.{" "}
             {status === "pending"
-              ? "Se vinculará esta persona y se agregará el perfil solicitado. Los permisos previos no se revocan."
-              : "La cuenta seguirá pendiente. Solicitar el correo no confirma su entrega."}
+              ? "Queda unida a esta ficha. No pierde permisos que ya tenga."
+              : status === "needs_review"
+                ? "Se registra el acceso sin enviar otro correo."
+                : "Le va a llegar un correo para entrar."}
           </p>
           <Button ref={reviewConfirm} type="submit" disabled={pending}>
             {pending
               ? "Procesando…"
               : status === "pending"
-                ? "Aprobar perfil solicitado y vincular persona"
+                ? "Aprobar acceso"
                 : status === "needs_review"
                   ? "Reintentar registro sin reenviar"
                   : "Confirmar envío de invitación"}
@@ -223,7 +218,16 @@ export function InvitationActions({ id }: { id: string }) {
           Renovar 30 días
         </Button>
       </form>
-      <form action={cancel}>
+      <ConfirmForm
+        action={cancel}
+        confirm={{
+          title: "¿Cancelar la invitación?",
+          description: "Deja de servir. Para sumarla, hay que mandar otra.",
+          confirmLabel: "Cancelar invitación",
+          cancelLabel: "Volver",
+          destructive: true,
+        }}
+      >
         <input type="hidden" name="requestId" value={id} />
         <Button
           type="submit"
@@ -232,7 +236,7 @@ export function InvitationActions({ id }: { id: string }) {
         >
           Cancelar invitación
         </Button>
-      </form>
+      </ConfirmForm>
       {message && (
         <p
           role={ok ? "status" : "alert"}

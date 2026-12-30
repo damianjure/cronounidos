@@ -26,22 +26,23 @@ const withoutLogo = (html: string) => {
 };
 
 // Pins the HTML that existing notices already produce, so new optional blocks
-// in mail-html.ts cannot change it.
+// in mail-html.ts cannot change it. «Tu tarea» became «Tu puesto» on 30/12/2026:
+// with the old word the HTML still gives the hash approved before.
 it.each([
   [
     "assigned",
     { ...base, kind: "assigned" },
-    "1b514f1a433dd2d32025f6bf456fdc56bfd862e33a83bb53ca00df5720dc2856",
+    "e0fe04205a507bca129120357bf7e31541843c88edb5aa8c3244d16d4a98b21d",
   ],
   [
     "schedule_changed",
     { ...base, kind: "schedule_changed", previousDate: "2027-01-03" },
-    "fc92cdabec9887eb34fb52e0e847f4c5369a0e3abc8a8ff8e586ba705d984716",
+    "d7a52c4f7e28429861c8177cc1a9eca972870622f275bd8f9608e5986b2f2e99",
   ],
   [
     "availability_asked",
     { ...base, kind: "availability_asked" },
-    "67186f652989c4deb2e3379b48bac8955864a6487618af732661491f77f50a2d",
+    "1dd8a58ecb94c428b3e0131f2ff6d96ae2e62a5296874c90882855e433818800",
   ],
 ] as const)("keeps the HTML of the %s notice unchanged", (_name, m, hash) => {
   const html = assignmentMail(m as AssignmentMessage, origin).html;

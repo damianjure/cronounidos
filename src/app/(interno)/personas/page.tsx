@@ -1,3 +1,4 @@
+import { RereadAfterSave } from "@/components/reread-after-save";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
@@ -26,6 +27,7 @@ import {
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
+import { OpenTeamTour, TeamsTourOffer } from "@/components/tour/teams-tour";
 import { NewTeamSheet } from "@/components/directory/new-team-sheet";
 import { PersonasNotices, ROLE_IN_USE } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
@@ -67,6 +69,8 @@ type Role = {
 type Membership = { id: string; team_id: string; person_id: string };
 
 export const metadata = { title: "Personas y equipos" };
+// Remembered for these seconds: coming back is immediate (DESIGN.md).
+export const unstable_dynamicStaleTime = 30;
 
 const namingInfo = z.object({
   canName: z.boolean(),
@@ -83,6 +87,7 @@ export default async function People({
     team?: string;
     person?: string;
     section?: string;
+    recorrido?: string;
   }>;
 }) {
   const a = await requireAccess();
@@ -373,6 +378,14 @@ export default async function People({
       ...(functionsOfPerson.get(f.person_id) ?? []),
       f,
     ]);
+  // Teams with a Responsable: only Admin deactivates or deletes them.
+  const led = new Set(
+    teams
+      .filter((t) =>
+        references.some((r) => r.label === `Responsable · ${t.name}`),
+      )
+      .map((t) => t.id),
+  );
   const referencesOfPerson = new Map<string, typeof references>();
   for (const r of references)
     referencesOfPerson.set(r.person_id, [
@@ -438,9 +451,12 @@ export default async function People({
       }
     />
   );
+  // The guided tour is of the whole task, and only Admin names a Responsable.
+  const offersTour = view === "equipos" && canAdmin && mayEditTeams;
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
+      <RereadAfterSave />
       <div className="page-heading">
         <div>
           <h1>Personas y equipos</h1>
@@ -484,6 +500,15 @@ export default async function People({
           client={a.client}
           orgId={a.orgId}
           invite={mayAssign ? addPerson() : null}
+        />
+      )}
+      {offersTour && !params.team && params.recorrido !== "1" && (
+        <TeamsTourOffer />
+      )}
+      {offersTour && params.team && params.ok === "equipo-creado" && (
+        <OpenTeamTour
+          key={params.team}
+          hasPeople={teamHasVisiblePerson.has(params.team)}
         />
       )}
       {showDirectory && (
@@ -567,9 +592,15 @@ export default async function People({
                           <summary>Gestionar equipo</summary>
                           <details>
                             <summary>Editar equipo</summary>
-                            <DirectoryForm kind="teams" item={team} />
+                            <DirectoryForm
+                              kind="teams"
+                              item={team}
+                              canDeactivate={canAdmin || !led.has(team.id)}
+                            />
                           </details>
-                          <DeleteForm kind="teams" id={team.id} />
+                          {(canAdmin || !led.has(team.id)) && (
+                            <DeleteForm kind="teams" id={team.id} />
+                          )}
                         </details>
                       )}
                     </>
@@ -740,7 +771,11 @@ export default async function People({
             addPerson={null}
             addTeam={
               mayEditTeams ? (
-                <NewTeamSheet home="personas" canRoles={mayEditGeneralRoles} />
+                <NewTeamSheet
+                  home="personas"
+                  canRoles={mayEditGeneralRoles}
+                  tour={offersTour && params.recorrido === "1"}
+                />
               ) : null
             }
             generalRoles={

@@ -3,7 +3,7 @@ import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 const deniedReason = "No tenés permiso para operar esta reunión.";
 const connectionReason = "Sin conexión. Revisá tu internet.";
 const syncFailure =
-  "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.";
+  "No se pudo sincronizar la reunión. Revisá la conexión y reintentá. Si sigue, avisá a Admin.";
 
 // Transport failures carry no PostgREST code, only the fetch/socket wording.
 // Deliberately not bare «network» or «timeout»: server errors such as

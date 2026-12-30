@@ -24,6 +24,7 @@ vi.mock("@/lib/live-actions", () => ({
   readLive: m.readLive,
 }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
   notFound: vi.fn(() => {
     throw new Error("404");
   }),
@@ -49,7 +50,7 @@ it("keeps unavailable published state distinct from permission denial", async ()
   m.readLive.mockResolvedValue({
     ok: false,
     message:
-      "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+      "No se pudo sincronizar la reunión. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     denied: false,
     unavailable: true,
   });
@@ -80,6 +81,10 @@ it.each([
       }),
     );
     expect(html).toContain(`href="${href}`);
+    // A failure says what failed and lets you retry: it never hints at access.
+    expect(html).toContain("Volver a la reunión");
+    expect(html).toContain("Reintentar</button>");
+    expect(html).not.toContain("usuarios autorizados");
   },
 );
 

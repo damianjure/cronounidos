@@ -34,11 +34,11 @@ export function LiveResume({
   return (
     <section
       className="notice live-resume"
-      aria-label="Reanudar la jornada"
+      aria-label="Reanudar la reunión"
       data-testid="live-resume"
     >
       <p>
-        <strong>Reanudar la jornada.</strong> Elegí cómo sigue. La interrupción
+        <strong>Reanudar la reunión.</strong> Elegí cómo sigue. La interrupción
         no cuenta como tiempo de ejecución.
       </p>
       <label className="field">
@@ -106,10 +106,10 @@ export function LiveResume({
         }
         onClick={() => void resume()}
       >
-        Reanudar la jornada
+        Reanudar la reunión
       </Button>
       <details>
-        <summary>Cerrar jornada</summary>
+        <summary>Cerrar reunión</summary>
         <p>No se podrá reanudar. Lo pendiente queda sin hacer.</p>
         <label className="live-close-confirm">
           <input
@@ -124,7 +124,7 @@ export function LiveResume({
           disabled={pending || !online || !closeDayAck}
           onClick={() => void closeDay()}
         >
-          Cerrar jornada definitivamente
+          Cerrar reunión definitivamente
         </Button>
       </details>
     </section>

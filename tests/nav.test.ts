@@ -57,6 +57,9 @@ const commonMore = [
   ["Recursos", "/recursos"],
   ["Mi cuenta", "/cuenta"],
 ];
+// 30/12/2026: «Recursos» has nothing for who is only Pastor.
+const commonFor = (name: string) =>
+  name === "Pastor solo" ? commonMore.slice(1) : commonMore;
 
 const member = ctx({ areas: [area("collaborator")] });
 const lead = ctx({ areas: [area("responsible")] });
@@ -199,7 +202,8 @@ function bar(context: NavContext) {
 
 it.each(roles)(
   "$name: barra ordenada, Más sin duplicar y En vivo en su lugar",
-  ({ context, third, more, coverage }) => {
+  ({ name, context, third, more, coverage }) => {
+    const common = commonFor(name);
     // A stale context with draft focus must never produce a link.
     const staleContext = {
       ...context,
@@ -208,7 +212,7 @@ it.each(roles)(
     expect(bar(staleContext)).toEqual([inicio, bandeja, third, mas]);
     const nav = navigationFor(staleContext);
     expect(nav.more.map(({ label, href }) => [label, href]).sort()).toEqual(
-      [...commonMore, ...more].sort(),
+      [...common, ...more].sort(),
     );
     expect(nav.all).toEqual([...nav.primary, ...nav.more]);
     expect(new Set(nav.all.map(({ href }) => href)).size).toBe(nav.all.length);
@@ -238,7 +242,7 @@ it.each(roles)(
       navigationFor(today)
         .more.map(({ label, href }) => [label, href])
         .sort(),
-    ).toEqual([...commonMore, ...more, displaced].sort());
+    ).toEqual([...common, ...more, displaced].sort());
   },
 );
 

@@ -1,4 +1,5 @@
 "use client";
+import { noteSaved } from "@/lib/remembered-screens";
 import {
   useEffect,
   useMemo,
@@ -155,6 +156,7 @@ export function useEditorPersistence({
     );
     if (result.ok) {
       setLastSaved(result.snapshot);
+      if (!demo) noteSaved();
       // Publishing the draft closes its pending review (the database clears it).
       setJustPublished(publish && !demo);
       if (publish && !demo) {
@@ -186,7 +188,7 @@ export function useEditorPersistence({
             ? "Cambio simulado. No se guardaron datos reales."
             : publish
               ? "Cambios publicados."
-              : "Borrador guardado. La agenda publicada no cambió.",
+              : "Borrador guardado. Lo publicado no cambió.",
           // One save toast at a time: a newer save replaces the previous one.
           {
             id: "editor-save",

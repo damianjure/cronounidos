@@ -1,3 +1,5 @@
+import { isDbError } from "@/lib/db-errors";
+import { RetryNotice } from "@/components/retry-notice";
 import { KeepForm } from "@/components/keep-form";
 import { SideForm } from "@/components/side-form";
 import Link from "next/link";
@@ -16,6 +18,7 @@ import { errorMessage, lockedText } from "@/lib/music/errors";
 import {
   blockLinks,
   playedIn,
+  inPreparation,
   receivedPlaylist,
   repertoireView,
   type MusicView,
@@ -138,7 +141,11 @@ export default async function RepertoirePage({
           volver={query.volver ?? (nav ? "reunion" : undefined)}
         />
         <h1>Setlist</h1>
-        <p className="notice">No tenés acceso al setlist de esta reunión.</p>
+        {isDbError(found.error, "forbidden") ? (
+          <p className="notice">No tenés acceso al setlist de esta reunión.</p>
+        ) : (
+          <RetryNotice text="No se pudo cargar el setlist. Reintentá." />
+        )}
       </>
     );
   const links = blockLinks.safeParse(linksRaw.data);
@@ -168,8 +175,11 @@ export default async function RepertoirePage({
       </>
     );
 
+  const preparation = inPreparation(data);
   const items =
-    data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
+    data.scope === "shared"
+      ? ((preparation ?? data.shared)?.items ?? [])
+      : data.items;
   // Sonido and Sonido Stream see the songs as Música loads them.
   const asLoaded = data.scope === "sound" || data.scope === "sound_stream";
   return (
@@ -184,9 +194,11 @@ export default async function RepertoirePage({
               ? data.inPreparation
                 ? "En preparación"
                 : "Compartido"
-              : data.shared
-                ? `Compartido · versión ${data.shared.version}`
-                : "Música todavía no lo compartió"
+              : preparation
+                ? "En preparación"
+                : data.shared
+                  ? `Compartido · versión ${data.shared.version}`
+                  : "Música todavía no lo compartió"
         }
       />
       {message}
@@ -203,8 +215,9 @@ export default async function RepertoirePage({
             <li className="panel" key={s.songId}>
               <h2>{s.title}</h2>
               <p className="muted">
-                {s.artist ?? ""}
-                {"key" in s && s.key ? ` · Tono ${s.key}` : ""}
+                {[s.artist, "key" in s && s.key ? `Tono ${s.key}` : null]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               {"chords" in s && typeof s.chords === "string" && s.chords ? (
                 <MeetingSongChart
@@ -653,7 +666,7 @@ async function MusicScreen({
             </span>
           </summary>
           <p className="muted">
-            Se abren en su proveedor (Canva, Drive…). Crono no descarga ni
+            Se abren en su proveedor (Canva, Drive…). Crono US no descarga ni
             cambia permisos.
           </p>
           <ul>
@@ -716,9 +729,9 @@ async function MusicScreen({
             <details className="page-help">
               <summary>Cómo funciona</summary>
               <p className="muted">
-                Al compartir avisamos a Multimedia y al resto de la reunión. Lo
-                que falte no lo frena. Los cifrados y las notas internas quedan
-                en Música.
+                Al compartir avisamos a Multimedia y al resto de la reunión.
+                Podés compartir aunque falten datos, pero no sin canciones. Los
+                cifrados y las notas internas quedan en Música.
               </p>
             </details>
           )}

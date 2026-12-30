@@ -10,9 +10,9 @@ export async function sendDirectoryRequest(
   form: FormData,
 ): Promise<FormResult> {
   const requestId = z.uuid().safeParse(form.get("requestId"));
-  if (!requestId.success) return { message: "Solicitud inválida." };
+  if (!requestId.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const email = form.get("email");
   if (email) {
     const parsed = z.email().max(254).safeParse(email);
@@ -40,7 +40,7 @@ export async function sendDirectoryRequest(
     requestId.data,
   ).catch(() => ({
     message:
-      "No se pudo confirmar el estado. No crees otra persona ni reenvíes sin revisar la solicitud.",
+      "No se pudo confirmar el estado. No crees otra persona ni reenvíes sin revisar el pedido.",
   }));
   revalidatePath("/personas");
   return result;
@@ -50,9 +50,9 @@ export async function approveDirectoryRequest(
   form: FormData,
 ): Promise<FormResult> {
   const id = z.uuid().safeParse(form.get("requestId"));
-  if (!id.success) return { message: "Solicitud inválida." };
+  if (!id.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const result = await settle(
     a.client.rpc("approve_directory_access", {
       p_org: a.orgId,
@@ -63,11 +63,11 @@ export async function approveDirectoryRequest(
   if (result.error) {
     const failed = result.error as { code?: string; message?: string };
     if (isDbError(failed, "legacyAccessRequest"))
-      return { message: "Solicitud antigua: elegí el acceso nuevo." };
+      return { message: "Pedido antiguo: elegí el acceso nuevo." };
     if (isDbError(failed, "accessAlreadyDefined"))
       return {
         message:
-          "La cuenta ya tiene accesos definidos. Cambialos desde su ficha, en Acceso; la solicitud no se aplicó.",
+          "La cuenta ya tiene accesos definidos. Cambialos desde su ficha, en Acceso; el pedido no se aplicó.",
       };
   }
   if (result.error)
@@ -78,8 +78,7 @@ export async function approveDirectoryRequest(
   revalidatePath("/personas");
   return {
     ok: true,
-    message:
-      "Acceso aprobado y persona vinculada explícitamente. Los permisos previos se conservaron.",
+    message: "Acceso aprobado. Conserva los permisos que ya tenía.",
   };
 }
 
@@ -89,9 +88,9 @@ async function invitationAction(
   done: string,
 ): Promise<FormResult> {
   const id = z.uuid().safeParse(form.get("requestId"));
-  if (!id.success) return { message: "Solicitud inválida." };
+  if (!id.success) return { message: "Pedido inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const result = await settle(
     a.client.rpc(rpcName, { p_org: a.orgId, p_request: id.data }),
     { data: false, error: true },

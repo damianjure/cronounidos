@@ -240,3 +240,142 @@ describe("the notice of an answer", () => {
     expect(await told("request_answered", request)).toEqual([U.soundResp]);
   });
 });
+
+// The other ways out of a private meeting: the post, the part of the program,
+// the team list and the link with the person.
+describe("somebody who stops being part of the private meeting", () => {
+  const person = id(730),
+    role = id(731),
+    block = id(732);
+  // As release_meeting_position leaves it: a post is never deleted.
+  const leaveThePost = `update public.assignments set replaced_by_id=id where id='${id(750)}'`;
+  const post = (n: number, meeting = rehearsal) =>
+    w.db.exec(
+      `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values('${id(n + 10)}','${org}','${meeting}','${w.teams.sound}','${role}','critical');
+       insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${id(n)}','${org}','${meeting}','${id(n + 10)}','${person}')`,
+    );
+  const part = (n: number, group: string | null = null) =>
+    w.db.exec(
+      `insert into public.block_participants(id,org_id,meeting_id,block_key,function,person_id,group_id) values('${id(n)}','${org}','${rehearsal}','${block}','Canta',${group ? `null,'${group}'` : `'${person}',null`})`,
+    );
+  const list = () =>
+    w.db.exec(
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${person}')`,
+    );
+  /** One request answered to U.plain about each meeting. */
+  const notices = async () => {
+    const make = async (n: number, meeting: string) => {
+      await w.db.exec(
+        `insert into public.meeting_requests(id,org_id,meeting_id,sender_user,sender_kind,sender_team,to_team,body) values('${id(n)}','${org}','${meeting}','${id(U.plain)}','area','${w.teams.sound}','${w.teams.music}','¿Llegan antes?')`,
+      );
+      await w.db.exec(
+        `insert into public.assignment_notifications(org_id,user_id,meeting_id,kind,payload_json) values('${org}','${id(U.plain)}','${meeting}','request_answered',jsonb_build_object('title','Ensayo privado','date',current_date::text,'requestId','${id(n)}'))`,
+      );
+    };
+    await make(740, rehearsal);
+    await make(741, shared);
+  };
+  const left = async () => [
+    (await told("request_answered", id(740))).length,
+    (await told("request_answered", id(741))).length,
+  ];
+  beforeEach(async () => {
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Ana','Ficticia'),('${id(733)}','${org}','Beto','Ficticio');
+       insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${w.teams.sound}','Puesto de prueba');
+       update public.profiles set person_id='${person}',org_id='${org}' where user_id='${id(U.plain)}';
+       insert into public.meeting_groups(id,org_id,name,referent_person_id) values('${id(734)}','${org}','Coro','${person}')`,
+    );
+  });
+
+  for (const [name, enter, leave] of [
+    ["taken off the post", () => post(750), leaveThePost],
+    [
+      "replaced in the post",
+      () => post(750),
+      `update public.assignments set person_id='${id(733)}' where id='${id(750)}'`,
+    ],
+    [
+      "taken off the program",
+      () => part(751),
+      `delete from public.block_participants where id='${id(751)}'`,
+    ],
+    [
+      "whose group is taken off the program",
+      () => part(751, id(734)),
+      `delete from public.block_participants where id='${id(751)}'`,
+    ],
+    [
+      "who stops speaking for the group",
+      () => part(751, id(734)),
+      `update public.meeting_groups set referent_person_id='${id(733)}' where id='${id(734)}'`,
+    ],
+    [
+      "whose account is linked to somebody else",
+      () => post(750),
+      `update public.profiles set person_id='${id(733)}' where user_id='${id(U.plain)}'`,
+    ],
+    [
+      "taken off the team list",
+      list,
+      `delete from public.team_memberships where person_id='${person}'`,
+    ],
+  ] as const)
+    it(`${name}: loses the notice of that meeting only`, async () => {
+      await enter();
+      await notices();
+      expect(await left()).toEqual([1, 1]);
+      await w.db.exec(leave);
+      expect(await left()).toEqual([0, 1]);
+    });
+
+  it("keeps it while there is another way in", async () => {
+    await post(750);
+    await list();
+    await notices();
+    await w.db.exec(leaveThePost);
+    expect(await left()).toEqual([1, 1]);
+  });
+
+  it("keeps it when the program is saved again with the same person", async () => {
+    await part(751);
+    await notices();
+    await w.db.exec("begin");
+    await w.db.exec(
+      `delete from public.block_participants where id='${id(751)}'`,
+    );
+    await part(752);
+    await w.db.exec("commit");
+    expect(await left()).toEqual([1, 1]);
+  });
+
+  it("deleting the group together with its part does not fail", async () => {
+    await part(751, id(734));
+    await notices();
+    await w.db.exec("begin");
+    await w.db.exec(
+      `delete from public.block_participants where id='${id(751)}';
+       delete from public.meeting_groups where id='${id(734)}'`,
+    );
+    await w.db.exec("commit");
+    expect(await left()).toEqual([0, 1]);
+  });
+
+  it("nobody can call the clean-up from outside", async () => {
+    const { rows } = await w.db.query<{ role: string; may: boolean }>(
+      `select r.role, has_function_privilege(r.role,'private.request_notices_on_leave()','execute') may
+         from (values ('anon'),('authenticated')) r(role)`,
+    );
+    expect(rows.map((r) => r.may)).toEqual([false, false]);
+  });
+
+  it("a suspended account keeps it until it comes back", async () => {
+    await post(750);
+    await notices();
+    await member(U.plain, "suspended");
+    await w.db.exec(leaveThePost);
+    expect(await left()).toEqual([1, 1]);
+    await member(U.plain, "approved");
+    expect(await left()).toEqual([0, 1]);
+  });
+});

@@ -8,6 +8,11 @@ const m = vi.hoisted(() => ({
   mark: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+// A failed read offers «Reintentar», which refreshes through the router.
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/bandeja-load", async (original) => ({

@@ -381,7 +381,7 @@ export function canActAsController(control: LiveControl | null) {
   return !control?.hasController || control.isMe;
 }
 
-// E15 T4: pedido de «Interrumpir jornada» (get_live_interruption).
+// E15 T4: pedido de «Interrumpir reunión» (get_live_interruption).
 export const liveInterruption = z.object({
   pending: z.boolean(),
   requestedByName: z.string().nullable(),

@@ -24,7 +24,7 @@ export function AdminFeedbackResults({
   const name = (row: AdminFeedbackData["rows"][number]) =>
     (row.personId && people.get(row.personId)) ||
     (row.userId && profiles.get(row.userId)) ||
-    `Participante ${row.userId ?? row.personId ?? row.requestId}`;
+    "Participante sin nombre";
   const pending = rows.filter((row) => !row.submittedAt);
   const answered = `${totals.submitted} respuesta${totals.submitted === 1 ? "" : "s"} de ${totals.requested} pedido${totals.requested === 1 ? "" : "s"}.`;
   return (
@@ -38,7 +38,7 @@ export function AdminFeedbackResults({
         </details>
       ) : rows.length === 0 ? (
         <section className="panel empty">
-          <h3>Todavía no hay solicitudes para esta reunión.</h3>
+          <h3>Todavía no hay pedidos para esta reunión.</h3>
         </section>
       ) : (
         <>

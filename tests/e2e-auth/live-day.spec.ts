@@ -122,7 +122,7 @@ test("live day: interrupt, cancel the request, resume and close the interrupted 
     ).split("\n");
   const pending = page.getByTestId("live-interruption-pending");
   const request = async () => {
-    await menu(page, "Interrumpir jornada");
+    await menu(page, "Interrumpir reunión");
     await page
       .getByRole("button", { name: "Pedir la interrupción", exact: true })
       .click();
@@ -143,7 +143,7 @@ test("live day: interrupt, cancel the request, resume and close the interrupted 
 
   await request();
   await shot(page, "live-interruption-requested");
-  await pending.getByRole("button", { name: "Cancelar la solicitud" }).click();
+  await pending.getByRole("button", { name: "Cancelar el pedido" }).click();
   await expect(pending).toHaveCount(0);
   expect(rows()).toEqual(["cancelled"]);
 
@@ -155,7 +155,7 @@ test("live day: interrupt, cancel the request, resume and close the interrupted 
     .getByLabel("Cómo sigue")
     .selectOption({ label: "Continuar «Apertura control»" });
   const minutes = resume.getByLabel("Minutos restantes");
-  const apply = resume.getByRole("button", { name: "Reanudar la jornada" });
+  const apply = resume.getByRole("button", { name: "Reanudar la reunión" });
   // Less time than what is left is rejected and the day stays interrupted.
   await minutes.fill("9");
   await apply.click();
@@ -173,9 +173,9 @@ test("live day: interrupt, cancel the request, resume and close the interrupted 
   ).toBe("running");
 
   await interrupt();
-  await resume.getByText("Cerrar jornada", { exact: true }).click();
+  await resume.getByText("Cerrar reunión", { exact: true }).click();
   const close = resume.getByRole("button", {
-    name: "Cerrar jornada definitivamente",
+    name: "Cerrar reunión definitivamente",
   });
   await expect(close).toBeDisabled();
   await resume.getByRole("checkbox").check();
@@ -308,7 +308,7 @@ commit;`,
       // Someone else asks to interrupt: the controller is asked and answers.
       // Without the control there is no action bar: the request is a fold.
       await other
-        .getByText("Interrumpir jornada", { exact: true })
+        .getByText("Interrumpir reunión", { exact: true })
         .click({ timeout: 30000 });
       await other
         .getByRole("button", { name: "Pedir la interrupción", exact: true })
@@ -326,7 +326,7 @@ commit;`,
       await shot(other, "live-interruption-answered");
       await other
         .getByTestId("live-interruption-pending")
-        .getByRole("button", { name: "Cancelar la solicitud" })
+        .getByRole("button", { name: "Cancelar el pedido" })
         .click();
       await expect(asked).toHaveCount(0, { timeout: 10000 });
       expect(

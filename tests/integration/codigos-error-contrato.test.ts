@@ -180,6 +180,8 @@ const reshapedLater = [
   "list_requests",
   "notify_request_covered",
   "prune_request_notices",
+  "request_notices_on_leave",
+  "guard_led_team",
   "request_notices_on_change",
   "request_post_removed",
   "live_message_teams",
@@ -548,6 +550,16 @@ const reshapedLater = [
   "stamp_membership_rejected",
   "request_account_review",
   "dismiss_account_review",
+  // siete_ajustes_de_roles (30/12/2026): quién lee el setlist, el material y los
+  // borradores, y quién cambia lo oculto. Lo cuida roles-siete-puntos.test.ts.
+  "is_coordination",
+  "coordinates_meeting",
+  "led_drafts",
+  "led_draft",
+  "can_open_material",
+  "list_block_links",
+  "get_message_slides",
+  "set_message_preacher",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
@@ -575,15 +587,27 @@ describe("la migración solo agrega códigos", () => {
     expect(kept.map((f) => f.sig)).toEqual(oldKept.map((f) => f.sig));
     for (const [i, f] of kept.entries()) {
       const old = oldKept[i];
-      expect(withoutCodes(f.def), f.sig).toBe(withoutCodes(old.def));
+      const def = f.def.replace(
+        / SET "?TimeZone"? TO 'America\/Argentina\/Buenos_Aires'\n/i,
+        "",
+      );
+      expect(withoutCodes(def), f.sig).toBe(withoutCodes(old.def));
       // Migraciones posteriores (revocar_funciones_sin_uso, ficha_datos_privados)
       // quitan el EXECUTE a estas: su acl ya no es la de antes de esta migración.
       const acl = revokedLater.some((n) => f.sig.startsWith(`${n}(`))
         ? old.acl
         : f.acl;
-      expect([f.definer, f.config, acl, f.owner], `${f.sig}: permisos`).toEqual(
-        [old.definer, old.config, old.acl, old.owner],
+      // dia_de_buenos_aires les suma solo la zona horaria a las que usan current_date.
+      const config = f.config?.replace(
+        ",TimeZone=America/Argentina/Buenos_Aires",
+        "",
       );
+      expect([f.definer, config, acl, f.owner], `${f.sig}: permisos`).toEqual([
+        old.definer,
+        old.config,
+        old.acl,
+        old.owner,
+      ]);
     }
   });
 

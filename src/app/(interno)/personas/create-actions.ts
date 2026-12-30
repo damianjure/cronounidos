@@ -95,7 +95,10 @@ export async function createPerson(
       },
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar. Tus datos siguen acá." };
+  if (!a)
+    return {
+      message: "Tu sesión venció. Ingresá de nuevo. Tus datos siguen acá.",
+    };
   const { requestId, ...payload } = data;
   const result = await settle(
     a.client.rpc("create_directory_person", {
@@ -143,7 +146,7 @@ export async function createPerson(
         invitationId,
       ).catch(() => ({
         message:
-          "Persona guardada. No se pudo confirmar el acceso; revisá la solicitud sin crear otra persona.",
+          "Persona guardada. No se pudo confirmar el acceso; revisá el pedido sin crear otra persona.",
       }));
       message = sent.message;
     } else
@@ -180,7 +183,7 @@ export async function saveTeamFunctions(
   if (!parsed.success)
     return { message: "Revisá las funciones seleccionadas." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const result = await settle(
     a.client.rpc("set_person_team_functions", {
       p_org: a.orgId,

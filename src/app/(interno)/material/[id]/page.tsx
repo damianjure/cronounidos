@@ -1,3 +1,5 @@
+import { isDbError } from "@/lib/db-errors";
+import { RetryNotice } from "@/components/retry-notice";
 import { ActivityCapsule } from "@/components/activity-capsule";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -86,9 +88,13 @@ export default async function Material({
       <>
         {back}
         <h1>Material</h1>
-        <p className="notice">
-          El material de Multimedia lo ven Multimedia, Coordinación y Admin.
-        </p>
+        {isDbError(found.error, "forbidden") ? (
+          <p className="notice">
+            El material de Multimedia lo ven Multimedia, Coordinación y Admin.
+          </p>
+        ) : (
+          <RetryNotice text="No se pudo cargar el material. Reintentá." />
+        )}
       </>
     );
   const nav = meeting.kind === "loaded" ? meeting.data : null;
@@ -394,8 +400,9 @@ export default async function Material({
       <details className="page-help">
         <summary>Cómo funciona</summary>
         <p>
-          Lo recibido por actividad. «En preparación» hasta que lo marques como
-          preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
+          Cada actividad está en «Nuevo» hasta que la marques como preparada. Si
+          algo cambia, vuelve a «Nuevo» y se avisa a quienes preparan el
+          material.
         </p>
       </details>
     </>

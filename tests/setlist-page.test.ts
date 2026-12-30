@@ -49,7 +49,12 @@ const SPOTIFY = "https://open.spotify.com/track/0123456789012345678901";
 const YOUTUBE = "https://www.youtube.com/watch?v=abcdefghijk";
 const EMPTY = "Todavía no hay canciones";
 
-const render = async (view: unknown, groups: unknown = null) => {
+const DENIED = { code: "42501", message: "Forbidden" };
+const render = async (
+  view: unknown,
+  groups: unknown = null,
+  refused: unknown = null,
+) => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -62,7 +67,7 @@ const render = async (view: unknown, groups: unknown = null) => {
             : name === "get_group_songs"
               ? groups
               : null,
-        error: null,
+        error: name === "get_repertoire" ? refused : null,
       }),
       from: () => {
         const result = { data: m.songs, error: null };
@@ -98,8 +103,15 @@ beforeEach(() => {
 
 describe("Setlist sin acceso, abierto por la dirección", () => {
   const REFUSED = "No tenés acceso al setlist de esta reunión.";
+  it("una falla no se confunde con falta de permiso y deja reintentar", async () => {
+    const html = await render(null, null, { code: "XX000", message: "boom" });
+    expect(html).toContain("No se pudo cargar el setlist. Reintentá.");
+    expect(html).toContain("Reintentar</button>");
+    expect(html).not.toContain(REFUSED);
+    expect(await render(null, null, DENIED)).not.toContain("Reintentar");
+  });
   it("vuelve a la reunión cuando la persona puede verla", async () => {
-    const html = await render(null);
+    const html = await render(null, null, DENIED);
     expect(html).toContain(REFUSED);
     expect(html).toMatch(
       new RegExp(
@@ -109,7 +121,7 @@ describe("Setlist sin acceso, abierto por la dirección", () => {
   });
   it("sin acceso tampoco a la reunión, vuelve a la lista", async () => {
     m.nav = false;
-    const html = await render(null);
+    const html = await render(null, null, DENIED);
     expect(html).toContain(REFUSED);
     expect(html).toMatch(
       /<a class="back-link" href="\/cronograma">.*?Reuniones<\/a>/,
@@ -136,6 +148,58 @@ describe("Setlist sin canciones", () => {
     expect(await render({ scope: "shared", shared: null })).not.toContain(
       EMPTY,
     );
+  });
+});
+
+describe("Setlist de Coordinación (30/12/2026)", () => {
+  const copy = {
+    version: 2,
+    sharedAt: "2027-01-01T10:00:00Z",
+    items: [{ ...shared(uid(2)), artist: "Autora", key: "Re" }],
+  };
+  const preparing = {
+    items: [
+      {
+        ...shared(uid(3)),
+        title: "Nueva",
+        key: "La",
+        spotifyUrl: SPOTIFY,
+        youtubeUrl: YOUTUBE,
+      },
+    ],
+  };
+  it("ve la lista que Música prepara, marcada, con tono y enlaces", async () => {
+    const html = await render({
+      scope: "shared",
+      shared: copy,
+      preparation: preparing,
+    });
+    expect(html).toContain("En preparación");
+    expect(html).toContain("Nueva");
+    expect(html).toContain('<p class="muted">Tono La</p>');
+    expect(html).toContain(`href="${SPOTIFY}"`);
+    expect(html).toContain(`href="${YOUTUBE}"`);
+    expect(html).not.toContain("Camino");
+    expect(html).not.toContain("Compartido");
+  });
+  it("sin cambios pendientes ve la copia compartida", async () => {
+    const html = await render({
+      scope: "shared",
+      shared: copy,
+      preparation: null,
+    });
+    expect(html).toContain("Compartido · versión 2");
+    expect(html).toContain("Autora · Tono Re");
+    expect(html).not.toContain("En preparación");
+  });
+  it("vacía y sin compartir no dice que se está preparando", async () => {
+    const html = await render({
+      scope: "shared",
+      shared: null,
+      preparation: { items: [] },
+    });
+    expect(html).toContain("Música todavía no lo compartió");
+    expect(html).not.toContain("En preparación");
   });
 });
 

@@ -27,6 +27,8 @@ type Params = {
   volver?: string;
   /** «1»: from Ajustes, straight to the date of the example. */
   ejemplo?: string;
+  /** «1»: from «Más › Ayuda», with the tour going. */
+  recorrido?: string;
 };
 
 // Where the person came from, from a closed list: never a URL taken as sent.
@@ -35,7 +37,7 @@ export default async function NewMeeting({
 }: {
   searchParams: Promise<Params>;
 }) {
-  const { date, tipo, volver, ejemplo } = await searchParams;
+  const { date, tipo, volver, ejemplo, recorrido } = await searchParams;
   const defaultDate =
     date &&
     /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -247,6 +249,7 @@ export default async function NewMeeting({
       defaultDate={defaultDate}
       example={offersExample}
       startWithExample={offersExample && ejemplo === "1"}
+      startTour={recorrido === "1"}
       types={catalog.meetingTypes}
       series={catalog.series}
       templates={result.data ?? []}

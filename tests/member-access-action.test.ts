@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ requireAdmin: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAdmin: m.requireAdmin }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => {
     throw Error(`redirect:${url}`);

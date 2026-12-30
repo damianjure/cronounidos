@@ -362,7 +362,7 @@ describe.each([
     access.mockResolvedValue({ state: "pending" });
     expect(await action(meetingId, target)).toEqual({
       ok: false,
-      message: "Sesión no autorizada.",
+      message: "Tu sesión venció. Ingresá de nuevo.",
     });
     expect(rpc).not.toHaveBeenCalled();
   });

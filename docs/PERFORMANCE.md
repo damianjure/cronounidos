@@ -204,3 +204,21 @@ Antes y después alternados, mediana de 8 pedidos (3 en «pasadas») y 4 apertur
 - Textos, enlaces, botones y campos son idénticos en las tres vistas y los dos roles.
 - **Se dejan como están:** Programa y Personas de la reunión, Mi área y En vivo (330 a 530 ms). La ganancia posible es chica.
 - Es una medida local: falta la app publicada, con sesión real y en celular.
+
+## Nota del 30/12/2026: volver a una pantalla ya vista
+
+**Qué cambió.** Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos y Personas se recuerdan 30 segundos (`unstable_dynamicStaleTime`). Una acción que llama a `revalidatePath` las olvida todas; el editor, que guarda sin redibujarse, avisa con `noteSaved()`.
+
+**Medida local.** Build de producción a 360 px, con una red simulada de 100 ms por viaje. Del toque a ver el contenido, mediana de 4 vueltas:
+
+| Rol | Pantalla | Antes | Después |
+|---|---|---:|---:|
+| Admin | Inicio | 326 ms | 17 ms |
+| Admin | Reuniones | 318 ms | 31 ms |
+| Integrante | Inicio | 326 ms | 41 ms |
+| Integrante | Reuniones | 317 ms | 14 ms |
+
+- **La primera vuelta a Inicio** después de ingresar sigue tardando unos 310 ms: la página con la que arranca la app no queda recordada.
+- **Un cambio propio** hecho en el editor se vio en la lista a los 170 ms de volver, dentro de los 30 segundos.
+- **Al cambiar de cuenta** en el mismo aparato, la segunda persona vuelve a pedir todo.
+- Falta medirlo publicado y en un celular real.

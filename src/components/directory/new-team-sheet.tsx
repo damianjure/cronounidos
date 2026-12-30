@@ -11,6 +11,7 @@ import {
   MemberChoices,
   type MemberChoice,
 } from "@/components/directory/member-choices";
+import { useTeamsTour } from "@/components/tour/teams-tour";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
@@ -31,10 +32,13 @@ const teamHref = {
 export function NewTeamSheet({
   home,
   canRoles,
+  tour = false,
 }: {
   /** The screen it was opened from: the new team opens there. */
   home: keyof typeof teamHref;
   canRoles: boolean;
+  /** Opened from «Más › Ayuda»: the tour is already going. */
+  tour?: boolean;
 }) {
   const router = useRouter();
   const formId = useId();
@@ -61,6 +65,10 @@ export function NewTeamSheet({
       stays: true,
     },
   );
+  const keepTour = useTeamsTour(
+    sheet.current ? (people ? "people" : "sheet") : saved ? null : "list",
+    tour,
+  );
   const fail = (message: string) => {
     setError(message);
     requestAnimationFrame(() => status.current?.focus());
@@ -83,11 +91,15 @@ export function NewTeamSheet({
       }).catch(() => null);
       if (!result) return fail(UNCONFIRMED);
       if (!result.ok) {
-        if (result.saved) setSaved(result.saved);
+        if (result.saved) {
+          setSaved(result.saved);
+          keepTour();
+        }
         return fail(result.message);
       }
       setError("");
       setSaved(result.team.id);
+      keepTour();
       if (result.people) setPeople(result.people);
       else open(result.team.id);
     });
@@ -109,6 +121,7 @@ export function NewTeamSheet({
       <button
         type="button"
         className="button button-outline"
+        data-tour="new-team"
         aria-haspopup="dialog"
         onClick={() => {
           setName("");
@@ -132,6 +145,7 @@ export function NewTeamSheet({
             people ? (
               <Button
                 type="button"
+                data-tour="join-team"
                 disabled={pending || !selected.length}
                 onClick={join}
               >
@@ -219,7 +233,11 @@ export function NewTeamSheet({
                     </Button>
                   </div>
                 )}
-                <Button type="submit" disabled={pending}>
+                <Button
+                  type="submit"
+                  data-tour="create-team"
+                  disabled={pending}
+                >
                   {pending
                     ? "Guardando…"
                     : saved

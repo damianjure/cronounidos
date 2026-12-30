@@ -37,7 +37,7 @@ export function pendingChangesView(
   ].filter((line): line is string => line !== null);
   const blocked =
     status !== "running"
-      ? "La jornada está interrumpida: se pueden aplicar al reanudarla."
+      ? "La reunión está interrumpida: se pueden aplicar al reanudarla."
       : pending.isController
         ? null
         : "Los aplica quien controla el vivo. Tomá el control para aplicarlos.";

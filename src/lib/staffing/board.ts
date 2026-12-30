@@ -121,7 +121,7 @@ export async function loadPositionsBoard(
     access.client.rpc("meeting_lead_service", { p_meeting: id }),
   ]);
   if (conflictResult.error)
-    throw new Error("No se pudieron verificar los solapamientos.");
+    throw new Error("No se pudieron verificar los choques de horario.");
   const overlaps = conflicts.parse(conflictResult.data);
   if (blockResult.error)
     throw new Error("No se pudieron consultar los responsables.");

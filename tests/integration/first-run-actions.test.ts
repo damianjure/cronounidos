@@ -205,7 +205,7 @@ describe("createRoles", () => {
     );
     signIn(null);
     expect(await createRoles(rolesForm([[w.teams.sound!, "Consola"]]))).toEqual(
-      { message: "Volvé a ingresar." },
+      { message: "Tu sesión venció. Ingresá de nuevo." },
     );
     expect(await count("roles")).toBe(before);
   });

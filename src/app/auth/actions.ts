@@ -1,4 +1,9 @@
 "use server";
+import {
+  GOOGLE_TRIP_COOKIE,
+  startGoogleTrip,
+  tripCookieOptions,
+} from "@/lib/google-oauth";
 import { cookies } from "next/headers";
 import { revokedOfflineCookies } from "@/lib/offline/identity";
 import { authUnavailable } from "@/lib/auth-errors";
@@ -124,14 +129,14 @@ export async function authAction(
   const client = await serverClient();
   const jar = await cookies();
   if (!jar.get(RESET_MARK))
-    return { message: "El enlace expiró. Solicitá uno nuevo." };
+    return { message: "El enlace venció. Pedí uno nuevo." };
   revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   const {
     data: { user },
     error: verificationError,
   } = await client.auth.getUser();
   if (verificationError || !user)
-    return { message: "El enlace expiró. Solicitá uno nuevo." };
+    return { message: "El enlace venció. Pedí uno nuevo." };
   const rejected = await checkPassword({
     email: user.email ?? undefined,
     name:
@@ -254,35 +259,31 @@ export async function googleSignIn(
   const failed = {
     message: "No se pudo iniciar Google. Reintentá o usá tu correo.",
   };
-  let destination: string | null = null;
-  try {
-    const client = await serverClient();
-    const { data, error } = await client.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${origin}/auth/callback`,
-        skipBrowserRedirect: true,
-        queryParams: { prompt: "select_account" },
-      },
-    });
-    if (error || !data.url) return failed;
-    destination = googleAuthorizeUrl(data.url, config.url);
-  } catch {
-    return failed;
-  }
+  const trip = startGoogleTrip();
+  let destination = trip?.url ?? null;
+  if (!trip)
+    try {
+      const client = await serverClient();
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${origin}/auth/callback`,
+          skipBrowserRedirect: true,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error || !data.url) return failed;
+      destination = googleAuthorizeUrl(data.url, config.url);
+    } catch {
+      return failed;
+    }
   if (!destination) return failed;
   // F1-19: the path to come back to survives the trip to Google in a short
   // cookie. Without a path, a leftover one from an abandoned attempt is cleared.
   const volver = afterLoginPath(form.get("volver"));
   const jar = await cookies();
-  if (volver !== "/inicio")
-    jar.set(RETURN_COOKIE, volver, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 600,
-      path: appBasePath() || "/",
-    });
+  if (trip) jar.set(GOOGLE_TRIP_COOKIE, trip.cookie, tripCookieOptions());
+  if (volver !== "/inicio") jar.set(RETURN_COOKIE, volver, tripCookieOptions());
   else jar.delete({ name: RETURN_COOKIE, path: appBasePath() || "/" });
   redirect(destination);
 }

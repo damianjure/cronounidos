@@ -175,7 +175,7 @@ it.each([
   [
     "removed",
     { ...base, kind: "removed" as const },
-    "Ya no estás en esta tarea",
+    "Ya no estás en este puesto",
     `${leer}"`,
     "Ver en tu Bandeja",
   ],
@@ -191,7 +191,7 @@ it.each([
     { ...base, kind: "availability_asked" as const, title: undefined },
     "¿Podés el domingo 4 de enero?",
     `${origin}/bandeja?tab=responder#disponibilidad"`,
-    "Contestar",
+    "Responder",
   ],
 ] as const)("%s carries the approved HTML", (_k, message, h1, href, label) => {
   const { html } = assignmentMail(message as AssignmentMessage, origin) as {
@@ -234,9 +234,9 @@ it("shows only AHORA when the previous date is unknown, both when known", () => 
 
 it("omits the task box when there are no roles", () => {
   expect(assignmentMail({ ...base, roles: [] }, origin).html).not.toContain(
-    "Tu tarea",
+    "Tu puesto",
   );
-  expect(assignmentMail(base, origin).html).toContain("Tu tarea");
+  expect(assignmentMail(base, origin).html).toContain("Tu puesto");
 });
 
 it("escapes everything people typed", () => {

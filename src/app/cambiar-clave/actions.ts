@@ -48,7 +48,9 @@ export async function changePassword(
   if (access.state === "anonymous") redirect("/ingresar");
   const user = access.user;
   if (!user.email)
-    return { message: "Tu cuenta no tiene un correo para cambiar la clave." };
+    return {
+      message: "Tu cuenta no tiene un correo para cambiar la contraseña.",
+    };
   const current = String(form.get("current") ?? "");
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("passwordConfirm") ?? "");

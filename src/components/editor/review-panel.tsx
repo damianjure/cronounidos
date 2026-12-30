@@ -1,4 +1,5 @@
 "use client";
+import { noteSaved } from "@/lib/remembered-screens";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -70,13 +71,14 @@ export function ReviewPanel({
     );
     if (!result.ok) return setError(result.message);
     onReview(result.review);
+    noteSaved();
     toast.success(SENT_MESSAGE);
   }
   async function giveBack() {
     const reason = await askReason({
       title: "Devolver el borrador",
       description:
-        "Quien lo preparó va a ver este motivo. El cronograma publicado no cambia.",
+        "Quien lo preparó va a ver este motivo. Lo publicado no cambia.",
       confirmLabel: "Devolver",
       cancelLabel: "Cancelar",
       minLength: 1,
@@ -89,6 +91,7 @@ export function ReviewPanel({
     );
     if (!result.ok) return setError(result.message);
     onReview(result.review);
+    noteSaved();
     toast.success("Borrador devuelto.");
   }
   const sentAt = review?.submittedAt
@@ -116,6 +119,7 @@ export function ReviewPanel({
         <>
           {/* The publisher's button is not shown: this is the main action. */}
           <Button
+            data-tour="review"
             variant={state.submitDisabled ? "outline" : "default"}
             disabled={state.submitDisabled || working}
             onClick={() => void send()}

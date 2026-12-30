@@ -61,7 +61,19 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 - **«Actividad»**, nunca «bloque», para cada renglón del programa: también en plantillas, material, indicaciones, permisos y avisos. Donde este documento dice «bloque» en un texto de pantalla, vale «actividad». Lo vigila `tests/vocabulario.test.ts`.
 - **«Rol», «función» y «puesto»** (29/12/2026): **rol** es Responsable, Integrante, Admin o Pastor; **función**, lo que alguien sabe hacer (Guitarra); **puesto**, el lugar a cubrir en una reunión. Una actividad dentro de otra va «en simultáneo», nunca «paralela»; «Programa paralelo» es otra cosa, una reunión con su propio vivo. Lo vigila `tests/vocabulario.test.ts`.
-- **«Publicada»** para la reunión. «Publicado» queda para el programa, el cronograma y el ensayo.
+- **«Publicada»** para la reunión. «Publicado» queda para el programa y el ensayo.
+- **Revisión de todos los textos (30/12/2026, aprobada por el propietario sobre el antes y después).** Lo vigila `tests/vocabulario.test.ts`:
+  - **«Programa»** es lo que se arma y se publica; no se dice «cronograma» ni «agenda publicada».
+  - **«Reunión»** también en En vivo, nunca «jornada»: «Interrumpir reunión», «Reanudar la reunión», «Cerrar reunión».
+  - **«Contraseña»** para entrar a la app; «clave» es solo la de ProDeck.
+  - **«Pedido»**, no «solicitud», para lo que alguien espera que le respondan.
+  - **«Choque de horario»**, no «solapamiento».
+- **Última revisión de textos (30/12/2026, aprobada por el propietario sobre el antes y después).** Lo vigila `tests/vocabulario.test.ts`:
+  - **«Tu sesión venció. Ingresá de nuevo.»** es la única frase cuando la sesión se cortó, también en el editor y En vivo.
+  - **Los enlaces y las invitaciones «vencen»**, no «expiran», y se «pide» uno nuevo.
+  - **«Enlace que empiece con https://»**, nunca «URL», «HTTPS» sueltos ni «credenciales».
+  - **Nunca se muestra un código interno** en lugar de un nombre, ni se promete un correo que no sale.
+- **Una falla no se cuenta como falta de permiso (30/12/2026):** «No tenés acceso…» va solo cuando la base lo niega. Si algo no cargó, se dice qué y va el botón «Reintentar» al lado (`RetryNotice`).
 - **«Diciembre de 2026»**: el mes con su año lleva «de» y mayúscula. Sale de `monthTitle` (`src/lib/availability/calendar.ts`).
 - **«2 h 17 min»**, nunca «137 min»: desde una hora se dice en horas. Excepciones: el número grande del cierre («1 h 15», boceto aprobado) y las comparaciones cortas («28 de 30 min»).
 
@@ -260,7 +272,7 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
 **Texto explicativo**
 - Cada pantalla muestra como máximo una frase que dice qué se hace ahí, con el verbo primero y sin explicar el sistema («Proponé a alguien para cubrir el puesto»).
 - El cómo funciona, los casos raros y los «qué pasa si» van en un pliegue cerrado (`details.page-help`), y la explicación siempre después del estado vacío o de la acción.
-- El título del pliegue es «Cómo funciona», corto y fijo, siempre. «Cuándo pasa» solo aparece si la pantalla tiene una regla de tiempo real (plazos, recordatorios, caducidad); si no la hay, no se agrega. Sin títulos largos tipo «Cómo se actualizan los puestos y su cobertura».
+- El título del pliegue es «Cómo funciona», corto y fijo, siempre. «Cuándo pasa» solo aparece si la pantalla tiene una regla de tiempo real (plazos, recordatorios, caducidad); si no la hay, no se agrega. Sin títulos largos tipo «Cómo se actualizan los puestos y su cobertura». Única excepción (30/12/2026): en Personas de la reunión, donde hay varios pliegues juntos, cada uno dice de qué trata («Cómo funcionan los reemplazos», «Cómo se detectan», «Cómo cuentan en la cobertura»).
 - No se repite lo que la pantalla ya muestra: si cada fila dice «0 de 2 confirmados», no hace falta una frase que lo cuente.
 - Prueba: si quitás el párrafo y se sigue entendiendo qué tocar, se pliega o se borra.
 
@@ -308,6 +320,18 @@ Clases compartidas de la hoja de estilos (`src/app/globals.css` y sus partes en 
 | Estado vacío | `.empty-state` |
 | Campo de formulario | `.field` |
 | Diálogo de confirmación | `.confirm-dialog` |
+| Tarjeta de un recorrido guiado | `.tour-card` |
+
+### Recorridos guiados (propietario, 30/12/2026)
+
+Para tareas largas, un recorrido señala las cosas en la pantalla real (`src/components/tour/`, con driver.js).
+
+- **Se ofrece, no se impone:** la primera vez en cada aparato, con «Mostrame» y «Ahora no». Después queda en «Cómo funciona» y en Más › Ayuda.
+- **La persona hace la tarea:** el recorrido nunca crea, invita ni publica. Donde el paso es una acción que guarda, no hay «Siguiente»: se toca el botón de la pantalla.
+- **Se sale en cualquier paso** con la «×», sin perder lo cargado. Tocar afuera no lo cierra.
+- **Contador:** «Recorrido: 1 de 8», para no confundirlo con el «Paso 1 de 3» de la pantalla. Un paso que esa pantalla no tiene (un puesto vacío, por ejemplo) no aparece ni se cuenta.
+- **Para quien hace la tarea:** «Crear una reunión», Admin y Coordinación; «Cargar equipos», Admin; «Preparar mi equipo», el Responsable con una reunión por delante.
+- **Textos:** un título que dice qué hacer y una sola oración. La tarjeta no tapa lo que señala. Sobre una ventana oscura, la tarjeta va clara.
 
 ## Contratos de interacción
 
@@ -330,6 +354,7 @@ Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbo
 - **Dos personas con el mismo nombre (26/12/2026):** al elegir, se distinguen por su equipo o su función: «Juan Pérez · Alabanza». Solo si el nombre se repite en esa lista (`personLabel`, `src/lib/people-label.ts`).
 - **«Atrás» y lo abierto (26/12/2026):** un panel o un pliegue que tapa o cambia la pantalla se cierra con «Atrás» antes de salir de ella (`BackDetails`, `createPanelEntry` y las hojas).
 - **Lector de pantalla (26/12/2026):** el nombre de un botón empieza con las mismas palabras que se ven; lo que falta para entenderlo se suma después, oculto. No se reemplaza con otro texto.
+- **Pantallas recordadas (30/12/2026):** Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos y Personas se recuerdan 30 segundos, así volver es inmediato (`unstable_dynamicStaleTime` y `<RereadAfterSave />` en la página). Nunca En vivo, Bandeja ni la ficha de una reunión. Quien guarda ve su cambio enseguida: la acción llama a `revalidatePath` o, si no puede redibujar la pantalla, a `noteSaved()`. Lo vigila `tests/remembered-screens.test.ts`.
 - **Agregar en serie (25/12/2026):** el campo desde el que se agregan varias cosas seguidas no se deshabilita ni pierde el foco al guardar, así el teclado queda abierto. Con el teclado abierto, ese campo queda a la vista, arriba de la barra inferior.
 - **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Mi cuenta → Este dispositivo y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
 - **Instalación PWA:** pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar el prompt.

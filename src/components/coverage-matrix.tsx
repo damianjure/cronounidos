@@ -132,7 +132,7 @@ export function CoverageMatrix({
           <table>
             <caption>
               <span>
-                Confirmados / posiciones requeridas · {meetings.length}{" "}
+                Confirmados / puestos requeridos · {meetings.length}{" "}
                 {meetings.length === 1 ? "reunión" : "reuniones"}
               </span>
             </caption>
@@ -266,7 +266,8 @@ export function CoverageMatrix({
           </span>
         </div>
         <p className="muted">
-          Los opcionales no cuentan. Con un crítico pendiente no hay verde.
+          Los puestos opcionales no cuentan. Si falta confirmar uno crítico,
+          nunca se ve en verde.
         </p>
       </details>
     </>

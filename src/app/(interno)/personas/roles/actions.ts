@@ -23,7 +23,7 @@ export async function createRoles(form: FormData) {
   if (!parsed.success)
     return { message: "Revisá los nombres de las funciones." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const existing = await a.client
     .from("roles")
     .select("team_id,name")

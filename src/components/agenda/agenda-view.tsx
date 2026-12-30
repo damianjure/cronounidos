@@ -30,6 +30,7 @@ export function AgendaView({
   onEdit,
   onOpen,
   hideEmpty = false,
+  readiness = false,
   folded,
 }: {
   blocks: AgendaBlock[];
@@ -38,6 +39,8 @@ export function AgendaView({
   onOpen?: (id: string) => void;
   /** A caller that already explains why the list is empty (a filter). */
   hideEmpty?: boolean;
+  /** «Armado» for who reads every responsible without planning. */
+  readiness?: boolean;
   /** V2 · etapa 6: actividades ajenas a la vista, en una línea sin acciones. */
   folded?: { ids: ReadonlySet<string>; note: string };
 }) {
@@ -48,7 +51,7 @@ export function AgendaView({
   // «Armado» is for whoever plans: the database hides other people's
   // responsibles from members, so their count would read as empty.
   const ready = agendaReadiness(blocks);
-  const showReady = !!(editHref || onEdit) && ready.total > 0;
+  const showReady = (readiness || !!(editHref || onEdit)) && ready.total > 0;
   return (
     <>
       {showReady && (
@@ -65,7 +68,7 @@ export function AgendaView({
       <div
         className={`agenda-workspace${side && stack.current ? " with-detail" : ""}`}
       >
-        <ol className="agenda-list" aria-label="Actividades del cronograma">
+        <ol className="agenda-list" aria-label="Actividades del programa">
           {blocks.map((b, i) =>
             b.header ? (
               <li key={b.id} className="agenda-section">
@@ -159,7 +162,7 @@ export function AgendaView({
         </ol>
         {!blocks.length && !hideEmpty && (
           <p className="empty muted">
-            Todavía no hay actividades en este cronograma.
+            Todavía no hay actividades en este programa.
           </p>
         )}
         <AgendaDetails

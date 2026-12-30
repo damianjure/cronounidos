@@ -42,7 +42,7 @@ it("R-7: the choice selector is a labelled, boxed field", () => {
     /<label class="field">Qué pasa con la actividad en curso<select/,
   );
   expect(html).toContain("Dejarla interrumpida");
-  expect(html).toContain("Cancelar la solicitud");
+  expect(html).toContain("Cancelar el pedido");
 });
 
 it("R-7: the controller still gets both answers", () => {

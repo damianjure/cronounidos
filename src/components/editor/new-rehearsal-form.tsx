@@ -202,7 +202,7 @@ export function NewRehearsalForm({
             El Responsable de cada equipo la acepta o rechaza desde Inicio.
           </dd>
           <dt>Después de crearla</dt>
-          <dd>La editás en la reunión, en modo simple.</dd>
+          <dd>Cargás las actividades y sus minutos.</dd>
         </dl>
       </details>
     </section>

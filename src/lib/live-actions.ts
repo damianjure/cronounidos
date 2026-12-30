@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireAccess } from "@/lib/auth";
 import { recordDiagnostic } from "@/lib/diagnostics";
+import { SESSION_NOTICE } from "@/lib/session-expired";
 import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { liveReadFailure } from "@/lib/live/errors";
 import {
@@ -60,7 +61,7 @@ export async function readLive(
     };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada.", denied: true };
+    return { ok: false, message: SESSION_NOTICE, denied: true };
   const { data, error } = await access.client.rpc("get_live_snapshot", {
     p_meeting: id,
   });
@@ -98,7 +99,7 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
     return { ok: false, message: "Operación inválida.", denied: false };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada.", denied: true };
+    return { ok: false, message: SESSION_NOTICE, denied: true };
   const p = parsed.data;
   const { data, error } = await access.client.rpc("transition_live", {
     p_meeting: p.meetingId,
@@ -128,7 +129,7 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
           : isDbError(error, "anotherController")
             ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
             : liveConflict(error)
-              ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
+              ? "Otra persona cambió la reunión. Mirá cómo quedó antes de seguir."
               : denied
                 ? "No tenés permiso para operar esta reunión."
                 : `${FAILED[p.command]} Reintentá.`,
@@ -161,7 +162,7 @@ export async function sendLiveMessage(
     };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const m = parsed.data;
   const { error } = await access.client.rpc("send_live_message", {
     p_meeting: m.meetingId,
@@ -187,7 +188,7 @@ export async function clearLiveMessage(
     return { ok: false, message: "Reunión inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("clear_live_message", {
     p_meeting: meetingId,
   });
@@ -213,7 +214,7 @@ async function readCandidates(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { data, error } = await access.client.rpc(rpcName, {
     p_meeting: meetingId,
   });
@@ -256,7 +257,7 @@ export async function handOverLive(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("hand_over_live_control", {
     p_meeting: meetingId,
     p_to: toUserId,
@@ -271,7 +272,7 @@ export async function handOverLive(
           ? "Ya no tenés el control del vivo."
           : isDbError(error, "forbidden")
             ? "Tu acceso no permite ceder el control: lo cede Admin o el Coordinador de reunión."
-            : "No se pudo ceder el control. Revisá tu conexión y permisos.",
+            : "No se pudo ceder el control. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
@@ -286,7 +287,7 @@ export async function answerLiveHandover(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { data, error } = await access.client.rpc(
     answer === "accept" ? "accept_live_handover" : "decline_live_handover",
     { p_meeting: meetingId },
@@ -295,7 +296,7 @@ export async function answerLiveHandover(
     await recordLiveError(access, "control", "handover", meetingId);
     return {
       ok: false,
-      message: "No se pudo responder a la cesión. Revisá tu conexión.",
+      message: "No se envió tu respuesta. Revisá la conexión y reintentá.",
     };
   }
   const parsed = z.object({ ok: z.boolean() }).safeParse(data);
@@ -309,7 +310,7 @@ export async function answerLiveHandover(
   if (!parsed.data.ok)
     return {
       ok: false,
-      message: "La cesión ya no está vigente: venció o cambió el control.",
+      message: "Esa oferta ya venció o el control cambió de manos.",
     };
   return { ok: true };
 }
@@ -344,7 +345,7 @@ export async function controlLive(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const compare = action === "take" && seenTakenAt !== undefined;
   if (action === "accept") {
     const accepted = await access.client.rpc("accept_live_offer", {
@@ -427,7 +428,7 @@ export async function controlLive(
             ? "Para tomar el control tenés que estar confirmado en esta reunión."
             : forbidden
               ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
-              : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
+              : "No se pudo cambiar el control. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
@@ -445,7 +446,7 @@ export async function setLiveSubstitute(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("set_live_substitute", {
     p_meeting: meetingId,
     p_user: userId,
@@ -457,12 +458,12 @@ export async function setLiveSubstitute(
         ? "La reunión ya empezó: el suplente no se cambia."
         : isDbError(error, "invalidSubstitute")
           ? "Esa persona no puede tomar el control del vivo."
-          : "No se pudo guardar el suplente. Revisá tu conexión y permisos.",
+          : "No se pudo guardar el suplente. Revisá la conexión y reintentá. Si sigue, avisá a Admin.",
     };
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
-// E15 T4: «Interrumpir jornada». Quien decide es el servidor (can_lead_live).
+// E15 T4: «Interrumpir reunión». Quien decide es el servidor (can_lead_live).
 export async function interruptLive(
   meetingId: string,
   action: "request" | "answer" | "confirm" | "cancel",
@@ -477,7 +478,7 @@ export async function interruptLive(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc(`${action}_live_interruption`, {
     p_meeting: meetingId,
     ...(action === "answer" ? { p_answer: choice } : {}),
@@ -494,7 +495,7 @@ export async function interruptLive(
           : isDbError(error, "meetingNotRunning")
             ? "La reunión no está en curso."
             : isDbError(error, "noPendingInterruption")
-              ? "La solicitud ya no está pendiente."
+              ? "El pedido ya no está pendiente."
               : isDbError(error, "forbidden")
                 ? "No tenés permiso para esta acción."
                 : "No se pudo completar. Revisá tu conexión y reintentá.",
@@ -503,7 +504,7 @@ export async function interruptLive(
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
-// E15 T5: reanudar la jornada interrumpida o cerrarla («Cerrar jornada»).
+// E15 T5: reanudar la reunión interrumpida o cerrarla («Cerrar reunión»).
 export async function resumeLive(
   meetingId: string,
   blockId: string | null,
@@ -518,7 +519,7 @@ export async function resumeLive(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("resume_live", {
     p_meeting: meetingId,
     p_block: blockId,
@@ -538,7 +539,7 @@ export async function closeInterruptedLive(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("close_interrupted_live", {
     p_meeting: meetingId,
   });
@@ -551,7 +552,7 @@ export async function closeInterruptedLive(
 }
 function resumeFailure(error: DbErrorLike) {
   return isDbError(error, "meetingNotInterrupted")
-    ? "La jornada ya no está interrumpida."
+    ? "La reunión ya no está interrumpida."
     : isDbError(error, "invalidRemainingTime")
       ? "El tiempo restante no puede ser menor al propuesto ni mayor a la duración planificada."
       : isDbError(error, "activityChoiceRequired")
@@ -570,7 +571,7 @@ export async function sendLiveChanges(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("send_live_changes", {
     p_meeting: meetingId,
   });
@@ -595,7 +596,7 @@ export async function applyLiveChanges(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("apply_live_changes", {
     p_meeting: meetingId,
     p_revision: revisionId,
@@ -617,7 +618,7 @@ function changesFailure(error: DbErrorLike) {
       : isDbError(error, "currentActivityRemoved")
         ? "Los cambios quitan la actividad en curso: confirmalo para aplicarlos."
         : isDbError(error, "meetingNotRunning")
-          ? "La jornada no está en curso. Reanudala para aplicar los cambios."
+          ? "La reunión no está en curso. Reanudala para aplicar los cambios."
           : isDbError(error, "publishPermissionRequired")
             ? "Necesitás permiso de publicar para enviar cambios al vivo."
             : isDbError(error, "liveNotLive")
@@ -634,7 +635,7 @@ export async function dismissControlLoss(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("dismiss_live_control_loss", {
     p_meeting: meetingId,
   });
@@ -649,7 +650,7 @@ export async function dismissHandoverOutcome(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc("dismiss_live_handover_outcome", {
     p_meeting: meetingId,
   });
@@ -670,7 +671,7 @@ async function ownPostRequest(
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
-    return { ok: false, message: "Sesión no autorizada." };
+    return { ok: false, message: SESSION_NOTICE };
   const { error } = await access.client.rpc(
     fn,
     fn === "request_live_replacement"

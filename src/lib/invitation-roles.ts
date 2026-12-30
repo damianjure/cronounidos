@@ -19,16 +19,16 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
         perms: [
           "Asignar y confirmar a las personas de tu equipo.",
           "Ver el programa, a las personas y el contenido de tu equipo.",
-          "Ver el domingo en vivo desde el celular.",
+          "Ver la reunión en vivo desde el celular.",
         ],
         limits: "No podés crear cuentas ni dar permisos.",
       };
     case "editor":
       return {
-        label: "Editor de cronogramas",
+        label: "Editor de programas",
         summary: "Armás y corregís el programa de las reuniones.",
         perms: [
-          "Editar cronogramas y sus contenidos.",
+          "Editar programas y sus contenidos.",
           "Elegir a las personas responsables de cada actividad.",
           "Ver el programa y el contenido.",
         ],
@@ -63,7 +63,7 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
         perms: [
           "Ver el programa de las reuniones y el calendario.",
           "Ver y confirmar lo que te asignen.",
-          "Ver el domingo en vivo desde el celular.",
+          "Ver la reunión en vivo desde el celular.",
         ],
         limits:
           "No podés cambiar el programa ni ver datos privados de otras personas.",

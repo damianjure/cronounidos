@@ -19,6 +19,8 @@ import { MEETING_STEPS_LABEL } from "../src/components/editor/new-meeting-form";
 
 // Plan 4.1: Nueva reunión en 3 preguntas y la lista de pasos que sigue la
 // reunión creada (flujo del 25/11/2026, decidido).
-it("la lista de pasos dice Programa · Personas · Publicar", () => {
-  expect(MEETING_STEPS_LABEL).toBe("Programa · Personas · Publicar");
+it("la ayuda cuenta los pasos después de crearla", () => {
+  expect(MEETING_STEPS_LABEL).toBe(
+    "Armás el programa, sumás a las personas y la publicás.",
+  );
 });

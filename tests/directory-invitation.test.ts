@@ -233,7 +233,7 @@ it("the invitation carries who invites, the role and what it allows, and a faile
   const options = invite.mock.calls[0][1];
   expect(options.data).toMatchObject({
     display_name: "Ana Demo",
-    role_label: "Editor de cronogramas",
+    role_label: "Editor de programas",
   });
   expect(options.data.perm_1).toBeDefined();
   // A client that cannot even read who is inviting still invites.
@@ -247,5 +247,5 @@ it("the invitation carries who invites, the role and what it allows, and a faile
   broken.rpc.mockImplementation(f.rpc.getMockImplementation()!);
   await sendDirectoryInvitation(broken.client, org, requestId);
   expect(invite).toHaveBeenCalledTimes(1);
-  expect(invite.mock.calls[0][1].data.role_label).toBe("Editor de cronogramas");
+  expect(invite.mock.calls[0][1].data.role_label).toBe("Editor de programas");
 });

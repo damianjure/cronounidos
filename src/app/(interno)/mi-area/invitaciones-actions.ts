@@ -35,7 +35,7 @@ export async function retryTeamInvitation(
   const id = z.uuid().safeParse(form.get("requestId"));
   if (!id.success) return { message: "Invitación inválida." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const result = await sendDirectoryInvitation(
     a.client,
     a.orgId,
@@ -62,7 +62,7 @@ export async function createTeamLink(
         "Falta configurar la dirección de la aplicación: no se creó el enlace.",
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const created = await settle(
     a.client.rpc("create_member_link", {
       p_org: a.orgId,
@@ -101,7 +101,7 @@ export async function createPersonLink(
         "Falta configurar la dirección de la aplicación: no se creó el enlace.",
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const created = await settle(
     a.client.rpc("create_person_link", {
       p_org: a.orgId,
@@ -132,7 +132,7 @@ export async function cancelTeamLink(
   const link = z.uuid().safeParse(form.get("linkId"));
   if (!link.success) return { message: "Enlace inválido." };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const result = await settle(
     a.client.rpc("cancel_member_link", { p_org: a.orgId, p_link: link.data }),
     { data: false, error: true },
@@ -196,7 +196,7 @@ export async function createQrLink(
         "Falta configurar la dirección de la aplicación: no se creó el código.",
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar." };
+  if (!a) return { message: "Tu sesión venció. Ingresá de nuevo." };
   const created = await settle(
     person
       ? a.client.rpc("create_person_link", {
@@ -300,7 +300,7 @@ export async function addTeamPerson(
     };
   const { team, firstName, lastName, email, roles, saved } = parsed.data;
   const a = await requireApprovedAccess();
-  if (!a) return { ok: false, message: "Volvé a ingresar." };
+  if (!a) return { ok: false, message: "Tu sesión venció. Ingresá de nuevo." };
   let personId = saved?.personId;
   if (!personId) {
     const created =

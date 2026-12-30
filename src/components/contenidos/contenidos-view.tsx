@@ -254,9 +254,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
               <details>
                 <summary>Reemplazar archivo privado</summary>
                 <p className="muted">
-                  Solo si el recurso aún no está vinculado a ninguna actividad o
-                  anuncio. El nuevo archivo usa otra ruta privada; el anterior
-                  se limpia después de confirmar el cambio.
+                  Solo si no está en uso. El archivo anterior se borra.
                 </p>
                 <KeepForm
                   action={replaceResourceFile}
@@ -457,8 +455,8 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
           <details className="page-help">
             <summary>Cómo funciona</summary>
             <p>
-              Un enlace no cambia los permisos del proveedor: compartí el
-              archivo con tu equipo desde Drive o Canva.
+              Agregar el enlace no da acceso al archivo: compartilo con tu
+              equipo desde Drive o Canva.
             </p>
           </details>
         )}

@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/retry-notice";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,6 @@ export function HomeNow({
   firstResponsible,
   steppedDown,
   answeredNext,
-  quiet,
   responses,
 }: Pick<
   HomeView,
@@ -57,7 +57,6 @@ export function HomeNow({
   | "firstResponsible"
   | "steppedDown"
   | "answeredNext"
-  | "quiet"
 > & { responses: ReactNode }) {
   return (
     <section className="inicio-group" aria-labelledby="ahora-title">
@@ -113,24 +112,15 @@ export function HomeNow({
         </div>
       )}
       {ahora === "permissions-failed" && (
-        <div className="panel home-step">
-          <p className="muted" role="status">
-            No pudimos verificar tus permisos. Reintentá.
-          </p>
-        </div>
+        <RetryNotice text="No pudimos verificar tus permisos. Reintentá." />
       )}
       {!firstRun && ahora === "up-to-date" && !answeredNext && (
         <div className="panel home-step">
           <h3>Estás al día</h3>
           <Button asChild variant="outline">
-            <Link href="/cronograma">Ver cronograma</Link>
+            <Link href="/cronograma">Ver reuniones</Link>
           </Button>
         </div>
-      )}
-      {!firstRun && ahora === "up-to-date" && quiet && !answeredNext && (
-        <p className="muted" role="status">
-          Nada pendiente.
-        </p>
       )}
     </section>
   );

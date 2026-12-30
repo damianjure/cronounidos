@@ -145,18 +145,17 @@ export default async function Pending({
           </Link>
         </div>
       )}
-      {/* One message: it does not promise an email, because approving an
-          account sends none today (see PENDIENTES, «Registro»). */}
+      {/* Approving an account queues the «account_approved» mail. */}
       <p>
         {requested
-          ? "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar."
+          ? "Admin tiene que aprobarla. Te avisamos por correo."
           : configured
             ? "Admin tiene que aprobar tu cuenta. Pedí acceso y, cuando lo haga, ya podés entrar."
             : "Admin tiene que aprobar tu cuenta para que puedas entrar."}
       </p>
       {!configured || params.error === "configuracion" ? (
         <p role="status" className="form-message">
-          Todavía no podemos enviar tu solicitud. Escribile a tu líder y puede
+          Todavía no podemos enviar tu pedido. Escribile a tu líder y puede
           invitarte.
         </p>
       ) : (

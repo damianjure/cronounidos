@@ -174,6 +174,49 @@ describe("vocabulario visible", () => {
     ).toEqual([]);
   });
 
+  // Revisión de todos los textos (30/12/2026).
+  it("el evento es «reunión», no «jornada»", () => {
+    expect(offenders(/\b[Jj]ornadas?\b/)).toEqual([]);
+  });
+
+  it("lo que se arma es el «programa»: ni «cronograma» ni «agenda publicada»", () => {
+    // Queda en la ruta, en identificadores y en la demostración de /demo.
+    expect(
+      offenders(
+        /\b([Ee]l|[Uu]n|[Ee]ste|[Dd]el|[Vv]er|[Ee]ditar|[Pp]ublicar|de) cronogramas?\b|agenda publicada|["«>]Cronograma["»<]/,
+      ).filter((line) => !line.includes("src/app/demo/")),
+    ).toEqual([]);
+  });
+
+  it("la sesión cortada se dice de una sola manera", () => {
+    expect(
+      offenders(
+        /Volvé a ingresar[. ]|Sesión no autorizada|Acceso no autorizado/,
+        // requireAdmin throws it uncaught: Next shows the error page, not the text.
+      ).filter((line) => !line.startsWith("src/lib/auth.ts")),
+    ).toEqual([]);
+  });
+
+  it("los enlaces «vencen» y se piden, sin palabras técnicas", () => {
+    expect(
+      offenders(
+        /\b(expiró|solicitá)(?!\p{L})|URL HTTPS|enlace HTTPS|sin credenciales|zona IANA/iu,
+      ),
+    ).toEqual([]);
+  });
+
+  it("dos horarios que se pisan son un «choque de horario»", () => {
+    expect(offenders(/\b[Ss]olapamientos?\b/)).toEqual([]);
+  });
+
+  it("para entrar se usa la «contraseña»; «clave» es solo la de ProDeck", () => {
+    expect(
+      offenders(/\b([Cc]ambiar la|La|tenés) clave\b/).filter(
+        (line) => !/prodeck/i.test(line),
+      ),
+    ).toEqual([]);
+  });
+
   it("«Administración» solo es título de sección; el rol se llama «Admin»", () => {
     const allowed = [
       "lib/nav.ts", // ítem de menú de la sección

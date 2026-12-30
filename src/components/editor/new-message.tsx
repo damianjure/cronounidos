@@ -91,7 +91,7 @@ export function NewMessage({
       return;
     }
     if (slidesUrl.trim() && !safeUrl.safeParse(slidesUrl.trim()).success) {
-      setMessage("Pegá un enlace HTTPS válido, sin credenciales.");
+      setMessage("Pegá un enlace que empiece con https://");
       return;
     }
     setSaving(true);

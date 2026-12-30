@@ -492,7 +492,7 @@ Aplicado también al aprobar (14/12/2026, `20270206100200`): quien tiene acceso 
 Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de producto nuevas):
 
 - **Repertorio por reunión, aparte del editor:** vive en tablas propias keyed por `meeting_blocks.client_key`, así sobrevive a cada revisión del editor. Integrarlo al programa principal y al vivo es del paso 6.
-- **Qué ve cada quien:** cualquier miembro de Música (incluido Solo ve) ve el borrador (canciones, orden, tonos, letras y playlist); cifrados y notas internas solo los ven quienes escriben en Música (Responsable, Colabora) y Admin, igual que en `song_private`. Cualquier miembro de Multimedia ve canción y letra «En preparación», sin cifrados, notas, tonos ni playlist. El resto de la audiencia de la reunión ve solo la copia compartida. Pertenecer a un área sin estar en la reunión no abre la copia (A27), salvo Multimedia, que es el destinatario del material.
+- **Qué ve cada quien:** cualquier miembro de Música (incluido Solo ve) ve el borrador (canciones, orden, tonos, letras y playlist); las notas internas solo las ven quienes escriben en Música (Responsable, Colabora) y Admin, igual que en `song_private`; los cifrados, ellos y Sonido (corregido el 30/12/2026: Sonido los lee desde el 26/11/2026). Desde el 30/12/2026 Coordinación también lo lee «En preparación» y Transmisión lee lo mismo que Multimedia ([ver](#qué-ve-cada-rol-siete-ajustes--30122026)). Cualquier miembro de Multimedia ve canción y letra «En preparación», sin cifrados, notas, tonos ni playlist. El resto de la audiencia de la reunión ve solo la copia compartida. Pertenecer a un área sin estar en la reunión no abre la copia (A27), salvo Multimedia, que es el destinatario del material.
 - **Compartir:** solo el Responsable de Música o Admin; se bloquea cuando existe el estado del vivo; volver a compartir avisa con el detalle de canciones agregadas, quitadas y cambiadas; editar no avisa.
 - **Material:** Nuevo/Preparado por bloque. Cambia a Nuevo (con aviso a Responsable y Colabora de Multimedia) solo si se modifican canciones, orden, letra o material visual; cifrados, notas privadas, tonos y playlist no lo reinician. Si ya estaba en Nuevo no se vuelve a avisar.
 - **Grupos y especiales:** hasta que el paso 6 cree el modelo de grupos, la canción y la letra para Multimedia las carga Producción/Admin o la persona asignada a ese bloque.
@@ -1859,3 +1859,42 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 ## Avisos de respuesta de una reunión privada — 30/12/2026
 
 - **Se borran al perder el acceso:** quien deja de poder abrir la reunión privada de un equipo pierde también los avisos de respuesta a sus pedidos que ya había recibido, incluidos los guardados de antes. El pedido y su respuesta se conservan. Decidido por el propietario. Falta cubrir a quien pierde el acceso por un cambio de puesto, de participación o de la lista del equipo ([PENDIENTES](PENDIENTES.md)).
+
+## Recorridos guiados dentro de la app — 30/12/2026
+
+- **Decidido por el propietario:** las tareas largas o complejas llevan un recorrido que señala las cosas en la pantalla. Se empieza por «Crear una reunión», con la biblioteca driver.js (MIT, sin dependencias). La regla para toda la app está en [DESIGN](../DESIGN.md), «Recorridos guiados».
+- **Se ofrece y no se impone.** La persona hace la tarea real; el recorrido nunca crea, invita ni publica.
+- **Los dos siguientes, aprobados sobre boceto el mismo día:** «Cargar equipos», para Admin, en Personas y equipos › Equipos; y «Preparar mi equipo», para el Responsable, en Equipo. Seis pasos cada uno.
+- **Un paso más que en el boceto:** «Ponele un título», porque en una reunión en blanco es obligatorio y sin ese paso la persona se trababa al crear.
+
+## Recordar las pantallas ya vistas — 30/12/2026
+
+- **Decidido por el propietario:** volver a Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos o Personas dentro de los 30 segundos las muestra al instante, sin volver a pedirlas.
+- **El costo:** lo que cambió otra persona en ese rato puede tardar hasta 30 segundos en verse. Lo que guarda uno mismo se ve enseguida.
+- **Quedan afuera** En vivo, Bandeja y la ficha de una reunión: ahí el dato tiene que ser el último.
+- **No se hizo** dejar de comprobar la sesión en cada pantalla: ahorra unas 45 milésimas y un celular perdido podría seguir entrando hasta que venza la sesión.
+
+## Desactivar o borrar un equipo con Responsable — 30/12/2026
+
+- **Solo Admin.** Decidido por el propietario. Antes podía cualquiera que editara el equipo, y el Responsable se quedaba con un cargo sin efecto.
+- **Cuenta como tenerlo** una propuesta o una invitación para ser Responsable que todavía espera respuesta.
+- **El propio Responsable tampoco puede.** Sigue pudiendo cambiarle el nombre.
+
+## Qué ve cada rol: siete ajustes — 30/12/2026
+
+Decididos por el propietario sobre la tabla de roles; las pantallas, sobre antes y después. Migración `20270218141700`.
+
+- **Responsable de equipo:** ve en Reuniones los borradores generales, de hoy en adelante, y los abre solo para leer. No ve notas, canciones ni el nombre de un predicador oculto, y a quien solo está en una parte lo ve si también lo vería en la publicada. Los ensayos privados y los programas paralelos quedan afuera.
+- **Coordinación** (Responsable e Integrante): lee el setlist mientras se prepara, sin cifrados ni notas. En el ensayo privado de Música, un equipo invitado sigue viendo las canciones recién cuando se comparten.
+- **Transmisión:** lee lo mismo que Multimedia: canción, letra y enlaces. Deja de ver el tono, que antes veía si estaba convocada y el setlist se había compartido. Quien además es de Coordinación lee lo de Coordinación, con el tono.
+- **Predicador oculto:** solo lo reemplaza quien puede ver quién es.
+- **Recursos:** los integrantes sin biblioteca de canciones entran directo a Materiales. Al Pastor no le aparece.
+- **Integrante de Coordinación:** abre el material de Multimedia, sin marcarlo como preparado ni agregar enlaces. No incluye los enlaces de Música ni los ensayos privados de un equipo, aunque tenga un puesto ahí.
+- **Pastor:** ve el setlist solo en reuniones publicadas y cuando ya se compartió. Con otro rol además, vale lo que ese rol permite.
+
+## Google vuelve a la app — 30/12/2026
+
+- **Pedido por el propietario:** que la pantalla de Google deje de mostrar la dirección técnica de la base.
+- **Elegido:** que Google devuelva a la persona a la app y Supabase abra la sesión con la identidad firmada. Es gratis. Se descartó el dominio propio de Supabase, que cuesta 10 dólares por mes además de un plan pago.
+- **El camino por Supabase queda como respaldo:** se usa si faltan las claves en Vercel.
+- **El costo:** la clave del cliente de Google pasa a estar también en Vercel, solo del lado del servidor.
