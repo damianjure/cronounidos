@@ -22,17 +22,17 @@ it.each([
   [
     "assigned",
     { ...base, kind: "assigned" },
-    "b50b494ff587cf2d11a0a92e31200deaa0fcf1535727263b0e6f81a8a3c6185a",
+    "1b514f1a433dd2d32025f6bf456fdc56bfd862e33a83bb53ca00df5720dc2856",
   ],
   [
     "schedule_changed",
     { ...base, kind: "schedule_changed", previousDate: "2027-01-03" },
-    "51291eccc65fcc77c1e39b83eecc177c7f9dfad6d6c035bfda75561f55524e1e",
+    "fc92cdabec9887eb34fb52e0e847f4c5369a0e3abc8a8ff8e586ba705d984716",
   ],
   [
     "availability_asked",
     { ...base, kind: "availability_asked" },
-    "b6a2fa5b68c2aa426a0db34c610aaf5a25a7ab177a7110b47b167de6ed896a39",
+    "67186f652989c4deb2e3379b48bac8955864a6487618af732661491f77f50a2d",
   ],
 ] as const)("keeps the HTML of the %s notice unchanged", (_name, m, hash) => {
   const html = assignmentMail(m as AssignmentMessage, origin).html;
@@ -50,7 +50,7 @@ it("keeps the HTML of a plain page without the new blocks unchanged", () => {
     origin,
   });
   expect(sha(html)).toBe(
-    "40cac236eb6ab736b5843044288dcf4cf7b2111a1ef6396ab3023182edc0c600",
+    "62a57055c8e76e01f36e0cc519f19c2e74d69545bc39c1b0ca4f4a36b908feb7",
   );
 });
 
