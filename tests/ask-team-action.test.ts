@@ -52,6 +52,15 @@ describe("askTeam", () => {
     expect(result.message).toBeTruthy();
   });
 
+  it("says nobody of the team can answer, instead of a permission problem", async () => {
+    m.rpc.mockResolvedValue({
+      data: null,
+      error: { code: "CU540", message: "Team has nobody to answer" },
+    });
+    const result = await askTeam({ message: "" }, form());
+    expect(result.message).toMatch(/nadie puede responder todavía/);
+  });
+
   it("refuses an empty message before calling the database", async () => {
     const result = await askTeam({ message: "" }, form({ body: " " }));
     expect(result.message).toBeTruthy();

@@ -1,4 +1,5 @@
 import { KeepForm } from "@/components/keep-form";
+import { RecipientFields } from "@/components/recipient-fields";
 import { StatusPill } from "@/components/status-pill";
 import { SubmitButton } from "@/components/submit-button";
 import {
@@ -8,6 +9,11 @@ import {
 } from "@/lib/rehearsal-actions";
 import { INVITATION_LABEL, rehearsalPageMessage } from "@/lib/rehearsal";
 import type { RehearsalInvitation } from "@/lib/rehearsal-meeting";
+import {
+  blockedText,
+  sendableLabel,
+  type SendableTeam,
+} from "@/lib/team-reach";
 
 /**
  * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»):
@@ -28,7 +34,7 @@ export function EnsayoInvitations({
   meetingId: string;
   ownerTeamName: string;
   invitations: RehearsalInvitation[];
-  teams: { id: string; name: string }[];
+  teams: SendableTeam[];
   manages: boolean;
   closed: boolean;
   result?: string | null;
@@ -131,22 +137,19 @@ export function EnsayoInvitations({
       {manages && !closed ? (
         <KeepForm action={inviteRehearsalTeam} className="inline-form">
           <input type="hidden" name="meeting" value={meetingId} />
-          <label>
-            Invitar otro equipo
-            <select name="team" required defaultValue="">
-              <option value="" disabled>
-                Elegí un equipo
-              </option>
-              {teams
-                .filter((team) => !invited.has(team.id))
-                .map((team) => (
-                  <option key={team.id} value={team.id}>
-                    {team.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <SubmitButton>Invitar</SubmitButton>
+          <RecipientFields
+            name="team"
+            label="Invitar otro equipo"
+            placeholder="Elegí un equipo"
+            submit="Invitar"
+            options={teams
+              .filter((team) => !invited.has(team.id))
+              .map((team) => ({
+                value: team.id,
+                label: sendableLabel(team),
+                blocked: blockedText(team, "la invitación"),
+              }))}
+          />
         </KeepForm>
       ) : null}
       <p className="muted">

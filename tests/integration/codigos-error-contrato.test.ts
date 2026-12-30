@@ -167,6 +167,11 @@ const reshapedLater = [
   "request_answer_stands",
   "request_outcome",
   "request_notice",
+  // Un pedido o una invitación necesita a alguien que lo reciba.
+  "team_accounts",
+  "team_reach",
+  "create_request",
+  "invite_team_to_rehearsal",
   "request_position",
   "answer_request",
   "list_requests",

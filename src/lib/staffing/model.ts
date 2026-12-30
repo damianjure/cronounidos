@@ -158,5 +158,7 @@ export const staffingMessages: Record<string, string> = {
     "La persona quedó asignada, pero la nota no se guardó. Probá dejarla desde el puesto.",
   lugar:
     "Ya tenés un lugar en este equipo para la reunión. Liberalo antes de cambiar la respuesta.",
+  sinDestinatario:
+    "En ese equipo nadie puede responder todavía: no se envió. Avisales por fuera de la app.",
   guardar: "No se pudo guardar. Revisá permisos y pertenencia al equipo.",
 };
