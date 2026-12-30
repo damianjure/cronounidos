@@ -9,7 +9,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { noteList } from "@/lib/team-notes";
-import { loadAgenda } from "@/lib/agenda/server";
+import { loadAgenda, MeetingHiddenError } from "@/lib/agenda/server";
+import { LedDraft } from "@/components/meeting/led-draft";
 import { programSpan } from "@/lib/agenda/model";
 import { originQuery } from "@/lib/back-to";
 import { MeetingBack } from "@/components/meeting/meeting-back";
@@ -88,7 +89,10 @@ export async function Consultation({
     groupsRead,
     parallel,
   ] = await Promise.all([
-    loadAgenda(id),
+    loadAgenda(id).catch((error: unknown) => {
+      if (error instanceof MeetingHiddenError) return null;
+      throw error;
+    }),
     access.client
       ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
       : null,
@@ -111,6 +115,7 @@ export async function Consultation({
       : null,
     access.state === "approved" ? loadParallel(access, id) : null,
   ]);
+  if (!agenda) return <LedDraft id={id} volver={volver} />;
   // Both are about the person: an account without one has nothing here.
   const tasksResult = agenda.viewer ? tasksRead : null;
   const messagesResult = agenda.viewer ? messagesRead : null;

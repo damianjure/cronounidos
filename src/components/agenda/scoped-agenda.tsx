@@ -41,6 +41,7 @@ export function ScopedAgenda({
   editHref,
   personalized,
   wholeMeeting = false,
+  readiness,
   tasks,
   meetingId,
   volver,
@@ -50,12 +51,17 @@ export function ScopedAgenda({
   personalized: boolean;
   /** A post of the whole meeting: every activity is part of «Lo mío». */
   wholeMeeting?: boolean;
+  /** Shows «Armado» without planning: a draft read by a team Responsable. */
+  readiness?: boolean;
   tasks?: ViewTasks;
   meetingId?: string;
   volver?: string;
 }) {
   const [scope, setScope] = useState<AgendaScope>("all");
-  if (!personalized) return <AgendaView blocks={blocks} editHref={editHref} />;
+  if (!personalized)
+    return (
+      <AgendaView blocks={blocks} editHref={editHref} readiness={readiness} />
+    );
   const everything = scope === "mine" && wholeMeeting;
   const { visible } = scopeAgenda(blocks, everything ? "all" : scope);
   const listed = tasks ? (scope === "mine" ? tasks.mine : tasks.team) : [];
@@ -90,6 +96,7 @@ export function ScopedAgenda({
       <AgendaView
         blocks={blocks}
         editHref={editHref}
+        readiness={readiness}
         hideEmpty={scope !== "all"}
         folded={
           scope === "all" || everything

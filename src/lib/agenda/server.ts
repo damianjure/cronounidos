@@ -160,6 +160,9 @@ const agendaFactRows = z.array(
     wholeMeeting: z.boolean().optional(),
   }),
 );
+/** The person cannot see this meeting, or it does not exist. */
+export class MeetingHiddenError extends Error {}
+
 export async function loadAgenda(id: string): Promise<Agenda> {
   const a = await requireAccess();
   if (a.state !== "approved") notFound();
@@ -180,7 +183,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   ]);
   if (meeting.error || edit.error || own.error || share.error)
     throw new Error("No se pudo consultar la reunión.");
-  if (!meeting.data) notFound();
+  if (!meeting.data) throw new MeetingHiddenError();
   const m = meeting.data;
   const revisionId = consultationRevision(m);
   if (!revisionId) notFound();

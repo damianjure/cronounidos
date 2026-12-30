@@ -87,6 +87,9 @@ export const welcomeSteps: Partial<Record<MenuRole, TourStep[]>> = {
   pastor: [
     bandeja,
     meetings("Mirá las reuniones", "Si predicás, ahí cargás tu mensaje."),
-    more("Encontrá el resto", "Los recursos y tu cuenta."),
+    more(
+      "Encontrá el resto",
+      "Tu cuenta y, en Ayuda, este recorrido otra vez.",
+    ),
   ],
 };

@@ -151,6 +151,58 @@ describe("Setlist sin canciones", () => {
   });
 });
 
+describe("Setlist de Coordinación (30/12/2026)", () => {
+  const copy = {
+    version: 2,
+    sharedAt: "2027-01-01T10:00:00Z",
+    items: [{ ...shared(uid(2)), artist: "Autora", key: "Re" }],
+  };
+  const preparing = {
+    items: [
+      {
+        ...shared(uid(3)),
+        title: "Nueva",
+        key: "La",
+        spotifyUrl: SPOTIFY,
+        youtubeUrl: YOUTUBE,
+      },
+    ],
+  };
+  it("ve la lista que Música prepara, marcada, con tono y enlaces", async () => {
+    const html = await render({
+      scope: "shared",
+      shared: copy,
+      preparation: preparing,
+    });
+    expect(html).toContain("En preparación");
+    expect(html).toContain("Nueva");
+    expect(html).toContain('<p class="muted">Tono La</p>');
+    expect(html).toContain(`href="${SPOTIFY}"`);
+    expect(html).toContain(`href="${YOUTUBE}"`);
+    expect(html).not.toContain("Camino");
+    expect(html).not.toContain("Compartido");
+  });
+  it("sin cambios pendientes ve la copia compartida", async () => {
+    const html = await render({
+      scope: "shared",
+      shared: copy,
+      preparation: null,
+    });
+    expect(html).toContain("Compartido · versión 2");
+    expect(html).toContain("Autora · Tono Re");
+    expect(html).not.toContain("En preparación");
+  });
+  it("vacía y sin compartir no dice que se está preparando", async () => {
+    const html = await render({
+      scope: "shared",
+      shared: null,
+      preparation: { items: [] },
+    });
+    expect(html).toContain("Música todavía no lo compartió");
+    expect(html).not.toContain("En preparación");
+  });
+});
+
 describe("Setlist de Música: escuchar la canción", () => {
   const music = (canWrite: boolean) => ({
     scope: "music",

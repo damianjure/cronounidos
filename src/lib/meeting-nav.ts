@@ -529,8 +529,13 @@ const myFunctions = z.array(
   z.object({ team_id: z.uuid(), is_primary: z.boolean() }),
 );
 const songCounts = z.array(
-  z.object({ meeting_id: z.uuid(), songs: z.number().nullable() }),
+  z.object({
+    meeting_id: z.uuid(),
+    songs: z.number().nullable(),
+    shared: z.boolean().nullish(),
+  }),
 );
+const pastorRows = z.array(z.object({ user_id: z.string() }));
 
 /**
  * What this person gets of «Música» and «Material» in one meeting. `tabs` are
@@ -551,13 +556,18 @@ export const loadMeetingContents = cache(
     try {
       const a = await requireAccess();
       if (a.state !== "approved") return none;
-      const [areas, functions] = await Promise.all([
+      const [areas, functions, pastorRead] = await Promise.all([
         a.client
           .from("area_roles")
           .select("team_id,teams(area_key)")
           .eq("org_id", a.orgId)
           .eq("user_id", a.user.id),
         a.client.rpc("my_team_functions"),
+        a.client
+          .from("pastor_access")
+          .select("user_id")
+          .eq("org_id", a.orgId)
+          .eq("user_id", a.user.id),
       ]);
       if (areas.error || functions.error) return none;
       const parsedAreas = areaTeamRows.safeParse(areas.data);
@@ -573,10 +583,15 @@ export const loadMeetingContents = cache(
         areaKey: row.teams?.area_key ?? null,
         primary: primary.has(row.team_id),
       }));
+      // The Pastor has no team: «Música» is theirs once it was shared.
+      const pastorOwn = pastorRows.safeParse(pastorRead.data);
+      const pastor =
+        pastorOwn.success &&
+        pastorOwn.data.some((row) => row.user_id === a.user.id);
       const has = (tab: ContenidoTab) =>
         teams.some((team) => team.areaKey === CONTENT_AREA[tab]);
       const [counts, material, links, slides, canOpen] = await Promise.all([
-        has("musica")
+        has("musica") || pastor
           ? a.client.rpc("repertoire_song_counts", { p_meetings: [id] })
           : null,
         has("material")
@@ -590,11 +605,14 @@ export const loadMeetingContents = cache(
           : null,
         has("material")
           ? null
-          : a.client.rpc("can_open_material", { p_org: a.orgId }),
+          : // Same door as `get_material`, for this very meeting: a private
+            // rehearsal closes it for an Integrante de Coordinación.
+            a.client.rpc("lyrics_review_status", { p_meeting: id }),
       ]);
       let songs = 0;
       // A row for the meeting means the setlist is readable, whatever `songs` says.
       let songsReadable = false;
+      let shared = false;
       if (counts && !counts.error) {
         const rows = songCounts.safeParse(counts.data);
         const found = rows.success
@@ -602,6 +620,7 @@ export const loadMeetingContents = cache(
           : undefined;
         songsReadable = found !== undefined;
         songs = found?.songs ?? 0;
+        shared = found?.shared === true;
       }
       let materialBlocks = 0;
       let materialReadable = false;
@@ -621,14 +640,18 @@ export const loadMeetingContents = cache(
         );
       }
       const open = (list: ContenidoTab[]) =>
-        withMaterialAccess(list, canOpen?.data === true, has("material"));
+        withMaterialAccess(
+          list,
+          canOpen !== null && !canOpen.error,
+          has("material"),
+        );
+      const own = orderedTabs(teams, {
+        musica: songsReadable,
+        material: materialReadable,
+      });
+      const pastorMusic = pastor && shared && !own.includes("musica");
       return {
-        tabs: open(
-          orderedTabs(teams, {
-            musica: songsReadable,
-            material: materialReadable,
-          }),
-        ),
+        tabs: open(pastorMusic ? ["musica", ...own] : own),
         shortcuts: open(
           musicaMaterialTabs({ teams, songs, material: materialBlocks }),
         ),

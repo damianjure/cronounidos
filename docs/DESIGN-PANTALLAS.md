@@ -1010,6 +1010,13 @@ Aprobado con boceto y Revisión de flujo; reemplaza lo anterior donde choque.
 - **Enlace del teléfono:** el primero se genera sin preguntar; reemplazar o quitar uno pide confirmación.
 - **«Mis reuniones»:** también para Admin cuenta solo las reuniones de equipo de sus equipos.
 
+### Borrador para el Responsable de equipo (30/12/2026)
+
+Aprobado por el propietario sobre antes y después.
+
+- **En Reuniones:** los borradores generales van en su lugar por fecha, con «Borrador» y sin menú «···». Cuentan en «Próximas»; no aparecen en «Mías» ni en «Historial».
+- **Al abrirlo:** la cabecera de siempre con «Borrador», las pestañas que le corresponden, el aviso «Borrador: puede cambiar hasta que Coordinación lo publique.» y debajo Todo / Mi equipo / Lo mío, con «Armado · Faltan N responsables». Sin «Editar», notas ni canciones; en el menú queda «Imprimir».
+
 ### Reuniones, Inicio y Cierre — tanda 7 del plan UI/UX (18/12/2026)
 
 Aprobado por el propietario sobre el informe de diagnóstico; reemplaza lo anterior donde choque.
@@ -1444,7 +1451,7 @@ En el setlist de una reunión el cifrado no se edita: queda la «Nota interna» 
 
 **El cifrado es texto de la canción:** acordes entre corchetes dentro de la letra y las secciones en una línea que empieza con `#` («# Intro», «# Verso 1», «# Coro»). Una línea sin corchetes es letra y no se transporta. Los acordes se guardan una sola vez y **cada reunión elige solo el tono**: en el repertorio de la reunión cada canción trae **«Tono de esta reunión»** (los 26 tonos de siempre más «Sin tono») y el cifrado **ya transportado** al tono elegido. Si falta el tono en que está escrito el cifrado o hay un acorde que no se entiende, el cifrado se muestra como está con el aviso de la línea y el corchete culpables: nunca a medias ni con un transporte inventado.
 
-**Privacidad:** los acordes siguen siendo de Música (Responsable, Integrante) y Administración; quien no escribe música ve «Los acordes son de Música.» y ningún formulario, y tampoco ven el tono. Multimedia, Sonido Stream y la copia compartida del repertorio siguen sin acordes ni tono escrito.
+**Privacidad:** los acordes son de Música (Responsable, Integrante) y Administración, y Sonido los lee; quien no escribe música ve «Los acordes son de Música.» y ningún formulario, y tampoco ven el tono. Multimedia, Sonido Stream y la copia compartida del repertorio siguen sin acordes ni tono escrito.
 
 **Sin clases ni tokens nuevos:** se reutilizan `.enlaces-tabs`, `.song-flags`, `.pill`, `.notice` y el `pre` del repertorio; ningún color literal. Derivado a confirmar por el propietario: el formato de secciones con `#`, la regla del acorde sin corchetes y el aviso en vez del transporte cuando falta un tono.
 
@@ -1460,6 +1467,16 @@ Radio de acción: la actividad de alabanza dentro del programa y la pantalla de 
 - **Cómo NO se hace:** no se reconoce la actividad por el título; no se usa `meeting_blocks.kind` (el editor lo reescribe en cada guardado); no se muestra la letra ni los acordes en la tarjeta ni en «Sigue»; no se carga la alabanza desde el programa.
 
 
+
+### Setlist y Recursos según el rol (30/12/2026)
+
+Aprobado por el propietario sobre antes y después.
+
+- **Setlist de Coordinación:** mientras Música lo prepara dice «En preparación» y muestra canción, artista, tono y enlaces, sin cifrados ni notas. Al compartirse, la copia compartida.
+- **Setlist de Transmisión:** igual al de Multimedia: canción, letra y enlaces, sin tono.
+- **Pestaña «Música» del Pastor:** en una reunión publicada, entre Programa y En vivo, solo cuando el setlist ya se compartió.
+- **Recursos:** quien no lee la biblioteca de canciones entra directo a Materiales y no ve la fila de pestañas; una sola pestaña no se dibuja. El Pastor no tiene «Recursos» en el menú.
+- **Canciones sin acceso** (por un enlace guardado): «Para Coordinación, Admin, Responsables, Música y Multimedia. Tus canciones están en cada reunión.»
 
 ### Setlist, tarjeta de canción, Materiales y «Agregar a…» — 09/12 y 10/12/2026
 
