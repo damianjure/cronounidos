@@ -77,12 +77,10 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
     preheader: string,
     blocks: MailBlock[],
     act: { label: string; href: string; kind: "button" | "link" } | null,
-    band?: "graphite",
     footnote?: string,
   ) =>
     mailHtml({
       preheader,
-      band,
       kicker,
       title: heading,
       blocks,
@@ -104,8 +102,8 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
     : [];
   if (m.kind === "availability_asked")
     return {
-      subject: `¿Podés el ${when(m.date)}?`,
-      text: `¿Podés el ${when(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/bandeja?tab=responder#disponibilidad\n\n${footer}\n${choose(origin)}`,
+      subject: `¿Podés el ${dayName(m.date)}?`,
+      text: `¿Podés el ${dayName(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/bandeja?tab=responder#disponibilidad\n\n${footer}\n${choose(origin)}`,
       html: html(
         "Pregunta de fecha",
         `¿Podés el ${dayName(m.date)}?`,
@@ -124,7 +122,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
       `Te asignaron en ${meeting}.${task}\n\nEntrá a responder si podés: ${responder}`,
     ],
     schedule_changed: [
-      "Cambió la fecha u hora",
+      "Cambió el horario",
       `«${title}» ahora es el ${when(m.date, m.time)}.${m.previousDate ? `\nAntes: ${when(m.previousDate, m.previousTime)}.` : ""}${task}\n\nRevisá si podés: ${responder}`,
     ],
     removed: [
@@ -186,7 +184,6 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
           { kind: "p", text: "No hace falta que respondas.", soft: true },
         ],
         viewInbox,
-        "graphite",
       ),
     removed: () =>
       html(

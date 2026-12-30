@@ -124,9 +124,11 @@ describe("the mail of team_pending", () => {
 
   it("is notice mail", () => expect(kind.class).toBe("notice"));
 
-  it("has the notice's subject, the meeting, the names and the button", () => {
+  it("has the subject with the meeting and the day, the names and the button", () => {
     const r = kind.render(payload, origin, to);
-    expect(r.subject).toBe("Faltan responder 3 personas de Música");
+    expect(r.subject).toBe(
+      "Faltan responder 3 de Música: Reunión general, domingo 27 de diciembre",
+    );
     expect(r.page.title).toBe("Faltan responder 3 personas de Música");
     expect(r.page.subtitle).toBe("Reunión general · Domingo 27 de diciembre");
     expect(r.text).toContain("Faltan responder: Ana, Luis y Marta");
@@ -147,13 +149,17 @@ describe("the mail of team_pending", () => {
     expect(
       kind.render({ ...payload, people: ["Ana"], peopleTotal: 1 }, origin, to)
         .subject,
-    ).toBe("Falta responder 1 persona de Música");
+    ).toBe(
+      "Falta responder 1 de Música: Reunión general, domingo 27 de diciembre",
+    );
     const r = kind.render(
       { ...payload, people: ["Ana", "Luis"], peopleTotal: 5 },
       origin,
       to,
     );
-    expect(r.subject).toBe("Faltan responder 5 personas de Música");
+    expect(r.subject).toBe(
+      "Faltan responder 5 de Música: Reunión general, domingo 27 de diciembre",
+    );
     expect(r.text).toContain("Faltan responder: Ana, Luis y 3 más");
   });
 
@@ -186,7 +192,9 @@ describe("the mail of team_cancelled", () => {
 
   it("says it and that nothing has to be done", () => {
     const r = kind.render(payload, origin, to);
-    expect(r.subject).toBe("Se canceló Reunión general");
+    expect(r.subject).toBe(
+      "Se canceló: Reunión general, domingo 27 de diciembre",
+    );
     expect(r.text).toContain("Música y Sonido ya no tienen que prepararse");
     expect(r.text).toContain("No hace falta que hagas nada.");
     expect(r.text).toContain(`Ver en tu Bandeja: ${origin}/bandeja?tab=leer`);

@@ -118,7 +118,9 @@ describe("the mail", () => {
 
   it("lists who is placed and which places are open", () => {
     const r = kind.render(payload, origin, to);
-    expect(r.subject).toBe("Se publicó Reunión general");
+    expect(r.subject).toBe(
+      "Se publicó: Reunión general, domingo 27 de diciembre",
+    );
     expect(r.page.title).toBe("Se publicó Reunión general");
     expect(r.text).toContain("Domingo 27 de diciembre · 10:00");
     expect(r.text).toContain("Equipo: Música");
@@ -187,21 +189,21 @@ describe("the mail", () => {
   it("words a republish as the notice does", () => {
     expect(
       kind.render({ ...payload, update: true, teamChanged: true }, origin, to)
-        .subject,
+        .page.title,
     ).toBe("Cambió tu equipo en Reunión general");
     expect(
       kind.render(
         { ...payload, update: true, previousDate: "2026-12-20" },
         origin,
         to,
-      ).subject,
+      ).page.title,
     ).toBe("Cambió el día de Reunión general");
     expect(
       kind.render(
         { ...payload, update: true, previousTime: "09:00" },
         origin,
         to,
-      ).subject,
+      ).page.title,
     ).toBe("Cambió el horario de Reunión general");
   });
 

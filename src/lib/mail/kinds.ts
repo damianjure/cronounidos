@@ -408,7 +408,6 @@ const googleIdentity: MailKind = {
         preheader: on
           ? "Desde ahora podés entrar con «Continuar con Google»."
           : "Ya no podés entrar con «Continuar con Google».",
-        band: "graphite",
         kicker: "Aviso de seguridad",
         title,
         blocks: [
@@ -439,6 +438,9 @@ function daysFrom(now: Date, date: string) {
 }
 
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+// The subject of a mail about a meeting: what happened, which one and the day.
+const about = (what: string, name: string, date: string) =>
+  `${what}: ${name.replace(/\s+/g, " ").trim()}, ${lower(dateLine(date))}`;
 const hhmm = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
 // Mail 02, queued from the in-app task reminder: once per person and meeting.
@@ -654,7 +656,7 @@ const invitationExpired: MailKind = {
     const p = expiredPayload.parse(payload);
     const team = p.teams?.length ? listed(p.teams) : null;
     const title = p.person
-      ? `Venció la de ${p.person}`
+      ? `Venció la invitación de ${p.person}`
       : "Venció una invitación";
     const body = `Pasaron ${p.days} días y no entró. Podés reenviársela o sacarlo de la lista.`;
     const label = team ? `Ver invitaciones de ${team}` : "Ver invitaciones";
@@ -681,7 +683,9 @@ const request: MailKind = {
   render(payload, origin) {
     const p = requestPayload.parse(payload);
     const first = (name?: string) => name?.split(" ")[0];
-    let subject: string;
+    let title: string;
+    // What the subject adds to the title: the meeting or the task, and the day.
+    let detail: [string, string] | undefined;
     let kicker = "Pedido";
     let subtitle: string | undefined;
     let preheader: string;
@@ -692,7 +696,7 @@ const request: MailKind = {
     let footer: string;
     if (p.type === "responsible") {
       const answer = `${origin}/bandeja?tab=responder`;
-      subject = p.person
+      title = p.person
         ? `${p.person} te propone de responsable`
         : "Te proponen de responsable";
       subtitle = `Responsable de ${p.team}`;
@@ -709,9 +713,10 @@ const request: MailKind = {
       footer = `Te llega porque ${p.person ? `${p.person} te eligió` : "te eligieron"} como responsable de ${p.team}.`;
     } else if (p.type === "task") {
       const answer = `${origin}/mi-area?${p.teamId ? `area=${p.teamId}&` : ""}meeting=${p.meetingId}`;
-      subject = p.person
+      title = p.person
         ? `${p.person} te ofrece una tarea`
         : "Te ofrecen una tarea";
+      detail = [p.activity, p.date];
       subtitle = dateLine(p.date);
       preheader = `${p.activity} · ${p.team}. Respondé cuando puedas.`;
       blocks = [
@@ -729,7 +734,7 @@ const request: MailKind = {
       sees = `${first(p.person) ?? "Quien te la ofreció"} ve tu respuesta.`;
       footer = `Te llega porque ${p.person ? `${p.person} te eligió` : "te eligieron"} para esta tarea.`;
     } else if (p.type === "account") {
-      subject = p.person
+      title = p.person
         ? `${p.person} pidió que revisen su cuenta`
         : "Pidieron revisar una cuenta";
       kicker = "Cuenta";
@@ -753,7 +758,8 @@ const request: MailKind = {
       sees = "Solo ven este pedido quienes pueden aprobar cuentas.";
       footer = "Te llega porque podés aprobar cuentas en Crono US.";
     } else {
-      subject = "Letras para revisar";
+      title = "Letras para revisar";
+      detail = [p.title, p.date];
       kicker = "Letras";
       subtitle = dateLine(p.date);
       const changed = `${p.songs} ${p.songs === 1 ? "letra cambió" : "letras cambiaron"} en ${p.title}.`;
@@ -770,10 +776,10 @@ const request: MailKind = {
       ...(no ? [`${no.label}: ${no.href}`] : []),
     ];
     return {
-      subject,
+      subject: detail ? about(title, ...detail) : title,
       text: [
         kicker,
-        subject,
+        title,
         ...(subtitle ? [subtitle] : []),
         "",
         ...blocks.flatMap((b) =>
@@ -792,7 +798,7 @@ const request: MailKind = {
       page: {
         preheader,
         kicker,
-        title: subject,
+        title,
         ...(subtitle ? { subtitle } : {}),
         blocks,
         action: { kind: "button", label: yes.label, href: yes.href },
@@ -1063,11 +1069,13 @@ const teamPublished: MailKind = {
     const when = (date: string, time?: string) =>
       [dateLine(date), time].filter(Boolean).join(" · ");
     const dayChanged = !!p.previousDate && p.previousDate !== p.date;
-    const subject = !p.update
-      ? `Se publicó ${p.title}`
+    const [what, title] = !p.update
+      ? ["Se publicó", `Se publicó ${p.title}`]
       : p.teamChanged
-        ? `Cambió tu equipo en ${p.title}`
-        : `Cambió ${dayChanged ? "el día" : "el horario"} de ${p.title}`;
+        ? ["Cambió tu equipo", `Cambió tu equipo en ${p.title}`]
+        : dayChanged
+          ? ["Cambió el día", `Cambió el día de ${p.title}`]
+          : ["Cambió el horario", `Cambió el horario de ${p.title}`];
     const subtitle = when(p.date, p.time);
     const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
     const rows = [
@@ -1102,10 +1110,10 @@ const teamPublished: MailKind = {
     };
     const footer = `Te llega porque sos Responsable de ${p.team}.`;
     return {
-      subject,
+      subject: about(what, p.title, p.date),
       text: [
         "Tu equipo",
-        subject,
+        title,
         subtitle,
         "",
         ...rows.map((r) => `${r.label}: ${r.value}`),
@@ -1117,7 +1125,7 @@ const teamPublished: MailKind = {
       page: {
         preheader: `${p.team} · ${summary}`,
         kicker: "Tu equipo",
-        title: subject,
+        title,
         subtitle,
         blocks: [{ kind: "rows", rows }],
         action: { kind: "button", ...action },
@@ -1154,7 +1162,7 @@ const review: MailKind = {
       ? "Te llega porque podés publicar programas."
       : "Te llega porque lo mandaste a revisar.";
     return {
-      subject: title,
+      subject: about(sent ? "Programa para revisar" : title, p.title, p.date),
       text: [
         title,
         subtitle,
@@ -1188,7 +1196,8 @@ const teamPending: MailKind = {
     const left = total - p.people.length;
     const names =
       left > 0 ? `${p.people.join(", ")} y ${left} más` : listed(p.people);
-    const subject = `${total === 1 ? "Falta" : "Faltan"} responder ${count(total, "persona", "personas")} de ${p.team}`;
+    const missing = `${total === 1 ? "Falta" : "Faltan"} responder`;
+    const title = `${missing} ${count(total, "persona", "personas")} de ${p.team}`;
     const subtitle = `${p.title} · ${dateLine(p.date)}`;
     const action = {
       label: "Ver los puestos",
@@ -1199,10 +1208,10 @@ const teamPending: MailKind = {
       : `Te llega porque sos Responsable de ${p.team}.`;
     const rows = [{ label: "Faltan responder", value: names }];
     return {
-      subject,
+      subject: about(`${missing} ${total} de ${p.team}`, p.title, p.date),
       text: [
         "Tu equipo",
-        subject,
+        title,
         subtitle,
         "",
         ...rows.map((r) => `${r.label}: ${r.value}`),
@@ -1214,7 +1223,7 @@ const teamPending: MailKind = {
       page: {
         preheader: `${p.team} · ${names}`,
         kicker: "Tu equipo",
-        title: subject,
+        title,
         subtitle,
         blocks: [{ kind: "rows", rows }],
         action: { kind: "button", ...action },
@@ -1231,7 +1240,7 @@ const teamCancelled: MailKind = {
   class: "notice",
   render(payload, origin) {
     const p = teamCancelledPayload.parse(payload);
-    const subject = `Se canceló ${p.title}`;
+    const title = `Se canceló ${p.title}`;
     const subtitle = [dateLine(p.date), p.time].filter(Boolean).join(" · ");
     const sentence = `${listed(p.teams)} ${p.teams.length === 1 ? "ya no tiene" : "ya no tienen"} que prepararse.`;
     const nothing = "No hace falta que hagas nada.";
@@ -1241,9 +1250,9 @@ const teamCancelled: MailKind = {
     };
     const footer = `Te llega porque sos Responsable de ${listed(p.teams)}.`;
     return {
-      subject,
+      subject: about("Se canceló", p.title, p.date),
       text: [
-        subject,
+        title,
         subtitle,
         "",
         sentence,
@@ -1256,7 +1265,7 @@ const teamCancelled: MailKind = {
       page: {
         preheader: sentence,
         kicker: "Reunión cancelada",
-        title: subject,
+        title,
         subtitle,
         blocks: [
           { kind: "p", text: sentence },

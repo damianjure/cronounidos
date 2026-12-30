@@ -54,7 +54,7 @@ it.each([
   ],
   [
     { ...base, kind: "schedule_changed", previousDate: "2098-12-28" },
-    "Cambió la fecha u hora: Reunión general, domingo 4 de enero",
+    "Cambió el horario: Reunión general, domingo 4 de enero",
     `${origin}/bandeja?tab=responder`,
   ],
   [
@@ -264,24 +264,18 @@ it("escapes everything people typed", () => {
   expect(asked.html).toContain("A&lt;b&gt;");
 });
 
-it("uses the graphite band only for a cancelled meeting", () => {
+it("uses one ink band for every notice", () => {
   for (const kind of [
     "assigned",
     "schedule_changed",
     "removed",
     "planner_unavailable_response",
     "availability_asked",
+    "meeting_cancelled",
   ] as const) {
     const { html } = assignmentMail({ ...base, kind }, origin);
-    expect(html).toContain("#71435e");
-    expect(html).not.toMatch(/bgcolor="#24232b"/);
+    expect(html).toMatch(/bgcolor="#1b1b1f"/);
   }
-  const cancelled = assignmentMail(
-    { ...base, kind: "meeting_cancelled" },
-    origin,
-  ).html!;
-  expect(cancelled).toMatch(/bgcolor="#24232b"/);
-  expect(cancelled).not.toMatch(/bgcolor="#71435e"/);
 });
 
 it("names the month in every subject", () => {
@@ -344,7 +338,7 @@ it("keeps the date and the «title · time» line 4 px apart, in soft color", ()
       origin,
     ).html!;
     expect(html).toMatch(
-      /margin: 4px 0 0; font-size: 16px; line-height: 1.55; color: #504953;">Reunión general · 10:00/,
+      /margin: 4px 0 0; font-size: 16px; line-height: 1.55; color: #4c4c54;">Reunión general · 10:00/,
     );
   }
 });

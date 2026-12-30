@@ -781,7 +781,7 @@ Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbo
 - **Formularios:** mensaje por campo y foco al inválido, entradas conservadas ante fallo y botón pendiente. Selector móvil enfoca Cancelar y no abre teclado sin intención; en escritorio se enfoca búsqueda/nombre por paso. Hover solo con puntero compatible. El catálogo reutiliza el contrato: error junto al campo, conservar título/artista/enlaces/tipo/checkbox y sección expandida, limpiar solo altas exitosas, sin redirigir por validación. ([UX-HARDENING](archivo/UX-HARDENING-2026-10-20.md))
 - **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Mi cuenta → Este dispositivo y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](archivo/NAVIGATION-SETTINGS-2026-10-20.md))
 - **Instalación PWA:** pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar el prompt.
-- **Icono y arranque de la app instalada** (aprobado por el propietario 08/12/2026): el arranque usa fondo oscuro (`background_color` y `theme_color` = `--bg` oscuro) y el icono es el de la marca del encabezado: glifo `Clock` en `--accent` sobre mosaico `--wash`, ambos del tema oscuro. Se regenera con `node scripts/generate-app-icons.mjs`.
+- **Icono y arranque de la app instalada** (aprobado por el propietario 08/12/2026): el arranque usa fondo oscuro (`background_color` y `theme_color` = `--bg` oscuro) y el icono, desde el 30/12/2026, es el glifo `Clock` blanco (`--emphasis-fg`) sobre tinta (`--emphasis-bg` del tema claro), como los correos y la tarjetita de las invitaciones. Queda así hasta que se decida el logo. Lo vigila `tests/brand.test.ts`. Al cambiar esos colores se sube la versión de `public/sw.js` y se regenera con `node scripts/generate-app-icons.mjs`.
 - **Inicio** (el orden de «Ahora» lo reemplazó «Inicio y Avisos: seis arreglos», 04/12/2026): prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. «Mi espacio» lleva a Inicio protegido, no al login.
 - **Filtros y búsqueda:** compartibles sin nombres personales en la URL; los términos de búsqueda viven solo en la pestaña y se limpian al salir. `theme-color` usa el fondo resuelto claro/oscuro.
 - **Contacto del directorio:** correo/teléfono en formulario separado de nombres y Auth, con etiqueta `htmlFor/id` estable; ayuda y error enlazados por `aria-describedby`. Error conserva entradas, estado pendiente evita doble envío, éxito requiere persistencia comprobada; lectura y edición según permisos, nunca solo ocultación CSS. ([CONTACTOS-DIRECTORIO](CONTACTOS-DIRECTORIO.md))
@@ -1191,6 +1191,7 @@ Aprobado con Revisión de flujo y boceto. Reemplaza el diseño anterior.
 Movido desde «Alcance y excepciones del Estándar».
 
 - **Compartir una reunión (decidido 09/12/2026):** una sola pantalla `/cronograma/[id]/compartir` con «Enlace público» («Copiar enlace» y «Compartir por WhatsApp», de contorno) arriba y el PDF debajo, que arranca en «Público»; «Ver vista previa» es el único primario. El ⋮ de «Ver» tiene una sola entrada «Compartir» que lleva ahí. La pantalla sigue el Estándar de pantalla (`usesPageStandard`).
+- **Texto junto al PDF (propietario, 30/12/2026):** «Compartir» manda el PDF con «{reunión} · {día}, {hora}», la misma línea que el enlace por WhatsApp.
 
 ### Armar la reunión, tanda 3 — 12/12/2026
 
@@ -1692,7 +1693,9 @@ El propietario los aprobó sobre tres imágenes de antes y después. La regla de
 
 El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de verlas en Gmail para Android en modo oscuro. Los bocetos aprobados, con datos ficticios, están en [docs/correos/](correos/); las de cuenta (bocetos 05 y 06: invitación, confirmar correo, elegir contraseña y contraseña cambiada) ya se usan en `supabase/templates/`. Los 7 avisos que ya salen por Brevo (te asignaron, cambió el horario, se canceló, ya no estás en la tarea, alguien no puede, ¿podés tal día? y feedback) llevan la versión HTML con solo los datos que tiene el aviso, y el texto plano como respaldo; los otros 5 bocetos todavía no tienen envío.
 
-**Dirección «Banda ciruela».** Fondo `#e2e6eb`, tarjeta blanca de radio 16 con una banda arriba. La banda es ciruela `#71435e` en los avisos de servicio y de equipo, y grafito `#24232b` en los de cuenta y seguridad y en «Se canceló». Fuera de la banda, el ciruela va solo en el botón principal y en los enlaces. Recuadros `#f0f2f5` de radio 12, líneas `#c6c1ca`, texto `#24232b` y texto suave `#504953`.
+**Dirección «Tinta» (propietario, 30/12/2026, sobre boceto; reemplaza «Banda ciruela»).** Fondo `#e7e7ea`, tarjeta blanca de radio 16 con una banda arriba. La banda, el botón principal y los enlaces van en tinta `#1b1b1f` en todos los correos, también en los de cuenta y seguridad y en «Se canceló»: qué tipo de aviso es lo dice la línea chica de la banda («Aviso de seguridad»). Recuadros `#f1f1f3` de radio 12, líneas `#d0d0d5`, texto `#1b1b1f` y texto suave `#4c4c54`. Los bocetos de `docs/correos/` conservan el color anterior.
+
+**Asunto (30/12/2026).** Si el correo habla de una reunión, dice qué pasó, cuál es y qué día: «Se canceló: Reunión general, domingo 3 de enero». Tiene que entenderse solo, sin abrir el correo. Lo vigila `tests/mail-one-style.test.ts`.
 
 **Escala.** Texto 14/16/20; títulos de banda 24/32/40. Aire 8/20/24. Radios 8 (botón), 12 (recuadro), 16 (tarjeta). El título de la banda es un `h1`.
 
@@ -1702,7 +1705,7 @@ El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de ve
 3. Los recuadros que van en fila se pintan en su propia celda, así quedan de la misma altura; el ancho sigue al texto para no cortar palabras.
 4. Sin imágenes, SVG, clases ni CSS externo.
 
-**Acciones.** Un correo tiene solo dos formas de acción: el botón (principal relleno en ciruela; el segundo, blanco con borde `#756d79`) y el enlace subrayado, en negrita y en ciruela. Con dos botones, van uno arriba del otro y a todo el ancho, para que midan lo mismo con cualquier texto. Un texto que no es botón ni enlace subrayado no hace nada. Un botón que responde («Sí, puedo», «No puedo») abre la app con la respuesta elegida y nunca confirma solo con abrir el enlace, porque los filtros de correo abren los enlaces antes que la persona.
+**Acciones.** Un correo tiene solo dos formas de acción: el botón (principal relleno en tinta; el segundo, blanco con borde `#4c4c54`) y el enlace subrayado, en negrita y en tinta. Con dos botones, van uno arriba del otro y a todo el ancho, para que midan lo mismo con cualquier texto. Un texto que no es botón ni enlace subrayado no hace nada. Un botón que responde («Sí, puedo», «No puedo») abre la app con la respuesta elegida y nunca confirma solo con abrir el enlace, porque los filtros de correo abren los enlaces antes que la persona.
 
 **Fechas.** Toda fecha lleva el mes, también en el asunto y en el título: «domingo 27 de diciembre», «Dom 27 dic», «El 3 por el 10 de enero». «Hoy» y «Mañana» van acompañados de la fecha. Lo que escribió una persona y se cita entre comillas va tal cual.
 
@@ -1798,6 +1801,7 @@ Entrega 8 del [plan](PLAN-ANTES-DE-TESTERS.md). Reemplaza la carga de canciones 
 - **Después:** «Se enviaron N correos» y «Falta compartir N enlaces.». «Enlaces» lleva «1 de 2»; solo el primero que falta tiene el botón lleno y los compartidos dicen «Compartido». Si un correo falla, los demás salen igual y esa persona queda en «Sin invitar» con «Reintentar».
 - **Mensaje:** «Hola, {nombre}. Te invito a sumarte a {equipo} en Crono US. Este enlace es solo para vos y sirve una vez: {enlace}». Sin hoja de compartir, queda a la vista con «Copiar mensaje».
 - **Tarjetita del enlace en el chat** (30/12/2026; vale para toda invitación con enlace): fondo oscuro, el reloj en un cuadro claro y «Crono US»; título «Te invitaron a un equipo en Crono US»; debajo, «Abrí el enlace para ingresar o crear tu cuenta.». Misma familia que la imagen de una reunión compartida.
+- **Enlace de un equipo** (30/12/2026): «Hola. Te invito a sumarte a un equipo en Crono US. Entrá con este enlace: {enlace}». El enlace va una sola vez.
 - **Sin correo y sin permiso para darle un enlace** (la persona está también en otro equipo): una línea dice de quién falta el correo.
 - **Equipo:** se elige arriba solo al entrar desde «Invitaciones».
 - **«Cargar personas»:** «Una por línea: nombre, apellido y correo (opcional)». El correo se corrige en la revisión («Correo inválido», «Correo repetido»). Quien no puede guardar correos ve el texto de antes.

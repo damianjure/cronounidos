@@ -1,5 +1,14 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Un solo estilo para los mensajes — 30/12/2026
+
+El propietario pidió ver todos los mensajes de WhatsApp y los correos, y aprobó el antes y después («construirlo así»).
+
+- **Correos en Tinta,** con una sola banda para todos. Los de seguridad ya no se distinguen por el color, sino por su texto.
+- **Asuntos parejos:** qué pasó, qué reunión y qué día. «Venció la de…» pasa a «Venció la invitación de…» y «Tu feedback en Crono US», a «Te piden tu opinión».
+- **WhatsApp:** la invitación de equipo saluda y el PDF del programa lleva la reunión y la fecha. Los demás mensajes quedan como están.
+- **Ícono de la app en Tinta,** con el mismo reloj, sin esperar el logo («Sí, pasá el ícono a Tinta»).
+
 ## Invitar a varios de una vez — 29/12/2026
 
 El propietario preguntó si el camino de las invitaciones era correcto. Lo era de a una persona; con un equipo entero eran muchos toques. Aprobó el boceto («Construilo así»).

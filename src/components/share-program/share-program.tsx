@@ -135,7 +135,11 @@ export function ShareProgram({
       const pdf = await file();
       if (action === "share" && navigator.canShare?.({ files: [pdf] })) {
         try {
-          await navigator.share({ files: [pdf], title: doc.title });
+          await navigator.share({
+            files: [pdf],
+            title: doc.title,
+            text: `${program.title} · ${publicWhen(program)}`,
+          });
           setStatus("Listo para compartir.");
         } catch (error) {
           if ((error as Error).name === "AbortError") return;
