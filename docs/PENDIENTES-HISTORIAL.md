@@ -2333,3 +2333,4 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 ## Movido el 30/12/2026 desde PENDIENTES.md (observaciones de la revisión del PR 671)
 
 - [x] ~~Baja · Bandeja: si alguien deja en vivo un puesto opcional y en ese equipo falta otro obligatorio con el mismo nombre, la fila de puestos sin cubrir puede esconder el obligatorio (`src/lib/bandeja-load.ts` los compara por nombre).~~ El puesto que se deja en vivo se reconoce por su asignación, no por el nombre: uno opcional ya no saca de la fila a uno obligatorio. Si no se puede leer cuál es, la fila se queda. (revisión del PR 671, 30/12/2026)
+- [x] Supabase real, Authentication › Emails: cargar las cuatro plantillas en Tinta de `supabase/templates/` (invitación, confirmar correo, contraseña nueva y contraseña cambiada). Hecho el 30/12/2026: releídas del panel tras recargar, son idénticas a las de `main`; los asuntos ya coincidían. (un solo estilo para los mensajes, 30/12/2026)
