@@ -77,6 +77,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "no lista reuniones: dice si el aviso de UNA reunión, equipo y fecha sigue vigente para esa persona, también de la hija",
   "private.team_cancelled_mail_open":
     "no lista reuniones: dice si la cancelación de UNA reunión sigue vigente para esa persona, también de la hija",
+  "private.prune_request_notices":
+    "no lista reuniones: borra los avisos de pedidos que su dueño ya no puede leer; las respuestas, solo las de ensayos de equipo (owner_team_id), nunca hijas",
   "private.dispatch_task_reminders":
     "avisos a las personas de una tarea: la fecha de la tarea no depende del programa de la reunión",
   "public.remove_unavailability":

@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { U, World, id, org } from "../helpers/access-world";
 
@@ -112,6 +113,95 @@ describe("an invited team that leaves the rehearsal", () => {
 });
 
 describe("the notice of an answer", () => {
+  for (const [name, leave] of [
+    ["withdrawn", withdraw],
+    ["not coming on the new day", decline],
+  ] as const)
+    it(`received before the team was ${name}: is lost with the access, and only that one`, async () => {
+      const gone = await ask(U.soundResp, w.teams.music);
+      const kept = await ask(U.other, w.teams.music);
+      const church = await ask(U.soundResp, w.teams.music, shared);
+      for (const request of [gone, kept, church])
+        await answer(U.musicResp, request);
+      expect(await told("request_answered", gone)).toEqual([U.soundResp]);
+
+      await leave();
+
+      expect(await told("request_answered", gone)).toEqual([]);
+      expect(await told("request_answered", kept)).toEqual([U.other]);
+      expect(await told("request_answered", church)).toEqual([U.soundResp]);
+      expect((await reads(U.musicResp, gone))?.answer).toBe("Sí, a las 19");
+    });
+
+  it("a suspended sender loses it when the account comes back", async () => {
+    const request = await ask(U.soundResp, w.teams.music);
+    await answer(U.musicResp, request);
+    await member(U.soundResp, "suspended");
+    await withdraw();
+    expect(await told("request_answered", request)).toEqual([U.soundResp]);
+    await member(U.soundResp, "approved");
+    expect(await told("request_answered", request)).toEqual([]);
+  });
+
+  it("one of the oldest, which does not say its request, is lost too", async () => {
+    await answer(U.musicResp, await ask(U.soundResp, w.teams.music));
+    await w.db.exec(
+      `update public.assignment_notifications set payload_json=payload_json-'requestId' where kind='request_answered'`,
+    );
+    const left = async () =>
+      (
+        await w.db.query(
+          `select 1 from public.assignment_notifications where kind='request_answered'`,
+        )
+      ).rows.length;
+    expect(await left()).toBe(1);
+    await withdraw();
+    expect(await left()).toBe(0);
+  });
+
+  it("the migration deletes the ones already stored, and nothing else", async () => {
+    const stale = await ask(U.soundResp, w.teams.music);
+    const oldest = await ask(U.soundResp, w.teams.music);
+    const kept = await ask(U.other, w.teams.music);
+    const church = await ask(U.soundResp, w.teams.music, shared);
+    const received = await ask(U.musicResp, w.teams.sound);
+    for (const request of [stale, oldest, kept, church])
+      await answer(U.musicResp, request);
+    // As they were left before this change: back after the team has gone.
+    await w.db.exec(
+      `create table public.saved as select * from public.assignment_notifications where user_id='${id(U.soundResp)}'`,
+    );
+    await withdraw();
+    await w.db.exec(
+      `insert into public.assignment_notifications select s.* from public.saved s
+        where not exists(select 1 from public.assignment_notifications n where n.id=s.id);
+       drop table public.saved;
+       -- The oldest notices do not say which request they are of.
+       update public.assignment_notifications set payload_json=payload_json-'requestId'
+        where kind='request_answered' and payload_json->>'requestId'='${oldest}'`,
+    );
+    expect(await told("request_answered", stale)).toEqual([U.soundResp]);
+    const count = async () =>
+      (
+        await w.db.query<{ n: number }>(
+          "select count(*)::int n from public.assignment_notifications",
+        )
+      ).rows[0].n;
+    const before = await count();
+
+    const dir = "supabase/migrations/";
+    const file = readdirSync(dir).find((f) =>
+      f.endsWith("_avisos_de_respuesta_sin_acceso.sql"),
+    );
+    await w.db.exec(readFileSync(dir + file, "utf8"));
+
+    expect(await told("request_answered", stale)).toEqual([]);
+    expect(await told("request_answered", kept)).toEqual([U.other]);
+    expect(await told("request_answered", church)).toEqual([U.soundResp]);
+    expect(await told("request_received", received)).toContain(U.soundResp);
+    expect(await count()).toBe(before - 2);
+  });
+
   it("does not reach a sender who can no longer open the meeting; the answer is stored", async () => {
     const request = await ask(U.soundResp, w.teams.music);
     await withdraw();
@@ -146,5 +236,7 @@ describe("the notice of an answer", () => {
     await answer(U.musicResp, request);
     expect(await told("request_answered", request)).toEqual([U.soundResp]);
     expect((await reads(U.soundResp, request))?.answer).toBe("Sí, a las 19");
+    await w.db.exec(`select private.prune_request_notices('${org}',null)`);
+    expect(await told("request_answered", request)).toEqual([U.soundResp]);
   });
 });
