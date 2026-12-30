@@ -30,6 +30,7 @@ export function AgendaView({
   onEdit,
   onOpen,
   hideEmpty = false,
+  readiness = false,
   folded,
 }: {
   blocks: AgendaBlock[];
@@ -38,6 +39,8 @@ export function AgendaView({
   onOpen?: (id: string) => void;
   /** A caller that already explains why the list is empty (a filter). */
   hideEmpty?: boolean;
+  /** «Armado» for who reads every responsible without planning. */
+  readiness?: boolean;
   /** V2 · etapa 6: actividades ajenas a la vista, en una línea sin acciones. */
   folded?: { ids: ReadonlySet<string>; note: string };
 }) {
@@ -48,7 +51,7 @@ export function AgendaView({
   // «Armado» is for whoever plans: the database hides other people's
   // responsibles from members, so their count would read as empty.
   const ready = agendaReadiness(blocks);
-  const showReady = !!(editHref || onEdit) && ready.total > 0;
+  const showReady = (readiness || !!(editHref || onEdit)) && ready.total > 0;
   return (
     <>
       {showReady && (

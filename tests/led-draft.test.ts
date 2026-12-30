@@ -86,6 +86,8 @@ it("muestra el programa con el aviso, Personas y sin nada para editar", async ()
   expect(html).toContain("Persona Ficticia");
   expect(html).toContain(`href="/cronograma/${id}/personas"`);
   expect(html).toContain(">Mi equipo<");
+  expect(html).toContain("<strong>Armado</strong>");
+  expect(html).toContain("Falta 1 responsable");
   expect(html).toMatch(/<a class="back-link" href="\/cronograma[^"]*"/);
   expect(html).not.toContain(">Editar<");
   expect(html).not.toContain("/material/");

@@ -71,6 +71,7 @@ export async function LedDraft({
         <ScopedAgenda
           blocks={draft.blocks}
           personalized={draft.personalized}
+          readiness
           meetingId={id}
           volver={volver}
         />

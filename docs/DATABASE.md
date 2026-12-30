@@ -417,6 +417,13 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - `private.request_notices_on_leave()` borra los avisos de pedidos de quien ya no puede abrir la reunión privada de un equipo. La llaman disparadores diferidos en `assignments`, `block_participants`, `meeting_groups`, `team_memberships` y `profiles`. Al guardar un programa las participaciones se borran y se vuelven a escribir: solo cuenta el acceso que queda al final. Una cuenta suspendida los conserva hasta volver.
 - Ninguna de las dos toca, al aplicarse, datos guardados.
 
+## Siete ajustes de roles (migración `20270218141700`, 30/12/2026, sin aplicar al Supabase real)
+
+- `public.led_drafts(p_org)` y `public.led_draft(p_meeting)`: los borradores generales que nunca se publicaron, para un Responsable de equipo. La segunda arma el programa sin notas, campos, canciones ni recursos, y sin el nombre de un predicador oculto. La tabla `meetings` sigue sin mostrarle esas filas.
+- `public.get_repertoire`: Coordinación conserva `scope = 'shared'` y suma `preparation`; Transmisión recibe `scope = 'multimedia'`. Así la versión anterior de la app sigue funcionando.
+- `public.set_message_preacher` rechaza a quien no puede ver al predicador oculto que ya tiene el mensaje, y bloquea la fila mientras decide.
+- No toca datos guardados. Pruebas: `tests/integration/roles-siete-puntos.test.ts`.
+
 ## Solo Admin desactiva o borra un equipo con Responsable (migración `20270218141600`, 30/12/2026, aplicada al Supabase real)
 
 - El disparador `teams_guard_led` (`private.guard_led_team()`) rechaza con `42501` «Led team is locked» que alguien que no sea Admin desactive o borre un equipo con Responsable, con una propuesta para serlo en espera o con una invitación como Responsable sin vencer. Tampoco puede el propio Responsable.
