@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
   ficha:
     "No se guardó el acceso. Revisá que la cuenta siga aprobada y reintentá.",
   confirmar: "Confirmá el cambio para continuar.",
+  revision: "No se cerró el pedido. Reintentá.",
   responsable: "Es Responsable de este equipo: lo puede quitar un Admin.",
   "ultimo-admin":
     "Tiene que quedar al menos un Admin. Nombrá a otra persona primero.",

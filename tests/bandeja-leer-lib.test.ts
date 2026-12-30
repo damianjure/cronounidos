@@ -99,6 +99,25 @@ describe("asunto abierto o resuelto", () => {
       true,
     );
   });
+  it("«Pidieron revisar una cuenta» sale de Leer mientras espera, y vuelve cuando se resolvió", () => {
+    const asked = parse(
+      notice(40, "account_review_requested", {
+        meeting_id: null,
+        payload_json: {
+          title: "Ana Ríos pidió que revisen su cuenta",
+          date: "2026-12-29",
+          requested_by: MEETING,
+        },
+      }),
+    );
+    expect(
+      showInLeer(asked, { ...none, accountReviews: new Set([asked.id]) }),
+    ).toBe(false);
+    expect(showInLeer(asked, { ...none, accountReviews: new Set() })).toBe(
+      true,
+    );
+    expect(showInLeer(asked, none)).toBe(true);
+  });
   it("«¿Podés el…?» abierto se contesta en Responder", () => {
     const asked = parse(notice(5, "availability_asked"));
     expect(

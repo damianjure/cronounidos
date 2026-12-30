@@ -651,6 +651,37 @@ describe("request", () => {
     );
   });
 
+  it("«Pidieron revisar una cuenta» says it was not approved and when, and opens that account", () => {
+    const userId = "98000000-0000-4000-8000-000000000071";
+    const r = request.render(
+      {
+        type: "account",
+        person: "Ana Ríos",
+        userId,
+        rejectedOn: "2026-12-29",
+      },
+      origin,
+    );
+    expect(r.subject).toBe("Ana Ríos pidió que revisen su cuenta");
+    expect(r.page.subtitle).toBe("No aprobada el martes 29 de diciembre");
+    expect(r.text).toContain(
+      "Su cuenta no fue aprobada. Si corresponde, aprobala desde su ficha.",
+    );
+    expect(r.text).not.toMatch(/suspendida/);
+    expect(r.page.action).toMatchObject({
+      href: `${origin}/personas/${userId}?cuenta=1`,
+    });
+    // Suspended for real: same words as before, straight to the account.
+    const s = request.render(
+      { type: "account", person: "Ana Ríos", userId },
+      origin,
+    );
+    expect(s.page.subtitle).toBe("Cuenta suspendida");
+    expect(s.page.action).toMatchObject({
+      href: `${origin}/personas/${userId}?cuenta=1`,
+    });
+  });
+
   it("«Letras para revisar» counts the songs and opens the material page", () => {
     const one = request.render(
       {
@@ -703,6 +734,7 @@ describe("request", () => {
     { type: "responsible" },
     { type: "responsible", team: "Sonido", extra: 1 },
     { type: "account", person: "" },
+    { type: "account", person: "Ana", email: "ana@ejemplo.invalid" },
     { type: "lyrics", meetingId, title: "X", date: "2026-12-27", songs: 0 },
     { type: "task", activity: "X", team: "Y", meetingId, title: "Z" },
   ])("throws on a bad payload: %j", (bad) => {

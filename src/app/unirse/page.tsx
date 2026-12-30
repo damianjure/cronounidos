@@ -87,6 +87,11 @@ export default async function Join({
         </form>
       </section>
     );
+  // The database answers «suspended» for both: one that never had access was
+  // refused, not suspended.
+  const rejected = a.state === "pending" && a.membership === "rejected";
+  const joinMessage = (reason: string) =>
+    linkJoinMessage(reason === "suspended" && rejected ? "rejected" : reason);
   const peek = await (
     await serverClient()
   ).rpc("peek_member_link", {
@@ -107,7 +112,7 @@ export default async function Join({
       <h1>Unirme a un equipo</h1>
       {params.r && (
         <p role="alert" className="form-message error mt-2!">
-          {linkJoinMessage(params.r)}
+          {joinMessage(params.r)}
         </p>
       )}
       {state === "pending" && link?.person ? (
@@ -150,7 +155,7 @@ export default async function Join({
         </>
       ) : (
         <p className="muted mt-2!">
-          {linkJoinMessage(state === "accepted" ? "used" : state)}
+          {joinMessage(state === "accepted" ? "used" : state)}
         </p>
       )}
       <form action={dismissLink}>

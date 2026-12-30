@@ -15,8 +15,11 @@ import { authUnavailable } from "./auth-errors";
 import { supabaseConfig } from "./env";
 import { serverClient } from "./supabase/server";
 import { permissionRpc } from "@/lib/permission-rpc";
-/** What the person's own membership says when they are not approved yet. */
-export type OwnMembership = "none" | "pending" | "suspended";
+/**
+ * What the person's own membership says when they are not approved yet.
+ * «rejected»: Admin refused the account and it never had access.
+ */
+export type OwnMembership = "none" | "pending" | "suspended" | "rejected";
 
 // One read of the person's own rows (RLS read_memberships allows user_id =
 // auth.uid()). Doubt of any kind answers "none", the behavior before this
@@ -29,12 +32,15 @@ async function ownMembership(
   try {
     const { data, error } = await client
       .from("memberships")
-      .select("status")
+      .select("status,rejected_at")
       .eq("user_id", userId)
       .order("org_id");
     if (error || !Array.isArray(data)) return "none";
     const statuses = data.map((row) => row.status);
-    if (statuses.includes("suspended")) return "suspended";
+    // Refused (`rejected_at`) is not suspended; a real suspension wins.
+    if (data.some((row) => row.status === "suspended" && !row.rejected_at))
+      return "suspended";
+    if (statuses.includes("suspended")) return "rejected";
     if (statuses.includes("pending")) return "pending";
   } catch {
     // Not worth blocking the page over.

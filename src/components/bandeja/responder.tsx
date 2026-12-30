@@ -23,6 +23,7 @@ import { TapList, TapRow } from "@/components/tap-row";
 import { EmptyState } from "@/components/empty-state";
 import { bandejaList, type BandejaItem } from "@/lib/bandeja";
 import { SOURCE_FAILED, type BandejaLoad } from "@/lib/bandeja-load";
+import { rejectedLabel } from "@/lib/account-review";
 import { pendingReviewNote } from "@/lib/review-inbox";
 import { fichaPath } from "@/lib/personas-tabs";
 import { meetingsByDay } from "@/lib/respuestas";
@@ -216,6 +217,23 @@ function Card({
             fichaPath(account.personId, account.userId),
             `${account.name} quiere entrar`,
             "Cuenta por aprobar · Revisar",
+          )
+        : null;
+    }
+    case "revision": {
+      const asked = load.accountReviews.find((a) => a.userId === id);
+      return asked
+        ? row(
+            fichaPath(asked.personId, asked.userId),
+            `${asked.name} pidió que revisen su cuenta`,
+            [
+              asked.email,
+              asked.rejectedAt
+                ? rejectedLabel(asked.rejectedAt)
+                : "Cuenta suspendida",
+            ]
+              .filter(Boolean)
+              .join(" · "),
           )
         : null;
     }

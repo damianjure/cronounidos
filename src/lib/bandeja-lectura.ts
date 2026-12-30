@@ -136,6 +136,8 @@ export type OpenMatters = {
   requestMeetings?: Set<string>;
   /** Meetings with a draft waiting for this person's approval. */
   reviewMeetings?: Set<string>;
+  /** Notices of accounts that asked to be reviewed and still wait. */
+  accountReviews?: Set<string>;
 };
 
 function isOpen(n: AssignmentNotice, m: OpenMatters) {
@@ -159,6 +161,8 @@ function isOpen(n: AssignmentNotice, m: OpenMatters) {
       return !!n.meeting_id && !!m.requestMeetings?.has(n.meeting_id);
     case "review_pending":
       return !!n.meeting_id && !!m.reviewMeetings?.has(n.meeting_id);
+    case "account_review_requested":
+      return !!m.accountReviews?.has(n.id);
     default:
       // Matters with no cheap reading of their state stay as reading.
       return false;
@@ -255,38 +259,60 @@ export async function loadLeerData(
       ]),
     ),
   ];
+  const reviewAsks = asks(["account_review_requested"]).filter(
+    (n) => !n.payload_json.resolved,
+  );
+  const reviewUsers = idsOf(
+    reviewAsks,
+    (n) => n.payload_json.requested_by ?? null,
+  );
   const wants = (kind: NoticeKind) => all.some((n) => n.kind === kind);
-  const [assignments, meetings, swaps, availability, requests, reviews] =
-    (await Promise.all([
-      assignmentIds.length
-        ? client
-            .from("assignments")
-            .select(
-              "id,status,replaced_by_id,meeting_id,meeting_required_positions(team_id,priority)",
-            )
-            .in("id", assignmentIds)
-        : null,
-      meetingIds.length
-        ? client
-            .from("meetings")
-            .select("id,status,date,parent_meeting_id")
-            .in("id", meetingIds)
-        : null,
-      swapIds.length
-        ? client
-            .from("swap_requests")
-            .select("assignment_id")
-            .eq("status", "pending")
-            .in("assignment_id", swapIds)
-        : null,
-      wants("availability_asked")
-        ? client.rpc("list_my_availability_requests")
-        : null,
-      wants("request_received") ? client.rpc("list_requests") : null,
-      wants("review_pending")
-        ? client.rpc("list_pending_reviews", { p_org: orgId })
-        : null,
-    ])) as (Rows<Record<string, unknown>> | null)[];
+  const [
+    assignments,
+    meetings,
+    swaps,
+    availability,
+    requests,
+    reviews,
+    suspended,
+  ] = (await Promise.all([
+    assignmentIds.length
+      ? client
+          .from("assignments")
+          .select(
+            "id,status,replaced_by_id,meeting_id,meeting_required_positions(team_id,priority)",
+          )
+          .in("id", assignmentIds)
+      : null,
+    meetingIds.length
+      ? client
+          .from("meetings")
+          .select("id,status,date,parent_meeting_id")
+          .in("id", meetingIds)
+      : null,
+    swapIds.length
+      ? client
+          .from("swap_requests")
+          .select("assignment_id")
+          .eq("status", "pending")
+          .in("assignment_id", swapIds)
+      : null,
+    wants("availability_asked")
+      ? client.rpc("list_my_availability_requests")
+      : null,
+    wants("request_received") ? client.rpc("list_requests") : null,
+    wants("review_pending")
+      ? client.rpc("list_pending_reviews", { p_org: orgId })
+      : null,
+    reviewUsers.length
+      ? client
+          .from("memberships")
+          .select("user_id")
+          .eq("org_id", orgId)
+          .eq("status", "suspended")
+          .in("user_id", reviewUsers)
+      : null,
+  ])) as (Rows<Record<string, unknown>> | null)[];
 
   const open: OpenMatters = { closedMeetings: new Set() };
   const unreadable = () => {
@@ -409,6 +435,17 @@ export async function loadLeerData(
     const parsed = pendingReviewsSchema.safeParse(reviews.data);
     if (reviews.error || !parsed.success) unreadable();
     else open.reviewMeetings = new Set(parsed.data.map((r) => r.meetingId));
+  }
+  if (suspended) {
+    if (suspended.error) unreadable();
+    else {
+      const waiting = new Set((suspended.data ?? []).map((r) => r.user_id));
+      open.accountReviews = new Set(
+        reviewAsks
+          .filter((n) => waiting.has(n.payload_json.requested_by))
+          .map((n) => n.id),
+      );
+    }
   }
 
   return {

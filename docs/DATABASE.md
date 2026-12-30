@@ -219,7 +219,16 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 ### Pedir que revisen mi caso (cuenta suspendida)
 
-`request_account_review()` la llama una persona con membresía `suspended` (no es miembro: `private.is_member` exige `approved`, por eso la guarda es `auth.uid()` más «tiene una membresía suspendida»; cualquier otra persona recibe `Forbidden`). Deja un aviso `account_review_requested` a quienes tienen `administer` sobre toda la organización y devuelve `sent`, `already` si ya pidió en el último día, o `nobody` si no había a quién avisar (en ese caso no deja marca y la pantalla muestra error). Dos llamadas simultáneas de la misma persona se encolan con un candado, así que no avisan dos veces. No cambia la membresía: solo Admin reactiva una cuenta.
+`request_account_review()` la llama una persona con membresía `suspended` (no es miembro: `private.is_member` exige `approved`, por eso la guarda es `auth.uid()` más «tiene una membresía suspendida»; cualquier otra persona recibe `Forbidden`). Deja un aviso `account_review_requested` a quienes tienen `administer` sobre toda la organización y devuelve `sent`, `already` si ya pidió en el último día desde la última vez que la suspendieron o no la aprobaron, o `nobody` si no había a quién avisar (en ese caso no deja marca y la pantalla muestra error). Dos llamadas simultáneas de la misma persona se encolan con un candado, así que no avisan dos veces. No cambia la membresía: solo Admin reactiva una cuenta.
+
+### Cuenta no aprobada
+
+`memberships.rejected_at` (migración `cuenta_no_aprobada`) dice cuándo Admin no aprobó una cuenta que **nunca tuvo acceso**. El estado sigue siendo `suspended`: ninguna regla de acceso cambia y la cuenta no entra a nada. Una suspensión de verdad lo deja vacío.
+
+- Lo pone solo el disparador `stamp_membership_rejected`, al pasar de `pending` a `suspended` con `profiles.approved_at` vacío; se borra al salir de `suspended`. Ningún cliente lo escribe. `memberships_rejected_only_suspended` impide que quede en otro estado.
+- Las cuentas anteriores a la migración solo lo llevan si nunca fueron aprobadas y su rechazo quedó registrado en `account_status_events` (de ahí sale la fecha). Las demás siguen como suspendidas.
+- El aviso `account_review_requested` lleva el nombre, `requested_by` y, si no fue aprobada, `rejected_on`; nunca el correo, que la app lee del perfil. La política restrictiva `account_review_only_admin` hace que solo lo lea quien tiene `administer`: quien deja de ser Admin deja de ver los que había recibido.
+- El pedido queda abierto hasta que la cuenta sale de `suspended` o un Admin toca «Dejarla como está» (`dismiss_account_review(p_org, p_user)`, solo `administer`): ahí el aviso lleva `resolved: true` para todos los Admin y su correo pendiente no sale.
 
 ### Autor de la nota del encargado
 
