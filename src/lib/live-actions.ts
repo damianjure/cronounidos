@@ -641,3 +641,18 @@ export async function dismissControlLoss(
   if (error) return { ok: false, message: "No se pudo confirmar. Reintentá." };
   return { ok: true };
 }
+// «Entendido» on how the own hand-over offer ended.
+export async function dismissHandoverOutcome(
+  meetingId: string,
+): Promise<LiveControlResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("dismiss_live_handover_outcome", {
+    p_meeting: meetingId,
+  });
+  if (error) return { ok: false, message: "No se pudo confirmar. Reintentá." };
+  return { ok: true };
+}

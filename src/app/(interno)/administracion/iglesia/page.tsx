@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { requireAdminPage } from "@/lib/admin-page";
 import { SubmitButton } from "@/components/submit-button";
@@ -53,7 +54,7 @@ export default async function Iglesia({
           No pudimos cargar los datos de la iglesia.
         </p>
       ) : (
-        <form action={saveChurchAddress} className="panel stack">
+        <KeepForm action={saveChurchAddress} className="panel stack">
           <input type="hidden" name="orgId" value={access.orgId} />
           <label>
             Dirección de la iglesia
@@ -70,7 +71,7 @@ export default async function Iglesia({
             reunión. Si la dejás vacía, el evento queda sin lugar.
           </p>
           <SubmitButton>Guardar</SubmitButton>
-        </form>
+        </KeepForm>
       )}
       {!status.error && screenKey.success && base && (
         <details className="page-help">

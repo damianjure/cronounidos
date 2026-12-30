@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { PillPicker } from "@/components/pick/pill-picker";
@@ -37,7 +38,7 @@ export function TaskForm({
   const [saved, setSaved] = useState(false);
   const other = useTypedForm(true);
   const [state, action] = useActionState(
-    async (before: FormResult, form: FormData) => {
+    keepOnFailure(async (before: FormResult, form: FormData) => {
       const result = await saveAreaTask(before, other.stay(form));
       // Saved without leaving, because another form has something typed.
       if (result && !result.message) {
@@ -53,7 +54,7 @@ export function TaskForm({
         }
       }
       return result;
-    },
+    }),
     { message: "" },
   );
   const { ref, attrs, error } = useFormFeedback(state);

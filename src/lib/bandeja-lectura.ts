@@ -114,6 +114,15 @@ export const NOTICE_ROLE: Record<NoticeKind, NoticeRole> = {
   team_pending: L,
   team_cancelled: L,
   team_left_posts: L,
+  rehearsal_accepted: L,
+  rehearsal_declined: L,
+  join_request_accepted: L,
+  join_request_declined: L,
+  live_replacement_declined: L,
+  task_responsible_accepted: L,
+  task_responsible_withdrawn: L,
+  task_proposal_accepted: L,
+  task_proposal_declined: L,
 };
 
 /**

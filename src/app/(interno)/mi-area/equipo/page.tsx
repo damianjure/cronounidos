@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { removeFromTeamNote } from "@/lib/remove-from-team";
 import { Fragment } from "react";
 import { MemberSearch } from "@/components/area/member-search";
@@ -684,7 +685,7 @@ export default async function AreaTeam({
             content: (
               <>
                 <p className="muted">Tiene que aceptar.</p>
-                <form action={setTeamResponsible} className="editor-fields">
+                <KeepForm action={setTeamResponsible} className="editor-fields">
                   <input type="hidden" name="team" value={area.teamId} />
                   <input type="hidden" name="enabled" value="on" />
                   <label className="field">
@@ -701,7 +702,7 @@ export default async function AreaTeam({
                     </select>
                   </label>
                   <SubmitButton>Nombrar Responsable</SubmitButton>
-                </form>
+                </KeepForm>
               </>
             ),
           },
@@ -781,7 +782,10 @@ export default async function AreaTeam({
             content: (
               <>
                 <p className="muted">Solo aplica si no hay Responsable.</p>
-                <form action={authorizeProgramTeam} className="editor-fields">
+                <KeepForm
+                  action={authorizeProgramTeam}
+                  className="editor-fields"
+                >
                   <input type="hidden" name="team" value={area.teamId} />
                   <label className="check-row">
                     <input
@@ -792,7 +796,7 @@ export default async function AreaTeam({
                     Coordinación gestiona este equipo
                   </label>
                   <SubmitButton>Guardar</SubmitButton>
-                </form>
+                </KeepForm>
               </>
             ),
           },

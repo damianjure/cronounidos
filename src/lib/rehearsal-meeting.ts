@@ -4,6 +4,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { rehearsalLabel } from "@/lib/rehearsal";
+import { markReach, type SendableTeam } from "@/lib/team-reach";
 
 // Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
 // ensayo dejó de tener pantalla propia; estas lecturas son lo que la reunión
@@ -96,7 +97,7 @@ export const loadRehearsalInvitations = cache(
     meetingId: string,
   ): Promise<{
     invitations: RehearsalInvitation[];
-    teams: { id: string; name: string }[];
+    teams: SendableTeam[];
     ownerTeamName: string;
   } | null> => {
     const info = await loadRehearsalInfo(meetingId);
@@ -107,18 +108,14 @@ export const loadRehearsalInvitations = cache(
       access.client.rpc("rehearsal_invitations_for", {
         p_meeting: meetingId,
       }),
-      access.client
-        .from("teams")
-        .select("id,name")
-        .eq("org_id", access.orgId)
-        .eq("active", true)
-        .order("name"),
+      // Held as a value: «not yours» below comes before a failed team list.
+      loadActiveTeams().catch(() => null),
     ]);
     if (rows.error) {
       if (isDbError(rows.error, "forbidden")) return null;
       throw new Error("No se pudieron consultar las invitaciones.");
     }
-    if (teams.error) throw new Error("No se pudieron consultar los equipos.");
+    if (!teams) throw new Error("No se pudieron consultar los equipos.");
     const parsed = z.array(invitationRow).safeParse(rows.data ?? []);
     if (!parsed.success)
       throw new Error("No se pudieron leer las invitaciones del ensayo.");
@@ -132,10 +129,7 @@ export const loadRehearsalInvitations = cache(
         respondedByName: row.responded_by_name,
         askedAgain: Boolean(row.previous_date),
       })),
-      teams: (teams.data ?? []).map((row) => ({
-        id: String(row.id),
-        name: String(row.name),
-      })),
+      teams,
     };
   },
 );
@@ -173,19 +167,22 @@ export const loadMyResponsibleTeams = cache(async () => {
 });
 
 // Teams a team meeting can invite: every active one of the church, not only the
-// ones the person leads.
-export async function loadActiveTeams() {
+// ones the person leads. Those nobody would answer from come marked.
+export async function loadActiveTeams(): Promise<SendableTeam[]> {
   const access = await requireAccess();
   if (access.state !== "approved") return [];
-  const teams = await access.client
+  const teams = access.client
     .from("teams")
     .select("id,name")
     .eq("org_id", access.orgId)
     .eq("active", true)
-    .order("name");
-  if (teams.error) throw new Error("No se pudieron consultar los equipos.");
-  return (teams.data ?? []).map((t) => ({
-    id: String(t.id),
-    name: String(t.name),
-  }));
+    .order("name")
+    .then(({ data, error }) => {
+      if (error) throw new Error("No se pudieron consultar los equipos.");
+      return (data ?? []).map((t) => ({
+        id: String(t.id),
+        name: String(t.name),
+      }));
+    });
+  return markReach(access.client, access.orgId, teams, "invitations");
 }

@@ -22,6 +22,7 @@ export function EditorSecondaryActions({
   meetingId,
   duplicateSheet,
   templateSheet,
+  cancelAction,
 }: {
   shareAction?: ReactNode;
   demo: boolean;
@@ -30,6 +31,7 @@ export function EditorSecondaryActions({
   meetingId: string;
   duplicateSheet: RefObject<HTMLDialogElement | null>;
   templateSheet: RefObject<HTMLDialogElement | null>;
+  cancelAction?: ReactNode;
 }) {
   return (
     <>
@@ -62,6 +64,7 @@ export function EditorSecondaryActions({
           Guardar como plantilla
         </Button>
       )}
+      {cancelAction}
     </>
   );
 }

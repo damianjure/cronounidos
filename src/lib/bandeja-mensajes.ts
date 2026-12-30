@@ -55,6 +55,8 @@ export function responderMessages(
           aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
           rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
           cancelado: "Cancelaste el pedido de cambio.",
+          sumar: "Solicitud aprobada. Le avisamos a quien la pidió.",
+          "no-sumar": "Solicitud rechazada. Le avisamos a quien la pidió.",
           feedback: "Feedback enviado. Lo leen Admin y vos.",
           // With a team or its responsable told, they read it too.
           "feedback-avisado": "Feedback enviado.",

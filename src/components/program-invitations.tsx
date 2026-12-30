@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PillPicker } from "@/components/pick/pill-picker";
@@ -19,9 +20,12 @@ export function ProgramInvitations({
   const [chosen, setChosen] = useState<string[]>(
     selectedPerson ? [selectedPerson] : [],
   );
-  const [state, action, pending] = useActionState(inviteProgramAccess, {
-    message: "",
-  });
+  const [state, action, pending] = useActionState(
+    keepOnFailure(inviteProgramAccess),
+    {
+      message: "",
+    },
+  );
   const { ref, attrs, error } = useFormFeedback(state);
   return (
     <>

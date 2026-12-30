@@ -281,6 +281,7 @@ export const DB_ERRORS = {
     code: "CU531",
     messages: ["Team confirmation required"],
   },
+  teamCannotAnswer: { code: "CU540", messages: ["Team has nobody to answer"] },
 } as const;
 
 export type DbErrorKey = keyof typeof DB_ERRORS;

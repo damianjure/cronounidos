@@ -10,6 +10,7 @@ export function rpcErrorCode(error: DbErrorLike | null | undefined): string {
   // «permission denied» es el 42501 nativo de Postgres: el código lo cubre.
   if (is("forbidden")) return "permiso";
   if (is("meetingClosed")) return "cerrada";
+  if (is("teamCannotAnswer")) return "sin-destinatario";
   if (is("invalidPlaylist")) return "playlist";
   if (is("invalidChords")) return "cifrado";
   if (is("invalidKey")) return "tono";
@@ -48,6 +49,8 @@ export const errorText: Record<string, string> = {
   respondido: "Ese pedido ya tiene una respuesta.",
   permiso: "No tenés permiso para hacer esto.",
   cerrada: "La reunión ya está cerrada o cancelada.",
+  "sin-destinatario":
+    "En ese equipo nadie puede responder todavía: no se envió. Avisales por fuera de la app o elegí otro equipo.",
   playlist: "Pegá una playlist de Spotify o YouTube.",
   enlace: "Usá un enlace https válido, sin usuario ni contraseña.",
   vacio: "Agregá al menos una canción antes de compartir.",

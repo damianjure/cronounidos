@@ -294,6 +294,7 @@ export const LEAVES = [
   "DuplicateSheet",
   "EditorDetail",
   "EmptyState",
+  "KeepForm",
   "Link",
   "MeetingStatePill",
   "OverflowMenu",

@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { consultFormation } from "@/app/(interno)/mi-area/equipo/actions";
 import { OpenSheetButton, SheetDialog } from "@/components/account-sheet";
 import { SubmitButton } from "@/components/submit-button";
@@ -35,7 +36,7 @@ export function UseFormation({
         Usar una formación
       </OpenSheetButton>
       <SheetDialog id="usar-formacion" title="Usar una formación">
-        <form action={consultFormation} className="field-grid">
+        <KeepForm action={consultFormation} className="field-grid">
           <input type="hidden" name="teamId" value={teamId} />
           <input type="hidden" name="meeting" value={meeting.id} />
           <input type="hidden" name="dates" value={meeting.date} />
@@ -59,7 +60,7 @@ export function UseFormation({
               Consultar a la formación
             </SubmitButton>
           </div>
-        </form>
+        </KeepForm>
       </SheetDialog>
     </>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { KeepForm } from "@/components/keep-form";
 import { useState } from "react";
 import { PillPicker, type PickOption } from "@/components/pick/pill-picker";
 import { SubmitButton } from "@/components/submit-button";
@@ -102,7 +103,7 @@ export function WorshipDayTeam({
           acá para elegirlos.
         </p>
       ) : (
-        <form action={saveWorshipTeam} className="stack day-team-form">
+        <KeepForm action={saveWorshipTeam} className="stack day-team-form">
           {isProposal && (
             <p className="muted">Salen de los puestos de Música.</p>
           )}
@@ -130,7 +131,7 @@ export function WorshipDayTeam({
             />
           )}
           <SubmitButton variant="outline">Guardar equipo del día</SubmitButton>
-        </form>
+        </KeepForm>
       )}
     </details>
   );

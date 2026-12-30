@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { RequiredLegend, RequiredMark } from "@/components/ui/required";
 import { useActionState, useState } from "react";
 import { submitFeedbackInline } from "@/app/(interno)/feedback/actions";
@@ -17,9 +18,12 @@ export function FeedbackForm({
       m.includes(value) ? m.filter((x) => x !== value) : [...m, value],
     );
   const [comment, setComment] = useState("");
-  const [state, action, pending] = useActionState(submitFeedbackInline, {
-    message: "",
-  });
+  const [state, action, pending] = useActionState(
+    keepOnFailure(submitFeedbackInline),
+    {
+      message: "",
+    },
+  );
   return (
     <form
       action={action}

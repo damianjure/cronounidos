@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -86,7 +87,7 @@ export default async function NotePage({
             ))}
           </ul>
         )}
-        <form action={replyNote} className="panel stack">
+        <KeepForm action={replyNote} className="panel stack">
           <UnsavedFields description="Lo que escribiste se pierde si salís ahora." />
           <input type="hidden" name="noteId" value={n.id} />
           <label className="field">
@@ -94,7 +95,7 @@ export default async function NotePage({
             <textarea name="body" required rows={3} maxLength={500} />
           </label>
           <SubmitButton>Responder</SubmitButton>
-        </form>
+        </KeepForm>
       </div>
       <div className="editor-toolbar">
         <form action={changeNoteState}>

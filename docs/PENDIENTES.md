@@ -38,6 +38,13 @@ Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](
   - Unido el 26/12/2026: también en Inicio de Coordinación, la reunión de hoy va antes que la propia asignación. Hoy es lo que dice DESIGN-PANTALLAS («Ahora»): lo propio va primero solo si es de la próxima reunión; decidir si se cambia.
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
+### Recorrido de las nueve fichas (29/12/2026) (2)
+
+Origen: prueba local a 360 px con cuentas ficticias.
+
+- [ ] Media · Entre las 21 y las 24, un puesto en una reunión de hoy deja de figurar: `my_assignment_calendar` compara con `current_date`, que en la base es la fecha UTC. Afecta «Servís acá», Mi servicio, Inicio y el calendario. Requiere una migración; conviene revisar las demás funciones que usan `current_date`.
+- [ ] Baja · Completar perfil: «Tus equipos» queda pegado al botón «Guardar y continuar».
+
 ### Pasada en el celular (25/12/2026) (8)
 
 Origen de todos: recorrido en el Samsung S23 con datos ficticios, versión `ec85cc2`. Resultado completo en [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado).

@@ -20,7 +20,9 @@ vi.mock("@/lib/my-invitations", () => ({ loadInvitations: m.invitaciones }));
 vi.mock("@/lib/por-aprobar", () => ({
   loadPendingAccounts: m.porAprobar,
 }));
-vi.mock("@/lib/team-request-inbox", () => ({ loadTeamRequestInbox: m.joins }));
+vi.mock("@/lib/team-request-inbox", () => ({
+  loadJoinRequestsToAnswer: m.joins,
+}));
 vi.mock("@/lib/team-person-requests", () => ({
   loadTeamPersonRequests: m.people,
 }));
@@ -276,15 +278,15 @@ describe("loadBandeja", () => {
 
   it("reads person requests for every team the user is Responsable of", async () => {
     m.nav.mockResolvedValue(RESPONSIBLE);
-    m.joins.mockImplementation(
-      async (_c: unknown, _o: string, team: string) => ({
-        rows:
-          team === id(70)
-            ? [{ id: id(80), personName: "Nico", teamName: "Sonido" }]
-            : [],
-        error: null,
-      }),
-    );
+    const nico = {
+      id: id(80),
+      personName: "Nico",
+      teamId: id(70),
+      teamName: "Sonido",
+      askedBy: null,
+      note: "Quiero aprender",
+    };
+    m.joins.mockResolvedValue({ rows: [nico], error: false });
     m.people.mockImplementation(
       async (_c: unknown, _o: string, team: string) => ({
         rows:
@@ -317,10 +319,9 @@ describe("loadBandeja", () => {
       }),
     );
     const load = await loadBandeja(reader);
-    expect(m.joins.mock.calls.map((c) => c[2]).sort()).toEqual([
-      id(70),
-      id(71),
-    ]);
+    // One read: the database decides which requests are theirs to answer.
+    expect(m.joins).toHaveBeenCalledTimes(1);
+    expect(load.people.find((p) => p.id === nico.id)?.join).toEqual(nico);
     expect(load.people.map((p) => p.personName).sort()).toEqual([
       "Ana",
       "Nico",

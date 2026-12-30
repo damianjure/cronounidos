@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { RequiredLabel } from "@/components/ui/required";
 import { z } from "zod";
 import { SubmitButton } from "@/components/submit-button";
@@ -101,7 +102,7 @@ export function TeamResponsibles({
       {!block.responsibles.length && <p className="muted">Sin responsables.</p>}
       <details open={availabilityException}>
         <summary>+ Persona</summary>
-        <form action={editTeamResponsible} className="editor-fields">
+        <KeepForm action={editTeamResponsible} className="editor-fields">
           {fields}
           <input type="hidden" name="action" value="add" />
           <label className="field">
@@ -146,7 +147,7 @@ export function TeamResponsibles({
           >
             Agregar responsable del equipo
           </SubmitButton>
-        </form>
+        </KeepForm>
       </details>
       {!data.people.length && (
         <p className="muted">

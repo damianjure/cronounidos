@@ -34,9 +34,10 @@ import { requireAccess } from "@/lib/auth";
 import { LeftFreeNotice } from "@/components/editor/left-free-notice";
 import {
   ParallelCreated,
+  ParallelLive,
   ParallelPrograms,
-  type ParallelData,
 } from "@/components/editor/parallel-programs";
+import { loadParallel } from "@/lib/parallel";
 import { argentinaDate } from "@/lib/schedule-list";
 import { parseWorshipView } from "@/lib/worship/view";
 import { WorshipViewProvider } from "@/lib/worship/context";
@@ -307,8 +308,8 @@ export async function EditorContent({
   const pending = staffingView?.success
     ? meetingPending(staffingView.data, id, volver)
     : null;
-  const isMain = parallelPart?.isMain ?? false;
   const parallel = parallelPart?.parallel ?? null;
+  const child = parallel?.kind === "child" ? parallel : null;
   const canAddParallel = parallelPart?.canAdd ?? false;
   const publicAgenda = parallelPart?.publicAgenda ?? null;
   const liveStatus = live?.status ?? null;
@@ -323,6 +324,7 @@ export async function EditorContent({
                 id={id}
                 volver={volver}
                 date={snapshot.metadata.date}
+                parent={child?.parent}
               />
             }
             series={series}
@@ -363,6 +365,21 @@ export async function EditorContent({
               />
             }
             shareAction={<ShareProgramLink id={id} />}
+            liveAction={
+              child?.live && (
+                <ParallelLive
+                  id={id}
+                  live={child.live}
+                  today={day === argentinaDate()}
+                />
+              )
+            }
+            // Once it started the database refuses it: it is closed from the live.
+            cancellable={
+              child && (!child.live || child.live.status === "ready")
+                ? { past: day < argentinaDate() }
+                : null
+            }
             statusLine={pending ? <StatusLine pending={pending} /> : null}
             missing={missing}
             initial={snapshot}
@@ -411,10 +428,10 @@ export async function EditorContent({
       )}
       <ProgramaTeamContent id={id} volver={volver} />
       {/* Secondary block: the title and activities come first (V2 E13 · S7). */}
-      {isMain && parallel && (
+      {parallel?.kind === "main" && (
         <ParallelPrograms
           parentId={id}
-          data={parallel.data as ParallelData}
+          data={parallel}
           canAdd={canAddParallel}
         />
       )}
@@ -433,14 +450,14 @@ type Approved = Extract<
 >;
 
 /**
- * Only a main program has parallel programs; a child answers Forbidden. The
+ * The parallel programs of a main meeting, or the main meeting of one. The
  * permission and the public agenda go out with it and are used only for a main
  * program. The agenda link follows what an anonymous reader would actually get:
  * a finished or cancelled meeting has none. Parallel programs never do.
  */
 async function readParallel(access: Approved, id: string) {
   const [parallel, plan, agenda] = await Promise.all([
-    access.client.rpc("parallel_programs", { p_parent: id }),
+    loadParallel(access, id),
     permissionRpc(access.client, "has_permission", {
       p_org: access.orgId,
       p_permission: "plan",
@@ -448,12 +465,9 @@ async function readParallel(access: Approved, id: string) {
     }),
     access.client.rpc("public_agenda", { p_meeting: id }),
   ]);
-  const isMain =
-    !parallel.error &&
-    Array.isArray((parallel.data as ParallelData | null)?.programs);
+  const isMain = parallel?.kind === "main";
   return {
     parallel,
-    isMain,
     canAdd: isMain && plan.data === true,
     publicAgenda: isMain
       ? Array.isArray(agenda.data) && agenda.data.length > 0

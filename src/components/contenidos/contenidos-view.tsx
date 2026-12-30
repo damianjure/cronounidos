@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import { notFound } from "next/navigation";
 import {
@@ -262,7 +263,10 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                   anuncio. El nuevo archivo usa otra ruta privada; el anterior
                   se limpia después de confirmar el cambio.
                 </p>
-                <form action={replaceResourceFile} className="editor-fields">
+                <KeepForm
+                  action={replaceResourceFile}
+                  className="editor-fields"
+                >
                   <RequiredLegend />
                   <input type="hidden" name="id" value={item.id} />
                   <input
@@ -291,7 +295,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                   <SubmitButton variant="outline">
                     Reemplazar archivo
                   </SubmitButton>
-                </form>
+                </KeepForm>
               </details>
               <details>
                 <summary>Eliminar archivo privado</summary>
@@ -299,7 +303,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                   Solo si no está en uso. Se quitará del catálogo y se limpiará
                   el archivo.
                 </p>
-                <form action={deleteResourceFile} className="editor-fields">
+                <KeepForm action={deleteResourceFile} className="editor-fields">
                   <input type="hidden" name="id" value={item.id} />
                   <input
                     type="hidden"
@@ -319,7 +323,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                   <SubmitButton variant="danger">
                     Eliminar archivo privado
                   </SubmitButton>
-                </form>
+                </KeepForm>
               </details>
             </>
           ) : (
@@ -425,7 +429,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
         {kind === "resources" && (
           <details>
             <summary>Subir archivo privado</summary>
-            <form action={uploadResource} className="editor-fields">
+            <KeepForm action={uploadResource} className="editor-fields">
               <RequiredLegend />
               <label className="field">
                 <RequiredLabel>Título</RequiredLabel>{" "}
@@ -441,7 +445,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                 />
               </label>
               <SubmitButton>Subir recurso</SubmitButton>
-            </form>
+            </KeepForm>
           </details>
         )}
         {items.length > 0 && (

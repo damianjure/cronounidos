@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import type { ReactNode } from "react";
 import { LyricsForm } from "@/components/songs/lyrics-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -104,7 +105,7 @@ export function WorshipSummary({
         </p>
       ) : null}
       {editable ? (
-        <form action={saveWorshipNote} className="stack">
+        <KeepForm action={saveWorshipNote} className="stack">
           <input type="hidden" name="meetingId" value={meetingId} />
           <label className="field">
             Una aclaración (opcional)
@@ -118,7 +119,7 @@ export function WorshipSummary({
           </label>
           <p className="muted">Solo para Música. No frena «Compartir».</p>
           <SubmitButton variant="outline">Guardar la aclaración</SubmitButton>
-        </form>
+        </KeepForm>
       ) : note ? (
         <p className="muted">Aclaración de Música: {note}</p>
       ) : null}

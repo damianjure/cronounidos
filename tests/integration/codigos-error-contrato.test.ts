@@ -167,6 +167,11 @@ const reshapedLater = [
   "request_answer_stands",
   "request_outcome",
   "request_notice",
+  // Un pedido o una invitación necesita a alguien que lo reciba.
+  "team_accounts",
+  "team_reach",
+  "create_request",
+  "invite_team_to_rehearsal",
   "request_position",
   "answer_request",
   "list_requests",
@@ -510,6 +515,24 @@ const reshapedLater = [
   "respond_team_responsible",
   "withdraw_team_responsible_proposal",
   "user_may_invite",
+  // respuesta_a_la_oferta_de_control
+  "decline_live_handover",
+  "dismiss_live_handover_outcome",
+  "hand_over_live_control",
+  "live_handover_pending",
+  "live_handover_state",
+  // respuestas_a_quien_pidio
+  "notify_answer",
+  "notify_task_answer",
+  "respond_live_replacement",
+  "respond_task_responsible",
+  "cancel_task_responsible_proposal",
+  "accept_area_task_proposal",
+  "reject_area_task_proposal",
+  // pedido_de_sumarse_en_la_bandeja
+  "join_requests_to_answer",
+  "submit_my_team_requests",
+  "my_team_invitation",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

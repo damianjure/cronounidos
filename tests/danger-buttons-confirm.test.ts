@@ -34,6 +34,7 @@ it("no danger button submits without asking", () => {
     while (at !== -1) {
       const open = Math.max(
         text.lastIndexOf("<form", at),
+        text.lastIndexOf("<KeepForm", at),
         text.lastIndexOf("<ConfirmForm", at),
       );
       const isConfirm = text.startsWith("<ConfirmForm", open);

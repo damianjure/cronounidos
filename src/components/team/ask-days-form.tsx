@@ -1,5 +1,6 @@
 "use client";
 
+import { KeepForm } from "@/components/keep-form";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DayPicker } from "@/components/availability/day-picker";
 import { askDays } from "@/components/team/ask-days-action";
@@ -89,7 +90,11 @@ export function AskDaysForm({
   const extra = !baseId || Boolean(formation);
   const functions = Boolean(functionPicks) && !formation;
   return (
-    <form ref={ref} action={askDays} className="field-grid ask-days-form">
+    <KeepForm
+      formRef={ref}
+      action={askDays}
+      className="field-grid ask-days-form"
+    >
       <input type="hidden" name="teamId" value={teamId} />
       {baseId && <input type="hidden" name="baseId" value={baseId} />}
       {formations.length > 0 && (
@@ -134,6 +139,6 @@ export function AskDaysForm({
       >
         <WarningLines lines={lines} />
       </DayPicker>
-    </form>
+    </KeepForm>
   );
 }

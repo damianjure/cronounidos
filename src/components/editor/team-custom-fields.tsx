@@ -1,5 +1,6 @@
 "use client";
 
+import { KeepForm } from "@/components/keep-form";
 import { useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { CustomFields } from "@/components/editor/custom-fields";
@@ -26,7 +27,7 @@ export function TeamCustomFields({
   const [values, setValues] = useState(initialValues);
   if (!schema.length) return null;
   return (
-    <form action={saveTeamFields} className="editor-fields">
+    <KeepForm action={saveTeamFields} className="editor-fields">
       <input type="hidden" name="meetingId" value={meetingId} />
       <input type="hidden" name="teamId" value={teamId} />
       <input type="hidden" name="blockId" value={blockId} />
@@ -42,6 +43,6 @@ export function TeamCustomFields({
       <SubmitButton variant="outline" pendingText="Guardando…">
         Guardar campos
       </SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

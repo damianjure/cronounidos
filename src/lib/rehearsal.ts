@@ -30,6 +30,10 @@ const REHEARSAL_PAGE_MESSAGES: Record<string, { ok: boolean; text: string }> = {
     text: "No tenés permiso para hacer esto con este ensayo.",
   },
   repetida: { ok: false, text: "Ese equipo ya tiene una invitación vigente." },
+  sindestinatario: {
+    ok: false,
+    text: "En ese equipo nadie puede responder todavía: no se envió. Avisales por fuera de la app o elegí otro equipo.",
+  },
   respondida: { ok: false, text: "La invitación ya fue respondida." },
   pendiente: {
     ok: false,
@@ -53,6 +57,7 @@ export function rehearsalPageMessage(code: string | null | undefined) {
 const REHEARSAL_ERROR_CODES: [DbErrorKey, string][] = [
   ["forbidden", "permiso"],
   ["alreadyInvited", "repetida"],
+  ["teamCannotAnswer", "sindestinatario"],
   ["notPending", "respondida"],
   ["onlyPending", "pendiente"],
   ["onlyAccepted", "soloaceptada"],

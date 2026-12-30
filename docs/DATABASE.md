@@ -486,3 +486,8 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 - `private.user_may_invite`: quien no es Admin invita solo Integrantes; el Coordinador, además, a un Pastor.
 - `invite_person_access` rechaza con `CU512` volver a invitar a quien todavía no respondió la oferta de Admin para ser Responsable, si quien invita no es Admin: tomaba esa invitación y al cancelarla retiraba la oferta.
 - Pruebas: `tests/integration/only-admin-names-responsables.test.ts` y `v2-invitaciones.test.ts`.
+
+## Un pedido necesita quien lo reciba (`pedido_necesita_quien_responda`, 29/12/2026)
+
+- `create_request` a un equipo e `invite_team_to_rehearsal` rechazan con `CU540` («Team has nobody to answer») cuando nadie podría recibirlo. No se guarda nada. El pedido necesita al menos una cuenta aprobada con acceso al equipo; la invitación, un Responsable con cuenta aprobada. Los permisos se comprueban antes.
+- `private.team_accounts(org, equipo)` cuenta esas cuentas; ningún rol de la app la ejecuta. `team_reach(org)` devuelve por equipo activo solo sí o no (`has_account`, `answers_requests`, `answers_invitations`), a quien puede mandar pedidos; el resto recibe `42501`.

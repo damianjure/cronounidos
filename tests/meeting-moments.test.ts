@@ -356,6 +356,17 @@ it.each([
   "%s responde notFound para una reunión ausente o ajena",
   async (_name, page) => {
     m.nav.mockResolvedValue({ kind: "not-found" });
+    // En vivo asks whether it is a parallel program: it cannot be read either.
+    const absent = {
+      select: () => absent,
+      eq: () => absent,
+      maybeSingle: async () => ({ data: null, error: null }),
+    };
+    m.access.mockResolvedValue({
+      state: "approved",
+      orgId: "org",
+      client: { rpc: m.groups, from: () => absent },
+    });
     await expect(page({ params: Promise.resolve({ id }) })).rejects.toThrow(
       "NOT_FOUND",
     );

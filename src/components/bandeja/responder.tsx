@@ -19,6 +19,7 @@ import {
   FeedbackHistory,
   type loadFeedbackHistory,
 } from "@/components/bandeja/feedback";
+import { JoinRequestCard } from "@/components/team-request-inbox";
 import { TapList, TapRow } from "@/components/tap-row";
 import { EmptyState } from "@/components/empty-state";
 import { bandejaList, type BandejaItem } from "@/lib/bandeja";
@@ -201,6 +202,8 @@ function Card({
     }
     case "persona": {
       const person = load.people.find((p) => p.id === id);
+      if (person?.join)
+        return <JoinRequestCard request={person.join} lead={lead} />;
       return person
         ? row(
             `/mi-area/equipo?area=${person.teamId}&tab=personas`,
@@ -265,7 +268,10 @@ export function BandejaResponder({
 }) {
   const items = bandejaList(load);
   const firstTurn = items.find((i) => i.kind === "turno");
-  const firstInvitation = items.find((i) => INVITATIONS.includes(i.kind));
+  const firstInvitation =
+    items.find((i) => INVITATIONS.includes(i.kind)) ??
+    // With nothing to accept, the first request to join is what leads.
+    items.find((i) => load.people.some((p) => p.join && p.id === rest(i)));
   const clean = load.failed.length === 0;
   // «Ya contestaste»: turns, dates and asks that were already answered.
   const answeredCount =

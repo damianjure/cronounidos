@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
 import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
@@ -253,7 +254,7 @@ export async function AccessBlock({
           Para cambiar sus roles, primero reaprobá el acceso.
         </p>
       ) : (
-        <form
+        <KeepForm
           // The tick and the selects keep their own state: after a refused save
           // they would send the old choice with the new «expected» values.
           key={JSON.stringify([
@@ -368,7 +369,7 @@ export async function AccessBlock({
           <SubmitButton>
             {pending ? "Aprobar y guardar" : "Guardar acceso"}
           </SubmitButton>
-        </form>
+        </KeepForm>
       )}
       {userId !== viewerId && status === "approved" && (
         <ConfirmForm
@@ -402,7 +403,7 @@ export async function AccessBlock({
         <summary>Avanzado</summary>
         <h3>Permisos extra</h3>
         <p className="muted">Suman una acción sin cambiar el nivel.</p>
-        <form action={grantPermission} className="permission-add">
+        <KeepForm action={grantPermission} className="permission-add">
           <input type="hidden" name="orgId" value={orgId} />
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="ret" value={ret} />
@@ -428,7 +429,7 @@ export async function AccessBlock({
             </select>
           </label>
           <SubmitButton variant="outline">Agregar permiso</SubmitButton>
-        </form>
+        </KeepForm>
         {(grants.data ?? []).map((g) => (
           <form
             key={g.id}
@@ -508,7 +509,7 @@ export async function AccessBlock({
                     <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
                   )}
                 </ul>
-                <form action={deleteMemberAccount}>
+                <KeepForm action={deleteMemberAccount}>
                   <input type="hidden" name="orgId" value={orgId} />
                   <input type="hidden" name="userId" value={userId} />
                   <label className="check-row">
@@ -519,7 +520,7 @@ export async function AccessBlock({
                     Eliminar cuenta
                     {profile?.display_name ? ` de ${profile.display_name}` : ""}
                   </SubmitButton>
-                </form>
+                </KeepForm>
               </>
             )}
           </>

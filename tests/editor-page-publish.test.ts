@@ -145,7 +145,7 @@ it("announces «Borrador creado» only when arriving from a successful create", 
 
 // V2 E13 · S7: the title and the activities come first; the parallel programs
 // are a secondary block under the editor.
-it("puts «Programas paralelos» after the editor, not above the title", async () => {
+it("puts «A la misma hora» after the editor, not above the title", async () => {
   const rpc = vi.fn(async (name: string) => {
     if (name === "parallel_programs")
       return { data: { programs: [], others: 1 }, error: null };
@@ -165,7 +165,7 @@ it("puts «Programas paralelos» after the editor, not above the title", async (
   });
   const html = await render();
   const editor = html.indexOf("canPublish=");
-  const parallel = html.indexOf('aria-label="Programas paralelos"');
+  const parallel = html.indexOf('aria-label="A la misma hora"');
   expect(editor).toBeGreaterThan(-1);
   expect(parallel).toBeGreaterThan(editor);
 });

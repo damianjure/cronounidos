@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { useActionState, useId } from "react";
 import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
 import { useFormFeedback } from "@/components/form-feedback";
@@ -20,11 +21,11 @@ export function InvitePersonForm({
 }) {
   const id = useId();
   const [state, action, pending] = useActionState(
-    async (previous: InvitationResult, form: FormData) => {
+    keepOnFailure(async (previous: InvitationResult, form: FormData) => {
       const result = await inviteProgramAccess(previous, form);
       if (result.ok) onInvited?.(String(form.get("email")).trim(), result);
       return result;
-    },
+    }),
     { message: "" },
   );
   const { ref, attrs, error } = useFormFeedback(state);

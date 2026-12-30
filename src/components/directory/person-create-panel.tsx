@@ -1,4 +1,5 @@
 "use client";
+import { keepOnFailure } from "@/lib/keep-on-failure";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useReviewFocus } from "@/components/use-review-focus";
 import Link from "next/link";
@@ -91,7 +92,7 @@ export function PersonCreateForm({
   const { trigger: reviewTrigger, confirm: reviewConfirm } =
     useReviewFocus(confirm);
   const [state, action, pending] = useActionState(
-    async (previous: PersonCreateResult, form: FormData) => {
+    keepOnFailure(async (previous: PersonCreateResult, form: FormData) => {
       onBusy(true);
       try {
         const result = await createPerson(previous, form);
@@ -100,7 +101,7 @@ export function PersonCreateForm({
       } finally {
         onBusy(false);
       }
-    },
+    }),
     { message: "" },
   );
   const { ref, attrs, error } = useFormFeedback(state);

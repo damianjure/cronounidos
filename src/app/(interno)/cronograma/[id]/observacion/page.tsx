@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/keep-form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -85,7 +86,7 @@ export default async function Observation({
           {closed}
         </p>
       ) : (
-        <form action={sendObservation} className="panel stack">
+        <KeepForm action={sendObservation} className="panel stack">
           <input type="hidden" name="meetingId" value={id} />
           <div>
             <h2>Enviar una observación</h2>
@@ -112,7 +113,7 @@ export default async function Observation({
             <textarea name="body" rows={4} maxLength={500} required />
           </label>
           <SubmitButton>Enviar observación</SubmitButton>
-        </form>
+        </KeepForm>
       )}
       {list.kind === "loaded" && <ReceivedObservations rows={list.data} />}
     </>
