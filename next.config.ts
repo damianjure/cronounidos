@@ -133,6 +133,16 @@ const config: NextConfig = {
     )
       throw new Error("APP_URL no coincide con el despliegue bajo /crono.");
     return [
+      // Spoken shortcut (crono.unidos.digital): straight to the app, so it
+      // still works once the root belongs to another website. First, so the
+      // app never answers on a second address.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `crono.${url.hostname}` }],
+        destination: `${url.origin}${basePath}/`,
+        basePath: false,
+        permanent: false,
+      },
       ...retired,
       {
         source: "/",
