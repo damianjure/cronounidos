@@ -99,6 +99,25 @@ describe("asunto abierto o resuelto", () => {
       true,
     );
   });
+  it("«Pidieron revisar una cuenta» sale de Leer mientras espera, y vuelve cuando se resolvió", () => {
+    const asked = parse(
+      notice(40, "account_review_requested", {
+        meeting_id: null,
+        payload_json: {
+          title: "Ana Ríos pidió que revisen su cuenta",
+          date: "2026-12-29",
+          requested_by: MEETING,
+        },
+      }),
+    );
+    expect(
+      showInLeer(asked, { ...none, accountReviews: new Set([asked.id]) }),
+    ).toBe(false);
+    expect(showInLeer(asked, { ...none, accountReviews: new Set() })).toBe(
+      true,
+    );
+    expect(showInLeer(asked, none)).toBe(true);
+  });
   it("«¿Podés el…?» abierto se contesta en Responder", () => {
     const asked = parse(notice(5, "availability_asked"));
     expect(
@@ -319,5 +338,46 @@ describe("un «No puedo» nunca queda sin lugar", () => {
     expect(await read({}, true, null)).toBe(1);
     // Responder lists main meetings only.
     expect(await read({}, true, PRODUCER, ORG)).toBe(1);
+  });
+});
+
+describe("«No puedo seguir» en la reunión en curso", () => {
+  const needed = notice(1, "live_replacement_needed", {
+    assignment_id: ASSIGNMENT,
+  });
+  const read = (rpcs: Parameters<typeof fakeClient>[1]) =>
+    loadLeerData(
+      fakeClient({ assignment_notifications: { data: [needed] } }, rpcs).client,
+      ORG,
+      ME,
+    );
+
+  it("mientras está en Responder no se repite en Leer; después, sí se lee", async () => {
+    const open = await read({
+      live_replacements_to_choose: {
+        data: [
+          {
+            id: MEETING,
+            assignment_id: ASSIGNMENT,
+            meeting_id: MEETING,
+            title: "Culto",
+            team_id: ORG,
+            team_name: "Música",
+            role_name: "Guitarra",
+            person_name: "Tomás Ríos",
+          },
+        ],
+      },
+    });
+    expect(open.notices).toEqual([]);
+    expect((await read({})).notices).toHaveLength(1);
+  });
+
+  it("si no se puede leer, el aviso queda a la vista", async () => {
+    const data = await read({
+      live_replacements_to_choose: { error: { message: "down" } },
+    });
+    expect(data.notices).toHaveLength(1);
+    expect(data.failed.state).toBe(true);
   });
 });

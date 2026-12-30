@@ -623,7 +623,7 @@ it("solicitud de acceso usa la organización configurada en el servidor e ignora
 // F1-04 / F1-06: what the person's own membership says, as the database would
 // answer it (the approved-only filter first, then the unfiltered own rows).
 const ownMembership = (
-  rows: { org_id: string; status: string }[],
+  rows: { org_id: string; status: string; rejected_at?: string | null }[],
   options: { profileApproved?: boolean; ownError?: boolean } = {},
 ) => {
   const ownQueries: string[] = [];
@@ -658,6 +658,11 @@ const ownMembership = (
 };
 it.each([
   ["suspended", [{ org_id: "org-a", status: "suspended" }]],
+  ["suspended", [{ org_id: "org-a", status: "suspended", rejected_at: null }]],
+  [
+    "rejected",
+    [{ org_id: "org-a", status: "suspended", rejected_at: "2026-12-29" }],
+  ],
   ["pending", [{ org_id: "org-a", status: "pending" }]],
   ["none", []],
 ] as const)(
@@ -683,6 +688,23 @@ it("suspendida en una organización gana sobre pendiente en otra", async () => {
     { org_id: "org-b", status: "suspended" },
   ]);
   expect(await accessContext()).toMatchObject({ membership: "suspended" });
+});
+it("suspendida de verdad en una organización gana sobre no aprobada en otra", async () => {
+  ownMembership([
+    { org_id: "org-a", status: "suspended", rejected_at: "2026-12-29" },
+    { org_id: "org-b", status: "suspended", rejected_at: null },
+  ]);
+  expect(await accessContext()).toMatchObject({ membership: "suspended" });
+});
+it("solicitud de acceso con la cuenta no aprobada no llama a request_access", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos");
+  ownMembership([
+    { org_id: "org-a", status: "suspended", rejected_at: "2026-12-29" },
+  ]);
+  await expect(requestAccess(new FormData())).rejects.toThrow(
+    /^redirect:\/pendiente$/,
+  );
+  expect(mocks.rpc).not.toHaveBeenCalled();
 });
 it("si falla la lectura de la membresía propia, la página no se bloquea: igual que antes", async () => {
   ownMembership([{ org_id: "org-a", status: "suspended" }], {

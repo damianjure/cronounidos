@@ -54,6 +54,23 @@ export async function suspendMember(form: FormData) {
   if (error) back(form, "error=suspension");
   back(form, "ok=suspendido");
 }
+// «Dejarla como está»: answers the request to review an account. It changes no
+// access, so it needs no confirmation: the person may ask again.
+export async function dismissAccountReview(form: FormData) {
+  const parsed = memberInput.safeParse({
+    orgId: form.get("orgId"),
+    userId: form.get("userId"),
+  });
+  if (!parsed.success) back(form, "error=datos");
+  const p = parsed.data;
+  const c = await requireAdmin(p.orgId);
+  const { error } = await c.rpc("dismiss_account_review", {
+    p_org: p.orgId,
+    p_user: p.userId,
+  });
+  if (error) back(form, "error=revision");
+  redirect("/bandeja?ok=cuenta-igual");
+}
 export async function grantPermission(form: FormData) {
   const parsed = grantInput.safeParse({
     orgId: form.get("orgId"),

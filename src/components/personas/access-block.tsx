@@ -18,6 +18,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import {
   approveMember,
+  dismissAccountReview,
   grantPermission,
   revokePermission,
   suspendMember,
@@ -26,6 +27,7 @@ import {
   deleteMemberAccount,
   saveMemberAccess,
 } from "@/app/(interno)/administracion/personas/actions";
+import { rejectedLabel } from "@/lib/account-review";
 import { fichaPath } from "@/lib/personas-tabs";
 import { readAll } from "@/lib/read-all";
 
@@ -88,7 +90,7 @@ export const loadAccess = (
     client
       .from("memberships")
       .select(
-        "status,profiles(display_name,first_name,last_name,email,person_id,phone)",
+        "status,rejected_at,profiles(display_name,first_name,last_name,email,person_id,phone)",
       )
       .eq("org_id", orgId)
       .eq("user_id", userId)
@@ -133,6 +135,15 @@ export const loadAccess = (
       .eq("subject_user_id", userId),
 
     client.rpc("account_deletion_preview", { p_org: orgId, p_user: userId }),
+    // «Pidió que revisen su cuenta», still waiting (the viewer's own notice).
+    client
+      .from("assignment_notifications")
+      .select("id")
+      .eq("org_id", orgId)
+      .eq("kind", "account_review_requested")
+      .eq("payload_json->>requested_by", userId)
+      .is("payload_json->>resolved", null)
+      .limit(1),
   ]);
 
 // The «Acceso» block of the ficha (Admin only): approve and set the level in
@@ -157,8 +168,17 @@ export async function AccessBlock({
   deletePerson?: React.ReactNode;
   read?: ReturnType<typeof loadAccess>;
 }) {
-  const [member, people, teams, areaRoles, special, pastor, grants, deletion] =
-    await read;
+  const [
+    member,
+    people,
+    teams,
+    areaRoles,
+    special,
+    pastor,
+    grants,
+    deletion,
+    review,
+  ] = await read;
   if (
     member.error ||
     people.error ||
@@ -187,6 +207,9 @@ export async function AccessBlock({
   const profile = member.data.profiles as unknown as Profile;
   const status = member.data.status as string;
   const pending = status === "pending";
+  // Refused by Admin without ever having had access: not a suspension.
+  const rejectedAt =
+    status === "suspended" ? (member.data.rejected_at as string | null) : null;
   const ret = returnTo ?? fichaPath(profile?.person_id ?? null, userId);
   const activeTeams = (teams.data ?? []).filter((t) => t.active);
   // The save replaces ALL of the account's area roles with what the form
@@ -239,9 +262,11 @@ export async function AccessBlock({
             )}
             {pending
               ? "Por aprobar"
-              : status === "suspended"
-                ? "Suspendido"
-                : "Con acceso"}
+              : rejectedAt
+                ? rejectedLabel(rejectedAt)
+                : status === "suspended"
+                  ? "Suspendido"
+                  : "Con acceso"}
           </span>{" "}
           {profile?.email || "Correo no disponible"}
         </p>
@@ -251,7 +276,9 @@ export async function AccessBlock({
       )}
       {status === "suspended" ? (
         <p className="muted">
-          Para cambiar sus roles, primero reaprobá el acceso.
+          {rejectedAt
+            ? "Para darle roles, primero aprobá la cuenta."
+            : "Para cambiar sus roles, primero reaprobá el acceso."}
         </p>
       ) : (
         <KeepForm
@@ -395,8 +422,26 @@ export async function AccessBlock({
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="role" value="member" />
           <input type="hidden" name="ret" value={ret} />
-          <SubmitButton>Reaprobar acceso</SubmitButton>
-          <p className="muted">No recupera puestos ya cubiertos.</p>
+          <SubmitButton className={rejectedAt ? "w-full" : undefined}>
+            {rejectedAt ? "Aprobar la cuenta" : "Reaprobar acceso"}
+          </SubmitButton>
+          {!rejectedAt && (
+            <p className="muted">No recupera puestos ya cubiertos.</p>
+          )}
+        </form>
+      )}
+      {/* A failed read only hides it: the account can be approved anyway. */}
+      {status === "suspended" && Boolean(review.data?.length) && (
+        <form action={dismissAccountReview}>
+          <input type="hidden" name="orgId" value={orgId} />
+          <input type="hidden" name="userId" value={userId} />
+          <input type="hidden" name="ret" value={ret} />
+          <SubmitButton
+            variant="outline"
+            className={rejectedAt ? "w-full" : undefined}
+          >
+            Dejarla como está
+          </SubmitButton>
         </form>
       )}
       <details className="personas-advanced">

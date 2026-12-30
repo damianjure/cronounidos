@@ -440,7 +440,7 @@ describe("the ficha", () => {
         },
         from: (table: string) => {
           const c: Record<string, unknown> = {};
-          c.select = c.eq = c.order = c.in = c.neq = () => c;
+          c.select = c.eq = c.order = c.in = c.neq = c.is = c.limit = () => c;
           const one: Record<string, unknown> = {
             people: person,
             person_contacts: opts.noContact

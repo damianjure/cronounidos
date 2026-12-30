@@ -37,6 +37,8 @@ function builder(table: string) {
   b.select = () => b;
   b.order = () => b;
   b.eq = () => b;
+  b.is = () => b;
+  b.limit = () => b;
   b.maybeSingle = async () => ({ data: rows[table], error: null });
   b.then = (resolve: (v: unknown) => void) =>
     resolve({ data: rows[table], error: null });

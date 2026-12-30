@@ -27,22 +27,28 @@ export default async function Pending({
   const reviewError = query.error === "revision";
   if (a.state === "approved") redirect("/inicio");
   if (a.state === "anonymous") redirect("/ingresar");
-  // A suspended account is not «waiting for approval»: it gets its own screen
+  // A suspended or refused account is not «waiting for approval»: it gets its own screen
   // with no request button, and never claims an invitation (nothing here may
   // reactivate it). It can ask for a review and sign out.
-  if (a.state === "pending" && a.membership === "suspended")
+  const rejected = a.state === "pending" && a.membership === "rejected";
+  if (a.state === "pending" && (rejected || a.membership === "suspended"))
     return (
       <section className="panel auth-form pending-account">
-        <h1>Tu cuenta está suspendida</h1>
+        <h1>
+          {rejected ? "No aprobaron tu cuenta" : "Tu cuenta está suspendida"}
+        </h1>
         {a.user.email && <p className="muted">{a.user.email}</p>}
         <p>
-          No podés entrar por ahora. Admin suspendió el acceso. Hablá con tu
-          responsable de equipo o con Admin.
+          {rejected
+            ? "Admin revisó tu pedido y no lo aprobó. Nunca llegaste a tener acceso. Si creés que es un error, pedí que lo revisen."
+            : "No podés entrar por ahora. Admin suspendió el acceso. Hablá con tu responsable de equipo o con Admin."}
         </p>
         {review === "enviada" && (
           <p className="notice" role="status">
-            Listo: Admin va a ver tu pedido. Cuando lo revise, si corresponde,
-            vas a poder entrar de nuevo.
+            Listo: Admin va a ver tu pedido.{" "}
+            {rejected
+              ? "Si la aprueba, vas a poder entrar."
+              : "Cuando lo revise, si corresponde, vas a poder entrar de nuevo."}
           </p>
         )}
         {review === "ya" && (

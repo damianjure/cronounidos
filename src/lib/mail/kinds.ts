@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { MailHtmlInput } from "@/lib/notifications/mail-html";
+import { fichaPath } from "@/lib/personas-tabs";
 
 // Mail kinds of the second outbox (`private.mail_outbox`), the ones with no
 // meeting. A kind is one entry here plus one row in `private.mail_kinds` (its
@@ -98,6 +99,10 @@ const requestPayload = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("account"),
     person: z.string().min(1).optional(),
+    // Missing in mails queued before cuenta_no_aprobada.
+    userId: z.uuid().optional(),
+    /** Refused by Admin, never had access; missing when it was suspended. */
+    rejectedOn: z.iso.date().optional(),
   }),
   z.strictObject({
     type: z.literal("lyrics"),
@@ -733,15 +738,23 @@ const request: MailKind = {
         ? `${p.person} pidió que revisen su cuenta`
         : "Pidieron revisar una cuenta";
       kicker = "Cuenta";
-      subtitle = "Cuenta suspendida";
-      preheader = "Si corresponde, reactivala desde Personas.";
+      subtitle = p.rejectedOn
+        ? `No aprobada el ${lower(dateLine(p.rejectedOn))}`
+        : "Cuenta suspendida";
+      const how = p.rejectedOn
+        ? "Si corresponde, aprobala desde su ficha."
+        : "Si corresponde, reactivala desde Personas.";
+      preheader = how;
       blocks = [
         {
           kind: "p",
-          text: "Su cuenta está suspendida. Si corresponde, reactivala desde Personas.",
+          text: `${p.rejectedOn ? "Su cuenta no fue aprobada." : "Su cuenta está suspendida."} ${how}`,
         },
       ];
-      yes = { label: "Revisar", href: `${origin}/personas?view=personas` };
+      yes = {
+        label: "Revisar",
+        href: `${origin}${p.userId ? fichaPath(null, p.userId) : "/personas?view=personas"}`,
+      };
       sees = "Solo ven este pedido quienes pueden aprobar cuentas.";
       footer = "Te llega porque podés aprobar cuentas en Crono US.";
     } else {

@@ -189,6 +189,8 @@ const noticePayload = z.object({
   missing: z.number().optional(),
   // The account that asked to be reviewed; an odd value never hides the notice.
   requested_by: z.uuid().optional().catch(undefined),
+  // Admin already answered that request.
+  resolved: z.boolean().optional().catch(undefined),
   // «Dejó el equipo»: the posts this person may read now. Not in the row, which
   // only has `count`: list_left_posts gives them (withLeftPosts).
   posts: z.array(leftPost).optional().catch(undefined),

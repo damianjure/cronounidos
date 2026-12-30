@@ -210,7 +210,7 @@ describe("live replacement", () => {
     ]);
   });
 
-  it("the original returns: before an answer it only cancels the need; after, it takes the position back", async () => {
+  it("the original returns: before an answer it only cancels the need; after, who staffs the team gives it back", async () => {
     const a = await position();
     const r1 = await need(U.musicCollab, a.asg);
     expect(
@@ -226,8 +226,13 @@ describe("live replacement", () => {
       U.musicResp,
       `public.record_live_replacement('${r2}','${P.noAccount}')`,
     );
+    // Somebody already took it: the person cannot take it back alone (spec 9).
     expect(
       await call(U.musicCollab, `public.return_live_replacement('${r2}')`),
+    ).toMatch(/Replacement changed/);
+    expect(await state(r2)).toBe("accepted");
+    expect(
+      await call(U.musicResp, `public.return_live_replacement('${r2}')`),
     ).toBe("ALLOWED");
     expect(await state(r2)).toBe("returned");
     expect(await head(b.pos)).toEqual([
@@ -308,7 +313,7 @@ describe("live replacement", () => {
       `select public.request_live_replacement('${second}','x')`,
     );
     expect(
-      await call(U.musicCollab, `public.return_live_replacement('${rq}')`),
+      await call(U.musicResp, `public.return_live_replacement('${rq}')`),
     ).toMatch(/Replacement changed/);
   });
 
