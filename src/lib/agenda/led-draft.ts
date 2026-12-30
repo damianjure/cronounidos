@@ -80,7 +80,7 @@ const draftView = z.object({
 });
 type DraftView = z.infer<typeof draftView>;
 
-export function ledDraftBlocks(draft: DraftView): AgendaBlock[] {
+function ledDraftBlocks(draft: DraftView): AgendaBlock[] {
   const clock = blockClock(draft.scheduledStart, draft.timezone);
   return draft.blocks.map((b) => {
     const { start, end } = clock(b.durationSeconds);
