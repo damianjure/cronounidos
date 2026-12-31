@@ -14,6 +14,7 @@ import type { PersonMatch } from "@/lib/person-matches";
 import { RoleDescriptionView } from "./role-description";
 
 type Team = { id: string; name: string; area_key: string | null };
+type Match = PersonMatch & { teamIds: string[] };
 type Levels = Record<string, AreaLevel>;
 
 /**
@@ -52,7 +53,7 @@ export function ApproveForm({
   people: { id: string; name: string }[];
   /** The directory person it is already linked to. */
   linked: string | null;
-  matches: (PersonMatch & { teamIds: string[] })[];
+  matches: Match[];
   /** «Rechazar», right under «Aprobar». */
   children?: ReactNode;
 }) {
@@ -60,13 +61,12 @@ export function ApproveForm({
   const question = useRef<HTMLHeadingElement>(null);
   const [personId, setPersonId] = useState(linked ?? "");
   const [asking, setAsking] = useState(matches.length > 0);
-  const [levels, setLevels] = useState<Levels>(() =>
-    Object.fromEntries(
-      teams
-        .filter((t) => savedLevels[t.id])
-        .map((t) => [t.id, savedLevels[t.id]]),
-    ),
+  const saved: Levels = Object.fromEntries(
+    teams
+      .filter((t) => savedLevels[t.id])
+      .map((t) => [t.id, savedLevels[t.id]]),
   );
+  const [levels, setLevels] = useState(saved);
   const [isAdmin, setIsAdmin] = useState(special === "admin");
   const [isPastor, setIsPastor] = useState(pastor);
   const [missing, setMissing] = useState(false);
@@ -85,17 +85,34 @@ export function ApproveForm({
     flushSync(() => setAsking(false));
     question.current?.focus();
   };
-  const acceptMatch = (match: PersonMatch & { teamIds: string[] }) => {
-    const known = teams.filter((t) => match.teamIds.includes(t.id));
+  // Each answer starts from what is saved: after a refused save, «No» must not
+  // keep the person or the teams of the «Sí» before it.
+  const rejectMatches = () => {
+    setPersonId(linked ?? "");
+    setLevels(saved);
+    showTeams();
+  };
+  const teamsOf = (match: Match) =>
+    teams.filter((t) => match.teamIds.includes(t.id));
+  // One tap is enough when the teams are known and give no permissions; a
+  // place in Coordinación does, so it is shown before approving.
+  const oneTap = (match: Match) =>
+    pending &&
+    teamsOf(match).length > 0 &&
+    teamsOf(match).every(
+      (t) => levelRoleKey("collaborator", t.area_key) === "member",
+    );
+  const acceptMatch = (match: Match) => {
     flushSync(() => {
       setPersonId(match.id);
-      setLevels((now) => ({
-        ...Object.fromEntries(known.map((t) => [t.id, "collaborator"])),
-        ...now,
-      }));
+      setLevels({
+        ...Object.fromEntries(
+          teamsOf(match).map((t) => [t.id, "collaborator" as const]),
+        ),
+        ...saved,
+      });
     });
-    // Nothing left to ask: it is somebody whose team is already known.
-    if (known.length > 0) form.current?.requestSubmit();
+    if (oneTap(match)) form.current?.requestSubmit();
     else showTeams();
   };
 
@@ -142,8 +159,7 @@ export function ApproveForm({
         {asking ? (
           <>
             {matches.map((match) => {
-              const names = teams
-                .filter((t) => match.teamIds.includes(t.id))
+              const names = teamsOf(match)
                 .map((t) => t.name)
                 .join(", ");
               return (
@@ -166,9 +182,7 @@ export function ApproveForm({
                     className="w-full"
                     onClick={() => acceptMatch(match)}
                   >
-                    {names && pending
-                      ? "Sí, aprobar"
-                      : "Sí, es la misma persona"}
+                    {oneTap(match) ? "Sí, aprobar" : "Sí, es la misma persona"}
                   </SubmitButton>
                 </section>
               );
@@ -177,7 +191,7 @@ export function ApproveForm({
               type="button"
               variant="outline"
               className="w-full"
-              onClick={showTeams}
+              onClick={rejectMatches}
             >
               No, es otra persona
             </Button>

@@ -163,6 +163,9 @@ it("asks first about the person with the same name, naming the team", async () =
   expect(html).toContain("No, es otra persona");
   // One question at a time.
   expect(html).not.toContain("¿En qué equipo sirve?");
+  // Coordinación gives permissions: they are shown before approving.
+  rows.team_memberships = [{ person_id: TWIN, team_id: PROGRAM }];
+  expect(await render()).not.toContain("Sí, aprobar");
   // Without a team there is still something to ask after the yes.
   rows.team_memberships = [];
   const teamless = await render();
