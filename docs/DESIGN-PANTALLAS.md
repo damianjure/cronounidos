@@ -1732,11 +1732,13 @@ El propietario los aprobó sobre tres imágenes de antes y después. La regla de
 
 ### Correos (aprobado el 21/12/2026)
 
-El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de verlas en Gmail para Android en modo oscuro. Los bocetos aprobados, con datos ficticios, están en [docs/correos/](correos/); las de cuenta (bocetos 05 y 06: invitación, confirmar correo, elegir contraseña y contraseña cambiada) ya se usan en `supabase/templates/`. Los 7 avisos que ya salen por Brevo (te asignaron, cambió el horario, se canceló, ya no estás en la tarea, alguien no puede, ¿podés tal día? y feedback) llevan la versión HTML con solo los datos que tiene el aviso, y el texto plano como respaldo; los otros 5 bocetos todavía no tienen envío.
+El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de verlas en Gmail para Android en modo oscuro. Los bocetos aprobados, con datos ficticios, están en [docs/correos/](correos/); las de cuenta (bocetos 05 y 06: invitación, confirmar correo, elegir contraseña y contraseña cambiada) ya se usan en `supabase/templates/`. Los demás avisos salen por Brevo, con la versión HTML con solo los datos que tiene el aviso y el texto plano como respaldo. Todos los bocetos tienen ya su envío, salvo que el 10 («Falta alguien») sale sin la lista de quién está libre ese día. Los tipos están en `src/lib/mail/kinds.ts` y `src/lib/notifications/assignment-email.ts`, y cuándo sale cada uno, en [EMAIL](EMAIL.md).
 
 **Dirección «Tinta» (propietario, 30/12/2026, sobre boceto; reemplaza «Banda ciruela»).** Fondo `#e7e7ea`, tarjeta blanca de radio 16 con una banda arriba. La banda, el botón principal y los enlaces van en tinta `#1b1b1f` en todos los correos, también en los de cuenta y seguridad y en «Se canceló»: qué tipo de aviso es lo dice la línea chica de la banda («Aviso de seguridad»). Recuadros `#f1f1f3` de radio 12, líneas `#d0d0d5`, texto `#1b1b1f` y texto suave `#4c4c54`. Los bocetos de `docs/correos/` conservan el color anterior.
 
-**Asunto (30/12/2026).** Si el correo habla de una reunión, dice qué pasó, cuál es y qué día: «Se canceló: Reunión general, domingo 3 de enero». Tiene que entenderse solo, sin abrir el correo. Lo vigila `tests/mail-one-style.test.ts`.
+**Asunto (30/12/2026).** Si el correo habla de una reunión, dice qué pasó, cuál es y qué día: «Se canceló: Reunión general, domingo 3 de enero». Tiene que entenderse solo, sin abrir el correo. El recordatorio a quien no respondió sigue la misma regla: «¿Podés?: Reunión general, domingo 3 de enero». Lo vigila `tests/mail-one-style.test.ts`.
+
+**Palabras (30/12/2026).** Lo que alguien cubre es un «puesto», nunca un «lugar», y quien revisa las cuentas es «Admin», nunca «un líder». Lo vigilan `tests/mail-one-style.test.ts` y `tests/auth-email-templates.test.ts`.
 
 **Escala.** Texto 14/16/20; títulos de banda 24/32/40. Aire 8/20/24. Radios 8 (botón), 12 (recuadro), 16 (tarjeta). El título de la banda es un `h1`.
 

@@ -246,7 +246,7 @@ describe("meeting_reminder", () => {
     expect(r.page.subtitle).toBe("Domingo 27 de diciembre");
     expect(r.page.preheader).toBe("Te faltan 2 cosas antes del domingo.");
     expect(r.text).toContain("Reunión general · 10:00");
-    expect(r.text).toContain("Tu lugar: Sonido · Consola");
+    expect(r.text).toContain("Tu puesto: Sonido · Consola");
     expect(r.text).toContain("Con vos: Ana y Diego");
     expect(r.text).toContain("TE FALTA ANTES DEL DOMINGO");
     expect(r.text).toContain("1. Cargar las letras");
@@ -283,7 +283,7 @@ describe("meeting_reminder", () => {
       eve,
     );
     expect(r.text).not.toContain("TE FALTA");
-    expect(r.text).not.toContain("Tu lugar");
+    expect(r.text).not.toContain("Tu puesto");
     expect(r.text).not.toContain("Con vos");
     expect(r.text).toContain("a quien arma la reunión al instante");
     expect(r.page.secondary).toBeUndefined();
@@ -351,14 +351,15 @@ describe("assignment_no_answer", () => {
 
   it("asks again, once, with both answers", () => {
     const r = noAnswer.render(payload, origin);
-    expect(r.subject).toBe("¿Podés el domingo 27 de diciembre?");
+    expect(r.subject).toBe("¿Podés?: Reunión general, domingo 27 de diciembre");
     expect(r.page.title).toBe("¿Podés?");
     expect(r.page.subtitle).toBe("Domingo 27 de diciembre");
     expect(r.page.preheader).toBe(
       "Te asignaron hace 3 días en Sonido · Consola.",
     );
     expect(r.text).toContain("Laura espera tu respuesta desde hace 3 días");
-    expect(r.text).toContain("Tu lugar: Sonido · Consola");
+    expect(r.text).toContain("Tu puesto: Sonido · Consola");
+    expect(r.text).toContain("Reunión: Reunión general");
     expect(r.text).toContain("Empieza: 10:00");
     const answer = `${origin}/bandeja?tab=responder&meeting=${meetingId}`;
     expect(r.text).toContain(`Sí, puedo: ${answer}`);
@@ -383,7 +384,8 @@ describe("assignment_no_answer", () => {
       origin,
     );
     expect(r.text).toContain("Esperan tu respuesta desde hace 5 días");
-    expect(r.text).not.toContain("Tu lugar");
+    expect(r.text).toContain("Reunión: Reunión general");
+    expect(r.text).not.toContain("Tu puesto");
     expect(r.page.preheader).toBe(
       "Te asignaron hace 5 días en Reunión general.",
     );
@@ -391,6 +393,7 @@ describe("assignment_no_answer", () => {
 
   it("renders both buttons and the prefs link in the HTML", () => {
     const mail = outboxMail(noAnswer, payload, origin, "notice", to);
+    expect(mail.html).toContain("Reunión general");
     expect(mail.html).toContain("Sí, puedo");
     expect(mail.html).toContain("No puedo");
     expect(mail.html).toContain("Domingo 27 de diciembre");
@@ -791,7 +794,7 @@ describe("week", () => {
       "Jueves y domingo. Falta quién haga Monitores el domingo.",
     );
     expect(r.text).toContain(
-      "2 reuniones · 1 lugar sin cubrir · 2 personas sin responder · 1 tarea",
+      "2 reuniones · 1 puesto sin cubrir · 2 personas sin responder · 1 tarea",
     );
     expect(r.text).toContain("TE TOCA");
     expect(r.text).toContain(
@@ -897,12 +900,12 @@ describe("week", () => {
       monday,
     );
     expect(r.page.subtitle).toBe("28 de diciembre al 3 de enero");
-    expect(r.text).toContain("2 lugares sin cubrir · 5 personas sin responder");
+    expect(r.text).toContain("2 puestos sin cubrir · 5 personas sin responder");
     expect(r.text).toContain(
       "Ana, Bea, Carlos y 2 más todavía no respondieron.",
     );
     expect(r.page.preheader).toBe(
-      "Faltan 2 lugares por cubrir. Ana, Bea, Carlos y 2 más todavía no respondieron.",
+      "Faltan 2 puestos por cubrir. Ana, Bea, Carlos y 2 más todavía no respondieron.",
     );
     expect(r.page.action).toMatchObject({ label: "Cubrir Monitores" });
   });
@@ -922,8 +925,8 @@ describe("week", () => {
       to,
       monday,
     );
-    expect(r.text).toContain("12 reuniones · 9 lugares sin cubrir · 7 tareas");
-    expect(r.page.preheader).toBe("Jueves. Faltan 9 lugares por cubrir.");
+    expect(r.text).toContain("12 reuniones · 9 puestos sin cubrir · 7 tareas");
+    expect(r.page.preheader).toBe("Jueves. Faltan 9 puestos por cubrir.");
   });
 
   it("every date carries its month", () => {
