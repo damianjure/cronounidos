@@ -84,11 +84,6 @@ export function Shell({
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const active = (href: string) =>
     href === owner ? ("page" as const) : undefined;
-  // The number on «Bandeja»; null (unknown or a failed read) draws nothing.
-  const counts = useBandejaCounts(path);
-  const badge = counts && badgeState(counts);
-  const volver = useVolver();
-  const bottomOwner = bottomCurrent(navigation, path, volver);
   const authPage = [
     "/ingresar",
     "/registro",
@@ -99,6 +94,12 @@ export function Shell({
     // After signing out the internal menu has nothing to offer.
     "/salida",
   ].includes(path);
+  const countsEnabled = navigation.access === "approved" && !authPage;
+  // The number on «Bandeja»; null (unknown or a failed read) draws nothing.
+  const counts = useBandejaCounts(path, countsEnabled);
+  const badge = counts && badgeState(counts);
+  const volver = useVolver();
+  const bottomOwner = bottomCurrent(navigation, path, volver);
   if (authPage)
     return (
       <div
@@ -247,7 +248,7 @@ export function Shell({
         id="contenido"
         className={usesPageStandard(path) ? "main estandar" : "main"}
       >
-        {!guest && <LiveMessageBanner />}
+        {countsEnabled && <LiveMessageBanner />}
         <MobileLayoutContext.Provider value={!desktop || mobile}>
           {children}
         </MobileLayoutContext.Provider>

@@ -22,6 +22,26 @@ function sql(query: string) {
     { encoding: "utf8" },
   ).trim();
 }
+test("sin sesión, el ingreso y las redirecciones no consultan Bandeja", async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith("/api/bandeja")) calls.push(path);
+  });
+  for (const path of ["/ingresar", "/cronograma", "/administracion/reportes"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("button", { name: "Ingresar", exact: true }),
+    ).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.waitForLoadState("networkidle");
+    console.log(`Bandeja sin sesión desde ${path}: ${calls.length}`);
+    expect(calls).toEqual([]);
+  }
+});
+
 test("bandeja: número, confirmar en Responder, cancelación y marcar leídos", async ({
   page,
 }, info) => {
