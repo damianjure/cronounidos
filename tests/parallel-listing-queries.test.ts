@@ -28,6 +28,9 @@ const REVIEWED: Record<string, string> = {
   // leaves out child meetings (`parent_meeting_id is null`).
   "src/lib/offline/meetings.ts":
     "por id (reuniones ya listadas por meeting_list)",
+  // The strips of the meetings the list already shows (`meeting_list`).
+  "src/lib/meeting-desk-load.ts":
+    "por id (reuniones ya listadas por meeting_list)",
   // UX 1a: the published date of the one meeting being staffed.
   "src/lib/staffing/board.ts": "por id",
   "src/lib/share-program/server.ts": "por id",

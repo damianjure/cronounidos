@@ -15,6 +15,7 @@ import { useActivityTone, useTeamTone } from "@/components/activity-capsule";
 import { useDisplayMode } from "@/components/display-mode";
 import { appPath } from "@/lib/app-path";
 import { fullDateLabel } from "@/lib/date-label";
+import { minutesLabel } from "@/lib/live/model";
 import {
   deskMissing,
   hourMarks,
@@ -190,8 +191,6 @@ export function DeskStrip({ id }: { id: string }) {
   );
 }
 
-const minutes = (seconds: number) => `${Math.round(seconds / 60)} min`;
-
 function DeskBand({
   blocks,
   end,
@@ -218,12 +217,12 @@ function DeskBand({
             key={block.id}
             className="desk-block"
             data-team={tone(block)}
-            title={`${block.start} · ${block.name} · ${minutes(block.seconds)}`}
+            title={`${block.start} · ${block.name} · ${minutesLabel(block.seconds)}`}
             style={{ gridColumn: index + 1 }}
           >
             <span className="visually-hidden">{block.start} </span>
             <strong>{block.name}</strong>
-            <small>{minutes(block.seconds)}</small>
+            <small>{minutesLabel(block.seconds)}</small>
             {block.mine && (
               <span className="visually-hidden">, participás vos</span>
             )}
@@ -439,7 +438,7 @@ function DeskOwn({ blocks, whole }: { blocks: DeskBlock[]; whole: boolean }) {
           <li key={block.id} className="desk-row desk-part">
             <strong>{block.name}</strong>
             <small>
-              {block.start} · {minutes(block.seconds)}
+              {block.start} · {minutesLabel(block.seconds)}
             </small>
             {block.songs.length > 0 && <small>{block.songs.join(", ")}</small>}
           </li>
@@ -472,13 +471,16 @@ export function DeskDetail({
           </div>
           <div className="desk-ink-actions">
             {meeting.canEdit && (
-              <Link className="button" href={`/cronograma/${id}`}>
+              <Link
+                className="button button-primary"
+                href={`/cronograma/${id}`}
+              >
                 <Pencil size={18} aria-hidden="true" />
                 Abrir editor
               </Link>
             )}
             <Link
-              className={meeting.canEdit ? "button button-outline" : "button"}
+              className={`button ${meeting.canEdit ? "button-outline" : "button-primary"}`}
               href={`/cronograma/${id}/ver`}
             >
               Ver reunión
