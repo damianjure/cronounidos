@@ -65,6 +65,7 @@ Hoy es una lista de 9 tipos con un interruptor cada uno. Propuesto, más simple:
   - plantillas aprobadas antes de usarlas para los mensajes que manda la app;
   - costo por mensaje (hay que consultar el precio vigente para Argentina);
   - las plantillas aceptan botones de respuesta rápida, así que «Sí, puedo / No puedo» podría contestarse desde WhatsApp.
+- **Precios vistos el 30/12/2026, por aviso a Argentina:** Brevo, 3,086 créditos a 1,09 dólares los 100: unos 0,034 dólares. Meta directo, unos 0,026, según sitios de terceros. Twilio, lo de Meta más 0,005. Ejemplo: 480 avisos al mes son unos 16, 12,50 y 15 dólares. Falta confirmar si Brevo pide un plan pago y si el número puede ser uno ya usado en WhatsApp. El propietario pidió comparar más proveedores otro día.
 - **Proveedor:** ver primero si Brevo, que ya manda los correos, ofrece WhatsApp en un plan que sirva, para no sumar otro servicio.
 - **En el código:** la cola de correo pasa a ser una cola de mensajes con un canal (correo o WhatsApp), con la misma prioridad y su propio tope diario. Las reglas de quién y cuándo no se duplican.
 - **Prueba piloto:** empezar por «Mañana te toca» y «¿Podés?», que son los más útiles en el celular.

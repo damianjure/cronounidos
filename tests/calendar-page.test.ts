@@ -29,7 +29,7 @@ it("mantiene el selector y el mes cuando el calendario está prohibido", async (
     /aria-current="page" href="\/calendario\?month=2029-11">Calendario</,
   );
   expect(html).toContain('href="/cronograma?month=2029-11">Lista</a>');
-  expect(html).not.toContain('aria-label="Cobertura del mes"');
+  expect(html).not.toContain('href="/cobertura');
   expect(m.rpc.mock.calls.map(([name]) => name)).toEqual([
     "calendar_subscription_status",
     "calendar_overview",

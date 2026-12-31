@@ -250,6 +250,8 @@
   --team-2: #ad1a73;
   --team-2-bg: #ead3e2;
   --team-2-solid: #ad1a73;
+  /* Same hue, calmer: only where it fills most of a programme band. */
+  --team-2-band: #9c3670;
   --team-3: #1156c1;
   --team-3-bg: #c8d6ec;
   --team-3-solid: #1156c1;

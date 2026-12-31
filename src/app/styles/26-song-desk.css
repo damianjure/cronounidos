@@ -1,0 +1,71 @@
+/* «Recursos» on a computer (owner, 30/12/2026; DESIGN-PANTALLAS.md): the songs,
+   the chosen one and the Setlist of the next meeting side by side. On a phone
+   the wrappers do not exist and nothing here is drawn. */
+
+.page-heading > .section-tabs { grid-column: 1 / -1; margin-block: var(--space-3) var(--space-1); }
+.song-desk, .song-desk-list { display: contents; }
+.song-desk-listen, .song-desk-in { display: none; }
+
+@media (min-width: 1024px) {
+  /* Title and tabs share the top bar's row, as in «Reuniones». */
+  .shell:not([data-preview="mobile"]):has(.page-heading > .section-tabs) .topbar-crumbs { visibility: hidden; }
+  .shell:not([data-preview="mobile"]) .main.estandar > .page-heading:has(> .section-tabs) { position: sticky; top: 0; z-index: 31; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); height: 64px; margin: calc(-1 * (var(--space-7) + var(--space-4) + var(--space-5))) calc(var(--space-7) + var(--space-3)) var(--space-2) 0; }
+  .shell:not([data-preview="mobile"]) .page-heading > .section-tabs { grid-area: 1 / 2; margin-block: 0; }
+  .shell:not([data-preview="mobile"]) .page-heading > .section-tabs > a { flex: none; }
+
+  .shell:not([data-preview="mobile"]) .main:has(.song-desk) { max-width: 1480px; padding-bottom: 0; }
+  .shell:not([data-preview="mobile"]) .song-desk { --song-desk-h: calc(100dvh - 72px - var(--space-5)); display: grid; grid-template-columns: clamp(320px, 30vw, 400px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  .shell:not([data-preview="mobile"]) .song-desk-list { display: block; grid-row: 1 / span 2; box-sizing: border-box; height: var(--song-desk-h); padding: var(--space-3); overflow-y: auto; border-radius: var(--radius-card); background: var(--panel); }
+  .shell:not([data-preview="mobile"]) .song-desk-list > .song-controls { margin-top: 0; }
+  .shell:not([data-preview="mobile"]) .song-desk-list .song-add-target { display: none; }
+
+  /* A row: name and artist, the tempo in its own column, and «＋» or the tick. */
+  .shell:not([data-preview="mobile"]) .song-desk .song-list { margin: var(--space-2) 0; padding: 0; border: 0; border-radius: 0; background: none; }
+  .shell:not([data-preview="mobile"]) .song-desk .song-list > .song-row { min-height: 0; }
+  .shell:not([data-preview="mobile"]) .song-desk .song-summary { min-height: 52px; padding: var(--space-1-half) calc(var(--size-touch) + var(--space-7) + var(--space-5)) var(--space-1-half) var(--space-2); border-radius: var(--radius); }
+  .shell:not([data-preview="mobile"]) .song-desk .song-bpm-part { position: absolute; top: 50%; right: calc(var(--size-touch) + var(--space-1)); translate: 0 -50%; }
+  .song-desk .song-bpm-dot { display: none; }
+  .shell:not([data-preview="mobile"]) .song-desk .song-bpm { font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .shell:not([data-preview="mobile"]) .song-desk .song-play { display: none; }
+  .shell:not([data-preview="mobile"]) .song-desk :is(.song-add-form, .song-desk-in) { position: absolute; top: 50%; right: 0; translate: 0 -50%; }
+  .shell:not([data-preview="mobile"]) .song-desk .detail-sheet-header .song-add-form { display: none; }
+  .shell:not([data-preview="mobile"]) .song-desk-in { display: grid; place-items: center; width: var(--size-touch); height: var(--size-touch); }
+  .song-desk .song-missing { color: var(--coverage-yellow-fg); }
+  .shell:not([data-preview="mobile"]) .song-desk .song-row:hover { border-radius: var(--radius); background: var(--wash); }
+  .shell:not([data-preview="mobile"]) .song-desk .song-row:has(> [aria-expanded="true"]) { border-radius: var(--radius); background: var(--emphasis-bg); color: var(--emphasis-fg); }
+  .main .song-desk .song-row:has(> [aria-expanded="true"]) :is(a, strong, small, .song-missing, .button) { color: inherit; }
+
+  /* The chosen song: a column, with nothing to close. */
+  .shell:not([data-preview="mobile"]) .song-desk > :is(.detail-sheet, .song-desk-empty) { position: static; box-sizing: border-box; min-height: 0; height: var(--song-desk-h); max-height: none; border: 0; border-radius: var(--radius-card); background: var(--panel); }
+  .song-desk > .song-desk-empty { padding: var(--space-5); }
+  .song-desk > .detail-sheet > .detail-sheet-header { align-items: center; padding: var(--space-4) var(--space-5) var(--space-2); }
+  .song-desk > .detail-sheet > .detail-sheet-header > .icon-button { display: none; }
+  .main .song-desk > .detail-sheet .detail-sheet-title h2 { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
+  .song-desk > .detail-sheet > .detail-sheet-body { padding-inline: var(--space-5); }
+  .song-desk > .detail-sheet .section-tabs { width: fit-content; }
+  .shell:not([data-preview="mobile"]) .song-desk-listen { display: inline-flex; }
+  /* Short lines: a long lyric reads in two columns instead of a long scroll. */
+  .song-desk > .detail-sheet .lyrics-text { columns: 2 240px; column-gap: var(--space-6); color: var(--text); }
+
+  /* The next meeting's Setlist. */
+  .song-desk-setlist { display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; min-height: 0; }
+  .shell:not([data-preview="mobile"]) .song-desk-setlist > .desk-strip { flex: none; margin: 0; }
+  .song-desk-setlist > ol { flex: 1; min-height: 0; margin: var(--space-2) 0; padding: 0; overflow-y: auto; list-style: none; }
+  .song-desk-setlist li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2); border-radius: var(--radius); }
+  .song-desk-setlist li > span:first-child { flex: none; width: 20px; color: var(--emphasis-muted); text-align: center; font-variant-numeric: tabular-nums; }
+  .song-desk-setlist li strong { overflow-wrap: anywhere; }
+  .song-desk-setlist li small { display: block; color: var(--emphasis-muted); font-size: var(--text-sm); }
+  .song-desk-setlist li[data-open] { background: color-mix(in srgb, var(--emphasis-fg) 16%, transparent); }
+  .song-desk-setlist-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .main .song-desk-setlist-actions > .button { flex: 1 1 200px; justify-content: center; }
+  /* Two columns: the Setlist goes under the song. */
+  .shell:not([data-preview="mobile"]) .song-desk[data-setlist] > :is(.detail-sheet, .song-desk-empty) { height: calc((var(--song-desk-h) - var(--space-5)) * 0.58); }
+  @media (max-width: 1279px) { .song-desk-setlist-actions { flex-wrap: nowrap; } .main .song-desk-setlist-actions > .button { flex-basis: 0; padding-inline: var(--space-2); } .song-desk-setlist > ol { columns: 2; margin: 0; } .song-desk-setlist li { break-inside: avoid; } }
+  .song-desk-setlist { grid-column: 2; max-height: calc((var(--song-desk-h, 100dvh) - var(--space-5)) * 0.42); }
+}
+
+@media (min-width: 1280px) {
+  .shell:not([data-preview="mobile"]) .song-desk[data-setlist] { grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr) clamp(240px, 20vw, 280px); }
+  .shell:not([data-preview="mobile"]) .song-desk[data-setlist] > :is(.detail-sheet, .song-desk-empty) { height: var(--song-desk-h); }
+  .song-desk-setlist { grid-column: 3; height: var(--song-desk-h); max-height: none; }
+}

@@ -34,6 +34,7 @@ vi.mock("@/components/editor/cancel-meeting-form", async (original) => {
 });
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 import Schedule from "../src/app/(interno)/cronograma/page";
 import { cssValue } from "./helpers/css-rules";
@@ -189,7 +190,7 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cance
   expect(html).toContain('<time dateTime="2026-11-08">');
   // Title first, then one line with the start time and the state pills.
   expect(html).toMatch(
-    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><span class="muted">Dom 08\/11 · <time dateTime="10:30">10:30<\/time><\/span><span class="st[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
+    /<h3><a [^>]*>Reunión general<\/a><\/h3><div class="schedule-meta"><span class="muted"><span class="schedule-meta-day">Dom 08\/11 · <\/span><time dateTime="10:30">10:30<\/time><\/span><span class="st[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");
@@ -325,29 +326,22 @@ it("la fila pone la cobertura del equipo resumida, aparte del estado del program
   expect(page).toMatch(/<CronogramaTeams\s+summary=/);
 });
 
-it("la Lista no ofrece «Cobertura del mes»: Cobertura vive en Calendario", async () => {
+it("la Lista ofrece las tres vistas, y «Cobertura» solo a quien puede verla", async () => {
   setup(true, [row()]);
+  expect(views(await render({ month: "2029-11" }))).not.toContain("Cobertura");
   const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
-    name === "can_view_coverage" ||
-    (name === "has_permission" &&
-      ["plan", "read_agenda"].includes(args?.p_permission ?? ""))
+  m.rpc.mockImplementation((name: string) =>
+    name === "can_view_coverage"
       ? Promise.resolve({ data: true, error: null })
       : base(name),
   );
   const html = await render({ month: "2029-11" });
+  // Each one keeps the month.
+  expect(views(html)).toContain('href="/calendario?month=2029-11"');
+  expect(views(html)).toContain('href="/cobertura?month=2029-11"');
   expect(html).not.toContain("Cobertura del mes");
-  expect(html).not.toContain('href="/cobertura');
-  // Nothing is asked just to draw links that are no longer there.
-  for (const name of [
-    "can_view_coverage",
-    "calendar_overview",
-    "can_staff_meeting",
-    "people_matrix",
-  ])
+  for (const name of ["calendar_overview", "people_matrix"])
     expect(m.rpc).not.toHaveBeenCalledWith(name, expect.anything());
-  // The calendar link keeps the month.
-  expect(calendarLink(html)).toContain('href="/calendario?month=2029-11"');
 });
 
 it("conserva el mes al cambiar de pestaña, de página o de filtro en Lista", async () => {
@@ -384,7 +378,7 @@ it("primera vez: solo el título, el menú y una tarjeta para armar la primera",
   expect(html).toContain("Elegís cuándo es y qué equipos participan.");
   expect(html.match(/href="\/cronograma\/nueva"/g)).toHaveLength(1);
   for (const hidden of [
-    "Ver como calendario",
+    "Vista de reuniones",
     "schedule-search-toggle",
     "filter-pills",
     "Período de reuniones",
@@ -401,7 +395,7 @@ it("sin próximas pero con historial: la misma tarjeta, «la próxima», y «Ver
   expect(html).toContain('href="/cronograma/nueva"');
   expect(html).toContain('href="/cronograma?view=history');
   expect(html).toContain("Ver historial");
-  expect(html).not.toContain("Ver como calendario");
+  expect(views(html)).toBe("");
   expect(html).not.toContain("filter-pills");
   expect(html).not.toContain("Cobertura del mes");
 });
@@ -417,9 +411,13 @@ it("primera vez no cambia lo que ve quien no edita reuniones", async () => {
   setup(false, []);
   const html = await render();
   expect(html).not.toContain("Armá tu primera reunión");
-  expect(html).toContain("Ver como calendario");
+  expect(views(html)).toContain("Calendario");
 });
 
+const views = (html: string) =>
+  html.match(
+    /<nav [^>]*aria-label="Vista de reuniones"[^>]*>[\s\S]*?<\/nav>/,
+  )?.[0] ?? "";
 const nav = (html: string) =>
   html.match(/<nav class="filter-pills"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
 const labels = (html: string) =>
@@ -603,20 +601,21 @@ it("la fila sin «⋯» muestra una flecha; la que tiene menú, el menú", async
   expect(rowsOf(await render())).not.toContain("schedule-chevron");
 });
 
-const calendarLink = (html: string) =>
-  html.match(/<a [^>]*aria-label="Ver como calendario"[^>]*>/)?.[0] ?? "";
-
-it("una sola fila de controles: sin el selector Calendario / Lista y con el calendario al final de las pestañas", async () => {
+it("los filtros y la lupa van en una fila; las vistas, en el encabezado", async () => {
   setup(true, [row()]);
   const html = await render();
-  expect(html).not.toContain("Vista de reuniones");
-  expect(html).not.toContain(">Lista</a>");
   expect(html).toMatch(
-    /<div class="schedule-views"><nav class="filter-pills"[\s\S]*?<\/nav><button [^>]*aria-label="Buscar reunión"[^>]*>[\s\S]*?<\/button><a [^>]*aria-label="Ver como calendario"/,
+    /<div class="page-heading">[\s\S]*?aria-label="Vista de reuniones"[\s\S]*?<div class="schedule-views"><nav class="filter-pills"[\s\S]*?<\/nav><button [^>]*aria-label="Buscar reunión"/,
   );
-  expect(calendarLink(html)).toContain('href="/calendario"');
-  expect(cssValue(".schedule-calendar", "min-height")).toBe("44px");
-  expect(cssValue(".schedule-calendar", "min-width")).toBe("44px");
+  expect(html).not.toContain("Ver como calendario");
+});
+it("en computadora la primera reunión queda elegida sin perder el enlace a su página", async () => {
+  setup(true, [row()]);
+  const html = await render();
+  expect(html).toContain(`href="/cronograma/${row().id}/ver"`);
+  // The server draws the phone: the panel fills in only on a wide screen.
+  expect(html).not.toContain("desk-ink");
+  expect(html).toContain("desk-week");
 });
 
 const toggle = (html: string) =>

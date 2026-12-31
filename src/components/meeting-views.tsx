@@ -1,41 +1,48 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { TapList, TapRow } from "@/components/tap-row";
+import { LinkTabs } from "@/components/ui/link-tabs";
 
 /**
- * «Reuniones» has two views of the same meetings (DECISIONS 10/12/2026):
- * Calendario to pick a day, Lista to see what is missing. Each view is still
- * its own route, so old links keep working.
+ * «Reuniones» has three views of the same meetings, switched the same way in
+ * all of them (owner, 30/12/2026): Lista to see what is missing, Calendario to
+ * pick a day and Cobertura for the whole month. Each is still its own route,
+ * so old links keep working. It goes inside the page's heading.
  */
 export function MeetingViews({
   current,
   month,
+  coverage,
 }: {
-  current: "calendario" | "lista";
-  /** The month the calendar shows, kept when switching back to it. */
+  current: "lista" | "calendario" | "cobertura";
+  /** The month in view, kept when switching. */
   month?: string;
+  /** Only for the roles that can view it (`can_view_coverage`). */
+  coverage: boolean;
 }) {
-  const views: ["calendario" | "lista", string, string][] = [
-    [
-      "calendario",
-      "Calendario",
-      month ? `/calendario?month=${month}` : "/calendario",
-    ],
-    ["lista", "Lista", month ? `/cronograma?month=${month}` : "/cronograma"],
-  ];
+  const query = month ? `?month=${month}` : "";
   return (
-    // Two views of the same meetings.
-    <nav className="view-tabs" aria-label="Vista de reuniones">
-      {views.map(([key, label, href]) => (
-        <Link
-          key={key}
-          href={href}
-          aria-current={current === key ? "page" : undefined}
-        >
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <LinkTabs
+      label="Vista de reuniones"
+      className="view-tabs"
+      current={current}
+      tabs={[
+        { key: "lista", label: "Lista", href: `/cronograma${query}` },
+        {
+          key: "calendario",
+          label: "Calendario",
+          href: `/calendario${query}`,
+        },
+        ...(coverage
+          ? [
+              {
+                key: "cobertura",
+                label: "Cobertura",
+                href: `/cobertura${query}`,
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 }
 
@@ -49,27 +56,5 @@ export function TeamMeetingLink() {
       <Plus size={18} aria-hidden="true" />
       <span className="action-word">Reunión de equipo</span>
     </Link>
-  );
-}
-
-/**
- * «Cobertura del mes» under the switch: one link to the coverage screen, only
- * for the roles that can view it, keeping the month (DECISIONS 21/12/2026).
- */
-export function MonthCoverage({
-  month,
-  show,
-}: {
-  month: string;
-  show: boolean;
-}) {
-  if (!show) return null;
-  return (
-    <nav className="month-coverage" aria-label="Cobertura del mes">
-      <p className="muted">Cobertura del mes</p>
-      <TapList>
-        <TapRow href={`/cobertura?month=${month}`} title="Cobertura" />
-      </TapList>
-    </nav>
   );
 }

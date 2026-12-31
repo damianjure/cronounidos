@@ -6,6 +6,7 @@ import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
 import { answerDetail } from "@/components/confirmations/answer-detail";
 import { DateMove, DayPosts, SameDayRow } from "@/components/inicio/day-card";
+import { HomeBand } from "@/components/inicio/home-desk";
 import { GiveUp } from "@/components/inicio/give-up";
 import { DateTile } from "@/components/date-tile";
 import { ChipPill } from "@/components/status-pill";
@@ -350,6 +351,7 @@ export function AssignmentCard({
               </p>
             )
           )}
+          <HomeBand meetingId={assignment.id} />
         </div>
         {earlier.map((m) => (
           <SameDayRow key={m.id} meeting={m} />
@@ -449,7 +451,10 @@ export function AssignmentDates({
 }) {
   const own = assignments.length > 0;
   return (
-    <section className="inicio-group" aria-labelledby="fechas-title">
+    <section
+      className={own ? "inicio-group" : "inicio-group inicio-nearby"}
+      aria-labelledby="fechas-title"
+    >
       <h2 id="fechas-title" className="inicio-group-title">
         {own || meetings.length === 0 ? "Tus fechas" : "Próximas"}
         {!own && moreMeetings > 0 && (

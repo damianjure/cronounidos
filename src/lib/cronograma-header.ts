@@ -153,9 +153,12 @@ type Summary = NonNullable<ReturnType<typeof faceSummary>>;
  * Swaps each storage path for a short-lived signed link (one call for the whole
  * list). Decoration only: a failure just leaves the initials.
  */
-async function attachPhotos(client: Client, faces: Map<string, Summary>) {
+async function attachPhotos(
+  client: Client,
+  faces: Map<string, Summary | null>,
+) {
   const everyone = [...faces.values()].flatMap((summary) =>
-    summary.teams.flatMap((team) => team.people),
+    (summary?.teams ?? []).flatMap((team) => team.people),
   );
   const urls = await avatarUrls(
     client,
@@ -311,7 +314,8 @@ export async function loadFaces(
   orgId: string,
   meetings: { id: string; date: string }[],
 ) {
-  const faces = new Map<string, Summary>();
+  /** `null`: read, and the meeting has no required posts («Sin puestos»). */
+  const faces = new Map<string, Summary | null>();
   if (meetings.length === 0) return faces;
   try {
     const reads = await Promise.all([
@@ -329,15 +333,18 @@ export async function loadFaces(
     if (reads[0].some((read) => read.error)) return faces;
     const posts = reads[0].flatMap((read) => matrixRows.parse(read.data));
     meetings.forEach(({ id }, index) => {
+      const own = posts.filter((post) => post.meetingId === id);
+      // The people's read is refused when nobody is assigned: the posts alone
+      // already say it, so the card is not left without its count.
+      if (own.every((post) => post.status === null)) {
+        faces.set(id, faceSummary([], own));
+        return;
+      }
       const response = reads[1][index];
       if (response.error) return;
       const snapshot = confirmationSnapshot.safeParse(response.data);
       if (!snapshot.success) return;
-      const summary = faceSummary(
-        snapshot.data.assignments,
-        posts.filter((post) => post.meetingId === id),
-      );
-      if (summary) faces.set(id, summary);
+      faces.set(id, faceSummary(snapshot.data.assignments, own));
     });
   } catch {
     return faces; /* the cards stay without coverage */

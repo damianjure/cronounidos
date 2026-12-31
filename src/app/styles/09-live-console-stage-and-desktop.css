@@ -299,9 +299,6 @@
   .shell:not([data-preview="mobile"]) .main {
     padding: var(--space-5);
   }
-  .shell:not([data-preview="mobile"]) .main:has(.schedule-bar) > .panel {
-    max-width: 960px;
-  }
   .shell:not([data-preview="mobile"]) .main form:has(.field):not(.schedule-filters) {
     max-width: 720px;
   }
@@ -363,7 +360,7 @@
   font-size: var(--text-sm);
 }
 @media (max-width: 700px) {
-  .main:has(.schedule-bar) > .panel {
+  .main .desk-list > .panel {
     padding: 0;
     border: 0;
     background: transparent;

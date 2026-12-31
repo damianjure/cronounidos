@@ -2,7 +2,7 @@
 
 Aprobado por el propietario el 29/12/2026, sobre bocetos. Sale de cuatro revisiones hechas ese día en la copia local con cuentas ficticias: el editor, las cargas por rol, quién ve qué y qué pasa cuando algo cambia después de publicar. Dos revisores leyeron el borrador («aprobar con cambios») y sus correcciones ya están acá.
 
-Las decisiones que lo sostienen están en [DECISIONS](DECISIONS.md#plan-antes-de-los-testers--29122026). La reunión de prueba del 3/1/2027 se mueve: la fecha nueva la elige el propietario.
+Las decisiones que lo sostienen están en [DECISIONS](DECISIONS.md#plan-antes-de-los-testers--29122026). La reunión de prueba se movió del 3/1 al domingo 10/1/2027 (30/12/2026).
 
 ## Cómo se trabaja
 

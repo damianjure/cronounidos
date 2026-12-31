@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useWide } from "@/components/meeting/meeting-desk";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { mine, stampSeq } from "@/components/ui/use-back-dismiss";
@@ -24,20 +25,33 @@ type Song = {
  *
  * La hoja sube al tocar la fila, con su título y un esqueleto, sin esperar al
  * servidor (15/12/2026): la fila lleva esos datos en `data-song-*`.
+ *
+ * On a computer it is not a layer but the column beside the list (owner,
+ * 30/12/2026), so there is always a song open: `firstHref` opens the first.
  */
 export function SongSheet({
   song,
   closeHref,
+  firstHref,
 }: {
   song: Song | null;
   closeHref: string;
+  /** The first song of the list; none while a notice has to be read. */
+  firstHref?: string;
 }) {
+  const wide = useWide();
+  const router = useRouter();
   const sawList = useRef(false);
   const [tapped, setTapped] = useState<Song | null>(null);
   if (song && tapped) setTapped(null);
   useEffect(() => {
-    if (!song) sawList.current = true;
-  }, [song]);
+    // With the column the list has no entry of its own to go back to.
+    if (!song) sawList.current = !wide;
+  }, [song, wide]);
+  const open = wide && !song && !tapped ? firstHref : undefined;
+  useEffect(() => {
+    if (open) router.replace(open, { scroll: false });
+  }, [open, router]);
   useEffect(() => {
     const tap = (event: MouseEvent) => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey)
@@ -73,7 +87,16 @@ export function SongSheet({
               setTapped(null);
             }
       }
+      wide={wide}
     />
+  ) : wide ? (
+    <div className="song-desk-empty">
+      {open ? (
+        <Loading />
+      ) : (
+        <p className="muted">Elegí una canción de la lista.</p>
+      )}
+    </div>
   ) : null;
 }
 
@@ -102,11 +125,13 @@ function OpenSheet({
   closeHref,
   sawList,
   cancel,
+  wide,
 }: {
   song: Song;
   closeHref: string;
   sawList: { current: boolean };
   cancel?: () => void;
+  wide: boolean;
 }) {
   const router = useRouter();
   const [dialog, confirm] = useConfirm();
@@ -170,7 +195,9 @@ function OpenSheet({
         title={song.title}
         subtitle={song.subtitle}
         actions={song.actions}
-        onClose={close}
+        side={wide}
+        // The column has nothing under it to go back to.
+        onClose={wide ? () => {} : close}
       >
         <div
           className="song-open"

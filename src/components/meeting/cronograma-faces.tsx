@@ -106,8 +106,8 @@ export function CronogramaTeams({
         <span>
           <strong>
             {summary.confirmed} de {summary.total}
-          </strong>{" "}
-          puestos confirmados
+          </strong>
+          <span className="team-summary-words"> puestos confirmados</span>
         </span>
         {/* «Sin respuesta» is what is left of the count; only a decline is news. */}
         {cannot > 0 && (

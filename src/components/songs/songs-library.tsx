@@ -1,6 +1,7 @@
 import { KeepForm } from "@/components/keep-form";
 import { cache } from "react";
 import { SongSheet } from "@/components/songs/song-sheet";
+import { SongDeskSetlist } from "@/components/songs/song-desk-setlist";
 import { appPath } from "@/lib/app-path";
 import { FlashToast } from "@/components/flash-toast";
 import { SongAddedToast } from "@/components/songs/song-added-toast";
@@ -8,7 +9,7 @@ import { shortDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
-import { Play, Plus, Search } from "lucide-react";
+import { Check, Play, Plus, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import {
@@ -411,17 +412,16 @@ export async function SongsLibrary({
       ? nextMeeting
       : null;
   // Once it is out again («Deshacer») there is nothing left to announce.
-  const addedNotice =
-    !query.agregada || query.song ? null : !addedTo ? (
-      <FlashToast message={okMessage} description={okDescription} />
-    ) : addedTo.songIds.has(query.agregada) ? (
-      <SongAddedToast
-        songId={query.agregada}
-        meetingId={addedTo.id}
-        meetingTitle={addedTo.title}
-        version={addedTo.version}
-      />
-    ) : null;
+  const addedNotice = !query.agregada ? null : !addedTo ? (
+    <FlashToast message={okMessage} description={okDescription} />
+  ) : addedTo.songIds.has(query.agregada) ? (
+    <SongAddedToast
+      songId={query.agregada}
+      meetingId={addedTo.id}
+      meetingTitle={addedTo.title}
+      version={addedTo.version}
+    />
+  ) : null;
   const privateById = new Map(
     (
       (secret.data ?? []) as {
@@ -474,7 +474,7 @@ export async function SongsLibrary({
     artistFilter,
   ].filter(Boolean) as string[];
   // El aviso de éxito va adentro: el toast queda tapado por la hoja.
-  const sheetNotice = query.ok && (
+  const sheetNotice = query.ok && !query.agregada && (
     <p className="notice" role="status">
       {addedTo
         ? `Agregada a «${addedTo.title}». Quedó en la primera actividad de música.`
@@ -663,7 +663,23 @@ export async function SongsLibrary({
           subtitle,
           played ? `usada ${shortDateLabel(played)}` : "nunca usada",
         ].join(" · "),
-        actions: addButton(true),
+        actions: (
+          <>
+            {links[0] && (
+              <a
+                className="button button-outline song-desk-listen"
+                href={links[0].href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Escuchar «${s.title}» en ${links[0].label} (se abre en otra pestaña)`}
+              >
+                <Play size={18} aria-hidden="true" />
+                Escuchar
+              </a>
+            )}
+            {addButton(true)}
+          </>
+        ),
         body: (
           <>
             {sheetNotice}
@@ -757,6 +773,15 @@ export async function SongsLibrary({
               ))}
             </>
           )}
+          {/* On a computer another song may be open beside the list: it stays. */}
+          {!inSheet && openSong && (
+            <>
+              <input type="hidden" name="abierta" value={openSong} />
+              {Object.entries(keepFields).map(([name, value]) => (
+                <input key={name} type="hidden" name={name} value={value} />
+              ))}
+            </>
+          )}
           <SubmitButton
             variant="ghost"
             className="song-add-plus"
@@ -790,18 +815,31 @@ export async function SongsLibrary({
             <small>
               {s.artist ?? "Sin artista"}
               {bpm ? (
-                <>
-                  {" · "}
+                <span className="song-bpm-part">
+                  <span className="song-bpm-dot"> · </span>
                   <span className="song-bpm">{bpm} BPM</span>
-                </>
+                </span>
               ) : null}
               {/* Solo lo que falta, en gris: «usada el…» está en la ficha. */}
-              {!lyrics ? " · sin letra" : null}
+              {!lyrics ? (
+                <span className="song-missing"> · sin letra</span>
+              ) : null}
               {!s.active ? " · inactiva" : null}
             </small>
           </span>
         </Link>
         {addButton(false)}
+        {nextMeeting?.songIds.has(s.id) && (
+          <span
+            className="song-desk-in"
+            title={`Ya está en ${nextMeeting.title}`}
+          >
+            <Check size={18} aria-hidden="true" />
+            <span className="visually-hidden">
+              Ya está en {nextMeeting.title}
+            </span>
+          </span>
+        )}
         {links[0] && (
           <a
             className="song-play"
@@ -825,86 +863,25 @@ export async function SongsLibrary({
       <h2 className="sr-only">Canciones</h2>
       {flash}
       {addedNotice}
-      <div className="song-controls">
-        <form
-          className="song-search"
-          role="search"
-          action={appPath("/recursos")}
-        >
-          <input type="hidden" name="tab" value="canciones" />
-          <Search size={18} aria-hidden="true" />
-          <input
-            type="search"
-            name="q"
-            enterKeyHint="search"
-            defaultValue={q}
-            maxLength={200}
-            placeholder="Título o artista"
-            aria-label="Buscar por título o artista"
-          />
-          {tag && <input type="hidden" name="etiqueta" value={tag} />}
-          {lyricsFilter && (
-            <input type="hidden" name="letra" value={lyricsFilter} />
-          )}
-          {linksFilter && (
-            <input type="hidden" name="enlaces" value={linksFilter} />
-          )}
-          {artistFilter && (
-            <input type="hidden" name="interprete" value={artistFilter} />
-          )}
-          <button className="sr-only">Buscar</button>
-        </form>
-        <details className="panel song-filters" open={filtering}>
-          <summary>
-            <h3>Filtros</h3>
-            {activeFilters.length > 0 && (
-              <span className="song-filter-count">{activeFilters.length}</span>
-            )}
-          </summary>
-          <p className="song-filter-label muted">Etiqueta</p>
-          <nav className="filter-pills" aria-label="Filtrar por etiqueta">
-            {(
-              [
-                [null, "Todas"],
-                ["music", "Música"],
-                ["choir", "Coro"],
-              ] as const
-            ).map(([value, label]) => (
-              <Link
-                key={label}
-                href={filterLink({ etiqueta: value })}
-                aria-current={tag === value ? "page" : undefined}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <p className="song-filter-label muted">Letra</p>
-          <nav className="filter-pills" aria-label="Filtrar por letra">
-            {(
-              [
-                [null, "Todas"],
-                ["con", "Con letra"],
-                ["sin", "Sin letra"],
-              ] as const
-            ).map(([value, label]) => (
-              <Link
-                key={label}
-                href={filterLink({ letra: value })}
-                aria-current={lyricsFilter === value ? "page" : undefined}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          {artists.length > 0 && (
+      <div className="song-desk" data-setlist={nextMeeting ? "" : undefined}>
+        <div className="song-desk-list">
+          <div className="song-controls">
             <form
-              className="song-filter-artist"
+              className="song-search"
+              role="search"
               action={appPath("/recursos")}
-              aria-label="Filtrar por intérprete"
             >
               <input type="hidden" name="tab" value="canciones" />
-              {q && <input type="hidden" name="q" value={q} />}
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                enterKeyHint="search"
+                defaultValue={q}
+                maxLength={200}
+                placeholder="Título o artista"
+                aria-label="Buscar por título o artista"
+              />
               {tag && <input type="hidden" name="etiqueta" value={tag} />}
               {lyricsFilter && (
                 <input type="hidden" name="letra" value={lyricsFilter} />
@@ -912,157 +889,252 @@ export async function SongsLibrary({
               {linksFilter && (
                 <input type="hidden" name="enlaces" value={linksFilter} />
               )}
-              <label htmlFor="song-artist">Intérprete</label>
-              <select
-                id="song-artist"
-                name="interprete"
-                defaultValue={artistFilter ?? ""}
-              >
-                <option value="">Todos</option>
-                {artists.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-              <button className="button button-outline">Aplicar</button>
+              {artistFilter && (
+                <input type="hidden" name="interprete" value={artistFilter} />
+              )}
+              <button className="sr-only">Buscar</button>
             </form>
-          )}
-          {filtering && (
-            <Link
-              className="button button-outline"
-              href={recursosHref("canciones", q ? { q } : {})}
-            >
-              Limpiar filtros
-            </Link>
-          )}
-        </details>
-      </div>
-      {gaps &&
-        (gaps.lyrics > 0 ||
-          gaps.links > 0 ||
-          lyricsFilter === "sin" ||
-          linksFilter) && (
-          <nav className="filter-pills song-gaps" aria-label="Lo que falta">
-            {(
-              [
-                ["Sin letra", gaps.lyrics, lyricsFilter === "sin", "letra"],
-                ["Sin enlaces", gaps.links, linksFilter === "sin", "enlaces"],
-              ] as const
-            ).map(([label, count, active, param]) => (
-              <Link
-                key={param}
-                href={filterLink({ [param]: active ? null : "sin" })}
-                aria-current={active ? "page" : undefined}
-              >
-                {label} <strong>{count}</strong>
-              </Link>
-            ))}
-          </nav>
-        )}
-      {tagUnavailable && (
-        <p className="notice" role="status">
-          Los filtros todavía no están disponibles. Te mostramos todas las
-          canciones.
-        </p>
-      )}
-      {activeFilters.length > 0 && (
-        <p className="song-filter-summary muted">{activeFilters.join(" · ")}</p>
-      )}
-      <div className="song-count-row">
-        <strong>
-          {total ?? filtered.length}{" "}
-          {(total ?? filtered.length) === 1 ? "canción" : "canciones"}
-        </strong>
-        {addPanel}
-      </div>
-      {nextMeeting && (
-        <p className="song-add-target">
-          El «＋» agrega a {nextMeeting.title} ·{" "}
-          <span className="song-nowrap">
-            {shortDateLabel(nextMeeting.date)}.
-          </span>{" "}
-          <Link href={recursosHref("materiales", {})}>
-            Agregar a otra reunión
-          </Link>
-        </p>
-      )}
-      <ul className="song-list">{songRows.map((entry) => entry.row)}</ul>
-      <SongSheet
-        song={songRows.find((entry) => entry.sheet)?.sheet ?? null}
-        closeHref={recursosHref("canciones", fichaBase)}
-      />
-      {(page > 1 || hasNext) && (
-        <nav
-          aria-label="Páginas de canciones"
-          className="editor-toolbar"
-          style={{ justifyContent: "space-between", alignItems: "center" }}
-        >
-          {page > 1 ? (
-            <Link className="button button-outline" href={pageLink(page - 1)}>
-              ← Anterior
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="muted">
-            Página {page}
-            {filtered.length > 0 &&
-              ` · ${firstShown}–${firstShown + filtered.length - 1}${total != null ? ` de ${total}` : ""}`}
-          </span>
-          {hasNext ? (
-            <Link className="button button-outline" href={pageLink(page + 1)}>
-              Siguiente →
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
-      {!filtered.length &&
-        (q ? (
-          <EmptyState
-            title={`No encontramos “${q}”.${canLoad ? " ¿La agregás?" : ""}`}
-            hint={
-              canLoad
-                ? undefined
-                : "Probá con otra búsqueda o pedí a Coordinación que la agregue."
-            }
-            action={
-              canLoad ? (
+            <details className="panel song-filters" open={filtering}>
+              <summary>
+                <h3>Filtros</h3>
+                {activeFilters.length > 0 && (
+                  <span className="song-filter-count">
+                    {activeFilters.length}
+                  </span>
+                )}
+              </summary>
+              <p className="song-filter-label muted">Etiqueta</p>
+              <nav className="filter-pills" aria-label="Filtrar por etiqueta">
+                {(
+                  [
+                    [null, "Todas"],
+                    ["music", "Música"],
+                    ["choir", "Coro"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Link
+                    key={label}
+                    href={filterLink({ etiqueta: value })}
+                    aria-current={tag === value ? "page" : undefined}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              <p className="song-filter-label muted">Letra</p>
+              <nav className="filter-pills" aria-label="Filtrar por letra">
+                {(
+                  [
+                    [null, "Todas"],
+                    ["con", "Con letra"],
+                    ["sin", "Sin letra"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Link
+                    key={label}
+                    href={filterLink({ letra: value })}
+                    aria-current={lyricsFilter === value ? "page" : undefined}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              {artists.length > 0 && (
+                <form
+                  className="song-filter-artist"
+                  action={appPath("/recursos")}
+                  aria-label="Filtrar por intérprete"
+                >
+                  <input type="hidden" name="tab" value="canciones" />
+                  {q && <input type="hidden" name="q" value={q} />}
+                  {tag && <input type="hidden" name="etiqueta" value={tag} />}
+                  {lyricsFilter && (
+                    <input type="hidden" name="letra" value={lyricsFilter} />
+                  )}
+                  {linksFilter && (
+                    <input type="hidden" name="enlaces" value={linksFilter} />
+                  )}
+                  <label htmlFor="song-artist">Intérprete</label>
+                  <select
+                    id="song-artist"
+                    name="interprete"
+                    defaultValue={artistFilter ?? ""}
+                  >
+                    <option value="">Todos</option>
+                    {artists.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="button button-outline">Aplicar</button>
+                </form>
+              )}
+              {filtering && (
                 <Link
                   className="button button-outline"
-                  href={recursosHref("canciones", { nuevo: q })}
+                  href={recursosHref("canciones", q ? { q } : {})}
                 >
-                  Agregar “{q}”
+                  Limpiar filtros
                 </Link>
-              ) : undefined
-            }
-          />
-        ) : filtering ? (
-          <EmptyState
-            title="Ninguna canción cumple esos filtros."
-            hint="Probá con menos filtros."
-          />
-        ) : canLoad ? (
-          <EmptyState
-            title="Todavía no cargaste canciones"
-            hint="Agregá las que usan en las reuniones y quedan listas para armar el setlist."
-            action={
-              <Link
-                className="button button-primary"
-                href={recursosHref("canciones", { agregar: "1" })}
-              >
-                Agregar la primera canción
+              )}
+            </details>
+          </div>
+          {gaps &&
+            (gaps.lyrics > 0 ||
+              gaps.links > 0 ||
+              lyricsFilter === "sin" ||
+              linksFilter) && (
+              <nav className="filter-pills song-gaps" aria-label="Lo que falta">
+                {(
+                  [
+                    ["Sin letra", gaps.lyrics, lyricsFilter === "sin", "letra"],
+                    [
+                      "Sin enlaces",
+                      gaps.links,
+                      linksFilter === "sin",
+                      "enlaces",
+                    ],
+                  ] as const
+                ).map(([label, count, active, param]) => (
+                  <Link
+                    key={param}
+                    href={filterLink({ [param]: active ? null : "sin" })}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {label} <strong>{count}</strong>
+                  </Link>
+                ))}
+              </nav>
+            )}
+          {tagUnavailable && (
+            <p className="notice" role="status">
+              Los filtros todavía no están disponibles. Te mostramos todas las
+              canciones.
+            </p>
+          )}
+          {activeFilters.length > 0 && (
+            <p className="song-filter-summary muted">
+              {activeFilters.join(" · ")}
+            </p>
+          )}
+          <div className="song-count-row">
+            <strong>
+              {total ?? filtered.length}{" "}
+              {(total ?? filtered.length) === 1 ? "canción" : "canciones"}
+            </strong>
+            {addPanel}
+          </div>
+          {nextMeeting && (
+            <p className="song-add-target">
+              El «＋» agrega a {nextMeeting.title} ·{" "}
+              <span className="song-nowrap">
+                {shortDateLabel(nextMeeting.date)}.
+              </span>{" "}
+              <Link href={recursosHref("materiales", {})}>
+                Agregar a otra reunión
               </Link>
-            }
+            </p>
+          )}
+          <ul className="song-list">{songRows.map((entry) => entry.row)}</ul>
+          {(page > 1 || hasNext) && (
+            <nav
+              aria-label="Páginas de canciones"
+              className="editor-toolbar"
+              style={{ justifyContent: "space-between", alignItems: "center" }}
+            >
+              {page > 1 ? (
+                <Link
+                  className="button button-outline"
+                  href={pageLink(page - 1)}
+                >
+                  ← Anterior
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span className="muted">
+                Página {page}
+                {filtered.length > 0 &&
+                  ` · ${firstShown}–${firstShown + filtered.length - 1}${total != null ? ` de ${total}` : ""}`}
+              </span>
+              {hasNext ? (
+                <Link
+                  className="button button-outline"
+                  href={pageLink(page + 1)}
+                >
+                  Siguiente →
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
+          )}
+          {!filtered.length &&
+            (q ? (
+              <EmptyState
+                title={`No encontramos “${q}”.${canLoad ? " ¿La agregás?" : ""}`}
+                hint={
+                  canLoad
+                    ? undefined
+                    : "Probá con otra búsqueda o pedí a Coordinación que la agregue."
+                }
+                action={
+                  canLoad ? (
+                    <Link
+                      className="button button-outline"
+                      href={recursosHref("canciones", { nuevo: q })}
+                    >
+                      Agregar “{q}”
+                    </Link>
+                  ) : undefined
+                }
+              />
+            ) : filtering ? (
+              <EmptyState
+                title="Ninguna canción cumple esos filtros."
+                hint="Probá con menos filtros."
+              />
+            ) : canLoad ? (
+              <EmptyState
+                title="Todavía no cargaste canciones"
+                hint="Agregá las que usan en las reuniones y quedan listas para armar el setlist."
+                action={
+                  <Link
+                    className="button button-primary"
+                    href={recursosHref("canciones", { agregar: "1" })}
+                  >
+                    Agregar la primera canción
+                  </Link>
+                }
+              />
+            ) : (
+              <EmptyState
+                title="Todavía no hay canciones"
+                hint="Cuando Coordinación cargue la primera, la vas a ver acá."
+              />
+            ))}
+        </div>
+        <SongSheet
+          song={songRows.find((entry) => entry.sheet)?.sheet ?? null}
+          closeHref={recursosHref("canciones", fichaBase)}
+          firstHref={
+            filtered[0] && !query.error && !addOpen
+              ? fichaHref("letra", { song: filtered[0].id, ...fichaBase })
+              : undefined
+          }
+        />
+        {nextMeeting && (
+          <SongDeskSetlist
+            id={nextMeeting.id}
+            title={nextMeeting.title}
+            day={shortDateLabel(nextMeeting.date)}
+            songs={nextMeeting.songs}
+            open={openSong ?? null}
+            other={recursosHref("materiales", {})}
           />
-        ) : (
-          <EmptyState
-            title="Todavía no hay canciones"
-            hint="Cuando Coordinación cargue la primera, la vas a ver acá."
-          />
-        ))}
+        )}
+      </div>
     </>
   );
 }
