@@ -35,6 +35,19 @@ export function PositionsReplacements({
   const unresolved = replacements.filter(
     (r) => r.status === "needed" || r.status === "proposed",
   ).length;
+  const requestOptions = view.teams.flatMap((team) =>
+    team.positions.flatMap(({ assignment, id, role, index }) =>
+      assignment && assignment.status !== "unavailable"
+        ? [
+            {
+              id,
+              assignment,
+              label: `${team.name} · ${role} ${index} · ${assignment.personName}`,
+            },
+          ]
+        : [],
+    ),
+  );
   const body = (
     <>
       {!replacements.length && <p>Sin pedidos de reemplazo abiertos.</p>}
@@ -119,39 +132,35 @@ export function PositionsReplacements({
         })}
       </ul>
       {!view.closed && (
-        <details className="fold-form">
+        <details className="fold-form" open={open && !replacements.length}>
           <summary>Pedir reemplazo de un puesto</summary>
-          <KeepForm action={liveReplacement} className="auth-form">
-            <input name="meetingId" type="hidden" value={id} />
-            <BackField back={back} />
-            <input name="operation" type="hidden" value="request" />
-            <label className="field">
-              <span>Puesto</span>
-              <select name="target" required defaultValue="">
-                <option value="" disabled>
-                  Elegí un puesto asignado
-                </option>
-                {view.teams.flatMap((t) =>
-                  t.positions
-                    .filter(
-                      (x) =>
-                        x.assignment && x.assignment.status !== "unavailable",
-                    )
-                    .map((x) => (
-                      <option key={x.id} value={x.assignment!.id}>
-                        {t.name} · {x.role} {x.index} ·{" "}
-                        {x.assignment!.personName}
-                      </option>
-                    )),
-                )}
-              </select>
-            </label>
-            <label className="field">
-              <span>Motivo (opcional)</span>
-              <input name="reason" maxLength={300} />
-            </label>
-            <SubmitButton>Necesita reemplazo</SubmitButton>
-          </KeepForm>
+          {requestOptions.length ? (
+            <KeepForm action={liveReplacement} className="auth-form">
+              <input name="meetingId" type="hidden" value={id} />
+              <BackField back={back} />
+              <input name="operation" type="hidden" value="request" />
+              <label className="field">
+                <span>Puesto</span>
+                <select name="target" required defaultValue="">
+                  <option value="" disabled>
+                    Elegí un puesto asignado
+                  </option>
+                  {requestOptions.map(({ id, assignment, label }) => (
+                    <option key={id} value={assignment.id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Motivo (opcional)</span>
+                <input name="reason" maxLength={300} />
+              </label>
+              <SubmitButton>Necesita reemplazo</SubmitButton>
+            </KeepForm>
+          ) : (
+            <p>No hay puestos asignados disponibles para pedir un reemplazo.</p>
+          )}
         </details>
       )}
     </>

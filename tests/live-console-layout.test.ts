@@ -405,10 +405,22 @@ it("asks whether the person may start and says why not instead of the button", (
   expect(src).toMatch(/href="\/bandeja\?tab=responder"/);
 });
 
+it("opens the first live replacement for someone who can staff the meeting", () => {
+  const html = renderToStaticMarkup(
+    h(LiveConsole, { initial: snapshot(false), canStaffMeeting: true }),
+  );
+  expect(html).toContain("Pedir reemplazo");
+  expect(html).toContain(
+    `/cronograma/${uid(1)}/personas?reemplazos=1#reemplazos`,
+  );
+  expect(render(false)).not.toContain("Pedir reemplazo");
+});
+
 it("shows the three replacement states and opens management from the console", () => {
   const html = renderToStaticMarkup(
     h(LiveConsole, {
       initial: snapshot(false),
+      canStaffMeeting: true,
       initialReplacements: (["needed", "proposed", "accepted"] as const).map(
         (status, index) => ({
           positionId: uid(100 + index),
