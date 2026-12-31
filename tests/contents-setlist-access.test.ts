@@ -48,7 +48,7 @@ function client() {
                 error: null,
               }).then(ok);
           return () => {
-            if (key === "lt") past = true;
+            if (key === "or") past = true;
             return chain;
           };
         },

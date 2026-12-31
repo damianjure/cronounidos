@@ -69,8 +69,11 @@ export function openTeamSteps(hasPeople: boolean): TourStep[] {
 export const myTeamSteps: TourStep[] = [
   {
     title: "Mirá qué reunión es",
-    text: "Para preparar otra, tocá «Cambiar».",
-    target: [".team-change > summary"],
+    text: "Usá este control para elegir otra reunión para preparar.",
+    target: [
+      '.page-heading .area-picker select[name="meeting"]',
+      ".team-change > summary",
+    ],
   },
   {
     title: "Cubrí los puestos vacíos",

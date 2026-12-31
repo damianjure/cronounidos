@@ -211,7 +211,9 @@ export function TeamPosts({ rows }: { rows: DeskPostRow[] }) {
               <small>{row.role}</small>
               {row.detail && <small>{row.detail}</small>}
             </span>
-            <span className="team-desk-end">
+            {/* Replace the action when a post changes tour steps, so the
+                guide can advance from assigning to checking the response. */}
+            <span className="team-desk-end" key={row.tour}>
               {pill && (
                 <StatusPill tone={pill[0]} icon={pill[1]}>
                   {pill[2]}

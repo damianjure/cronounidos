@@ -13,6 +13,7 @@ import { TapList, TapRow } from "@/components/tap-row";
 const STATUS: Record<string, string> = {
   published: "Publicada",
   draft: "Borrador",
+  finished: "Finalizada",
 };
 
 const count = (n: number, one: string, many: string) =>
@@ -65,15 +66,16 @@ function Meeting({
   compact: boolean;
 }) {
   const linked = meeting.blocks.filter((b) => b.links.length > 0);
+  const status = STATUS[meeting.status];
   return (
     <li className="panel enlaces-meeting">
       <div className="content-head">
-        <DateTile date={meeting.date} />
+        <DateTile date={meeting.date} countdown={!compact} />
         <span className="content-head-text">
           <Link href={`/cronograma/${meeting.id}`}>{meeting.title}</Link>
           <small>
-            {shortDayLabel(meeting.date)} ·{" "}
-            {STATUS[meeting.status] ?? "Borrador"}
+            {shortDayLabel(meeting.date)}
+            {status && ` · ${status}`}
           </small>
         </span>
         {!compact &&
