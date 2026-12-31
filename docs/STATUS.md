@@ -31,6 +31,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Últimos cambios
 
 - **30/12 · Pendientes de código, cotejados y en tandas** (solo documentos): los 160 se compararon con lo publicado; cuatro ya estaban hechos y el resto quedó en doce tandas por pantalla, y las decisiones que las frenaban ya están respondidas. Lista en [PENDIENTES](PENDIENTES.md).
+- **30/12 · Cinco detalles de los correos** (sin migraciones ni permisos): el recordatorio a quien no respondió ya dice de qué reunión es, y todos hablan de «puesto» y de «Admin». Falta volver a cargar tres plantillas de cuenta en Supabase y verlos en Gmail.
 - **30/12 · Bloqueo de contraseñas filtradas en Supabase** (sin cambios en la app): con el plan Pro, Supabase también rechaza las contraseñas que aparecieron en filtraciones, además del control que ya hacía la app.
 - **30/12 · Queda anotado por qué falla el ingreso con Google** (sin migraciones ni permisos): cada falla deja un renglón en los registros de Vercel, sin datos personales. Cómo leerlo, en [GOOGLE-AUTH](GOOGLE-AUTH.md).
 - **30/12 · Bienvenida por rol en Inicio** (sin migraciones ni permisos nuevos): la primera vez, la app ofrece mostrar lo principal en tres pasos sobre el menú de cada persona. Reemplaza «Tu cuenta está lista» y queda en Más › Ayuda. Falta un celular real.

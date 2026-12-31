@@ -76,6 +76,10 @@ describe.each(Object.entries(templates))("%s.html", (_name, t) => {
     expect(t.html).toContain("copiá esta dirección");
   });
 
+  it("names Admin, never «un líder»", () => {
+    expect(t.html).not.toMatch(/líder/i);
+  });
+
   it("underlines every text link so it reads as an action", () => {
     for (const m of t.html.matchAll(/<a [^>]*>/g)) {
       const isButton = m[0].includes("text-decoration:none");
@@ -90,6 +94,11 @@ describe("password_changed_notification.html", () => {
     expect(html).toContain("{{ .Email }}");
     expect(html).toContain("¿No fuiste vos?");
     expect(html).toContain("Olvidé mi contraseña");
+    expect(html).toContain("avisale a Admin");
+    // The same box as every other mail.
+    expect(html).toMatch(
+      /<td bgcolor="#f1f1f3"[^>]*>\s*<strong[^>]*>¿No fuiste/,
+    );
   });
 });
 
