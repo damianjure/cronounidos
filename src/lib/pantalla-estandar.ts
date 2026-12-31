@@ -27,6 +27,7 @@ const EXACT = [
   "/repertorio",
   "/recursos",
   "/mas",
+  "/ayuda",
 ] as const;
 
 // One-segment detail pages that follow the standard (tanda 2, bloque 3).

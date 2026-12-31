@@ -21,8 +21,6 @@ type RoleCase = {
   workHref: string;
   /** Menu entries (by destination) the role must see, bottom bar plus «Más». */
   menu: string[];
-  /** Tour the visual guide opens on (`HELP_GUIDE_URL` + «#tour»). */
-  tour: string;
   /** Pastor is its own access, not a team level. */
   pastor?: boolean;
 };
@@ -30,7 +28,6 @@ type RoleCase = {
 const roles: RoleCase[] = [
   {
     key: "programa-integrante",
-    tour: "coordinacion",
     team: "program",
     level: "collaborator",
     workHref: "/cronograma",
@@ -46,16 +43,15 @@ const roles: RoleCase[] = [
   },
   {
     key: "pastor",
-    tour: "pastor",
     team: null,
     level: null,
     pastor: true,
     workHref: "/cronograma",
-    menu: ["/inicio", "/bandeja", "/cronograma", "/recursos", "/cuenta"],
+    // «Recursos» has nothing for who is only Pastor (DECISIONS 30/12/2026).
+    menu: ["/inicio", "/bandeja", "/cronograma", "/cuenta"],
   },
   {
     key: "integrante",
-    tour: "integrante",
     team: "music",
     level: "collaborator",
     // The bar's third slot is «Reuniones» for everybody; «Mi servicio» is in «Más».
@@ -72,7 +68,6 @@ const roles: RoleCase[] = [
   },
   {
     key: "responsable",
-    tour: "responsable",
     team: "music",
     level: "responsible",
     workHref: "/mi-area",
@@ -90,7 +85,6 @@ const roles: RoleCase[] = [
   },
   {
     key: "programa",
-    tour: "coordinacion",
     team: "program",
     level: "responsible",
     workHref: "/cronograma",
@@ -109,7 +103,6 @@ const roles: RoleCase[] = [
   },
   {
     key: "admin",
-    tour: "admin",
     team: null,
     level: null,
     workHref: "/cronograma",
@@ -276,24 +269,17 @@ for (const role of roles) {
     const menu = await visibleMenu(page);
     expect(menu).toEqual([...role.menu].sort());
 
-    // The visual guide opens outside the app on this role's tour: from «Más» on
-    // the phone, from the end of the sidebar on a computer.
+    // The presentation: from «Más» on the phone, from the end of the sidebar on
+    // a computer. It has no menu of the app, so it brings its own way back.
     await page.goto(
       testInfo.project.name.startsWith("mobile") ? "/mas" : "/inicio",
     );
-    await page
-      .context()
-      .route("https://guia.example/**", (route) =>
-        route.fulfill({ contentType: "text/html", body: "<h1>Guía</h1>" }),
-      );
-    const [guide] = await Promise.all([
-      page.waitForEvent("popup"),
-      page.getByRole("link", { name: "Cómo se usa Crono US" }).click(),
-    ]);
-    await expect(guide).toHaveURL(
-      `https://guia.example/como-se-usa#${role.tour}`,
-    );
-    await guide.close();
+    await page.getByRole("link", { name: "Conocé Crono US" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /La reunión la hacemos/ }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Volver a la app" }).click();
+    await expect(page).toHaveURL(/\/mas$/);
 
     // DECISIONS 10/12/2026 (#368): «Calendario» is no longer a menu entry but
     // the other view of «Reuniones»; it must still open for every role.
@@ -332,3 +318,26 @@ for (const role of roles) {
     await page.context().clearCookies();
   });
 }
+
+test("la presentación, sin cuenta, dice cómo instalar la app en ese celular", async ({
+  page,
+}, testInfo) => {
+  const phone = testInfo.project.name.startsWith("mobile");
+  await page.goto("/conoce#integrante");
+  const next = page.locator("#next");
+  for (let i = 0; i < 6 && (await next.innerText()) !== "Ver otro rol"; i++) {
+    const done = page.locator("#bars .on");
+    const seen = await done.count();
+    await next.click();
+    await expect(done).toHaveCount(seen + 1);
+  }
+  const install = page.getByRole("heading", { name: "Tenela a mano" });
+  await expect(install).toHaveCount(phone ? 1 : 0);
+  if (phone) {
+    await expect(page.getByText("Abrí Crono US en Safari")).toBeVisible();
+    await page.getByRole("button", { name: "Tengo un Android" }).click();
+    await expect(page.getByText("Abrí Crono US en Chrome")).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Entrar a Crono US" }).click();
+  await expect(page).toHaveURL(/\/ingresar/);
+});

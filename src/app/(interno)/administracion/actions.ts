@@ -29,6 +29,33 @@ export async function approveMember(form: FormData) {
   if (!parsed.success) back(form, "error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
+  // One tap brings back what the account had. With nothing to bring back, its
+  // ficha asks for a team: a page opened before that must not skip it.
+  const [areas, special, pastor] = await Promise.all([
+    c
+      .from("area_roles")
+      .select("team_id,teams!inner(active)")
+      .eq("org_id", p.orgId)
+      .eq("user_id", p.userId)
+      .eq("teams.active", true)
+      .limit(1),
+    c
+      .from("special_roles")
+      .select("role")
+      .eq("org_id", p.orgId)
+      .eq("user_id", p.userId)
+      .limit(1),
+    c
+      .from("pastor_access")
+      .select("user_id")
+      .eq("org_id", p.orgId)
+      .eq("user_id", p.userId)
+      .limit(1),
+  ]);
+  if (areas.error || special.error || pastor.error)
+    back(form, "error=aprobacion");
+  if (![areas, special, pastor].some((read) => read.data?.length))
+    back(form, "error=sin-equipo");
   const { error } = await c.rpc("approve_member", {
     p_org: p.orgId,
     p_user: p.userId,

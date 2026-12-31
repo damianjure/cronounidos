@@ -35,6 +35,9 @@ it("keeping the link for sign-in consumes nothing and goes to sign-in or sign-up
   await expect(rememberLink(form({ token, to: "registro" }))).rejects.toThrow(
     "REDIRECT:/registro",
   );
+  await expect(rememberLink(form({ token, to: "conoce" }))).rejects.toThrow(
+    "REDIRECT:/conoce?invitacion",
+  );
   expect(m.set).toHaveBeenCalledWith(
     "unirse",
     token,

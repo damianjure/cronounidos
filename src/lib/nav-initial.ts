@@ -12,8 +12,6 @@ export type ShellStart = {
   initialNav: InitialNav | undefined;
   /** The support chat; null hides it (no number configured). */
   supportHref: string | null;
-  /** The visual guide on this person's tour; null hides it (no address). */
-  guideHref: string | null;
 };
 
 type ServerAccess =

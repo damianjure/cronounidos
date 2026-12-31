@@ -435,3 +435,87 @@ it.each([
     await db.exec("reset role");
   }
 });
+
+type Problem = {
+  kind: string;
+  status: string;
+  reason: string | null;
+  person: string | null;
+  at: string;
+};
+async function problems(user: string | null, orgId = org) {
+  await db.exec(
+    `set role ${user ? "authenticated" : "anon"};select set_config('request.jwt.claim.sub','${user ?? ""}',false)`,
+  );
+  try {
+    return (
+      await db.query<{ s: Problem[] }>("select public.mail_problems($1) s", [
+        orgId,
+      ])
+    ).rows[0].s;
+  } finally {
+    await db.exec(
+      "reset role;select set_config('request.jwt.claim.sub','',false)",
+    );
+  }
+}
+
+it("Admin lists which mails failed or need review, newest first and without addresses", async () => {
+  await db.exec(
+    `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${ana}','administer',null) on conflict do nothing;
+     update public.profiles set display_name='Ana Ficticia' where user_id='${ana}'`,
+  );
+  expect(await problems(ana)).toEqual([]);
+  for (const name of queues) await queue(name);
+  // Waiting or sent mail is not a problem.
+  await queue("mail");
+  await db.exec(`update private.mail_outbox set status='failed',last_error='invalid_recipient',recipient_email='ana@example.invalid',created_at=now()-interval '3 hours'
+      where fact=(select min(fact) from private.mail_outbox);
+    update private.assignment_email_outbox set status='review',last_error='uncertain',recipient_email='ana@example.invalid',created_at=now()-interval '1 hour';
+    update private.feedback_email_outbox set status='failed',last_error='provider_rejected',created_at=now()-interval '2 hours'`);
+  const read = await problems(ana);
+  expect(read.map((r) => [r.kind, r.status, r.reason, r.person])).toEqual([
+    ["assigned", "review", "uncertain", "Ana Ficticia"],
+    ["feedback", "failed", "provider_rejected", "Ana Ficticia"],
+    ["test_notice", "failed", "invalid_recipient", "Ana Ficticia"],
+  ]);
+  expect(Object.keys(read[0]).sort()).toEqual([
+    "at",
+    "kind",
+    "person",
+    "reason",
+    "status",
+  ]);
+  expect(JSON.stringify(read)).not.toContain("@");
+  // The list and the count of the same screen say the same.
+  expect(await status(ana)).toMatchObject({ failed: 2, review: 1 });
+});
+
+it("nobody but an Admin of the organisation lists the mails", async () => {
+  await db.exec("delete from public.permission_grants");
+  await expect(problems(ana)).rejects.toThrow(/Forbidden/);
+  await expect(problems(null)).rejects.toThrow(/permission denied/);
+  await db.exec(
+    `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${ana}','administer',null)`,
+  );
+  await expect(problems(ana, id(999))).rejects.toThrow(/Forbidden/);
+  // Another permission is not enough.
+  await db.exec(
+    `update public.permission_grants set permission='plan' where subject_user_id='${ana}'`,
+  );
+  await expect(problems(ana)).rejects.toThrow(/Forbidden/);
+});
+
+it("the mails of another organisation never show", async () => {
+  const other = id(901),
+    bruno = id(905);
+  await db.exec(`delete from public.permission_grants;
+    insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${ana}','administer',null);
+    insert into public.organizations(id,name,slug) values('${other}','Otra','otra-correos');
+    insert into auth.users(id,email,email_confirmed_at) values('${bruno}','bruno@example.invalid',now());
+    insert into public.memberships(org_id,user_id,status) values('${other}','${bruno}','approved');
+    insert into private.assignment_email_outbox(org_id,user_id,meeting_id,kind,fact,version,items,status)
+      values('${other}','${bruno}',gen_random_uuid(),'assigned','x','v','[]','failed');
+    insert into private.mail_outbox(user_id,kind,class,fact,status) values('${bruno}','test_notice','notice','x','failed')`);
+  expect(await problems(ana)).toEqual([]);
+});

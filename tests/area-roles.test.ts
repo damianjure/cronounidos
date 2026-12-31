@@ -6,7 +6,6 @@ import {
   areaLevels,
   selectableLevels,
   saveAccessInput,
-  specialRoleLabel,
   specialRoles,
   assignableSpecialRoles,
 } from "@/lib/area-roles";
@@ -95,8 +94,6 @@ describe("labels and input", () => {
     expect(levelChoiceLabel("responsible")).toBe("Responsable");
     expect(specialRoles).toEqual(["consulta", "admin"]);
     expect(assignableSpecialRoles).toEqual(["admin"]);
-    expect(specialRoleLabel("admin")).toBe("Admin");
-    expect(specialRoleLabel(null)).toBe("Ninguno");
   });
   const base = {
     orgId: "00000000-0000-4000-8000-000000000001",

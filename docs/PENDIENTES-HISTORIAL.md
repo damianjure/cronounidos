@@ -12,6 +12,13 @@
 
 ---
 
+## Terminados el 30/12/2026: correos
+
+- [x] El correo «Alguien se bajó» decía «no puede» también cuando la persona salía del equipo. Resuelto el 29/12/2026 con el aviso único «X dejó el equipo: N sin cubrir» (migraciones `20270218135100` y `20270218135200`); confirmado el 30/12/2026 en las funciones de la base real. (arreglos antes de testers, 23/12/2026)
+- [x] Administración › Diagnóstico lista qué correos fallaron o quedaron en revisión: cuál, para quién, qué pasó y cuándo, sin direcciones. Terminado el 30/12/2026. (auditoría general, 22/12/2026)
+- [x] Supabase real: el borrado diario de los registros de correo de más de 90 días corre. Comprobado el 30/12/2026: siete corridas desde el 23/12, todas bien. (retención de correos, 22/12/2026)
+- [x] Invitación por correo real: enviada desde la app publicada, llegó en segundos con los datos correctos (pestaña Promociones de Gmail); la persona creó la cuenta y entró como Integrante de su equipo, unida a su ficha. Terminado el 30/12/2026. (Pasada F1, 18/11/2026)
+
 ## 0. Decisiones del propietario que desbloquean trabajo
 
 Nada de esto se programa sin una respuesta.
@@ -2357,6 +2364,7 @@ Cotejado con el código publicado, sin recorrer las pantallas.
 
 - [x] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) Hecho: en `day-picker.tsx` cada día lleva también su nombre completo.
 - [x] ~~«Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo).~~ Hecho el 30/12/2026: el texto va arriba y el botón en su propio renglón, también en «Ese día ya tiene programa». (Textos largos, 03/12/2026)
+- [x] ~~Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página.~~ Reemplazada el 31/12/2026 por la presentación pública `/conoce` y «Paso a paso». (guía visual, 29/12/2026)
 
 ## Movido el 30/12/2026 desde PENDIENTES.md (cotejo con el código)
 

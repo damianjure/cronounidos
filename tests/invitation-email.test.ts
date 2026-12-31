@@ -86,6 +86,11 @@ describe("invite.html", () => {
       "{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite",
     );
   });
+  it("offers the presentation, which sends the person back to the mail", () => {
+    expect(html).toMatch(
+      /href="https:\/\/unidos\.digital\/crono\/conoce\?correo"[^>]*>Conocé Crono US</,
+    );
+  });
   it("reads every value the app sends", () => {
     for (const key of [
       "invited_by",

@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { use, useSyncExternalStore } from "react";
+import { appPath } from "@/lib/app-path";
 import { usesPageStandard } from "@/lib/pantalla-estandar";
 import { BookOpen, MessageCircle } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
@@ -59,7 +60,6 @@ function useVolver() {
 const NO_START: ShellStart = {
   initialNav: undefined,
   supportHref: null,
-  guideHref: null,
 };
 
 export function Shell({
@@ -70,7 +70,7 @@ export function Shell({
   /** Without it the browser loads the menu on its own. */
   start?: Promise<ShellStart>;
 }) {
-  const { initialNav, supportHref, guideHref } = start ? use(start) : NO_START;
+  const { initialNav, supportHref } = start ? use(start) : NO_START;
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
   // U2: the sidebar lists every authorized option (no «Más»); the bottom bar
@@ -174,22 +174,18 @@ export function Shell({
                 </div>
               );
             })}
-            {(guideHref || supportHref) && (
-              <div className="sidebar-group">
-                {guideHref && (
-                  <a href={guideHref} target="_blank" rel="noreferrer">
-                    <BookOpen size={18} aria-hidden="true" />
-                    Cómo se usa Crono US
-                  </a>
-                )}
-                {supportHref && (
-                  <a href={supportHref} target="_blank" rel="noreferrer">
-                    <MessageCircle size={18} aria-hidden="true" />
-                    Escribinos por WhatsApp
-                  </a>
-                )}
-              </div>
-            )}
+            <div className="sidebar-group">
+              <a href={appPath("/conoce?app")}>
+                <BookOpen size={18} aria-hidden="true" />
+                Conocé Crono US
+              </a>
+              {supportHref && (
+                <a href={supportHref} target="_blank" rel="noreferrer">
+                  <MessageCircle size={18} aria-hidden="true" />
+                  Escribinos por WhatsApp
+                </a>
+              )}
+            </div>
           </nav>
         </aside>
       )}
