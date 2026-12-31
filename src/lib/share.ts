@@ -19,8 +19,8 @@ export function whatsappShareUrl(input: {
 // WhatsApp. Only the display name travels; no recipient, email or id.
 export function linkRequestWhatsappUrl(displayName: string) {
   const name = displayName.trim();
-  const who = name ? `soy ${name}` : "tengo una cuenta en Crono US";
-  const text = `Hola, ${who}. Mi cuenta de Crono US todavía no está vinculada a mi persona del directorio. ¿Pueden vincularla para que pueda cargar mi disponibilidad?`;
+  const mine = name ? `soy ${name}. Ya tengo` : "tengo una";
+  const text = `Hola, ${mine} cuenta en Crono US, pero todavía no está unida a mi nombre en la lista de personas. ¿Me ayudan? Así puedo marcar los días que puedo servir.`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 

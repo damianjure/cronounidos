@@ -66,6 +66,10 @@ export type MailEnvelope = Pick<
   EmailJob,
   "requestId" | "recipient" | "sender" | "origin"
 >;
+const ask = "Contanos cómo salió la reunión. Toma un par de minutos.";
+// The form asks whom to tell with checkboxes (feedback-form.tsx); nobody types @.
+const privacy =
+  "Tu respuesta es privada: la leen solo vos y Admin, salvo que elijas avisarle a un equipo o a su Responsable.";
 export function sendFeedbackEmail(
   job: EmailJob,
   apiKey: string,
@@ -75,28 +79,18 @@ export function sendFeedbackEmail(
     job,
     {
       subject: "Te piden tu opinión",
-      text: `Tenés un pedido de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/bandeja?tab=responder#feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.\n\nElegir qué avisos recibir: ${job.origin}/cuenta?abrir=notificaciones`,
+      text: `${ask}\n\nResponder: ${job.origin}/bandeja?tab=responder#feedback\n\n${privacy}\n\nElegir qué avisos recibir: ${job.origin}/cuenta?abrir=notificaciones`,
       html: mailHtml({
-        preheader:
-          "Tenés un pedido de feedback sin responder. Toma un par de minutos.",
+        preheader: ask,
         kicker: "Feedback",
         title: "Te piden tu opinión",
-        blocks: [
-          {
-            kind: "p",
-            text: "Tenés un pedido de feedback pendiente. Ingresá con tu cuenta para responder.",
-          },
-          {
-            kind: "note",
-            title: "Tus respuestas son privadas.",
-            text: "Las leés vos y Admin. Si mencionás con @ a un Responsable o a un equipo, también esas personas.",
-          },
-        ],
+        blocks: [{ kind: "p", text: ask }],
         action: {
           kind: "button",
           label: "Responder",
           href: `${job.origin}/bandeja?tab=responder#feedback`,
         },
+        footnote: privacy,
         origin: job.origin,
       }),
     },

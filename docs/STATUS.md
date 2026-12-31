@@ -6,7 +6,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
 - **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218142200`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
-- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
+- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase (la versión nueva de esos cuatro falta cargarla a mano). En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -29,6 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Repaso de todos los mensajes** (sin migraciones ni permisos): en modo oscuro el logo ya no sale invertido y el botón se distingue; siete textos corregidos en correos y WhatsApp. Falta volver a cargar las cuatro plantillas de cuenta en Supabase y verlo en Gmail.
 - **31/12 · En vivo permite pedir el primer reemplazo a quien gestiona puestos. Bandeja espera una sesión aprobada para consultar el contador. Verificado con cuentas ficticias en Supabase aislado.**
 - **31/12 · Siete dependencias al día** (sin migraciones ni permisos): cliente de Supabase, íconos, piezas de botones y menús, y herramientas de prueba. TypeScript 7 queda para más adelante: `typescript-eslint` todavía no lo acepta.
 - **31/12 · Repositorio y documentos ordenados** (solo documentos): README nuevo, 18 documentos cerrados pasan al archivo, índice completo y enlaces rotos corregidos. Queda por decidir si el repositorio sigue público.

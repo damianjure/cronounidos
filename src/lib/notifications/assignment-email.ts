@@ -185,7 +185,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
       `«${title}» ahora es el ${when(m.date, m.time)}.${m.previousDate ? `\nAntes: ${when(m.previousDate, m.previousTime)}.` : ""}${task}\n\nRevisá si podés: ${responder}`,
     ],
     removed: [
-      "Cambio en tu participación",
+      "Ya no estás en este puesto",
       `Ya no estás${roles ? ` como ${roles}` : ""} en ${meeting}.\n\nPodés verlo en tu Bandeja: ${leer}`,
     ],
     planner_unavailable_response: [

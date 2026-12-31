@@ -2,12 +2,13 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (31/12/2026):** 222 abiertos: 8 en «Ahora», 7 por decidir, 130 de código, 53 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (31/12/2026):** 224 abiertos: 9 en «Ahora», 7 por decidir, 131 de código, 53 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
 ## Ahora
 
+- [ ] Correos corregidos: con el cambio ya publicado, volver a cargar en Supabase › Authentication › Emails las cuatro plantillas de `supabase/templates/` (los asuntos no cambian), y ver en Gmail, claro y oscuro, un correo de la app y uno de cuenta. Mirar ahí cuánto dura el enlace por correo («Email OTP Expiration»): el de contraseña dice 1 hora. (repaso de mensajes, 31/12/2026)
 - [ ] Presentación `/conoce` e invitación nueva (publicadas, con la plantilla del correo ya cargada en Supabase, 31/12/2026): borrar `HELP_GUIDE_URL` de Vercel (ya no se usa) y mirar en un celular real la tarjetita de WhatsApp y el botón «Compartir». (propietario, 31/12/2026)
 - [ ] Presentación `/conoce` en la computadora: que la primera pantalla pregunte «¿Dónde la vas a usar?», con «En el celular» y «En la computadora», y que la segunda opción muestre capturas anchas con sus textos. En un celular no pregunta. El diseño nuevo de computadora ya está (31/12/2026): se puede empezar, primero con boceto. (propietario, 31/12/2026)
 - [ ] Reunión de prueba para los testers (domingo 10/1/2027, 10:00, publicada en la app real; movida el 30/12/2026 desde el 3/1). Falta asignarle un puesto a cada uno, porque un integrante sin puesto no la ve. Al terminar, cancelarla y decidir si se borran los ejemplos que se cargaron: siete funciones de equipo, dos canciones, un mensaje y un anuncio. (testers, 27/12/2026)
@@ -45,7 +46,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 
 - **Falta:** no está en el código. **A medias:** una parte ya está; el cotejo dice qué queda. **Medir antes:** no se puede saber leyendo; reproducirlo o medirlo primero.
 - **Base:** necesita una migración. Dentro de una tanda van aparte de los cambios de pantalla, y las que cambian permisos pasan por `rls-reviewer`.
-- El número (C1 a C163) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C164.
+- El número (C1 a C164) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C165.
 
 | Tanda | Puntos | Con base |
 | --- | --- | --- |
@@ -60,7 +61,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
 | Tanda 10 · Música y Setlist | 7 | 4 |
 | Tanda 11 · Reuniones, calendario y escritorio | 5 | 0 |
-| Tanda 12 · Correo, cuenta y detalles sueltos | 14 | 0 |
+| Tanda 12 · Correo, cuenta y detalles sueltos | 15 | 0 |
 | Pedidos grandes: primero el diseño | 6 | 1 |
 
 ### Tanda 1 · Inicio: que diga lo que pasa
@@ -94,7 +95,7 @@ Un solo pase por el editor. Al publicar y al compartir el setlist hace falta lo 
 - [ ] **C15 · Falta** · Baja · Ensayo › «Equipos invitados» ofrece el equipo propio y responde «No se pudo completar la acción.» Visto una vez. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** El selector descarta a los ya invitados, pero no al equipo dueño del ensayo (`ensayo-invitations.tsx`).
 - [ ] **C122 · Falta** · Hoja de actividad › Personas: «Pedir puestos» mide 44 px pero se ve como texto común; no parece un enlace. (segunda tanda de las reglas únicas, 22/12/2026)
 - [ ] **C123 · Falta** · Nueva reunión: la flecha de la fila de una reunión habitual es mucho más chica que las demás flechas de fila. (segunda tanda de las reglas únicas, 22/12/2026)
-- [ ] **C163 · Falta** · Baja · Editor en celular: en la tarjeta de faltantes, «Faltan 4 responsables» y «No impiden publicar» quedan lado a lado y cada uno se corta en dos renglones (`.missing-card > summary`). Visto en la demostración; con boceto antes de tocarlo. (pruebas del editor, 31/12/2026)
+- [ ] **C164 · Falta** · Baja · Editor en celular: en la tarjeta de faltantes, «Faltan 4 responsables» y «No impiden publicar» quedan lado a lado y cada uno se corta en dos renglones (`.missing-card > summary`). Visto en la demostración; con boceto antes de tocarlo. (pruebas del editor, 31/12/2026)
 - [ ] **C3 · Medir antes** · Para quien no publica, la primera pantalla del editor no muestra actividades. (pasada por el cronograma, 12/12/2026) **Se cruza con** C43.
 - [ ] **C16 · Medir antes** · Baja · Actividad › Canciones: el buscador fijo tapa a medias las filas al desplazar. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** No se encontró un buscador fijo en esa pestaña: reproducirlo antes de tocar.
 - [ ] **C33 · Falta** · Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026) **Decidido 30/12/2026:** Sí: solo cuando falla el guardado, un aviso fijo abajo con «Reintentar». Si todo va bien no aparece nada.
@@ -235,6 +236,7 @@ Todas las pantallas en computadora ya están (31/12/2026), salvo lo de C119. Toc
 
 No se cruzan con las demás: sirven para completar una tanda corta. Toca: estilos, correo, Diagnóstico.
 
+- [ ] **C163 · Falta** · Quien ya fue invitado y crea su cuenta en `/registro` con contraseña entra una vez, pero esa contraseña no queda guardada: Supabase la descarta porque la cuenta ya existe sin confirmar, y después tiene que usar «Olvidé mi contraseña». Con Google no pasa. «Tu invitación vence» manda a esa pantalla. Probado con Supabase Auth 2.186 local. (repaso de mensajes, 31/12/2026)
 - [ ] **C160 · Falta** · Baja · Sin sesión, las pantallas de cuenta piden igual los números de la Bandeja y reciben un 401: un pedido de más, que no se ve. (ingreso nuevo, 28/12/2026)
 - [ ] **C147 · Falta** · Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material. (Recorrido como usuario, 20/12/2026)
 - [ ] **C132 · A medias** · La misma cosa se llama «Cronograma», «Programa» y «Vista del cronograma»; y el equipo se nombra «Programa» y «Coordinación»: el renombre a «Coordinación» es parcial, solo cambia la etiqueta en algunos lugares (`program-invites.ts:25`) y `teams.name` sigue «Programa» en las migraciones (verificado 05/12/2026). La pantalla ya se llama «Reuniones», pero «Cronograma» sigue en el título de la pestaña del navegador y en «Buscala en Cronograma.» (29/12/2026). (La reunión y Puestos, 04/12/2026; antes también en «Renombrar «Programa» a «Coordinación»», h:393, y en «Visual o de texto», 14/12/2026) **Cotejo 30/12/2026:** El título de la pestaña y «Buscala en Reuniones» ya están; queda «Programa» o «Coordinación» como nombre del equipo.

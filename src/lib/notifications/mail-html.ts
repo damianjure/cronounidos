@@ -1,7 +1,8 @@
 // HTML version of the notice emails, in the approved «Tinta» design
 // (DESIGN.md › Correos, mocks in docs/correos/). Gmail for Android shapes it:
 // tables only, background colors on the cells, no flex, no classes, and no
-// image but the logo, which has the name in text beside it.
+// image but the logo. Its dark mode also repaints colors: see `withLogo` and
+// `action`.
 // Mail clients take no CSS variables, so the approved mail palette is spelled
 // out here (DESIGN.md › Correos); tests/design-tokens.test.ts exempts this file.
 const INK = "#1b1b1f";
@@ -104,9 +105,11 @@ const cell = (bg: string, style: string, inner: string) =>
 const link = (href: string, text: string, extra = "") =>
   `<a href="${esc(href)}" style="color: ${INK}; text-decoration: underline; font-weight: 600;${extra}">${esc(text)}</a>`;
 
-// Empty alt: with images blocked, the text beside it already says the name.
+// The picture carries the name because of its width: Gmail for Android inverts
+// small pictures in dark mode (up to 64 px), and the ring alone came out black
+// on a white square. With images blocked, the alt says the name.
 const withLogo = (origin: string, text: string) =>
-  `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding: 0 10px 0 0; vertical-align: middle"><img src="${esc(origin)}/icons/mail-mark.png" width="24" height="28" alt="" style="display: block; border: 0"></td><td style="vertical-align: middle; color: ${ON_BAND}">${text}</td></tr></table>`;
+  `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding: 0; vertical-align: middle"><img src="${esc(origin)}/icons/mail-logo.png" width="104" height="28" alt="Crono US" style="display: block; border: 0"></td><td style="vertical-align: middle; color: ${ON_BAND}">${text}</td></tr></table>`;
 
 function block(b: MailBlock) {
   if (b.kind === "p")
@@ -177,11 +180,13 @@ function secondary(a: { label: string; href: string }) {
   )}</td></tr></table>`;
 }
 
+// The border is what shows the button in dark mode, where the ink fill stays
+// and the card turns almost as dark (1.1:1); Gmail lightens the border to 3.7:1.
 function action(a: NonNullable<MailHtmlInput["action"]>) {
   if (a.kind === "link")
     return `<p style="margin: 20px 0 0; font-size: 16px">${link(a.href, a.label)}</p>`;
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin-top: 20px"><tr><td>${table(
-    `<tr><td bgcolor="${INK}" align="center" style="background-color: ${INK}; border-radius: 8px;"><a href="${esc(a.href)}" style="text-align: center; color: ${ON_BAND}; text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px 8px; border-radius: 8px; display: block; background-color: ${INK}">${esc(a.label)}</a></td></tr>`,
+    `<tr><td bgcolor="${INK}" align="center" style="background-color: ${INK}; border-radius: 8px;"><a href="${esc(a.href)}" style="text-align: center; color: ${ON_BAND}; text-decoration: none; font-weight: 600; font-size: 16px; padding: 12px 8px; border: 2px solid ${OUTLINE}; border-radius: 8px; display: block; background-color: ${INK}">${esc(a.label)}</a></td></tr>`,
   )}</td></tr></table>`;
 }
 
@@ -199,7 +204,7 @@ export function mailHtml(m: MailHtmlInput) {
   const prefs = links.length ? `<br>${links.join(" · ")}` : "";
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(m.title)}</title></head><body style="margin:0;background:${PAGE};"><div style="display:none;max-height:0;overflow:hidden;">${esc(m.preheader)}</div><table role="presentation" align="center" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; max-width: 640px; width: 100%"><tr><td bgcolor="${PAGE}" style="margin: 0 auto; box-sizing: border-box; font-family: ${font}; color: ${INK}; background-color: ${PAGE}"><div style="padding: 24px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; margin-left: auto; margin-right: auto; max-width: 560px; width: 100%; border-radius: 16px"><tr><td bgcolor="${CARD}" style="border-radius: 16px; overflow: hidden; background-color: ${CARD}">${table(
-    `<tr><td bgcolor="${INK}" style="color: ${ON_BAND}; padding: 24px; border-radius: 16px 16px 0 0; background-color: ${INK}">${withLogo(m.origin, `<span style="font-size: 14px; opacity: 0.9; display: block">Crono US · ${esc(m.kicker)}</span>`)}<h1 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 12px">${esc(m.title)}</h1>${m.subtitle ? `<span style="font-size: 20px; display: block; margin-top: 4px">${esc(m.subtitle)}</span>` : ""}</td></tr>`,
+    `<tr><td bgcolor="${INK}" style="color: ${ON_BAND}; padding: 24px; border-radius: 16px 16px 0 0; background-color: ${INK}">${withLogo(m.origin, `<span style="font-size: 14px; opacity: 0.9; display: block">· ${esc(m.kicker)}</span>`)}<h1 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 12px">${esc(m.title)}</h1>${m.subtitle ? `<span style="font-size: 20px; display: block; margin-top: 4px">${esc(m.subtitle)}</span>` : ""}</td></tr>`,
     " border-radius: 16px 16px 0 0",
   )}<div style="padding: 4px 24px 24px">${m.blocks.map(block).join("")}${m.action ? action(m.action) : ""}${m.secondary ? secondary(m.secondary) : ""}${m.footnote ? `<p style="margin: 20px 0 0; font-size: 14px; line-height: 1.55; color: ${SOFT}">${esc(m.footnote)}</p>` : ""}</div></td></tr></table><div style="max-width: 560px; margin-left: auto; margin-right: auto; font-size: 14px; line-height: 1.5; color: ${SOFT}; text-align: center; margin-top: 20px">${esc(m.footer ?? "Te llega porque tenés una cuenta en Crono US.")}${prefs}</div></div></td></tr></table></body></html>`;
 }
