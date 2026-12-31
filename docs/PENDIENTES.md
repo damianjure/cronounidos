@@ -8,7 +8,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Ahora
 
-- [ ] Presentación `/conoce` e invitación nueva: cargar la plantilla `supabase/templates/invite.html` en Supabase después de publicar, borrar `HELP_GUIDE_URL` de Vercel (ya no se usa) y mirar en un celular real la tarjetita de WhatsApp y el botón «Compartir». (propietario, 31/12/2026)
+- [ ] Presentación `/conoce` e invitación nueva (publicadas, con la plantilla del correo ya cargada en Supabase, 31/12/2026): borrar `HELP_GUIDE_URL` de Vercel (ya no se usa) y mirar en un celular real la tarjetita de WhatsApp y el botón «Compartir». (propietario, 31/12/2026)
 - [ ] Reunión de prueba para los testers (domingo 3/1/2027, ya publicada en la app real): el propietario decidió moverla y falta que elija la fecha (29/12/2026). Asignarle un puesto a cada uno, porque un integrante sin puesto no la ve. Al terminar, cancelarla y decidir si se borran los ejemplos que se cargaron: siete funciones de equipo, dos canciones, un mensaje y un anuncio. (testers, 27/12/2026)
 - [ ] Marca propia: el logo ya está en la app (30/12/2026). Falta buscar marcas parecidas (en Argentina, en el INPI) antes de imprimir o pagar algo, y decidir si se registra. (opción 9 del lienzo de mejoras visuales, 07/12/2026; logo, 30/12/2026)
 - [ ] Logo en las cuentas de afuera: cambiar a mano la foto del WhatsApp de soporte y la del ingreso con Google. Hecho el 30/12/2026: las fotos de `avisos@` y `cuenta@unidos.digital`, vistas en Gmail en la computadora. Decidir además el «Logo» del PDF del programa: dice «Logo de la organización» y muestra el ícono de la app. (revisión de íconos pedida por el propietario, 30/12/2026)
