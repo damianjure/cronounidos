@@ -374,3 +374,60 @@ it("stops the batch when the provider rejects the key or the credit", async () =
       .map((c) => c[1].p_outcome),
   ).toEqual(["provider_blocked", "provider_blocked"]);
 });
+
+const declined: AssignmentMessage = {
+  ...base,
+  kind: "planner_unavailable_response",
+  person: "Martín Ficticio",
+  roles: ["Sonido · Consola"],
+};
+const assignmentId = "90000000-0000-4000-8000-000000000500";
+const choice = `${origin}/cronograma/${base.meetingId}/personas?asignar=${assignmentId}`;
+
+it("«no puede» names who is free that day and opens the choice", () => {
+  const mail = assignmentMail(
+    {
+      ...declined,
+      replacement: {
+        assignmentId,
+        people: [
+          { name: "Pablo Ríos", role: "Consola", answer: "can", times: 1 },
+          { name: "Sofía Herrera", answer: "none", times: 3 },
+        ],
+        more: 2,
+      },
+    },
+    origin,
+  );
+  for (const part of [mail.text, mail.html.replaceAll("\u00a0", " ")]) {
+    expect(part).toContain("Pablo Ríos");
+    expect(part).toContain("Hace Consola · Dijo que puede · 1 vez este mes");
+    expect(part).toContain("3 veces este mes");
+    expect(part).not.toContain("undefined");
+    expect(part).toContain("Y 2 personas más.");
+    expect(part).toContain(choice);
+  }
+  expect(mail.html).toContain("Elegir reemplazo");
+});
+
+it("«no puede» says so when nobody is free", () => {
+  const mail = assignmentMail(
+    { ...declined, replacement: { assignmentId, people: [], more: 0 } },
+    origin,
+  );
+  for (const part of [mail.text, mail.html]) {
+    expect(part).toContain(
+      "No encontramos a nadie libre en el equipo ese día.",
+    );
+    expect(part).not.toMatch(/libres ese día/i);
+    expect(part).toContain(choice);
+  }
+});
+
+it("«no puede» without the list stays as it was", () => {
+  const mail = assignmentMail(declined, origin);
+  expect(mail.html).toContain("Buscar reemplazo");
+  expect(mail.html).not.toContain("LIBRES");
+  expect(mail.text).toContain(`${origin}/bandeja?tab=responder`);
+  expect(mail.text).not.toContain("asignar=");
+});
