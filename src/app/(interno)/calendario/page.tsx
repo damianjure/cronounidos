@@ -88,11 +88,7 @@ export default async function Calendar({
           </Link>
           <div className="page-heading">
             <h1>Reuniones</h1>
-            <MeetingViews
-              current="calendario"
-              month={month}
-              coverage={false}
-            />
+            <MeetingViews current="calendario" month={month} coverage={false} />
           </div>
           {feeds && (
             <CalendarSubscription
