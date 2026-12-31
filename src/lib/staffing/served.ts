@@ -41,6 +41,8 @@ export async function loadServed(
         .in("assignments.meeting_required_positions.team_id", teamIds)
         .eq("assignments.status", "confirmed")
         .is("assignments.replaced_by_id", null)
+        // Nobody served in a meeting that did not take place.
+        .neq("status", "cancelled")
         .gte("date", since)
         .lt("date", day),
     ["id"],

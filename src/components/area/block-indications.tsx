@@ -1,6 +1,7 @@
 import { ActivityDot } from "@/components/activity-capsule";
 import { SideForm } from "@/components/side-form";
 import { SubmitButton } from "@/components/submit-button";
+import { TeamBlockList } from "@/components/team/team-desk";
 import { messages } from "@/components/area/area-messages";
 import type { indicationRows } from "@/lib/area-prep";
 import type { z } from "zod";
@@ -30,27 +31,31 @@ export function BlockIndications({
           No pudimos cargar las indicaciones.
         </p>
       ) : (
-        <ul className="member-list">
-          {blocks.data.map((block) => {
+        <TeamBlockList
+          items={blocks.data.map((block) => {
             const general = indications.data.find(
               (i) => i.blockKey === block.blockKey && i.teamId === null,
             );
             const own = indications.data.find(
               (i) => i.blockKey === block.blockKey && i.teamId === team,
             );
-            return (
-              <li
-                key={block.blockKey}
-                id={`bloque-${block.blockKey}`}
-                className="block-fold"
-              >
-                <details open={block.blockKey === savedBlock || undefined}>
+            return {
+              key: block.blockKey,
+              hasText: Boolean(general || own),
+              saved: block.blockKey === savedBlock,
+              children: (
+                <>
                   <summary>
                     <ActivityDot name={block.name} />
                     <span>{block.name}</span>
                     {own && (
                       <span className="st" data-tone="neutral">
                         Con indicación
+                      </span>
+                    )}
+                    {own && (
+                      <span className="wide-only block-fold-text">
+                        {own.body}
                       </span>
                     )}
                   </summary>
@@ -114,11 +119,11 @@ export function BlockIndications({
                       )}
                     </p>
                   )}
-                </details>
-              </li>
-            );
+                </>
+              ),
+            };
           })}
-        </ul>
+        />
       )}
     </section>
   );

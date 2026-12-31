@@ -1,1 +1,101 @@
-/* «Equipo» on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md). */
+/* «Equipo» on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md): the team's
+   part of the programme, then posts, preparation and notes side by side. A
+   phone draws none of it: the columns do not exist there. */
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .team-desk { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 9fr) minmax(0, 7fr); gap: var(--space-3) var(--space-5); align-items: start; }
+  .shell:not([data-preview="mobile"]) .team-desk > * { grid-column: 1 / -1; min-width: 0; margin-block: 0; }
+  .shell:not([data-preview="mobile"]) .team-desk > .team-desk-posts { grid-column: 1; }
+  .shell:not([data-preview="mobile"]) .team-desk > .team-desk-prep { grid-column: 2; }
+  .shell:not([data-preview="mobile"]) .team-desk > .team-desk-notes { grid-column: 3; }
+
+  /* The row of the title: the picker sits beside the team's name. */
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-desk-heading]:has(~ .team-desk) { justify-content: flex-start; }
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading] .area-picker { flex-wrap: nowrap; min-width: 0; margin: 0; }
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading] .area-picker select { max-width: 320px; border-radius: var(--radius); }
+
+  /* The dark card. The head and bar of a phone leave; the band takes over. */
+  .shell:not([data-preview="mobile"]) .team-desk .team-meeting { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); }
+  .shell:not([data-preview="mobile"]) .team-desk .team-meeting > .st { align-self: start; margin: 0; }
+  .shell:not([data-preview="mobile"]) .team-desk .team-meeting > p { margin: 0; }
+  .team-band { order: -1; min-width: 0; }
+  .team-band-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
+  .main .team-band-head p { margin: 0; color: var(--muted); }
+  .main .team-band-head .team-band-total { color: var(--text); font-size: var(--text-xl); font-weight: var(--weight-heavy); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+  .main .team-band-head .button { border-color: var(--text); background: var(--text); color: var(--primary-text); }
+  .team-band .desk-band > [data-team="none"] { --k-solid: var(--line); }
+  .team-band .desk-band > [data-team="none"] { color: var(--text); }
+  .team-band-loading { height: 152px; border-radius: var(--radius-sm); background: var(--wash); }
+
+  /* The three column titles share one line. */
+  .shell:not([data-preview="mobile"]) .team-desk :is(.section-heading, .area-blocks > h2, .team-who > h2) { margin: var(--space-2) 0 0; padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); font-size: var(--text-section); font-weight: var(--weight-heavy); line-height: var(--leading-compact); }
+  .shell:not([data-preview="mobile"]) .team-desk :is(.team-desk-prep, .team-desk-notes) > .panel { margin: var(--space-2) 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .shell:not([data-preview="mobile"]) .team-desk .team-desk-prep > .panel.home-step { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--emphasis-bg); }
+  .shell:not([data-preview="mobile"]) .team-desk .home-step h2 { margin: 0; font-size: var(--text-md); }
+  .shell:not([data-preview="mobile"]) .team-desk .home-step p { margin: 0; }
+
+  /* Posts. */
+  .team-desk-rows { margin: 0; padding: 0; list-style: none; }
+  .team-desk-rows > li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; min-height: 62px; padding-block: var(--space-2); border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--space-7) + var(--space-6)); }
+  .team-desk-rows > li > span:nth-child(2) strong { line-height: var(--leading-snug); }
+  .team-desk-rows > li > span:nth-child(2) { display: grid; min-width: 0; overflow-wrap: anywhere; }
+  .team-desk-rows small { color: var(--muted); font-size: var(--text-sm); }
+  .team-desk-vacant { width: 36px; height: 36px; box-sizing: border-box; border: 1px dashed var(--coverage-red-fg); border-radius: var(--radius-pill); }
+  .team-desk-rows > li[data-state="optional"] .team-desk-vacant { border-color: var(--muted); }
+  .team-desk-end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); }
+  .team-desk-end .position-actions { margin: 0; }
+  .main .team-desk-end :is(.position-actions button, a.button) { min-height: 44px; padding-inline: var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-sm); }
+  .main .team-desk-rows > li[data-state="empty"] .team-desk-end .position-actions button { border: 1px dashed currentColor; color: var(--coverage-red-fg); }
+  .shell:not([data-preview="mobile"]) .team-desk .team-desk-posts .team-ready-form { margin-block: var(--space-3) 0; }
+
+  /* Preparation: the state, then one row per task. */
+  .shell:not([data-preview="mobile"]) .team-desk .team-desk-prep > .tap-list { margin: var(--space-3) 0 0; }
+  .shell:not([data-preview="mobile"]) .team-desk .area-state { display: grid; gap: var(--space-2); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-state > * { margin: 0; }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks:not(.area-proposals) > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks:not(.area-proposals) .member-list > li { position: relative; padding: var(--space-3) 0 var(--space-3) var(--space-7); border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--space-7) + var(--space-6)); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks .member-list > li > h3 { margin: 0; font-size: var(--text-md); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks .member-list > li > p { display: inline; margin: 0 var(--space-2) 0 0; font-size: var(--text-sm); }
+  .team-desk .area-tasks h3 > .st:nth-of-type(2)[data-tone="neutral"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks:not(.area-proposals) .member-list > li:not([data-check])::before, .team-desk .area-task-close button::before { content: ""; display: grid; place-items: center; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--text); border-radius: var(--radius-pill); color: var(--text); font-size: var(--text-sm); line-height: var(--leading-flat); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks:not(.area-proposals) .member-list > li:not([data-check])::before { position: absolute; top: var(--space-3); left: var(--space-2); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks .member-list > li[data-done]:not([data-check])::before, .team-desk li[data-done] .area-task-close button::before { content: "✓"; }
+  .shell:not([data-preview="mobile"]) .team-desk .area-task-close { position: absolute; top: var(--space-1); left: 0; margin: 0; }
+  .main .team-desk .area-task-close button { position: relative; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; border: 0; background: none; color: transparent; white-space: nowrap; }
+  .main .team-desk .area-task-close button::before { position: absolute; inset: 0; margin: auto; }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks > details { margin-top: var(--space-3); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks > details > summary { justify-content: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-3); border: 1px solid var(--control); border-radius: var(--radius); font-weight: var(--weight-strong); }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks > details:not([open]) > summary::before { content: "+"; }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks > details > summary::after { content: none; }
+
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks .member-list li > details.task-fold { margin: 0; border: 0; }
+  .shell:not([data-preview="mobile"]) .team-desk .area-tasks .task-fold > summary { justify-content: flex-start; gap: var(--space-2); color: var(--muted); font-size: var(--text-sm); }
+
+  /* Indications: the team's own text under each activity. */
+  .shell:not([data-preview="mobile"]) .team-desk .area-blocks .block-fold > details > summary { flex-wrap: wrap; }
+  .shell:not([data-preview="mobile"]) .team-desk .area-blocks summary > .st { display: none; }
+  .shell:not([data-preview="mobile"]) .team-desk .block-fold-text { order: 1; flex-basis: 100%; color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+
+  /* Who can. */
+  .shell:not([data-preview="mobile"]) .team-desk .team-who { margin-top: var(--space-5); }
+  .team-who table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .team-who :is(th, td) { padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  .team-who thead th { font-variant-numeric: tabular-nums; }
+  .team-who tbody th { font-weight: var(--weight-regular); text-align: start; }
+  .team-who th small { color: var(--muted); font-size: var(--text-sm); white-space: nowrap; }
+  .team-who td[data-cell="none"] { color: var(--muted); }
+  .team-who table { table-layout: fixed; }
+  .team-who thead th:not(:first-child) { width: var(--space-7); }
+  .team-who > details > summary { display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--text-sm); cursor: pointer; }
+
+  /* «El equipo»: the three pages side by side. */
+  .shell:not([data-preview="mobile"]) .main .team-desk ~ .tap-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shell:not([data-preview="mobile"]) .main .team-desk ~ .tap-list > * { border-top: 0; }
+
+  /* The picker is in the row of the title there. */
+  .shell:not([data-preview="mobile"]) .main > .page-heading:has(.area-picker) ~ .team-desk .team-change { display: none; }
+
+  /* The team's own pages: way back, title and tabs in the row; one column. */
+  .shell:not([data-preview="mobile"]) .main > .page-heading.team-page-heading[data-desk-heading] { justify-content: flex-start; }
+  .shell:not([data-preview="mobile"]) .team-page-heading > .icon-button { flex: none; width: 44px; height: 44px; }
+  .shell:not([data-preview="mobile"]) .main:has(> .team-page-heading) > :not(.page-heading) { max-width: 880px; }
+}
