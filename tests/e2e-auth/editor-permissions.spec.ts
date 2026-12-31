@@ -59,6 +59,12 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
       .trim()
       .split("\n")
       .pop()!;
+    // Archived below while the approval page is open: that page is then old.
+    const oldTeam = `Equipo E2E ${userId.slice(0, 8)}`;
+    expect(
+      (await service.from("teams").insert({ org_id: org, name: oldTeam }))
+        .error,
+    ).toBeNull();
     await page.goto("/personas?view=por-aprobar");
     await expect(page).toHaveURL(/\/ingresar\?volver=/);
     await expect(
@@ -81,9 +87,32 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     const approve = page.getByRole("button", { name: "Aprobar", exact: true });
     await approve.click();
     await expect(page.getByText("Elegí al menos un equipo")).toBeVisible();
-    await page
-      .getByRole("group", { name: "¿En qué equipo sirve?" })
+    const teams = page.getByRole("group", { name: "¿En qué equipo sirve?" });
+    const old = teams.getByRole("button", { name: oldTeam, exact: true });
+    await old.click();
+    expect(
+      (
+        await service
+          .from("teams")
+          .update({ active: false })
+          .eq("org_id", org)
+          .eq("name", oldTeam)
+      ).error,
+    ).toBeNull();
+    // The page still counts that team; the server does not.
+    await approve.click();
+    await expect(page.getByText("Elegí al menos un equipo")).toBeVisible();
+    const waiting = await service
+      .from("memberships")
+      .select("status")
+      .eq("org_id", org)
+      .eq("user_id", userId)
+      .single();
+    expect(waiting.data?.status).toBe("pending");
+    await old.click();
+    await teams
       .getByRole("button")
+      .filter({ hasNotText: oldTeam })
       .first()
       .click();
     await approve.click();
@@ -193,7 +222,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
         "ON_ERROR_STOP=1",
         "-q",
         "-c",
-        `begin;delete from public.permission_grants where org_id='${org}' and subject_user_id='${userId}';delete from public.memberships where org_id='${org}' and user_id='${userId}';commit;`,
+        `begin;delete from public.permission_grants where org_id='${org}' and subject_user_id='${userId}';delete from public.memberships where org_id='${org}' and user_id='${userId}';delete from public.teams where org_id='${org}' and name='Equipo E2E ${userId.slice(0, 8)}';commit;`,
       ],
       { stdio: "pipe" },
     );

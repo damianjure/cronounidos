@@ -18,6 +18,38 @@ function expectedRoles(raw: FormDataEntryValue | null) {
   }
 }
 
+/**
+ * Whether this save would let a waiting account in with no active team. The
+ * status and the teams come from the database, not from the page: it may be
+ * old. Null when they cannot be read.
+ */
+async function approvesWithNothing(
+  c: Awaited<ReturnType<typeof requireAdmin>>,
+  orgId: string,
+  userId: string,
+  areas: { team: string }[],
+) {
+  const [account, active] = await Promise.all([
+    c
+      .from("memberships")
+      .select("status")
+      .eq("org_id", orgId)
+      .eq("user_id", userId)
+      .maybeSingle(),
+    c
+      .from("teams")
+      .select("id")
+      .eq("org_id", orgId)
+      .eq("active", true)
+      .in(
+        "id",
+        areas.map((a) => a.team),
+      ),
+  ]);
+  if (account.error || active.error) return null;
+  return account.data?.status === "pending" && active.data.length === 0;
+}
+
 /** Admin «ficha»: approves, links the directory person and sets area/special roles atomically. */
 export async function saveMemberAccess(form: FormData) {
   const areas: Record<string, string> = {};
@@ -41,14 +73,13 @@ export async function saveMemberAccess(form: FormData) {
     );
   }
   const p = parsed.data;
-  if (
-    form.get("approving") === "1" &&
-    p.areas.length === 0 &&
-    !p.special &&
-    !p.pastor
-  )
-    return { message: NO_ACCESS_CHOSEN };
   const c = await requireAdmin(p.orgId);
+  const ficha = fichaPath(p.personId ?? null, p.userId);
+  if (!p.special && !p.pastor) {
+    const nothing = await approvesWithNothing(c, p.orgId, p.userId, p.areas);
+    if (nothing === null) redirect(withFlag(ficha, "error=ficha"));
+    if (nothing) return { message: NO_ACCESS_CHOSEN };
+  }
   // ADM-2: the form says which roles it was built from; if they changed since,
   // the save is refused instead of silently deleting the newer role.
   const expected = expectedRoles(form.get("expected"));
@@ -75,7 +106,6 @@ export async function saveMemberAccess(form: FormData) {
           ...args,
           p_expected: expected,
         });
-  const ficha = fichaPath(p.personId ?? null, p.userId);
   if (error)
     redirect(
       withFlag(

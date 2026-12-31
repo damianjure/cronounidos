@@ -134,7 +134,6 @@ it("a new account is asked only for its team; the rest is folded", async () => {
     expect(html).toMatch(/<button[^>]*>Rechazar<\/button>/);
     // Nothing is chosen for them: approving now is refused (see the action).
     expect(html).not.toContain('name="area:');
-    expect(html).toContain('name="approving" value="1"');
     const more = html.indexOf("<summary>Más opciones</summary>");
     expect(more).toBeGreaterThan(html.indexOf(">Aprobar<"));
     for (const text of ["> Admin<", "Pastor", "Unir con alguien ya cargado"])

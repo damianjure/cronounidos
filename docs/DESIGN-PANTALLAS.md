@@ -321,7 +321,7 @@ Aprobado por el propietario sobre el antes y después. Vale para la cuenta que e
 - **Una pregunta:** «¿En qué equipo sirve?», con los equipos como botones que se marcan. Entra como Integrante. Debajo, «Aprobar» y «Rechazar», a todo el ancho.
 - **Si ya hay alguien cargado sin cuenta** con el mismo nombre o correo, primero pregunta «¿Es Ana Ficticia, de Sonido?». «Sí, aprobar» la une a su ficha y la deja entrar con sus equipos. Si no tiene equipo, o es de Coordinación (que da permisos), el sí lleva a la pregunta del equipo antes de aprobar. «No, es otra persona» muestra los equipos.
 - **«Más opciones», cerrado:** Responsable de cada equipo marcado (en Coordinación, «Coordinador de reunión»), Admin, Pastor y «Unir con alguien ya cargado».
-- **No se aprueba a nadie sin nada:** hace falta un equipo o un rol. Lo dice en la pantalla y lo exige el servidor.
+- **No se aprueba a nadie sin nada:** hace falta un equipo o un rol. Lo dice en la pantalla y lo exige el servidor, que mira en la base si la cuenta espera aprobación y si el equipo sigue activo: un equipo archivado no alcanza.
 - El mismo formulario, con «Guardar acceso», atiende la cuenta aprobada que todavía no tiene ficha. «Avanzado» no aparece antes de aprobar.
 
 En Diagnóstico, «Correos con problema» es un pliegue con una lista de dos renglones por correo (qué y para quién; qué pasó y cuándo), no una tabla: a 360 px la fecha quedaba cortada. Solo aparece si hay alguno.

@@ -338,6 +338,7 @@ Decidido el 15/12/2026: lo que solo importa al sumar una segunda iglesia queda p
 
 - [ ] Baja · `accessContext.membership` no filtra por organización (baja, aviso de la revisión): sin acotar a ACCESS_REQUEST_ORG_SLUG. (h:640) (Arreglos antes de seguir con el teléfono, 18/11/2026)
   - Unido el 26/12/2026: la lectura de avisos tampoco filtra por iglesia; quien esté en dos vería los suyos de ambas.
+  - Unido el 31/12/2026: «Correos con problema» (Diagnóstico) tampoco separa por iglesia: el Admin de una vería los correos fallidos de alguien que está en dos, sin direcciones ni contenido. El propietario decidió no hacerlo ahora.
   - Repetido en otra sección: (ownMembership sin org; baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, aplicada en producción). (h:788) (Verificación contra el código, 20/11/2026)
 - [ ] Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14): ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace antes de sumar una segunda iglesia; con una sola no protege a nadie. (h:168) (primera carga 12/11/2026, §4)
 

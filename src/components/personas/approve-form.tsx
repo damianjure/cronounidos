@@ -136,7 +136,6 @@ export function ApproveForm({
           value={JSON.stringify(savedLevels)}
         />
         <input type="hidden" name="expectedSpecial" value={special ?? ""} />
-        {pending && <input type="hidden" name="approving" value="1" />}
         <input type="hidden" name="personId" value={personId} />
         {chosen.map((t) => (
           <input
