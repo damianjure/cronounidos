@@ -23,8 +23,15 @@ it("the person's file wraps its selects in .field and its checkboxes in .check-r
     "utf8",
   );
   expect(personLink.match(/<label className="field">/g)).toHaveLength(1);
-  // «Es otra persona».
-  expect(personLink.match(/<label className="check-row">/g)).toHaveLength(1);
+  // A new account: each chosen team's level, «Admin» and «Pastor».
+  const approve = readFileSync(
+    "src/components/personas/approve-form.tsx",
+    "utf8",
+  );
+  expect(approve.match(/<label className="field">/g)).toHaveLength(1);
+  expect(
+    approve.match(/<label (key=\{t\.id\} )?className="check-row">/g),
+  ).toHaveLength(3);
   const roleSelect = readFileSync(
     "src/components/personas/role-select.tsx",
     "utf8",
