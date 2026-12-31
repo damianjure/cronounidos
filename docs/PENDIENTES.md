@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (31/12/2026):** 224 abiertos: 9 en «Ahora», 7 por decidir, 131 de código, 53 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (31/12/2026):** 225 abiertos: 9 en «Ahora», 7 por decidir, 132 de código, 53 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -46,7 +46,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 
 - **Falta:** no está en el código. **A medias:** una parte ya está; el cotejo dice qué queda. **Medir antes:** no se puede saber leyendo; reproducirlo o medirlo primero.
 - **Base:** necesita una migración. Dentro de una tanda van aparte de los cambios de pantalla, y las que cambian permisos pasan por `rls-reviewer`.
-- El número (C1 a C164) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C165.
+- El número (C1 a C165) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C166.
 
 | Tanda | Puntos | Con base |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda 5 · Personas de la reunión y disponibilidad | 16 | 6 |
 | Tanda 6 · Bandeja y avisos | 10 | 7 |
 | Tanda 7 · En vivo | 7 | 2 |
-| Tanda 8 · Equipos, personas y permisos | 13 | 13 |
+| Tanda 8 · Equipos, personas y permisos | 14 | 13 |
 | Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
 | Tanda 10 · Música y Setlist | 7 | 4 |
 | Tanda 11 · Reuniones, calendario y escritorio | 5 | 0 |
@@ -196,6 +196,7 @@ Cambia permisos: va sola, con `rls-reviewer`. C80 y C81 son la misma marca de Re
 - [ ] **C70 · Falta · base** · Baja · `offer_days` y `remove_offered_day` quedaron sin uso en la app: retirarles el permiso en una migración; ya se puede, #582 se publicó el 22/12/2026. (Mi servicio, 21/12/2026) **Cotejo 30/12/2026:** Confirmado sin uso en la app; hay pruebas que las llaman.
 - [ ] **C66 · Falta · base** · Baja · «Enlace para esta persona» no compara el correo de la cuenta que entra con el correo guardado en la ficha: si son distintos, entra igual. Decidir si avisa o lo rechaza. (deudas de permisos, 24/12/2026) **Decidido 30/12/2026:** Entra igual, y se avisa a quien invitó que el correo es distinto al de la ficha.
 - [ ] **C74 · Falta · base** · Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404). (Lo del nombre del predicador quedó resuelto con `20270105090000`.) (auditoría de permisos del 10/12/2026) **Decidido 30/12/2026:** Sí: el Responsable de Multimedia abre los archivos de todas las actividades de una reunión en la que sirve su equipo. No los de otras reuniones ni los de ensayos privados.
+- [ ] **C165 · Falta** · «Personas › Equipos» consulta los permisos equipo por equipo, todos a la vez (`personas/page.tsx`). En la base de prueba, con más de 40 equipos, dos veces la página mostró «No pudimos cargar esta página» al crear uno; al repetirlo cuatro veces no volvió a pasar. Falta confirmar si es por la carga y pedirlos en una sola consulta. (suite de navegador, 31/12/2026)
 
 ### Tanda 9 · Privacidad: predicador oculto y reuniones privadas
 
