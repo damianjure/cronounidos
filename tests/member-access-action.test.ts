@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
   rpc: vi.fn(),
@@ -212,4 +212,43 @@ it("saves nothing when the account's status cannot be read", async () => {
     `redirect:/personas/${user}?cuenta=1&error=ficha`,
   );
   expect(m.rpc).not.toHaveBeenCalled();
+});
+
+describe("a refused or suspended account coming back", () => {
+  const coming = (...teams: string[]) => {
+    const f = onlyTeams(...teams);
+    f.set("readmit", "1");
+    f.set("expected", "{}");
+    f.set("expectedSpecial", "");
+    return f;
+  };
+  it("is approved with its team in one call", async () => {
+    m.status = "suspended";
+    await expect(saveMemberAccess(coming(team))).rejects.toThrow("ok=ficha");
+    expect(m.rpc.mock.calls).toEqual([
+      [
+        "readmit_member_access",
+        expect.objectContaining({
+          p_user: user,
+          p_areas: [{ team, level: "collaborator" }],
+          p_expected: {},
+          p_expected_special: null,
+        }),
+      ],
+    ]);
+  });
+  it("is refused with nothing", async () => {
+    m.status = "suspended";
+    expect(await saveMemberAccess(coming())).toEqual(refused);
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
+  it("does not come back through a page that only saved roles", async () => {
+    m.status = "suspended";
+    const old = coming(team);
+    old.delete("readmit");
+    await expect(saveMemberAccess(old)).rejects.toThrow("redirect:");
+    expect(m.rpc.mock.calls.map(([name]) => name)).toEqual([
+      "save_member_access_guarded",
+    ]);
+  });
 });

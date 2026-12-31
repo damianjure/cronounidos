@@ -195,7 +195,7 @@ export default async function Ficha({
       // Through the membership: an unlinked profile has no organization yet.
       a.client
         .from("memberships")
-        .select("status,profiles(display_name)")
+        .select("status,rejected_at,profiles(display_name)")
         .eq("org_id", a.orgId)
         .eq("user_id", id)
         .maybeSingle(),
@@ -223,7 +223,7 @@ export default async function Ficha({
             <h1>{name || "Cuenta sin persona vinculada"}</h1>
             {name && (
               <p className="muted">
-                {member.data?.status === "pending"
+                {member.data?.status === "pending" || member.data?.rejected_at
                   ? "Entró sin invitación"
                   : "Sin persona vinculada"}
               </p>

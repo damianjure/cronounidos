@@ -234,6 +234,14 @@ export async function AccessBlock({
     .filter((t) => t.level !== "");
   const currentSpecial =
     (special.data?.role as SpecialRole | undefined) ?? null;
+  // Refused, or suspended with nothing left: there is no access to bring back,
+  // so it comes in like a new account, choosing its team. With a role in an
+  // active team, or Admin or Pastor, one tap brings it back as it was.
+  const readmit =
+    status === "suspended" &&
+    !currentSpecial &&
+    !pastor.data &&
+    !activeTeams.some((t) => areaRoles.data?.some((r) => r.team_id === t.id));
   // Approved and linked: the roles are edited in «Equipos», so this form only
   // carries them along. Pending or unlinked accounts choose their team here.
   const unified = status === "approved" && Boolean(profile?.person_id);
@@ -254,6 +262,20 @@ export async function AccessBlock({
   ]);
   const levels = Object.fromEntries(
     (areaRoles.data ?? []).map((r) => [r.team_id, r.level as AreaLevel]),
+  );
+  // A failed read only hides it: the account can be approved anyway.
+  const leaveAsIs = status === "suspended" && Boolean(review.data?.length) && (
+    <form action={dismissAccountReview}>
+      <input type="hidden" name="orgId" value={orgId} />
+      <input type="hidden" name="userId" value={userId} />
+      <input type="hidden" name="ret" value={ret} />
+      <SubmitButton
+        variant="outline"
+        className={readmit || rejectedAt ? "w-full" : undefined}
+      >
+        Dejarla como está
+      </SubmitButton>
+    </form>
   );
   return (
     <section className="panel personas-block" aria-label="Acceso">
@@ -281,7 +303,7 @@ export async function AccessBlock({
       {!unified && profile?.phone && (
         <p className="muted">Teléfono: {profile.phone}</p>
       )}
-      {status === "suspended" ? (
+      {status === "suspended" && !readmit ? (
         <p className="muted">
           {rejectedAt
             ? "Para darle roles, primero aprobá la cuenta."
@@ -330,7 +352,8 @@ export async function AccessBlock({
           action={saveMemberAccess}
           orgId={orgId}
           userId={userId}
-          pending={pending}
+          entering={pending || readmit}
+          readmit={readmit}
           teams={activeTeams}
           levels={levels}
           special={currentSpecial}
@@ -348,6 +371,7 @@ export async function AccessBlock({
               className="w-full"
             />
           )}
+          {readmit && leaveAsIs}
         </ApproveForm>
       )}
       {userId !== viewerId && status === "approved" && (
@@ -368,7 +392,7 @@ export async function AccessBlock({
           <p className="muted">No borra la cuenta ni la persona.</p>
         </ConfirmForm>
       )}
-      {status === "suspended" && (
+      {status === "suspended" && !readmit && (
         <form action={approveMember}>
           <input type="hidden" name="orgId" value={orgId} />
           <input type="hidden" name="userId" value={userId} />
@@ -382,20 +406,7 @@ export async function AccessBlock({
           )}
         </form>
       )}
-      {/* A failed read only hides it: the account can be approved anyway. */}
-      {status === "suspended" && Boolean(review.data?.length) && (
-        <form action={dismissAccountReview}>
-          <input type="hidden" name="orgId" value={orgId} />
-          <input type="hidden" name="userId" value={userId} />
-          <input type="hidden" name="ret" value={ret} />
-          <SubmitButton
-            variant="outline"
-            className={rejectedAt ? "w-full" : undefined}
-          >
-            Dejarla como está
-          </SubmitButton>
-        </form>
-      )}
+      {!readmit && leaveAsIs}
       {/* Not let in yet: nothing to fine-tune. A refused account has it. */}
       {(!pending || deletePerson) && (
         <details className="personas-advanced">

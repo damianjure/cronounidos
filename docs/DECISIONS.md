@@ -5,7 +5,7 @@
 El propietario no entendía por qué, para habilitar a alguien, la app pedía «Persona del directorio» y «Nivel en cada equipo». Aprobó el antes y después («Sí, construila»).
 
 - Quien entra sin invitación se aprueba eligiendo su equipo, como Integrante. Responsable, Admin y Pastor quedan en «Más opciones».
-- Aprobar exige al menos un equipo o un rol. Antes se podía aprobar a alguien sin nada.
+- Aprobar exige al menos un equipo o un rol. Antes se podía aprobar a alguien sin nada. Desde el 31/12/2026 vale también al volver a habilitar una cuenta no aprobada o suspendida que no conserva equipo ni rol.
 - Si ya hay una persona cargada con el mismo nombre o correo, se pregunta antes de aprobar, para no duplicarla.
 - No cambia: la invitación sigue siendo la aprobación, y solo Admin aprueba cuentas.
 

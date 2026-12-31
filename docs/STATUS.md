@@ -5,7 +5,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141800`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141900`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -30,7 +30,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
-- **30/12 · Aprobar una cuenta con una sola pregunta** (sin migraciones): se elige el equipo y se aprueba; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
+- **30/12 · Aprobar una cuenta con una sola pregunta** (migración `20270218141900`): se elige el equipo y se aprueba, también al volver a habilitar una cuenta que no conserva nada; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
 - **30/12 · Qué correos fallaron, en Diagnóstico** (migración `20270218141800`, solo lectura para Admin): la pantalla lista cuáles son, para quién y qué pasó, sin direcciones. Falta una falla real.
 - **30/12 · Cinco detalles de los correos** (sin migraciones ni permisos): el recordatorio a quien no respondió ya dice de qué reunión es, y todos hablan de «puesto» y de «Admin». Las tres plantillas de cuenta que cambiaron ya están cargadas en Supabase. Falta verlos en Gmail.
 - **30/12 · Bloqueo de contraseñas filtradas en Supabase** (sin cambios en la app): con el plan Pro, Supabase también rechaza las contraseñas que aparecieron en filtraciones, además del control que ya hacía la app.

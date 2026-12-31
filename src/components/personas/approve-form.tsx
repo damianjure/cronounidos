@@ -27,7 +27,8 @@ export function ApproveForm({
   action,
   orgId,
   userId,
-  pending,
+  entering,
+  readmit = false,
   teams,
   levels: savedLevels,
   special,
@@ -41,8 +42,10 @@ export function ApproveForm({
   action: (form: FormData) => Promise<FormResult | void>;
   orgId: string;
   userId: string;
-  /** Still waiting: something has to be chosen before letting it in. */
-  pending: boolean;
+  /** Not in yet: something has to be chosen before letting it in. */
+  entering: boolean;
+  /** It was refused or suspended, and comes back with what is chosen here. */
+  readmit?: boolean;
   teams: Team[];
   /** Roles the account already has, archived teams included. */
   levels: Levels;
@@ -54,7 +57,7 @@ export function ApproveForm({
   /** The directory person it is already linked to. */
   linked: string | null;
   matches: Match[];
-  /** «Rechazar», right under «Aprobar». */
+  /** «Rechazar» or «Dejarla como está», right under «Aprobar». */
   children?: ReactNode;
 }) {
   const form = useRef<HTMLFormElement>(null);
@@ -97,7 +100,7 @@ export function ApproveForm({
   // One tap is enough when the teams are known and give no permissions; a
   // place in Coordinación does, so it is shown before approving.
   const oneTap = (match: Match) =>
-    pending &&
+    entering &&
     teamsOf(match).length > 0 &&
     teamsOf(match).every(
       (t) => levelRoleKey("collaborator", t.area_key) === "member",
@@ -123,7 +126,7 @@ export function ApproveForm({
         formRef={form}
         action={action}
         onSubmit={(event) => {
-          if (!pending || chosen.length > 0 || isAdmin || isPastor) return;
+          if (!entering || chosen.length > 0 || isAdmin || isPastor) return;
           event.preventDefault();
           setMissing(true);
         }}
@@ -136,6 +139,7 @@ export function ApproveForm({
           value={JSON.stringify(savedLevels)}
         />
         <input type="hidden" name="expectedSpecial" value={special ?? ""} />
+        {readmit && <input type="hidden" name="readmit" value="1" />}
         <input type="hidden" name="personId" value={personId} />
         {chosen.map((t) => (
           <input
@@ -225,7 +229,7 @@ export function ApproveForm({
             )}
             {plain.length > 0 && (
               <p className="muted">
-                {pending ? "Entra" : "Está"} como Integrante de{" "}
+                {entering ? "Entra" : "Está"} como Integrante de{" "}
                 {plain.map((t) => t.name).join(", ")}.
               </p>
             )}
@@ -257,7 +261,7 @@ export function ApproveForm({
               </p>
             )}
             <SubmitButton className="w-full">
-              {pending ? "Aprobar" : "Guardar acceso"}
+              {entering ? "Aprobar" : "Guardar acceso"}
             </SubmitButton>
           </>
         )}

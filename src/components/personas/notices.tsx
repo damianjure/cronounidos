@@ -16,6 +16,7 @@ const ERRORS: Record<string, string> = {
     "Ese equipo ya tiene 4 Responsables, el máximo. No se guardó nada: quitá uno y reintentá.",
   ficha:
     "No se guardó el acceso. Revisá que la cuenta siga aprobada y reintentá.",
+  "sin-equipo": "No se aprobó: elegí en qué equipo sirve.",
   confirmar: "Confirmá el cambio para continuar.",
   revision: "No se cerró el pedido. Reintentá.",
   responsable: "Es Responsable de este equipo: lo puede quitar un Admin.",

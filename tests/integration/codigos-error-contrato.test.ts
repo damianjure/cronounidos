@@ -335,6 +335,7 @@ const reshapedLater = [
   // Guardar un cargo comprueba también el rol especial, y «Retirar la
   // propuesta» tiene su propia función.
   "save_member_access_guarded",
+  "readmit_member_access",
   "withdraw_team_responsible_proposal",
   // Enlace para una persona: cuatro funciones nuevas, y el canje general y la
   // vista previa ahora distinguen la fila de persona.

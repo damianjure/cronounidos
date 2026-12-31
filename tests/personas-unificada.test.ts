@@ -416,6 +416,8 @@ describe("the ficha", () => {
     view: boolean;
     admin: boolean;
     account?: boolean;
+    /** Admin refused it before it ever had access. */
+    rejected?: boolean;
     name?: string;
     // What person_private_sheet answers; null = not in the audience.
     sheet?: unknown;
@@ -455,6 +457,7 @@ describe("the ficha", () => {
               ? null
               : { email: "ana@x.test", phone: null },
             memberships: {
+              rejected_at: opts.rejected ? "2026-12-31T15:00:00Z" : null,
               status: "approved",
               profiles: {
                 display_name: opts.name ?? "Ana",
@@ -672,6 +675,12 @@ describe("the ficha", () => {
     const html = await render({ cuenta: "1" });
     expect(html).toContain("<h1>Marta Ficticia</h1>");
     expect(html).toContain("Sin persona vinculada");
+  });
+  it("a refused account came in without an invitation, as a waiting one", async () => {
+    mount({ view: true, admin: true, account: true, rejected: true });
+    const html = await render({ cuenta: "1" });
+    expect(html).toContain("Entró sin invitación");
+    expect(html).not.toContain("Sin persona vinculada");
   });
   it("keeps the generic title for an account that never typed a name", async () => {
     mount({ view: true, admin: true, account: true, name: "Nueva cuenta" });

@@ -15,7 +15,7 @@ const ana = "00000000-0000-4000-8000-000000000005";
 const setup = {
   orgId: org,
   userId: user,
-  pending: true,
+  entering: true,
   teams: [
     { id: sound, name: "Sonido", area_key: null },
     { id: program, name: "Coordinación", area_key: "program" },
@@ -153,4 +153,23 @@ it("a match in Coordinación is shown before it is approved", async () => {
     personId: ana,
     [`area:${program}`]: "collaborator",
   });
+});
+
+it("only an account coming back says so when it is sent", async () => {
+  await show({ readmit: true, matches: [] });
+  await click("Aprobar");
+  await page.getByText("Elegí al menos un equipo").waitFor();
+  expect(await sent()).toEqual([]);
+  await click("Sonido");
+  await click("Aprobar");
+  await waitForSends(1);
+  expect((await sent())[0]).toMatchObject({
+    readmit: "1",
+    [`area:${sound}`]: "collaborator",
+  });
+  await show({ matches: [] });
+  await click("Sonido");
+  await click("Aprobar");
+  await waitForSends(1);
+  expect((await sent())[0]).not.toHaveProperty("readmit");
 });
