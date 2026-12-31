@@ -19,7 +19,10 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function mute(copy: HTMLElement | SVGElement) {
   copy.setAttribute("aria-hidden", "true");
   copy.setAttribute("inert", "");
-  copy.querySelectorAll(".leaving").forEach((old) => old.remove());
+  // Nor the card of a guided tour, which goes on by itself in another place.
+  copy
+    .querySelectorAll(".leaving, .driver-popover, .driver-overlay")
+    .forEach((other) => other.remove());
   copy
     .querySelectorAll("dialog[open]")
     .forEach((inner) => inner.removeAttribute("open"));

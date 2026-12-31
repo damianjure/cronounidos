@@ -6,7 +6,8 @@ import { durationOf, fadeTour } from "@/lib/motion";
 
 const visible = (selector: string) =>
   [...document.querySelectorAll<HTMLElement>(selector)].find(
-    (node) => node.getClientRects().length > 0,
+    // Not in the copy of a sheet on its way out (lib/motion.ts).
+    (node) => node.getClientRects().length > 0 && !node.closest(".leaving"),
   );
 const find = (step: TourStep) => {
   for (const selector of step.target) {

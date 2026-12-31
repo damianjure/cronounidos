@@ -97,3 +97,12 @@ it("every sheet and dialog leaves the same way", () => {
       "leave(content.current);",
     );
 });
+
+it("a sheet leaves without the card of the guided tour, which never points at it", () => {
+  expect(readFileSync("src/lib/motion.ts", "utf8")).toContain(
+    '.querySelectorAll(".leaving, .driver-popover, .driver-overlay")',
+  );
+  expect(readFileSync("src/components/tour/use-tour.ts", "utf8")).toContain(
+    '!node.closest(".leaving")',
+  );
+});
