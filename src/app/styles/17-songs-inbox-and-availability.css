@@ -90,10 +90,6 @@
 .detail-sheet .song-open > .muted { margin: var(--space-6) 0 0; }
 /* Canciones, trial of a calmer feel (15/12/2026): the sheet slides up, the
    open tab is boxed in the accent, and every tap answers. */
-.detail-sheet:has(.song-open)[open] { animation: song-sheet-up var(--duration-sheet) var(--ease-sheet); }
-.detail-sheet:has(.song-open)::backdrop { animation: song-scrim-in var(--duration-sheet) var(--ease-sheet); }
-@keyframes song-sheet-up { from { translate: 0 100%; } }
-@keyframes song-scrim-in { from { opacity: 0; } }
 .song-loading { display: grid; gap: var(--space-2); }
 .song-loading-tabs { height: 52px; margin-bottom: var(--space-4); }
 .detail-sheet .lyrics-text { border-left: 0; padding-left: 0; }
@@ -101,7 +97,7 @@
 .song-summary,
 .song-play,
 .song-add-plus,
-.detail-sheet .song-open summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.detail-sheet .song-open summary { transition: background-color var(--duration-row) var(--ease-out), scale var(--duration-press) var(--ease-out); }
 .song-summary:active,
 .song-play:active,
 .detail-sheet .song-add-plus:active,
@@ -109,7 +105,6 @@
 .detail-sheet .song-open summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
 .detail-sheet .song-open .button:active:not(:disabled) { filter: brightness(0.92); }
 @media (prefers-reduced-motion: reduce) {
-  .detail-sheet:has(.song-open)[open], .detail-sheet:has(.song-open)::backdrop { animation: none; }
   .song-summary:active,
   .song-play:active,
   .song-add-plus:active,
@@ -125,7 +120,7 @@
 .main .catalog-panel > section > .catalog-head:has(details[open]) { flex-basis: 100%; }
 /* Catalog rows: each title sits with its detail, and the rows apart from each other. */
 .main .catalog-panel .fold-row > summary { padding-block: var(--space-3); line-height: var(--leading-snug); }
-.main .catalog-panel .fold-row > summary, .main .catalog-add > summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.main .catalog-panel .fold-row > summary, .main .catalog-add > summary { transition: background-color var(--duration-row) var(--ease-out), scale var(--duration-press) var(--ease-out); }
 .main .catalog-panel .fold-row > summary:active,
 .main .catalog-add > summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
 @media (prefers-reduced-motion: reduce) {
@@ -155,7 +150,7 @@
 .notice-option select { min-height: 44px; }
 /* On/off switch for each email (approved sketch, 21/12/2026). */
 .notice-option input[role="switch"] { flex: none; appearance: none; position: relative; width: 44px; height: 28px; margin: 0; border: 2px solid var(--control); border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
-.notice-option input[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--control); transition: transform 150ms ease; }
+.notice-option input[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--control); transition: transform var(--duration-switch) ease; }
 .notice-option input[role="switch"]:checked { border-color: var(--accent); background: var(--accent); }
 .notice-option input[role="switch"]:checked::after { transform: translateX(16px); background: var(--primary-text); }
 @media (prefers-reduced-motion: reduce) { .notice-option input[role="switch"]::after { transition: none; } }
@@ -180,7 +175,7 @@
 /* Tanda 1 de fluidez (15/12/2026). A: the grey switchers mark the chosen one with the
    accent line of 1 px, like Recursos. B: what spans the width dims, it does not shrink. */
 .main .answer-stack .button:active:not(:disabled), .calendar-selected-day > .button:active:not(:disabled), .more-signout-button:active:not(:disabled), .song-filters > .button:active:not(:disabled), .team-ready-form button:active:not(:disabled), .account-sheet form > button[type="submit"]:active:not(:disabled), .button.live-stage-open:active:not(:disabled) { scale: none; filter: brightness(var(--press-dim)); }
-.tap-row > a, .tap-row > button { transition: background-color var(--duration-sheet) var(--ease-out); }
+.tap-row > a, .tap-row > button { transition: background-color var(--duration-row) var(--ease-out); }
 .tap-row > a:active, .tap-row > button:active, .fold-form > summary:active { scale: none; background-color: var(--wash); transition-duration: 0s; }
 
 /* Tanda 3 de fluidez (15/12/2026). The screen arrival already fades (RouteArrival, 160 ms), so
@@ -190,7 +185,7 @@
 details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *) > :not(summary) {
   animation: fade-in var(--duration-fade) var(--ease-out) backwards;
 }
-.editor-save-state { transition: color var(--duration-fade) var(--ease-out); }
+.editor-save-state { transition: color var(--duration-saved) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   details[open] > :not(summary) { animation: none; }
   .editor-save-state { transition: none; }
@@ -368,6 +363,8 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .sidebar nav a .nav-count { margin-left: auto; }
 .bottom-nav a { position: relative; }
 .bottom-nav a .nav-count { position: absolute; top: 2px; left: calc(50% + var(--space-2)); font-size: inherit; line-height: var(--leading-fixed-box); }
+/* On the ink of the current page the mark swaps its colors, or it disappears. */
+.bottom-nav a[aria-current="page"] .nav-count { background: var(--selection-fg); color: var(--selection-bg); }
 /* «Responder»: each thing is one card; 16 under the tabs, 8 between cards. */
 .main .bandeja-item { margin-top: var(--space-2); }
 .main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }

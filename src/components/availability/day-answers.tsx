@@ -196,13 +196,13 @@ export function DayAnswers({
           <p className="day-answers-how" id={`${id}-how`}>
             <span>
               <i data-answer="yes" aria-hidden="true">
-                <Check size={13} strokeWidth={3} />
+                <Check size={13} />
               </i>
               1 toque: {can}
             </span>
             <span>
               <i data-answer="no" aria-hidden="true">
-                <X size={13} strokeWidth={3} />
+                <X size={13} />
               </i>
               2 toques: no {can}
             </span>
@@ -283,14 +283,10 @@ export function DayAnswers({
                           onClick={() => tap(d)}
                         >
                           {answer === "yes" && (
-                            <Check
-                              size={14}
-                              strokeWidth={3}
-                              aria-hidden="true"
-                            />
+                            <Check size={14} aria-hidden="true" />
                           )}
                           {answer === "no" && (
-                            <X size={14} strokeWidth={3} aria-hidden="true" />
+                            <X size={14} aria-hidden="true" />
                           )}
                           {Number(d.slice(8))}
                           {at(d).getUTCDay() !== 0 && (
@@ -331,8 +327,7 @@ export function DayAnswers({
               : (label ??
                 (answered ? (
                   <>
-                    <Check size={16} strokeWidth={3} aria-hidden="true" />{" "}
-                    Avisado
+                    <Check size={16} aria-hidden="true" /> Avisado
                   </>
                 ) : (
                   "Tocá los domingos"

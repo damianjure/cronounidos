@@ -333,8 +333,8 @@
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
-    background-color var(--duration-press) var(--ease-out),
-    color var(--duration-press) var(--ease-out);
+    background-color var(--duration-tab) var(--ease-out),
+    color var(--duration-tab) var(--ease-out);
 }
 .segmented input {
   position: absolute;

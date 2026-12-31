@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { AlertDialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
+import { leave } from "@/lib/motion";
 
 /** Cancel button text; never empty, whatever the caller passed. */
 export function resolveCancelLabel(label: string | undefined | null) {
@@ -58,7 +59,9 @@ export function useConfirm() {
   // Radix returns focus to its Trigger; this dialog opens imperatively, so
   // focus goes back to whatever opened it.
   const opener = useRef<HTMLElement | null>(null);
+  const content = useRef<HTMLDivElement>(null);
   const settle = useCallback((value: boolean) => {
+    leave(content.current);
     resolver.current?.(value);
     resolver.current = null;
     setOptions(null);
@@ -88,6 +91,7 @@ export function useConfirm() {
       <AlertDialog.Portal container={host ?? undefined}>
         <AlertDialog.Overlay className="confirm-overlay" />
         <AlertDialog.Content
+          ref={content}
           className="confirm-dialog"
           onCloseAutoFocus={(event) => {
             event.preventDefault();

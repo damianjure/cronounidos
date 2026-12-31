@@ -13,6 +13,7 @@ import {
   createRetireFirst,
   useBackDismiss,
 } from "@/components/ui/use-back-dismiss";
+import { useLeaving } from "@/lib/motion";
 
 const RESULTS: Record<
   string,
@@ -47,6 +48,7 @@ export function TeamRequestForm({
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
+  useLeaving(dialog);
   const [dismissed, setDismissed] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const notified = notice ? RESULTS[notice] : undefined;

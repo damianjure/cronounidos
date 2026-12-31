@@ -155,7 +155,7 @@ export function ScopedAgenda({
           <summary>
             {(tasks.failed || pending > 0) && (
               <span className="attention">
-                <AlertTriangle size={16} strokeWidth={2} aria-hidden="true" />
+                <AlertTriangle size={16} aria-hidden="true" />
               </span>
             )}
             {tasks.failed

@@ -184,7 +184,7 @@ details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > s
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
-  transition: transform var(--duration-press) var(--ease-out);
+  transition: transform var(--duration-chevron) var(--ease-out);
 }
 details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after,
 details[open] > summary .fold-chevron,

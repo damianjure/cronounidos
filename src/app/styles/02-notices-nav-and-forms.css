@@ -101,15 +101,20 @@
     gap: 0;
   }
 }
+/* Where you are, in ink like every selected tab (owner, 31/12/2026). */
 .bottom-nav a[aria-current="page"] {
-  background: var(--wash);
-  color: var(--accent);
+  background: var(--selection-bg);
+  color: var(--selection-fg);
   font-weight: var(--weight-strong);
 }
 /* «En vivo» (reunión en curso) se distingue en rojo, también si es la página actual. */
 .bottom-nav a[data-live-link] {
   color: var(--live-nav);
   font-weight: var(--weight-strong);
+}
+.bottom-nav a[data-live-link][aria-current="page"] {
+  background: var(--live-now-bg);
+  color: var(--live-now-fg);
 }
 .settings-row {
   display: flex;

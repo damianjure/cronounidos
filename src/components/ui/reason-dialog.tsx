@@ -5,6 +5,7 @@ import { REASON_MAX_LENGTH, REASON_MIN_LENGTH } from "@/lib/reason-length";
 import { Button } from "@/components/ui/button";
 import { resolveCancelLabel } from "@/components/ui/confirm-dialog";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
+import { leave } from "@/lib/motion";
 export type ReasonOptions = {
   title: string;
   description: string;
@@ -26,7 +27,9 @@ export function useReasonPrompt() {
   // prompt has to be drawn inside the one it was asked from.
   const [host, setHost] = useState<HTMLElement | null>(null);
   const fieldId = useId();
+  const content = useRef<HTMLDivElement>(null);
   const settle = useCallback((value: string | null) => {
+    leave(content.current);
     resolver.current?.(value);
     resolver.current = null;
     setOptions(null);
@@ -60,6 +63,7 @@ export function useReasonPrompt() {
       <AlertDialog.Portal container={host ?? undefined}>
         <AlertDialog.Overlay className="confirm-overlay" />
         <AlertDialog.Content
+          ref={content}
           className="confirm-dialog"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
