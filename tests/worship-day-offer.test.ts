@@ -249,6 +249,19 @@ describe("retomar abre la reunión y no crea otra", () => {
     expect(html).toContain(`href="/cronograma/${OTHER_MEETING}"`);
   });
 
+  it("la aclaración va antes y el botón en su propio renglón", () => {
+    const offer = dayOffer([program({ status: "published" })]);
+    const html = renderToStaticMarkup(
+      React.createElement(DayProgramNotice, { offer }),
+    );
+    expect(html).toContain('class="notice same-day"');
+    expect(html).toMatch(
+      new RegExp(
+        `<p>${offer?.hint}</p><div class="same-day-actions"><a [^>]*>${offer?.action}</a></div>`,
+      ),
+    );
+  });
+
   it("sin oferta no se dibuja nada", () => {
     expect(
       renderToStaticMarkup(
