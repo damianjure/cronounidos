@@ -87,6 +87,7 @@
 .desk-count { font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .desk-posts { display: flex; flex-wrap: wrap; gap: var(--space-1-half); }
 .desk-post { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2-half); border: 1px solid transparent; border-radius: var(--radius-pill); font-size: var(--text-sm); }
+.desk-post-person { font-weight: var(--weight-strong); }
 .desk-post[data-tone="ok"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
 .desk-post[data-tone="warn"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
 .desk-post[data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }

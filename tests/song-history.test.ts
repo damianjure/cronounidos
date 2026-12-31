@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import {
   HISTORY_LIMIT,
+  loadSongHistory,
   songHistory,
 } from "../src/components/songs/song-history";
 
@@ -103,4 +104,51 @@ it("suma las reuniones donde está solo en el Setlist, sin repetir ni contar bor
     [setlist(inBoth), setlist(only), setlist(uuid(3, 3), false)],
   );
   expect(map.get(S1)?.map((use) => use.meetingId)).toEqual([only, inBoth]);
+});
+
+it("no cuenta una canción que se quitó del Setlist ya definido", () => {
+  const settled = uuid(3, 1);
+  const legacy = uuid(3, 2);
+  const map = songHistory(
+    [
+      row(S1, revision(settled, "2026-10-04", "Domingo")),
+      row(S1, revision(legacy, "2026-09-06", "Domingo")),
+      row(S2, revision(settled, "2026-10-04", "Domingo")),
+    ],
+    HISTORY_LIMIT,
+    [
+      {
+        meeting_id: settled,
+        title: "Domingo",
+        meeting_date: "2026-10-04",
+        published: true,
+        song_id: S2,
+      },
+    ],
+    new Set([settled]),
+  );
+  expect(map.get(S1)?.map((use) => use.meetingId)).toEqual([legacy]);
+  expect(map.get(S2)?.map((use) => use.meetingId)).toEqual([settled]);
+});
+
+it("si no se pudo leer el Setlist, no borra lo del programa", async () => {
+  const meeting = uuid(3, 1);
+  const rows = [row(S1, revision(meeting, "2026-10-04", "Domingo"))];
+  const page = { data: rows, error: null };
+  const query: Record<string, unknown> = {
+    then: (done: (value: unknown) => unknown) => Promise.resolve(done(page)),
+  };
+  for (const step of ["select", "eq", "in", "order", "range", "limit"])
+    query[step] = () => query;
+  const client = (setlist: unknown) => ({
+    from: () => query,
+    rpc: async (name: string) =>
+      name === "settled_setlists"
+        ? { data: [meeting], error: null }
+        : { data: setlist, error: setlist ? null : { message: "x" } },
+  });
+  const failed = await loadSongHistory(client(null) as never, "org", [S1]);
+  expect(failed.get(S1)).toHaveLength(1);
+  const read = await loadSongHistory(client([]) as never, "org", [S1]);
+  expect(read.get(S1)).toBeUndefined();
 });

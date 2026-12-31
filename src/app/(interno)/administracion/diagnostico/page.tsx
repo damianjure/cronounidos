@@ -156,7 +156,7 @@ export default async function DiagnosticBacklog({
   const result = parsed?.success ? parsed.data : null;
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading" data-narrow>
         <div>
           <h1>Diagnóstico</h1>
         </div>

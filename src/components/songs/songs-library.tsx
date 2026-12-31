@@ -22,6 +22,7 @@ import { LyricsForm } from "@/components/songs/lyrics-form";
 import { LyricsActions } from "@/components/lyrics-actions";
 import { EmptyState } from "@/components/empty-state";
 import { loadSongHistory } from "@/components/songs/song-history";
+import { SongPlayed, SongsPlayed } from "@/components/songs/songs-played";
 import { UndoCard } from "@/components/music/undo-card";
 import { chordsUndoOffer, lyricsUndoOffer } from "@/lib/music/undo";
 import { undoSongLyrics } from "@/app/(interno)/canciones/actions";
@@ -360,7 +361,7 @@ export async function SongsLibrary({
     ids.length
       ? a.client.from("songs").select("id,bpm,lyrics_url,lyrics").in("id", ids)
       : Promise.resolve({ data: [], error: null }),
-    // «Usada el…» vive en la ficha: solo se pide la de la canción abierta.
+    // La de la canción abierta; las de la lista las pide `SongsPlayed`.
     openSong
       ? a.client.rpc("song_last_played", { p_org: a.orgId, p_ids: [openSong] })
       : Promise.resolve({ data: [], error: null }),
@@ -820,7 +821,8 @@ export async function SongsLibrary({
                   <span className="song-bpm">{bpm} BPM</span>
                 </span>
               ) : null}
-              {/* Solo lo que falta, en gris: «usada el…» está en la ficha. */}
+              {/* Solo lo que falta, en gris; «usada el…» también está en la ficha. */}
+              <SongPlayed id={s.id} />
               {!lyrics ? (
                 <span className="song-missing"> · sin letra</span>
               ) : null}
@@ -1036,7 +1038,9 @@ export async function SongsLibrary({
               </Link>
             </p>
           )}
-          <ul className="song-list">{songRows.map((entry) => entry.row)}</ul>
+          <SongsPlayed ids={ids}>
+            <ul className="song-list">{songRows.map((entry) => entry.row)}</ul>
+          </SongsPlayed>
           {(page > 1 || hasNext) && (
             <nav
               aria-label="Páginas de canciones"

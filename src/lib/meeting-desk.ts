@@ -22,6 +22,8 @@ export type DeskPost = {
   role: string;
   status: MatrixRow["status"];
   optional: boolean;
+  /** Who holds it; null when nobody does or the reader may not know who. */
+  person: string | null;
 };
 export type DeskPosts = {
   confirmed: number;
@@ -47,6 +49,8 @@ export type DeskMeeting = {
   blocks: DeskBlock[];
   /** Null: not theirs to read, or the meeting is over. */
   posts: DeskPosts | "failed" | null;
+  /** Required tasks past their day; null when they could not be read. */
+  overdue: { title: string; team: string | null }[] | null;
 };
 
 /** Titles take no time and have no team, so they are not part of the band. */
@@ -70,21 +74,26 @@ export function deskBlocks(blocks: AgendaBlock[]): DeskBlock[] {
     }));
 }
 
-export type Missing = { teams: string[]; roles: string[]; count: number };
+export type Missing = {
+  roles: string[];
+  people: string[];
+  count: number;
+};
 /** What is left in the required posts: nobody, a «no puedo» or no answer yet. */
 export function deskMissing(posts: DeskPosts) {
   const of = (match: (status: DeskPost["status"]) => boolean): Missing => {
-    const teams: string[] = [];
     const roles: string[] = [];
+    const people: string[] = [];
     let count = 0;
     for (const team of posts.teams) {
       const own = team.posts.filter((p) => !p.optional && match(p.status));
-      if (!own.length) continue;
-      teams.push(`${team.name} ${own.length}`);
       roles.push(...own.map((post) => post.role));
+      people.push(
+        ...own.map((p) => (p.person ? `${p.person} (${p.role})` : p.role)),
+      );
       count += own.length;
     }
-    return { teams, roles: [...new Set(roles)], count };
+    return { roles: [...new Set(roles)], people, count };
   };
   return {
     vacant: of((status) => status === null),
