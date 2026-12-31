@@ -153,6 +153,19 @@ it("a new account is asked only for its team; the rest is folded", async () => {
   }
 });
 
+it("says so when there is no team to choose", async () => {
+  asPending({
+    display_name: "Nora Castro",
+    first_name: "Nora",
+    last_name: "Castro",
+  });
+  const teams = rows.teams;
+  rows.teams = [];
+  const html = await render();
+  rows.teams = teams;
+  expect(html).toContain("Todavía no hay equipos activos.");
+});
+
 it("asks first about the person with the same name, naming the team", async () => {
   asPending();
   rows.team_memberships = [{ person_id: TWIN, team_id: MUSIC }];

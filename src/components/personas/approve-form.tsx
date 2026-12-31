@@ -201,22 +201,29 @@ export function ApproveForm({
             <h3 id="approve-teams" ref={question} tabIndex={-1}>
               ¿En qué equipo sirve?
             </h3>
-            <div
-              className="filter-chips"
-              role="group"
-              aria-labelledby="approve-teams"
-            >
-              {teams.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  aria-pressed={Boolean(levels[t.id])}
-                  onClick={() => toggle(t.id)}
-                >
-                  {t.name}
-                </button>
-              ))}
-            </div>
+            {teams.length === 0 ? (
+              <p className="muted">
+                Todavía no hay equipos activos. Creá el primero en Personas y
+                equipos.
+              </p>
+            ) : (
+              <div
+                className="filter-chips"
+                role="group"
+                aria-labelledby="approve-teams"
+              >
+                {teams.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={Boolean(levels[t.id])}
+                    onClick={() => toggle(t.id)}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+            )}
             {plain.length > 0 && (
               <p className="muted">
                 {pending ? "Entra" : "Está"} como Integrante de{" "}

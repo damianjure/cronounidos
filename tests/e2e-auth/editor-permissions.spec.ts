@@ -45,6 +45,20 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
         })
       ).error,
     ).toBeNull();
+    // Approving asks for a team: the base ones have to exist.
+    const programTeam = execFileSync(
+      "psql",
+      [
+        "--no-psqlrc",
+        process.env.E2E_DB_URL!,
+        "-Atc",
+        `select private.ensure_base_teams('${org}'::uuid); select id from public.teams where org_id='${org}'::uuid and area_key='program'`,
+      ],
+      { encoding: "utf8" },
+    )
+      .trim()
+      .split("\n")
+      .pop()!;
     await page.goto("/personas?view=por-aprobar");
     await expect(page).toHaveURL(/\/ingresar\?volver=/);
     await expect(
@@ -78,19 +92,6 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     );
     // V2: ya no existe el perfil «Editor». Su equivalente es Integrante de
     // Programa (plan y edit_schedule globales, sin contactos ni cuentas).
-    const programTeam = execFileSync(
-      "psql",
-      [
-        "--no-psqlrc",
-        process.env.E2E_DB_URL!,
-        "-Atc",
-        `select private.ensure_base_teams('${org}'::uuid); select id from public.teams where org_id='${org}'::uuid and area_key='program'`,
-      ],
-      { encoding: "utf8" },
-    )
-      .trim()
-      .split("\n")
-      .pop()!;
     expect(
       (
         await admin.rpc("save_member_access", {
