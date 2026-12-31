@@ -51,7 +51,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Donde se responde y se leen los avisos (`/bandeja`) | Bandeja (pestañas Responder · Leer · Enviado) |
 | Rol especial de quien pastorea | Pastor (nunca «Consulta») |
 | Pestaña de `/personas` con las invitaciones | Invitaciones (nunca «Accesos») |
-| Barra de abajo (21/12/2026) | Inicio · Bandeja · Reuniones · Más. El tercer lugar es «Equipo» para el Responsable de un equipo, y «En vivo» desde una hora antes de una reunión publicada hasta que se cierra o, si nadie la inició, hasta su final previsto (30/12/2026). Siempre queda marcada una: la sección abierta o, si no está en la barra, «Más» (26/12/2026) |
+| Barra de abajo (21/12/2026) | Inicio · Bandeja · Reuniones · Más. El tercer lugar es «Equipo» para el Responsable de un equipo, y «En vivo» desde una hora antes de una reunión publicada hasta que se cierra o, si nadie la inició, hasta su final previsto (30/12/2026). Siempre queda marcada una: la sección abierta o, si no está en la barra, «Más» (26/12/2026). La marcada va con fondo de tinta, como toda pestaña elegida, y su número invierte los colores; «En vivo», con el fondo violeta de lo que está en vivo (31/12/2026) |
 | Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
 | Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 
@@ -267,6 +267,15 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700. Exce
 - **Borde de atención:** lo que todavía necesita a la persona (una nota sin leer, un pedido que espera respuesta) lleva la tarjeta con borde de 2 px en `--accent`. Cuando se atiende, vuelve al borde normal. Es la única excepción a «1 px como máximo».
 - Relleno de color solo en lo que hay que atender (rojo o amarillo), y uno solo por pantalla. Lo que está bien lleva reborde verde sin relleno; los datos, gris.
 - Una sola tarjeta de énfasis para «lo que sigue».
+
+### Íconos
+
+(Propietario, 31/12/2026, sobre el antes y después.)
+
+- **El trazo sigue al texto que acompaña:** junto a negrita, grueso (`--icon-stroke-strong`, 2); junto a texto normal, fino (`--icon-stroke`, 1.5).
+- **La flecha «›» al final de una fila va siempre fina:** solo dice que se abre.
+- La lista de lugares con trazo grueso está una sola vez, en `01-base.css`. Un componente no pone su propio `strokeWidth`: no tiene efecto (lo vigila `tests/icon-stroke.test.ts`).
+- El ícono no baja de brillo respecto de su texto.
 
 ### Texto en pantalla
 

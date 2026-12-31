@@ -242,18 +242,41 @@ p {
     scale: none;
   }
 }
-/* Icon stroke follows the weight of its label: 1.5 beside regular text,
-   2 beside semibold labels and inside buttons. */
+/* Icon stroke follows the weight of its label (DESIGN.md › Íconos): 1.5 beside
+   regular text, 2 beside bold. This list is the only place that says so: a
+   strokeWidth on the component loses to it (tests/icon-stroke.test.ts).
+   .day-answers-how is the key of .day-month: same marks, same stroke. */
 .lucide {
   stroke-width: var(--icon-stroke);
 }
-.button .lucide,
-.icon-button .lucide,
-.forward-link .lucide,
-.setup-steps .lucide,
-.block-name-line .lucide,
-.home-next .lucide {
+:is(
+  .button,
+  .icon-button,
+  .forward-link,
+  .back-link,
+  .setup-steps,
+  .block-name-line,
+  .home-next,
+  .st,
+  .team-dot,
+  .capsule,
+  .tap-row-icon,
+  .section-tabs,
+  .state-icon,
+  .empty-icon,
+  .work-row,
+  .more-me,
+  .day-month,
+  .day-answers-how,
+  .bottom-nav a[aria-current="page"],
+  .bottom-nav a[data-live-link],
+  .sidebar nav a[aria-current="page"]
+) .lucide {
   stroke-width: var(--icon-stroke-strong);
+}
+/* The arrow at the end of a row only says «it opens»: always thin. */
+:is(.tap-row, .work-row, .more-me, .capsule-row, .team-content-link) .lucide-chevron-right {
+  stroke-width: var(--icon-stroke);
 }
 .button-primary {
   background: var(--primary-bg);

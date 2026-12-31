@@ -55,7 +55,7 @@ export function DayAnswersMonth({
               onClick={() => onTap(day)}
             >
               {index + 1}
-              {Icon && <Icon size={12} strokeWidth={3} aria-hidden="true" />}
+              {Icon && <Icon size={12} aria-hidden="true" />}
             </button>
           );
         })}

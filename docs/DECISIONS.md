@@ -1,5 +1,13 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Íconos con el peso de su texto y barra de abajo en tinta — 31/12/2026
+
+El propietario mandó un consejo de diseño sobre el peso de los íconos y preguntó si el de la página actual resalta en la barra de abajo. Eligió sobre bocetos hechos con la app.
+
+- **Íconos:** junto a negrita, trazo grueso; junto a texto normal, fino. La flecha al final de una fila queda siempre fina. La regla ya existía, pero solo la cumplían los botones y pocos lugares más.
+- **Barra de abajo:** la página actual va con fondo de tinta (opción B). Reemplaza el fondo gris suave. Descartada: A, solo engrosar el ícono.
+- **Sin cambios:** el brillo de los íconos. Los tiempos de las animaciones están por decidir.
+
 ## Tema oscuro con más diferencia entre capas — 31/12/2026
 
 El propietario mandó una foto de Inicio en su celular: «se ve todo medio plano». Entre tres variantes sobre la app corriendo eligió la C.
