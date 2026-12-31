@@ -560,6 +560,10 @@ const reshapedLater = [
   "list_block_links",
   "get_message_slides",
   "set_message_preacher",
+  // quien_puede_reemplazar_en_el_correo (30/12/2026): el correo «no puedo» suma
+  // quién está libre. Lo cuida replacement-choices-mail.test.ts.
+  "assignment_email_message",
+  "replacement_choices",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
