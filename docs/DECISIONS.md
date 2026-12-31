@@ -1,5 +1,16 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Repaso de todos los mensajes — 31/12/2026
+
+El propietario mandó una captura de «Te piden tu opinión» en Gmail, en modo oscuro, y pidió revisar todos los correos y los mensajes de WhatsApp. Sobre la devolución respondió «sí».
+
+- **Logo y botón en modo oscuro:** el logo lleva el nombre en la misma imagen, para que Gmail no lo invierta, y el botón principal, un borde gris.
+- **Feedback:** «Contanos cómo salió la reunión. Toma un par de minutos.», el botón y, debajo, quién lo lee. Ya no habla de mencionar «con @»: en el formulario se tilda a quién avisar.
+- **Un solo botón, «Responder»,** en «¿Podés?», la propuesta de Responsable y la tarea ofrecida.
+- **Invitación:** los 30 días son de la invitación; el enlace vence antes. Si venció, se pide otro en `/recuperar`, no en `/registro`: ahí Supabase descarta la contraseña que elige alguien ya invitado.
+- **Palabras:** «Ya no estás en este puesto» en el asunto; «Marcá los días que podés servir» en la cuenta aprobada; la invitación a un Admin ya no dice «Todo lo anterior».
+- **WhatsApp:** «Pedir vínculo» dice que la cuenta «no está unida a mi nombre en la lista de personas». Los demás quedan como están.
+
 ## Tema oscuro con más diferencia entre capas — 31/12/2026
 
 El propietario mandó una foto de Inicio en su celular: «se ve todo medio plano». Entre tres variantes sobre la app corriendo eligió la C.

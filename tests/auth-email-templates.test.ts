@@ -31,11 +31,13 @@ const templates = {
   },
 } as const;
 
-it("the logo file is sharp at twice its size and sits on the ink of the band", async () => {
-  const { data, info } = await sharp("public/icons/mail-mark.png")
+it("the logo file is sharp at four times its size and sits on the ink of the band", async () => {
+  const { data, info } = await sharp("public/icons/mail-logo.png")
     .raw()
     .toBuffer({ resolveWithObject: true });
-  expect([info.width, info.height]).toEqual([96, 112]);
+  expect([info.width, info.height]).toEqual([416, 112]);
+  // Gmail for Android inverts pictures drawn up to 64 px wide in dark mode.
+  expect(info.width / 4).toBeGreaterThan(64);
   expect(data.subarray(0, 3).toString("hex")).toBe("1b1b1f");
 });
 
@@ -57,15 +59,13 @@ describe.each(Object.entries(templates))("%s.html", (_name, t) => {
     expect(t.html).toMatch(/<td[^>]*bgcolor="#1b1b1f"[^>]*>\s*<table/);
   });
 
-  it("loads only the logo, with the name in text beside it, and needs no CSS classes", () => {
+  it("loads only the logo, which says the name, and needs no CSS classes", () => {
     expect(t.html).not.toMatch(/<script|url\(|@import|<link|<svg/i);
-    // Empty alt: with images blocked, «Crono US» is still read once.
+    // With images blocked, the alt says «Crono US»; the text never repeats it.
     expect(t.html.match(/<img[^>]*>/g)).toEqual([
-      '<img src="https://unidos.digital/crono/icons/mail-mark.png" width="24" height="28" alt="" style="display:block;border:0;">',
+      '<img src="https://unidos.digital/crono/icons/mail-logo.png" width="104" height="28" alt="Crono US" style="display:block;border:0;">',
     ]);
-    expect(t.html).toMatch(
-      /<img[^>]*><\/td>\s*<td[^>]*>\s*<(span|strong)[^>]*>Crono US/,
-    );
+    expect(t.html).not.toMatch(/>Crono US( ·|<\/strong>)/);
     expect(t.html).not.toMatch(/class="/);
   });
 
@@ -74,6 +74,11 @@ describe.each(Object.entries(templates))("%s.html", (_name, t) => {
     expect(t.html.match(new RegExp(`${t.button}</a>`, "g"))).toHaveLength(1);
     expect(t.html.split(t.link).length - 1).toBe(2);
     expect(t.html).toContain("copiá esta dirección");
+  });
+
+  it("outlines the main button, or it is lost on the dark card", () => {
+    for (const [a] of t.html.matchAll(/<a [^>]*text-decoration:none[^>]*>/g))
+      expect(a).toContain("border:2px solid #4c4c54;");
   });
 
   it("names Admin, never «un líder»", () => {

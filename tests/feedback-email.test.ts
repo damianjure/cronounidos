@@ -67,8 +67,12 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
   expect(body.textContent).toContain(
     `${job.origin}/bandeja?tab=responder#feedback`,
   );
-  // E20: mentioned Responsables or teams can read it too; the promise must say so.
-  expect(body.textContent).toContain("solo si mencionás");
+  // E20: a chosen Responsable or team can read it too; the promise must say so,
+  // in the words of the form, where nobody types @.
+  const privacy =
+    "Tu respuesta es privada: la leen solo vos y Admin, salvo que elijas avisarle a un equipo o a su Responsable.";
+  expect(body.textContent).toContain(privacy);
+  expect(JSON.stringify(body)).not.toContain("con @");
   expect(body.textContent).not.toContain("solo pueden consultarlas");
   expect(Object.keys(body).sort()).toEqual([
     "headers",
@@ -85,13 +89,12 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
   expect(html).toContain(`href="${job.origin}/bandeja?tab=responder#feedback"`);
   expect(html).toContain(`href="${job.origin}/cuenta?abrir=notificaciones"`);
   expect(html).toContain("Elegir qué avisos recibir");
-  expect(html).toContain("<strong>Tus respuestas son privadas.</strong>");
   expect(html).toContain(
-    "Las leés vos y Admin. Si mencionás con @ a un Responsable o a un equipo, también esas personas.",
+    ">Contanos cómo salió la reunión. Toma un par de minutos.</p>",
   );
-  expect(html).toMatch(
-    /bgcolor="#f1f1f3"[^>]*>[^]*?Tus respuestas son privadas/,
-  );
+  // The button goes first; who reads the answer, under it.
+  expect(html.indexOf(">Responder</a>")).toBeGreaterThan(0);
+  expect(html.indexOf(">Responder</a>")).toBeLessThan(html.indexOf(privacy));
   expect(html).toContain('bgcolor="#1b1b1f"');
   expect(html).not.toMatch(/display:\s*flex/);
   expect(html).not.toMatch(/<div[^>]*background/);

@@ -29,13 +29,13 @@ it("asks for a link through wa.me with only the account's display name", async (
   const parsed = new URL(linkRequestWhatsappUrl("Ana & Ficticia"));
   expect(parsed.origin + parsed.pathname).toBe("https://wa.me/");
   expect(parsed.searchParams.get("text")).toBe(
-    "Hola, soy Ana & Ficticia. Mi cuenta de Crono US todavía no está vinculada a mi persona del directorio. ¿Pueden vincularla para que pueda cargar mi disponibilidad?",
+    "Hola, soy Ana & Ficticia. Ya tengo cuenta en Crono US, pero todavía no está unida a mi nombre en la lista de personas. ¿Me ayudan? Así puedo marcar los días que puedo servir.",
   );
 });
 it("falls back to a generic greeting when the account has no display name", async () => {
   const { linkRequestWhatsappUrl } = await import("@/lib/share");
   const text = new URL(linkRequestWhatsappUrl("  ")).searchParams.get("text");
-  expect(text).toMatch(/^Hola, tengo una cuenta en Crono US/);
+  expect(text).toMatch(/^Hola, tengo una cuenta en Crono US, pero todavía/);
 });
 
 // E16 T10: «Compartir» opens the native sheet from a user action; without it the
