@@ -547,7 +547,7 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 - Desde `avisos_de_respuesta_sin_acceso` (30/12/2026), quien pierde el acceso pierde también los `request_answered` que ya tenía de esa reunión: `private.prune_request_notices` mira los dos tipos, en todos los casos que ya la llamaban. El pedido y su respuesta se conservan. **Esa migración borra datos una vez, al aplicarse:** los `request_answered` guardados de reuniones privadas que su dueño ya no puede abrir. No toca los `request_received` viejos, los de reuniones de la iglesia, los de programas paralelos ni los de cuentas suspendidas, que se revisan cuando vuelven. Límite: perder el acceso por un cambio de puesto, de participación o de la lista del equipo todavía no dispara la limpieza ([PENDIENTES](PENDIENTES.md)).
 - Pruebas: `tests/integration/request-notices-after-withdrawal.test.ts`.
 
-## Quién puede reemplazar, en el correo de «No puedo» (migración `20270218141900`, 30/12/2026, sin aplicar)
+## Quién puede reemplazar, en el correo de «No puedo» (migración `20270218141900`, 30/12/2026, aplicada al Supabase real el 31/12/2026)
 
 - `private.replacement_choices(p_assignment, p_day)`: quién está libre ese día en el equipo del puesto. Se cierra a `anon` y `authenticated`; la llama solo `private.assignment_email_message`, con la identidad de quien recibe el correo y las reglas de asignar (`private.can_assign_in_team`) y de leer respuestas (`private.can_ask_availability`).
 - Pruebas: `tests/integration/replacement-choices-mail.test.ts`.

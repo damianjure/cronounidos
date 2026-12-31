@@ -1727,7 +1727,7 @@ El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de ve
 
 **Asunto (30/12/2026).** Si el correo habla de una reunión, dice qué pasó, cuál es y qué día: «Se canceló: Reunión general, domingo 3 de enero». Tiene que entenderse solo, sin abrir el correo. El recordatorio a quien no respondió sigue la misma regla: «¿Podés?: Reunión general, domingo 3 de enero». Lo vigila `tests/mail-one-style.test.ts`.
 
-**Palabras (30/12/2026).** Lo que alguien cubre es un «puesto», nunca un «lugar», y quien revisa las cuentas es «Admin», nunca «un líder». Lo vigilan `tests/mail-one-style.test.ts` y `tests/auth-email-templates.test.ts`.
+**Palabras (30/12/2026).** Lo que alguien cubre es un «puesto», nunca un «lugar», también en el aviso de la Bandeja, y quien revisa las cuentas es «Admin», nunca «un líder». Lo vigilan `tests/mail-one-style.test.ts` y `tests/auth-email-templates.test.ts`.
 
 **Escala.** Texto 14/16/20; títulos de banda 24/32/40. Aire 8/20/24. Radios 8 (botón), 12 (recuadro), 16 (tarjeta). El título de la banda es un `h1`.
 
