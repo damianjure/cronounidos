@@ -358,26 +358,6 @@
 }
 /* Live screens are always dark (owner decision 08/12/2026): a page holding
    <ForceDarkTheme /> takes the dark tokens whatever the app theme is. */
-/* En vivo stays as it was (owner, 31/12/2026): windows and menus at once. */
-:root:has([data-force-dark]) {
-  --duration-press: 140ms;
-  --duration-tab: 140ms;
-  --duration-switch: 150ms;
-  --duration-chevron: 140ms;
-  --duration-row: 360ms;
-  --duration-fold-out: 0ms;
-  --duration-sheet: 0ms;
-  --duration-sheet-out: 0ms;
-  --duration-dialog: 0ms;
-  --duration-dialog-out: 0ms;
-  --duration-menu: 0ms;
-  --duration-menu-out: 0ms;
-  --duration-toast: 400ms;
-  --duration-toast-out: 400ms;
-  --duration-arrival: 160ms;
-  --cycle-progress: 1s;
-  --cycle-spin: 0.8s;
-}
 :root:has([data-force-dark]),
 :where(dialog:not(.live-stage, .detail-sheet-side)),
 .confirm-dialog,
@@ -480,4 +460,24 @@
    page and one step up from the night one. */
 .login-field {
   --emphasis-bg: var(--ink-surface);
+}
+/* En vivo stays as it was (owner, 31/12/2026): windows and menus at once. */
+:root:has([data-force-dark]) {
+  --duration-press: 140ms;
+  --duration-tab: 140ms;
+  --duration-switch: 150ms;
+  --duration-chevron: 140ms;
+  --duration-row: 360ms;
+  --duration-fold-out: 0ms;
+  --duration-sheet: 0ms;
+  --duration-sheet-out: 0ms;
+  --duration-dialog: 0ms;
+  --duration-dialog-out: 0ms;
+  --duration-menu: 0ms;
+  --duration-menu-out: 0ms;
+  --duration-toast: 400ms;
+  --duration-toast-out: 400ms;
+  --duration-arrival: 160ms;
+  --cycle-progress: 1s;
+  --cycle-spin: 0.8s;
 }
