@@ -40,6 +40,8 @@ async function teamDates(access: Access, teamId: string, after: string) {
     .from("meetings")
     .select("id,date")
     .eq("org_id", access.orgId)
+    // A rehearsal is not a date to serve, and would take a place of the twelve.
+    .is("owner_team_id", null)
     .gt("date", after)
     .in("status", ["draft", "published"])
     .order("date")

@@ -286,6 +286,22 @@ describe("reading the table of a team", () => {
     });
   });
 
+  it("leaves rehearsals out of the dates ahead", async () => {
+    const a = access([{ teamId: team, name: "Música" }], []);
+    const filters: unknown[][] = [];
+    const from = a.client.from.bind(a.client);
+    a.client.from = ((table: string) => {
+      const chain = from(table) as unknown as Record<string, unknown>;
+      chain.is = (...args: unknown[]) => {
+        filters.push([table, ...args]);
+        return chain;
+      };
+      return chain;
+    }) as unknown as typeof a.client.from;
+    await loadTeamDesk(a, team, "2027-01-03");
+    expect(filters).toContainEqual(["meetings", "owner_team_id", null]);
+  });
+
   // Whoever may ask but not assign reads no assignments: an empty answer
   // there is not «nobody served».
   it.each([
