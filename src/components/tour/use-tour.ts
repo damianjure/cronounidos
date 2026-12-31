@@ -2,6 +2,7 @@
 import "driver.js/dist/driver.css";
 import { useEffect, useEffectEvent } from "react";
 import type { TourStep } from "@/lib/meeting-tour";
+import { durationOf, fadeTour } from "@/lib/motion";
 
 const visible = (selector: string) =>
   [...document.querySelectorAll<HTMLElement>(selector)].find(
@@ -62,6 +63,7 @@ export function useTour(
                 }
               : {}),
             animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+            duration: durationOf(document.documentElement, "--duration-tour"),
             overlayColor: "var(--scrim)",
             overlayOpacity: 1,
             overlayClickBehavior: "none",
@@ -113,6 +115,11 @@ export function useTour(
             })),
             // Not by its reason: after the last «Siguiente» of a screen the
             // library says «done» even when it is this effect that moves on.
+            // Closed by the person; `destroy` does not come back here.
+            onDestroyStarted: () => {
+              fadeTour();
+              tour.destroy();
+            },
             onDestroyed: () => {
               if (!left && !replaced) ended();
             },
@@ -131,6 +138,7 @@ export function useTour(
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || document.querySelector("dialog[open]"))
         return;
+      fadeTour();
       ended();
     };
     document.addEventListener("keydown", onKey);

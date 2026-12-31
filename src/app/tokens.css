@@ -156,16 +156,39 @@
   --weight-heavy: 800;
   /* Status pill: 24 px tall with its 20 px line. */
   --pill-padding: 2px 10px;
-  /* Motion: only for occasional feedback; frequent actions stay instant. */
+  /* Motion (owner, 31/12/2026; DESIGN.md › Movimiento). Every time lives here;
+     En vivo has its own below. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --duration-press: 140ms;
+  --duration-press: 80ms;
+  --duration-tab: 100ms;
+  --duration-switch: 100ms;
+  --duration-chevron: 70ms;
+  /* The gray of a tapped row going away. */
+  --duration-row: 310ms;
+  --duration-reveal: 90ms;
+  --duration-saved: 200ms;
   /* Things that appear (a fold opening, a screen after its skeleton): opacity only, never movement. */
   --duration-fade: 150ms;
   --scale-press: 0.96;
   /* Wide things do not shrink when pressed (the edge would leave the finger); they dim. */
   --press-dim: 0.92;
-  /* The song sheet rising (15/12/2026). */
-  --duration-sheet: 360ms;
+  --duration-fold-out: 100ms;
+  --duration-sheet: 540ms;
+  --duration-sheet-out: 150ms;
+  --duration-dialog: 520ms;
+  --duration-dialog-out: 220ms;
+  --duration-menu: 310ms;
+  --duration-menu-out: 150ms;
+  --duration-toast: 290ms;
+  --duration-toast-out: 230ms;
+  --duration-tour: 250ms;
+  --duration-tour-out: 100ms;
+  --duration-arrival: 220ms;
+  --duration-skeleton: 290ms;
+  /* While something loads: one turn of each. */
+  --cycle-progress: 1.3s;
+  --cycle-skeleton: 1.4s;
+  --cycle-spin: 500ms;
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   /* Icon stroke: regular next to 400 text, strong next to 600 labels. */
   --icon-stroke: 1.5;
@@ -335,6 +358,26 @@
 }
 /* Live screens are always dark (owner decision 08/12/2026): a page holding
    <ForceDarkTheme /> takes the dark tokens whatever the app theme is. */
+/* En vivo stays as it was (owner, 31/12/2026): windows and menus at once. */
+:root:has([data-force-dark]) {
+  --duration-press: 140ms;
+  --duration-tab: 140ms;
+  --duration-switch: 150ms;
+  --duration-chevron: 140ms;
+  --duration-row: 360ms;
+  --duration-fold-out: 0ms;
+  --duration-sheet: 0ms;
+  --duration-sheet-out: 0ms;
+  --duration-dialog: 0ms;
+  --duration-dialog-out: 0ms;
+  --duration-menu: 0ms;
+  --duration-menu-out: 0ms;
+  --duration-toast: 400ms;
+  --duration-toast-out: 400ms;
+  --duration-arrival: 160ms;
+  --cycle-progress: 1s;
+  --cycle-spin: 0.8s;
+}
 :root:has([data-force-dark]),
 :where(dialog:not(.live-stage, .detail-sheet-side)),
 .confirm-dialog,

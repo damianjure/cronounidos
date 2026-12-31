@@ -114,7 +114,10 @@ export function SheetHost({
     forms.clear();
     go(next);
   };
+  // Open since before this save: taken over, not opened.
+  const [kept, setKept] = useState(Boolean(replaced?.stack.length));
   const go = (next: string[]) => {
+    setKept(false);
     setDismissed(true);
     setStack(next);
   };
@@ -154,6 +157,7 @@ export function SheetHost({
       {current && (
         <DetailSheet
           frameKey={current}
+          still={kept}
           title={sheets[current].title}
           subtitle={sheets[current].subtitle}
           label={sheets[current].label}

@@ -277,6 +277,26 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700. Exce
 - La lista de lugares con trazo grueso está una sola vez, en `01-base.css`. Un componente no pone su propio `strokeWidth`: no tiene efecto (lo vigila `tests/icon-stroke.test.ts`).
 - El ícono no baja de brillo respecto de su texto.
 
+### Movimiento
+
+(Propietario, 31/12/2026: eligió cada tiempo probándolo en un muestrario.)
+
+| Qué | Al abrir | Al cerrar |
+| --- | --- | --- |
+| Hojas (también la de una canción) | suben, 540 ms | bajan, 150 ms |
+| Modales y preguntas | aparecen y crecen apenas, 520 ms | 220 ms |
+| Menús «···» y filtros | fundido, 310 ms | 150 ms |
+| Avisos cortos | 290 ms | 230 ms |
+| Recorrido guiado | 250 ms | 100 ms |
+| Pliegue | 150 ms; la flecha, 70 | 100 ms |
+
+- Apretar un botón, 80 ms; cambiar de pestaña e interruptor, 100; el gris de una fila, 310; entrar a una pantalla, 220; reordenar, 110.
+- **Los tiempos viven solo en `tokens.css`** (`--duration-*`, `--cycle-*`); ninguna hoja de estilos escribe el suyo, salvo el ingreso, que es una escena aparte (`tests/motion.test.ts`). Las reglas de abrir y cerrar están en `34-motion.css`.
+- **Cerrar no demora nada:** la ventana real se cierra al instante y lo que sale es una copia muda (`src/lib/motion.ts`). «Atrás», el foco y el guardado no esperan.
+- Una hoja que ya estaba abierta y se vuelve a dibujar al guardar no sube otra vez.
+- **En vivo no cambia:** sus ventanas y menús abren y cierran de golpe, con sus propios tiempos en `tokens.css`. Tampoco se animan las tablas ni las listas al desplazarse, ni el panel del costado en computadora.
+- Con «reducir movimiento» no hay ninguna animación.
+
 ### Texto en pantalla
 
 **Texto explicativo**
@@ -367,7 +387,7 @@ Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbo
 - **Lector de pantalla (26/12/2026):** el nombre de un botón empieza con las mismas palabras que se ven; lo que falta para entenderlo se suma después, oculto. No se reemplaza con otro texto.
 - **Pantallas recordadas (30/12/2026):** Inicio, Reuniones, Calendario, Mi servicio, Equipo, Recursos y Personas se recuerdan 30 segundos, así volver es inmediato (`unstable_dynamicStaleTime` y `<RereadAfterSave />` en la página). Nunca En vivo, Bandeja ni la ficha de una reunión. Quien guarda ve su cambio enseguida: la acción llama a `revalidatePath` o, si no puede redibujar la pantalla, a `noteSaved()`. Lo vigila `tests/remembered-screens.test.ts`.
 - **Agregar en serie (25/12/2026):** el campo desde el que se agregan varias cosas seguidas no se deshabilita ni pierde el foco al guardar, así el teclado queda abierto. Con el teclado abierto, ese campo queda a la vista, arriba de la barra inferior.
-- **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Mi cuenta → Este dispositivo y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
+- **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 220 ms (`--duration-arrival`), sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Mi cuenta → Este dispositivo y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
 - **Instalación PWA:** pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar el prompt.
 - **Logo** (propietario, 30/12/2026, sobre el antes y después): «Ya viene», cuatro barras que dan la vuelta y arman la C, con «Crono US» en Outfit. La última barra es lo próximo y va en violeta (`--brand-next`: `#6d28d9` en claro, `#b59bff` en oscuro y sobre tinta); el resto toma el color del texto. Sin mosaico detrás. Lo dibuja solo `<BrandLogo />`, con las formas de `src/lib/brand.json`; el nombre va en trazos, no carga otra fuente, y crece con la letra de la persona. Archivos para usar afuera: `design/logo/crono-us/`.
 - **El logo mientras carga:** las barras se atenúan y se prenden en ronda, con la violeta al final, mientras la pantalla muestra sus formas grises. Arranca entero, así una carga corta no parpadea. Queda quieto si la carga se trabó o con «reducir movimiento». No reemplaza los esqueletos.

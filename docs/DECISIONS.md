@@ -6,7 +6,16 @@ El propietario mandó un consejo de diseño sobre el peso de los íconos y pregu
 
 - **Íconos:** junto a negrita, trazo grueso; junto a texto normal, fino. La flecha al final de una fila queda siempre fina. La regla ya existía, pero solo la cumplían los botones y pocos lugares más.
 - **Barra de abajo:** la página actual va con fondo de tinta (opción B). Reemplaza el fondo gris suave. Descartada: A, solo engrosar el ícono.
-- **Sin cambios:** el brillo de los íconos. Los tiempos de las animaciones están por decidir.
+- **Sin cambios:** el brillo de los íconos.
+
+## Tiempos de las animaciones — 31/12/2026
+
+El propietario vio en un muestrario cómo se movía cada cosa y eligió 28 tiempos. La tabla está en `DESIGN.md › Movimiento`.
+
+- **Cambio de criterio:** todas las hojas, los modales y los menús entran y salen con movimiento; antes solo subía la hoja de una canción y todo se cerraba de golpe. Reemplaza el tope de 360 ms del 15/12/2026.
+- **En vivo queda como estaba.**
+- **Cómo se cierra:** se dibuja una copia muda que sale, en vez de demorar el cierre real. Así «Atrás», el foco y el guardado funcionan igual que antes. Descartado: esperar a que termine la animación para cerrar.
+- **Avisos cortos:** la herramienta (Sonner) los retira a los 200 ms, así que de los 230 elegidos se ven 200; la diferencia no se nota.
 
 ## Tema oscuro con más diferencia entre capas — 31/12/2026
 

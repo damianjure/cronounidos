@@ -8,6 +8,7 @@ import { DEFAULT_SECONDS, type Catalog } from "@/lib/editor/model";
 import { blockPresentation, searchText } from "@/lib/editor/presentation";
 import { BlockIcon } from "./block-icon";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
+import { useLeaving } from "@/lib/motion";
 export function BlockPicker({
   types,
   onClose,
@@ -22,6 +23,7 @@ export function BlockPicker({
   const [typeId, setTypeId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [minutes, setMinutes] = useState("");
+  useLeaving(dialog);
   const mobile = useMobileLayout();
   // Back closes the picker like any dialog; leaving by a button first retires
   // the entry it pushed, so no dead entry is left in the history.

@@ -12,6 +12,7 @@ import {
   type EditorBlock,
 } from "@/lib/editor/model";
 import { swipeReveal } from "@/lib/editor/swipe";
+import { REORDER } from "@/lib/motion";
 import {
   countLabel,
   partStartLabels,
@@ -158,7 +159,7 @@ export function SortableBlock({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: block.clientKey });
+  } = useSortable({ id: block.clientKey, transition: REORDER });
   // Pressing the handle with a field focused closes the keyboard first, then
   // the original dnd-kit handler starts the drag (F3-20).
   const dragListeners = composeDragListeners(

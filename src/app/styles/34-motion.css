@@ -1,0 +1,47 @@
+/* How things arrive and leave (owner, 31/12/2026; DESIGN.md › Movimiento). The
+   times are in tokens.css. En vivo keeps its own there: its windows and menus
+   do not move. The exit is a mute copy that lib/motion.ts draws for `--leave`. */
+@keyframes sheet-in { from { translate: 0 100%; } }
+@keyframes sheet-out { to { translate: 0 100%; } }
+@keyframes dialog-in { from { opacity: 0; scale: 0.96; } }
+@keyframes dialog-out { to { opacity: 0; scale: 0.96; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+.detail-sheet { --leave: var(--duration-sheet-out); }
+.detail-sheet[open] { animation: sheet-in var(--duration-sheet) var(--ease-sheet); }
+.detail-sheet[open]::backdrop { animation: fade-in var(--duration-sheet) var(--ease-sheet); }
+/* A save drew the screen again with the sheet open: it is already up. */
+.detail-sheet[data-still][open], .detail-sheet[data-still][open]::backdrop { animation: none; }
+
+:is(.confirm-dialog, .team-request-dialog, .block-picker) { --leave: var(--duration-dialog-out); }
+.confirm-dialog:not(dialog, .leaving), :is(.confirm-dialog, .team-request-dialog, .block-picker)[open] { animation: dialog-in var(--duration-dialog) var(--ease-out); }
+.confirm-overlay, :is(.confirm-dialog, .team-request-dialog, .block-picker)[open]::backdrop { animation: fade-in var(--duration-dialog) var(--ease-out); }
+
+.leaving { pointer-events: none; animation: dialog-out var(--leave) var(--ease-out) forwards; }
+.detail-sheet.leaving { animation-name: sheet-out; }
+.leaving::backdrop { background: var(--scrim); animation: fade-out var(--leave) var(--ease-out) forwards; }
+
+/* Menus and folds are <details>: closing keeps the content drawn for a moment.
+   A browser without ::details-content closes them at once. */
+details[open] > :is(.overflow-menu-panel, .schedule-filter-sheet) { animation: fade-in var(--duration-menu) var(--ease-out) backwards; }
+.schedule-more-filters[open] > summary::before { animation: fade-in var(--duration-menu) var(--ease-out); }
+details:not([open]) > :is(.overflow-menu-panel, .schedule-filter-sheet) { opacity: 0; pointer-events: none; transition: opacity var(--duration-menu-out) var(--ease-out); }
+details:has(> :is(.overflow-menu-panel, .schedule-filter-sheet)):not([open])::details-content { transition: content-visibility var(--duration-menu-out) allow-discrete; }
+details:not([open], .overflow-menu, .live-more, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *)::details-content {
+  opacity: 0;
+  transition: opacity var(--duration-fold-out) var(--ease-out), content-visibility var(--duration-fold-out) allow-discrete;
+}
+
+/* Sonner writes its own times; it takes a leaving notice away at 200 ms. */
+[data-sonner-toaster] [data-sonner-toast] { transition-duration: var(--duration-toast), var(--duration-toast), var(--duration-toast), 200ms; }
+[data-sonner-toaster] [data-sonner-toast][data-removed="true"] { transition-duration: var(--duration-toast-out); }
+[data-sonner-toaster] [data-sonner-toast][data-swiping="true"] { transition: none; }
+
+.tour-leaving { pointer-events: none; animation: fade-out var(--duration-tour-out) var(--ease-out) forwards !important; }
+
+/* The global rule of 02 does not reach pseudo-elements. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.detail-sheet, .confirm-dialog, .team-request-dialog, .block-picker)::backdrop { animation: none !important; }
+  .schedule-more-filters > summary::before { animation: none !important; }
+  details::details-content { transition: none !important; }
+}

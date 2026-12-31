@@ -17,6 +17,7 @@ it.each([
   ".capsule",
   ".back-link",
   ".section-tabs",
+  ".add-sheet-option",
   '.bottom-nav a[aria-current="page"]',
   '.sidebar nav a[aria-current="page"]',
 ])("the icon beside the bold label of %s is thick", (selector) => {

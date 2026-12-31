@@ -18,6 +18,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Plus, X } from "lucide-react";
 import type { CatalogItem } from "@/lib/editor/model";
+import { REORDER } from "@/lib/motion";
 import { searchText } from "@/lib/editor/presentation";
 
 function Chosen({
@@ -41,7 +42,7 @@ function Chosen({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id, disabled });
+  } = useSortable({ id, disabled, transition: REORDER });
   return (
     <li
       ref={setNodeRef}
