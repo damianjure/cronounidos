@@ -96,6 +96,14 @@ export default async function Join({
           >
             Crear cuenta
           </SubmitButton>
+          <SubmitButton
+            name="to"
+            value="conoce"
+            variant="ghost"
+            pendingText="Un momento…"
+          >
+            Conocé Crono US
+          </SubmitButton>
         </form>
       </section>
     );

@@ -64,8 +64,6 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: url,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
       APP_URL: `http://127.0.0.1:${port}`,
-      // Fictitious (reserved domain): the spec answers it itself.
-      HELP_GUIDE_URL: "https://guia.example/como-se-usa",
       SUPPORT_WHATSAPP: "5491100000000",
     },
   },

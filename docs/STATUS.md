@@ -2,7 +2,7 @@
 
 Qué está publicado, qué está encendido y qué falta comprobar. El detalle de cada cambio, con sus pruebas, está en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md); lo que falta hacer, en [PENDIENTES.md](PENDIENTES.md).
 
-## Hoy (30/12/2026)
+## Hoy (31/12/2026)
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
 - **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141700`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
@@ -25,12 +25,12 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 | «Escribinos por WhatsApp» | 27/12/2026 | `SUPPORT_WHATSAPP` (Vercel) |
 | Ingreso con Google que vuelve a la app | 30/12/2026 | Borrar `GOOGLE_CLIENT_SECRET` (Vercel) y volver a publicar; sigue por Supabase ([GOOGLE-AUTH](GOOGLE-AUTH.md)) |
 | Bloqueo de contraseñas filtradas de Supabase | 30/12/2026 | Supabase › Authentication › Sign In / Providers › Email (requiere el plan Pro) |
-| Guía «Cómo se usa Crono US» | 27/12/2026 | Borrar `HELP_GUIDE_URL` (Vercel) y volver a publicar |
 | Lectura para ProDeck | 28/12/2026 | Administración › Iglesia › «Conectar ProDeck», con una clave por iglesia |
 
 ## Últimos cambios
 
 - **31/12 · Inicio y Recursos en computadora** (sin migraciones ni permisos): la semana, lo que falta y la próxima reunión a la vista en Inicio; en Recursos, la lista, la canción y el Setlist juntos. En el celular no cambia. Falta con cuentas reales.
+- **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. Falta cargar la plantilla del correo en Supabase y verlo en un celular real.
 - **30/12 · Reuniones en computadora** (sin migraciones ni permisos): la lista a la izquierda y la reunión elegida a la derecha, con el programa dibujado y una marca «Vos» donde participa cada uno. «Lista · Calendario · Cobertura», iguales en las tres pantallas. Falta con cuentas reales.
 - **30/12 · Pendientes de código, cotejados y en tandas** (solo documentos): los 160 se compararon con lo publicado; cuatro ya estaban hechos y el resto quedó en doce tandas por pantalla, y las decisiones que las frenaban ya están respondidas. Lista en [PENDIENTES](PENDIENTES.md).
 - **30/12 · «Puestos sin cubrir» también en la Bandeja** (sin migraciones ni permisos): el aviso de equipo publicado decía «lugares» y su correo ya decía «puestos». Falta un celular real.
@@ -39,7 +39,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **30/12 · El correo «Falta alguien» dice quién está libre** (migración `20270218141900`, aplicada al Supabase real el 31/12; no cambia permisos): hasta tres personas del equipo y un botón que abre la elección de ese puesto. Falta un envío real.
 - **30/12 · Queda anotado por qué falla el ingreso con Google** (sin migraciones ni permisos): cada falla deja un renglón en los registros de Vercel, sin datos personales. Cómo leerlo, en [GOOGLE-AUTH](GOOGLE-AUTH.md).
 - **30/12 · Bienvenida por rol en Inicio** (sin migraciones ni permisos nuevos): la primera vez, la app ofrece mostrar lo principal en tres pasos sobre el menú de cada persona. Reemplaza «Tu cuenta está lista» y queda en Más › Ayuda. Falta un celular real.
-- **30/12 · Contenidos abre más rápido** (sin migraciones ni permisos): en Recursos › Contenidos, la respuesta del servidor baja de unos 760 a 520 ms en la medida local, con la misma pantalla. Números en [PERFORMANCE](PERFORMANCE.md).
 
 ## Falta comprobar
 

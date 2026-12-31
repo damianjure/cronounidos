@@ -23,6 +23,16 @@ El propietario rechazó los primeros bocetos («como haber estirado un celular»
 - **«Sin puestos»** se dice en la lista en lugar de no decir nada.
 - **En el celular** la lista no cambia, salvo las pestañas y la lupa sin texto.
 
+## «Ayuda» corta, presentación pública e invitación por WhatsApp — 31/12/2026
+
+El propietario vio que «Ayuda» era larga (hasta seis filas con varios roles) y que la guía dependía de una página privada. Aprobó los bocetos («Sí, construilo así»).
+
+- **«Ayuda»:** tres filas para todos los roles; los recorridos pasan a «Paso a paso».
+- **La presentación tiene su propio enlace** en la app (`/conoce`), sin cuenta. Se comparte el enlace y no un archivo, para que todos vean siempre la versión corregida.
+- **La invitación por WhatsApp sigue con un solo enlace,** para que nadie se confunda: la presentación se ofrece al abrirlo. Mirarla no gasta la invitación. En el correo va debajo de «Aceptar invitación».
+- **La tarjetita de la invitación** pasa del logo solo a las caras del ingreso con «Hay un lugar para vos». Sigue sin decir a quién ni a qué equipo. Reemplaza la del 30/12/2026.
+- **El texto del mensaje:** saludo en su renglón, equipo en negrita y enlace al final.
+
 ## Logo de Crono US — 30/12/2026
 
 El propietario eligió «Ya viene» entre las rondas de `logo-sencillo` («Me gusta el Outfit y me gusta la número 2») y aprobó el antes y después («Construilo así»).
