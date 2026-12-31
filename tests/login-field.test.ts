@@ -59,8 +59,8 @@ it("the field shows eight confirmed people and the place for you", () => {
   expect(html).toContain('data-state="open"');
 });
 
-// Tinta (owner, 28/12/2026): color belongs to the teams.
-it("faces and dot of one activity share its team color; your place has none", () => {
+// Mixed colours, one per face (owner, 30/12/2026; replaces one per activity).
+it("gives each face its own team color; the dot takes its first face's; your place has none", () => {
   const blocks = field()
     .split('class="login-block"')
     .slice(1)
@@ -69,8 +69,8 @@ it("faces and dot of one activity share its team color; your place has none", ()
     );
   // The dot, then one face per person.
   expect(blocks.map((tones) => tones.length)).toEqual([2, 5, 2, 3]);
-  for (const tones of blocks) expect(new Set(tones).size).toBe(1);
-  expect(new Set(blocks.map((tones) => tones[0])).size).toBe(4);
+  for (const [dot, first] of blocks) expect(dot).toBe(first);
+  expect(new Set(blocks.flatMap(([, ...faces]) => faces)).size).toBe(8);
   expect(field().match(/class="login-you"[^>]*>/)?.[0]).not.toContain(
     "data-team",
   );
