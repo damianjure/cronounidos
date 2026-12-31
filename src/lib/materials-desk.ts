@@ -11,8 +11,8 @@ export type DeskRow = {
   setlist: boolean;
 };
 
-export type DeskSong = { id: string; title: string; key: string | null };
-export type DeskLink = { label: string; url: string };
+type DeskSong = { id: string; title: string; key: string | null };
+type DeskLink = { label: string; url: string };
 export type DeskActivity = {
   blockKey: string;
   name: string;

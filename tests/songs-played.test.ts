@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { createElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({
@@ -26,7 +26,7 @@ const list = () =>
   renderToStaticMarkup(
     createElement(
       SongsPlayed,
-      { ids: [A, B], children: null },
+      { ids: [A, B] } as ComponentProps<typeof SongsPlayed>,
       createElement(SongPlayed, { id: A }),
       createElement(SongPlayed, { id: B }),
     ),

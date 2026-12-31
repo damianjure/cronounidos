@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ActivityDesk } from "@/components/agenda/activity-desk";
@@ -35,8 +35,7 @@ const draw = (draft: boolean, shown = blocks) =>
       whole: false,
       meetingId: "reunion",
       draft,
-      children: null,
-    }),
+    } as ComponentProps<typeof ActivityDesk>),
   );
 beforeEach(() => {
   m.asked = [];
