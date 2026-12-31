@@ -496,6 +496,7 @@ const reshapedLater = [
   "duplicate_editor_meeting",
   "song_last_played",
   "setlist_songs",
+  "settled_setlists",
   "sings_in",
   "note_version",
   "can_load_group_song",
