@@ -67,8 +67,9 @@ export async function LedDraft({
       <p className="notice">
         Borrador: puede cambiar hasta que Coordinación lo publique.
       </p>
-      <section className="agenda-page" aria-label="Actividades">
+      <section className="agenda-page" aria-label="Actividades" data-desk>
         <ScopedAgenda
+          desk="draft"
           blocks={draft.blocks}
           personalized={draft.personalized}
           readiness

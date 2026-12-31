@@ -1,1 +1,71 @@
 /* One meeting on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md). */
+
+/* The programme, the list of activities and the chosen one. Only drawn there. */
+.meet-desk { display: grid; gap: var(--space-5); }
+.meet-list, .meet-rows { margin: 0; padding: 0; list-style: none; }
+
+@media screen and (min-width: 1024px) {
+  /* The rest of the meeting reads below the two columns, never above them. */
+  .shell:not([data-preview="mobile"]) .main:has(> .agenda-page > .meet-desk) { display: flex; flex-direction: column; align-items: stretch; }
+  .shell:not([data-preview="mobile"]) .main > .agenda-page:has(> .meet-desk) { order: 1; margin-bottom: var(--space-group); }
+  .shell:not([data-preview="mobile"]) .main:has(> .agenda-page > .meet-desk) > :is(.my-message, .tap-list, .agenda-page ~ *) { order: 2; }
+
+  /* The heading of a meeting's screens: back, title with its state, tabs and
+     actions. The title keeps one width, so the tabs never move between them.
+     «En vivo» keeps its own layout. */
+  .shell:not([data-preview="mobile"]):has(.meeting-heading + .reunion-moments):not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .topbar-crumbs { visibility: hidden; }
+  .shell:not([data-preview="mobile"]) .main:has(.meeting-heading + .reunion-moments):not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) { max-width: 1480px; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) { position: sticky; top: 0; z-index: 31; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); height: 64px; margin: calc(-1 * (var(--space-7) + var(--space-4) + var(--space-5))) calc(var(--space-7) + var(--space-3)) var(--space-2) 0; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) > .back-link { flex: none; justify-content: flex-start; gap: var(--space-7); width: 44px; height: 44px; margin: 0; padding: 0 0 0 var(--space-3); overflow: hidden; white-space: nowrap; border: 1px solid var(--control); border-radius: var(--radius); color: var(--text); }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) > .page-heading-title { min-width: 0; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) > .page-heading-actions { order: 1; flex: none; flex-wrap: nowrap; margin: 0 0 0 auto; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) h1 { overflow: hidden; font-size: var(--text-xl); line-height: var(--leading-tight); text-overflow: ellipsis; white-space: nowrap; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) .meeting-meta { flex-wrap: nowrap; margin: 0; overflow: hidden; white-space: nowrap; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) .meeting-length { display: none; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) .rehearsal-private { margin: 0; font-size: var(--text-sm); white-space: nowrap; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments):has(.rehearsal-private) h1 { font-size: var(--text-lg); }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading + .reunion-moments > .section-tabs { width: fit-content; max-width: 100%; margin: 0; padding: 0; background: none; }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading + .reunion-moments > .section-tabs > a { padding-inline: var(--space-3); border-radius: var(--radius-pill); }
+}
+
+@media screen and (min-width: 1280px) {
+  .shell:not([data-preview="mobile"]) .main:has(.meeting-heading + .reunion-moments):not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) { --meet-title: clamp(264px, 21vw, 300px); }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading:has(+ .reunion-moments) > .page-heading-title { flex: 0 0 var(--meet-title); }
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading + .reunion-moments { position: sticky; top: 0; z-index: 32; display: flex; align-items: center; width: fit-content; max-width: calc(100% - var(--meet-title) - 44px - 2 * var(--space-4) - 240px); height: 64px; margin: calc(-1 * (var(--space-7) + var(--space-4) + var(--space-2))) 0 var(--space-2) calc(var(--space-wide) + var(--space-1) + var(--meet-title) + 2 * var(--space-4)); }
+}
+
+@media screen and (min-width: 1024px) {
+  /* The phone's list leaves before the computer's one arrives. */
+  .shell:not([data-preview="mobile"]) .agenda-page[data-desk] > :is(.agenda-chips, .agenda-ready, .agenda-workspace) { display: none; }
+  .shell:not([data-preview="mobile"]) .work-desk.meet-columns { --work-columns: clamp(300px, 25vw, 360px) minmax(0, 1fr); --work-h: max(360px, calc(100dvh - 72px - var(--space-5) - 224px)); }
+  .shell:not([data-preview="mobile"]) .meet-desk .view-tasks { margin: 0; }
+
+  .shell:not([data-preview="mobile"]) .meet-desk .agenda-chips { margin: 0 0 var(--space-2); }
+  .shell:not([data-preview="mobile"]) .meet-desk .agenda-chips button { flex: 0 1 auto; padding-inline: var(--space-3); }
+  .main .meet-list > li > .work-row { min-height: 44px; font-variant-numeric: tabular-nums; cursor: pointer; font: inherit; }
+  .main .meet-list .work-row > time { flex: none; width: 3rem; color: var(--muted); font-size: var(--text-sm); }
+  .main .meet-name { align-self: stretch; padding-left: var(--space-2-half); border-left: 4px solid var(--k-solid, var(--team-none-solid)); display: flex; flex-direction: column; justify-content: center; }
+  .main .meet-minutes { flex: none; color: var(--muted); font-size: var(--text-sm); }
+  .main .meet-list .work-row[aria-current] :is(time, .meet-minutes) { color: inherit; }
+  .meet-folded { display: flex; gap: var(--space-3); padding: var(--space-2); font-size: var(--text-sm); }
+  .meet-folded > time { flex: none; width: 3rem; }
+
+  .meet-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
+  .main .meet-head h2 { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-heavy); line-height: var(--leading-tight); text-wrap: balance; }
+  .main .meet-head p { margin: var(--space-1) 0 0; }
+  .meet-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-group) var(--space-6); align-items: start; }
+  .meet-detail > div { display: grid; gap: var(--space-group); }
+  .meet-detail section, .meet-detail > div { min-width: 0; }
+  .main .meet-detail h3 { margin: 0 0 var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heavy); }
+  .meet-rows > li { margin: 0; padding-block: var(--space-2); border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .meet-person { display: flex; align-items: center; gap: var(--space-3); }
+  .meet-person > span:nth-child(2) { flex: 1; min-width: 0; }
+  .meet-person > .st { flex: none; }
+  .meet-person small { display: block; color: var(--muted); font-size: var(--text-sm); }
+  .meet-song { display: flex; align-items: flex-start; gap: var(--space-3); }
+  .meet-song > div { flex: 1; min-width: 0; }
+  .meet-key { flex: none; padding: var(--space-compact) var(--space-2-half); border-radius: var(--radius-sm); background: var(--k-bg, var(--wash)); color: var(--k, var(--text)); font-size: var(--text-sm); font-weight: var(--weight-heavy); }
+  .main .meet-detail .detail-text { margin: var(--space-1) 0 0; white-space: pre-wrap; }
+  .meet-detail .editor-toolbar { margin: var(--space-1) 0 0; }
+  .meet-detail .agenda-parts { margin-top: 0; }
+}

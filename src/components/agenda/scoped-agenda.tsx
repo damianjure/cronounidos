@@ -7,7 +7,9 @@ import {
   finishTask,
   releaseTask,
 } from "@/app/(interno)/cronograma/[id]/ver/actions";
+import { ActivityDesk } from "@/components/agenda/activity-desk";
 import { AgendaView } from "@/components/agenda/agenda-view";
+import { useWide } from "@/components/meeting/meeting-desk";
 import {
   scopeAgenda,
   type AgendaBlock,
@@ -45,6 +47,7 @@ export function ScopedAgenda({
   tasks,
   meetingId,
   volver,
+  desk = false,
 }: {
   blocks: AgendaBlock[];
   editHref?: string;
@@ -56,10 +59,25 @@ export function ScopedAgenda({
   tasks?: ViewTasks;
   meetingId?: string;
   volver?: string;
+  /** On a computer: the programme drawn and the chosen activity beside. */
+  desk?: boolean | "draft";
 }) {
   const [scope, setScope] = useState<AgendaScope>("all");
+  const wide = useWide() && !!desk && !!meetingId;
   if (!personalized)
-    return (
+    return wide ? (
+      <ActivityDesk
+        blocks={blocks}
+        hideEmpty={false}
+        whole={false}
+        meetingId={meetingId!}
+        editHref={editHref}
+        readiness={readiness}
+        draft={desk === "draft"}
+      >
+        {null}
+      </ActivityDesk>
+    ) : (
       <AgendaView blocks={blocks} editHref={editHref} readiness={readiness} />
     );
   const everything = scope === "mine" && wholeMeeting;
@@ -69,7 +87,16 @@ export function ScopedAgenda({
   const origin = volver ? (
     <input type="hidden" name="volver" value={volver} />
   ) : null;
-  return (
+  const folded =
+    scope === "all" || everything
+      ? undefined
+      : {
+          ids: new Set(
+            blocks.filter((b) => !visible.includes(b)).map((b) => b.id),
+          ),
+          note: scope === "mine" ? "no participás" : "fuera de tu equipo",
+        };
+  const filter = (
     <>
       <div className="filter-chips agenda-chips" role="group" aria-label="Ver">
         {ORDER.map((s) => (
@@ -93,22 +120,36 @@ export function ScopedAgenda({
             : "Tu equipo no tiene actividades en esta reunión."}
         </p>
       )}
+    </>
+  );
+  const list = wide ? (
+    <ActivityDesk
+      blocks={blocks}
+      folded={folded}
+      hideEmpty={scope !== "all"}
+      whole={wholeMeeting}
+      meetingId={meetingId!}
+      editHref={editHref}
+      readiness={readiness}
+      draft={desk === "draft"}
+    >
+      {filter}
+    </ActivityDesk>
+  ) : (
+    <>
+      {filter}
       <AgendaView
         blocks={blocks}
         editHref={editHref}
         readiness={readiness}
         hideEmpty={scope !== "all"}
-        folded={
-          scope === "all" || everything
-            ? undefined
-            : {
-                ids: new Set(
-                  blocks.filter((b) => !visible.includes(b)).map((b) => b.id),
-                ),
-                note: scope === "mine" ? "no participás" : "fuera de tu equipo",
-              }
-        }
+        folded={folded}
       />
+    </>
+  );
+  return (
+    <>
+      {list}
       {tasks && (tasks.failed || listed.length > 0) && (
         <details className="view-tasks" open={tasks.failed || pending > 0}>
           <summary>
