@@ -58,6 +58,7 @@ export default async function LivePage({
         key={result.snapshot.meetingId}
         initial={result.snapshot}
         initialReplacements={result.replacements}
+        canStaffMeeting={result.canStaffMeeting}
         answersHref={answersHref}
       />
     </>

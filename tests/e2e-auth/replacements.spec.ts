@@ -237,12 +237,24 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
 
     // 4. The live replacement round needs the meeting running.
     await start(page, meetingId);
+    const firstReplacement = page.getByRole("link", {
+      name: "Pedir reemplazo",
+      exact: true,
+    });
+    await firstReplacement.evaluate((link) =>
+      link.scrollIntoView({ block: "center" }),
+    );
+    await shot(page, "vivo-reemplazo-entrada");
+    await firstReplacement.click();
+    await expect(page).toHaveURL(/reemplazos=1#reemplazos$/);
+    await expect(page.locator('select[name="target"]')).toBeVisible();
+    await shot(page, "vivo-reemplazo-formulario");
     const state = () =>
       sql(
         `select status||':'||manual from public.live_replacements where meeting_id='${meetingId}' order by requested_at desc limit 1`,
       );
-    const request = async () => {
-      await open();
+    const request = async (fromLive = false) => {
+      if (!fromLive) await open();
       const form = page.locator("form").filter({
         has: page.getByRole("button", { name: "Necesita reemplazo" }),
       });
@@ -271,7 +283,7 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
       await expect.poll(state).toBe(expected);
     };
 
-    await request();
+    await request(true);
     await choose("propose", "proposed:false");
     await shot(page, "replacement-proposed");
     await act("Cancelar propuesta", "needed:false");
