@@ -1,1 +1,87 @@
-/* «Personas y equipos» on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md). */
+/* «Personas y equipos» on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md):
+   filters, list and the chosen person. A phone draws none of it. */
+
+@media (min-width: 1024px) {
+  /* The heading row: title, tabs, the rarer action and the main one. */
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] > div:first-child { flex: 0 1 auto; min-width: 0; order: 0; }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] > .people-desk-tabs { display: block; flex: 0 1 auto; min-width: 0; margin-inline-end: auto; order: 1; }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] .section-tabs { margin: 0; }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] .section-tabs > a { flex: none; padding-inline: var(--space-3); }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] .section-tabs svg { display: none; }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] > .people-desk-load { display: inline-flex; flex: none; align-items: center; justify-content: center; order: 2; width: var(--size-touch); min-height: var(--size-touch); padding: 0; }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] > .directory-add { flex: none; order: 3; margin: 0; }
+  /* The main action sits in the row, not fixed over it. */
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] > .directory-add > .button:not(.button-outline):not(.button-ghost) { position: static; display: inline-flex; gap: var(--space-2); white-space: nowrap; }
+  /* Narrow computers: a shorter title and an icon-only button, so the four tabs keep their letter size. */
+  @media (max-width: 1279px) {
+    .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] { gap: var(--space-2); }
+    .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] h1 { font-size: var(--text-lg); }
+    .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] .section-tabs > a { padding-inline: var(--space-1-half); }
+    .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] .people-desk-add-word { display: none; }
+  }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] > div:first-child { flex: none; }
+  /* The originals under the heading are the phone's. */
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view] ~ :is(.section-tabs, .button.phone-only) { display: none; }
+  /* The other tabs keep their content, in a column that reads. */
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-people-view]:not([data-people-view="personas"]) ~ * { max-width: 880px; }
+
+  .shell:not([data-preview="mobile"]) .people-desk { --work-columns: clamp(160px, 14vw, 200px) minmax(0, 1fr) clamp(270px, 26vw, 380px); gap: var(--space-4); }
+  @media (max-width: 1099px) { .shell:not([data-preview="mobile"]) .people-desk { --work-columns: 148px minmax(0, 1fr) 270px; gap: var(--space-3); } }
+  .people-desk-rail { display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; min-width: 0; max-height: var(--work-h); overflow-y: auto; }
+  .main .people-desk-rail .directory-search { margin: 0; }
+  .main .people-desk-rail .directory-search-input { min-height: var(--size-touch); padding-inline: var(--space-3); border: 1px solid var(--control); border-radius: var(--radius); background: var(--panel); }
+  .main .people-desk-rail .directory-search-input:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .main .people-desk-rail .directory-search-input input { min-width: 0; width: 100%; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; text-overflow: ellipsis; }
+  .main .people-desk-rail .filter-pills { display: flex; flex-direction: column; flex-wrap: nowrap; gap: var(--space-compact); margin: 0; overflow: visible; }
+  .main .people-desk-rail .filter-pills > button { display: flex; flex: none; justify-content: space-between; gap: var(--space-2); width: 100%; min-height: var(--size-touch); padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius); background: none; box-shadow: none; text-align: start; white-space: normal; }
+  .main .people-desk-rail .filter-pills > button:hover { background: var(--wash); }
+  .main .people-desk-rail .filter-pills > button[aria-pressed="true"] { background: var(--emphasis-bg); color: var(--emphasis-fg); font-weight: var(--weight-bold); }
+  .main .people-desk-rail .filter-pills > button > span { margin-inline-start: auto; color: inherit; background: none; font-variant-numeric: tabular-nums; }
+  .main .people-desk-rail .directory-filters { margin: 0; }
+  .main .people-desk-rail .directory-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .main .people-desk-rail .directory-list-heading { margin: 0; }
+
+  .shell:not([data-preview="mobile"]) .people-desk-list { container-type: inline-size; }
+  .main .people-desk-list ul { margin: 0; padding: 0; list-style: none; }
+  .main .people-desk-list li + li { border-top: 1px solid var(--line); }
+  /* One grid for the headings and every row, so the columns line up. */
+  .main .people-desk-row { display: grid; grid-template-columns: 36px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) 80px; align-items: center; gap: var(--space-3); }
+  .main .people-desk-row > * { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-sm); }
+  .main .people-desk-name > small.directory-flag, .main .people-desk-who .directory-flag { color: var(--coverage-yellow-fg); font-weight: var(--weight-bold); }
+  .main .work-row[aria-current] small.directory-flag { color: inherit; }
+  .main .people-desk-row > .people-desk-name > strong { display: block; font-size: var(--text-md); }
+  .main .people-desk-row > [data-col="team"] { color: var(--k, var(--muted)); font-weight: var(--weight-bold); }
+  .main .work-row[aria-current] > [data-col="team"] { color: inherit; }
+  .main .people-desk-row > [data-col="last"] { grid-column: -2; text-align: end; font-variant-numeric: tabular-nums; }
+  .main .people-desk-head { min-height: 32px; white-space: nowrap; padding: 0 var(--space-2); border-bottom: 1px solid var(--line); color: var(--muted); font-weight: var(--weight-bold); }
+  .main .people-desk-head > span:first-child { grid-column: 1 / span 2; }
+  @container (max-width: 479px) {
+    .main .people-desk-row { grid-template-columns: 36px minmax(0, 1.3fr) minmax(0, 1fr) 72px; }
+    .main .people-desk-row > [data-col="role"] { display: none; }
+  }
+  /* No room for a team column: it goes under the name. */
+  @container (max-width: 339px) {
+    .main .people-desk-row { grid-template-columns: 36px minmax(0, 1fr) 72px; column-gap: var(--space-2); row-gap: 0; }
+    .main a.people-desk-row > :is(.avatar, [data-col="last"]) { grid-row: 1 / span 2; }
+    .main a.people-desk-row > .avatar { grid-column: 1; }
+    .main a.people-desk-row > .people-desk-name { grid-column: 2; grid-row: 1; }
+    .main a.people-desk-row > [data-col="team"] { grid-column: 2; grid-row: 2; }
+    .main .people-desk-head > [data-col="team"] { display: none; }
+  }
+
+  .main .people-desk-person h2 { margin: 0; font-size: var(--text-lg); line-height: var(--leading-tight); overflow-wrap: anywhere; }
+  .main .people-desk-person h3 { margin: var(--space-group) 0 var(--space-2); font-size: var(--text-md); }
+  .main .people-desk-person p { margin: 0; }
+  .people-desk-who { display: flex; align-items: center; gap: var(--space-3); }
+  .people-desk-who > div { min-width: 0; }
+  .people-desk-contact { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .main .people-desk-contact > .button { flex: 1 1 110px; justify-content: center; gap: var(--space-2); }
+  .main .people-desk-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .main .people-desk-dates { margin: 0; padding: 0; list-style: none; }
+  .people-desk-dates li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--size-touch); padding-block: var(--space-1); border-top: 1px solid var(--line); }
+  .people-desk-dates li > span:nth-child(2) { flex: 1 1 120px; min-width: 0; overflow-wrap: break-word; }
+  .main .people-desk-times { margin-top: var(--space-group); }
+  .main .people-desk-row .people-desk-partial { display: block; font-size: var(--text-xs); color: var(--muted); }
+  .people-desk-note { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-3); }
+  .main .people-desk-open { justify-content: center; width: 100%; margin-top: var(--space-group); }
+}

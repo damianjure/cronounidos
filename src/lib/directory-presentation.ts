@@ -54,3 +54,11 @@ export function accountLabel(accounts: DirectoryAccount[] | null) {
 export function directoryRoleLabel(label: string) {
   return label === "Administración" ? "Admin" : label;
 }
+
+/** The list only names an account that is not normal, in one or two words. */
+export function accountFlag(label: string | null) {
+  if (!label || label === "Cuenta aprobada") return null;
+  if (label === "Sin cuenta vinculada") return "Sin cuenta";
+  const state = label.replace(/^Cuenta /, "");
+  return state.charAt(0).toUpperCase() + state.slice(1);
+}

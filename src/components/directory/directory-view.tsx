@@ -1,6 +1,8 @@
 "use client";
 
 import { TeamDot } from "@/components/team-dot";
+import { useWide } from "@/components/meeting/meeting-desk";
+import { PeopleDesk } from "./person-desk";
 import { TapList, TapRow } from "@/components/tap-row";
 import Link from "next/link";
 import { directoryFilters, directoryFilterUrl } from "@/lib/ux-forms";
@@ -77,6 +79,7 @@ export function DirectoryView({
   generalRoles,
 }: DirectoryViewProps) {
   const mobile = useMobileLayout();
+  const wide = useWide();
   const initialView = requestedView;
   // An empty list is an empty directory (not a missing permission) when the
   // user is the one who can load people.
@@ -87,13 +90,19 @@ export function DirectoryView({
   const [query, setQuery] = useDirectorySearch(storageScope, initialView);
   function setFilter(patch: Partial<typeof filters>) {
     // Native replaceState keeps filtering immediate and base-path safe without refetching people.
+    const url = directoryFilterUrl(
+      location.pathname,
+      new URLSearchParams(params),
+      { ...filters, ...patch },
+    );
+    // The person chosen on a computer stays in the address while filtering.
+    const chosen = params.get("persona");
     history.replaceState(
       null,
       "",
-      directoryFilterUrl(location.pathname, new URLSearchParams(params), {
-        ...filters,
-        ...patch,
-      }),
+      chosen
+        ? `${url}${url.includes("?") ? "&" : "?"}persona=${encodeURIComponent(chosen)}`
+        : url,
     );
   }
   const selected =
@@ -165,8 +174,158 @@ export function DirectoryView({
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")[0]
       ?.toUpperCase() ?? "#";
+  const searchField = (
+    <label className="field directory-search">
+      <span className="visually-hidden">
+        Buscar {initialView === "equipos" ? "equipo" : "persona"}
+      </span>
+      <span className="directory-search-input">
+        <Search size={18} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          enterKeyHint="search"
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={
+            initialView === "equipos" ? "Buscar equipo…" : "Buscar persona…"
+          }
+          maxLength={100}
+        />
+      </span>
+    </label>
+  );
+  const filterControls = (
+    <>
+      <details className="directory-filters">
+        <summary>Filtros</summary>
+        <div className="directory-toolbar">
+          {initialView === "personas" && (
+            <label className="field">
+              Equipo
+              <select
+                aria-label="Equipo"
+                value={team}
+                onChange={(e) => setFilter({ team: e.target.value })}
+              >
+                <option value="">Todos los equipos</option>
+                <option value="none">Sin equipo visible</option>
+                {teams.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="field">
+            Estado
+            <select
+              aria-label="Estado"
+              value={state}
+              onChange={(e) =>
+                setFilter({ state: e.target.value as DirectoryState })
+              }
+            >
+              <option value="all">Todos</option>
+              <option value="active">Activos</option>
+              <option value="inactive">Inactivos</option>
+            </select>
+          </label>
+          <label className="field">
+            Orden
+            <select
+              aria-label="Orden"
+              value={sort}
+              onChange={(e) => setFilter({ sort: e.target.value })}
+            >
+              <option value="asc">Nombre A–Z</option>
+              <option value="desc">Nombre Z–A</option>
+            </select>
+          </label>
+        </div>
+      </details>
+      <div className="directory-list-heading">
+        <p className="visually-hidden" aria-live="polite">
+          {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
+        </p>
+        {(query || state !== "all" || team || sort !== "asc") && (
+          <button
+            className="button button-outline"
+            type="button"
+            onClick={reset}
+          >
+            <X size={16} aria-hidden="true" />
+            Limpiar filtros
+          </button>
+        )}
+      </div>
+    </>
+  );
+  const nothing = (initialView === "personas"
+    ? visiblePeople.length === 0
+    : visibleTeams.length === 0) && (
+    <EmptyState
+      title={
+        initialView === "personas"
+          ? emptyDirectory
+            ? "Todavía no hay personas cargadas"
+            : "No encontramos a nadie"
+          : "No encontramos equipos"
+      }
+      hint={
+        initialView === "personas" && people.length === 0
+          ? emptyDirectory
+            ? "Usá «Agregar persona» para cargar la primera."
+            : "Tu cuenta no puede ver personas de otros equipos."
+          : "Revisá el nombre o quitá los filtros."
+      }
+    />
+  );
+  if (wide && initialView === "personas")
+    return (
+      <PeopleDesk
+        people={visiblePeople.map((person) => ({
+          id: person.id,
+          name: person.name,
+          active: person.active,
+          teams: person.teamIds
+            .map((id) => teamName.get(id))
+            .filter((n): n is string => Boolean(n)),
+          roles: person.roles,
+          account: person.account,
+        }))}
+        rail={(counts) => (
+          <>
+            {searchField}
+            <div className="filter-pills" role="group" aria-label="Mostrar">
+              {pills.map((pill) => {
+                const count = pill.count ?? counts[pill.key];
+                return (
+                  <button
+                    key={pill.key}
+                    type="button"
+                    aria-pressed={pill.on}
+                    onClick={() => setFilter(pill.patch)}
+                  >
+                    {pill.label}
+                    {count !== undefined && <span>{count}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {filterControls}
+          </>
+        )}
+        empty={nothing}
+      />
+    );
+
   return (
-    <div className="directory">
+    <div
+      className={
+        initialView === "personas" ? "directory phone-only" : "directory"
+      }
+    >
       {selected ? (
         <section
           className="panel directory-team-detail"
@@ -198,26 +357,7 @@ export function DirectoryView({
             <h2 className="visually-hidden">Personas</h2>
           )}
           <div className="directory-bar">
-            <label className="field directory-search">
-              <span className="visually-hidden">
-                Buscar {initialView === "equipos" ? "equipo" : "persona"}
-              </span>
-              <span className="directory-search-input">
-                <Search size={18} aria-hidden="true" />
-                <input
-                  type="search"
-                  value={query}
-                  enterKeyHint="search"
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={
-                    initialView === "equipos"
-                      ? "Buscar equipo…"
-                      : "Buscar persona…"
-                  }
-                  maxLength={100}
-                />
-              </span>
-            </label>
+            {searchField}
             {initialView === "personas" && (
               <div className="directory-add">{addPerson}</div>
             )}
@@ -237,69 +377,7 @@ export function DirectoryView({
               ))}
             </div>
           )}
-          <details className="directory-filters">
-            <summary>Filtros</summary>
-            <div className="directory-toolbar">
-              {initialView === "personas" && (
-                <label className="field">
-                  Equipo
-                  <select
-                    aria-label="Equipo"
-                    value={team}
-                    onChange={(e) => setFilter({ team: e.target.value })}
-                  >
-                    <option value="">Todos los equipos</option>
-                    <option value="none">Sin equipo visible</option>
-                    {teams.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label className="field">
-                Estado
-                <select
-                  aria-label="Estado"
-                  value={state}
-                  onChange={(e) =>
-                    setFilter({ state: e.target.value as DirectoryState })
-                  }
-                >
-                  <option value="all">Todos</option>
-                  <option value="active">Activos</option>
-                  <option value="inactive">Inactivos</option>
-                </select>
-              </label>
-              <label className="field">
-                Orden
-                <select
-                  aria-label="Orden"
-                  value={sort}
-                  onChange={(e) => setFilter({ sort: e.target.value })}
-                >
-                  <option value="asc">Nombre A–Z</option>
-                  <option value="desc">Nombre Z–A</option>
-                </select>
-              </label>
-            </div>
-          </details>
-          <div className="directory-list-heading">
-            <p className="visually-hidden" aria-live="polite">
-              {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
-            </p>
-            {(query || state !== "all" || team || sort !== "asc") && (
-              <button
-                className="button button-outline"
-                type="button"
-                onClick={reset}
-              >
-                <X size={16} aria-hidden="true" />
-                Limpiar filtros
-              </button>
-            )}
-          </div>
+          {filterControls}
           {initialView === "personas" ? (
             <ul
               className="directory-list tap-list"
@@ -391,26 +469,7 @@ export function DirectoryView({
               <div className="directory-general">{generalRoles}</div>
             </>
           )}
-          {(initialView === "personas"
-            ? visiblePeople.length === 0
-            : visibleTeams.length === 0) && (
-            <EmptyState
-              title={
-                initialView === "personas"
-                  ? emptyDirectory
-                    ? "Todavía no hay personas cargadas"
-                    : "No encontramos a nadie"
-                  : "No encontramos equipos"
-              }
-              hint={
-                initialView === "personas" && people.length === 0
-                  ? emptyDirectory
-                    ? "Usá «Agregar persona» para cargar la primera."
-                    : "Tu cuenta no puede ver personas de otros equipos."
-                  : "Revisá el nombre o quitá los filtros."
-              }
-            />
-          )}
+          {nothing}
         </section>
       )}
     </div>
