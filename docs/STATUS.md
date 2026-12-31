@@ -5,7 +5,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141900`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218142100`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -25,21 +25,20 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 | «Escribinos por WhatsApp» | 27/12/2026 | `SUPPORT_WHATSAPP` (Vercel) |
 | Ingreso con Google que vuelve a la app | 30/12/2026 | Borrar `GOOGLE_CLIENT_SECRET` (Vercel) y volver a publicar; sigue por Supabase ([GOOGLE-AUTH](GOOGLE-AUTH.md)) |
 | Bloqueo de contraseñas filtradas de Supabase | 30/12/2026 | Supabase › Authentication › Sign In / Providers › Email (requiere el plan Pro) |
-| Guía «Cómo se usa Crono US» | 27/12/2026 | Borrar `HELP_GUIDE_URL` (Vercel) y volver a publicar |
 | Lectura para ProDeck | 28/12/2026 | Administración › Iglesia › «Conectar ProDeck», con una clave por iglesia |
 
 ## Últimos cambios
 
-- **30/12 · Aprobar una cuenta con una sola pregunta** (migración `20270218141900`): se elige el equipo y se aprueba, también al volver a habilitar una cuenta que no conserva nada; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
-- **30/12 · Qué correos fallaron, en Diagnóstico** (migración `20270218141800`, solo lectura para Admin): la pantalla lista cuáles son, para quién y qué pasó, sin direcciones. Falta una falla real.
+- **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. Falta cargar la plantilla del correo en Supabase y verlo en un celular real.
+- **30/12 · Aprobar una cuenta con una sola pregunta** (migración `20270218142100`): se elige el equipo y se aprueba, también al volver a habilitar una cuenta que no conserva nada; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
+- **30/12 · Qué correos fallaron, en Diagnóstico** (migración `20270218142000`, solo lectura para Admin): la pantalla lista cuáles son, para quién y qué pasó, sin direcciones. Falta una falla real.
+- **30/12 · «Puestos sin cubrir» también en la Bandeja** (sin migraciones ni permisos): el aviso de equipo publicado decía «lugares» y su correo ya decía «puestos». Falta un celular real.
 - **30/12 · Cinco detalles de los correos** (sin migraciones ni permisos): el recordatorio a quien no respondió ya dice de qué reunión es, y todos hablan de «puesto» y de «Admin». Las tres plantillas de cuenta que cambiaron ya están cargadas en Supabase. Falta verlos en Gmail.
 - **30/12 · Bloqueo de contraseñas filtradas en Supabase** (sin cambios en la app): con el plan Pro, Supabase también rechaza las contraseñas que aparecieron en filtraciones, además del control que ya hacía la app.
+- **30/12 · El correo «Falta alguien» dice quién está libre** (migración `20270218141900`, aplicada al Supabase real el 31/12; no cambia permisos): hasta tres personas del equipo y un botón que abre la elección de ese puesto. Falta un envío real.
 - **30/12 · Queda anotado por qué falla el ingreso con Google** (sin migraciones ni permisos): cada falla deja un renglón en los registros de Vercel, sin datos personales. Cómo leerlo, en [GOOGLE-AUTH](GOOGLE-AUTH.md).
 - **30/12 · Bienvenida por rol en Inicio** (sin migraciones ni permisos nuevos): la primera vez, la app ofrece mostrar lo principal en tres pasos sobre el menú de cada persona. Reemplaza «Tu cuenta está lista» y queda en Más › Ayuda. Falta un celular real.
 - **30/12 · Contenidos abre más rápido** (sin migraciones ni permisos): en Recursos › Contenidos, la respuesta del servidor baja de unos 760 a 520 ms en la medida local, con la misma pantalla. Números en [PERFORMANCE](PERFORMANCE.md).
-- **30/12 · Siete ajustes de roles** (PR 694; migración `20270218141700`, aplicada; cambia permisos): el Responsable lee los borradores generales, Coordinación ve el setlist en preparación, el Pastor el compartido, y Recursos abre en lo que cada uno puede usar. Falta con una cuenta real y un celular.
-- **30/12 · Última revisión de textos** (sin migraciones ni permisos): 27 cambios. Invitaciones, enlaces y En vivo, sin palabras técnicas, y una sola frase cuando la sesión vence. Falta celular real y Gmail.
-- **30/12 · Recorridos «Cargar equipos» y «Preparar mi equipo»** (sin migraciones ni permisos nuevos): la primera vez, Admin en Equipos y el Responsable en Equipo pueden pedir que se les muestre cómo se hace. Quedan en Más › Ayuda. Probado en la copia local; falta un celular real.
 
 ## Falta comprobar
 

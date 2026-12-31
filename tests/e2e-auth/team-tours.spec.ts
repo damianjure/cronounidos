@@ -340,7 +340,10 @@ for (const { level, label, title, last } of [
     // And it stays in «Más › Ayuda», a list that only the phone has.
     if (mobile) {
       await page.goto("/mas");
-      await page.getByRole("link", { name: "Cómo moverte por la app" }).click();
+      await page.getByRole("link", { name: "Paso a paso" }).click();
+      // Who leads a team has two tours, so the list opens first.
+      if (level === "responsible")
+        await page.getByRole("link", { name: "Moverte por la app" }).click();
     } else await page.goto("/inicio?recorrido=1");
     await expect(card).toContainText("Recorrido: 1 de 3");
   });

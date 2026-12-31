@@ -224,8 +224,8 @@ export function bottomCurrent(
     meeting ? backTo(volver).href.split("?")[0] : path,
   );
   if (navigation.primary.some((entry) => entry.href === owner)) return owner;
-  // «Mi cuenta» opens from «Más» without being a section of the menu.
-  return owner || meeting || path === "/mas" || path === "/cuenta"
+  // «Mi cuenta» and «Paso a paso» open from «Más» without being sections.
+  return owner || meeting || ["/mas", "/cuenta", "/ayuda"].includes(path)
     ? "/mas"
     : undefined;
 }

@@ -2364,3 +2364,4 @@ Cotejado con el código publicado, sin recorrer las pantallas.
 
 - [x] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) Hecho: en `day-picker.tsx` cada día lleva también su nombre completo.
 - [x] ~~«Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo).~~ Hecho el 30/12/2026: el texto va arriba y el botón en su propio renglón, también en «Ese día ya tiene programa». (Textos largos, 03/12/2026)
+- [x] ~~Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página.~~ Reemplazada el 31/12/2026 por la presentación pública `/conoce` y «Paso a paso». (guía visual, 29/12/2026)

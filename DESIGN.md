@@ -326,7 +326,7 @@ Clases compartidas de la hoja de estilos (`src/app/globals.css` y sus partes en 
 
 Para tareas largas, un recorrido señala las cosas en la pantalla real (`src/components/tour/`, con driver.js).
 
-- **Se ofrece, no se impone:** la primera vez en cada aparato, con «Mostrame» y «Ahora no». Después queda en «Cómo funciona» y en Más › Ayuda.
+- **Se ofrece, no se impone:** la primera vez en cada aparato, con «Mostrame» y «Ahora no». Después queda en «Cómo funciona» y en Más › Ayuda › Paso a paso.
 - **La persona hace la tarea:** el recorrido nunca crea, invita ni publica. Donde el paso es una acción que guarda, no hay «Siguiente»: se toca el botón de la pantalla.
 - **Se sale en cualquier paso** con la «×», sin perder lo cargado. Tocar afuera no lo cierra.
 - **Contador:** «Recorrido: 1 de 8», para no confundirlo con el «Paso 1 de 3» de la pantalla. Un paso que esa pantalla no tiene (un puesto vacío, por ejemplo) no aparece ni se cuenta.

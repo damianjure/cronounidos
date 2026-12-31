@@ -52,7 +52,7 @@ it("shares the invitation link through the native sheet when it exists", async (
   expect(share).toHaveBeenCalledWith({
     title: "Invitación a Crono US",
     // The link goes once: some apps would paste a separate url again.
-    text: "Hola. Te invito a sumarte a un equipo en Crono US. Entrá con este enlace: https://x.invalid/unirse?t=abc",
+    text: "¡Hola!\nTe invito a sumarte a un equipo en Crono US.\n\nEntrá con este enlace:\nhttps://x.invalid/unirse?t=abc",
   });
   expect(writeText).not.toHaveBeenCalled();
 });
@@ -99,7 +99,7 @@ it("a message for one person names them and the team, shared or copied whole", a
     url,
   });
   expect(text).toBe(
-    `Hola, Fabián. Te invito a sumarte a Alabanza en Crono US. Este enlace es solo para vos y sirve una vez: ${url}`,
+    `¡Hola, Fabián!\nTe invito a sumarte a *Alabanza* en Crono US.\n\nEntrá con este enlace. Es solo para vos y sirve una vez:\n${url}`,
   );
   const share = vi.fn().mockResolvedValue(undefined);
   await shareInvitation(url, { share }, text);
