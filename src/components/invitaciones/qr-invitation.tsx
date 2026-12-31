@@ -15,6 +15,7 @@ import {
 } from "@/app/(interno)/mi-area/invitaciones-actions";
 import { qrLevelOptions, QR_NOTE, type QrLevel } from "@/lib/qr-invitation";
 import { qrSvgFor } from "@/lib/qr-code";
+import { useLeaving } from "@/lib/motion";
 
 /**
  * Plan 6.3 · «Mostrar QR» junto al «Enlace para Integrantes» (DECISIONS
@@ -76,6 +77,7 @@ export function QrInvitation({
     if (open && level) form.current?.requestSubmit();
   }, [open, level]);
 
+  useLeaving(dialog);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;

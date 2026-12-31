@@ -4,6 +4,7 @@ import type * as React from "react";
 import { createPortal, useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
+import { leave } from "@/lib/motion";
 
 export type AnswerStatus = "confirmed" | "unavailable" | "unsure";
 
@@ -75,7 +76,12 @@ export function AskButton({
   const titleId = useId();
   const { pending, data } = useFormStatus();
   const sending = pending && data?.get(name) === value;
-  const { retire } = useBackDismiss(open, () => setOpen(false));
+  // It is unmounted when closed: its exit is drawn before that.
+  const close = () => {
+    leave(dialog.current);
+    setOpen(false);
+  };
+  const { retire } = useBackDismiss(open, close);
 
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
@@ -83,11 +89,11 @@ export function AskButton({
 
   async function answer() {
     const message = await sendAnswer(retire, () => {
-      setOpen(false);
+      close();
       submitter.current?.form?.requestSubmit(submitter.current);
     });
     if (message) {
-      setOpen(false);
+      close();
       setFailure(message);
     }
   }
@@ -132,7 +138,7 @@ export function AskButton({
             aria-labelledby={titleId}
             onCancel={(event) => {
               event.preventDefault();
-              setOpen(false);
+              close();
             }}
             onClick={(event) => {
               // A tap outside the box; the second half of a double tap and
@@ -145,7 +151,7 @@ export function AskButton({
                 event.clientY < box.top ||
                 event.clientY > box.bottom
               )
-                setOpen(false);
+                close();
             }}
           >
             <div className="answer-dialog-head">
@@ -168,11 +174,7 @@ export function AskButton({
             >
               {confirmLabel}
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-            >
+            <Button type="button" variant="outline" onClick={() => close()}>
               Cancelar
             </Button>
           </dialog>,

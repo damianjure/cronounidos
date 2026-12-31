@@ -9,6 +9,7 @@ import {
   topEntryOwner,
 } from "@/components/ui/use-back-dismiss";
 import type { useDirtyForms } from "@/components/ui/use-dirty-forms";
+import { useLeaving } from "@/lib/motion";
 
 // State stays in memory, not history/URL: private notes never enter browser history.
 // Each nested level adds a same-URL entry so browser Back (including native gestures)
@@ -162,6 +163,7 @@ export function DetailSheet({
   actions,
   frameKey = title,
   side = false,
+  still = false,
   onBack,
   onClose,
   listeners,
@@ -176,6 +178,8 @@ export function DetailSheet({
   actions?: ReactNode;
   frameKey?: string;
   side?: boolean;
+  /** It was already open (the screen was drawn again): it does not rise. */
+  still?: boolean;
   onBack?: () => void;
   onClose: () => void;
   /** Watches the forms inside (see useDirtyForms). */
@@ -185,6 +189,8 @@ export function DetailSheet({
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const [placed] = useState(still);
+  useLeaving(dialog);
   const heading = useId();
   const scroll = useRef<HTMLDivElement>(null);
   const positions = useRef(new Map<string, number>());
@@ -293,6 +299,7 @@ export function DetailSheet({
     <dialog
       ref={dialog}
       className="detail-sheet"
+      data-still={placed || undefined}
       aria-modal="true"
       aria-label={label}
       aria-labelledby={label ? undefined : heading}

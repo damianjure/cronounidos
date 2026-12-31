@@ -222,5 +222,5 @@ test("transición normal: anima la llegada sin agregar espera ni recrear formula
     () =>
       (window as unknown as { __routeDurations: number[] }).__routeDurations,
   );
-  expect(durations.every((value) => value === 160)).toBe(true);
+  expect(durations.every((value) => value === 220)).toBe(true);
 });

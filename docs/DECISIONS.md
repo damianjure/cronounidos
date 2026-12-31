@@ -1,5 +1,22 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Íconos con el peso de su texto y barra de abajo en tinta — 31/12/2026
+
+El propietario mandó un consejo de diseño sobre el peso de los íconos y preguntó si el de la página actual resalta en la barra de abajo. Eligió sobre bocetos hechos con la app.
+
+- **Íconos:** junto a negrita, trazo grueso; junto a texto normal, fino. La flecha al final de una fila queda siempre fina. La regla ya existía, pero solo la cumplían los botones y pocos lugares más.
+- **Barra de abajo:** la página actual va con fondo de tinta (opción B). Reemplaza el fondo gris suave. Descartada: A, solo engrosar el ícono.
+- **Sin cambios:** el brillo de los íconos.
+
+## Tiempos de las animaciones — 31/12/2026
+
+El propietario vio en un muestrario cómo se movía cada cosa y eligió 28 tiempos. La tabla está en `DESIGN.md › Movimiento`.
+
+- **Cambio de criterio:** todas las hojas, los modales y los menús entran y salen con movimiento; antes solo subía la hoja de una canción y todo se cerraba de golpe. Reemplaza el tope de 360 ms del 15/12/2026.
+- **En vivo queda como estaba.**
+- **Cómo se cierra:** se dibuja una copia muda que sale, en vez de demorar el cierre real. Así «Atrás», el foco y el guardado funcionan igual que antes. Descartado: esperar a que termine la animación para cerrar.
+- **Avisos cortos:** la herramienta (Sonner) los retira a los 200 ms, así que de los 230 elegidos se ven 200; la diferencia no se nota.
+
 ## Repaso de todos los mensajes — 31/12/2026
 
 El propietario mandó una captura de «Te piden tu opinión» en Gmail, en modo oscuro, y pidió revisar todos los correos y los mensajes de WhatsApp. Sobre la devolución respondió «sí».

@@ -36,7 +36,7 @@ export function StatusPill({
   const Icon = ICONS[icon];
   return (
     <span className="st" data-tone={tone}>
-      <Icon size={16} strokeWidth={2} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       {children}
     </span>
   );

@@ -4,6 +4,7 @@ import { ChevronRight, X } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { closeOrDismiss } from "@/components/ui/detail-sheet";
 import { useDirtyForms } from "@/components/ui/use-dirty-forms";
+import { leave, useLeaving } from "@/lib/motion";
 
 type SheetScreen = {
   unsaved: () => boolean;
@@ -105,6 +106,7 @@ export function SheetDialog({
 }) {
   const own = useRef<HTMLDialogElement>(null);
   const dialog = dialogRef ?? own;
+  useLeaving(dialog);
   const heading = useId();
   const close = () => (guard ? void guard.leave() : dialog.current?.close());
   return (
@@ -115,7 +117,10 @@ export function SheetDialog({
       aria-labelledby={heading}
       // React bubbles these from a dialog opened inside this one.
       onCancel={(event) => {
-        if (event.target === event.currentTarget) guard?.cancel(event);
+        if (event.target !== event.currentTarget) return;
+        guard?.cancel(event);
+        // Nobody stopped it: the browser closes it by itself.
+        if (!event.defaultPrevented) leave(event.currentTarget);
       }}
       onClose={(event) => {
         if (event.target === event.currentTarget) guard?.closed();

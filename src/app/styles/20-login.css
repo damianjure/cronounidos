@@ -30,15 +30,15 @@
 .login-block, .login-people { display: contents; }
 .login-time, .login-node, .login-block > strong { display: none; }
 .login-seat { --n: 0; flex: 0 1 28px; min-width: 0; aspect-ratio: 1; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--emphasis-muted) 55%, transparent); }
-.login-seat .avatar { display: grid; width: 100%; height: 100%; border: 0; font-weight: var(--weight-heavy); line-height: var(--leading-flat); animation: login-land 520ms var(--ease-out) calc(320ms + var(--n) * 170ms) backwards; }
+.login-seat .avatar { display: grid; width: 100%; height: 100%; border: 0; font-weight: var(--weight-heavy); line-height: var(--leading-flat); animation: login-land 460ms var(--ease-out) calc(320ms + var(--n) * 170ms) backwards; }
 /* Filled with the team's color: a tint gets lost on a 28 px face. */
 .login-shell .login-seat .avatar[data-team][data-tone] { background: var(--k); color: var(--emphasis-btn-fg); }
 .login-you { position: relative; isolation: isolate; order: 1; flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-left: var(--space-1); border-radius: var(--radius-pill); font-size: var(--text-fixed-box); font-weight: var(--weight-heavy); line-height: var(--leading-flat); }
 .login-you::before, .login-you::after { content: ""; position: absolute; inset: 0; border: 2px dashed currentColor; border-radius: inherit; transition: opacity var(--duration-fade) var(--ease-out); }
-.login-you::after { border-style: solid; opacity: 0; animation: login-call 1100ms var(--ease-out) 1900ms 2; }
+.login-you::after { border-style: solid; opacity: 0; animation: login-call 1300ms var(--ease-out) 1900ms 2; }
 .login-you-name { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; }
-.login-you-name::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--emphasis-fg); transform: scale(0); transition: transform var(--duration-sheet) var(--ease-out); }
-.login-you-ok { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--emphasis-good); color: var(--emphasis-bg); transform: scale(0); transition: transform var(--duration-sheet) var(--ease-out); }
+.login-you-name::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--emphasis-fg); transform: scale(0); transition: transform 360ms var(--ease-out); }
+.login-you-ok { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--emphasis-good); color: var(--emphasis-bg); transform: scale(0); transition: transform 360ms var(--ease-out); }
 .login-field:not([data-state="open"]) .login-you::before { opacity: 0; }
 .login-field:not([data-state="open"]) .login-you::after { visibility: hidden; }
 .login-field:not([data-state="open"]) .login-you-name { color: var(--emphasis-bg); }
