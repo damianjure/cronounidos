@@ -2,19 +2,19 @@ import { Check } from "lucide-react";
 import { initials } from "@/lib/avatar";
 import { Avatar } from "./avatar";
 
-// A made-up Sunday: the initials are nobody's. Each activity has the tone of its
-// team. DESIGN-PANTALLAS «Tu lugar».
+// A made-up Sunday: the initials are nobody's, and the owner chose them and their
+// order. Each activity has the tone of its team. DESIGN-PANTALLAS «Tu lugar».
 const PROGRAM = [
-  { time: "19:00", name: "Bienvenida", tone: 3, people: ["LM"] },
+  { time: "19:00", name: "Bienvenida", tone: 3, people: ["UN"] },
   {
     time: "19:05",
     name: "Alabanza",
     tone: 2,
-    people: ["CR", "JP", "AN", "SO"],
+    people: ["ID", "OS", "PA", "RA"],
     you: true,
   },
-  { time: "19:40", name: "Mensaje", tone: 1, people: ["PB"] },
-  { time: "20:15", name: "Oración", tone: 6, people: ["ML", "DT"] },
+  { time: "19:40", name: "Mensaje", tone: 1, people: ["SE"] },
+  { time: "20:15", name: "Oración", tone: 6, people: ["RV", "IR"] },
 ];
 const ORDER = PROGRAM.flatMap((block) => block.people);
 
