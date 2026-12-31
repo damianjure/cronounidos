@@ -49,7 +49,7 @@ describe("the notice", () => {
     expect(noticeText(notice())).toEqual({
       title: "Se publicó Reunión general",
       detail:
-        "dom 27/12 · 10:00 · Música · 4 personas · 1 lugar sin cubrir: Bajo",
+        "dom 27/12 · 10:00 · Música · 4 personas · 1 puesto sin cubrir: Bajo",
     });
   });
 
@@ -70,11 +70,11 @@ describe("the notice", () => {
       noticeText(
         notice({ open: ["Bajo", "Guitarra", "Guitarra"], openTotal: 3 }),
       ).detail,
-    ).toContain("3 lugares sin cubrir: Bajo y Guitarra ×2");
+    ).toContain("3 puestos sin cubrir: Bajo y Guitarra ×2");
     expect(
       noticeText(notice({ open: ["A", "B", "C", "D", "E"], openTotal: 7 }))
         .detail,
-    ).toContain("7 lugares sin cubrir: A, B, C, D, E y 2 más");
+    ).toContain("7 puestos sin cubrir: A, B, C, D, E y 2 más");
   });
 
   it("leaves the time out when the meeting has none", () => {

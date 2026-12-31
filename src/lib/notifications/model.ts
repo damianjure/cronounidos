@@ -250,7 +250,7 @@ function teamPublished(p: AssignmentNotice["payload_json"]) {
       ? [
           people ? count(people, "persona", "personas") : "sin personas",
           open
-            ? `${count(open, "lugar sin cubrir", "lugares sin cubrir")}: ${openRoles(p.open ?? [], open)}`
+            ? `${count(open, "puesto sin cubrir", "puestos sin cubrir")}: ${openRoles(p.open ?? [], open)}`
             : "equipo completo",
         ]
       : ["sin personas ni puestos"];
