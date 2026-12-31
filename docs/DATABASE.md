@@ -20,6 +20,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `special_roles(org_id, user_id, role, granted_by, updated_at)` — un rol especial opcional por cuenta: `production`, `consulta` o `admin`.
 - Ambas tablas: RLS con lectura propia o `administer`; sin escritura directa para `anon`/`authenticated`. Se escriben solo con `save_member_access(org, user, person, special, areas jsonb)` (SECURITY DEFINER, exige `administer`, atómica: vincula persona, aprueba si estaba pendiente, reemplaza roles y resincroniza). Rechaza equipo/persona de otra organización, niveles inválidos, áreas duplicadas, cuentas suspendidas y que un Admin se quite su propio rol Admin.
 - `save_member_access_guarded` (migración `20270218125900`) es `save_member_access_checked` más el rol especial que vio quien guarda: si Admin se dio o se quitó mientras tanto, rechaza con `Roles changed` en vez de pisarlo. La usan la ficha de acceso y el bloque «Equipos».
+- `readmit_member_access` (migración `20270218142100`, solo Admin): devuelve el acceso a una cuenta `suspended` y guarda su equipo o rol en la misma transacción; sin un equipo activo, Admin o Pastor, la rechaza. Va aparte porque guardar cargos tiene que seguir rechazando a una cuenta suspendida: una página abierta antes de la suspensión no puede devolverle el acceso.
 - **Mapeo histórico rol → `permission_action`** (anterior al slice 5 de Programa; para el modelo posterior ver las secciones de roles-programa y [DECISIONS.md](DECISIONS.md)):
 
 | Rol                 | Grants derivados                                                                                                                       |
@@ -416,6 +417,11 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - **`current_date` es UTC:** en la base el día cambia a las 21 de Buenos Aires. Toda función que lo use lleva `set timezone = 'America/Argentina/Buenos_Aires'`. **`create or replace function` borra ese ajuste:** quien reemplace una de esas funciones tiene que volver a escribirlo. Lo vigila `tests/integration/dia-de-buenos-aires.test.ts`, que corre con el reloj puesto a la noche.
 - `private.request_notices_on_leave()` borra los avisos de pedidos de quien ya no puede abrir la reunión privada de un equipo. La llaman disparadores diferidos en `assignments`, `block_participants`, `meeting_groups`, `team_memberships` y `profiles`. Al guardar un programa las participaciones se borran y se vuelven a escribir: solo cuenta el acceso que queda al final. Una cuenta suspendida los conserva hasta volver.
 - Ninguna de las dos toca, al aplicarse, datos guardados.
+
+## Correos con problema (migración `20270218142000`, 30/12/2026)
+
+- `public.mail_problems(p_org)`: los correos `failed` y `review` de las tres colas, hasta 50, del más nuevo al más viejo. Mira los mismos que cuenta `public.mail_provider_status` y tiene la misma puerta: solo Admin. Devuelve tipo, estado, motivo, nombre de la persona y fecha; nunca la dirección, el título de una reunión ni el contenido.
+- Solo lee. Pruebas: `tests/integration/mail-provider-block.test.ts`.
 
 ## Siete ajustes de roles (migración `20270218141700`, 30/12/2026, aplicada al Supabase real)
 
