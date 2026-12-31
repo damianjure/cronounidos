@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (31/12/2026):** 224 abiertos: 9 en «Ahora», 7 por decidir, 130 de código, 53 para probar en celular o con cuenta real, 23 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (31/12/2026):** 224 abiertos: 9 en «Ahora», 7 por decidir, 131 de código, 53 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -46,12 +46,12 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 
 - **Falta:** no está en el código. **A medias:** una parte ya está; el cotejo dice qué queda. **Medir antes:** no se puede saber leyendo; reproducirlo o medirlo primero.
 - **Base:** necesita una migración. Dentro de una tanda van aparte de los cambios de pantalla, y las que cambian permisos pasan por `rls-reviewer`.
-- El número (C1 a C163) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C164.
+- El número (C1 a C164) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C165.
 
 | Tanda | Puntos | Con base |
 | --- | --- | --- |
 | Tanda 1 · Inicio: que diga lo que pasa | 11 | 1 |
-| Tanda 2 · Editor y publicar | 15 | 1 |
+| Tanda 2 · Editor y publicar | 16 | 1 |
 | Tanda 3 · Volver y hojas | 9 | 0 |
 | Tanda 4 · Avisar cómo salió | 9 | 0 |
 | Tanda 5 · Personas de la reunión y disponibilidad | 16 | 6 |
@@ -95,6 +95,7 @@ Un solo pase por el editor. Al publicar y al compartir el setlist hace falta lo 
 - [ ] **C15 · Falta** · Baja · Ensayo › «Equipos invitados» ofrece el equipo propio y responde «No se pudo completar la acción.» Visto una vez. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** El selector descarta a los ya invitados, pero no al equipo dueño del ensayo (`ensayo-invitations.tsx`).
 - [ ] **C122 · Falta** · Hoja de actividad › Personas: «Pedir puestos» mide 44 px pero se ve como texto común; no parece un enlace. (segunda tanda de las reglas únicas, 22/12/2026)
 - [ ] **C123 · Falta** · Nueva reunión: la flecha de la fila de una reunión habitual es mucho más chica que las demás flechas de fila. (segunda tanda de las reglas únicas, 22/12/2026)
+- [ ] **C164 · Falta** · Baja · Editor en celular: en la tarjeta de faltantes, «Faltan 4 responsables» y «No impiden publicar» quedan lado a lado y cada uno se corta en dos renglones (`.missing-card > summary`). Visto en la demostración; con boceto antes de tocarlo. (pruebas del editor, 31/12/2026)
 - [ ] **C3 · Medir antes** · Para quien no publica, la primera pantalla del editor no muestra actividades. (pasada por el cronograma, 12/12/2026) **Se cruza con** C43.
 - [ ] **C16 · Medir antes** · Baja · Actividad › Canciones: el buscador fijo tapa a medias las filas al desplazar. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** No se encontró un buscador fijo en esa pestaña: reproducirlo antes de tocar.
 - [ ] **C33 · Falta** · Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026) **Decidido 30/12/2026:** Sí: solo cuando falla el guardado, un aviso fijo abajo con «Reintentar». Si todo va bien no aparece nada.
@@ -363,7 +364,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · Si alguien aprueba un cambio en el mismo instante en que sacan del equipo a esa persona, una de las dos acciones puede fallar y hay que repetirla: `decide_swap` y `remove_team_member` bloquean en distinto orden. (revisión de permisos, 26/12/2026)
 - [ ] Baja · Quitar `public_meeting_header` y `public_meeting_place`: ya no las usa la app. Con una migración nueva, después de publicar el enlace de una reunión. (enlace de una reunión, 27/12/2026)
 - [ ] Quedó sin recorrer de punta a punta: «Pedir para otro equipo» (solo se abrió la hoja), cerrar la reunión en vivo e interrumpir la jornada. (prueba por rol de quién ve qué, copia local, 29/12/2026)
-- [ ] Tres E2E autenticados de celular fallan en `main`, los de `demo/editor-mobile.spec.ts` (primera fila en pantalla, barra «Acciones del cronograma», axe). Fallan igual con y sin el arreglo de las pestañas; no corren en `npm run verify`. Falta ver si hay que actualizar la prueba o la pantalla. (pestañas de «Editar actividad», 31/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 
