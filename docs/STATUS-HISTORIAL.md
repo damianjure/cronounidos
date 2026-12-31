@@ -1,3 +1,7 @@
+## 31/12/2026
+
+- **«Ayuda» corta, presentación pública e invitación por WhatsApp (31/12/2026; sin migraciones ni permisos; aprobado por el propietario sobre boceto):** «Ayuda» pasa de hasta seis filas a tres para todos los roles: «Conocé Crono US», «Paso a paso» (`/ayuda`) y «Escribinos por WhatsApp». La presentación vive en `public/conoce.html`, se abre en `/conoce` sin sesión y con sus letras e imágenes propias; al final se comparte o se vuelve a donde estaba la persona. La invitación por WhatsApp muestra las caras del ingreso, con el equipo en negrita y el enlace en su renglón; las dos imágenes salen de `scripts/tarjetas-enlace.mjs`. Se quitó la variable `HELP_GUIDE_URL`. Recorrido en la app local con cinco roles, una cuenta con tres roles y una invitación válida de ida y vuelta (sigue vigente después de mirar la presentación), en claro y oscuro.
+
 ## 30/12/2026
 
 - **Aviso del día en «Nueva reunión» (30/12/2026; sin migraciones ni permisos; pedido por el propietario):** la aclaración empezaba en el mismo renglón que el botón «Abrir esa reunión» o «Abrir ese borrador». Ahora va antes y el botón ocupa su propio renglón, como en el aviso de «Copiar». Medido a 360 y 1280 px, en claro y oscuro: 10 px entre el texto y el botón, sin desborde.

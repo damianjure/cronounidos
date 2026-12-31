@@ -26,7 +26,10 @@ export async function rememberLink(form: FormData) {
     ...cookieOptions(),
     maxAge: 60 * 60,
   });
-  redirect(form.get("to") === "registro" ? "/registro" : "/ingresar");
+  const to = form.get("to");
+  // The presentation comes back here, and the kept link is still waiting.
+  if (to === "conoce") redirect("/conoce?invitacion");
+  redirect(to === "registro" ? "/registro" : "/ingresar");
 }
 
 export async function dismissLink() {

@@ -25,12 +25,12 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 | «Escribinos por WhatsApp» | 27/12/2026 | `SUPPORT_WHATSAPP` (Vercel) |
 | Ingreso con Google que vuelve a la app | 30/12/2026 | Borrar `GOOGLE_CLIENT_SECRET` (Vercel) y volver a publicar; sigue por Supabase ([GOOGLE-AUTH](GOOGLE-AUTH.md)) |
 | Bloqueo de contraseñas filtradas de Supabase | 30/12/2026 | Supabase › Authentication › Sign In / Providers › Email (requiere el plan Pro) |
-| Guía «Cómo se usa Crono US» | 27/12/2026 | Borrar `HELP_GUIDE_URL` (Vercel) y volver a publicar |
 | Lectura para ProDeck | 28/12/2026 | Administración › Iglesia › «Conectar ProDeck», con una clave por iglesia |
 
 ## Últimos cambios
 
 - **30/12 · Cinco detalles de los correos** (sin migraciones ni permisos): el recordatorio a quien no respondió ya dice de qué reunión es, y todos hablan de «puesto» y de «Admin». Las tres plantillas de cuenta que cambiaron ya están cargadas en Supabase. Falta verlos en Gmail.
+- **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. Falta cargar la plantilla del correo en Supabase y verlo en un celular real.
 - **30/12 · Bloqueo de contraseñas filtradas en Supabase** (sin cambios en la app): con el plan Pro, Supabase también rechaza las contraseñas que aparecieron en filtraciones, además del control que ya hacía la app.
 - **30/12 · El correo «Falta alguien» dice quién está libre** (migración `20270218141900`, sin aplicar todavía; no cambia permisos): hasta tres personas del equipo y un botón que abre la elección de ese puesto. Falta un envío real.
 - **30/12 · Queda anotado por qué falla el ingreso con Google** (sin migraciones ni permisos): cada falla deja un renglón en los registros de Vercel, sin datos personales. Cómo leerlo, en [GOOGLE-AUTH](GOOGLE-AUTH.md).

@@ -29,7 +29,7 @@ export function linkRequestWhatsappUrl(displayName: string) {
 // integration (AGENTS.md).
 export const SHARE_NOTE = "Compartir no confirma que llegó.";
 export function invitationShareText(url: string) {
-  return `Hola. Te invito a sumarte a un equipo en Crono US. Entrá con este enlace: ${url}`;
+  return `¡Hola!\nTe invito a sumarte a un equipo en Crono US.\n\nEntrá con este enlace:\n${url}`;
 }
 /** For one person: who it is for, which team, and that nobody else can use it. */
 export function personInvitationText(p: {
@@ -38,7 +38,8 @@ export function personInvitationText(p: {
   url: string;
 }) {
   const [first] = p.name.trim().split(/\s+/);
-  return `Hola, ${first}. Te invito a sumarte a ${p.team} en Crono US. Este enlace es solo para vos y sirve una vez: ${p.url}`;
+  // WhatsApp draws the text between asterisks in bold.
+  return `¡Hola, ${first}!\nTe invito a sumarte a *${p.team}* en Crono US.\n\nEntrá con este enlace. Es solo para vos y sirve una vez:\n${p.url}`;
 }
 export type ShareEnv = {
   share?: (data: { title: string; text: string }) => Promise<void>;

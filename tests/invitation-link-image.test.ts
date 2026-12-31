@@ -1,6 +1,8 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { afterEach, expect, it, vi } from "vitest";
+import { designTokens } from "@/lib/design-tokens";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
@@ -16,35 +18,33 @@ vi.mock("../src/app/unirse/actions", () => ({
 afterEach(() => vi.unstubAllEnvs());
 
 // What a chat shows under an invitation link (owner, 30/12/2026).
-it("draws the chat image of an invitation", async () => {
-  const { default: Image } = await import("../src/app/unirse/opengraph-image");
-  // An error in the drawing only shows when its bytes are read.
-  const bytes = new Uint8Array(await Image().arrayBuffer());
-  expect([...bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
-  expect(bytes.length).toBeGreaterThan(5_000);
-});
-
-it("draws the logo on ink, with its violet bar, and no tile behind", async () => {
-  const { default: Image } = await import("../src/app/unirse/opengraph-image");
-  const { data, info } = await sharp(Buffer.from(await Image().arrayBuffer()))
+it.each([
+  "src/app/unirse/opengraph-image.png",
+  // The presentation's, in the same family.
+  "public/conoce/tarjeta.png",
+])("%s has the chat's size, the eight faces and the logo", async (path) => {
+  const { data, info } = await sharp(path)
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const columns = { white: new Set<number>(), violet: new Set<number>() };
+  expect([info.width, info.height]).toEqual([1200, 630]);
+  const tokens = readFileSync("src/app/tokens.css", "utf8");
+  const seen = new Map<string, number>();
   for (let i = 0; i < data.length; i += info.channels) {
     const hex = data.subarray(i, i + 3).toString("hex");
-    const x = (i / info.channels) % info.width;
-    if (hex === "ffffff") columns.white.add(x);
-    if (hex === "b59bff") columns.violet.add(x);
+    seen.set(hex, (seen.get(hex) ?? 0) + 1);
   }
-  // The violet bar sits in the symbol, left of the name.
-  expect(columns.violet.size).toBeGreaterThan(40);
-  expect(Math.max(...columns.violet)).toBeLessThan(info.width / 3);
-  // Symbol and name centred together, with room at both sides.
-  const left = Math.min(...columns.white);
-  const right = info.width - Math.max(...columns.white);
-  expect(left).toBeGreaterThan(80);
-  expect(Math.abs(left - right)).toBeLessThan(6);
+  // Run scripts/tarjetas-enlace.mjs again when a team color or the logo changes.
+  for (let tone = 0; tone < 8; tone++) {
+    const dark = [
+      ...tokens.matchAll(new RegExp(`--team-${tone}: #([\\da-f]{6});`, "g")),
+    ].at(-1)![1];
+    expect(seen.get(dark), dark).toBeGreaterThan(9_000);
+  }
+  expect(seen.get(designTokens.brandNextOnInk.slice(1))).toBeGreaterThan(50);
+  expect(data.subarray(0, 3).toString("hex")).toBe(
+    designTokens.emphasis.bg.slice(1),
+  );
 });
 
 it("says it is an invitation, without the person, the team or the link", async () => {

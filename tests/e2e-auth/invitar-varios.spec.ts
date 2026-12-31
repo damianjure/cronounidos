@@ -114,7 +114,7 @@ select org_id,id,'e2e-beto-${suffix}@cronounidos.invalid','[{"team":"${teamId}",
   const [message] = await shared(page);
   expect(message!.text).toMatch(
     new RegExp(
-      `^Hola, Elena\\. Te invito a sumarte a ${team} en Crono US\\. Este enlace es solo para vos y sirve una vez: http\\S+$`,
+      `^¡Hola, Elena!\\nTe invito a sumarte a \\*${team}\\* en Crono US\\.\\n\\nEntrá con este enlace\\. Es solo para vos y sirve una vez:\\nhttp\\S+$`,
     ),
   );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

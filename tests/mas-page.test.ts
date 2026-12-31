@@ -193,113 +193,91 @@ it("«Equipo» goes with the people, not with the meetings", async () => {
   expect(html.indexOf('href="/mi-area"')).toBeGreaterThan(people);
 });
 
-// The guide opens on the tour of whoever taps it (owner, 27/12/2026).
-const program = (level: string) => ({ teamId: "p", name: "Programa", level });
-const music = (level: string) => ({ teamId: "t", name: "Música", level });
+// «Ayuda» is as short for one role as for three (owner, 31/12/2026).
 const person = { admin: false, special: null, programLevel: null, areas: [] };
+const music = (level: string) => ({ teamId: "t", name: "Música", level });
+const planner = {
+  ...person,
+  programLevel: "responsible",
+  programTeamId: "p",
+  areas: [{ teamId: "p", name: "Programa", level: "responsible" }],
+};
+const rowsOf = (html: string) =>
+  [
+    ...html.matchAll(/href="([^"]+)"[^>]*>(?:(?!<\/a>).)*<strong>([^<]+)</g),
+  ].map(
+    ([, href, title]) =>
+      `${title} → ${href.split("?text=")[0].replaceAll("&amp;", "&")}`,
+  );
+const helpRows = (html: string) =>
+  rowsOf(html.slice(html.indexOf('aria-label="Ayuda"')));
+const WELCOME = "/inicio?recorrido=1";
 it.each([
-  ["Admin", { ...person, admin: true }, "admin"],
-  [
-    "Responsable de Coordinación",
-    {
-      ...person,
-      programLevel: "responsible",
-      programTeamId: "p",
-      areas: [program("responsible")],
-    },
-    "coordinacion",
-  ],
-  [
-    "Integrante de Coordinación",
-    {
-      ...person,
-      programLevel: "collaborator",
-      programTeamId: "p",
-      areas: [program("collaborator")],
-    },
-    "coordinacion",
-  ],
+  ["Admin", { ...person, admin: true }, "/ayuda"],
+  ["Responsable de Programa", planner, "/ayuda"],
   [
     "Responsable de equipo",
     { ...person, areas: [music("responsible")] },
-    "responsable",
+    "/ayuda",
   ],
-  ["Integrante", { ...person, areas: [music("collaborator")] }, "integrante"],
-  ["Pastor", { ...person, special: "consulta" }, "pastor"],
-  ["sin rol", person, "integrante"],
-  ["roles sin leer", null, "integrante"],
-  // Several roles: the highest one, as in the menu, whatever the order of rows.
+  // A single tour opens straight away.
+  ["Integrante", { ...person, areas: [music("collaborator")] }, WELCOME],
+  ["Pastor", { ...person, special: "consulta" }, WELCOME],
   [
-    "Integrante y Responsable",
+    "Admin, de Programa y Responsable de equipo",
     {
-      ...person,
-      areas: [music("collaborator"), { ...music("responsible"), teamId: "u" }],
+      ...planner,
+      admin: true,
+      areas: [...planner.areas, music("responsible")],
     },
-    "responsable",
+    "/ayuda",
   ],
-])("«Cómo se usa Crono US» opens the tour of: %s", async (_, context, tour) => {
+])("«Ayuda» has the same three rows for: %s", async (_, context, steps) => {
   m.context.mockResolvedValue(context);
   vi.stubEnv("SUPPORT_WHATSAPP", "5491100000000");
-  vi.stubEnv("HELP_GUIDE_URL", "https://guia.example/como-se-usa");
   const html = await render();
   vi.unstubAllEnvs();
-  expect(html).toContain(`href="https://guia.example/como-se-usa#${tour}"`);
-  // First the guide, then writing to us, in the same «Ayuda» card.
-  const help = html.slice(html.indexOf('aria-label="Ayuda"'));
-  expect(help.indexOf("Cómo se usa Crono US")).toBeGreaterThan(-1);
-  expect(help.indexOf("Cómo se usa Crono US")).toBeLessThan(
-    help.indexOf("Escribinos por WhatsApp"),
-  );
+  expect(helpRows(html)).toEqual([
+    "Conocé Crono US → /conoce?app",
+    `Paso a paso → ${steps}`,
+    "Escribinos por WhatsApp → https://wa.me/5491100000000",
+  ]);
 });
 
-it("«Cómo se usa Crono US» shows only with a valid https address", async () => {
-  m.context.mockResolvedValue(person);
+it("without a tour of their own, «Ayuda» still has the presentation", async () => {
   vi.stubEnv("SUPPORT_WHATSAPP", "");
-  for (const address of [
-    "",
-    "guia",
-    "http://x.example",
-    "javascript:alert(1)",
-  ]) {
-    vi.stubEnv("HELP_GUIDE_URL", address);
-    const html = await render();
-    expect(html).not.toContain("Cómo se usa");
-    expect(html).not.toContain('aria-label="Ayuda"');
+  for (const context of [person, null]) {
+    m.context.mockResolvedValue(context);
+    expect(helpRows(await render())).toEqual(["Conocé Crono US → /conoce?app"]);
   }
-  // It does not depend on the WhatsApp number.
-  vi.stubEnv("HELP_GUIDE_URL", "https://guia.example/x");
-  expect(await render()).toContain('aria-label="Ayuda"');
   vi.unstubAllEnvs();
 });
 
-it("offers the tour to create a meeting only to who plans meetings", async () => {
-  const person = { special: null, programLevel: null, areas: [] };
-  m.context.mockResolvedValue({ ...person, admin: true });
-  expect(await render()).toContain('href="/cronograma/nueva?recorrido=1"');
-  m.context.mockResolvedValue({ ...person, admin: false });
-  expect(await render()).not.toContain("recorrido=1");
-});
-
-it("offers each tour to who does that task, on the team they lead", async () => {
-  const person = { admin: false, special: null, programLevel: null };
-  const teams = 'href="/personas?view=equipos&amp;recorrido=1"';
-  m.context.mockResolvedValue({ ...person, admin: true, areas: [] });
-  expect(await render()).toContain(teams);
-  m.context.mockResolvedValue({
+it("«Paso a paso» lists each tour only for who does that task", async () => {
+  const { default: StepByStep } = await import("../src/app/ayuda/page");
+  const rows = async (context: unknown) => {
+    m.context.mockResolvedValue(context);
+    return rowsOf(renderToStaticMarkup(await StepByStep()));
+  };
+  expect((await rows({ ...person, admin: true })).slice(1)).toEqual([
+    "Crear una reunión → /cronograma/nueva?recorrido=1",
+    "Cargar equipos → /personas?view=equipos&recorrido=1",
+  ]);
+  // The team they lead, not the one they only belong to.
+  const lead = await rows({
     ...person,
     areas: [
       { teamId: "a", name: "Sonido", level: "collaborator" },
       { teamId: "b", name: "Música", level: "responsible" },
     ],
   });
-  const lead = await render();
-  expect(lead).toContain('href="/mi-area?area=b&amp;recorrido=1"');
-  expect(lead).not.toContain(teams);
-  m.context.mockResolvedValue({
-    ...person,
-    areas: [{ teamId: "a", name: "Sonido", level: "collaborator" }],
-  });
-  const member = await render();
-  expect(member).toContain('href="/inicio?recorrido=1"');
-  expect(member.match(/recorrido=1/g)).toHaveLength(1);
+  expect(lead).toHaveLength(2);
+  expect(lead[1]).toBe("Preparar tu equipo → /mi-area?area=b&recorrido=1");
+  expect(
+    await rows({
+      ...planner,
+      admin: true,
+      areas: [music("responsible"), ...planner.areas],
+    }),
+  ).toHaveLength(4);
 });
