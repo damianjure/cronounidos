@@ -2365,3 +2365,36 @@ Cotejado con el código publicado, sin recorrer las pantallas.
 - [x] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) Hecho: en `day-picker.tsx` cada día lleva también su nombre completo.
 - [x] ~~«Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo).~~ Hecho el 30/12/2026: el texto va arriba y el botón en su propio renglón, también en «Ese día ya tiene programa». (Textos largos, 03/12/2026)
 - [x] ~~Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página.~~ Reemplazada el 31/12/2026 por la presentación pública `/conoce` y «Paso a paso». (guía visual, 29/12/2026)
+
+## Movido el 30/12/2026 desde PENDIENTES.md (cotejo con el código)
+
+Comprobado leyendo el código publicado, sin recorrer las pantallas.
+
+- [x] ~~Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)~~ El texto ya dice «En la Bandeja ves todo igual» (`notice-preferences.tsx`).
+- [x] ~~Reuniones › Lista a 360 px: el tercer filtro queda cortado en «Hi» por la lupa y el ícono de calendario. (segunda tanda de las reglas únicas, 22/12/2026)~~ A 360 px los filtros ocupan su propia fila y la lupa y el calendario van abajo (`21-tinta.css`). Leído en el código, sin medir en pantalla.
+- [x] ~~Calendario a 768/1280: leyenda de 180 caracteres a la vista (duda del chequeo; el selector de día ya no está). (Cronograma y Calendario: revisión de flujo, 04/12/2026)~~ La leyenda larga debajo del mes es lo decidido en DESIGN-PANTALLAS.
+- [x] ~~Baja · Al eliminar una canción que está en un setlist, el aviso dice que está en uso pero no en qué reunión (`where-used.ts` solo mira las actividades). (revisión de permisos, 26/12/2026)~~ El aviso ya nombra las reuniones que tienen la canción en su Setlist (`where-used.ts`).
+
+## Sacado el 30/12/2026 (por decisión del propietario)
+
+El cotejo con el código no encontró una falla que arreglar.
+
+- [x] ~~C7 · Textos distintos para lo mismo: «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026) «Aún no lo sé» ya es igual en toda la app (30/12/2026).~~ El botón es distinto porque cada rol puede mandar cosas distintas.
+- [x] ~~C39 · Los ensayos de equipo pueden quedar creados a medias. (UX por rol, 13/12/2026)~~ La pantalla ya avisa si una invitación falla, y es a propósito.
+- [x] ~~C64 · Baja · «Pedir para otro equipo»: una oferta vencida no se renueva sola y hay que pedir de nuevo. (revisión de permisos de la entrega 9, 29/12/2026)~~ Es razonable volver a pedir cuando la oferta venció.
+- [x] ~~C89 · Baja · Grupos y especiales: alguien asignado sin equipo ni función cuenta como cantante y puede cargar la canción. (revisión de permisos de la entrega 8, 29/12/2026)~~ El código lo hace a propósito (`sings_in`).
+- [x] ~~C91 · Baja · Los correos de asignación y el calendario no nombran las canciones cargadas solo en el Setlist. (revisión de la entrega 8, 29/12/2026)~~ Ni los correos ni el calendario nombran canción alguna: no es una falla del Setlist.
+- [x] ~~C144 · Baja · Pestañas al borde en Cobertura y Personas. (revisión independiente, 14/12/2026) Los otros dos textos que pedía ya no están en la app (30/12/2026).~~ No se pudo saber a qué se refería; las pestañas que se deslizan son el diseño escrito.
+- [x] ~~C158 · Cuenta eliminada: el mensaje sigue siendo el genérico «Account deleted» y al ingresar no se explica. Falta también un mensaje propio para una oferta repetida. (E17 T8, primera carga 12/11/2026; verificación contra el código, 20/11/2026)~~ La oferta repetida ya tiene mensaje, y explicar al ingresar que la cuenta fue eliminada revelaría que existía.
+
+## Decidido el 30/12/2026: queda como está
+
+Respondido por el propietario, con un ejemplo de cada caso.
+
+- [x] ~~C8 · Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. Además, su puesto pendiente no sale en «Ahora» si no es de la reunión inmediata (recorrido final, 23/12/2026). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)~~ Se deja como está: lo propio va primero en «Ahora» solo si es de la próxima reunión.
+  - Unido el 26/12/2026: también en Inicio de Coordinación, la reunión de hoy va antes que la propia asignación. Hoy es lo que dice DESIGN-PANTALLAS («Ahora»): lo propio va primero solo si es de la próxima reunión; decidir si se cambia.
+- [x] ~~C71 · Función principal: Form conectado; sin persona activa; auto-asigna borradores (h:138) (primera carga 12/11/2026, §3)~~ Está bien que «Puedo» cargue también en los borradores: se puede cambiar antes de publicar.
+- [x] ~~C77 · «Ficha de persona › Equipos»: un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin. (Prueba de funcionamiento por rol, 04/12/2026)~~ Alcanza con que lo sepa Admin.
+- [x] ~~C61 · Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)~~ No hay datos que limpiar: el 30/12/2026 se contaron 0 reuniones privadas en la base real.
+- [x] ~~C151 · Baja · Con la app abierta, una versión nueva se ve recién al cambiar de pantalla o al volver a abrirla, sin aviso. Decidir si hace falta avisar. (publicación de Tinta, 29/12/2026)~~ Sin aviso: la versión nueva se toma al cambiar de pantalla.
+- [x] ~~C129 · Baja · «Más»: los títulos de grupo («Reuniones», «Personas», «Ayuda») miden 14/600 y el Estándar pide 18/800 para un título de sección. Decidir si se agrandan o quedan como excepción escrita. (chequeo de diseño al enlazar la guía, 27/12/2026)~~ Quedan chicos (14/600), sobre boceto: es un menú y los títulos solo ordenan. Excepción escrita en `DESIGN.md`.

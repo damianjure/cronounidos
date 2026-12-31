@@ -419,7 +419,7 @@
   gap: var(--space-3);
 }
 .shell[data-preview="mobile"] .member-list .member-row { display: block; }
-.shell[data-preview="mobile"] .main:has(.schedule-bar) > .panel {
+.shell[data-preview="mobile"] .main .desk-list > .panel {
   padding: 0;
   border: 0;
   background: transparent;

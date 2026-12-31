@@ -34,7 +34,10 @@ export function HomeTodo({
   return (
     <>
       {staff && (waitingItems.length > 0 || extras.length > 0) && (
-        <section className="inicio-group" aria-labelledby="para-vos-title">
+        <section
+          className="inicio-group home-todo-list"
+          aria-labelledby="para-vos-title"
+        >
           <h2 id="para-vos-title" className="inicio-group-title">
             <span>
               Para hacer
@@ -58,6 +61,7 @@ export function HomeTodo({
                   lead={<span className="todo-count">{row.count}</span>}
                   title={row.title}
                   detail={row.detail}
+                  action={row.key === "otras" ? "Ver" : "Responder"}
                 />
               ))}
             </TapList>
@@ -83,7 +87,10 @@ export function HomeTodo({
         </section>
       )}
       {!staff && (forYouList.total > 0 || askCard) && (
-        <section className="inicio-group" aria-labelledby="para-vos-title">
+        <section
+          className="inicio-group home-todo-list"
+          aria-labelledby="para-vos-title"
+        >
           <h2 id="para-vos-title" className="inicio-group-title">
             Para hacer
             <span className="inicio-count">

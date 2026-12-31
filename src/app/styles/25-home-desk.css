@@ -1,0 +1,99 @@
+/* Inicio on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md). A phone draws
+   none of it: the column of cards is the whole screen. */
+.home-week { display: none; }
+.vista-inicio :is(.inicio-group + .home-below:has(> *), .home-below:has(> *) + .inicio-group, .inicio-group + .home-below + .inicio-group) { margin-top: var(--space-group); }
+
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .main:has(.vista-inicio) { max-width: 1480px; }
+
+  /* The greeting is the title and shares the top bar's row, as in «Reuniones». */
+  .shell:not([data-preview="mobile"]):has(.vista-inicio) .topbar-crumbs { visibility: hidden; }
+  .shell:not([data-preview="mobile"]) .vista-inicio > .page-heading { position: sticky; top: 0; z-index: 31; height: 64px; margin: calc(-1 * (var(--space-7) + var(--space-4) + var(--space-5))) calc(var(--space-7) + var(--space-3)) var(--space-5) 0; }
+  .shell:not([data-preview="mobile"]) .vista-inicio > .page-heading > div { display: flex; align-items: baseline; gap: var(--space-3); }
+  .shell:not([data-preview="mobile"]) .vista-inicio > .page-heading .inicio-greeting { color: var(--text); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
+  .shell:not([data-preview="mobile"]) .vista-inicio .inicio-greeting + h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .home-today { margin: 0; }
+
+  /* The week. */
+  .shell:not([data-preview="mobile"]) .home-week { display: block; min-height: 172px; margin-bottom: var(--space-5); }
+  .home-week > ol { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .home-week li { flex: 3; min-width: 0; min-height: 172px; padding: var(--space-2); border-radius: var(--radius-card); background: var(--panel); }
+  .home-week li[data-empty] { flex: 2; }
+  .home-week li[aria-current] { box-shadow: inset 0 0 0 2px var(--accent); }
+  .home-week li > p { margin: 0; padding: var(--space-1) var(--space-1) 0; color: var(--muted); font-size: var(--text-sm); }
+  .home-week li > p > strong { color: var(--text); font-size: var(--text-lg); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+  .main .home-event { display: block; margin-top: var(--space-1); padding: var(--space-1); border-radius: var(--radius-sm); color: var(--text); text-decoration: none; }
+  .home-event:hover { background: var(--wash); }
+  .home-event > strong { display: block; line-height: var(--leading-snug); overflow-wrap: anywhere; }
+  .home-event > :is(time, small) { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .shell:not([data-preview="mobile"]) .home-event > .desk-strip { margin-block: var(--space-1-half) var(--space-1); }
+
+  /* Whoever plans: what to do at the left; the next meeting and the rest at the
+     right. The left column spans every row, so neither moves the other. */
+  .shell:not([data-preview="mobile"]) [data-staff] > .home-columns:has(.home-todo-list) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: var(--space-5); }
+  .shell:not([data-preview="mobile"]) [data-staff] .home-columns:has(.home-todo-list) > .home-below { display: contents; }
+  .shell:not([data-preview="mobile"]) [data-staff] .home-columns:has(.home-todo-list) > *, .shell:not([data-preview="mobile"]) [data-staff] .home-columns:has(.home-todo-list) > .home-below > * { grid-column: 2; }
+  .shell:not([data-preview="mobile"]) [data-staff] .home-columns:has(.home-todo-list) .home-todo-list { grid-column: 1; grid-row: 1 / span 12; margin-top: 0; }
+
+  /* The next meetings are already in the week and in «Más adelante». */
+  .shell:not([data-preview="mobile"]) [data-week="ready"] .inicio-nearby > :is(h2, [aria-label="Próximas reuniones"]) { display: none; }
+  .shell:not([data-preview="mobile"]) [data-week="ready"] .inicio-nearby:not(:has(> .tap-list:not([aria-label]))) { display: none; }
+
+  /* A row of «Para hacer» names what it does. */
+  .shell:not([data-preview="mobile"]) .home-todo-list .tap-row > a[data-action] > .tap-row-arrow { display: none; }
+  .shell:not([data-preview="mobile"]) .home-todo-list .tap-row > a[data-action]::after { content: attr(data-action); flex: none; padding: var(--space-2) var(--space-3); border: 1px solid var(--control); border-radius: var(--radius); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+
+  .home-later > ul { margin: 0; padding: 0; list-style: none; }
+  .home-later li { display: grid; grid-template-columns: 80px minmax(0, 1.3fr) minmax(0, 1fr) minmax(96px, auto); align-items: center; gap: var(--space-3); min-height: 44px; border-top: 1px solid var(--line); }
+  .home-later li > a { color: var(--text); font-weight: var(--weight-strong); text-decoration: none; }
+  .home-later li > a:hover { text-decoration: underline; }
+  .home-later li > :is(time, small) { color: var(--muted); font-size: var(--text-sm); }
+  .shell:not([data-preview="mobile"]) .home-later .desk-strip { margin: 0; }
+
+  /* The three answers in one row. */
+  .shell:not([data-preview="mobile"]) [data-staff] .day-card .answer-stack > form { flex: 1 1 0; }
+  .shell:not([data-preview="mobile"]) [data-staff] .day-card .answer-stack > form .button { width: 100%; min-width: 0; padding-inline: var(--space-2); }
+
+  /* The card's programme. */
+  .main .home-band { margin-top: var(--space-4); }
+  .home-band .desk-band { grid-template-rows: auto 96px auto; }
+  .home-gaps { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  .home-gaps > li { display: flex; align-items: center; gap: var(--space-3); }
+  .home-gaps strong { font-size: var(--text-lg); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+  .main .home-gaps .button { border-color: currentColor; background: transparent; color: var(--emphasis-fg); }
+
+  /* Whoever serves: their turn, dark and full width, with the answers beside it. */
+  .shell:not([data-preview="mobile"]) .vista-inicio:not([data-staff]) .day-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-5); padding: var(--space-5); background: var(--emphasis-bg); color: var(--emphasis-fg); }
+  .shell:not([data-preview="mobile"]) .vista-inicio:not([data-staff]) :is(.day-card-head, .day-card-body) { display: contents; }
+  .vista-inicio:not([data-staff]) .day-card-head > p { margin: 0; color: var(--emphasis-muted); font-size: var(--text-sm); }
+  .shell:not([data-preview="mobile"]) .vista-inicio:not([data-staff]) .day-card-head > h2 { font-size: var(--text-xl); }
+  .vista-inicio:not([data-staff]) .day-card .home-band { grid-column: 1 / -1; order: 1; }
+  .vista-inicio:not([data-staff]) .day-card > .day-other { grid-column: 1 / -1; order: 2; margin-top: var(--space-3); padding-inline: 0; border-color: color-mix(in srgb, var(--emphasis-fg) 25%, transparent); color: inherit; }
+  .shell:not([data-preview="mobile"]) .vista-inicio:not([data-staff]) .day-card .home-step-actions.answer-stack { grid-column: 2; grid-row: 1 / span 6; align-self: start; justify-content: flex-end; max-width: 460px; margin: 0; }
+  .shell:not([data-preview="mobile"]) .vista-inicio:not([data-staff]) .day-card .answer-stack .button { min-width: 0; }
+  .vista-inicio:not([data-staff]) .day-card :is(.day-posts > li, .day-note, .emphasis-note) { border: 0; }
+  .vista-inicio:not([data-staff]) .day-card :is(small, .muted, .st, .day-note) { color: var(--emphasis-muted); }
+  .vista-inicio:not([data-staff]) .day-card .day-posts > li { grid-template-columns: 36px auto auto; justify-content: start; }
+  .main .vista-inicio:not([data-staff]) .day-card .button { border-color: var(--emphasis-btn-bg); background: var(--emphasis-btn-bg); color: var(--emphasis-btn-fg); }
+  .main .vista-inicio:not([data-staff]) .day-card .button-outline { background: transparent; color: var(--emphasis-fg); }
+
+  .shell:not([data-preview="mobile"]) .vista-inicio:not([data-staff]) .home-below { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; gap: var(--space-5); }
+  .shell:not([data-preview="mobile"]) .vista-inicio:not([data-staff]) .home-below > * { margin-top: 0; }
+
+  .home-songs { margin: 0; padding: 0; list-style: none; }
+  .home-songs > li { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding-block: var(--space-2); border-top: 1px solid var(--line); }
+  .home-songs > li > span { flex: 1; min-width: 0; }
+  .home-songs small { display: block; color: var(--muted); font-size: var(--text-sm); }
+
+  .home-month { padding: var(--space-3); border-radius: var(--radius-card); background: var(--panel); }
+  .home-month > ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-compact); margin: 0; padding: 0; list-style: none; text-align: center; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .home-month li { display: grid; min-height: 32px; place-items: center; border-radius: var(--radius-sm); }
+  .home-month li[aria-current] { box-shadow: inset 0 0 0 2px var(--accent); }
+  .home-month-name { color: var(--muted); }
+  .main .home-month li > a { display: grid; width: 100%; height: 100%; place-items: center; border-radius: inherit; font-weight: var(--weight-heavy); text-decoration: none; }
+  .main .home-month :is(a, i)[data-tone] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+  .main .home-month :is(a, i)[data-tone="ok"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
+  .home-month-key { display: flex; align-items: center; gap: var(--space-1-half); margin: var(--space-2) 0 0; font-size: var(--text-sm); font-weight: var(--weight-regular); }
+  .home-month-key > i { width: 14px; height: 14px; border: 1px solid currentColor; border-radius: 4px; }
+  .home-month-key > i + i { margin-left: var(--space-2); }
+}

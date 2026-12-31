@@ -206,6 +206,8 @@ export function DetailSheet({
         (element as HTMLDialogElement).close();
         document.body.style.overflow = overflow;
       }
+      // A column beside the list: whoever already moved on keeps their focus.
+      if (side && document.activeElement !== document.body) return;
       if (trigger.current?.isConnected) trigger.current.focus();
     };
   }, [side]);

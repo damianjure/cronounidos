@@ -1,38 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { LinkTabs } from "@/components/ui/link-tabs";
-
-export type CoverageTab = "calendario" | "cobertura";
-
-// «Reuniones» offers two views: the calendar and «Cobertura». Each is its own
-// route; the old «Puestos» and «Personas» tabs became this one screen.
-export function CoverageTabs({
-  current,
-  month,
-}: {
-  current: CoverageTab;
-  month: string;
-}) {
-  return (
-    <LinkTabs
-      label="Vistas de cobertura"
-      className="view-tabs"
-      current={current}
-      tabs={[
-        {
-          key: "calendario",
-          label: "Calendario",
-          href: `/calendario?month=${month}`,
-        },
-        {
-          key: "cobertura",
-          label: "Cobertura",
-          href: `/cobertura?month=${month}`,
-        },
-      ]}
-    />
-  );
-}
 
 // The month is written once, between the arrows.
 export function CoverageMonthNav({

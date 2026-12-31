@@ -182,13 +182,7 @@
 .home-next-focus > .home-next-kicker, .day-card-head > .home-next-kicker { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; color: var(--emphasis-muted); font-size: var(--text-sm); }
 .home-next-focus > .home-next-kicker .st { padding: 0; min-height: 0; border: 0; box-shadow: none; background: none; }
 .main .te-toca-toggle { gap: var(--space-2-half); }
-.schedule-search-word { display: none; }
 @media (max-width: 700px) {
-  .shell .schedule-views { flex-wrap: wrap; gap: var(--space-2); }
-  .main.estandar.estandar .schedule-views > .filter-pills { flex: 1 0 100%; }
-  .shell .schedule-views > .schedule-search-toggle { flex: 1; justify-content: flex-start; gap: var(--space-2); padding-inline: var(--space-3); border: 1px solid var(--control); border-radius: var(--radius); background: var(--panel); color: var(--muted); }
-  .shell .schedule-views > .schedule-calendar { width: 44px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--panel); }
-  .shell .schedule-search-word { display: inline; }
   .shell .fecha-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-2) var(--space-3); }
   .shell .fecha-row > .date-tile { grid-row: span 2; align-self: start; }
   .shell .fecha-row > .button { justify-self: start; }
@@ -307,7 +301,7 @@
   .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .block-move-menu { grid-area: move; align-self: center; }
 }
 /* The list of meetings sits inside its card, not on its edge. */
-@media (min-width: 701px) { .shell:not([data-preview="mobile"]) .main.estandar:has(.schedule-bar) > .panel { padding-inline: var(--space-4); } }
+@media (min-width: 701px) { .shell:not([data-preview="mobile"]) .main.estandar .desk-list > .panel { padding-inline: var(--space-4); } }
 .schedule-meta:has(.team-bar) { align-items: flex-start; }
 .main .home-next-focus > .home-next-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
 .main .home-next-focus > .home-next-kicker .st { font-size: inherit; line-height: inherit; }

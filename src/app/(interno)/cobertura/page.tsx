@@ -21,7 +21,8 @@ import { ChipPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { coverageChip } from "@/lib/status-chip";
 import { CoverageMatrix } from "@/components/coverage-matrix";
-import { CoverageMonthNav, CoverageTabs } from "@/components/coverage-tabs";
+import { CoverageMonthNav } from "@/components/coverage-tabs";
+import { MeetingViews } from "@/components/meeting-views";
 export const metadata = { title: "Cobertura" };
 
 export default async function Coverage({
@@ -106,8 +107,8 @@ export default async function Coverage({
     <>
       <div className="page-heading">
         <h1>Reuniones</h1>
+        <MeetingViews current="cobertura" month={month} coverage />
       </div>
-      <CoverageTabs current="cobertura" month={month} />
       <section className="ink-card coverage-card" aria-label="Resumen del mes">
         <CoverageMonthNav
           base="/cobertura"
