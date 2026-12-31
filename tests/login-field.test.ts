@@ -191,3 +191,16 @@ it("the login animations end within 5 s and stop with reduced motion", () => {
   expect(moving.size).toBeGreaterThan(2);
   expect([...moving].filter((one) => !still.has(one))).toEqual([]);
 });
+
+// The owner chose these letters and their order (30/12/2026). A repeated pair
+// would also break the row: each pair is its face's key and turn.
+it("keeps the eight faces and their order", () => {
+  const faces = [
+    ...field().matchAll(
+      /class="login-seat"[^>]*--n:(\d)[^>]*>.*?>([A-Z]{2})</g,
+    ),
+  ].map(([, turn, letters]) => [Number(turn), letters]);
+  expect(faces).toEqual(
+    ["UN", "ID", "OS", "PA", "RA", "SE", "RV", "IR"].map((x, i) => [i, x]),
+  );
+});
