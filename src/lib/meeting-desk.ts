@@ -127,7 +127,7 @@ export function hourMarks(blocks: Pick<DeskBlock, "seconds">[]) {
 const utc = (date: string) => new Date(`${date}T12:00:00Z`);
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 /** The Monday of a date's week. */
-export function weekStart(date: string) {
+function weekStart(date: string) {
   const day = utc(date);
   day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
   return iso(day);
