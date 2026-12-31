@@ -2405,3 +2405,7 @@ Respondido por el propietario, con un ejemplo de cada caso.
 - [x] ~~C61 · Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)~~ No hay datos que limpiar: el 30/12/2026 se contaron 0 reuniones privadas en la base real.
 - [x] ~~C151 · Baja · Con la app abierta, una versión nueva se ve recién al cambiar de pantalla o al volver a abrirla, sin aviso. Decidir si hace falta avisar. (publicación de Tinta, 29/12/2026)~~ Sin aviso: la versión nueva se toma al cambiar de pantalla.
 - [x] ~~C129 · Baja · «Más»: los títulos de grupo («Reuniones», «Personas», «Ayuda») miden 14/600 y el Estándar pide 18/800 para un título de sección. Decidir si se agrandan o quedan como excepción escrita. (chequeo de diseño al enlazar la guía, 27/12/2026)~~ Quedan chicos (14/600), sobre boceto: es un menú y los títulos solo ordenan. Excepción escrita en `DESIGN.md`.
+
+## Movido el 31/12/2026 desde PENDIENTES.md (tarjeta de faltantes)
+
+- [x] ~~C164 · Falta · Baja · Editor en celular: en la tarjeta de faltantes, «Faltan 4 responsables» y «No impiden publicar» quedan lado a lado y cada uno se corta en dos renglones (`.missing-card > summary`). Visto en la demostración; con boceto antes de tocarlo. (pruebas del editor, 31/12/2026)~~ Hecho: en el celular, el segundo texto va debajo del título.

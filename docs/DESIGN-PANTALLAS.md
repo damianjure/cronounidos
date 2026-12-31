@@ -1320,7 +1320,7 @@ Bocetos F a I y la barra de `docs/wireframes/ux-por-rol/` (etapa 5 de `docs/PLAN
 
 - **Lo que falta:** filas enteras (`TapRow`), una por puesto requerido o crítico sin confirmar y una por tarea requerida sin hacer. «Cámara sin cubrir» (crítico, con pastilla «Crítico»), «Voz 2 sin asignar», «Bajo sin confirmar», y debajo el equipo y la persona. Cada fila abre el puesto o la tarea; «‹» vuelve a Inicio o a la reunión.
 - **En Inicio:** «Falta para el <día>» con el número, hasta 5 filas y «Ver las N». Reemplaza esos asuntos en «Para hacer». Si no se puede leer, quedan como antes.
-- **En la reunión:** tarjeta «Faltan N cosas · No impiden publicar» (con una, «Falta 1 cosa · No impide publicar») sobre las actividades, abierta hasta 5. Sin nada que falte, la línea «Todo cubierto» de siempre.
+- **En la reunión:** tarjeta «Faltan N cosas · No impiden publicar» (con una, «Falta 1 cosa · No impide publicar») sobre las actividades, abierta hasta 5. En el celular, «No impiden publicar» va debajo del título, en letra chica, como el detalle de las filas; en computadora, al lado (31/12/2026, aprobado sobre boceto). Sin nada que falte, la línea «Todo cubierto» de siempre.
 - **Nueva reunión:** en el último paso, «Se va a crear» (actividades y minutos; equipos y puestos; personas y quién no puede ese día) antes de «Crear borrador». Si no se puede calcular, se dice y se puede crear igual.
 - **Si ya hay una ese día:** «Ya hay una ese día», con «Abrir esa reunión» (principal) y «Crear otra», en lugar de «Crear borrador».
 - **Barra:** «Reuniones», palabra entera, para Coordinación y Admin.

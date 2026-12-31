@@ -67,7 +67,13 @@
 .missing-card ~ .notice {
   margin-top: var(--space-4);
 }
-.missing-card > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.missing-card > summary { min-height: 44px; cursor: pointer; }
+/* Phone: the note goes under the title, like the detail of the rows below. */
+@media (max-width: 1023px) {
+  .main .missing-card > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; padding-block: var(--space-1); line-height: var(--leading-snug); }
+  .main .missing-card > summary > .muted { grid-column: 1; font-size: var(--text-sm); }
+  .main .missing-card > summary::after { grid-column: 2; grid-row: 1 / span 2; }
+}
 .missing-card > .tap-list { margin: 0; padding: 0; border: 0; background: none; }
 .creation-preview { display: grid; gap: var(--space-2); }
 .creation-preview > .creation-rows { margin: 0; }
