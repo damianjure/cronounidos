@@ -47,7 +47,8 @@ const roles: RoleCase[] = [
     level: null,
     pastor: true,
     workHref: "/cronograma",
-    menu: ["/inicio", "/bandeja", "/cronograma", "/recursos", "/cuenta"],
+    // «Recursos» has nothing for who is only Pastor (DECISIONS 30/12/2026).
+    menu: ["/inicio", "/bandeja", "/cronograma", "/cuenta"],
   },
   {
     key: "integrante",
