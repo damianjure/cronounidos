@@ -30,14 +30,14 @@
 /* Cronograma en el Estándar (DESIGN.md, 10/12/2026): el envoltorio del listado no
    suma sangría (todo arranca a 16 como el título), 12 bajo la cabecera, 16
    alrededor de las pestañas, y buscador y «Filtros» en una sola fila. */
-.main.estandar:has(.schedule-bar) > .panel { padding: 0; }
+.main.estandar .desk-list > .panel { padding: 0; }
 .main.estandar .schedule-bar { margin-block: var(--space-3) 0; }
 .schedule-bar[hidden] { display: none; }
-/* One row: the tabs scroll if they must; the calendar stays at the right end. */
+/* One row: the filters scroll if they must; the search stays at the right end. */
 .schedule-views { display: flex; align-items: center; gap: var(--space-1); margin-block: var(--space-4); }
 .main.estandar .schedule-views > .filter-pills { flex: 1; min-width: 0; margin-block: 0; gap: var(--space-1); }
 .schedule-views > .filter-pills a { padding-inline: var(--space-3); }
-.schedule-search-toggle, .schedule-calendar { flex: none; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--accent); }
+.schedule-search-toggle { flex: none; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--accent); }
 .main.estandar:has(.schedule-bar) .schedule-filters { flex-wrap: nowrap; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-search { flex: 1 1 0; width: auto; }
 .main.estandar:has(.schedule-bar) .schedule-filters { align-items: stretch; }

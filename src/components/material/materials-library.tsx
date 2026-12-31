@@ -12,6 +12,8 @@ import {
   songCountText,
 } from "@/lib/music/repertoire";
 import { argentinaDate } from "@/lib/schedule-list";
+import { MaterialsDesk } from "./materials-desk";
+import { deskDay } from "@/lib/materials-desk";
 
 // Pestaña «Materiales» de «Recursos»: la próxima reunión arriba, con sus dos
 // destinos a la vista; las demás en una fila cada una y las pasadas plegadas
@@ -170,8 +172,22 @@ export async function MaterialsLibrary() {
         )}
       </TapList>
     );
+  const deskRow = (m: Meeting) => ({
+    id: m.id,
+    title: m.title,
+    date: m.date,
+    detail: [deskDay(m.date, today), counts.get(m.id)]
+      .filter(Boolean)
+      .join(" · "),
+    state: states.get(m.id) ?? null,
+    setlist: canOpenSetlist(m),
+  });
   return (
-    <>
+    <MaterialsDesk
+      upcoming={meetings.map(deskRow)}
+      past={past.map(deskRow)}
+      canOpenMaterial={canOpenMaterial === true}
+    >
       <div className="page-heading">
         <div>
           <h2>Materiales</h2>
@@ -213,6 +229,6 @@ export async function MaterialsLibrary() {
           {list(past, "Reuniones pasadas")}
         </details>
       )}
-    </>
+    </MaterialsDesk>
   );
 }

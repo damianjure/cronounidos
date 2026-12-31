@@ -45,7 +45,7 @@ describe("who opens a published meeting in «Ver»", () => {
       "utf8",
     );
     expect(view).toMatch(
-      /\{agenda\.canEdit && \(\s*<Link\s+replace\s+className="button button-outline"\s+href=\{`\/cronograma\/\$\{id\}\$\{origin\}`\}\s*>\s*Editar\s*</,
+      /\{agenda\.canEdit && \(\s*<Link\s+replace\s+className="button button-outline"\s+href=\{`\/cronograma\/\$\{id\}\$\{origin\}`\}\s*>\s*(?:<Pencil [^>]*\/>\s*)?Editar\s*</,
     );
     expect(view).not.toContain("canPublish");
   });

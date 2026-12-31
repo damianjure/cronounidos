@@ -49,6 +49,8 @@ export function songHistory(
   rows: unknown,
   limit = HISTORY_LIMIT,
   setlist: SetlistSongRow[] = [],
+  /** Meetings whose Setlist is the only list: their programme rows are old. */
+  settled: ReadonlySet<string> = new Set(),
 ) {
   const history = new Map<string, SongHistoryEntry[]>();
   const parsed = z.array(z.unknown()).safeParse(rows);
@@ -58,7 +60,7 @@ export function songHistory(
     const row = entry.safeParse(value);
     if (!row.success) continue;
     const revision = row.data.meeting_blocks?.meeting_revisions;
-    if (!revision?.published_at) continue;
+    if (!revision?.published_at || settled.has(revision.meeting_id)) continue;
     const date = revision.local_date ?? revision.meetings?.date ?? "";
     if (!date) continue;
     const byMeeting = seen.get(row.data.song_id) ?? new Set<string>();
@@ -120,8 +122,28 @@ export async function loadSongHistory(
       ),
       loadSetlistSongs(client, orgId, { songs: ids }).catch(() => null),
     ]);
-    return songHistory(error ? [] : data, HISTORY_LIMIT, setlist ?? []);
+    const rows = error ? [] : data;
+    // Without the Setlist's own uses, the programme's rows are all there is.
+    const settled = setlist
+      ? await loadSettled(client, rows).catch(() => [])
+      : [];
+    return songHistory(rows, HISTORY_LIMIT, setlist ?? [], new Set(settled));
   } catch {
     return new Map<string, SongHistoryEntry[]>();
   }
+}
+
+/** A failed read keeps every use, as before: better one too many than none. */
+async function loadSettled(client: SupabaseClient, rows: unknown) {
+  const parsed = z.array(entry).safeParse(rows);
+  const meetings = parsed.success
+    ? parsed.data.flatMap(
+        (row) => row.meeting_blocks?.meeting_revisions?.meeting_id ?? [],
+      )
+    : [];
+  if (!meetings.length) return [];
+  const { data } = await client.rpc("settled_setlists", {
+    p_meetings: [...new Set(meetings)],
+  });
+  return z.array(z.uuid()).catch([]).parse(data);
 }

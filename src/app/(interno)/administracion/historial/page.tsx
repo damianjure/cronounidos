@@ -58,7 +58,7 @@ export default async function History({
   const pages = page ? Math.max(1, Math.ceil(page.total / PAGE_SIZE)) : 1;
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading" data-narrow>
         <div>
           <h1>Historial</h1>
         </div>

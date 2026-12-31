@@ -21,10 +21,13 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/auth", () => ({
   requireAdmin: async () => {
     if (m.denied) throw new Error("redirect:/inicio");
-    return { rpc: m.rpc };
+    return client;
   },
 }));
-import { dismissAccountReview } from "../src/app/(interno)/administracion/actions";
+import {
+  approveMember,
+  dismissAccountReview,
+} from "../src/app/(interno)/administracion/actions";
 import { AccessBlock } from "../src/components/personas/access-block";
 import {
   UNNAMED_ACCOUNT,
@@ -174,7 +177,11 @@ it("the refusal date is short, in Buenos Aires, with the year only when it is an
 });
 
 describe("the account's ficha", () => {
-  const ficha = async (rejectedAt: string | null, open: boolean) => {
+  const ficha = async (
+    rejectedAt: string | null,
+    open: boolean,
+    special: { role: string } | null = null,
+  ) => {
     m.tables.memberships = {
       data: {
         status: "suspended",
@@ -186,7 +193,7 @@ describe("the account's ficha", () => {
         },
       } as never,
     };
-    m.tables.special_roles = { data: null };
+    m.tables.special_roles = { data: special };
     m.tables.pastor_access = { data: null };
     m.tables.assignment_notifications = {
       data: open ? [{ id: uid(9) }] : [],
@@ -205,23 +212,70 @@ describe("the account's ficha", () => {
     const html = await ficha("2099-12-29T15:00:00Z", true);
     expect(html).toContain("No aprobada el 29/12");
     expect(html).toContain("ana@ejemplo.invalid");
-    expect(html).toContain("Aprobar la cuenta");
-    expect(html).toContain("Dejarla como está");
-    expect(html).not.toMatch(/Suspendid|Reaprobar|reaprobá/);
+    // It never had a team: approving asks for one, as for a new account.
+    expect(html).toContain("¿En qué equipo sirve?");
+    expect(html).toContain('name="readmit" value="1"');
+    const order = [">Aprobar<", "Dejarla como está", ">Más opciones<"];
+    const at = order.map((text) => html.indexOf(text));
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at).not.toContain(-1);
+    expect(html).not.toMatch(/Suspendid|Reaprobar|reaprobá|Rechazar/);
   });
 
   it("without an open request there is nothing to leave as it is", async () => {
     const html = await ficha("2099-12-29T15:00:00Z", false);
-    expect(html).toContain("Aprobar la cuenta");
+    expect(html).toContain(">Aprobar<");
     expect(html).not.toContain("Dejarla como está");
   });
 
   it("a suspended account keeps its words, and its request can be closed too", async () => {
-    const html = await ficha(null, true);
+    const html = await ficha(null, true, { role: "admin" });
     expect(html).toContain("Suspendido");
     expect(html).toContain("Reaprobar acceso");
     expect(html).toContain("Dejarla como está");
     expect(html).not.toContain("No aprobada");
+  });
+});
+
+describe("«Reaprobar acceso»", () => {
+  const send = () => {
+    const f = new FormData();
+    f.set("orgId", uid(8));
+    f.set("userId", ANA);
+    f.set("role", "member");
+    f.set("ret", `/personas/${ANA}?cuenta=1`);
+    return approveMember(f);
+  };
+
+  it("does not let in an account with no team and no role, even from an old page", async () => {
+    await expect(send()).rejects.toThrow("error=sin-equipo");
+    expect(m.rpc).not.toHaveBeenCalled();
+    // An archived team does not count.
+    expect(m.filters).toContainEqual([
+      "area_roles",
+      "eq",
+      "teams.active",
+      true,
+    ]);
+  });
+
+  it.each([
+    ["area_roles", { team_id: uid(5) }],
+    ["special_roles", { role: "admin" }],
+    ["pastor_access", { user_id: ANA }],
+  ])("brings back in one tap an account that has %s", async (table, held) => {
+    m.tables[table] = { data: [held] };
+    await expect(send()).rejects.toThrow("ok=aprobado");
+    expect(m.rpc).toHaveBeenCalledWith(
+      "approve_member",
+      expect.objectContaining({ p_user: ANA }),
+    );
+  });
+
+  it("approves nothing when what the account had cannot be read", async () => {
+    m.tables.area_roles = { error: { message: "secret detail" } };
+    await expect(send()).rejects.toThrow("error=aprobacion");
+    expect(m.rpc).not.toHaveBeenCalled();
   });
 });
 

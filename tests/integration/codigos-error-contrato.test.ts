@@ -299,6 +299,7 @@ const reshapedLater = [
   "mail_provider_blocked",
   "mail_provider_accepted",
   "mail_provider_status",
+  "mail_problems",
   // «Lo mío» con el puesto de toda la reunión y las partes; a quién reemplaza
   // cada persona de una actividad mientras falta publicar.
   "get_agenda_relevance",
@@ -334,6 +335,7 @@ const reshapedLater = [
   // Guardar un cargo comprueba también el rol especial, y «Retirar la
   // propuesta» tiene su propia función.
   "save_member_access_guarded",
+  "readmit_member_access",
   "withdraw_team_responsible_proposal",
   // Enlace para una persona: cuatro funciones nuevas, y el canje general y la
   // vista previa ahora distinguen la fila de persona.
@@ -496,6 +498,7 @@ const reshapedLater = [
   "duplicate_editor_meeting",
   "song_last_played",
   "setlist_songs",
+  "settled_setlists",
   "sings_in",
   "note_version",
   "can_load_group_song",
@@ -560,6 +563,10 @@ const reshapedLater = [
   "list_block_links",
   "get_message_slides",
   "set_message_preacher",
+  // quien_puede_reemplazar_en_el_correo (30/12/2026): el correo «no puedo» suma
+  // quién está libre. Lo cuida replacement-choices-mail.test.ts.
+  "assignment_email_message",
+  "replacement_choices",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

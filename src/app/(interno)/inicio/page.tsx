@@ -11,9 +11,18 @@ import { SUMMARY_ROWS } from "@/lib/list-cuts";
 import { AssignmentDates } from "@/components/inicio/assignment-card";
 import { ResponseCard } from "@/components/inicio/response-card";
 import { InvitationResults } from "@/components/invitation-results";
+import { WelcomeTour } from "@/components/tour/welcome-tour";
 import { RehearsalInvites } from "@/components/rehearsal-invites";
-import { FirstStepsFold, WelcomeFold } from "@/components/inicio/after-folds";
+import { FirstStepsFold } from "@/components/inicio/after-folds";
 import { HomeNotices } from "@/components/inicio/home-notices";
+import {
+  HomeDesk,
+  HomeLater,
+  HomeMonth,
+  HomeSongs,
+  HomeToday,
+  HomeWeek,
+} from "@/components/inicio/home-desk";
 import { HomeNow } from "@/components/inicio/home-now";
 import { HomeTodo } from "@/components/inicio/home-todo";
 import { PendingView } from "@/components/inicio/pending-view";
@@ -38,6 +47,8 @@ export default async function Dashboard({
     fallo?: string;
     /** The outcome of an availability answer given on Inicio. */
     consulta?: string;
+    /** «Más › Ayuda» opens the welcome tour. */
+    recorrido?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -76,13 +87,17 @@ export default async function Dashboard({
     foldedMeetings,
     serves,
     showDates,
-    showAfter,
     showSetup,
-    welcomeCard,
+    welcomeRole,
+    welcomeOffer,
     foldSteps,
     steps,
     setup,
     personal,
+    today,
+    emphasized,
+    ownMeetings,
+    cardMeetingId,
   } = home;
   // Invitations to a rehearsal, to a team and to be its Responsable.
   const { proposals, offers, accepted, count: invitationCount } = invitations;
@@ -112,7 +127,7 @@ export default async function Dashboard({
     );
   }
   return (
-    <div className="vista-inicio">
+    <HomeDesk staff={staff} meetingId={cardMeetingId}>
       <RereadAfterSave />
       <AccountSync />
       <InvitationResults query={query} />
@@ -122,6 +137,7 @@ export default async function Dashboard({
             <p className="muted inicio-greeting">Hola, {greeting}</p>
           )}
           <h1>Inicio</h1>
+          <HomeToday today={today} />
         </div>
         {(canEdit || canAdmin) && (
           <Button
@@ -135,51 +151,63 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
+      {staff && <HomeWeek today={today} />}
       <HomeNotices {...home} query={query} />
-      {ahoraShown && <HomeNow {...home} responses={responses} />}
-      {requestsFailed && (
-        <section className="panel empty" role="alert">
-          <h2>No se pudo cargar</h2>
-          <p className="muted">No pudimos cargar tus pedidos.</p>
-          <form action={appPath("/inicio")} method="get">
-            <Button type="submit">Reintentar</Button>
-          </form>
-        </section>
-      )}
-      <HomeTodo {...home} responses={responses} />
-      {assignmentsFailed && !showingAll && (
-        <RetryNotice text="No se pudieron cargar tus asignaciones. Reintentá." />
-      )}
-      {showDates && (
-        <AssignmentDates
-          assignments={listedAssignments}
-          meetings={nearby.slice(0, SUMMARY_ROWS)}
-          moreMeetings={
-            foldedMeetings.length > Math.min(nearby.length, SUMMARY_ROWS)
-              ? foldedMeetings.length
-              : 0
-          }
-          failed={upcomingFailed}
-          days={serves}
-          showCalendar={!assignmentsFailed}
-          respond={staff}
+      {welcomeRole && (
+        <WelcomeTour
+          role={welcomeRole}
+          offer={welcomeOffer}
+          startNow={query?.recorrido === "1"}
         />
       )}
-      {showAfter && (
-        <section className="inicio-group" aria-labelledby="despues-title">
-          <h2 id="despues-title" className="inicio-group-title">
-            Después
-          </h2>
-          {welcomeCard && <WelcomeFold card={welcomeCard} steps={foldSteps} />}
-          {showSetup && (
+      <div className="home-columns">
+        {ahoraShown && <HomeNow {...home} responses={responses} />}
+        {requestsFailed && (
+          <section className="panel empty" role="alert">
+            <h2>No se pudo cargar</h2>
+            <p className="muted">No pudimos cargar tus pedidos.</p>
+            <form action={appPath("/inicio")} method="get">
+              <Button type="submit">Reintentar</Button>
+            </form>
+          </section>
+        )}
+        <div className="home-below">
+          {!staff && emphasized && <HomeSongs meetingId={emphasized.id} />}
+          <HomeTodo {...home} responses={responses} />
+          {assignmentsFailed && !showingAll && (
+            <RetryNotice text="No se pudieron cargar tus asignaciones. Reintentá." />
+          )}
+          {staff && <HomeLater />}
+          {showDates && (
+            <AssignmentDates
+              assignments={listedAssignments}
+              meetings={nearby.slice(0, SUMMARY_ROWS)}
+              moreMeetings={
+                foldedMeetings.length > Math.min(nearby.length, SUMMARY_ROWS)
+                  ? foldedMeetings.length
+                  : 0
+              }
+              failed={upcomingFailed}
+              days={serves}
+              showCalendar={!assignmentsFailed}
+              respond={staff}
+            />
+          )}
+          {!staff && <HomeMonth today={today} meetings={ownMeetings} />}
+        </div>
+        {showSetup && (
+          <section className="inicio-group" aria-labelledby="despues-title">
+            <h2 id="despues-title" className="inicio-group-title">
+              Después
+            </h2>
             <FirstStepsFold
               steps={foldSteps}
               total={steps.length - (setup.length - foldSteps.length)}
               personal={personal}
             />
-          )}
-        </section>
-      )}
-    </div>
+          </section>
+        )}
+      </div>
+    </HomeDesk>
   );
 }

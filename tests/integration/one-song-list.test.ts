@@ -107,6 +107,7 @@ beforeAll(async () => {
   await area(U.musicResp, "music", "responsible");
   await area(U.musicCollab, "music", "collaborator");
   await area(U.soundResp, "sound", "responsible");
+  await area(U.soundCollab, "sound", "collaborator");
   await area(MM, "multimedia", "collaborator");
   await w.save(U.pastor, "consulta");
   await w.db.exec(
@@ -467,5 +468,62 @@ describe("the rest of the readers", () => {
     for (const u of [U.foreignAdmin, U.foreignResp])
       expect(await rows(u)).toEqual([]);
     await expect(rows(null)).rejects.toThrow(/permission denied/);
+  });
+  it("stops counting a use once the song leaves the settled Setlist", async () => {
+    // A published date is fixed: the triggers step aside to make it a past one.
+    const past = (sql: string) =>
+      w.db.exec(
+        `set session_replication_role=replica;${sql};set session_replication_role=origin`,
+      );
+    await past(
+      `update public.meetings set date=current_date-7 where id='${both}';
+       update public.meeting_revisions set local_date=current_date-7 where id='${revision(both)}'`,
+    );
+    const lastPlayed = async (songId: string) =>
+      (
+        await w.as<{ song_id: string }>(
+          U.programResp,
+          `select song_id from public.song_last_played('${org}',array['${songId}']::uuid[])`,
+        )
+      ).rows.length;
+    const settled = async (u: number | null) =>
+      (
+        await w.as<{ id: string }>(
+          u,
+          `select public.settled_setlists(array['${onlyProgram}','${both}']::uuid[]) id`,
+        )
+      ).rows.map((r) => r.id);
+    const [gone, ...rest] = (await setlist(U.musicResp, both)).items!;
+    // The programme that was published still carries it.
+    const inProgram = await w.db.query(
+      `select 1 from public.block_songs bs join public.meeting_blocks b on b.id=bs.block_id where b.revision_id='${revision(both)}' and bs.song_id='${gone.songId}'`,
+    );
+    expect(inProgram.rows).toHaveLength(1);
+    expect(await lastPlayed(gone.songId)).toBe(1);
+    expect(
+      await saveItems(
+        U.musicResp,
+        both,
+        rest.map((item) => ({ songId: item.songId, blockKey: item.blockKey })),
+        (await setlist(U.musicResp, both)).version,
+      ),
+    ).toBe("ok");
+    await rpc(U.musicResp, `share_repertoire('${both}')`);
+    expect(await lastPlayed(gone.songId)).toBe(0);
+    expect(await lastPlayed(rest[0].songId)).toBe(1);
+    // Who may read the meeting learns only that its Setlist is the final list.
+    expect(await settled(U.programResp)).toEqual([both]);
+    for (const u of [U.foreignAdmin, U.foreignResp])
+      expect(await settled(u)).toEqual([]);
+    await expect(settled(null)).rejects.toThrow(/permission denied/);
+    // A suspended account reads nothing, and a rehearsal is only its team's.
+    expect(await settled(U.soundCollab)).toEqual([both]);
+    await past(
+      `update public.memberships set status='suspended' where org_id='${org}' and user_id='${id(U.soundCollab)}';
+       update public.meetings set owner_team_id='${w.teams.music}' where id='${both}'`,
+    );
+    expect(await settled(U.soundCollab)).toEqual([]);
+    expect(await settled(U.soundResp)).toEqual([]);
+    expect(await settled(U.musicResp)).toEqual([both]);
   });
 });

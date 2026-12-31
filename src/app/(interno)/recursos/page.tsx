@@ -51,12 +51,12 @@ export default async function Recursos({
       <RereadAfterSave />
       <div className="page-heading">
         <h1>Recursos</h1>
+        <RecursosTabs
+          current={tab}
+          canCoordinate={canCoordinate}
+          canReadSongs={canReadSongs}
+        />
       </div>
-      <RecursosTabs
-        current={tab}
-        canCoordinate={canCoordinate}
-        canReadSongs={canReadSongs}
-      />
       {tab === "canciones" && (
         <SongsLibrary query={query} canEdit={canCoordinate} />
       )}

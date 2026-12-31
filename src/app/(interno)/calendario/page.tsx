@@ -3,11 +3,7 @@ import { monthTitle } from "@/lib/availability/calendar";
 import Link from "next/link";
 import { isDbError } from "@/lib/db-errors";
 import { ChevronLeft } from "lucide-react";
-import {
-  MeetingViews,
-  MonthCoverage,
-  TeamMeetingLink,
-} from "@/components/meeting-views";
+import { MeetingViews, TeamMeetingLink } from "@/components/meeting-views";
 import { z } from "zod";
 import {
   CalendarLegend,
@@ -92,8 +88,8 @@ export default async function Calendar({
           </Link>
           <div className="page-heading">
             <h1>Reuniones</h1>
+            <MeetingViews current="calendario" month={month} coverage={false} />
           </div>
-          <MeetingViews current="calendario" month={month} />
           {feeds && (
             <CalendarSubscription
               personal={feeds.personal}
@@ -241,8 +237,12 @@ export default async function Calendar({
       <div className="page-heading">
         <h1>Reuniones</h1>
         {teamLeader && <TeamMeetingLink />}
+        <MeetingViews
+          current="calendario"
+          month={month}
+          coverage={canSeeCoverage === true}
+        />
       </div>
-      <MeetingViews current="calendario" month={month} />
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>
@@ -288,7 +288,6 @@ export default async function Calendar({
           </p>
         )}
       </section>
-      <MonthCoverage month={month} show={canSeeCoverage === true} />
       {feeds && (
         <details className="page-help">
           <summary>Ver en el calendario del teléfono</summary>

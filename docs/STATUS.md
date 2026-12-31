@@ -2,10 +2,10 @@
 
 Qué está publicado, qué está encendido y qué falta comprobar. El detalle de cada cambio, con sus pruebas, está en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md); lo que falta hacer, en [PENDIENTES.md](PENDIENTES.md).
 
-## Hoy (30/12/2026)
+## Hoy (31/12/2026)
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141600`.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218142200`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -24,26 +24,21 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 | Borrado del historial de tareas de la base a los 7 días | 30/12/2026 | Tarea de la base (`crono-unidos-cron-history`) |
 | «Escribinos por WhatsApp» | 27/12/2026 | `SUPPORT_WHATSAPP` (Vercel) |
 | Ingreso con Google que vuelve a la app | 30/12/2026 | Borrar `GOOGLE_CLIENT_SECRET` (Vercel) y volver a publicar; sigue por Supabase ([GOOGLE-AUTH](GOOGLE-AUTH.md)) |
-| Guía «Cómo se usa Crono US» | 27/12/2026 | Borrar `HELP_GUIDE_URL` (Vercel) y volver a publicar |
+| Bloqueo de contraseñas filtradas de Supabase | 30/12/2026 | Supabase › Authentication › Sign In / Providers › Email (requiere el plan Pro) |
 | Lectura para ProDeck | 28/12/2026 | Administración › Iglesia › «Conectar ProDeck», con una clave por iglesia |
 
 ## Últimos cambios
 
-- **30/12 · Contenidos abre más rápido** (sin migraciones ni permisos): en Recursos › Contenidos, la respuesta del servidor baja de unos 760 a 520 ms en la medida local, con la misma pantalla. Números en [PERFORMANCE](PERFORMANCE.md).
-- **30/12 · Siete ajustes de roles** (PR 694; migración `20270218141700`, aplicada; cambia permisos): el Responsable lee los borradores generales, Coordinación ve el setlist en preparación, el Pastor el compartido, y Recursos abre en lo que cada uno puede usar. Falta con una cuenta real y un celular.
-- **30/12 · Última revisión de textos** (sin migraciones ni permisos): 27 cambios. Invitaciones, enlaces y En vivo, sin palabras técnicas, y una sola frase cuando la sesión vence. Falta celular real y Gmail.
-- **30/12 · Recorridos «Cargar equipos» y «Preparar mi equipo»** (sin migraciones ni permisos nuevos): la primera vez, Admin en Equipos y el Responsable en Equipo pueden pedir que se les muestre cómo se hace. Quedan en Más › Ayuda. Probado en la copia local; falta un celular real.
-- **30/12 · Recorrido «Crear una reunión»** (publicado el 30/12/2026; sin migraciones ni permisos nuevos; suma la biblioteca driver.js): la primera vez, «Nueva reunión» ofrece mostrar cómo se crea, señalando cada cosa en la pantalla. Queda en «Cómo funciona» y en Más › Ayuda. Probado por rol en la copia local; falta un celular real.
-- **30/12 · Todos los textos, más claros** (sin migraciones ni permisos): se corrigieron los que no coincidían con la app, una falla ya no se cuenta como falta de permiso, y soltar el control del vivo o cancelar una invitación preguntan antes. Falta un celular real.
-- **30/12 · Google vuelve a la app y atajo `crono.unidos.digital`** (PR 691; sin migraciones): la pantalla de Google dice «Ir a unidos.digital» en vez de la dirección técnica de la base. El propietario entró con su cuenta real. Falta una cuenta nueva.
-- **30/12 · Volver a una pantalla ya vista es inmediato** (publicado el 30/12/2026; sin migraciones): las siete pantallas principales se recuerdan 30 segundos. En la copia local, de unos 320 ms a entre 14 y 41. Falta un celular real.
-- **30/12 · En vivo dice que la jornada está interrumpida** (publicado el 30/12/2026; sin migraciones): también en la pantalla de En vivo y en Escenario, para quien mira y para quien opera. Y «Cerrar reunión» ya no se sale de la tarjeta en el celular. Falta un celular real.
-- **30/12 · Equipos con Responsable** (publicado el 30/12/2026; migración `20270218141600`; cambia permisos): solo Admin los desactiva o borra. Falta con una cuenta real.
-- **30/12 · Puestos de noche y avisos de reuniones privadas** (publicado el 30/12/2026; migraciones `20270218141400` y `20270218141500`; la segunda borra avisos): un puesto de hoy se ve hasta la medianoche, y quien deja de participar de la reunión privada de un equipo pierde los avisos de sus pedidos. Falta con una cuenta real.
-- **30/12 · Logo nuevo** (sin migraciones): «Ya viene» reemplaza al reloj en la barra, el menú lateral, el ingreso, el ícono y el arranque, y se mueve mientras carga una pantalla. En el ícono, la C va un poco más chica y apenas a la izquierda, para que se vea centrada. Falta un celular real y buscar marcas parecidas.
-- **30/12 · Siete arreglos de la auditoría UX/UI** (sin migraciones ni permisos nuevos): avisos cortos que se leen, Personas y Cobertura con cuentas que coinciden, «En vivo» en el menú una hora antes, «Deshacer» al agregar una canción y Puntualidad en palabras. Probado con tres roles en la copia local; falta un celular real.
-- **30/12 · Avisos de respuesta de una reunión privada** (publicado el 30/12/2026; migración `20270218141300`; borra avisos): quien deja de poder abrirla pierde también los avisos de respuesta a sus pedidos. El pedido y su respuesta se conservan. En la base real no había ninguno para borrar. Falta con una cuenta real.
-- **30/12 · Pedidos sobre la reunión privada de un equipo** (PR 675 y 679; migraciones `20270218141100` y `20270218141200`; cambian permisos): el pedido y su aviso llegan solo a quien puede abrir esa reunión, y «Nuevo pedido» marca a quien no puede verla. Falta con una cuenta real y un celular.
+- **31/12 · Repositorio y documentos ordenados** (solo documentos): README nuevo, 18 documentos cerrados pasan al archivo, índice completo y enlaces rotos corregidos. Queda por decidir si el repositorio sigue público.
+- **31/12 · Tema oscuro con más diferencia entre capas** (sin migraciones ni permisos): fondo más oscuro, tarjetas más claras y la destacada más clara todavía, en toda la app. Falta un celular real.
+- **31/12 · Las pestañas de «Editar actividad» ya no se mezclan con los campos** (sin migraciones ni permisos): al deslizar, «Datos · Personas · Más» queda fija sobre un fondo liso. Falta un celular real.
+- **31/12 · El resto de las pantallas en computadora** (migración `20270218142200`, aplicada al Supabase real; no cambia permisos): Personas, Equipo, Mi servicio, Bandeja, la reunión por dentro, Materiales y Contenidos, con la lista y lo elegido a la vez. En el celular solo cambia Inicio del Responsable: «Sin nadie» y «Sin responder». Falta con cuentas reales.
+- **31/12 · La presentación se ve entera y distingue iPhone y Android** (sin migraciones ni permisos): ninguna pantalla se corta arriba y, en el celular, termina con los pasos para instalar la app. Falta un celular real.
+- **31/12 · Inicio y Recursos en computadora** (sin migraciones ni permisos): la semana, lo que falta y la próxima reunión a la vista en Inicio; en Recursos, la lista, la canción y el Setlist juntos. En el celular no cambia. Falta con cuentas reales.
+- **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. La plantilla del correo ya está cargada en Supabase. Falta verlo en un celular real y un correo real.
+- **30/12 · Reuniones en computadora** (sin migraciones ni permisos): la lista a la izquierda y la reunión elegida a la derecha, con el programa dibujado y una marca «Vos» donde participa cada uno. «Lista · Calendario · Cobertura», iguales en las tres pantallas. Falta con cuentas reales.
+- **30/12 · Aprobar una cuenta con una sola pregunta** (migración `20270218142100`): se elige el equipo y se aprueba, también al volver a habilitar una cuenta que no conserva nada; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
+- **30/12 · Qué correos fallaron, en Diagnóstico** (migración `20270218142000`, solo lectura para Admin): la pantalla lista cuáles son, para quién y qué pasó, sin direcciones. Falta una falla real.
 
 ## Falta comprobar
 

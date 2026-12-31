@@ -1,5 +1,78 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Tema oscuro con más diferencia entre capas — 31/12/2026
+
+El propietario mandó una foto de Inicio en su celular: «se ve todo medio plano». Entre tres variantes sobre la app corriendo eligió la C.
+
+- **Qué cambia:** el fondo es más oscuro (`#121215`), las tarjetas un poco más claras (`#2e2e35`) y la tarjeta destacada más clara todavía (`#4a4a56`). La tarjeta contra el fondo pasa de 1,18:1 a 1,39:1, y la destacada contra las demás, de 1,29:1 a 1,54:1.
+- **Reemplaza** «el fondo oscuro es lavado» (Tinta, 28/12/2026). El aviso corto sigue lavado y el tema claro no cambia de paleta.
+- **En vivo y Escenario** usan los mismos tonos y conservan la regla del 29/12/2026: lo que no es «Ahora» casi no da luz.
+- **Descartadas:** A, solo el fondo más oscuro; B, solo las tarjetas más claras.
+
+## El resto de las pantallas en computadora — 31/12/2026
+
+El propietario aceptó los bocetos («Sí, construilas así») y pidió revisar los datos dibujados que la app no tenía. Sobre esa lista respondió «Sí, construí todo».
+
+- **Personas:** equipos, lista y ficha a la vista a la vez. «Última vez» y «2 veces este mes» solo para quien ya ve esas asignaciones; WhatsApp y Correo solo para quien ya ve el teléfono y el correo. No se cuenta por año.
+- **Bandeja:** se elige a la izquierda y se responde a la derecha. En «no puede» están ahí mismo el motivo y quién puede reemplazar.
+- **Equipo:** programa, puestos, preparación, indicaciones y quién puede, juntos. Las tareas dicen solo el día.
+- **Mi servicio:** próximas fechas, con quién toca servir y el calendario, sin pestañas.
+- **La reunión por dentro:** el estado de cada persona y el tono, solo para quien ya los ve; los demás ven nombres y canciones.
+- **Materiales y Contenidos:** el boceto dibujaba una biblioteca de archivos en Materiales, que en realidad es el Setlist y lo de Multimedia de cada reunión. La biblioteca con «Dónde se usa» va en Contenidos, sin equipo, autor ni fecha de subida.
+- **Mi cuenta, Historial y Administración:** solo se limita el ancho.
+- **Reuniones:** cada puesto dice quién lo tiene, y «Qué falta» suma las tareas vencidas.
+- **Canciones:** la lista dice cuándo se usó cada una por última vez, solo en computadora.
+- **Inicio del Responsable:** «Sin nadie» y «Sin responder» en lugar de «Faltan…». Es lo único que también cambia en el celular.
+- **«Última vez» de una canción** deja de contar la que se quitó de un Setlist ya compartido (C88).
+- **Reuniones canceladas:** no cuentan como «Última vez» que alguien sirvió, tampoco en el celular al elegir a quién asignar.
+- **Descartado:** la hora en las tareas, y el autor y la fecha de los archivos.
+- **Para después de los testers:** sugerir la duración real de En vivo al armar el programa.
+
+## Inicio y Recursos en computadora — 31/12/2026
+
+Segunda y tercera pantalla del mismo rediseño, sobre la segunda vuelta de bocetos que el propietario aceptó.
+
+- **Inicio de quien planifica:** los siete días arriba, los pendientes a la izquierda con su botón y la próxima reunión a la derecha. Debajo, «Más adelante».
+- **Inicio de quien sirve:** su próxima fecha a todo el ancho con el programa dibujado y «Vos», y debajo sus fechas, sus canciones y el mes.
+- **Recursos › Canciones:** la lista, la canción elegida y el Setlist de la próxima reunión, a la vista a la vez. Siempre hay una canción abierta.
+- **Diferencias con el boceto:** a quien solo sirve no se le muestra el tono ni los BPM en Inicio, porque hoy la app no se los da. En el Setlist de Recursos no se arrastra: el orden y el tono se cambian en el Setlist. El buscador y «Agregar» quedan sobre la lista. Quien no escribe música no ve la columna del Setlist.
+- **En el celular** no cambia nada.
+
+## Reuniones en computadora — 30/12/2026
+
+El propietario rechazó los primeros bocetos («como haber estirado un celular») y aceptó la segunda vuelta: «Empezar por uniones, suaviza apenas el fucsia y […] en el programa donde estoy yo […] aparezca una referencia […] que no sea muy invasivo, pero que se note.»
+
+- **Elegir a la izquierda, trabajar a la derecha.** Desde 1024 px, la lista queda al costado y la reunión elegida se ve entera al lado, sin entrar y volver.
+- **El programa se dibuja como tiempo:** cada actividad ocupa lo que dura, con el color de su equipo. En la lista, la misma tira en chico.
+- **«Vos»:** una línea fina blanca sobre las actividades propias. Si el puesto es de toda la reunión, la línea la cruza entera y lo dice.
+- **Fucsia más suave** solo en estas tiras; en el celular y en En vivo no cambia.
+- **Quien planifica** ve los puestos por equipo y qué falta, cada cosa con su botón. **Los demás** ven el programa y su parte. Nadie ve algo que no viera ya en la página de la reunión.
+- **Las tres vistas, iguales en las tres pantallas:** «Lista · Calendario · Cobertura»; Cobertura, solo para quien ya la veía. Se van el ícono de calendario de la lista y «Cobertura del mes».
+- **«Sin puestos»** se dice en la lista en lugar de no decir nada.
+- **En el celular** la lista no cambia, salvo las pestañas y la lupa sin texto.
+
+## Aprobar una cuenta: elegir el equipo — 30/12/2026
+
+El propietario no entendía por qué, para habilitar a alguien, la app pedía «Persona del directorio» y «Nivel en cada equipo». Aprobó el antes y después («Sí, construila»).
+
+- Quien entra sin invitación se aprueba eligiendo su equipo, como Integrante. Responsable, Admin y Pastor quedan en «Más opciones».
+- Aprobar exige al menos un equipo o un rol. Antes se podía aprobar a alguien sin nada. Desde el 31/12/2026 vale también al volver a habilitar una cuenta no aprobada o suspendida que no conserva equipo ni rol.
+- Si ya hay una persona cargada con el mismo nombre o correo, se pregunta antes de aprobar, para no duplicarla.
+- No cambia: la invitación sigue siendo la aprobación, y solo Admin aprueba cuentas.
+
+## «Ayuda» corta, presentación pública e invitación por WhatsApp — 31/12/2026
+
+El propietario vio que «Ayuda» era larga (hasta seis filas con varios roles) y que la guía dependía de una página privada. Aprobó los bocetos («Sí, construilo así»).
+
+- **«Ayuda»:** tres filas para todos los roles; los recorridos pasan a «Paso a paso».
+- **La presentación tiene su propio enlace** en la app (`/conoce`), sin cuenta. Se comparte el enlace y no un archivo, para que todos vean siempre la versión corregida.
+- **La invitación por WhatsApp sigue con un solo enlace,** para que nadie se confunda: la presentación se ofrece al abrirlo. Mirarla no gasta la invitación. En el correo va debajo de «Aceptar invitación».
+- **La tarjetita de la invitación** pasa del logo solo a las caras del ingreso con «Hay un lugar para vos». Sigue sin decir a quién ni a qué equipo. Reemplaza la del 30/12/2026.
+- **El texto del mensaje:** saludo en su renglón, equipo en negrita y enlace al final.
+- **La presentación distingue el aparato:** en iPhone y Android cambia el teléfono dibujado y se suma «Tenela a mano», con los pasos para instalar («Sí, construilo así», sobre boceto). Las pantallas de la app son las mismas. No se intenta adivinar si ya está instalada, porque no se puede saber con seguridad.
+- **Ninguna pantalla se corta arriba:** llega entera y baja solo si lo resaltado no entra.
+- **En la computadora se va a preguntar** qué versión quiere ver, cuando esté publicado el diseño nuevo de escritorio.
+
 ## Logo de Crono US — 30/12/2026
 
 El propietario eligió «Ya viene» entre las rondas de `logo-sencillo` («Me gusta el Outfit y me gusta la número 2») y aprobó el antes y después («Construilo así»).
@@ -99,7 +172,7 @@ Esta sección **reemplaza** lo anterior donde choque (los apartados viejos sigue
 
 ## Contraseñas robustas — 03/11/2026
 
-- **Largo mínimo 10**; sin reglas de composición. Claves filtradas: **chequeo propio y gratuito** con Pwned Passwords (solo 5 caracteres del hash SHA-1; si el servicio no responde, el alta continúa y se deja un aviso). La protección de Supabase no está disponible en el plan Free.
+- **Largo mínimo 10**; sin reglas de composición. Claves filtradas: **chequeo propio y gratuito** con Pwned Passwords (solo 5 caracteres del hash SHA-1; si el servicio no responde, el alta continúa y se deja un aviso). La protección de Supabase no está disponible en el plan Free. **Actualización del 30/12/2026:** con el plan Pro, el propietario pidió activarla. Se suma al chequeo propio: cubre también cuando nuestra consulta no responde y a quien llama a Auth sin pasar por la app. Quien ya tiene cuenta sigue ingresando con su contraseña.
 - **Sin captcha por ahora.** El de Supabase es un interruptor de todo el proyecto (ingreso, alta y recuperación a la vez) y uno solo en nuestra acción se esquiva llamando a Auth con la clave pública. Reconsiderar con más de ~20 altas sin confirmar por día o un caso de correo de recuperación bloqueado por cupo.
 - **Se elimina «crear con contraseña temporal»** en las altas de administración; invitar por correo es el único camino.
 - Se activan en el panel el aviso de cambio de contraseña y el cambio seguro, si el plan lo permite. Los PRs de contraseñas van separados del de perfil.
@@ -1865,6 +1938,7 @@ Decidido por el propietario sobre bocetos. El orden de construcción está en [P
 - **Decidido por el propietario:** las tareas largas o complejas llevan un recorrido que señala las cosas en la pantalla. Se empieza por «Crear una reunión», con la biblioteca driver.js (MIT, sin dependencias). La regla para toda la app está en [DESIGN](../DESIGN.md), «Recorridos guiados».
 - **Se ofrece y no se impone.** La persona hace la tarea real; el recorrido nunca crea, invita ni publica.
 - **Los dos siguientes, aprobados sobre boceto el mismo día:** «Cargar equipos», para Admin, en Personas y equipos › Equipos; y «Preparar mi equipo», para el Responsable, en Equipo. Seis pasos cada uno.
+- **Bienvenida por rol, aprobada sobre boceto el mismo día:** va arriba en Inicio, antes de lo pendiente, porque más abajo en el celular no se vería. Reemplaza «Tu cuenta está lista». Se contesta una vez por cuenta y queda en Más › Ayuda. Quien colabora en Programa ve cómo prepara las reuniones; quien no tiene equipo no la ve hasta que lo suman a uno.
 - **Un paso más que en el boceto:** «Ponele un título», porque en una reunión en blanco es obligatorio y sin ese paso la persona se trababa al crear.
 
 ## Recordar las pantallas ya vistas — 30/12/2026
@@ -1898,3 +1972,34 @@ Decididos por el propietario sobre la tabla de roles; las pantallas, sobre antes
 - **Elegido:** que Google devuelva a la persona a la app y Supabase abra la sesión con la identidad firmada. Es gratis. Se descartó el dominio propio de Supabase, que cuesta 10 dólares por mes además de un plan pago.
 - **El camino por Supabase queda como respaldo:** se usa si faltan las claves en Vercel.
 - **El costo:** la clave del cliente de Google pasa a estar también en Vercel, solo del lado del servidor.
+
+## Decisiones que frenaban las tandas de pendientes — 30/12/2026
+
+Respondidas por el propietario con un ejemplo de cada caso. Sin construir todavía: el estado de cada una está en [PENDIENTES](PENDIENTES.md), con el mismo número.
+
+- **C33:** Sí: solo cuando falla el guardado, un aviso fijo abajo con «Reintentar». Si todo va bien no aparece nada.
+- **C127:** Sí: «+ Indicación» a pedido, igual que la nota; si ya tiene texto, el campo se muestra siempre.
+- **C126:** Sí: «Recordarles» va relleno mientras falte responder alguien.
+- **C21:** Quien condujo cuenta, aunque no tenga puesto: el número de arriba coincide con la lista.
+- **C66:** Entra igual, y se avisa a quien invitó que el correo es distinto al de la ficha.
+- **C74:** Sí: el Responsable de Multimedia abre los archivos de todas las actividades de una reunión en la que sirve su equipo. No los de otras reuniones ni los de ensayos privados.
+- **C59:** Se cierra: borrar o cambiar el mensaje de un predicador oculto queda para quien puede ver el nombre.
+- **C85:** Sí: Coordinación sigue viendo los enlaces después de compartido, también quien además está en Transmisión.
+- **C86:** Sí: quien está en Multimedia y Coordinación ve el tono.
+- **C87:** Para quien puede leerlo, «4 canciones · en preparación»; el resto sigue leyendo «Setlist sin compartir».
+- **C50:** Sí: un lugar en la reunión para enlaces de Sonido, que ven Sonido y Sonido Stream. Sin subir archivos. Primero, boceto.
+- **C152:** Sonido pasa a perillas de consola (`SlidersVertical`) y Sonido Stream a auricular con micrófono (`Headset`). Elegidos sobre boceto.
+- **C118:** Las mismas pestañas en las tres, «Lista · Calendario · Cobertura», bajo el título; Cobertura solo para quien ya la ve. En la lista, «Buscar» pasa a una lupa al final de esa fila y se va el ícono de calendario: en el boceto a 360 px la primera reunión baja 24 px (con «Buscar» a la vista bajaba 64).
+
+Quedan como están:
+
+- **C8:** Se deja como está: lo propio va primero en «Ahora» solo si es de la próxima reunión.
+- **C71:** Está bien que «Puedo» cargue también en los borradores: se puede cambiar antes de publicar.
+- **C77:** Alcanza con que lo sepa Admin.
+- **C61:** No hay datos que limpiar: el 30/12/2026 se contaron 0 reuniones privadas en la base real.
+- **C151:** Sin aviso: la versión nueva se toma al cambiar de pantalla.
+- **C129:** Quedan chicos (14/600), sobre boceto: es un menú y los títulos solo ordenan. Excepción escrita en `DESIGN.md`.
+
+La de C8 reemplaza la del 25/11/2026 («lo propio primero»), que nunca se construyó para otras fechas.
+
+Para más adelante: la portada de `unidos.digital` para Media US y los avisos por WhatsApp (C106), que se investigan otro día con más proveedores que Brevo.

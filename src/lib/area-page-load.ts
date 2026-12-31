@@ -209,6 +209,11 @@ export async function loadAreaPage(
     pendingReviews,
     areas,
     area,
+    // As the programme writes it; the screen calls Programa «Coordinación».
+    teamName:
+      (teamRows.find((t) => t.id === area.id)?.name as string | undefined) ??
+      area.name,
+    member: ownIds.has(area.id),
     listFailed,
     meeting,
     meetings,

@@ -50,13 +50,16 @@ export function teamStaffing(
       r.priority !== "optional",
   );
   if (required.length === 0) return null;
-  const missing = required
-    .filter((r) => r.status !== "confirmed")
-    .map((r) => r.roleName);
+  const roles = (match: (status: MatrixRow["status"]) => boolean) =>
+    required.filter((r) => match(r.status)).map((r) => r.roleName);
+  const missing = roles((status) => status !== "confirmed");
   return {
     confirmed: required.length - missing.length,
     total: required.length,
     missing,
+    // A post whose person said no has nobody either.
+    vacant: roles((status) => status === null || status === "unavailable"),
+    waiting: roles((status) => status === "pending" || status === "unsure"),
   };
 }
 
@@ -83,16 +86,34 @@ export function nextTeamStaffing(
   return staffing ? { meetingId: next.id, staffing } : null;
 }
 
+/** «Bajo y Voz 2»; at most three names. */
+function nameList(all: string[]) {
+  const names = all.slice(0, 3);
+  const rest = all.length - names.length;
+  return rest > 0
+    ? `${names.join(", ")} y ${rest} más`
+    : names.length > 1
+      ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`
+      : names[0];
+}
+
 /** «Faltan Bajo y Voz 2» / «Falta Bajo»; lists at most three names. */
 export function missingLine(missing: string[]) {
   if (missing.length === 0) return "Puestos cubiertos";
-  const names = missing.slice(0, 3);
-  const rest = missing.length - names.length;
-  const list =
-    rest > 0
-      ? `${names.join(", ")} y ${rest} más`
-      : names.length > 1
-        ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`
-        : names[0];
-  return `${missing.length === 1 ? "Falta" : "Faltan"} ${list}`;
+  return `${missing.length === 1 ? "Falta" : "Faltan"} ${nameList(missing)}`;
+}
+
+/** «Sin nadie: Bajo · Sin responder: Voz 1 y Voz 2» (owner, 31/12/2026). */
+export function openPostsLine({
+  vacant,
+  waiting,
+}: {
+  vacant: string[];
+  waiting: string[];
+}) {
+  const parts = [
+    vacant.length > 0 && `Sin nadie: ${nameList(vacant)}`,
+    waiting.length > 0 && `Sin responder: ${nameList(waiting)}`,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "Puestos cubiertos";
 }

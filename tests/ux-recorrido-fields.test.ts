@@ -23,8 +23,15 @@ it("the person's file wraps its selects in .field and its checkboxes in .check-r
     "utf8",
   );
   expect(personLink.match(/<label className="field">/g)).toHaveLength(1);
-  // «Es otra persona».
-  expect(personLink.match(/<label className="check-row">/g)).toHaveLength(1);
+  // A new account: each chosen team's level, «Admin» and «Pastor».
+  const approve = readFileSync(
+    "src/components/personas/approve-form.tsx",
+    "utf8",
+  );
+  expect(approve.match(/<label className="field">/g)).toHaveLength(1);
+  expect(
+    approve.match(/<label (key=\{t\.id\} )?className="check-row">/g),
+  ).toHaveLength(3);
   const roleSelect = readFileSync(
     "src/components/personas/role-select.tsx",
     "utf8",
@@ -39,9 +46,7 @@ it("the coverage table's sticky cells cannot widen the document", () => {
   expect(css).toMatch(/\.coverage-table-scroll \{[^}]*contain: paint/);
 });
 
-it("«Ocultar» of the welcome is an outline button, not a second filled one", () => {
-  const src = readFileSync("src/components/inicio/after-folds.tsx", "utf8");
-  expect(src).toContain(
-    '<SubmitButton variant="outline">Ocultar</SubmitButton>',
-  );
+it("«Ahora no» of a tour offer is an outline button, not a second filled one", () => {
+  const src = readFileSync("src/components/tour/tour-offer.tsx", "utf8");
+  expect(src).toMatch(/<Button[^<]*variant="outline"[^<]*>\s*Ahora no/);
 });

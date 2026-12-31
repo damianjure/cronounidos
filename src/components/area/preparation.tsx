@@ -3,6 +3,7 @@ import { z } from "zod";
 import { EmptyState } from "@/components/empty-state";
 import { SubmitButton } from "@/components/submit-button";
 import { TapList, TapRow } from "@/components/tap-row";
+import { WideWrap } from "@/components/team/by-width";
 import { AreaTasks } from "@/components/area/area-tasks";
 import { AreaProposals } from "@/components/area/area-proposals";
 import { BlockIndications } from "@/components/area/block-indications";
@@ -30,6 +31,7 @@ export async function Preparation({
   canPropose,
   prepLink,
   savedBlock,
+  whoCan,
 }: {
   client: Awaited<ReturnType<typeof requireAccess>> extends infer T
     ? T extends { client: infer C }
@@ -43,6 +45,8 @@ export async function Preparation({
   canPropose: boolean;
   prepLink: ReturnType<typeof preparationLink>;
   savedBlock?: string;
+  /** «Quién puede», under the indications on a computer. */
+  whoCan?: React.ReactNode;
 }) {
   const prep = await client.rpc("list_area_prep", {
     p_meeting: meeting,
@@ -122,113 +126,125 @@ export async function Preparation({
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
   return (
     <>
-      {nextTask && (
-        <section className="panel home-step" aria-labelledby="area-next-title">
-          <p className="home-next-kicker">Tu próximo paso</p>
-          <h2 id="area-next-title">
-            <a href={`#tarea-${nextTask.id}`}>{nextTask.title}</a>
-          </h2>
-        </section>
-      )}
-      <h2 className="section-heading" id="state-title">
-        Preparación
-      </h2>
-      <section className="panel area-state" aria-labelledby="state-title">
-        {/* Whoever sets the state reads it on the control; the rest need it
+      <WideWrap className="team-desk-prep">
+        {nextTask && (
+          <section
+            className="panel home-step"
+            aria-labelledby="area-next-title"
+          >
+            <p className="home-next-kicker">Tu próximo paso</p>
+            <h2 id="area-next-title">
+              <a href={`#tarea-${nextTask.id}`}>{nextTask.title}</a>
+            </h2>
+          </section>
+        )}
+        <h2 className="section-heading" id="state-title">
+          Preparación
+        </h2>
+        <section className="panel area-state" aria-labelledby="state-title">
+          {/* Whoever sets the state reads it on the control; the rest need it
             written. */}
-        {!canManage && (
-          <p>
-            <span className="st" data-tone="neutral">
-              <span aria-hidden="true">
-                {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
+          {!canManage && (
+            <p>
+              <span className="st" data-tone="neutral">
+                <span aria-hidden="true">
+                  {state === "pending"
+                    ? "◷"
+                    : state === "ready"
+                      ? "✓"
+                      : "—"}{" "}
+                </span>
+                {stateLabel(state)}
               </span>
-              {stateLabel(state)}
-            </span>
-          </p>
-        )}
-        <p className="muted">
-          {progress.label}
-          {state === "pending" && progress.required === 0 && canManage
-            ? ": marcala lista cuando esté."
-            : ""}
-        </p>
-        {canManage ? (
-          <form action={setAreaState}>
-            <input type="hidden" name="meeting" value={meeting} />
-            <input type="hidden" name="team" value={team} />
-            {/* One tap saves: a select plus a separate save button was easy to leave unsaved. */}
-            <div
-              className="area-state-choice"
-              role="group"
-              aria-label="Cambiar estado"
-            >
-              {areaStates.map((s) => {
-                // The database rejects «Lista» with necesaria tasks pending.
-                const blocked = s === "ready" && s !== state && missing > 0;
-                return (
-                  <SubmitButton
-                    key={s}
-                    name="state"
-                    value={s}
-                    variant="outline"
-                    aria-pressed={s === state}
-                    disabled={s === state || blocked}
-                    data-blocked={blocked || undefined}
-                    aria-describedby={blocked ? "state-blocked" : undefined}
-                  >
-                    {stateLabel(s)}
-                  </SubmitButton>
-                );
-              })}
-            </div>
-            {state !== "ready" && missing > 0 && (
-              <p className="muted" id="state-blocked">
-                Para marcarlo «Lista»{" "}
-                {missing === 1
-                  ? "falta 1 tarea necesaria."
-                  : `faltan ${missing} tareas necesarias.`}
-              </p>
-            )}
-          </form>
-        ) : (
+            </p>
+          )}
           <p className="muted">
-            {mine.length
-              ? "Lo cambia la persona responsable del equipo; vos marcás tus tareas."
-              : "Lo cambia la persona responsable del equipo."}
+            {progress.label}
+            {state === "pending" && progress.required === 0 && canManage
+              ? ": marcala lista cuando esté."
+              : ""}
           </p>
+          {canManage ? (
+            <form action={setAreaState}>
+              <input type="hidden" name="meeting" value={meeting} />
+              <input type="hidden" name="team" value={team} />
+              {/* One tap saves: a select plus a separate save button was easy to leave unsaved. */}
+              <div
+                className="area-state-choice"
+                role="group"
+                aria-label="Cambiar estado"
+              >
+                {areaStates.map((s) => {
+                  // The database rejects «Lista» with necesaria tasks pending.
+                  const blocked = s === "ready" && s !== state && missing > 0;
+                  return (
+                    <SubmitButton
+                      key={s}
+                      name="state"
+                      value={s}
+                      variant="outline"
+                      aria-pressed={s === state}
+                      disabled={s === state || blocked}
+                      data-blocked={blocked || undefined}
+                      aria-describedby={blocked ? "state-blocked" : undefined}
+                    >
+                      {stateLabel(s)}
+                    </SubmitButton>
+                  );
+                })}
+              </div>
+              {state !== "ready" && missing > 0 && (
+                <p className="muted" id="state-blocked">
+                  Para marcarlo «Lista»{" "}
+                  {missing === 1
+                    ? "falta 1 tarea necesaria."
+                    : `faltan ${missing} tareas necesarias.`}
+                </p>
+              )}
+            </form>
+          ) : (
+            <p className="muted">
+              {mine.length
+                ? "Lo cambia la persona responsable del equipo; vos marcás tus tareas."
+                : "Lo cambia la persona responsable del equipo."}
+            </p>
+          )}
+        </section>
+        {prepLink && (
+          <TapList label="Preparación">
+            <TapRow href={prepLink.href} title={prepLink.title} />
+          </TapList>
         )}
-      </section>
-      {prepLink && (
-        <TapList label="Preparación">
-          <TapRow href={prepLink.href} title={prepLink.title} />
-        </TapList>
-      )}
-      <AreaTasks
-        meeting={meeting}
-        team={team}
-        production={production}
-        tasks={tasks}
-        canManage={canManage}
-        canCancel={canCancel}
-        cancelled={cancelled}
-        deleted={deleted}
-        proposable={proposable}
-        candidates={candidates}
-      />
-      <AreaProposals
-        meeting={meeting}
-        team={team}
-        proposals={proposals}
-        canPropose={canPropose}
-      />
-      <BlockIndications
-        meeting={meeting}
-        team={team}
-        blocks={blocks}
-        indications={indications}
-        canManage={canManage}
-        savedBlock={savedBlock}
-      />
+        <AreaTasks
+          meeting={meeting}
+          team={team}
+          production={production}
+          tasks={tasks}
+          canManage={canManage}
+          canCancel={canCancel}
+          cancelled={cancelled}
+          deleted={deleted}
+          proposable={proposable}
+          candidates={candidates}
+        />
+        <AreaProposals
+          meeting={meeting}
+          team={team}
+          proposals={proposals}
+          canPropose={canPropose}
+        />
+      </WideWrap>
+      <WideWrap className="team-desk-notes">
+        <BlockIndications
+          meeting={meeting}
+          team={team}
+          blocks={blocks}
+          indications={indications}
+          canManage={canManage}
+          savedBlock={savedBlock}
+        />
+        {whoCan}
+      </WideWrap>
     </>
   );
 }

@@ -201,6 +201,18 @@ export async function addSongToNextMeeting(form: FormData) {
       }),
       RedirectType.replace,
     );
+  const beside = z.uuid().safeParse(form.get("abierta"));
+  if (beside.success)
+    return redirect(
+      recursosHref("canciones", {
+        ...fichaKeep(form),
+        song: beside.data,
+        ok: "agregada-reunion",
+        reunion: next.id,
+        agregada: p.data.songId,
+      }),
+      RedirectType.replace,
+    );
   return redirect(
     `/canciones?ok=agregada-reunion&reunion=${next.id}&agregada=${p.data.songId}`,
     RedirectType.replace,

@@ -250,6 +250,8 @@
   --team-2: #ad1a73;
   --team-2-bg: #ead3e2;
   --team-2-solid: #ad1a73;
+  /* Same hue, calmer: only where it fills most of a programme band. */
+  --team-2-band: #9c3670;
   --team-3: #1156c1;
   --team-3-bg: #c8d6ec;
   --team-3-solid: #1156c1;
@@ -342,8 +344,8 @@
 .ink-card,
 .login-field,
 .dark {
-  --bg: #1d1d21;
-  --panel: #2a2a30;
+  --bg: #121215;
+  --panel: #2e2e35;
   --text: #f2f2f4;
   --muted: #c6c6cf;
   --control: #9a9aa5;
@@ -351,27 +353,27 @@
   --brand-next: var(--brand-next-on-ink);
   --primary-text: #1b1b1f;
   --selection-bg: var(--accent);
-  --line: #46464e;
-  --wash: #41414a;
-  --skeleton: #3e3e44;
-  --skeleton-shine: #34343a;
+  --line: #4e4e58;
+  --wash: #44444e;
+  --skeleton: #424248;
+  --skeleton-shine: #38383f;
   --status-red: #ff9d94;
   --status-yellow: #f6c665;
   --status-green: #7ddc9a;
   --status-gray: #c6c6cf;
   --live-now-bg: #c4a5ff;
   --live-now-muted: #2f2c3a;
-  --live-next-bg: #464055;
+  --live-next-bg: #494359;
   --live-nav: var(--live-now-bg);
-  --live-over-bg: #483a3e;
+  --live-over-bg: #4b3e42;
   /* Dark text on the dark theme's light red overtime tag. */
   --live-over-tag-fg: var(--bg);
-  --status-neutral-bg: #3b3b44;
-  --coverage-red-bg: #432e33;
-  --coverage-yellow-bg: #4a3a14;
-  --coverage-green-bg: #26362f;
+  --status-neutral-bg: #43434d;
+  --coverage-red-bg: #473238;
+  --coverage-yellow-bg: #4e3e19;
+  --coverage-green-bg: #2a3a34;
   --card-edge: var(--panel);
-  --emphasis-bg: #3b3b44;
+  --emphasis-bg: #4a4a56;
   --emphasis-fg: #ffffff;
   --emphasis-muted: #d4d4da;
   --emphasis-btn-bg: #ffffff;
@@ -417,7 +419,7 @@
   --ink-surface: #1b1b1f;
 }
 .dark {
-  --ink-surface: #3b3b44;
+  --ink-surface: #4a4a56;
 }
 /* Windows, menus and sheets: darker than the night page, in both themes. */
 :where(dialog:not(.live-stage, .detail-sheet-side)),

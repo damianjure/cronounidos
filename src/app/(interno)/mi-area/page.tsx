@@ -3,6 +3,7 @@ import { CalendarCheck, Layers, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
+import { resendAvailability } from "@/app/(interno)/disponibilidad/actions";
 import { AreaPicker } from "@/components/area/area-picker";
 import { PendingReviews } from "@/components/area/pending-reviews";
 import { Preparation } from "@/components/area/preparation";
@@ -13,6 +14,12 @@ import { MeetingBack } from "@/components/meeting/meeting-back";
 import { staffingMessages } from "@/lib/staffing/model";
 import { PositionsMissing } from "@/components/meeting/positions-missing";
 import { MyTeamTour } from "@/components/tour/my-team-tour";
+import { WideWrap } from "@/components/team/by-width";
+import {
+  TeamDeskProvider,
+  TeamHeadingActions,
+  WhoCanTable,
+} from "@/components/team/team-desk";
 import { RowIcon, TapList, TapRow } from "@/components/tap-row";
 import { loadAreaPage } from "@/lib/area-page-load";
 
@@ -60,6 +67,8 @@ export default async function MyArea({
     pendingReviews,
     areas,
     area,
+    teamName,
+    member,
     listFailed,
     meeting,
     meetings,
@@ -81,10 +90,12 @@ export default async function MyArea({
       ? flagKey
       : undefined;
   const teamPages = (id: string) => `/mi-area/equipo?area=${id}`;
-  return (
+  // The computer's columns: a meeting whose posts and preparation are theirs.
+  const desk = !!meeting && !proposalOnly && !listFailed;
+  const screen = (
     <>
       <RereadAfterSave />
-      <div className="page-heading">
+      <div className="page-heading" data-desk-heading>
         <div>
           <h1>{area.name}</h1>
           {privileged && (
@@ -94,6 +105,15 @@ export default async function MyArea({
             </p>
           )}
         </div>
+        {desk && (
+          <TeamHeadingActions
+            onRemind={resendAvailability}
+            areas={areas}
+            area={area.id}
+            meetings={meetings}
+            meeting={meeting.id}
+          />
+        )}
       </div>
       {flag && (
         <p role="status" className="notice mi-area-flash">
@@ -180,59 +200,64 @@ export default async function MyArea({
               </Link>
             </p>
           )}
-          {meeting && !proposalOnly ? (
-            <PositionsMissing
-              access={a}
-              meeting={meeting}
-              teamId={area.id}
-              responsible={responsible}
-              assigned={params.ok === "asignado" ? params.puesto : undefined}
-              busyPerson={params.ok === "cruce" ? params.persona : undefined}
-              picker={
-                <AreaPicker
-                  areas={areas}
-                  area={area.id}
-                  meetings={meetings}
-                  meeting={meeting.id}
-                />
-              }
-            />
-          ) : (
-            <AreaPicker
-              areas={areas}
-              area={area.id}
-              meetings={meetings}
-              meeting={meeting?.id}
-            />
-          )}
-          {meeting &&
-            proposalOnly &&
-            (ownProposals ? (
-              <AreaProposals
-                meeting={meeting.id}
-                team={area.id}
-                proposals={ownProposals}
-                canPropose
+          <WideWrap className="team-desk">
+            {meeting && !proposalOnly ? (
+              <PositionsMissing
+                access={a}
+                meeting={meeting}
+                teamId={area.id}
+                teamName={teamName}
+                member={member}
+                responsible={responsible}
+                assigned={params.ok === "asignado" ? params.puesto : undefined}
+                busyPerson={params.ok === "cruce" ? params.persona : undefined}
+                picker={
+                  <AreaPicker
+                    areas={areas}
+                    area={area.id}
+                    meetings={meetings}
+                    meeting={meeting.id}
+                  />
+                }
               />
             ) : (
-              <p className="notice error" role="alert">
-                No se pudo cargar tu equipo. Reintentá.
-              </p>
-            ))}
-          {meeting && !proposalOnly && (
-            <Preparation
-              client={a.client}
-              orgId={a.orgId}
-              meeting={meeting.id}
-              team={area.id}
-              production={ctx?.programLevel === "responsible"}
-              canPropose={canPropose && area.id !== programTeamId}
-              prepLink={prepLink}
-              savedBlock={
-                params.ok === "indicacion" ? params.bloque : undefined
-              }
-            />
-          )}
+              <AreaPicker
+                areas={areas}
+                area={area.id}
+                meetings={meetings}
+                meeting={meeting?.id}
+              />
+            )}
+            {meeting &&
+              proposalOnly &&
+              (ownProposals ? (
+                <AreaProposals
+                  meeting={meeting.id}
+                  team={area.id}
+                  proposals={ownProposals}
+                  canPropose
+                />
+              ) : (
+                <p className="notice error" role="alert">
+                  No se pudo cargar tu equipo. Reintentá.
+                </p>
+              ))}
+            {meeting && !proposalOnly && (
+              <Preparation
+                client={a.client}
+                orgId={a.orgId}
+                meeting={meeting.id}
+                team={area.id}
+                production={ctx?.programLevel === "responsible"}
+                canPropose={canPropose && area.id !== programTeamId}
+                prepLink={prepLink}
+                savedBlock={
+                  params.ok === "indicacion" ? params.bloque : undefined
+                }
+                whoCan={<WhoCanTable />}
+              />
+            )}
+          </WideWrap>
         </>
       )}
       {(responsible || ctx?.admin) && (
@@ -268,5 +293,18 @@ export default async function MyArea({
         </>
       )}
     </>
+  );
+  return desk ? (
+    <TeamDeskProvider
+      team={area.id}
+      after={meeting.date}
+      teamName={teamName}
+      shown={area.name}
+      meetingId={meeting.id}
+    >
+      {screen}
+    </TeamDeskProvider>
+  ) : (
+    screen
   );
 }

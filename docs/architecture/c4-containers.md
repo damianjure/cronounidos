@@ -1,5 +1,5 @@
 ---
-title: Contenedores y módulos de Crono Unidos (C4 nivel 2)
+title: Contenedores y módulos de Crono US (C4 nivel 2)
 owner: TBD
 sources:
   - package.json
@@ -16,7 +16,7 @@ verified: 3317dd0
 status: current
 ---
 
-# Contenedores y módulos de Crono Unidos
+# Contenedores y módulos de Crono US
 
 El navegador ejecuta la PWA. Next.js sirve páginas y endpoints desde el mismo proyecto; Supabase reúne los servicios de datos. El envío de correo por feedback es un [endpoint interno de Next.js](../../src/app/api/internal/feedback-email/route.ts), no otro proyecto en este repositorio.
 
@@ -52,7 +52,7 @@ Son puntos de entrada, no un inventario de todas las URLs ni una matriz de permi
 | Reuniones, operación en vivo y cierre | [Cronograma](../../src/app/%28interno%29/cronograma), [agenda pública](../../src/app/reuniones/[id]/page.tsx) | [Arquitectura](../ARCHITECTURE.md), [modo en vivo](../MODO-EN-VIVO-V2.md) |
 | Personas, equipos, disponibilidad y cobertura | [Personas](../../src/app/%28interno%29/personas), [Mi área](../../src/app/%28interno%29/mi-area), [Disponibilidad](../../src/app/%28interno%29/disponibilidad), [Cobertura](../../src/app/%28interno%29/cobertura) | [Contactos](../CONTACTOS-DIRECTORIO.md), [equipos](../DIRECTORIO-EQUIPOS.md) |
 | Canciones, repertorio y materiales | [Canciones](../../src/app/%28interno%29/canciones), [Repertorio](../../src/app/%28interno%29/repertorio), [Recursos](../../src/app/%28interno%29/recursos), [Material](../../src/app/%28interno%29/material) | [Recursos y canciones](../RECURSOS-Y-CANCIONES.md) |
-| Servicio, coordinación y comunicaciones | [Mi servicio](../../src/app/%28interno%29/mi-servicio), [Calendario](../../src/app/%28interno%29/calendario), [Pedidos](../../src/app/%28interno%29/pedidos), [Avisos](../../src/app/%28interno%29/avisos), [Respuestas](../../src/app/%28interno%29/respuestas) | [Flujos por rol](../flujos/README.md) |
+| Servicio, coordinación y comunicaciones | [Mi servicio](../../src/app/%28interno%29/mi-servicio), [Calendario](../../src/app/%28interno%29/calendario), [Pedidos](../../src/app/%28interno%29/pedidos), [Avisos](../../src/app/%28interno%29/avisos), [Bandeja](../../src/app/%28interno%29/bandeja) | [Flujos por rol](../flujos/README.md) |
 | Administración y feedback | [Administración](../../src/app/%28interno%29/administracion), [Feedback](../../src/app/%28interno%29/feedback) | [Roles y accesos](../ROLES-V2.md), [correo](../EMAIL.md) |
 
 La [lista de Cronograma](../../src/app/%28interno%29/cronograma/page.tsx) y el [editor de una reunión](../../src/app/%28interno%29/cronograma/[id]/page.tsx) tienen entradas separadas. En vivo también distingue el [seguimiento desde Cronograma](../../src/app/%28interno%29/cronograma/[id]/en-vivo/page.tsx) de la [consola de operación](../../src/app/%28interno%29/en-vivo/[id]/page.tsx).

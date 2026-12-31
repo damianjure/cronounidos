@@ -16,7 +16,7 @@ Evolucionar Crono US para que cada persona sepa qué debe hacer y cuándo, reuti
 4. Incorporar «Mío / Mi equipo / Necesita a mi equipo» y vistas por tarea.
 5. Incorporar cues con estados y acuses; validar en el Wi-Fi real.
 
-Este roadmap complementa [ROADMAP.md](ROADMAP.md), no reabre sus sprints cerrados. [STATUS.md](STATUS.md) conserva el estado de entrega. El [análisis y resumen originales](producto/EVOLUCION-CRONO-ANALISIS-2026-10-23.md) y las [notas del proyecto](../NOTAS-PROYECTO.md) aportan contexto; los ejemplos exploratorios del análisis no amplían por sí solos el alcance de esta etapa.
+Este roadmap complementa [ROADMAP.md](ROADMAP.md), no reabre sus sprints cerrados. [STATUS.md](STATUS.md) conserva el estado de entrega. El [análisis y resumen originales](producto/EVOLUCION-CRONO-ANALISIS-2026-10-23.md) y las [notas del proyecto](archivo/NOTAS-PROYECTO.md) aportan contexto; los ejemplos exploratorios del análisis no amplían por sí solos el alcance de esta etapa.
 
 ## 1. Alcance aprobado y límites
 

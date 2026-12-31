@@ -30,6 +30,21 @@ La pantalla de Google nombra el sitio al que devuelve a la persona. Por Supabase
 
 Comprobado el 30/12/2026: Google muestra el dominio de la dirección de regreso («Ir a unidos.digital»). Para que diga «Crono US» con su logo hacen falta las [páginas públicas](producto/PAGINAS-PUBLICAS-GOOGLE-2026-12-30.md).
 
+### Si a alguien no le funciona
+
+La persona ve siempre el mismo aviso y puede entrar con su correo. El motivo queda en Vercel › Logs: buscar `google_signin_failed`. Cada renglón dice el paso (`stage`), el estado y el código, sin correos, claves ni mensajes del proveedor.
+
+| `stage` | `code` | Qué pasó |
+| --- | --- | --- |
+| `google_return` | `missing_trip` | Pasaron más de 10 minutos, o volvió en otro navegador |
+| `google_return` | `state_mismatch` | El regreso no corresponde a ese intento |
+| `google_exchange` | `invalid_client` | La clave de la app en Vercel no es válida |
+| `google_exchange` | sin código | Google no contestó o devolvió algo ilegible |
+| `supabase_session` | `unacceptable_audience` | Falta autorizar el cliente de Google en Supabase |
+| `supabase_session` | otro | Supabase rechazó el ingreso o no contestó |
+
+`google_signin_cancelled` no es una falla: la persona canceló en la pantalla de Google.
+
 ## Configuración pendiente, en orden
 
 1. ✅ Brave conectado, sesión del propietario verificada. Proyecto exclusivo **Crono US / `crono-unidos`**, en la organización del propietario. No se activó facturación ni se modificaron proyectos ajenos. Google Auth Platform ya configurado en Prueba.

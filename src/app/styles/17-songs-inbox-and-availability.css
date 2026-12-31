@@ -48,7 +48,7 @@
 /* A link list followed by a card keeps the 8 px between cards. */
 .main > .tap-list:has(+ .panel) { margin-bottom: var(--space-2); }
 .team-meeting .team-progress-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); font-size: var(--text-sm); }
-.home-progress.team-progress { height: var(--space-2); margin-top: var(--space-2); border: 0; background: var(--line); color: var(--accent); }
+.home-progress.team-progress { height: var(--space-2); margin-top: var(--space-2); border: 0; color: var(--accent); }
 .team-posts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; }
 .team-posts li:last-child { border-bottom: 0; }
 .team-posts li > span:first-child { display: grid; min-width: 0; }

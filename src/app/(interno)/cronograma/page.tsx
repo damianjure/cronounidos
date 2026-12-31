@@ -3,13 +3,13 @@ import { DateTile } from "@/components/date-tile";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { warm } from "@/components/meeting/warm-tabs";
 import {
-  CalendarDays,
   CalendarPlus,
   ChevronRight,
   Plus,
   SlidersHorizontal,
 } from "lucide-react";
 import { weekdayDateLabel } from "@/lib/date-label";
+import { Fragment } from "react";
 import Link from "next/link";
 import { ScheduleFilterRow } from "@/components/schedule-filter-row";
 import { appPath } from "@/lib/app-path";
@@ -31,7 +31,13 @@ import {
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { CronogramaTeams } from "@/components/meeting/cronograma-faces";
-import { TeamMeetingLink } from "@/components/meeting-views";
+import { MeetingViews, TeamMeetingLink } from "@/components/meeting-views";
+import {
+  DeskLink,
+  DeskStrip,
+  MeetingDesk,
+} from "@/components/meeting/meeting-desk";
+import { weekLabel } from "@/lib/meeting-desk";
 import {
   countUpcoming,
   type Scope,
@@ -99,22 +105,25 @@ export default async function Schedule({
     ids ? countUpcoming(a.client, a.orgId, filters.today, ids) : null,
   );
   warm(mineCountRead);
-  const [rows, permission, noteTeams, visibleCount, led] = await Promise.all([
-    // A pill with no meetings of its own needs no list to know it is empty.
-    scopeIds && scopeIds.length === 0
-      ? Promise.resolve({ data: [] as never[], error: null })
-      : query
-          .order("date", { ascending: filters.view === "upcoming" })
-          .order("start_local_time", {
-            ascending: filters.view === "upcoming",
-          })
-          .order("id")
-          .range(from, start + pageSize),
-    permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
-    permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
-    countUpcoming(a.client, a.orgId, filters.today),
-    upcoming ? loadLedDrafts(a.client, a.orgId) : [],
-  ]);
+  const [rows, permission, noteTeams, visibleCount, led, coverage] =
+    await Promise.all([
+      // A pill with no meetings of its own needs no list to know it is empty.
+      scopeIds && scopeIds.length === 0
+        ? Promise.resolve({ data: [] as never[], error: null })
+        : query
+            .order("date", { ascending: filters.view === "upcoming" })
+            .order("start_local_time", {
+              ascending: filters.view === "upcoming",
+            })
+            .order("id")
+            .range(from, start + pageSize),
+      permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
+      permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
+      countUpcoming(a.client, a.orgId, filters.today),
+      upcoming ? loadLedDrafts(a.client, a.orgId) : [],
+      // A failed read only leaves the «Cobertura» tab out.
+      a.client.rpc("can_view_coverage", { p_org: a.orgId }),
+    ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudieron consultar las reuniones.");
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
@@ -257,6 +266,14 @@ export default async function Schedule({
     if (day && day.date === meeting.date) day.meetings.push(meeting);
     else days.push({ date: meeting.date, meetings: [meeting] });
   }
+  // On a computer the days also read by week.
+  const weeks: { label: string; days: typeof days }[] = [];
+  for (const day of days) {
+    const label = weekLabel(day.date, filters.today);
+    const week = weeks.at(-1);
+    if (week?.label === label) week.days.push(day);
+    else weeks.push({ label, days: [day] });
+  }
   const headerActions = (
     <>
       {teamLeader && <TeamMeetingLink />}
@@ -329,6 +346,13 @@ export default async function Schedule({
       <div className="page-heading">
         <h1>Reuniones</h1>
         <div className="page-heading-actions">{headerActions}</div>
+        {!nothingUpcoming && (
+          <MeetingViews
+            current="lista"
+            month={selectedMonth}
+            coverage={coverage.data === true}
+          />
+        )}
       </div>
       {params.error && (
         <p className="notice error" role="alert">
@@ -379,275 +403,281 @@ export default async function Schedule({
           }
         />
       ) : (
-        <section className="panel" aria-label="Listado de reuniones">
-          {/* One row, one choice: what to list (tanda 7 of the UI/UX plan).
+        <MeetingDesk ids={listed.map((m) => m.id)}>
+          <section className="panel" aria-label="Listado de reuniones">
+            {/* One row, one choice: what to list (tanda 7 of the UI/UX plan).
               «Mías» only narrows «Próximas», so the history never offers it. */}
-          <ScheduleFilterRow
-            search={searchForm}
-            active={Boolean(filters.q) || filters.status !== "all"}
-          >
-            <nav className="filter-pills" aria-label="Qué reuniones ver">
-              {pills.map((option) => {
-                const current =
-                  filters.view === option.view &&
-                  (option.view === "history" || scope === option.scope);
-                const count =
-                  // Counts only mean something while looking at what is coming.
-                  filters.view !== "upcoming" || option.view === "history"
-                    ? null
-                    : option.scope === "mine"
-                      ? mineCount
-                      : upcomingCount;
-                return (
-                  <Link
-                    key={option.label}
-                    aria-current={current ? "page" : undefined}
-                    href={withMonth(
-                      withScope(
-                        listHref({ ...filters, view: option.view }),
-                        option.scope,
-                      ),
-                    )}
-                  >
-                    {option.label}
-                    {count !== null && (
-                      <span className="folder-pill-count">{count}</span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-            <Link
-              className="schedule-calendar"
-              aria-label="Ver como calendario"
-              href={
-                selectedMonth
-                  ? `/calendario?month=${selectedMonth}`
-                  : "/calendario"
-              }
+            <ScheduleFilterRow
+              search={searchForm}
+              active={Boolean(filters.q) || filters.status !== "all"}
             >
-              <CalendarDays size={20} aria-hidden="true" />
-            </Link>
-          </ScheduleFilterRow>
-          <div className="schedule-days">
-            {days.map((day) => (
-              <section key={day.date} className="schedule-day-group">
-                <DateTile date={day.date} />
-                <h2 className="schedule-day visually-hidden">
-                  <time dateTime={day.date}>{weekdayDateLabel(day.date)}</time>
-                </h2>
-                <ul className="member-list schedule-list">
-                  {day.meetings.map((m) => {
-                    const cancelled = m.status === "cancelled";
-                    const open = !cancelled && m.status !== "finished";
-                    const cancellable = open && !startedLive.has(m.id);
-                    const live = m.published_revision_id && !cancelled;
-                    const teamContent =
-                      open && !permission.data && !readOnly.has(m.id)
-                        ? editableTeams
-                        : [];
-                    const hasMenu = permission.data
-                      ? open || live || cancellable
-                      : teamContent.length > 0 || live;
-                    const summary = faces.get(m.id);
-                    const changes =
-                      permission.data &&
-                      open &&
-                      m.draft_revision_id &&
-                      m.published_revision_id;
-                    const startTime = m.start_local_time?.slice(0, 5);
-                    return (
-                      <li key={m.id} data-state={m.status}>
-                        <div className="schedule-row">
-                          <div className="schedule-row-main">
-                            <h3>
-                              <Link href={`/cronograma/${m.id}/ver`}>
-                                {m.title}
-                              </Link>
-                            </h3>
-                            <div className="schedule-meta">
-                              <span className="muted">
-                                {shortDayLabel(day.date)}
-                                {startTime && (
-                                  <>
-                                    {" · "}
-                                    <time dateTime={startTime}>
-                                      {startTime}
-                                    </time>
-                                  </>
-                                )}
-                              </span>
-                              {/* «Publicada» is the normal state: only what is
+              <nav className="filter-pills" aria-label="Qué reuniones ver">
+                {pills.map((option) => {
+                  const current =
+                    filters.view === option.view &&
+                    (option.view === "history" || scope === option.scope);
+                  const count =
+                    // Counts only mean something while looking at what is coming.
+                    filters.view !== "upcoming" || option.view === "history"
+                      ? null
+                      : option.scope === "mine"
+                        ? mineCount
+                        : upcomingCount;
+                  return (
+                    <Link
+                      key={option.label}
+                      aria-current={current ? "page" : undefined}
+                      href={withMonth(
+                        withScope(
+                          listHref({ ...filters, view: option.view }),
+                          option.scope,
+                        ),
+                      )}
+                    >
+                      {option.label}
+                      {count !== null && (
+                        <span className="folder-pill-count">{count}</span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </ScheduleFilterRow>
+            <div className="schedule-days">
+              {weeks.map((week) => (
+                <Fragment key={week.label}>
+                  <p className="desk-week" aria-hidden="true">
+                    {week.label}
+                  </p>
+                  {week.days.map((day) => (
+                    <section key={day.date} className="schedule-day-group">
+                      <DateTile date={day.date} />
+                      <span className="desk-date" aria-hidden="true">
+                        <strong>{Number(day.date.slice(8))}</strong>
+                        {weekdayDateLabel(day.date).slice(0, 3)}
+                      </span>
+                      <h2 className="schedule-day visually-hidden">
+                        <time dateTime={day.date}>
+                          {weekdayDateLabel(day.date)}
+                        </time>
+                      </h2>
+                      <ul className="member-list schedule-list">
+                        {day.meetings.map((m) => {
+                          const cancelled = m.status === "cancelled";
+                          const open = !cancelled && m.status !== "finished";
+                          const cancellable = open && !startedLive.has(m.id);
+                          const live = m.published_revision_id && !cancelled;
+                          const teamContent =
+                            open && !permission.data && !readOnly.has(m.id)
+                              ? editableTeams
+                              : [];
+                          const hasMenu = permission.data
+                            ? open || live || cancellable
+                            : teamContent.length > 0 || live;
+                          const summary = faces.get(m.id);
+                          const changes =
+                            permission.data &&
+                            open &&
+                            m.draft_revision_id &&
+                            m.published_revision_id;
+                          const startTime = m.start_local_time?.slice(0, 5);
+                          return (
+                            <li key={m.id} data-state={m.status}>
+                              <div className="schedule-row">
+                                <div className="schedule-row-main">
+                                  <h3>
+                                    <DeskLink id={m.id}>{m.title}</DeskLink>
+                                  </h3>
+                                  <div className="schedule-meta">
+                                    <span className="muted">
+                                      <span className="schedule-meta-day">
+                                        {shortDayLabel(day.date)}
+                                        {startTime && " · "}
+                                      </span>
+                                      {startTime && (
+                                        <time dateTime={startTime}>
+                                          {startTime}
+                                        </time>
+                                      )}
+                                    </span>
+                                    {/* «Publicada» is the normal state: only what is
                             out of the ordinary gets a pill. */}
-                              {m.status !== "published" && (
-                                <span
-                                  className="st schedule-state"
-                                  data-state={m.status}
-                                  data-tone={
-                                    m.status === "draft"
-                                      ? "warn"
-                                      : m.status === "cancelled"
-                                        ? "bad"
-                                        : undefined
-                                  }
-                                >
-                                  {statusLabel(m.status)}
-                                </span>
-                              )}
-                              {changes && (
-                                <span className="st" data-tone="warn">
-                                  Con cambios sin publicar
-                                </span>
-                              )}
-                              {interruptedLive.has(m.id) && (
-                                <span className="st" data-tone="bad">
-                                  Reunión interrumpida
-                                </span>
-                              )}
-                              {/* The team's coverage, apart from the program's state. */}
-                              {summary && (
-                                <CronogramaTeams
-                                  summary={summary}
-                                  meetingId={m.id}
-                                />
-                              )}
-                            </div>
-                          </div>
-                          {hasMenu && (
-                            <div className="meeting-row-actions">
-                              <OverflowMenu
-                                bare
-                                label={`Más acciones de ${m.title}`}
-                              >
-                                {open && permission.data && (
-                                  <Link href={`/cronograma/${m.id}`}>
-                                    Abrir editor
-                                  </Link>
+                                    {m.status !== "published" && (
+                                      <span
+                                        className="st schedule-state"
+                                        data-state={m.status}
+                                        data-tone={
+                                          m.status === "draft"
+                                            ? "warn"
+                                            : m.status === "cancelled"
+                                              ? "bad"
+                                              : undefined
+                                        }
+                                      >
+                                        {statusLabel(m.status)}
+                                      </span>
+                                    )}
+                                    {changes && (
+                                      <span className="st" data-tone="warn">
+                                        Con cambios sin publicar
+                                      </span>
+                                    )}
+                                    {interruptedLive.has(m.id) && (
+                                      <span className="st" data-tone="bad">
+                                        Reunión interrumpida
+                                      </span>
+                                    )}
+                                    {/* The team's coverage, apart from the program's state. */}
+                                    {summary && (
+                                      <CronogramaTeams
+                                        summary={summary}
+                                        meetingId={m.id}
+                                      />
+                                    )}
+                                    {summary === null && (
+                                      <span className="muted">Sin puestos</span>
+                                    )}
+                                  </div>
+                                </div>
+                                {hasMenu && (
+                                  <div className="meeting-row-actions">
+                                    <OverflowMenu
+                                      bare
+                                      label={`Más acciones de ${m.title}`}
+                                    >
+                                      {open && permission.data && (
+                                        <Link href={`/cronograma/${m.id}`}>
+                                          Abrir editor
+                                        </Link>
+                                      )}
+                                      {teamContent.map((team) => (
+                                        <Link
+                                          key={team.id}
+                                          href={`/cronograma/${m.id}/equipos/${team.id}`}
+                                        >
+                                          Contenido de {team.name}
+                                        </Link>
+                                      ))}
+                                      {live && (
+                                        <Link href={`/en-vivo/${m.id}`}>
+                                          {liveLabel(m.status)}
+                                        </Link>
+                                      )}
+                                      {permission.data && cancellable && (
+                                        <CancelMeetingForm
+                                          id={m.id}
+                                          version={m.version}
+                                          published={m.status === "published"}
+                                          past={m.date < filters.today}
+                                        />
+                                      )}
+                                    </OverflowMenu>
+                                  </div>
                                 )}
-                                {teamContent.map((team) => (
-                                  <Link
-                                    key={team.id}
-                                    href={`/cronograma/${m.id}/equipos/${team.id}`}
-                                  >
-                                    Contenido de {team.name}
-                                  </Link>
-                                ))}
-                                {live && (
-                                  <Link href={`/en-vivo/${m.id}`}>
-                                    {liveLabel(m.status)}
-                                  </Link>
-                                )}
-                                {permission.data && cancellable && (
-                                  <CancelMeetingForm
-                                    id={m.id}
-                                    version={m.version}
-                                    published={m.status === "published"}
-                                    past={m.date < filters.today}
+                                {!hasMenu && (
+                                  <ChevronRight
+                                    className="schedule-chevron"
+                                    size={18}
+                                    aria-hidden="true"
                                   />
                                 )}
-                              </OverflowMenu>
-                            </div>
-                          )}
-                          {!hasMenu && (
-                            <ChevronRight
-                              className="schedule-chevron"
-                              size={18}
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </div>
-          {!hasRows &&
-            (filters.q || filters.status !== "all" ? (
-              <EmptyState
-                title="No hay reuniones con esos filtros"
-                hint="Probá con otro nombre o con otro estado."
-                action={
+                              </div>
+                              <DeskStrip id={m.id} />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  ))}
+                </Fragment>
+              ))}
+            </div>
+            {!hasRows &&
+              (filters.q || filters.status !== "all" ? (
+                <EmptyState
+                  title="No hay reuniones con esos filtros"
+                  hint="Probá con otro nombre o con otro estado."
+                  action={
+                    <Link
+                      className="button button-outline"
+                      href={href({ q: "", status: "all" })}
+                    >
+                      Limpiar filtros
+                    </Link>
+                  }
+                />
+              ) : filters.page > 1 ? (
+                <EmptyState
+                  title="No hay más reuniones"
+                  hint="Volvé a la primera página."
+                  action={
+                    <Link className="button button-outline" href={href()}>
+                      Ir a la primera página
+                    </Link>
+                  }
+                />
+              ) : scope === "mine" ? (
+                <EmptyState
+                  title="No tenés reuniones asignadas"
+                  hint="Cuando te asignen un puesto en una reunión publicada, la vas a ver acá."
+                  action={
+                    <Link
+                      className="button button-outline"
+                      href={withScope(listHref(filters), "all")}
+                    >
+                      Ver todas
+                    </Link>
+                  }
+                />
+              ) : filters.view === "upcoming" ? (
+                <EmptyState
+                  title="Todavía no hay reuniones próximas"
+                  hint={
+                    permission.data
+                      ? "Creá una o mirá el historial."
+                      : "Cuando se publique una, la vas a ver acá."
+                  }
+                  action={
+                    <Link
+                      className="button button-outline"
+                      href={href({ view: "history" })}
+                    >
+                      Ver historial
+                    </Link>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  title="Todavía no hay reuniones en el historial"
+                  hint="Acá van a aparecer las reuniones que ya pasaron."
+                />
+              ))}
+            {(filters.page > 1 || page.length > pageSize) && (
+              <nav
+                className="schedule-pagination"
+                aria-label="Paginación de reuniones"
+              >
+                {filters.page > 1 && (
                   <Link
                     className="button button-outline"
-                    href={href({ q: "", status: "all" })}
+                    href={href({}, filters.page - 1)}
                   >
-                    Limpiar filtros
+                    Página anterior
                   </Link>
-                }
-              />
-            ) : filters.page > 1 ? (
-              <EmptyState
-                title="No hay más reuniones"
-                hint="Volvé a la primera página."
-                action={
-                  <Link className="button button-outline" href={href()}>
-                    Ir a la primera página
-                  </Link>
-                }
-              />
-            ) : scope === "mine" ? (
-              <EmptyState
-                title="No tenés reuniones asignadas"
-                hint="Cuando te asignen un puesto en una reunión publicada, la vas a ver acá."
-                action={
+                )}
+                <span>Página {filters.page}</span>
+                {page.length > pageSize && (
                   <Link
                     className="button button-outline"
-                    href={withScope(listHref(filters), "all")}
+                    href={href({}, filters.page + 1)}
                   >
-                    Ver todas
+                    Página siguiente
                   </Link>
-                }
-              />
-            ) : filters.view === "upcoming" ? (
-              <EmptyState
-                title="Todavía no hay reuniones próximas"
-                hint={
-                  permission.data
-                    ? "Creá una o mirá el historial."
-                    : "Cuando se publique una, la vas a ver acá."
-                }
-                action={
-                  <Link
-                    className="button button-outline"
-                    href={href({ view: "history" })}
-                  >
-                    Ver historial
-                  </Link>
-                }
-              />
-            ) : (
-              <EmptyState
-                title="Todavía no hay reuniones en el historial"
-                hint="Acá van a aparecer las reuniones que ya pasaron."
-              />
-            ))}
-          {(filters.page > 1 || page.length > pageSize) && (
-            <nav
-              className="schedule-pagination"
-              aria-label="Paginación de reuniones"
-            >
-              {filters.page > 1 && (
-                <Link
-                  className="button button-outline"
-                  href={href({}, filters.page - 1)}
-                >
-                  Página anterior
-                </Link>
-              )}
-              <span>Página {filters.page}</span>
-              {page.length > pageSize && (
-                <Link
-                  className="button button-outline"
-                  href={href({}, filters.page + 1)}
-                >
-                  Página siguiente
-                </Link>
-              )}
-            </nav>
-          )}
-        </section>
+                )}
+              </nav>
+            )}
+          </section>
+        </MeetingDesk>
       )}
     </>
   );

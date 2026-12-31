@@ -9,6 +9,8 @@ export type NextMusicMeeting = {
   /** First music block: where «Agregar a una reunión» puts the song. */
   blockKey: string;
   songIds: Set<string>;
+  /** Its Setlist, in order. */
+  songs: { id: string; title: string; key: string | null }[];
 };
 
 /**
@@ -50,6 +52,9 @@ export async function findNextMusicMeeting(
         version: v.version,
         blockKey: v.blocks[0].blockKey,
         songIds: new Set(v.items.map((i) => i.songId)),
+        songs: [...v.items]
+          .sort((a, b) => a.position - b.position)
+          .map((i) => ({ id: i.songId, title: i.title, key: i.key ?? null })),
       };
     }
   }

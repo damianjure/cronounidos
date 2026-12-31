@@ -156,7 +156,7 @@ export default async function Account({
 
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading" data-narrow>
         <h1>Mi cuenta</h1>
       </div>
 

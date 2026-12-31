@@ -160,6 +160,7 @@ describe("vocabulario visible", () => {
       "components/personas/person-teams.tsx",
       "components/inicio/after-folds.tsx",
       "mi-area/invitaciones-actions.ts",
+      "lib/area-roles.ts",
       // El conteo de equipos lo cambia otra tanda.
       "components/directory/directory-view.tsx",
     ];

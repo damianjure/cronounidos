@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
+import { HomeBand } from "@/components/inicio/home-desk";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { StatusPill } from "@/components/status-pill";
 import { TeamDot } from "@/components/team-dot";
@@ -18,7 +19,7 @@ import {
   type OpenPost,
 } from "@/lib/home-open-posts";
 import {
-  missingLine,
+  openPostsLine,
   steppedDownLine,
   type SteppedDown,
   type teamStaffing,
@@ -81,6 +82,7 @@ export function NextMeetingCard({
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
+      <HomeBand meetingId={meeting.id} gaps={!card.live} />
       {/* During the live meeting the preparation is over: nothing to complete. */}
       {total > 0 && !card.live && (
         <>
@@ -161,14 +163,15 @@ export function TeamStaffingCard({
       >
         <span style={{ width: `${percent}%` }} />
       </div>
-      <p>{missingLine(staffing.missing)}</p>
+      <p>{openPostsLine(staffing)}</p>
       {stepped && <p>{stepped}</p>}
+      <HomeBand meetingId={meeting.id} />
       {staffing.missing.length > 0 && teamId && (
         <Link
           className="button button-primary"
           href={`/mi-area?area=${teamId}&meeting=${meeting.id}`}
         >
-          Completar puestos
+          {staffing.vacant.length > 0 ? "Completar puestos" : "Ver respuestas"}
         </Link>
       )}
     </section>
@@ -203,6 +206,7 @@ export function OpenPostsCard({ posts }: { posts: OpenPost[] }) {
       {rest > 0 && (
         <p>{rest === 1 ? "Y 1 puesto más" : `Y ${rest} puestos más`}</p>
       )}
+      <HomeBand meetingId={first.meetingId} />
       <Link className="button button-primary" href={openPostHref(first)}>
         Elegir quién
       </Link>

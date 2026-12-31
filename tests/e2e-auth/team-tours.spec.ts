@@ -245,3 +245,129 @@ select t.id,p.id,r.id from t,p,r,m,a;`,
   await next.click();
   await at("Recorrido: 3 de 5", "Anotá las tareas");
 });
+
+/** Inicio saves other things on arriving: ask the base, not the network. */
+const answered = (email: string) =>
+  expect
+    .poll(() =>
+      sql(
+        `select p.welcomed_at is not null from public.profiles p join auth.users u on u.id=p.user_id where u.email='${email}'`,
+      ),
+    )
+    .toBe("t");
+
+/** A new account, in a new team at that level or in none. */
+async function newAccount(
+  suffix: string,
+  level: "responsible" | "collaborator" | null,
+) {
+  const orgId = org();
+  const email = `e2e-member-welcome-${suffix}@cronounidos.invalid`;
+  const service = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const made = await service.auth.admin.createUser({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+    email_confirm: true,
+  });
+  expect(made.error).toBeNull();
+  const userId = made.data.user!.id;
+  sql(
+    `insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${userId}';
+insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${userId}','read_agenda');`,
+  );
+  if (level)
+    sql(
+      `with t as (insert into public.teams(org_id,name) values('${orgId}','Saludo ${suffix}') returning id) insert into public.area_roles(org_id,user_id,team_id,level) select '${orgId}','${userId}',id,'${level}' from t;`,
+    );
+  return email;
+}
+
+for (const { level, label, title, last } of [
+  {
+    level: "responsible",
+    label: "Responsable",
+    title: "Prepará tu equipo",
+    last: "Encontrá el resto",
+  },
+  {
+    level: "collaborator",
+    label: "Integrante",
+    title: "Mirá las reuniones",
+    last: "Avisá qué días podés",
+  },
+] as const)
+  test(`la bienvenida muestra el menú, una sola vez por cuenta: ${label}`, async ({
+    page,
+    browser,
+  }, info) => {
+    const suffix = `${level}-${info.project.name}-${Date.now()}`;
+    const email = await newAccount(suffix, level);
+    const mobile = info.project.name === "mobile-auth";
+    await login(page, email);
+    await expect(
+      page.getByText(`Entrás como ${label} de Saludo ${suffix}.`),
+    ).toBeVisible();
+    await page.screenshot({ path: info.outputPath("oferta.png") });
+    const { card, at, next } = tourCard(page, info);
+    // Answering reads Inicio again: the tour must outlive it.
+    await page.getByRole("button", { name: "Mostrame", exact: true }).click();
+    await answered(email);
+    await at("Recorrido: 1 de 3", "Respondé en la Bandeja");
+    await next.click();
+    await at("Recorrido: 2 de 3", title);
+    await next.click();
+    // The computer has no «Más»: its side menu lists everything.
+    await at("Recorrido: 3 de 3", mobile ? last : "Avisá qué días podés");
+    await card.getByRole("button", { name: "Terminar" }).click();
+    await expect(card).toHaveCount(0);
+
+    // It belongs to the account: another device does not offer it again.
+    const other = await browser.newContext({
+      baseURL: info.project.use.baseURL,
+    });
+    const again = await other.newPage();
+    await login(again, email);
+    await expect(again.getByRole("heading", { level: 1 })).toHaveText("Inicio");
+    await expect(again.getByRole("button", { name: "Mostrame" })).toHaveCount(
+      0,
+    );
+    await other.close();
+    // And it stays in «Más › Ayuda», a list that only the phone has.
+    if (mobile) {
+      await page.goto("/mas");
+      await page.getByRole("link", { name: "Paso a paso" }).click();
+      // Who leads a team has two tours, so the list opens first.
+      if (level === "responsible")
+        await page.getByRole("link", { name: "Moverte por la app" }).click();
+    } else await page.goto("/inicio?recorrido=1");
+    await expect(card).toContainText("Recorrido: 1 de 3");
+  });
+
+test("«Ahora no» guarda la respuesta, y sin equipo no hay bienvenida", async ({
+  page,
+  browser,
+}, info) => {
+  const suffix = `${info.project.name}-${Date.now()}`;
+  const offer = page.getByRole("button", { name: "Ahora no" });
+  const email = await newAccount(`no-${suffix}`, "collaborator");
+  await login(page, email);
+  await offer.click();
+  await expect(offer).toHaveCount(0);
+  await answered(email);
+  await expect(page.locator(".tour-card")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inicio");
+  await expect(offer).toHaveCount(0);
+
+  const other = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const alone = await other.newPage();
+  await login(alone, await newAccount(`solo-${suffix}`, null));
+  await expect(alone.getByRole("heading", { level: 1 })).toHaveText("Inicio");
+  await expect(alone.getByRole("button", { name: "Mostrame" })).toHaveCount(0);
+  await other.close();
+});

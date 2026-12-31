@@ -92,10 +92,16 @@ export function recolectar() {
   const funcionDe = (e) => {
     if (e.tagName === "H1") return "pantalla";
     if (e.matches(".item-title")) return "item";
+    // «Reuniones» on a computer: the chosen meeting's name.
+    if (e.matches(".desk-ink h2")) return "reunion";
     if (e.matches(".detail-sheet-header h2")) return "hoja";
     if (e.matches(":is(.section-tabs,.view-tabs) > :is(a,button)"))
       return "pestana";
-    if (e.matches(".section-heading,.inicio-group-title,.section-title > h2"))
+    if (
+      e.matches(
+        ".section-heading,.inicio-group-title,.section-title > h2,.desk-section > h3",
+      )
+    )
       return "seccion";
     if (!e.matches("h2,h3,h4")) return undefined;
     if (e.closest(".empty,.empty-state")) return "vacio";

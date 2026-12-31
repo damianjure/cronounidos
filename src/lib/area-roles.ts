@@ -15,10 +15,6 @@ const levelNames: Record<AreaLevel, string> = {
   responsible: "Responsable",
   collaborator: "Integrante",
 };
-const specialNames: Record<SpecialRole, string> = {
-  consulta: "Pastor",
-  admin: "Admin",
-};
 export const levelLabel = (level: AreaLevel) => levelNames[level];
 export const levelChoiceLabel = (level: AreaLevel) => levelNames[level];
 /** Levels a control may offer. */
@@ -26,8 +22,6 @@ export const selectableLevels = (): AreaLevel[] => [
   "responsible",
   "collaborator",
 ];
-export const specialRoleLabel = (role: SpecialRole | null) =>
-  role ? specialNames[role] : "Ninguno";
 
 type Grant = { permission: string; team_id: string | null };
 
@@ -219,6 +213,9 @@ const optionalUuid = z.preprocess(
   (v) => (v === "" || v === null || v === undefined ? null : v),
   z.uuid().nullable(),
 );
+/** A new account needs somewhere to serve: approving it with nothing is refused. */
+export const NO_ACCESS_CHOSEN =
+  "Elegí al menos un equipo, o un rol en «Más opciones».";
 export const saveAccessInput = z.object({
   orgId: z.uuid(),
   userId: z.uuid(),

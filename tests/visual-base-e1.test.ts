@@ -36,7 +36,7 @@ const cssRule = (selector: string) => {
 
 describe("S1 · dark emphasis card", () => {
   it("is ink that stands out from the page by day and by night", () => {
-    expect(hex(dark, "emphasis-bg")).toBe("#3b3b44");
+    expect(hex(dark, "emphasis-bg")).toBe("#4a4a56");
     expect(hex(dark, "emphasis-fg")).toBe("#ffffff");
     expect(
       ratio(pick(dark, "emphasis-fg")!, pick(dark, "emphasis-bg")!),

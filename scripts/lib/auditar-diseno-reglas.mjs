@@ -30,6 +30,7 @@ function revisarTitulo(t, ancho, F, D) {
   const reunion = /meeting-heading/.test(t.sel ?? "");
   const esperado = {
     pantalla: !reunion && ancho >= 768 ? [28, 36] : [28],
+    reunion: [28],
     tarjeta: [16],
     item: [16],
   }[t.funcion];

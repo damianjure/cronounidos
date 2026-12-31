@@ -20,6 +20,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `special_roles(org_id, user_id, role, granted_by, updated_at)` — un rol especial opcional por cuenta: `production`, `consulta` o `admin`.
 - Ambas tablas: RLS con lectura propia o `administer`; sin escritura directa para `anon`/`authenticated`. Se escriben solo con `save_member_access(org, user, person, special, areas jsonb)` (SECURITY DEFINER, exige `administer`, atómica: vincula persona, aprueba si estaba pendiente, reemplaza roles y resincroniza). Rechaza equipo/persona de otra organización, niveles inválidos, áreas duplicadas, cuentas suspendidas y que un Admin se quite su propio rol Admin.
 - `save_member_access_guarded` (migración `20270218125900`) es `save_member_access_checked` más el rol especial que vio quien guarda: si Admin se dio o se quitó mientras tanto, rechaza con `Roles changed` en vez de pisarlo. La usan la ficha de acceso y el bloque «Equipos».
+- `readmit_member_access` (migración `20270218142100`, solo Admin): devuelve el acceso a una cuenta `suspended` y guarda su equipo o rol en la misma transacción; sin un equipo activo, Admin o Pastor, la rechaza. Va aparte porque guardar cargos tiene que seguir rechazando a una cuenta suspendida: una página abierta antes de la suspensión no puede devolverle el acceso.
 - **Mapeo histórico rol → `permission_action`** (anterior al slice 5 de Programa; para el modelo posterior ver las secciones de roles-programa y [DECISIONS.md](DECISIONS.md)):
 
 | Rol                 | Grants derivados                                                                                                                       |
@@ -417,6 +418,11 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - `private.request_notices_on_leave()` borra los avisos de pedidos de quien ya no puede abrir la reunión privada de un equipo. La llaman disparadores diferidos en `assignments`, `block_participants`, `meeting_groups`, `team_memberships` y `profiles`. Al guardar un programa las participaciones se borran y se vuelven a escribir: solo cuenta el acceso que queda al final. Una cuenta suspendida los conserva hasta volver.
 - Ninguna de las dos toca, al aplicarse, datos guardados.
 
+## Correos con problema (migración `20270218142000`, 30/12/2026)
+
+- `public.mail_problems(p_org)`: los correos `failed` y `review` de las tres colas, hasta 50, del más nuevo al más viejo. Mira los mismos que cuenta `public.mail_provider_status` y tiene la misma puerta: solo Admin. Devuelve tipo, estado, motivo, nombre de la persona y fecha; nunca la dirección, el título de una reunión ni el contenido.
+- Solo lee. Pruebas: `tests/integration/mail-provider-block.test.ts`.
+
 ## Siete ajustes de roles (migración `20270218141700`, 30/12/2026, aplicada al Supabase real)
 
 - `public.led_drafts(p_org)` y `public.led_draft(p_meeting)`: los borradores generales que nunca se publicaron, para un Responsable de equipo. La segunda arma el programa sin notas, campos, canciones ni recursos, y sin el nombre de un predicador oculto. La tabla `meetings` sigue sin mostrarle esas filas.
@@ -546,3 +552,17 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 - La migración no borra avisos ya guardados.
 - Desde `avisos_de_respuesta_sin_acceso` (30/12/2026), quien pierde el acceso pierde también los `request_answered` que ya tenía de esa reunión: `private.prune_request_notices` mira los dos tipos, en todos los casos que ya la llamaban. El pedido y su respuesta se conservan. **Esa migración borra datos una vez, al aplicarse:** los `request_answered` guardados de reuniones privadas que su dueño ya no puede abrir. No toca los `request_received` viejos, los de reuniones de la iglesia, los de programas paralelos ni los de cuentas suspendidas, que se revisan cuando vuelven. Límite: perder el acceso por un cambio de puesto, de participación o de la lista del equipo todavía no dispara la limpieza ([PENDIENTES](PENDIENTES.md)).
 - Pruebas: `tests/integration/request-notices-after-withdrawal.test.ts`.
+
+## Quién puede reemplazar, en el correo de «No puedo» (migración `20270218141900`, 30/12/2026, aplicada al Supabase real el 31/12/2026)
+
+- `private.replacement_choices(p_assignment, p_day)`: quién está libre ese día en el equipo del puesto. Se cierra a `anon` y `authenticated`; la llama solo `private.assignment_email_message`, con la identidad de quien recibe el correo y las reglas de asignar (`private.can_assign_in_team`) y de leer respuestas (`private.can_ask_availability`).
+- Pruebas: `tests/integration/replacement-choices-mail.test.ts`.
+
+## Canciones quitadas del Setlist (migración `20270218142200`, 31/12/2026)
+
+«Última vez» y el historial de una canción leían también las canciones viejas del programa. Con el Setlist ya compartido, esa lista vieja no se borra pero dejó de valer.
+
+- `song_last_played` deja de contar el programa cuando `private.setlist_settled(reunión)` es verdadero; ahí solo cuenta el Setlist. Mismos permisos y misma zona horaria.
+- `settled_setlists(uuid[])` (nueva) devuelve cuáles de esas reuniones ya usan solo el Setlist, y únicamente las que quien pregunta puede leer. `anon` no la puede usar.
+- **Límite conocido:** si Música agrega al Setlist una canción que ya estaba en el programa y todavía no volvió a compartir, quien solo lee la biblioteca no ve ese uso en el historial hasta que se comparta.
+- No cambia datos y se puede volver a correr. **Deshacer:** `song_last_played` como en `20270218135700`, con la zona horaria de `20270218141400`, y borrar `settled_setlists(uuid[])`.

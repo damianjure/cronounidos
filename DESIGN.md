@@ -89,25 +89,25 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 | Función | Token | Claro | Oscuro |
 |---|---|---|---|
-| Fondo | `--bg` | `#e7e7ea` | `#1d1d21` |
-| Superficie | `--panel` | `#f6f6f7` | `#2a2a30` |
+| Fondo | `--bg` | `#e7e7ea` | `#121215` |
+| Superficie | `--panel` | `#f6f6f7` | `#2e2e35` |
 | Texto principal | `--text` | `#1b1b1f` | `#f2f2f4` |
 | Texto secundario | `--muted` | `#4c4c54` | `#c6c6cf` |
-| Borde decorativo | `--line` | `#d0d0d5` | `#46464e` |
+| Borde decorativo | `--line` | `#d0d0d5` | `#4e4e58` |
 | Borde de control | `--control` | `#6c6c75` | `#9a9aa5` |
 | Acento (tinta) | `--accent` | `#1b1b1f` | `#f2f2f4` |
 | Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#ffffff` / `#1b1b1f` | `#1b1b1f` / `#f2f2f4` |
 | Selección de pestañas (texto/fondo) | `--selection-fg` / `--selection-bg` | `#ffffff` / `#1b1b1f` | `#1b1b1f` / `#f2f2f4` |
-| Selección suave | `--wash` | `#dadade` | `#41414a` |
+| Selección suave | `--wash` | `#dadade` | `#44444e` |
 | Lateral | `--sidebar` | Alias de `--bg` | Alias de `--bg` |
-| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1b6932` / `#e9eeeb` | `#7ddc9a` / `#26362f` |
-| Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4a3a14` |
-| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#a3262a` / `#efe5e7` | `#ff9d94` / `#432e33` |
+| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1b6932` / `#e9eeeb` | `#7ddc9a` / `#2a3a34` |
+| Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4e3e19` |
+| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#a3262a` / `#efe5e7` | `#ff9d94` / `#473238` |
 | Sin datos | `--status-gray` | `#4c4c54` | `#c6c6cf` |
 | Entrada «En vivo» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#ffffff` / `#ede5fa` | `#c4a5ff` / `#1b1b1f` / `#2f2c3a` |
-| Tinte de En vivo fuera del vivo | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#e6ddf3` / `#6d28d9` / `#6d28d9` | `#464055` / `#c4a5ff` / `#c4a5ff` |
+| Tinte de En vivo fuera del vivo | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#e6ddf3` / `#6d28d9` / `#6d28d9` | `#494359` / `#c4a5ff` / `#c4a5ff` |
 | Texto sobre ese tinte | `--text` / `--live-tag-text` | `#1b1b1f` / `#ffffff` | `#f2f2f4` / `#1b1b1f` |
-| Tarjeta de énfasis (fondo/texto/secundario) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-muted` | `#1b1b1f` / `#ffffff` / `#d4d4da` | `#3b3b44` / `#ffffff` / `#d4d4da` |
+| Tarjeta de énfasis (fondo/texto/secundario) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-muted` | `#1b1b1f` / `#ffffff` / `#d4d4da` | `#4a4a56` / `#ffffff` / `#d4d4da` |
 | Dato bueno sobre la tarjeta de énfasis | `--emphasis-good` | `#a9ecbd` | igual |
 | Tono de persona N (0–5, fondo/texto) | `--avatar-N-bg` / `--avatar-N-fg` | tintes suaves con texto del mismo tono | tintes oscuros con texto claro del mismo tono |
 | Tono de equipo N (0–7, texto/tinte/relleno) | `--team-N` / `--team-N-bg` / `--team-N-solid` | ciruela, petróleo, fucsia, azul, verde azulado, violeta, índigo, malva | los mismos, aclarados; el relleno no cambia |
@@ -135,7 +135,7 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 No se escriben a mano radios, capas ni `44px`: se usa el token. Quedan fuera de la escala, a propósito, los `clamp()` de pantallas grandes (reloj del vivo, portada) y `share-program.css` (papel e impresión).
 
-**Profundidad.** La tarjeta se separa del fondo por su color, sin línea. Sin gradientes decorativos ni texturas. Las sombras son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector.
+**Profundidad.** La tarjeta se separa del fondo por su color, sin línea. En oscuro son tres escalones que se distinguen a simple vista: fondo, tarjeta (1,35:1 o más contra el fondo) y tarjeta de tinta (1,5:1 o más contra las demás); lo vigila `tests/design-tokens.test.ts` (propietario, 31/12/2026). Sin gradientes decorativos ni texturas. Las sombras son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector.
 
 **En vivo y Escenario van siempre en oscuro**, aunque la app esté en claro, y solo «Ahora» lleva de fondo el color del equipo (08/12 y 29/12/2026). El detalle está en [DESIGN-PANTALLAS › En vivo en franjas](docs/DESIGN-PANTALLAS.md#en-vivo-en-franjas--28122026).
 
@@ -148,6 +148,7 @@ Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen, y cinco 
 | Rol | Tamaño / peso | Uso |
 |---|---|---|
 | Título de pantalla | 28/700 (36 desde 768 px) | Uno por pantalla |
+| Nombre de la reunión | 28/700 | En su página, a todo ancho, y en el panel de Reuniones en computadora |
 | Título de sección | 18/800 | Sobre el fondo, con el total o la acción a la derecha |
 | Título de tarjeta | 16/700 | El primer título dentro de una tarjeta |
 | Título de estado vacío | 18/800 | Igual que el de sección |
@@ -224,7 +225,7 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 
 ### 5. Títulos de sección
 
-Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
+Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700. Excepción: los títulos de grupo de «Más» van en 14/600 y gris, porque solo ordenan un menú (30/12/2026, propietario).
 
 ### 6. Pastilla de estado
 
@@ -326,10 +327,11 @@ Clases compartidas de la hoja de estilos (`src/app/globals.css` y sus partes en 
 
 Para tareas largas, un recorrido señala las cosas en la pantalla real (`src/components/tour/`, con driver.js).
 
-- **Se ofrece, no se impone:** la primera vez en cada aparato, con «Mostrame» y «Ahora no». Después queda en «Cómo funciona» y en Más › Ayuda.
+- **Se ofrece, no se impone:** la primera vez en cada aparato, con «Mostrame» y «Ahora no». Después queda en «Cómo funciona» y en Más › Ayuda › Paso a paso.
 - **La persona hace la tarea:** el recorrido nunca crea, invita ni publica. Donde el paso es una acción que guarda, no hay «Siguiente»: se toca el botón de la pantalla.
 - **Se sale en cualquier paso** con la «×», sin perder lo cargado. Tocar afuera no lo cierra.
 - **Contador:** «Recorrido: 1 de 8», para no confundirlo con el «Paso 1 de 3» de la pantalla. Un paso que esa pantalla no tiene (un puesto vacío, por ejemplo) no aparece ni se cuenta.
+- **Bienvenida:** la primera vez, arriba en Inicio, «¿Te muestro lo principal?» con el rol y tres pasos sobre el menú de esa persona. Se contesta una vez por cuenta. Sin equipo no aparece. Baja lo pendiente solo hasta contestar.
 - **Para quien hace la tarea:** «Crear una reunión», Admin y Coordinación; «Cargar equipos», Admin; «Preparar mi equipo», el Responsable con una reunión por delante.
 - **Textos:** un título que dice qué hacer y una sola oración. La tarjeta no tapa lo que señala. Sobre una ventana oscura, la tarjeta va clara.
 

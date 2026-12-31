@@ -61,4 +61,5 @@ it.each([
   const html = await page();
   expect(html).toContain("Te invitaron a unirte a un equipo");
   expect(html).toContain("Crear cuenta");
+  expect(html).toContain("Conocé Crono US");
 });

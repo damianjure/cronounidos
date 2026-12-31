@@ -101,6 +101,8 @@ it("puestos del equipo: cuenta los requeridos confirmados y nombra a los que fal
     confirmed: 1,
     total: 3,
     missing: ["Bajo", "Voz 2"],
+    vacant: ["Voz 2"],
+    waiting: ["Bajo"],
   });
   expect(teamStaffing(rows, crypto.randomUUID(), m)).toBeNull();
 });

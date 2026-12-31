@@ -54,6 +54,21 @@ describe("tabs and filters", () => {
     );
   });
 
+  it("covers the fields that scroll under the tabs of «Editar actividad»", () => {
+    const sheet = '.detail-sheet[aria-label="Editar actividad"] ';
+    const rule = (selector: string) => {
+      const start = css.lastIndexOf(`${sheet}${selector} {`);
+      expect(start, selector).toBeGreaterThan(-1);
+      return css.slice(start, css.indexOf("}", start));
+    };
+    const strip = rule(".detail-section-nav");
+    expect(strip).toContain("position: sticky;");
+    expect(strip).toContain("background: var(--panel);");
+    expect(strip).toContain("box-shadow: 0 var(--space-2) 0 var(--panel);");
+    // A focused field never stops behind the strip.
+    expect(rule(".detail-sheet-body")).toContain("scroll-padding-top:");
+  });
+
   it.each(LEGACY)("no longer uses %s", (name) => {
     const used = new RegExp(`(?<![\\w/-])\\.?${name}(?![\\w-])`);
     const offenders = files("src").filter((file) => {

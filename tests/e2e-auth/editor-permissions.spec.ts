@@ -4,6 +4,20 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 
+const sql = (query: string) =>
+  execFileSync(
+    "psql",
+    [
+      "--no-psqlrc",
+      process.env.E2E_DB_URL!,
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-qAtc",
+      query,
+    ],
+    { encoding: "utf8" },
+  ).trim();
+
 test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas", async ({
   page,
 }, info) => {
@@ -45,6 +59,17 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
         })
       ).error,
     ).toBeNull();
+    // Approving asks for a team: the base ones have to exist.
+    const programTeam = sql(
+      `select private.ensure_base_teams('${org}'::uuid); select id from public.teams where org_id='${org}'::uuid and area_key='program'`,
+    )
+      .split("\n")
+      .pop()!;
+    // Archived below while the approval page is open: that page is then old.
+    const oldTeam = `Equipo E2E ${userId.slice(0, 8)}`;
+    sql(
+      `insert into public.teams(org_id, name) values ('${org}', '${oldTeam}')`,
+    );
     await page.goto("/personas?view=por-aprobar");
     await expect(page).toHaveURL(/\/ingresar\?volver=/);
     await expect(
@@ -64,27 +89,35 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
       path: info.outputPath("editor-approval.png"),
       fullPage: false,
     });
-    await page
-      .getByRole("button", { name: "Aprobar y guardar", exact: true })
+    const approve = page.getByRole("button", { name: "Aprobar", exact: true });
+    await approve.click();
+    await expect(page.getByText("Elegí al menos un equipo")).toBeVisible();
+    const teams = page.getByRole("group", { name: "¿En qué equipo sirve?" });
+    const old = teams.getByRole("button", { name: oldTeam, exact: true });
+    await old.click();
+    sql(
+      `update public.teams set active=false where org_id='${org}' and name='${oldTeam}'`,
+    );
+    // The page still counts that team; the server does not.
+    await approve.click();
+    await expect(page.getByText("Elegí al menos un equipo")).toBeVisible();
+    expect(
+      sql(
+        `select status from public.memberships where org_id='${org}' and user_id='${userId}'`,
+      ),
+    ).toBe("pending");
+    await old.click();
+    await teams
+      .getByRole("button")
+      .filter({ hasNotText: oldTeam })
+      .first()
       .click();
+    await approve.click();
     await expect(page.getByRole("status")).toContainText(
       "Operación completada",
     );
     // V2: ya no existe el perfil «Editor». Su equivalente es Integrante de
     // Programa (plan y edit_schedule globales, sin contactos ni cuentas).
-    const programTeam = execFileSync(
-      "psql",
-      [
-        "--no-psqlrc",
-        process.env.E2E_DB_URL!,
-        "-Atc",
-        `select private.ensure_base_teams('${org}'::uuid); select id from public.teams where org_id='${org}'::uuid and area_key='program'`,
-      ],
-      { encoding: "utf8" },
-    )
-      .trim()
-      .split("\n")
-      .pop()!;
     expect(
       (
         await admin.rpc("save_member_access", {
@@ -186,7 +219,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
         "ON_ERROR_STOP=1",
         "-q",
         "-c",
-        `begin;delete from public.permission_grants where org_id='${org}' and subject_user_id='${userId}';delete from public.memberships where org_id='${org}' and user_id='${userId}';commit;`,
+        `begin;delete from public.permission_grants where org_id='${org}' and subject_user_id='${userId}';delete from public.memberships where org_id='${org}' and user_id='${userId}';delete from public.teams where org_id='${org}' and name='Equipo E2E ${userId.slice(0, 8)}';commit;`,
       ],
       { stdio: "pipe" },
     );

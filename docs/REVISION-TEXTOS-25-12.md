@@ -1,6 +1,6 @@
 # Pantallas y textos aprobados — 25/12/2026
 
-**Aprobado por el propietario el 25/12/2026** («Sí, aprobados»), mirando los bocetos de antes y después y la tabla. Sigue a [REVISION-TEXTOS-21-12.md](REVISION-TEXTOS-21-12.md). Estado: aplicado el 25/12/2026, sin publicar.
+**Aprobado por el propietario el 25/12/2026** («Sí, aprobados»), mirando los bocetos de antes y después y la tabla. Sigue a [REVISION-TEXTOS-21-12.md](archivo/REVISION-TEXTOS-21-12.md). Estado: aplicado el 25/12/2026, sin publicar.
 
 ## Pantallas
 

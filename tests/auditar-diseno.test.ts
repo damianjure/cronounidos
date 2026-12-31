@@ -18,6 +18,11 @@ describe("auditar-diseno · reglas", () => {
   const titulo = (funcion: string, size: number, weight: number) =>
     evaluar(foto({ textos: [{ ...it0, tag: "h2", funcion, size, weight }] }));
 
+  it("1 nombre de la reunión elegida: 28 a cualquier ancho", () => {
+    expect(titulo("reunion", 28, 700)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("reunion", 18, 800).fallas)).toEqual(["texto-titulo"]);
+  });
+
   it("1 título de sección: 18/800 pasa, cualquier otro falla", () => {
     expect(titulo("seccion", 18, 800)).toEqual({ fallas: [], dudas: [] });
     for (const [size, weight] of [

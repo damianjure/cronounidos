@@ -36,6 +36,7 @@ export function TapRow({
   detail,
   lead,
   trail,
+  action,
   onOpen,
 }: {
   href?: string;
@@ -43,6 +44,8 @@ export function TapRow({
   detail?: React.ReactNode;
   lead?: React.ReactNode;
   trail?: React.ReactNode;
+  /** What opening it does: a computer draws it as the row's button. */
+  action?: string;
   /** Runs when the row is opened (a client caller only); never blocks the link. */
   onOpen?: () => void;
 }) {
@@ -64,7 +67,7 @@ export function TapRow({
           {row}
         </button>
       ) : (
-        <Link href={href} onClick={onOpen}>
+        <Link href={href} onClick={onOpen} data-action={action}>
           {row}
         </Link>
       )}

@@ -12,6 +12,20 @@
 
 ---
 
+## Terminados el 31/12/2026: pantallas en computadora
+
+- [x] Rediseño de escritorio: Reuniones, Inicio, Recursos, Personas, Equipo, Mi servicio, Bandeja, la reunión por dentro, Materiales y Contenidos; Mi cuenta, Historial y Administración, con el ancho limitado.
+- [x] C26: Inicio del Responsable dice «Sin nadie» y «Sin responder» en lugar de «Faltan…».
+- [x] C88: «Última vez» de una canción deja de contar la que se quitó del Setlist (migración `20270218142200`).
+- [x] C110: en Administración › Iglesia, el campo de la dirección ocupa el ancho de la tarjeta.
+
+## Terminados el 30/12/2026: correos
+
+- [x] El correo «Alguien se bajó» decía «no puede» también cuando la persona salía del equipo. Resuelto el 29/12/2026 con el aviso único «X dejó el equipo: N sin cubrir» (migraciones `20270218135100` y `20270218135200`); confirmado el 30/12/2026 en las funciones de la base real. (arreglos antes de testers, 23/12/2026)
+- [x] Administración › Diagnóstico lista qué correos fallaron o quedaron en revisión: cuál, para quién, qué pasó y cuándo, sin direcciones. Terminado el 30/12/2026. (auditoría general, 22/12/2026)
+- [x] Supabase real: el borrado diario de los registros de correo de más de 90 días corre. Comprobado el 30/12/2026: siete corridas desde el 23/12, todas bien. (retención de correos, 22/12/2026)
+- [x] Invitación por correo real: enviada desde la app publicada, llegó en segundos con los datos correctos (pestaña Promociones de Gmail); la persona creó la cuenta y entró como Integrante de su equipo, unida a su ficha. Terminado el 30/12/2026. (Pasada F1, 18/11/2026)
+
 ## 0. Decisiones del propietario que desbloquean trabajo
 
 Nada de esto se programa sin una respuesta.
@@ -419,7 +433,7 @@ Origen: [informe final](https://github.com/damianjure/Crono-Docu/blob/main/infor
 
 - [ ] **E2E de la etapa 0:** correr de a uno `tests/e2e/foundation.spec.ts`, `offline-theme.spec.ts`, `e2e-auth/feedback.spec.ts`, `access-denied-roles.spec.ts`, `editor-permissions.spec.ts`, `v2-axe.spec.ts` y los nueve de `e2e-auth/demo/` (necesitan `CRONO_ENABLE_TEST_DEMOS` del runner local). Se editaron sin correrlos. *25/11/2026: `tests/e2e` (sin sesión) 22/22 en verde (4ec1a08) y `tests/e2e-auth/demo` 56 pasan, 0 fallan, 20 omitidos (7cd6be5). Quedan sin correr `e2e-auth/feedback`, `access-denied-roles`, `editor-permissions`, `v2-axe`, las otras nueve específicas que usan `focusMove` y la variante de subruta `/crono`.*
 
-- [ ] **Construir Crono reordenada** según [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md): 8 etapas con las decisiones del 25/11/2026 (limpieza, paleta, menú, reunión, Crono, persona, equipo, recursos). Origen: DECISIONS 25/11/2026.
+- [ ] **Construir Crono reordenada** según [PLAN-REORDENAR-APP.md](archivo/PLAN-REORDENAR-APP.md): 8 etapas con las decisiones del 25/11/2026 (limpieza, paleta, menú, reunión, Crono, persona, equipo, recursos). Origen: DECISIONS 25/11/2026.
 
 - [ ] **Etapa 1: cablear «Ahora» y «Sigue» en `src/app/globals.css`** (dueño único, el propietario lo deja para su revisión visual). Los tokens `--live-now-*` y `--live-next-*` ya existen (aec7392) pero «Ahora» consume `--emphasis-*` (`globals.css:1471–1476`, `:1514–1516`, `:3332`, `:5572–5574`, variantes en `:6231–6237`; Inicio usa `--emphasis-*` en `:5438–5477` y no debe cambiar). La cascada de «Sigue» en `:5575–5580` pisa los tokens de color de la consola. Hasta entonces «Ahora» no se ve violeta. Revisar en el celular (`127.0.0.1:3000`), claro y oscuro.
 - [ ] **Etapa 1: revisión visual de la paleta «Tinta y celeste»** por el propietario (nadie la vio en pantalla; contrastes medidos, no vistos) y de los pares derivados de «Ahora» y «Sigue» (DESIGN.md).
@@ -881,7 +895,7 @@ Origen: los cuatro wireframes [parte 1](https://github.com/damianjure/Crono-Docu
 ### Decidido el 24/11/2026
 - [x] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.
 
-Todo esto está ordenado en [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md).
+Todo esto está ordenado en [PLAN-UI-CELULAR.md](archivo/PLAN-UI-CELULAR.md).
 
 ### Fase 7, lo que quedó fuera o sin verificar (24/11/2026)
 - [ ] **Cuenta suspendida: falta «Pedir que revisen mi caso»** (parte 4, pantalla 6). No se hizo: `request_access` no reactiva (`on conflict do nothing`), así que un botón así no haría nada y mentiría; hace falta una función nueva de servidor (por ejemplo, un pedido de revisión que avise a Admin) con su política. Propuesta: RPC `request_account_review()` que registre un aviso para Admin sin cambiar la membresía, más el botón. Hasta decidirlo, la pantalla dice «Hablá con tu responsable de equipo o con Admin».
@@ -903,7 +917,7 @@ Todo esto está ordenado en [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md).
 
 ## Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
 
-Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 6.1 🔒 y la decisión «Formaciones del Responsable y «Equipo listo»» (25/11/2026). Lo hecho está en [STATUS.md](STATUS.md).
+Origen: [PLAN-REORDENAR-APP.md](archivo/PLAN-REORDENAR-APP.md) 6.1 🔒 y la decisión «Formaciones del Responsable y «Equipo listo»» (25/11/2026). Lo hecho está en [STATUS.md](STATUS.md).
 
 - [x] **Etapa 6.1 implementada y verificada por el padre** (27/11/2026, commits 782ed33 + 9c9853f + 4917d4e; check exit 0, suite 4764, test:rls 1700). Restan de esta etapa:
 - [ ] **Aplicar al Supabase real las tres migraciones nuevas** (hoy locales, **ninguna aplicada**): `20261216150000_team_formations.sql`, `20261216160000_team_ready_notice_kind.sql` y `20261216170000_team_ready.sql`. Necesitan el «sí» puntual del propietario, respaldo y corregir la versión registrada en `supabase_migrations.schema_migrations`. Sin ellas, las pestañas Formaciones y Disponibilidad y la tira «Equipo listo» de Puestos se ven vacías o fallan, y el aviso `team_ready` no existe.
@@ -918,7 +932,7 @@ Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 6.1 🔒 y la decisión �
 
 ## Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
 
-Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 7.1, 7.2 y 7.3, y la decisión ««Recursos» en «Más» y contenido según el equipo en la reunión» (25/11/2026). Lo hecho está en [STATUS.md](STATUS.md).
+Origen: [PLAN-REORDENAR-APP.md](archivo/PLAN-REORDENAR-APP.md) 7.1, 7.2 y 7.3, y la decisión ««Recursos» en «Más» y contenido según el equipo en la reunión» (25/11/2026). Lo hecho está en [STATUS.md](STATUS.md).
 
 - [x] **7.1 · «Recursos» en «Más»** con pestañas Canciones · Materiales · Contenidos reutilizables (esta última solo para quien coordina); las cuatro entradas `canciones`, `repertorio`, `material` y `contenidos` ya no están en el menú y `/canciones`, `/repertorio` y `/cronograma/contenidos` quedan como redirección que conserva la búsqueda y los avisos.
 - [x] **7.2 · Música y Material dentro de la reunión** según los equipos de la persona, función principal primero, con «Ver la música» / «Ver el material» en «Te toca» y en la tarjeta de Inicio.
@@ -1958,7 +1972,7 @@ Revisión contra el código del 24/12/2026, pedida por el propietario. Es lectur
 - [x] ~~Enlaces subrayados sueltos. (Correcciones de la auditoría de pantallas)~~ No dice cuáles ni dónde. (antes en «Diseño, textos y pantallas»)
 - [x] ~~Etapa 1: estados «No tenés acceso» / «No se pudo cargar»: «No tenés acceso» hecho en algunas (h:425) (Pendientes de la pasada en Android, 14/11/2026)~~ No dice en qué pantallas falta. (antes en «Diseño, textos y pantallas»)
 - [x] ~~Sin migrar: `/cronograma/[id]/*` (resumen, cierre, personas; `puestos` ya redirige a Personas), `/notas/[id]`, `/material/[id]`, `/reuniones/[id]`. (Estándar de pantalla · tanda 3, 02/12/2026)~~ Se refiere a un estándar anterior a las reglas del 22/12/2026. (antes en «Diseño, textos y pantallas»)
-- [x] ~~Comparar con las pantallas de hoy lo elegido en [PLAN-UI-CELULAR](PLAN-UI-CELULAR.md) que en noviembre no se encontró en el código, y cerrar lo que ya no aplica: Avisos agrupados, Cerrar sesión, botones de Cierre, cálculo de Contenidos, «Hola» en Invitaciones, Más, Mi cuenta, No encontrado / sin acceso, Notas «De Música», Pedidos («De Multimedia», «Me piden / Pedí yo», «Ya está»), acciones de Plantillas y los recortes de las partes 1 a 4. Varias pantallas cambiaron desde entonces (la Bandeja reemplazó a Avisos y Pedidos). (UI en el celular: lo elegido el 24/11/2026) _(17 ítems unidos el 22/12/2026)_~~ Compara con bocetos de noviembre; esas pantallas se rehicieron después. (antes en «Diseño, textos y pantallas»)
+- [x] ~~Comparar con las pantallas de hoy lo elegido en [PLAN-UI-CELULAR](archivo/PLAN-UI-CELULAR.md) que en noviembre no se encontró en el código, y cerrar lo que ya no aplica: Avisos agrupados, Cerrar sesión, botones de Cierre, cálculo de Contenidos, «Hola» en Invitaciones, Más, Mi cuenta, No encontrado / sin acceso, Notas «De Música», Pedidos («De Multimedia», «Me piden / Pedí yo», «Ya está»), acciones de Plantillas y los recortes de las partes 1 a 4. Varias pantallas cambiaron desde entonces (la Bandeja reemplazó a Avisos y Pedidos). (UI en el celular: lo elegido el 24/11/2026) _(17 ítems unidos el 22/12/2026)_~~ Compara con bocetos de noviembre; esas pantallas se rehicieron después. (antes en «Diseño, textos y pantallas»)
 - [x] ~~Baja · **Bajas** de todos los bloques: listadas por bloque en el informe. (revisión con celular 09/12/2026, [informe](https://github.com/damianjure/Crono-Docu/blob/main/informes/revision-celular-2026-12-09/INFORME.md))~~ Solo remite a un informe externo. (antes en «Diseño, textos y pantallas»)
 - [x] ~~Baja · Revisar los `<select>` de equipo solo si la lista crece de 12. (Elegir personas y equipos con pills, 02/12/2026)~~ Es una condición a futuro, no una tarea. (antes en «Diseño, textos y pantallas»)
 - [x] ~~Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin. (Sin verificar, 03/12/2026)~~ No dice qué falta. (antes en «Pruebas y deuda técnica»)
@@ -1990,7 +2004,7 @@ Revisión contra el código del 24/12/2026, pedida por el propietario. Es lectur
 
 ## Movido el 25/12/2026 desde PENDIENTES.md (pasada en el celular)
 
-Recorridos en el Samsung S23. Lo que falló quedó como ítem nuevo en PENDIENTES.md; el resultado de cada uno está en [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado).
+Recorridos en el Samsung S23. Lo que falló quedó como ítem nuevo en PENDIENTES.md; el resultado de cada uno está en [PLAN-PASADA-CELULAR-25-12](archivo/PLAN-PASADA-CELULAR-25-12.md#7-resultado).
 
 - [x] ~~«Agregar canciones», equipo del día y voces (Setlist) y «Agregar persona» (Equipo): varios guardados seguidos, «Atrás» del teléfono y la X, con el teclado abierto; e invitar a un correo real. (menos toques, tandas 1 y 2, 23/12/2026)~~ Recorrido el 25/12/2026: falla.
 - [x] ~~Lo del 22/12/2026: responsables y canciones en el detalle de una actividad, la pregunta por la fecha nueva de un ensayo (Inicio y Bandeja) y «Equipos invitados». Solo se midió a 360 px en la computadora. (Decisiones antes de los testers, 22/12/2026)~~ Recorrido el 25/12/2026: funciona.
@@ -2328,6 +2342,7 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 
 ## Movido el 30/12/2026 desde PENDIENTES.md
 
+- [x] ~~Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)~~ Hecho el 30/12/2026, con el plan Pro: activada en Authentication › Sign In / Providers › Email y confirmada al recargar la pantalla y en el revisor de seguridad de Supabase.
 - [x] ~~Google vuelve a la app: cargar la dirección de regreso y la clave nueva, y probar.~~ Hecho el 30/12/2026 (PR 691): encendido en producción y probado por el propietario. La cuenta nueva quedó en «Ingreso «Tu lugar»». (pedido del propietario, 30/12/2026)
 - [x] Velocidad: despertar también a Supabase, con un pedido por minuto a su dirección pública. Hecho y encendido el 30/12/2026 (migración `20270218141000`), con la limpieza del historial de tareas de la base. (velocidad, 27/12/2026)
 - [x] ~~Avisos de respuesta (`request_answered`) de una reunión privada recibidos antes de perder el acceso: se conservan. (avisos de pedidos de reuniones privadas, 30/12/2026)~~ Se borran, también los ya guardados: migración `20270218141300`, aplicada el 30/12/2026. (30/12/2026)
@@ -2355,3 +2370,38 @@ Terminados que seguían en la lista, más cuatro que resolvió el diseño Tinta.
 Cotejado con el código publicado, sin recorrer las pantallas.
 
 - [x] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. En Mi servicio ya se leen enteras (#582, 22/12/2026); falta en `day-picker.tsx` («Consultar a todo el equipo»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) Hecho: en `day-picker.tsx` cada día lleva también su nombre completo.
+- [x] ~~«Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo).~~ Hecho el 30/12/2026: el texto va arriba y el botón en su propio renglón, también en «Ese día ya tiene programa». (Textos largos, 03/12/2026)
+- [x] ~~Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página.~~ Reemplazada el 31/12/2026 por la presentación pública `/conoce` y «Paso a paso». (guía visual, 29/12/2026)
+
+## Movido el 30/12/2026 desde PENDIENTES.md (cotejo con el código)
+
+Comprobado leyendo el código publicado, sin recorrer las pantallas.
+
+- [x] ~~Mi cuenta › Correos dice «En Avisos ves todo igual» (`notice-preferences.tsx`); esa pantalla ya es la Bandeja. (auditoría general, 22/12/2026)~~ El texto ya dice «En la Bandeja ves todo igual» (`notice-preferences.tsx`).
+- [x] ~~Reuniones › Lista a 360 px: el tercer filtro queda cortado en «Hi» por la lupa y el ícono de calendario. (segunda tanda de las reglas únicas, 22/12/2026)~~ A 360 px los filtros ocupan su propia fila y la lupa y el calendario van abajo (`21-tinta.css`). Leído en el código, sin medir en pantalla.
+- [x] ~~Calendario a 768/1280: leyenda de 180 caracteres a la vista (duda del chequeo; el selector de día ya no está). (Cronograma y Calendario: revisión de flujo, 04/12/2026)~~ La leyenda larga debajo del mes es lo decidido en DESIGN-PANTALLAS.
+- [x] ~~Baja · Al eliminar una canción que está en un setlist, el aviso dice que está en uso pero no en qué reunión (`where-used.ts` solo mira las actividades). (revisión de permisos, 26/12/2026)~~ El aviso ya nombra las reuniones que tienen la canción en su Setlist (`where-used.ts`).
+
+## Sacado el 30/12/2026 (por decisión del propietario)
+
+El cotejo con el código no encontró una falla que arreglar.
+
+- [x] ~~C7 · Textos distintos para lo mismo: «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026) «Aún no lo sé» ya es igual en toda la app (30/12/2026).~~ El botón es distinto porque cada rol puede mandar cosas distintas.
+- [x] ~~C39 · Los ensayos de equipo pueden quedar creados a medias. (UX por rol, 13/12/2026)~~ La pantalla ya avisa si una invitación falla, y es a propósito.
+- [x] ~~C64 · Baja · «Pedir para otro equipo»: una oferta vencida no se renueva sola y hay que pedir de nuevo. (revisión de permisos de la entrega 9, 29/12/2026)~~ Es razonable volver a pedir cuando la oferta venció.
+- [x] ~~C89 · Baja · Grupos y especiales: alguien asignado sin equipo ni función cuenta como cantante y puede cargar la canción. (revisión de permisos de la entrega 8, 29/12/2026)~~ El código lo hace a propósito (`sings_in`).
+- [x] ~~C91 · Baja · Los correos de asignación y el calendario no nombran las canciones cargadas solo en el Setlist. (revisión de la entrega 8, 29/12/2026)~~ Ni los correos ni el calendario nombran canción alguna: no es una falla del Setlist.
+- [x] ~~C144 · Baja · Pestañas al borde en Cobertura y Personas. (revisión independiente, 14/12/2026) Los otros dos textos que pedía ya no están en la app (30/12/2026).~~ No se pudo saber a qué se refería; las pestañas que se deslizan son el diseño escrito.
+- [x] ~~C158 · Cuenta eliminada: el mensaje sigue siendo el genérico «Account deleted» y al ingresar no se explica. Falta también un mensaje propio para una oferta repetida. (E17 T8, primera carga 12/11/2026; verificación contra el código, 20/11/2026)~~ La oferta repetida ya tiene mensaje, y explicar al ingresar que la cuenta fue eliminada revelaría que existía.
+
+## Decidido el 30/12/2026: queda como está
+
+Respondido por el propietario, con un ejemplo de cada caso.
+
+- [x] ~~C8 · Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. Además, su puesto pendiente no sale en «Ahora» si no es de la reunión inmediata (recorrido final, 23/12/2026). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)~~ Se deja como está: lo propio va primero en «Ahora» solo si es de la próxima reunión.
+  - Unido el 26/12/2026: también en Inicio de Coordinación, la reunión de hoy va antes que la propia asignación. Hoy es lo que dice DESIGN-PANTALLAS («Ahora»): lo propio va primero solo si es de la próxima reunión; decidir si se cambia.
+- [x] ~~C71 · Función principal: Form conectado; sin persona activa; auto-asigna borradores (h:138) (primera carga 12/11/2026, §3)~~ Está bien que «Puedo» cargue también en los borradores: se puede cambiar antes de publicar.
+- [x] ~~C77 · «Ficha de persona › Equipos»: un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin. (Prueba de funcionamiento por rol, 04/12/2026)~~ Alcanza con que lo sepa Admin.
+- [x] ~~C61 · Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)~~ No hay datos que limpiar: el 30/12/2026 se contaron 0 reuniones privadas en la base real.
+- [x] ~~C151 · Baja · Con la app abierta, una versión nueva se ve recién al cambiar de pantalla o al volver a abrirla, sin aviso. Decidir si hace falta avisar. (publicación de Tinta, 29/12/2026)~~ Sin aviso: la versión nueva se toma al cambiar de pantalla.
+- [x] ~~C129 · Baja · «Más»: los títulos de grupo («Reuniones», «Personas», «Ayuda») miden 14/600 y el Estándar pide 18/800 para un título de sección. Decidir si se agrandan o quedan como excepción escrita. (chequeo de diseño al enlazar la guía, 27/12/2026)~~ Quedan chicos (14/600), sobre boceto: es un menú y los títulos solo ordenan. Excepción escrita en `DESIGN.md`.

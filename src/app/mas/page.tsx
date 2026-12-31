@@ -11,9 +11,10 @@ import { LogoutForm } from "@/components/logout-form";
 import { RowIcon, TapList, TapRow } from "@/components/tap-row";
 import { loadMoreCounts, roleLine, type MoreCounts } from "@/lib/more-counts";
 import { loadNavContext } from "@/lib/nav-context";
-import { isProducer, menuGroups, navigationFor } from "@/lib/nav";
+import { menuGroups, navigationFor } from "@/lib/nav";
+import { guidedTours } from "@/lib/guided-tours";
+import { appPath } from "@/lib/app-path";
 import { navIcons as icons } from "@/components/nav-icons";
-import { helpGuideHref } from "@/lib/help-guide";
 import { supportWhatsappHref } from "@/lib/support-whatsapp";
 import { permissionAsker } from "@/lib/permission-rpc";
 export const metadata = { title: "Más" };
@@ -86,37 +87,8 @@ export default async function More() {
   const name = await nameRead;
   const role = roleLine(context);
   const member = access.state === "approved";
-  // Both open outside the app; each one shows only with its address configured.
-  const help = [
-    {
-      href: member ? helpGuideHref(context) : null,
-      label: "Cómo se usa Crono US",
-      Icon: BookOpen,
-    },
-    {
-      href: member ? supportWhatsappHref() : null,
-      label: "Escribinos por WhatsApp",
-      Icon: MessageCircle,
-    },
-  ].flatMap(({ href, ...entry }) => (href ? [{ href, ...entry }] : []));
-  // The team that the person prepares: its tour opens on its next meeting.
-  const leads = context?.areas.find((area) => area.level === "responsible");
-  // Each guided tour of the app that this account can follow.
-  const tours = [
-    context !== null &&
-      isProducer(context) && {
-        href: "/cronograma/nueva?recorrido=1",
-        title: "Cómo crear una reunión",
-      },
-    context?.admin && {
-      href: "/personas?view=equipos&recorrido=1",
-      title: "Cómo cargar equipos",
-    },
-    leads && {
-      href: `/mi-area?area=${leads.teamId}&recorrido=1`,
-      title: "Cómo preparar tu equipo",
-    },
-  ].filter((entry) => !!entry);
+  const supportHref = member ? supportWhatsappHref() : null;
+  const tours = guidedTours(context);
   return (
     <>
       <div className="page-heading">
@@ -167,25 +139,36 @@ export default async function More() {
           </section>
         );
       })}
-      {(tours.length > 0 || help.length > 0) && (
+      {member && (
         <section className="more-in-sidebar">
           <h2 className="more-group-title">Ayuda</h2>
           <TapList label="Ayuda">
-            {tours.map((entry) => (
+            <li className="tap-row">
+              <a href={appPath("/conoce?app")}>
+                <RowIcon icon={BookOpen} />
+                <span className="tap-row-text">
+                  <strong>Conocé Crono US</strong>
+                </span>
+                <ChevronRight
+                  size={18}
+                  aria-hidden="true"
+                  className="tap-row-arrow"
+                />
+              </a>
+            </li>
+            {tours.length > 0 && (
               <TapRow
-                key={entry.href}
-                {...entry}
+                href={tours.length > 1 ? "/ayuda" : tours[0].href}
+                title="Paso a paso"
                 lead={<RowIcon icon={Route} />}
               />
-            ))}
-            {help.map(({ href, label, Icon }) => (
-              <li key={label} className="tap-row">
-                <a href={href} target="_blank" rel="noreferrer">
-                  <span className="tap-row-icon">
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
+            )}
+            {supportHref && (
+              <li className="tap-row">
+                <a href={supportHref} target="_blank" rel="noreferrer">
+                  <RowIcon icon={MessageCircle} />
                   <span className="tap-row-text">
-                    <strong>{label}</strong>
+                    <strong>Escribinos por WhatsApp</strong>
                   </span>
                   <ChevronRight
                     size={18}
@@ -194,7 +177,7 @@ export default async function More() {
                   />
                 </a>
               </li>
-            ))}
+            )}
           </TapList>
         </section>
       )}

@@ -26,6 +26,21 @@ const message = z.strictObject({
   previousTime: z.string().optional(),
   person: z.string().optional(),
   roles: z.array(z.string()),
+  // Who could cover the post; absent when the reader may not assign in it.
+  replacement: z
+    .strictObject({
+      assignmentId: z.uuid(),
+      people: z.array(
+        z.strictObject({
+          name: z.string(),
+          role: z.string().optional(),
+          answer: z.enum(["can", "offered", "unsure", "none"]),
+          times: z.number().int().min(0),
+        }),
+      ),
+      more: z.number().int().min(0),
+    })
+    .optional(),
 });
 export type AssignmentMessage = z.infer<typeof message>;
 const job = z.strictObject({
@@ -64,12 +79,56 @@ const shortDay = new Intl.DateTimeFormat("es-AR", {
 const at = (date: string, time?: string) =>
   `${cap(shortDay.format(new Date(`${date}T00:00:00Z`)).replace(/[,.]/g, ""))}${time ? ` · ${time}` : ""}`;
 
+// The same words the app uses to choose somebody (`assignList`).
+const ANSWER = {
+  can: "Dijo que puede",
+  offered: "Ofreció este día",
+  unsure: "Dijo que aún no sabe",
+  none: "",
+};
+function replacementOf(m: AssignmentMessage, origin: string) {
+  const r = m.replacement;
+  if (!r) return null;
+  const rows = r.people.map((p) => ({
+    value: p.name,
+    state: [
+      p.role && `Hace ${p.role}`,
+      ANSWER[p.answer],
+      // Never broken in two lines.
+      `${p.times} ${p.times === 1 ? "vez" : "veces"} este mes`.replaceAll(
+        " ",
+        "\u00a0",
+      ),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  }));
+  const more = r.more
+    ? `Y ${r.more} ${r.more === 1 ? "persona" : "personas"} más.`
+    : "";
+  const none = "No encontramos a nadie libre en el equipo ese día.";
+  const blocks: MailBlock[] = rows.length
+    ? [
+        { kind: "rows", label: "LIBRES ESE DÍA", rows },
+        ...(more ? [{ kind: "p" as const, text: more, soft: true }] : []),
+      ]
+    : [{ kind: "p", text: none }];
+  return {
+    href: `${origin}/cronograma/${m.meetingId}/personas?asignar=${r.assignmentId}`,
+    text: rows.length
+      ? `\n\nLibres ese día:\n${rows.map((x) => `- ${x.value} (${x.state.replaceAll("\u00a0", " ")})`).join("\n")}${more ? `\n${more}` : ""}`
+      : `\n\n${none}`,
+    blocks,
+  };
+}
+
 export function assignmentMail(m: AssignmentMessage, origin: string) {
   const title = (m.title ?? "").replace(/[\r\n]+/g, " ").trim();
   const meeting = `«${title}», ${when(m.date, m.time)}`;
   const roles = m.roles.filter(Boolean).join(", ");
   const task = roles ? `\nTu puesto: ${roles}.` : "";
   const responder = `${origin}/bandeja?tab=responder`;
+  const replacement = replacementOf(m, origin);
   const leer = `${origin}/bandeja?tab=leer`;
   const html = (
     kicker: string,
@@ -131,7 +190,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
     ],
     planner_unavailable_response: [
       "Alguien se bajó",
-      `${m.person ?? "Una persona"} no puede en ${meeting}.${roles ? `\nPuesto: ${roles}.` : ""}\n\nMiralo para buscar reemplazo: ${responder}`,
+      `${m.person ?? "Una persona"} no puede en ${meeting}.${roles ? `\nPuesto: ${roles}.` : ""}${replacement ? `${replacement.text}\n\nElegí el reemplazo: ${replacement.href}` : `\n\nMiralo para buscar reemplazo: ${responder}`}`,
     ],
     meeting_cancelled: [
       "Se canceló",
@@ -208,8 +267,15 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
             kind: "p",
             text: `${m.person ?? "Una persona"} no puede ${sentence}.`,
           },
+          ...(replacement?.blocks ?? []),
         ],
-        { kind: "button", label: "Buscar reemplazo", href: responder },
+        replacement
+          ? {
+              kind: "button",
+              label: "Elegir reemplazo",
+              href: replacement.href,
+            }
+          : { kind: "button", label: "Buscar reemplazo", href: responder },
       ),
   }[m.kind];
   return {
