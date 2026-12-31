@@ -45,10 +45,12 @@ import { readLiveCandidates } from "@/lib/live-actions";
 export function LiveConsole({
   initial,
   initialReplacements = [],
+  canStaffMeeting = false,
   answersHref = `/cronograma/${initial.meetingId}/personas`,
 }: {
   initial: LiveSnapshot;
   initialReplacements?: LiveReplacementSummary[];
+  canStaffMeeting?: boolean;
   answersHref?: string;
 }) {
   // Reading, clock, Realtime and reconnection live in useLiveSync, the commands
@@ -367,7 +369,7 @@ export function LiveConsole({
             <LiveReplacements
               meetingId={snapshot.meetingId}
               replacements={replacements}
-              canManageNow={snapshot.status === "running"}
+              canManageNow={canStaffMeeting && snapshot.status === "running"}
             />
           )}
           <LivePlan
