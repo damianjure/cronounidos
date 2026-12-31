@@ -29,6 +29,7 @@ export function badgeState({ pending, unread }: BandejaCounts) {
 // One reading shared by every place that shows it (the bar and the menu).
 let shared: BandejaCounts | null = null;
 let lastRead = 0;
+let subscription: AbortController | null = null;
 const listeners = new Set<() => void>();
 const publish = (next: BandejaCounts | null) => {
   shared = next;
@@ -36,21 +37,25 @@ const publish = (next: BandejaCounts | null) => {
 };
 
 async function read(force = false) {
+  const signal = subscription?.signal;
+  if (!signal || signal.aborted) return;
   if (!force && Date.now() - lastRead < COUNT_REUSE_MS) return;
   try {
     const response = await fetch(appPath("/api/bandeja"), {
       cache: "no-store",
       credentials: "same-origin",
+      signal,
     });
     if (!response.ok) throw new Error("unavailable");
     const body = (await response.json()) as Partial<BandejaCounts>;
+    if (signal.aborted) return;
     lastRead = Date.now();
     publish({
       pending: typeof body.pending === "number" ? body.pending : null,
       unread: typeof body.unread === "number" ? body.unread : null,
     });
   } catch {
-    publish(null);
+    if (!signal.aborted) publish(null);
   }
 }
 
@@ -66,7 +71,10 @@ const sync = (e: Event) => {
 // it had time to land, whatever the reuse window says.
 const afterAnswer = () => {
   lastRead = 0;
-  window.setTimeout(() => void read(true), 1500);
+  const signal = subscription?.signal;
+  window.setTimeout(() => {
+    if (signal && !signal.aborted) void read(true);
+  }, 1500);
 };
 /** Read the number again now: a notice was just opened somewhere else. */
 export function readBandejaCountsNow() {
@@ -75,6 +83,7 @@ export function readBandejaCountsNow() {
 }
 function subscribe(listener: () => void) {
   if (listeners.size === 0) {
+    subscription = new AbortController();
     document.addEventListener("submit", afterAnswer, true);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
@@ -84,6 +93,10 @@ function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) {
+      subscription?.abort();
+      subscription = null;
+      shared = null;
+      lastRead = 0;
       document.removeEventListener("submit", afterAnswer, true);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
@@ -97,15 +110,21 @@ function subscribe(listener: () => void) {
  * unknown or when a read failed: nothing is drawn, never a zero. A new path
  * asks again, at most once every 30 seconds.
  */
-export function useBandejaCounts(path: string): BandejaCounts | null {
+const noSubscription = () => () => {};
+const emptyCounts = () => null;
+
+export function useBandejaCounts(
+  path: string,
+  enabled = true,
+): BandejaCounts | null {
   const counts = useSyncExternalStore(
-    subscribe,
-    () => shared,
-    () => null,
+    enabled ? subscribe : noSubscription,
+    enabled ? () => shared : emptyCounts,
+    emptyCounts,
   );
   useEffect(() => {
-    void read();
-  }, [path]);
+    if (enabled) void read();
+  }, [path, enabled]);
   return counts;
 }
 

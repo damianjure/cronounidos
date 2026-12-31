@@ -31,6 +31,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 - **31/12 · Tiempos de las animaciones elegidos por el propietario** (sin migraciones ni permisos): hojas, modales, menús y pliegues entran y salen con movimiento; En vivo no cambia. Falta un iPhone y un Android reales.
 - **31/12 · Íconos con el peso de su texto y barra de abajo en tinta** (sin migraciones ni permisos): los íconos junto a negrita van más gruesos en toda la app, y la página actual se distingue de un vistazo. Falta un celular real.
+- **31/12 · En vivo permite pedir el primer reemplazo a quien gestiona puestos. Bandeja espera una sesión aprobada para consultar el contador. Verificado con cuentas ficticias en Supabase aislado.**
 - **31/12 · Siete dependencias al día** (sin migraciones ni permisos): cliente de Supabase, íconos, piezas de botones y menús, y herramientas de prueba. TypeScript 7 queda para más adelante: `typescript-eslint` todavía no lo acepta.
 - **31/12 · Repositorio y documentos ordenados** (solo documentos): README nuevo, 18 documentos cerrados pasan al archivo, índice completo y enlaces rotos corregidos. Queda por decidir si el repositorio sigue público.
 - **31/12 · Tema oscuro con más diferencia entre capas** (sin migraciones ni permisos): fondo más oscuro, tarjetas más claras y la destacada más clara todavía, en toda la app. Falta un celular real.
@@ -40,7 +41,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **31/12 · Inicio y Recursos en computadora** (sin migraciones ni permisos): la semana, lo que falta y la próxima reunión a la vista en Inicio; en Recursos, la lista, la canción y el Setlist juntos. En el celular no cambia. Falta con cuentas reales.
 - **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. La plantilla del correo ya está cargada en Supabase. Falta verlo en un celular real y un correo real.
 - **30/12 · Reuniones en computadora** (sin migraciones ni permisos): la lista a la izquierda y la reunión elegida a la derecha, con el programa dibujado y una marca «Vos» donde participa cada uno. «Lista · Calendario · Cobertura», iguales en las tres pantallas. Falta con cuentas reales.
-- **30/12 · Aprobar una cuenta con una sola pregunta** (migración `20270218142100`): se elige el equipo y se aprueba, también al volver a habilitar una cuenta que no conserva nada; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
 
 ## Falta comprobar
 

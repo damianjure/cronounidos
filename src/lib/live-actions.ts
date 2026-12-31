@@ -6,6 +6,7 @@ import { requireAccess } from "@/lib/auth";
 import { recordDiagnostic } from "@/lib/diagnostics";
 import { SESSION_NOTICE } from "@/lib/session-expired";
 import { isDbError, type DbErrorLike } from "@/lib/db-errors";
+import { permissionRpc } from "@/lib/permission-rpc";
 import { liveReadFailure } from "@/lib/live/errors";
 import {
   loadLiveReplacements,
@@ -23,6 +24,7 @@ export type LiveResult =
       ok: true;
       snapshot: LiveSnapshot;
       replacements?: LiveReplacementSummary[];
+      canStaffMeeting?: boolean;
     }
   | { ok: false; message: string; denied: boolean; unavailable?: boolean };
 // «Confirmation required» tiene tres textos (y tres claves): tomar el control,
@@ -74,14 +76,16 @@ export async function readLive(
         "No se pudo leer el estado del vivo. Reintentá en unos segundos.",
       denied: false,
     };
-  if (
-    options?.includeReplacements &&
-    showsLiveReplacements(snapshot.data.status)
-  ) {
-    const replacements = await loadLiveReplacements(access.client, id).catch(
-      () => [],
-    );
-    return { ok: true, snapshot: snapshot.data, replacements };
+  if (options?.includeReplacements && snapshot.data.status !== "finished") {
+    const [replacements, canStaffMeeting] = await Promise.all([
+      showsLiveReplacements(snapshot.data.status)
+        ? loadLiveReplacements(access.client, id).catch(() => [])
+        : [],
+      permissionRpc(access.client, "can_staff_meeting", { p_meeting: id })
+        .then(({ data, error }) => !error && data === true)
+        .catch(() => false),
+    ]);
+    return { ok: true, snapshot: snapshot.data, replacements, canStaffMeeting };
   }
   return { ok: true, snapshot: snapshot.data };
 }
