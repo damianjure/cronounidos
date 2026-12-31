@@ -1,12 +1,12 @@
 # Plan: pasada corta en el celular (25/12/2026)
 
-Recorre en el Samsung real los 29 puntos de [PENDIENTES › Por probar › En el Android](PENDIENTES.md) y lo publicado el 24 y el 25/12/2026. No es la revisión completa: esa sigue siendo [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) (12 a 15 horas, toda la app con todos los roles).
+Recorre en el Samsung real los 29 puntos de [PENDIENTES › Por probar › En el Android](../PENDIENTES.md) y lo publicado el 24 y el 25/12/2026. No es la revisión completa: esa sigue siendo [PLAN-REVISION-FINAL.md](../PLAN-REVISION-FINAL.md) (12 a 15 horas, toda la app con todos los roles).
 
 **Estado: corrida entera el 25/12/2026** en un Samsung S23, con la versión `ec85cc2`. El resultado está en la [sección 7](#7-resultado). No se arregló nada durante la pasada.
 
 ## 1. Cómo se prueba
 
-Igual que en [PLAN-REVISION-FINAL › 1](PLAN-REVISION-FINAL.md#1-cómo-se-prueba): teléfono por `adb` y Chrome DevTools, las otras personas en la Mac con Playwright, Supabase local con `scripts/fixtures/pasada-android.mjs`, build de producción local en `http://127.0.0.1:3000/crono`. Producción no se toca.
+Igual que en [PLAN-REVISION-FINAL › 1](../PLAN-REVISION-FINAL.md#1-cómo-se-prueba): teléfono por `adb` y Chrome DevTools, las otras personas en la Mac con Playwright, Supabase local con `scripts/fixtures/pasada-android.mjs`, build de producción local en `http://127.0.0.1:3000/crono`. Producción no se toca.
 
 Durante la pasada no se arregla nada: cada punto termina en «funciona», «falla» (con captura y gravedad) o «no se pudo probar» (con el motivo).
 
@@ -51,7 +51,7 @@ iPhone y Safari (3 puntos), TalkBack y lector de pantalla (6), producción y cue
 
 ## 7. Resultado
 
-De los 29 puntos: **16 funcionan, 9 fallan, 3 quedaron en parte y 1 no se pudo probar.** «Falla» quiere decir que al menos una cosa del punto salió mal; la nota dice cuál. Las fallas y su causa en el código están en [PENDIENTES › Pasada en el celular](PENDIENTES.md).
+De los 29 puntos: **16 funcionan, 9 fallan, 3 quedaron en parte y 1 no se pudo probar.** «Falla» quiere decir que al menos una cosa del punto salió mal; la nota dice cuál. Las fallas y su causa en el código están en [PENDIENTES › Pasada en el celular](../PENDIENTES.md).
 
 | # | Punto | Resultado | Qué se vio |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ De los 29 puntos: **16 funcionan, 9 fallan, 3 quedaron en parte y 1 no se pudo p
 
 ### Las cinco fallas de prioridad alta
 
-Las cinco se arreglaron el 25/12/2026; el detalle está en [STATUS](STATUS.md).
+Las cinco se arreglaron el 25/12/2026; el detalle está en [STATUS](../STATUS.md).
 
 1. Sin conexión, la copia de la reunión muestra otras canciones y otros tonos que el Setlist.
 2. Publicar sin conexión no avisa nada.

@@ -1,5 +1,5 @@
 ---
-title: Contexto de Crono Unidos (C4 nivel 1)
+title: Contexto de Crono US (C4 nivel 1)
 owner: TBD
 sources:
   - src/app/manifest.ts
@@ -13,15 +13,15 @@ verified: 3317dd0
 status: current
 ---
 
-# Contexto de Crono Unidos
+# Contexto de Crono US
 
-Crono Unidos reúne la coordinación de reuniones y equipos en una PWA. El [área interna](../../src/app/%28interno%29/layout.tsx) exige acceso; la [agenda pública](../../src/app/reuniones/[id]/page.tsx) consulta las funciones `public_agenda` y `public_now` con un cliente público.
+Crono US reúne la coordinación de reuniones y equipos en una PWA. El [área interna](../../src/app/%28interno%29/layout.tsx) exige acceso; la [agenda pública](../../src/app/reuniones/[id]/page.tsx) consulta las funciones `public_agenda` y `public_now` con un cliente público.
 
 ```mermaid
 flowchart LR
     equipo(["Equipo de la iglesia"])
     visitante(["Visitante"])
-    crono["Crono Unidos"]
+    crono["Crono US"]
     calendario["Calendario externo"]
     prodeck["ProDeck (cabina)"]
     google["Google"]

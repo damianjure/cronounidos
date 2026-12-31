@@ -30,6 +30,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Últimos cambios
 
 - **31/12 · Repaso de todos los mensajes** (sin migraciones ni permisos): en modo oscuro el logo ya no sale invertido y el botón se distingue; siete textos corregidos en correos y WhatsApp. Falta volver a cargar las cuatro plantillas de cuenta en Supabase y verlo en Gmail.
+- **31/12 · Repositorio y documentos ordenados** (solo documentos): README nuevo, 18 documentos cerrados pasan al archivo, índice completo y enlaces rotos corregidos. Queda por decidir si el repositorio sigue público.
 - **31/12 · Tema oscuro con más diferencia entre capas** (sin migraciones ni permisos): fondo más oscuro, tarjetas más claras y la destacada más clara todavía, en toda la app. Falta un celular real.
 - **31/12 · Las pestañas de «Editar actividad» ya no se mezclan con los campos** (sin migraciones ni permisos): al deslizar, «Datos · Personas · Más» queda fija sobre un fondo liso. Falta un celular real.
 - **31/12 · El resto de las pantallas en computadora** (migración `20270218142200`, aplicada al Supabase real; no cambia permisos): Personas, Equipo, Mi servicio, Bandeja, la reunión por dentro, Materiales y Contenidos, con la lista y lo elegido a la vez. En el celular solo cambia Inicio del Responsable: «Sin nadie» y «Sin responder». Falta con cuentas reales.
@@ -39,9 +40,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **30/12 · Reuniones en computadora** (sin migraciones ni permisos): la lista a la izquierda y la reunión elegida a la derecha, con el programa dibujado y una marca «Vos» donde participa cada uno. «Lista · Calendario · Cobertura», iguales en las tres pantallas. Falta con cuentas reales.
 - **30/12 · Aprobar una cuenta con una sola pregunta** (migración `20270218142100`): se elige el equipo y se aprueba, también al volver a habilitar una cuenta que no conserva nada; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
 - **30/12 · Qué correos fallaron, en Diagnóstico** (migración `20270218142000`, solo lectura para Admin): la pantalla lista cuáles son, para quién y qué pasó, sin direcciones. Falta una falla real.
-- **30/12 · Pendientes de código, cotejados y en tandas** (solo documentos): los 160 se compararon con lo publicado; cuatro ya estaban hechos y el resto quedó en doce tandas por pantalla, y las decisiones que las frenaban ya están respondidas. Lista en [PENDIENTES](PENDIENTES.md).
-- **30/12 · «Puestos sin cubrir» también en la Bandeja** (sin migraciones ni permisos): el aviso de equipo publicado decía «lugares» y su correo ya decía «puestos». Falta un celular real.
-- **30/12 · Cinco detalles de los correos** (sin migraciones ni permisos): el recordatorio a quien no respondió ya dice de qué reunión es, y todos hablan de «puesto» y de «Admin». Las tres plantillas de cuenta que cambiaron ya están cargadas en Supabase. Falta verlos en Gmail.
 
 ## Falta comprobar
 
