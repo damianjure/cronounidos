@@ -5,7 +5,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (30/12/2026)
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141700`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218141800`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -30,6 +30,8 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **30/12 · Aprobar una cuenta con una sola pregunta** (sin migraciones): se elige el equipo y se aprueba; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
+- **30/12 · Qué correos fallaron, en Diagnóstico** (migración `20270218141800`, solo lectura para Admin): la pantalla lista cuáles son, para quién y qué pasó, sin direcciones. Falta una falla real.
 - **30/12 · Bloqueo de contraseñas filtradas en Supabase** (sin cambios en la app): con el plan Pro, Supabase también rechaza las contraseñas que aparecieron en filtraciones, además del control que ya hacía la app.
 - **30/12 · Queda anotado por qué falla el ingreso con Google** (sin migraciones ni permisos): cada falla deja un renglón en los registros de Vercel, sin datos personales. Cómo leerlo, en [GOOGLE-AUTH](GOOGLE-AUTH.md).
 - **30/12 · Bienvenida por rol en Inicio** (sin migraciones ni permisos nuevos): la primera vez, la app ofrece mostrar lo principal en tres pasos sobre el menú de cada persona. Reemplaza «Tu cuenta está lista» y queda en Más › Ayuda. Falta un celular real.
@@ -38,8 +40,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **30/12 · Última revisión de textos** (sin migraciones ni permisos): 27 cambios. Invitaciones, enlaces y En vivo, sin palabras técnicas, y una sola frase cuando la sesión vence. Falta celular real y Gmail.
 - **30/12 · Recorridos «Cargar equipos» y «Preparar mi equipo»** (sin migraciones ni permisos nuevos): la primera vez, Admin en Equipos y el Responsable en Equipo pueden pedir que se les muestre cómo se hace. Quedan en Más › Ayuda. Probado en la copia local; falta un celular real.
 - **30/12 · Recorrido «Crear una reunión»** (publicado el 30/12/2026; sin migraciones ni permisos nuevos; suma la biblioteca driver.js): la primera vez, «Nueva reunión» ofrece mostrar cómo se crea, señalando cada cosa en la pantalla. Queda en «Cómo funciona» y en Más › Ayuda. Probado por rol en la copia local; falta un celular real.
-- **30/12 · Todos los textos, más claros** (sin migraciones ni permisos): se corrigieron los que no coincidían con la app, una falla ya no se cuenta como falta de permiso, y soltar el control del vivo o cancelar una invitación preguntan antes. Falta un celular real.
-- **30/12 · Google vuelve a la app y atajo `crono.unidos.digital`** (PR 691; sin migraciones): la pantalla de Google dice «Ir a unidos.digital» en vez de la dirección técnica de la base. El propietario entró con su cuenta real. Falta una cuenta nueva.
 
 ## Falta comprobar
 

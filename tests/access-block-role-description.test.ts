@@ -39,6 +39,7 @@ function builder(table: string) {
   b.eq = () => b;
   b.is = () => b;
   b.limit = () => b;
+  b.in = () => b;
   b.maybeSingle = async () => ({ data: rows[table], error: null });
   b.then = (resolve: (v: unknown) => void) =>
     resolve({ data: rows[table], error: null });
@@ -82,12 +83,12 @@ it("describes the special role Admin when it is the current one", async () => {
   );
 });
 
-it("keeps every control of the form: names, options and save button", async () => {
+it("an account with roles shows them chosen and sends them back", async () => {
   const html = await render();
-  expect(html).toContain(`name="area:${MUSIC}"`);
-  expect(html).toContain(`name="area:${PROGRAM}"`);
-  expect(html).toContain('name="special"');
-  expect(html).toContain("Sin rol en este equipo");
+  expect(html).toContain(`name="area:${MUSIC}" value="responsible"`);
+  expect(html).toContain(`name="area:${PROGRAM}" value="collaborator"`);
+  expect(html).toContain('name="special" value="admin"');
+  expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Música<\/button>/);
   expect(html).toContain("Guardar acceso");
 });
 
@@ -110,26 +111,72 @@ const asPending = (over: Record<string, unknown> = {}) => {
     { id: OTHER, first_name: "Marta", last_name: "Ruiz" },
   ];
   rows.person_contacts = [];
+  rows.team_memberships = [];
   rows.profiles = [];
 };
 
-it("offers the person with the same name before approving unlinked", async () => {
+it("a new account is asked only for its team; the rest is folded", async () => {
+  asPending({
+    display_name: "Nora Castro",
+    first_name: "Nora",
+    last_name: "Castro",
+  });
+  const [areas, special] = [rows.area_roles, rows.special_roles];
+  rows.area_roles = [];
+  rows.special_roles = null;
+  try {
+    const html = await render();
+    expect(html).toContain("¿En qué equipo sirve?");
+    expect(html).toMatch(
+      /<button[^>]*aria-pressed="false"[^>]*>Música<\/button>/,
+    );
+    expect(html).toMatch(/<button[^>]*>Aprobar<\/button>/);
+    expect(html).toMatch(/<button[^>]*>Rechazar<\/button>/);
+    // Nothing is chosen for them: approving now is refused (see the action).
+    expect(html).not.toContain('name="area:');
+    expect(html).toContain('name="approving" value="1"');
+    const more = html.indexOf("<summary>Más opciones</summary>");
+    expect(more).toBeGreaterThan(html.indexOf(">Aprobar<"));
+    for (const text of ["> Admin<", "Pastor", "Unir con alguien ya cargado"])
+      expect(html.replaceAll("/>", "/> ").indexOf(text)).toBeGreaterThan(more);
+    for (const text of [
+      "Persona del directorio",
+      "Nivel en cada equipo",
+      "Rol especial",
+      "Avanzado",
+      "Eliminar cuenta",
+    ])
+      expect(html).not.toContain(text);
+  } finally {
+    rows.area_roles = areas;
+    rows.special_roles = special;
+  }
+});
+
+it("asks first about the person with the same name, naming the team", async () => {
   asPending();
+  rows.team_memberships = [{ person_id: TWIN, team_id: MUSIC }];
   const html = await render();
-  expect(html).toContain("¿Ya está en el directorio?");
-  expect(html).toContain("mismo nombre");
-  expect(html).toContain("Usar esta persona");
-  // Approving without linking needs the explicit answer, also without JS.
-  expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*required/);
-  expect(html).toContain("Es otra persona");
+  expect(html).toContain("¿Es Lucia Perez, de Música?");
+  expect(html).toContain("Ya está en el directorio con el mismo nombre.");
+  expect(html).toContain("Sí, aprobar");
+  expect(html).toContain("No, es otra persona");
+  // One question at a time.
+  expect(html).not.toContain("¿En qué equipo sirve?");
+  // Without a team there is still something to ask after the yes.
+  rows.team_memberships = [];
+  const teamless = await render();
+  expect(teamless).toContain("¿Es Lucia Perez?");
+  expect(teamless).toContain("Sí, es la misma persona");
+  expect(teamless).not.toContain("Sí, aprobar");
 });
 
 it("offers the person whose contact email is the account's", async () => {
   asPending({ display_name: "Lu", first_name: "Lu", last_name: "" });
   rows.person_contacts = [{ person_id: OTHER, email: "L@x.test" }];
   const html = await render();
-  expect(html).toContain("mismo correo");
-  expect(html).not.toContain("mismo nombre");
+  expect(html).toContain("con el mismo correo.");
+  expect(html).not.toContain("con el mismo nombre.");
 });
 
 it("stays quiet when nobody matches or the match already has an account", async () => {
@@ -138,17 +185,19 @@ it("stays quiet when nobody matches or the match already has an account", async 
     first_name: null,
     last_name: null,
   });
-  expect(await render()).not.toContain("¿Ya está en el directorio?");
+  expect(await render()).not.toContain("Ya está en el directorio");
   asPending();
   rows.profiles = [{ person_id: TWIN }];
   const html = await render();
-  expect(html).not.toContain("¿Ya está en el directorio?");
-  expect(html).not.toContain("Es otra persona");
+  expect(html).not.toContain("Ya está en el directorio");
+  expect(html).toContain("¿En qué equipo sirve?");
 });
 
-it("stays quiet when the account is already linked", async () => {
+it("an account already linked keeps its person when approved", async () => {
   asPending({ person_id: OTHER });
-  expect(await render()).not.toContain("¿Ya está en el directorio?");
+  const html = await render();
+  expect(html).not.toContain("Ya está en el directorio");
+  expect(html).toContain(`name="personId" value="${OTHER}"`);
 });
 
 it("a suspended account offers only «Reaprobar acceso», as the main button", async () => {
@@ -158,7 +207,7 @@ it("a suspended account offers only «Reaprobar acceso», as the main button", a
     const html = await render();
     // The database refuses to save the roles of a suspended account.
     expect(html).not.toContain("Guardar acceso");
-    expect(html).not.toContain("Nivel en cada equipo");
+    expect(html).not.toContain("¿En qué equipo sirve?");
     expect(html).toContain(
       "Para cambiar sus roles, primero reaprobá el acceso.",
     );

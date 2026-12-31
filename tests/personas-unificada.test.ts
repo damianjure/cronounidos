@@ -230,8 +230,16 @@ describe("«Por aprobar»", () => {
     ).toContain("No hay nada por aprobar.");
   });
   it("the account rejected goes through the existing suspend action, checked by the database", () => {
-    const src = readFileSync("src/components/personas/por-aprobar.tsx", "utf8");
-    expect(src).toContain("suspendMember");
+    const list = readFileSync(
+      "src/components/personas/por-aprobar.tsx",
+      "utf8",
+    );
+    expect(list).toContain("<RejectAccount");
+    const src = readFileSync(
+      "src/components/personas/reject-account.tsx",
+      "utf8",
+    );
+    expect(src).toContain("action={suspendMember}");
     const actions = readFileSync(
       "src/app/(interno)/administracion/actions.ts",
       "utf8",

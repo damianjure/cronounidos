@@ -64,9 +64,15 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
       path: info.outputPath("editor-approval.png"),
       fullPage: false,
     });
+    const approve = page.getByRole("button", { name: "Aprobar", exact: true });
+    await approve.click();
+    await expect(page.getByText("Elegí al menos un equipo")).toBeVisible();
     await page
-      .getByRole("button", { name: "Aprobar y guardar", exact: true })
+      .getByRole("group", { name: "¿En qué equipo sirve?" })
+      .getByRole("button")
+      .first()
       .click();
+    await approve.click();
     await expect(page.getByRole("status")).toContainText(
       "Operación completada",
     );

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
-import { saveAccessInput } from "@/lib/area-roles";
+import { NO_ACCESS_CHOSEN, saveAccessInput } from "@/lib/area-roles";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
 
 const expectedMap = z.record(z.uuid(), z.string());
@@ -41,6 +41,13 @@ export async function saveMemberAccess(form: FormData) {
     );
   }
   const p = parsed.data;
+  if (
+    form.get("approving") === "1" &&
+    p.areas.length === 0 &&
+    !p.special &&
+    !p.pastor
+  )
+    return { message: NO_ACCESS_CHOSEN };
   const c = await requireAdmin(p.orgId);
   // ADM-2: the form says which roles it was built from; if they changed since,
   // the save is refused instead of silently deleting the newer role.

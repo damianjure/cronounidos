@@ -128,3 +128,17 @@ it("los cargos de equipos archivados que la ficha reenvía llegan intactos al gu
     ]),
   );
 });
+
+it("refuses to approve a new account with no team and no role", async () => {
+  const empty = form({ special: "" });
+  for (const key of [...empty.keys()])
+    if (key.startsWith("area:")) empty.delete(key);
+  empty.set("approving", "1");
+  expect(await saveMemberAccess(empty)).toEqual({
+    message: "Elegí al menos un equipo, o un rol en «Más opciones».",
+  });
+  expect(m.rpc).not.toHaveBeenCalled();
+  // One role is enough.
+  empty.set("pastor", "on");
+  await expect(saveMemberAccess(empty)).rejects.toThrow("redirect:");
+});

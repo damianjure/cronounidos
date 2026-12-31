@@ -312,7 +312,19 @@ Una sola pantalla (`/cuenta`) con cinco bloques en este orden: Mis datos, Equipo
 
 #### Personas y equipos — 17/11/2026
 
-Una sola pantalla (`/personas`) con cuatro pestañas: Personas, Equipos, Por aprobar (con el número de pendientes) e Invitaciones. «Por aprobar» y «Invitaciones» solo las ve Admin; quien no puede usar una pestaña no la ve (nunca una vacía), y con una sola no hay barra. «Por aprobar» lista cada solicitud con «Revisar» (abre su ficha) y «Rechazar» (con confirmación). «Invitaciones» conserva los estados «Invitación enviada», «Esperando que active su cuenta» y «Acceso aprobado» y el «Invitar a alguien», con una sola frase: «Quien recibe una invitación entra directo; sin invitación, la cuenta queda por aprobar.» Una ficha por persona (`/personas/<id>`) con tres bloques: Contacto, Equipos y rol («El rol no da permisos.») y Acceso (solo Admin); si la cuenta no está vinculada y alguien del directorio sin cuenta se llama igual o tiene su correo, el bloque pregunta «¿Ya está en el directorio?» con «Usar esta persona», y aprobar «Sin vincular» exige marcar «Es otra persona»; «Permisos finos» y «Eliminar cuenta» van plegados en «Avanzado». Administración queda con Reportes, Historial y Diagnóstico. Se sacan los textos que repiten el título o explican lo obvio. Las rutas viejas (`/administracion`, `/administracion/personas` y su ficha) redirigen a la pestaña o ficha correspondiente.
+Una sola pantalla (`/personas`) con cuatro pestañas: Personas, Equipos, Por aprobar (con el número de pendientes) e Invitaciones. «Por aprobar» y «Invitaciones» solo las ve Admin; quien no puede usar una pestaña no la ve (nunca una vacía), y con una sola no hay barra. «Por aprobar» lista cada solicitud con «Revisar» (abre su ficha) y «Rechazar» (con confirmación). «Invitaciones» conserva los estados «Invitación enviada», «Esperando que active su cuenta» y «Acceso aprobado» y el «Invitar a alguien», con una sola frase: «Quien recibe una invitación entra directo; sin invitación, la cuenta queda por aprobar.» Una ficha por persona (`/personas/<id>`) con tres bloques: Contacto, Equipos y rol («El rol no da permisos.») y Acceso (solo Admin); para dejar entrar a una cuenta, ver «Aprobar una cuenta» abajo; «Permisos finos» y «Eliminar cuenta» van plegados en «Avanzado». Administración queda con Reportes, Historial y Diagnóstico. Se sacan los textos que repiten el título o explican lo obvio. Las rutas viejas (`/administracion`, `/administracion/personas` y su ficha) redirigen a la pestaña o ficha correspondiente.
+
+##### Aprobar una cuenta — 30/12/2026
+
+Aprobado por el propietario sobre el antes y después. Vale para la cuenta que entró sin invitación; la invitada entra directo y no pasa por acá.
+
+- **Una pregunta:** «¿En qué equipo sirve?», con los equipos como botones que se marcan. Entra como Integrante. Debajo, «Aprobar» y «Rechazar», a todo el ancho.
+- **Si ya hay alguien cargado sin cuenta** con el mismo nombre o correo, primero pregunta «¿Es Ana Ficticia, de Sonido?». «Sí, aprobar» la une a su ficha y la deja entrar con sus equipos; si no tiene equipo, el sí lleva a elegirlo. «No, es otra persona» muestra los equipos.
+- **«Más opciones», cerrado:** Responsable de cada equipo marcado (en Coordinación, «Coordinador de reunión»), Admin, Pastor y «Unir con alguien ya cargado».
+- **No se aprueba a nadie sin nada:** hace falta un equipo o un rol. Lo dice en la pantalla y lo exige el servidor.
+- El mismo formulario, con «Guardar acceso», atiende la cuenta aprobada que todavía no tiene ficha. «Avanzado» no aparece antes de aprobar.
+
+En Diagnóstico, «Correos con problema» es un pliegue con una lista de dos renglones por correo (qué y para quién; qué pasó y cuándo), no una tabla: a 360 px la fecha quedaba cortada. Solo aparece si hay alguno.
 
 #### Jerarquías aprobadas por superficie
 
@@ -1556,7 +1568,7 @@ Pantalla revisada de arriba a abajo contra el Estándar de pantalla (antes solo 
 
 ### Descripción del rol al elegirlo — etapa 6.2 (25/11/2026)
 
-Debajo de cada selector de rol (nivel por equipo y «Rol especial» en la ficha de la persona; nivel y «Rol especial» en el alta) aparece, al elegirlo, el nombre del rol, su frase y un desplegable «Ver todo lo que puede» con la lista completa. Es texto `muted`; el desplegable usa `.personas-advanced`. El texto sale de `describeRole` (`src/lib/area-roles.ts`), no está escrito en la pantalla. En el área Coordinación se titula «Integrante de Coordinación» / «Coordinador de reunión». Pastor no tiene descripción (no hay frase decidida). Derivado: el propietario debe confirmar la tabla de facultades por rol.
+Debajo de cada selector de rol (nivel por equipo en la ficha de la persona y al aprobar una cuenta; nivel y «Rol especial» en el alta) aparece, al elegirlo, el nombre del rol, su frase y un desplegable «Ver todo lo que puede» con la lista completa. Es texto `muted`; el desplegable usa `.personas-advanced`. El texto sale de `describeRole` (`src/lib/area-roles.ts`), no está escrito en la pantalla. En el área Coordinación se titula «Integrante de Coordinación» / «Coordinador de reunión». Pastor no tiene descripción (no hay frase decidida). Derivado: el propietario debe confirmar la tabla de facultades por rol.
 
 
 ### Mejoras visuales, etapa E8 (Agenda pública) — 07/12/2026

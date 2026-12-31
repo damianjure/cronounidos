@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 import { AccessBlock } from "../src/components/personas/access-block";
+import { ApproveForm } from "../src/components/personas/approve-form";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const ACTIVE = "22222222-2222-4222-8222-222222222222";
@@ -168,7 +169,10 @@ it("starts the form again when the roles it was built from change", async () => 
         id?: string;
         children?: unknown;
       }>;
-      if (element.type === KeepForm && element.props.id?.startsWith("access-"))
+      if (
+        element.type === ApproveForm ||
+        (element.type === KeepForm && element.props.id?.startsWith("access-"))
+      )
         return String(element.key);
       return find(element.props.children);
     };
@@ -182,11 +186,17 @@ it("starts the form again when the roles it was built from change", async () => 
     );
   };
   const before = rows.special_roles;
-  rows.special_roles = { role: "admin" };
-  const withAdmin = await formKey();
-  rows.special_roles = null;
-  const without = await formKey();
+  const account = rows.memberships as { profiles: { person_id: unknown } };
+  // Without a person (approval form) and with one (the ficha's form).
+  for (const person of [null, "44444444-4444-4444-8444-444444444444"]) {
+    account.profiles.person_id = person;
+    rows.special_roles = { role: "admin" };
+    const withAdmin = await formKey();
+    rows.special_roles = null;
+    const without = await formKey();
+    expect(withAdmin).not.toBeNull();
+    expect(without).not.toBe(withAdmin);
+  }
   rows.special_roles = before;
-  expect(withAdmin).not.toBeNull();
-  expect(without).not.toBe(withAdmin);
+  account.profiles.person_id = null;
 });

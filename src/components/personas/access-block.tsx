@@ -2,17 +2,10 @@ import { KeepForm } from "@/components/keep-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
 import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
-import {
-  describeRole,
-  levelRoleKey,
-  selectableLevels,
-  levelChoiceLabel,
-  assignableSpecialRoles,
-  specialRoleLabel,
-  type SpecialRole,
-} from "@/lib/area-roles";
-import { RoleSelect } from "./role-select";
+import type { AreaLevel, SpecialRole } from "@/lib/area-roles";
+import { ApproveForm } from "./approve-form";
 import { PersonLinkField } from "./person-link-field";
+import { RejectAccount } from "./reject-account";
 import { findPersonMatches } from "@/lib/person-matches";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
@@ -68,7 +61,7 @@ async function peopleLike(
   const last = profile?.first_name?.trim()
     ? (profile.last_name?.trim() ?? "")
     : "";
-  return findPersonMatches(
+  const found = findPersonMatches(
     people
       .filter((p) => !taken.has(p.id))
       .map((p) => ({
@@ -78,6 +71,22 @@ async function peopleLike(
       })),
     { firstName: first, lastName: last, email: profile?.email ?? "" },
   );
+  if (found.length === 0) return [];
+  // A failed read only means the team is asked, as for a new person.
+  const { data: lists } = await client
+    .from("team_memberships")
+    .select("person_id,team_id")
+    .eq("org_id", orgId)
+    .in(
+      "person_id",
+      found.map((m) => m.id),
+    );
+  return found.map((m) => ({
+    ...m,
+    teamIds: (lists ?? [])
+      .filter((l) => l.person_id === m.id)
+      .map((l) => l.team_id as string),
+  }));
 }
 
 /** What the block reads, so the ficha can ask for it with its own reads. */
@@ -146,9 +155,9 @@ export const loadAccess = (
       .limit(1),
   ]);
 
-// The «Acceso» block of the ficha (Admin only): approve and set the level in
-// each team, special role, suspend, and, folded under «Avanzado», the fine
-// permissions and «Eliminar cuenta». Every action is checked again by its own
+// The «Acceso» block of the ficha (Admin only): let a new account in (its team
+// and «Aprobar»), Admin and Pastor, suspend, and, folded under «Avanzado», the
+// fine permissions and «Eliminar cuenta». Every action is checked again by its own
 // secure function; nothing here decides access.
 export async function AccessBlock({
   client,
@@ -223,30 +232,28 @@ export async function AccessBlock({
       level: areaRoles.data?.find((r) => r.team_id === t.id)?.level ?? "",
     }))
     .filter((t) => t.level !== "");
-  const levelOf = (team: string) =>
-    areaRoles.data?.find((r) => r.team_id === team)?.level ?? "";
   const currentSpecial =
     (special.data?.role as SpecialRole | undefined) ?? null;
   // Approved and linked: the roles are edited in «Equipos», so this form only
-  // carries them along. Pending, suspended or unlinked accounts keep the full
-  // approval form.
+  // carries them along. Pending or unlinked accounts choose their team here.
   const unified = status === "approved" && Boolean(profile?.person_id);
   const accessForm = `access-${userId}`;
   const matches = profile?.person_id
     ? []
     : await peopleLike(client, orgId, profile, people.data ?? []);
-  const personSelect = (
-    <PersonLinkField
-      // A saved link re-renders this page: start again from the stored value.
-      key={profile?.person_id ?? ""}
-      form={accessForm}
-      people={(people.data ?? []).map((p) => ({
-        id: p.id,
-        name: `${p.first_name} ${p.last_name}`,
-      }))}
-      current={profile?.person_id ?? ""}
-      matches={matches}
-    />
+  const allPeople = (people.data ?? []).map((p) => ({
+    id: p.id,
+    name: `${p.first_name} ${p.last_name}`,
+  }));
+  // The controls keep their own state: after a refused save they would send
+  // the old choice with the new «expected» values.
+  const formKey = JSON.stringify([
+    areaRoles.data,
+    currentSpecial,
+    Boolean(pastor.data),
+  ]);
+  const levels = Object.fromEntries(
+    (areaRoles.data ?? []).map((r) => [r.team_id, r.level as AreaLevel]),
   );
   return (
     <section className="panel personas-block" aria-label="Acceso">
@@ -280,111 +287,33 @@ export async function AccessBlock({
             ? "Para darle roles, primero aprobá la cuenta."
             : "Para cambiar sus roles, primero reaprobá el acceso."}
         </p>
-      ) : (
-        <KeepForm
-          // The tick and the selects keep their own state: after a refused save
-          // they would send the old choice with the new «expected» values.
-          key={JSON.stringify([
-            areaRoles.data,
-            currentSpecial,
-            Boolean(pastor.data),
-          ])}
-          id={accessForm}
-          action={saveMemberAccess}
-        >
+      ) : unified ? (
+        <KeepForm key={formKey} id={accessForm} action={saveMemberAccess}>
           <input type="hidden" name="orgId" value={orgId} />
           <input type="hidden" name="userId" value={userId} />
-          <input
-            type="hidden"
-            name="expected"
-            value={JSON.stringify(
-              Object.fromEntries(
-                (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
-              ),
-            )}
-          />
+          <input type="hidden" name="expected" value={JSON.stringify(levels)} />
           <input
             type="hidden"
             name="expectedSpecial"
             value={currentSpecial ?? ""}
           />
-          {!unified && personSelect}
-          {unified ? (
-            (areaRoles.data ?? [])
-              .filter((r) => !archivedRoles.some((t) => t.id === r.team_id))
-              .map((r) => (
-                <input
-                  key={r.team_id}
-                  type="hidden"
-                  name={`area:${r.team_id}`}
-                  value={r.level}
-                />
-              ))
-          ) : (
-            <>
-              <h3>Nivel en cada equipo</h3>
-              <ul className="member-list">
-                {activeTeams.map((t) => (
-                  <li key={t.id}>
-                    <RoleSelect
-                      name={`area:${t.id}`}
-                      label={t.name}
-                      emptyLabel="Sin rol en este equipo"
-                      defaultValue={levelOf(t.id)}
-                      options={selectableLevels().map((l) => ({
-                        value: l,
-                        label: levelChoiceLabel(l),
-                        description: describeRole(levelRoleKey(l, t.area_key)),
-                      }))}
-                    />
-                  </li>
-                ))}
-              </ul>
-              {archivedRoles.length > 0 && (
-                <p className="muted">
-                  Cargos en equipos archivados (se conservan al guardar):{" "}
-                  {archivedRoles
-                    .map(
-                      (t) =>
-                        `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
-                    )
-                    .join(", ")}
-                  .
-                </p>
-              )}
-            </>
-          )}
-          {archivedRoles.map((t) => (
+          {(areaRoles.data ?? []).map((r) => (
             <input
-              key={t.id}
+              key={r.team_id}
               type="hidden"
-              name={`area:${t.id}`}
-              value={t.level}
+              name={`area:${r.team_id}`}
+              value={r.level}
             />
           ))}
-          {unified ? (
-            <label className="check-row">
-              <input
-                type="checkbox"
-                name="special"
-                value="admin"
-                defaultChecked={currentSpecial === "admin"}
-              />
-              Admin
-            </label>
-          ) : (
-            <RoleSelect
+          <label className="check-row">
+            <input
+              type="checkbox"
               name="special"
-              label="Rol especial"
-              emptyLabel={specialRoleLabel(null)}
-              defaultValue={currentSpecial ?? ""}
-              options={assignableSpecialRoles.map((r) => ({
-                value: r,
-                label: specialRoleLabel(r),
-                description: describeRole("admin"),
-              }))}
+              value="admin"
+              defaultChecked={currentSpecial === "admin"}
             />
-          )}
+            Admin
+          </label>
           <label className="check-row">
             <input
               type="checkbox"
@@ -393,10 +322,33 @@ export async function AccessBlock({
             />
             Pastor
           </label>
-          <SubmitButton>
-            {pending ? "Aprobar y guardar" : "Guardar acceso"}
-          </SubmitButton>
+          <SubmitButton>Guardar acceso</SubmitButton>
         </KeepForm>
+      ) : (
+        <ApproveForm
+          key={formKey}
+          action={saveMemberAccess}
+          orgId={orgId}
+          userId={userId}
+          pending={pending}
+          teams={activeTeams}
+          levels={levels}
+          special={currentSpecial}
+          pastor={Boolean(pastor.data)}
+          archivedRoles={archivedRoles}
+          people={allPeople}
+          linked={profile?.person_id ?? null}
+          matches={matches}
+        >
+          {pending && userId !== viewerId && (
+            <RejectAccount
+              orgId={orgId}
+              userId={userId}
+              name={profile?.display_name ?? "esta cuenta"}
+              className="w-full"
+            />
+          )}
+        </ApproveForm>
       )}
       {userId !== viewerId && status === "approved" && (
         <ConfirmForm
@@ -444,140 +396,155 @@ export async function AccessBlock({
           </SubmitButton>
         </form>
       )}
-      <details className="personas-advanced">
-        <summary>Avanzado</summary>
-        <h3>Permisos extra</h3>
-        <p className="muted">Suman una acción sin cambiar el nivel.</p>
-        <KeepForm action={grantPermission} className="permission-add">
-          <input type="hidden" name="orgId" value={orgId} />
-          <input type="hidden" name="userId" value={userId} />
-          <input type="hidden" name="ret" value={ret} />
-          <label className="field">
-            Permiso
-            <select name="permission">
-              {PERMISSION_OPTIONS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            Dónde
-            <select name="teamId">
-              <option value="">Toda la organización</option>
-              {activeTeams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <SubmitButton variant="outline">Agregar permiso</SubmitButton>
-        </KeepForm>
-        {(grants.data ?? []).map((g) => (
-          <form
-            key={g.id}
-            action={revokePermission}
-            className="permission-grant"
-          >
+      {/* Not let in yet: nothing to fine-tune. A refused account has it. */}
+      {(!pending || deletePerson) && (
+        <details className="personas-advanced">
+          <summary>Avanzado</summary>
+          <h3>Permisos extra</h3>
+          <p className="muted">Suman una acción sin cambiar el nivel.</p>
+          <KeepForm action={grantPermission} className="permission-add">
             <input type="hidden" name="orgId" value={orgId} />
-            <input type="hidden" name="grantId" value={g.id} />
+            <input type="hidden" name="userId" value={userId} />
             <input type="hidden" name="ret" value={ret} />
-            <span>
-              {permissionLabel(g.permission)} /{" "}
-              {teams.data?.find((t) => t.id === g.team_id)?.name ||
-                "Organización"}
-            </span>
-            {g.source === "area_role" ? (
-              <span className="muted">Por su cargo</span>
-            ) : (
-              <SubmitButton variant="outline">Quitar</SubmitButton>
-            )}
-          </form>
-        ))}
-        {unified && (
-          <>
-            <h3>Cuenta vinculada</h3>
-            <p className="muted">{profile?.email || "Correo no disponible"}</p>
-            {personSelect}
-            <button
-              type="submit"
-              form={accessForm}
-              className="button button-outline"
+            <label className="field">
+              Permiso
+              <select name="permission">
+                {PERMISSION_OPTIONS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Dónde
+              <select name="teamId">
+                <option value="">Toda la organización</option>
+                {activeTeams.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SubmitButton variant="outline">Agregar permiso</SubmitButton>
+          </KeepForm>
+          {(grants.data ?? []).map((g) => (
+            <form
+              key={g.id}
+              action={revokePermission}
+              className="permission-grant"
             >
-              Guardar vínculo
-            </button>
-          </>
-        )}
-        {userId !== viewerId && (
-          <>
-            <h3>Eliminar cuenta</h3>
-            {previewFailed ? (
-              <p role="alert" className="muted">
-                No pudimos calcular qué cambia al eliminar esta cuenta. Recargá
-                la página; por seguridad no se ofrece eliminar sin ver las
-                consecuencias.
+              <input type="hidden" name="orgId" value={orgId} />
+              <input type="hidden" name="grantId" value={g.id} />
+              <input type="hidden" name="ret" value={ret} />
+              <span>
+                {permissionLabel(g.permission)} /{" "}
+                {teams.data?.find((t) => t.id === g.team_id)?.name ||
+                  "Organización"}
+              </span>
+              {g.source === "area_role" ? (
+                <span className="muted">Por su cargo</span>
+              ) : (
+                <SubmitButton variant="outline">Quitar</SubmitButton>
+              )}
+            </form>
+          ))}
+          {unified && (
+            <>
+              <h3>Cuenta vinculada</h3>
+              <p className="muted">
+                {profile?.email || "Correo no disponible"}
               </p>
-            ) : (
-              <>
-                <p className="muted">
-                  No se puede deshacer. El directorio y el historial se
-                  conservan.
-                  {effects.shared_account &&
-                    " Solo sale de esta organización: su ingreso y su perfil no se tocan."}
+              <PersonLinkField
+                // A saved link re-renders this page: start again from it.
+                key={profile?.person_id ?? ""}
+                form={accessForm}
+                people={allPeople}
+                current={profile?.person_id ?? ""}
+              />
+              <button
+                type="submit"
+                form={accessForm}
+                className="button button-outline"
+              >
+                Guardar vínculo
+              </button>
+            </>
+          )}
+          {userId !== viewerId && (
+            <>
+              <h3>Eliminar cuenta</h3>
+              {previewFailed ? (
+                <p role="alert" className="muted">
+                  No pudimos calcular qué cambia al eliminar esta cuenta.
+                  Recargá la página; por seguridad no se ofrece eliminar sin ver
+                  las consecuencias.
                 </p>
-                <ul className="effects">
-                  {effects.removes_login && (
+              ) : (
+                <>
+                  <p className="muted">
+                    No se puede deshacer. El directorio y el historial se
+                    conservan.
+                    {effects.shared_account &&
+                      " Solo sale de esta organización: su ingreso y su perfil no se tocan."}
+                  </p>
+                  <ul className="effects">
+                    {effects.removes_login && (
+                      <li>
+                        Se bloquea el ingreso y{" "}
+                        {(effects.identities ?? 0) === 1
+                          ? "se quita 1 forma de ingreso"
+                          : `se quitan ${effects.identities ?? 0} formas de ingreso`}
+                      </li>
+                    )}
                     <li>
-                      Se bloquea el ingreso y{" "}
-                      {(effects.identities ?? 0) === 1
-                        ? "se quita 1 forma de ingreso"
-                        : `se quitan ${effects.identities ?? 0} formas de ingreso`}
+                      Asignaciones futuras que quedan para revisión:{" "}
+                      <strong>{effects.future_assignments ?? 0}</strong>
                     </li>
-                  )}
-                  <li>
-                    Asignaciones futuras que quedan para revisión:{" "}
-                    <strong>{effects.future_assignments ?? 0}</strong>
-                  </li>
-                  <li>
-                    Tareas abiertas asignadas:{" "}
-                    <strong>{effects.open_tasks ?? 0}</strong>
-                  </li>
-                  {(effects.leads_teams ?? []).length > 0 && (
                     <li>
-                      Deja sin Responsable a:{" "}
-                      {(effects.leads_teams ?? []).join(", ")}
+                      Tareas abiertas asignadas:{" "}
+                      <strong>{effects.open_tasks ?? 0}</strong>
                     </li>
-                  )}
-                  {(effects.member_teams ?? []).length > 0 && (
-                    <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
-                  )}
-                </ul>
-                <KeepForm action={deleteMemberAccount}>
-                  <input type="hidden" name="orgId" value={orgId} />
-                  <input type="hidden" name="userId" value={userId} />
-                  <label className="check-row">
-                    <input type="checkbox" name="confirm" required />
-                    Entiendo que es definitivo
-                  </label>
-                  <SubmitButton variant="danger">
-                    Eliminar cuenta
-                    {profile?.display_name ? ` de ${profile.display_name}` : ""}
-                  </SubmitButton>
-                </KeepForm>
-              </>
-            )}
-          </>
-        )}
-        {deletePerson && (
-          <>
-            <h3>Eliminar persona del directorio</h3>
-            <p className="muted">Quita sus datos del directorio.</p>
-            {deletePerson}
-          </>
-        )}
-      </details>
+                    {(effects.leads_teams ?? []).length > 0 && (
+                      <li>
+                        Deja sin Responsable a:{" "}
+                        {(effects.leads_teams ?? []).join(", ")}
+                      </li>
+                    )}
+                    {(effects.member_teams ?? []).length > 0 && (
+                      <li>
+                        Sale de: {(effects.member_teams ?? []).join(", ")}
+                      </li>
+                    )}
+                  </ul>
+                  <KeepForm action={deleteMemberAccount}>
+                    <input type="hidden" name="orgId" value={orgId} />
+                    <input type="hidden" name="userId" value={userId} />
+                    <label className="check-row">
+                      <input type="checkbox" name="confirm" required />
+                      Entiendo que es definitivo
+                    </label>
+                    <SubmitButton variant="danger">
+                      Eliminar cuenta
+                      {profile?.display_name
+                        ? ` de ${profile.display_name}`
+                        : ""}
+                    </SubmitButton>
+                  </KeepForm>
+                </>
+              )}
+            </>
+          )}
+          {deletePerson && (
+            <>
+              <h3>Eliminar persona del directorio</h3>
+              <p className="muted">Quita sus datos del directorio.</p>
+              {deletePerson}
+            </>
+          )}
+        </details>
+      )}
     </section>
   );
 }
