@@ -41,6 +41,9 @@ El propietario vio que «Ayuda» era larga (hasta seis filas con varios roles) y
 - **La invitación por WhatsApp sigue con un solo enlace,** para que nadie se confunda: la presentación se ofrece al abrirlo. Mirarla no gasta la invitación. En el correo va debajo de «Aceptar invitación».
 - **La tarjetita de la invitación** pasa del logo solo a las caras del ingreso con «Hay un lugar para vos». Sigue sin decir a quién ni a qué equipo. Reemplaza la del 30/12/2026.
 - **El texto del mensaje:** saludo en su renglón, equipo en negrita y enlace al final.
+- **La presentación distingue el aparato:** en iPhone y Android cambia el teléfono dibujado y se suma «Tenela a mano», con los pasos para instalar («Sí, construilo así», sobre boceto). Las pantallas de la app son las mismas. No se intenta adivinar si ya está instalada, porque no se puede saber con seguridad.
+- **Ninguna pantalla se corta arriba:** llega entera y baja solo si lo resaltado no entra.
+- **En la computadora se va a preguntar** qué versión quiere ver, cuando esté publicado el diseño nuevo de escritorio.
 
 ## Logo de Crono US — 30/12/2026
 

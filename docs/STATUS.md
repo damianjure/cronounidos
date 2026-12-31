@@ -29,8 +29,9 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · La presentación se ve entera y distingue iPhone y Android** (sin migraciones ni permisos): ninguna pantalla se corta arriba y, en el celular, termina con los pasos para instalar la app. Falta un celular real.
 - **31/12 · Inicio y Recursos en computadora** (sin migraciones ni permisos): la semana, lo que falta y la próxima reunión a la vista en Inicio; en Recursos, la lista, la canción y el Setlist juntos. En el celular no cambia. Falta con cuentas reales.
-- **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. Falta cargar la plantilla del correo en Supabase y verlo en un celular real.
+- **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. La plantilla del correo ya está cargada en Supabase. Falta verlo en un celular real y un correo real.
 - **30/12 · Reuniones en computadora** (sin migraciones ni permisos): la lista a la izquierda y la reunión elegida a la derecha, con el programa dibujado y una marca «Vos» donde participa cada uno. «Lista · Calendario · Cobertura», iguales en las tres pantallas. Falta con cuentas reales.
 - **30/12 · Aprobar una cuenta con una sola pregunta** (migración `20270218142100`): se elige el equipo y se aprueba, también al volver a habilitar una cuenta que no conserva nada; si la persona ya estaba cargada, se une con un toque. Falta un celular real.
 - **30/12 · Qué correos fallaron, en Diagnóstico** (migración `20270218142000`, solo lectura para Admin): la pantalla lista cuáles son, para quién y qué pasó, sin direcciones. Falta una falla real.

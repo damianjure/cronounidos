@@ -39,3 +39,19 @@ it("each origin has its own way out", () => {
   // The owner asked for it to stay out (30/12/2026).
   expect(html).not.toMatch(/pastor/i);
 });
+
+it("cuts a screen only between its header and what it highlights", () => {
+  const screens = [
+    ...html.matchAll(
+      /"([\w-]+)",\[\d+,(\d+),\d+,(\d+)\],\[([\d,]+)\](?:,(\d+))?\]/g,
+    ),
+  ];
+  expect(screens.length).toBeGreaterThan(12);
+  for (const [, name, top, height, list, head = "62"] of screens) {
+    const cuts = list.split(",").map(Number);
+    expect(cuts, name).toEqual([...cuts].sort((a, b) => a - b));
+    expect(cuts[0], name).toBeGreaterThan(Number(head));
+    expect(cuts.at(-1), name).toBeLessThan(Number(top));
+    expect(Number(top) + Number(height), name).toBeLessThan(800);
+  }
+});
