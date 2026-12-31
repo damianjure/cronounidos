@@ -93,3 +93,11 @@ Parte 3 (3 Registro, 8 Ingresar) y parte 4 (las siete pantallas de cuenta). **Au
 - *Registro: completar datos*: «Paso 1 de 2», «Completá tus datos», una línea («Admin los revisa. Podés cambiarlos después.»), **la foto arriba** (opcional), nombre y apellido, teléfono y «Cuenta: …» al final; el cumpleaños pasa a Mi cuenta y solo se omite si no hay uno guardado (guardar nunca lo borra). Sin la leyenda «campos con *».
 - *Estamos revisando tu cuenta*: un solo mensaje («Admin tiene que aprobarla. Cuando lo haga, ya podés entrar.»; **no promete correo**: hoy aprobar una cuenta no envía ninguno), la persona en una fila con «Editar», «Ver agenda pública» y «Cerrar sesión» discreto en rojo. Se van «Solicitud registrada» y el botón deshabilitado «Solicitud enviada»; «Solicitar acceso» solo aparece si todavía no se pidió.
 - *Cuenta suspendida*: «Tu cuenta está suspendida», el correo y «No podés entrar por ahora. Admin suspendió el acceso. Hablá con tu responsable de equipo o con Admin.». **No** lleva «Pedir que revisen mi caso» (ver PENDIENTES).
+
+## Movido el 31/12/2026: Personas en dos columnas (escritorio, 07/12/2026)
+
+Reemplazado por «Personas y Equipo en computadora» en [DESIGN-PANTALLAS](DESIGN-PANTALLAS.md).
+
+- **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
+- **Personas, filas compactas:** el contacto es una sola línea gris a la derecha (correo · teléfono; si faltan los dos, «Sin correo ni teléfono») y el avatar de la fila mide 40 px. La fila queda en 60 px. «Sin correo ni teléfono» solo lo ve quien administra contactos: para el resto una ficha ausente puede ser una ficha oculta.
+- **Personas, fila entera:** toda la fila es el enlace, cambia de fondo al pasar el mouse y la flecha va al final. Los filtros de equipo bajan de línea en vez de cortarse.

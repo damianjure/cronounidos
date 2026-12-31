@@ -21,17 +21,18 @@ Para todas (S0):
 - S11 Migración: «última vez que se usó» y el historial dejan de contar canciones que después se quitaron del Setlist (C88). No borra ni cambia datos.
 
 ## Tasks
-- T0 base común, `loadServed`, `useDeskRead` — S0 — inline
-- T1 Personas — S0, S1 — delegada (unidad paralela)
-- T2 Bandeja y Mi servicio — S0, S2, S4 — delegada (comparten `components/respuestas`)
-- T3 Equipo — S0, S3 — delegada
-- T4 Reunión por dentro — S0, S5 — delegada
-- T5 Materiales y Contenidos — S0, S6 — delegada
-- T6 migración e historial — S11 — inline
-- T7 Reuniones, Canciones, Inicio y anchos — S7–S10 — inline
-- T8 recorrido por rol, celular igual, documentos, verificación única — todas — inline
+- [x] T0 base común, `loadServed`, `useDeskRead` — S0 — inline
+- [x] T1 Personas — S0, S1 — delegada (unidad paralela)
+- [x] T2 Bandeja y Mi servicio — S0, S2, S4 — delegada (comparten `components/respuestas`)
+- [x] T3 Equipo — S0, S3 — delegada
+- [x] T4 Reunión por dentro — S0, S5 — delegada
+- [x] T5 Materiales y Contenidos — S0, S6 — delegada
+- [x] T6 migración e historial — S11 — inline
+- [x] T7 Reuniones, Canciones, Inicio y anchos — S7–S10 — inline
+- [ ] T8 recorrido por rol, celular igual, documentos, verificación única — todas — inline (falta la verificación y el PR)
 
 ## Log
 - L1 (31/12/2026) «Sí, construilas así»; «Para lo que no exista, o si vos ves, pusiste datos ahí que no existen, o recomendás poner ciertos datos para mejorar la experiencia, decímelos, vemos cómo lo adaptamos, o si los ponemos, para así mejorar la experiencia.»
 - L2 (31/12/2026) Lista de datos y agregados propuesta; respondió «parecen bien» y, sobre las tres pantallas hechas y la migración, «Sí, construí todo».
 - Riesgo: T6 item 1/3 no (función de lectura, mismo contrato); igual pasa por `rls-reviewer`.
+- L3 (31/12/2026) «Le doy los OK ahora para fusionar y aplicar la migración en la base real.» Recorrido por rol y celular igual: hechos; ver STATUS-HISTORIAL.
