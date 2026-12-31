@@ -152,6 +152,10 @@ const config: NextConfig = {
       },
     ];
   },
+  // The public presentation: one loose file, without the app nor a session.
+  async rewrites() {
+    return [{ source: "/conoce", destination: "/conoce.html" }];
+  },
   async headers() {
     return [
       {

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Conocé Crono US</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Presentación pública (docs/DESIGN-PANTALLAS.md, «Conocé Crono US»). Página suelta, sin la app ni
+     sesión: se sirve en /conoce (next.config.ts) y sus direcciones son relativas a esa.
+     Personas inventadas. Letras Nunito y Nunito Sans, licencia OFL. -->
+<meta name="robots" content="noindex">
+<meta name="description" content="Mirá qué hace la app por vos.">
+<meta property="og:title" content="Conocé Crono US">
+<meta property="og:description" content="Mirá qué hace la app por vos.">
+<meta property="og:site_name" content="Crono US">
+<meta property="og:locale" content="es_AR">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://unidos.digital/crono/conoce/tarjeta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Nunito;src:url(conoce/nunito.woff2) format("woff2");font-weight:700 800;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(conoce/nunito-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--ink:#1b1b1f;--c:#54acff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--ink);font:400 17px/1.45 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+main{position:relative;width:100%;max-width:460px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--c);transition:background-color .35s}
+header{padding:12px 20px 0}
+.bars{display:flex;gap:4px}
+.bars i{flex:1;height:4px;border-radius:2px;background:#1b1b1f40}
+.bars i.on{background:var(--ink)}
+.top{display:flex;align-items:center;justify-content:space-between;height:52px}
+.top img{height:26px}
+.top b{font-weight:700;font-size:15px}
+#deck{flex:1;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar{display:none}
+section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:4px 24px 0;overflow:hidden auto}
+h1,h2{font:800 clamp(30px,8.6vw,38px)/1.06 Nunito,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+p{margin:0;font-size:18px;text-wrap:pretty}
+.phone{position:relative;flex:1;min-height:220px;margin:22px auto 0;width:min(100%,336px);border:8px solid var(--ink);border-bottom:0;border-radius:34px 34px 0 0;background:var(--ink);overflow:hidden;box-shadow:0 18px 40px #1b1b1f40}
+.shot{position:absolute;inset:0 0 auto}
+.shot img{display:block;width:100%;height:auto}
+.ring{position:absolute;border:3px solid var(--c);border-radius:14px;box-shadow:0 0 0 3px var(--ink)}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:12px}
+.faces{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.faces span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--f);border:2px solid var(--ink)}
+.faces .you{width:68px;height:68px;border:3px dashed var(--ink);background:none}
+.say{align-self:flex-start;max-width:86%;padding:12px 16px;border-radius:20px 20px 20px 6px;background:#fff;font-weight:600;font-size:18px}
+.say:nth-child(even){align-self:flex-end;border-radius:20px 20px 6px 20px;background:var(--ink);color:#fff}
+.roles{display:grid;gap:8px;margin:14px 0 8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.roles button{display:block;width:100%;text-align:left;padding:8px 18px;min-height:58px;border:0;border-radius:18px;background:var(--ink);color:#fff}
+.roles b{display:block;font:800 20px/1.2 Nunito,system-ui}
+.roles small{font-size:15px;color:#dcdce2}
+.gain{list-style:none;margin:20px 0 0;padding:0}
+.gain li{padding:14px 0;border-top:2px solid var(--ink);font:700 21px/1.25 Nunito,system-ui}
+.start{margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--ink);color:#fff;font-size:17px}
+.ways{display:grid;gap:10px;margin:auto 0 8px;padding-top:14px}
+.ways>*{display:grid;place-items:center;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none}
+.ways .main{background:var(--ink);color:#fff}
+#out{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;color:var(--ink)}
+#out[hidden]{display:none}
+.top b{margin-left:auto}
+nav{display:flex;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--c);transition:background-color .35s;z-index:1}
+nav button{min-height:52px;border-radius:16px;border:2px solid var(--ink);background:none;font-weight:700;padding:0 20px}
+nav #next{flex:1;background:var(--ink);color:#fff}
+nav #next.quiet{background:none;color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+.on .phone{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.on .ring{animation:ring 1.1s .55s ease-out 2 both}
+.on .say,.on .faces span{animation:pop .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*.22s + .15s)}
+.on .faces span{animation-delay:calc(var(--n)*.09s + .15s)}
+@keyframes up{from{transform:translateY(70px);opacity:0}}
+@keyframes ring{0%{transform:scale(1.12);opacity:0}45%,100%{transform:none;opacity:1}}
+@keyframes pop{from{transform:translateY(16px) scale(.94);opacity:0}}
+}
+@media (min-width:700px) and (min-height:760px){main{height:min(100dvh - 40px,860px);margin:20px auto;border-radius:28px;overflow:hidden}}
+@media (max-height:660px){.top{height:42px}h1,h2{font-size:28px;margin-bottom:6px}p{font-size:16px}.phone{margin-top:14px}.roles button{min-height:52px;padding:6px 16px}.roles b{font-size:18px}.roles small{font-size:14px}.gain{margin-top:10px}.gain li{padding:10px 0;font-size:19px}nav{padding-top:8px;padding-bottom:8px}}
+</style>
+</head>
+<body>
+<main id="main">
+  <header><div class="bars" id="bars" aria-hidden="true"></div><div class="top"><img src="conoce/logo.svg" alt="Crono US"><b id="role"></b><a id="out" hidden><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17"/></svg></a></div></header>
+  <div id="deck" tabindex="-1" aria-label="Presentación de Crono US"></div>
+  <nav aria-label="Avanzar"><button type="button" id="prev">Atrás</button><button type="button" id="next">Siguiente</button></nav>
+</main>
+<script>
+{
+const C = { azul:"#54acff", rosa:"#ff80b0", lila:"#b3bcff", celeste:"#3fe0f5", fucsia:"#f07bf5", claro:"#ffc4e4", verde:"#12b8a4" };
+// [color, title, text, screen, first visible px of the 390 × 800 screen, highlighted box x y w h]
+const DECKS = {
+  inicio: { slides: [
+    { c:"lila", h:"La reunión la hacemos entre muchos", p:"Crono US pone a todos de acuerdo.", faces:1 },
+    { c:"rosa", h:"¿Te suenan estas preguntas?", p:"Con Crono US, la respuesta está siempre en el mismo lugar.", say:["¿Quién toca el domingo?","¿A qué hora hay que estar?","No puedo ir, ¿a quién le aviso?","¿Qué canciones van?"] },
+    ["azul","Sabés qué te toca","Qué día, a qué hora y en qué puesto. Respondés ahí mismo.","int-1-inicio",70,[16,149,358,281]],
+    ["verde","Se ve qué falta","Si alguien no puede, su Responsable lo ve y busca a otra persona.","resp-6-falta",70,[20,346,350,64]],
+    ["celeste","En vivo, todos miran lo mismo","Qué está pasando, cuánto falta y qué sigue.","viv-5",70,[0,183,390,202]],
+    { c:"claro", h:"¿Cuál es tu lugar?", p:"Tocá tu rol y mirá qué hace la app por vos.", roles:1 },
+  ]},
+  integrante: { name:"Integrante", tag:"Servís en un equipo", slides: [
+    ["azul","Avisá qué días podés","Marcás los domingos que sí y los que no. Así lo saben antes de asignarte.","dias-6",135,[16,253,358,198]],
+    ["lila","Mirá cuándo te toca","El programa completo, con tu equipo resaltado.","int-4-reunion",240,[8,563,374,88]],
+    ["rosa","¿Surgió algo? Avisá","Tocás «Ya no puedo» y tu Responsable lo ve.","int-5-inicio",90,[33,369,324,44]],
+  ], gain:["Sabés qué te toca sin tener que preguntar","Respondés en segundos","Si no podés, avisás desde ahí mismo"] },
+  responsable: { name:"Responsable", tag:"Llevás adelante un equipo", slides: [
+    ["verde","Tu equipo, de un vistazo","Cuántos confirmaron y qué puestos falta cubrir.","resp-5-confirmo",80,[16,129,358,154]],
+    ["celeste","Repartí mejor","Al asignar, ves quién se ofreció y cuántas veces sirvió este mes.","resp-2-elegir",230,[15,298,334,70]],
+    ["rosa","Reemplazá a tiempo","Ves quién no puede y elegís a otra persona del mismo equipo.","resp-6-falta",150,[240,356,121,44]],
+    ["lila","¿Sos de Música?","Armás el setlist con tonos y voces, y lo compartís con los otros equipos.","set-7",120,[12,440,366,128]],
+  ], gain:["Ves de una quién falta","Repartís mejor entre todos","Los avisos los manda la app"] },
+  coordinacion: { name:"Coordinación", tag:"Armás y conducís la reunión", slides: [
+    ["lila","No arrancás de cero","La reunión habitual ya trae título, equipos y plantilla.","coord-2-origen",125,[16,370,358,151]],
+    ["azul","Armá con calma","Queda en borrador. Los avisos salen recién cuando publicás.","coord-9-armado",70,[229,85,93,44]],
+    ["fucsia","Publicá sabiendo qué falta","La app te muestra lo pendiente y a quién le va a avisar.","coord-10-publicar",150,[34,212,322,172]],
+    ["celeste","Conducí con el reloj a la vista","Un toque y pasás a la actividad que sigue.","viv-4",170,[0,183,390,202]],
+  ], gain:["Armás la reunión sin empezar de cero","Sabés qué falta antes de publicar","El domingo, todos siguen el mismo programa"] },
+  admin: { name:"Admin", tag:"Das acceso a personas y equipos", slides: [
+    ["verde","Todos en una sola lista","Cada persona, con sus equipos.","admin-2-personas",80,null],
+    ["claro","Vos elegís qué puede hacer cada uno","La app te explica cada nivel ahí mismo.","admin-4c-nivel",230,[10,377,370,144]],
+  ], gain:["Personas y equipos, ordenados","Cada uno entra con su propio acceso","Invitás por correo desde la app"] },
+};
+// Where the person came from decides the way out: `?invitacion`, `?app`, `?correo`, or a shared link.
+const asked = new URLSearchParams(location.search);
+const way = asked.has("invitacion") ? { to:"unirse", name:"Volver a mi invitación", back:1 }
+  : asked.has("app") ? { to:"mas", name:"Volver a la app", back:1 }
+  : asked.has("correo") ? { start:"volvé al correo y tocá «Aceptar invitación»." }
+  : { to:"inicio", name:"Entrar a Crono US", start:"abrí la invitación que te mandaron y creá tu cuenta." };
+const share = async (b) => {
+  const text = `Mirá cómo funciona Crono US: ${location.origin}${location.pathname}`;
+  try {
+    if (navigator.share) return await navigator.share({ title: document.title, text });
+    await navigator.clipboard.writeText(text);
+    b.textContent = "Enlace copiado";
+  } catch (e) { if (e.name !== "AbortError") b.textContent = "No se pudo compartir"; }
+};
+const $ = (i) => document.getElementById(i), deck = $("deck"), pct = (v, t) => (v / t) * 100 + "%";
+let now = "inicio", at = 0, list = [];
+const phone = (s) => { const [ , , , img, y, r] = s, sh = 800;
+  return `<div class="phone"><div class="shot" data-y="${y}" data-r="${r ? r[1] + "," + (r[1] + r[3]) : ""}"><img src="conoce/img/${img}.jpg" width="780" height="1600" alt="Pantalla de la app: ${s[1]}">${r ? `<div class="ring" style="left:${pct(Math.max(r[0],5),390)};top:${pct(r[1],sh)};width:${pct(Math.min(r[2],380),390)};height:${pct(r[3],sh)}"></div>` : ""}</div></div>`; };
+const slide = (s, i) => {
+  if (Array.isArray(s)) return `<section><h2>${s[1]}</h2><p>${s[2]}</p>${phone(s)}</section>`;
+  const t = i || now !== "inicio" ? "h2" : "h1", head = `<${t}>${s.h}</${t}>${s.p ? `<p>${s.p}</p>` : ""}`;
+  if (s.faces) return `<section><div class="mid"><div>${head}</div><div class="faces" aria-hidden="true">${["UN","ID","OS","PA","RA","SE","RV","IR"].map((x, n) => `<span style="--n:${n};--f:${["#54acff","#ff80b0","#12b8a4","#ffc4e4","#fff","#f07bf5","#3fe0f5","#c39ac4"][n]}">${x}</span>`).join("")}<span class="you" style="--n:9">Vos</span></div></div></section>`;
+  if (s.say) return `<section>${head}<div class="mid" aria-hidden="true">${s.say.map((x, n) => `<div class="say" style="--n:${n}">${x}</div>`).join("")}</div></section>`;
+  if (s.roles) return `<section>${head}<div class="roles">${Object.entries(DECKS).filter(([k]) => k !== "inicio").map(([k, d]) => `<button type="button" data-go="${k}"><b>${d.name}</b><small>${d.tag}</small></button>`).join("")}</div></section>`;
+  return `<section>${head}<ul class="gain">${s.gain.map((x) => `<li>${x}</li>`).join("")}</ul>${way.start ? `<p class="start"><b>Para empezar:</b> ${way.start}</p>` : ""}<div class="ways">${way.to ? `<a class="main" href="${way.to}">${way.name}</a>` : ""}<button type="button" data-share>Compartir</button></div></section>`;
+};
+// Frames each screen: its first visible px, moved so the highlighted box always fits.
+const frame = () => deck.querySelectorAll(".shot").forEach((e) => {
+  const z = e.clientWidth / 390, seen = e.parentElement.clientHeight / z, [a, b] = e.dataset.r.split(",").map(Number);
+  let y = +e.dataset.y;
+  if (b) y = Math.min(Math.max(y, b + 18 - seen), a - 14);
+  e.style.transform = `translateY(${-Math.max(0, Math.min(y, 800 - seen)) * z}px)`;
+});
+const paint = () => {
+  document.documentElement.style.setProperty("--c", C[Array.isArray(list[at]) ? list[at][0] : list[at].c]);
+  [...$("bars").children].forEach((b, i) => b.classList.toggle("on", i <= at));
+  [...deck.children].forEach((e, i) => { e.classList.toggle("on", i === at); e.inert = i !== at; });
+  const end = at === list.length - 1;
+  $("prev").hidden = now === "inicio" && at === 0;
+  $("next").hidden = end && now === "inicio";
+  $("next").classList.toggle("quiet", end);
+  $("next").textContent = end ? "Ver otro rol" : at || now !== "inicio" ? "Siguiente" : "Empezar";
+};
+const show = (name, i = 0) => {
+  const d = DECKS[name]; now = name; at = i;
+  list = d.gain ? [...d.slides, { c:"lila", h:"Qué ganás vos", gain:d.gain }] : d.slides;
+  $("role").textContent = d.name || "";
+  $("bars").innerHTML = list.map(() => "<i></i>").join("");
+  deck.innerHTML = list.map(slide).join("");
+  deck.scrollTo({ left: i * deck.clientWidth, behavior: "instant" });
+  frame();
+  paint();
+};
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+const to = (i) => deck.scrollTo({ left: i * deck.clientWidth, behavior: calm.matches ? "instant" : "smooth" });
+const go = (name, i) => { show(name, i); const h = name === "inicio" ? "#inicio" : "#" + name; if (location.hash !== h) location.hash = h; };
+const next = () => at < list.length - 1 ? to(at + 1) : now !== "inicio" && go("inicio", DECKS.inicio.slides.length - 1);
+const prev = () => at ? to(at - 1) : now !== "inicio" && go("inicio", DECKS.inicio.slides.length - 1);
+deck.addEventListener("scroll", () => { const i = Math.round(deck.scrollLeft / deck.clientWidth); if (i !== at && list[i]) { at = i; paint(); } }, { passive: true });
+deck.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) return go(b.dataset.go);
+  const s = e.target.closest("[data-share]"); if (s) return share(s); if (e.target.closest("a")) return;
+  if (list[at].roles) return; const r = deck.getBoundingClientRect(); e.clientX - r.left < r.width * .3 ? prev() : next(); });
+$("next").onclick = next; $("prev").onclick = prev;
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft") prev(); });
+addEventListener("resize", () => { frame(); deck.scrollTo({ left: at * deck.clientWidth, behavior: "instant" }); });
+const read = () => { const h = location.hash.slice(1); if (DECKS[h] && h !== now) show(h); };
+addEventListener("hashchange", read);
+if (way.back) { $("out").hidden = false; $("out").href = way.to; $("out").ariaLabel = way.name; }
+show(DECKS[location.hash.slice(1)] ? location.hash.slice(1) : "inicio");
+}
+</script>
+</body>
+</html>
