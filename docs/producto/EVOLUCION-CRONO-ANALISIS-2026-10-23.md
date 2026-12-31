@@ -126,7 +126,7 @@ Las alertas hápticas serían complementarias: la API de vibración no funciona 
 
 ### 3. Cómo lo uniría con tus anotaciones
 
-En [NOTAS-PROYECTO.md](../../NOTAS-PROYECTO.md) ya está la dirección que considero más valiosa:
+En [NOTAS-PROYECTO.md](../archivo/NOTAS-PROYECTO.md) ya está la dirección que considero más valiosa:
 
 - **Mío / Mi equipo / Necesita a mi equipo.**
 - Cronogramas secundarios de Técnica, Músicos y Ujieres.

@@ -315,4 +315,4 @@ Las tandas 1 y 3 tocan el setlist: van una después de la otra. Las demás son i
 - Setlist: [pantalla](<../src/app/(interno)/repertorio/[id]/page.tsx>), [acciones](<../src/app/(interno)/repertorio/[id]/actions.ts>), [letra](<../src/app/(interno)/canciones/actions.ts>), [próxima reunión](../src/lib/music/next-meeting.ts).
 - Personas: [Equipo](<../src/app/(interno)/mi-area/equipo/page.tsx>), [invitaciones](../src/components/team-invitations.tsx), [acciones](<../src/app/(interno)/mi-area/invitaciones-actions.ts>), [funciones](../src/components/directory/team-functions-form.tsx).
 - Reunión: [formulario](../src/components/editor/new-meeting-form.tsx).
-- Equipos: [Personas y equipos](<../src/app/(interno)/personas/page.tsx>), [sumar integrantes](../src/components/directory/add-members.tsx), [crear equipo desde Equipo](<../src/app/(interno)/mi-area/actions.ts>).
+- Equipos: [Personas y equipos](<../src/app/(interno)/personas/page.tsx>), [sumar integrantes](https://github.com/damianjure/cronounidos/blob/bc6949c3171c4be19a8fc91f9bcb68d5158fa75e/src/components/directory/add-members.tsx), [crear equipo desde Equipo](<../src/app/(interno)/mi-area/actions.ts>).

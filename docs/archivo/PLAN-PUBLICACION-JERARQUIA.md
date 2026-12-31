@@ -1,6 +1,6 @@
 # Plan de publicación de `feat/jerarquia-piloto` (05/12/2026)
 
-> **Estado (08/12/2026): ejecutado.** El PR #314 se fusionó el 05/12/2026 y [STATUS.md](STATUS.md) registra, el 07/12/2026, que el Supabase real tiene las 356 migraciones del repositorio de ese día: las 8 que faltaban quedaron aplicadas. El documento queda como registro del plan.
+> **Estado (08/12/2026): ejecutado.** El PR #314 se fusionó el 05/12/2026 y [STATUS.md](../STATUS.md) registra, el 07/12/2026, que el Supabase real tiene las 356 migraciones del repositorio de ese día: las 8 que faltaban quedaron aplicadas. El documento queda como registro del plan.
 
 **No autoriza ejecutar nada.** Cada paso remoto necesita el OK del propietario en el momento.
 
@@ -11,7 +11,7 @@ Datos de git de las referencias locales, sin `git fetch`.
 - 109 commits sobre `origin/main` (`869e45e`); 18 todavía no están en `origin/feat/jerarquia-piloto`. Más el commit de este plan.
 - 341 archivos, +18107 / −4691. `main` es ancestro de la rama: no hay conflictos con lo conocido.
 - Sin cambios de dependencias, variables de entorno, `vercel.json` ni Edge Functions.
-- 15 migraciones nuevas: 7 ya aplicadas según [STATUS](STATUS.md) y 8 que estaban pendientes el 05/12/2026 (ya aplicadas; ver el estado arriba).
+- 15 migraciones nuevas: 7 ya aplicadas según [STATUS](../STATUS.md) y 8 que estaban pendientes el 05/12/2026 (ya aplicadas; ver el estado arriba).
 
 ## Migraciones pendientes, en este orden
 
@@ -80,4 +80,4 @@ Entrega: un solo PR (recomendado) o una cadena de PRs. La rama supera por mucho 
 
 - Celular real y envío de invitaciones (falla en local).
 - Falla media de Mi área: un Colaborador de Programa no puede proponer tareas a otros equipos.
-- Menores anotadas en [PENDIENTES](PENDIENTES.md).
+- Menores anotadas en [PENDIENTES](../PENDIENTES.md).
