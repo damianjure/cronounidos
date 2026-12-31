@@ -472,8 +472,21 @@ export async function buildHome(
   const ahoraShown =
     !!((ahora && !(staff && ahora === "respond")) || answeredNext) ||
     !!firstRun;
+  // The meeting whose programme the «Ahora» card draws on a computer.
+  const cardMeetingId = firstRun
+    ? null
+    : (emphasized?.id ??
+      (nextInAhora
+        ? nextMeeting?.id
+        : ahora === "team"
+          ? data.staffingMeeting?.id
+          : ahora === "open-posts"
+            ? openPosts[0]?.meetingId
+            : null) ??
+      null);
   return {
     ...data,
+    cardMeetingId,
     setup,
     ownMeetings,
     answered,

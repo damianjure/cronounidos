@@ -1,5 +1,5 @@
 import type { MatrixRow } from "@/lib/staffing/coverage";
-import type { AgendaBlock } from "@/lib/agenda/model";
+import type { AgendaBlock, AgendaSection } from "@/lib/agenda/model";
 
 // «Reuniones» on a computer: the list at the left and the chosen meeting at the
 // right. What the panel receives and how its programme band is drawn.
@@ -13,7 +13,7 @@ export type DeskBlock = {
   teams: string[];
   mine: boolean;
   people: string[];
-  songs: string[];
+  songs: Pick<AgendaSection, "title" | "text" | "links">[];
 };
 /** One activity of the thin strip under a meeting of the list. */
 export type StripBlock = Pick<DeskBlock, "name" | "seconds" | "free" | "teams">;
@@ -65,7 +65,8 @@ export function deskBlocks(blocks: AgendaBlock[]): DeskBlock[] {
       songs:
         b.sections
           .find((section) => section.title === "Canciones")
-          ?.items.map((song) => song.title) ?? [],
+          ?.items.map(({ title, text, links }) => ({ title, text, links })) ??
+        [],
     }));
 }
 

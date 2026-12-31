@@ -110,3 +110,17 @@ it("un identificador inválido se rechaza sin tocar la base", async () => {
   );
   expect(m.rpc).not.toHaveBeenCalled();
 });
+
+// 31/12/2026 · On a computer another song may be open beside the list.
+it("con otra canción abierta al lado, la deja abierta con su página", async () => {
+  const f = form();
+  f.set("abierta", OTHER);
+  f.set("keep_page", "2");
+  await expect(addSongToNextMeeting(f)).rejects.toThrow(
+    `redirect:/recursos?tab=canciones&page=2&song=${OTHER}&ok=agregada-reunion&reunion=${MEETING}&agregada=${SONG}`,
+  );
+  f.set("abierta", "//otro.sitio");
+  await expect(addSongToNextMeeting(f)).rejects.toThrow(
+    "redirect:/canciones?ok=",
+  );
+});

@@ -49,6 +49,8 @@ Está ordenado de lo general a lo particular, como los sistemas de diseño de la
   - [Menú por rol — etapa 2.1](#menú-por-rol--etapa-21)
   - [Escritorio — 07/12/2026](#escritorio--07122026)
   - [Reuniones en computadora — 30/12/2026](#reuniones-en-computadora--30122026)
+  - [Inicio en computadora — 31/12/2026](#inicio-en-computadora--31122026)
+  - [Recursos en computadora — 31/12/2026](#recursos-en-computadora--31122026)
 - [Parte 4 · Estándar de pantalla](#parte-4--estándar-de-pantalla)
   - [Estándar de pantalla — 02/12/2026](#estándar-de-pantalla--02122026)
   - [Reglas medibles del Estándar (chequeo automático) — 02/12/2026](#reglas-medibles-del-estándar-chequeo-automático--02122026)
@@ -399,7 +401,7 @@ Aprobado por el propietario con [Crono-Docu: informes/wireframes-escritorio/inde
 - **Menú lateral, alto de cada opción:** 40 px, excepción a los 44 solo con mouse (≥1024 px con puntero fino), para que entren más opciones sin desplazar. En pantallas táctiles siguen los 44.
 - **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).
 
-**Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): Recursos como tabla compacta (Cronograma ya no: ver «Reuniones en computadora») (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
+Recursos como tabla compacta, Inicio en dos columnas y Cronograma como tabla quedaron reemplazados por «Reuniones en computadora», «Inicio en computadora» y «Recursos en computadora».
 
 
 ### Reuniones en computadora — 30/12/2026
@@ -414,6 +416,22 @@ Aprobado por el propietario sobre la segunda vuelta de bocetos ([DECISIONS](DECI
 - **Equipos y Qué falta (quien planifica):** cada puesto dice su estado con ícono y color; el opcional sin nadie no va en rojo. Si la lectura falla se dice, nunca «Sin puestos».
 - **Programa y Tu parte (los demás):** hora, actividad y a cargo; sus actividades y sus canciones.
 - **Color:** `--team-2-band`, el fucsia más suave, solo en la tira y en la banda.
+
+### Inicio en computadora — 31/12/2026
+
+Desde 1024 px ([DECISIONS](DECISIONS.md#inicio-y-recursos-en-computadora--31122026)); en el celular no se dibuja ni se pide. Los datos salen de `/api/inicio/semana` con los permisos de quien mira.
+
+- **Quien planifica:** siete columnas, de hoy a seis días, con hora, reunión, tira del programa y estado («5 de 12 confirmados», «1 no puede», «Borrador», «Sin puestos»). Si el conteo no se pudo leer, no se dice nada. Hoy lleva borde. Debajo, «Para hacer» a la izquierda, con un botón por fila, y la tarjeta de «Ahora» a la derecha. «Más adelante»: las tres reuniones siguientes.
+- **Quien sirve:** la tarjeta de «Ahora» en tinta a todo el ancho, con sus respuestas en una fila y la banda del programa con «Vos». Debajo, sus fechas, «Para ensayar» (título y enlaces) y el mes con sus fechas marcadas.
+
+### Recursos en computadora — 31/12/2026
+
+Desde 1024 px; en el celular la canción sigue abriendo en su hoja. Título y pestañas en la fila de la barra superior, en las tres pestañas.
+
+- **Tres columnas desde 1280 px** (lista 320 a 400, canción, Setlist 240 a 280), cada una con su desplazamiento. De 1024 a 1279, el Setlist va debajo de la canción.
+- **Lista:** diez canciones por página, artista, BPM en su columna, «sin letra» en ámbar, «＋» para sumarla o la tilde si ya está. La elegida, en tinta.
+- **Canción:** al entrar, la primera. No tiene botón de cerrar. Con algo escrito sin guardar, elegir otra pregunta antes. Letra en dos columnas si es larga; «Escuchar» arriba.
+- **Setlist** de la próxima reunión que la persona puede editar: orden, tono o «Sin tono», y la canción abierta marcada. «＋» suma sin cerrar la canción que se está mirando.
 
 ## Parte 4 · Estándar de pantalla
 

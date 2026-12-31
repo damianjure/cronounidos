@@ -30,6 +30,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Inicio y Recursos en computadora** (sin migraciones ni permisos): la semana, lo que falta y la próxima reunión a la vista en Inicio; en Recursos, la lista, la canción y el Setlist juntos. En el celular no cambia. Falta con cuentas reales.
 - **30/12 · Reuniones en computadora** (sin migraciones ni permisos): la lista a la izquierda y la reunión elegida a la derecha, con el programa dibujado y una marca «Vos» donde participa cada uno. «Lista · Calendario · Cobertura», iguales en las tres pantallas. Falta con cuentas reales.
 - **30/12 · Pendientes de código, cotejados y en tandas** (solo documentos): los 160 se compararon con lo publicado; cuatro ya estaban hechos y el resto quedó en doce tandas por pantalla, y las decisiones que las frenaban ya están respondidas. Lista en [PENDIENTES](PENDIENTES.md).
 - **30/12 · Cinco detalles de los correos** (sin migraciones ni permisos): el recordatorio a quien no respondió ya dice de qué reunión es, y todos hablan de «puesto» y de «Admin». Las tres plantillas de cuenta que cambiaron ya están cargadas en Supabase. Falta verlos en Gmail.
@@ -40,7 +41,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **30/12 · Contenidos abre más rápido** (sin migraciones ni permisos): en Recursos › Contenidos, la respuesta del servidor baja de unos 760 a 520 ms en la medida local, con la misma pantalla. Números en [PERFORMANCE](PERFORMANCE.md).
 - **30/12 · Siete ajustes de roles** (PR 694; migración `20270218141700`, aplicada; cambia permisos): el Responsable lee los borradores generales, Coordinación ve el setlist en preparación, el Pastor el compartido, y Recursos abre en lo que cada uno puede usar. Falta con una cuenta real y un celular.
 - **30/12 · Última revisión de textos** (sin migraciones ni permisos): 27 cambios. Invitaciones, enlaces y En vivo, sin palabras técnicas, y una sola frase cuando la sesión vence. Falta celular real y Gmail.
-- **30/12 · Recorridos «Cargar equipos» y «Preparar mi equipo»** (sin migraciones ni permisos nuevos): la primera vez, Admin en Equipos y el Responsable en Equipo pueden pedir que se les muestre cómo se hace. Quedan en Más › Ayuda. Probado en la copia local; falta un celular real.
 
 ## Falta comprobar
 

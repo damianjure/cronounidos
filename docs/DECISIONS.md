@@ -1,5 +1,15 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Inicio y Recursos en computadora — 31/12/2026
+
+Segunda y tercera pantalla del mismo rediseño, sobre la segunda vuelta de bocetos que el propietario aceptó.
+
+- **Inicio de quien planifica:** los siete días arriba, los pendientes a la izquierda con su botón y la próxima reunión a la derecha. Debajo, «Más adelante».
+- **Inicio de quien sirve:** su próxima fecha a todo el ancho con el programa dibujado y «Vos», y debajo sus fechas, sus canciones y el mes.
+- **Recursos › Canciones:** la lista, la canción elegida y el Setlist de la próxima reunión, a la vista a la vez. Siempre hay una canción abierta.
+- **Diferencias con el boceto:** a quien solo sirve no se le muestra el tono ni los BPM en Inicio, porque hoy la app no se los da. En el Setlist de Recursos no se arrastra: el orden y el tono se cambian en el Setlist. El buscador y «Agregar» quedan sobre la lista. Quien no escribe música no ve la columna del Setlist.
+- **En el celular** no cambia nada.
+
 ## Reuniones en computadora — 30/12/2026
 
 El propietario rechazó los primeros bocetos («como haber estirado un celular») y aceptó la segunda vuelta: «Empezar por uniones, suaviza apenas el fucsia y […] en el programa donde estoy yo […] aparezca una referencia […] que no sea muy invasivo, pero que se note.»

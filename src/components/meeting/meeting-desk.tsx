@@ -8,6 +8,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { Check, Clock, Pencil, Plus, X } from "lucide-react";
@@ -35,17 +36,23 @@ const Desk = createContext<{
   strips: Record<string, StripBlock[]>;
 }>({ wide: false, picked: null, pick: () => {}, strips: {} });
 
+const WIDE = "(min-width: 1024px)";
+function onWidth(change: () => void) {
+  const query = matchMedia(WIDE);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+}
+
 /** The width from which the stylesheet draws the two columns. */
-function useWide() {
+export function useWide() {
   const { mobile } = useDisplayMode();
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const query = matchMedia("(min-width: 1024px)");
-    const sync = () => setWide(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+  // Known on the first render of the browser: a sheet never opens as a dialog
+  // to turn into a column right after.
+  const wide = useSyncExternalStore(
+    onWidth,
+    () => matchMedia(WIDE).matches,
+    () => false,
+  );
   return wide && !mobile;
 }
 
@@ -176,11 +183,14 @@ export function DeskLink({ id, children }: { id: string; children: string }) {
 /** The programme of a listed meeting as a thin strip of its teams' colors. */
 export function DeskStrip({ id }: { id: string }) {
   const { wide, strips } = useContext(Desk);
+  return wide ? <StripBlocks blocks={strips[id]} /> : null;
+}
+
+export function StripBlocks({ blocks }: { blocks?: StripBlock[] }) {
   const tone = useActivityTone();
-  if (!wide) return null;
   return (
     <span className="desk-strip" aria-hidden="true">
-      {strips[id]?.map((block, index) => (
+      {blocks?.map((block, index) => (
         <i
           key={index}
           data-team={tone(block)}
@@ -191,7 +201,7 @@ export function DeskStrip({ id }: { id: string }) {
   );
 }
 
-function DeskBand({
+export function DeskBand({
   blocks,
   end,
   whole,
@@ -440,7 +450,9 @@ function DeskOwn({ blocks, whole }: { blocks: DeskBlock[]; whole: boolean }) {
             <small>
               {block.start} · {minutesLabel(block.seconds)}
             </small>
-            {block.songs.length > 0 && <small>{block.songs.join(", ")}</small>}
+            {block.songs.length > 0 && (
+              <small>{block.songs.map((song) => song.title).join(", ")}</small>
+            )}
           </li>
         ))}
       </ul>

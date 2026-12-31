@@ -10,6 +10,7 @@ export function ForYouRows({
   entries: {
     tag: string;
     label: string;
+    action?: string;
     description: string;
     href: string;
     chip?: Chip;
@@ -42,6 +43,7 @@ export function ForYouRows({
               )
             }
             title={entry.label}
+            action={entry.action}
             // The state pill already says «Requerido»/«Crítico»: don't repeat it.
             detail={priority && !entry.critical ? undefined : entry.tag}
             trail={

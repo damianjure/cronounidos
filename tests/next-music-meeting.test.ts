@@ -81,3 +81,25 @@ it("si la primera no sirve, pide el resto junto y elige la primera en fecha", as
   expect(next?.id).toBe(m2.id);
   expect(c.rpc).toHaveBeenCalledTimes(3);
 });
+
+// 31/12/2026 · Recursos on a computer shows the Setlist beside the library.
+it("trae el Setlist en su orden, sin pedir nada más", async () => {
+  const m1 = meeting(1);
+  const item = (
+    songId: string,
+    title: string,
+    position: number,
+    key?: string,
+  ) => ({ songId, title, blockKey: B1, position, key });
+  const c = client([m1], {
+    [m1.id]: view({
+      items: [item(B1, "Segunda", 1), item(S1, "Primera", 0, "G")],
+    }),
+  });
+  const next = await findNextMusicMeeting(c as never, "2026-12-01");
+  expect(next?.songs).toEqual([
+    { id: S1, title: "Primera", key: "G" },
+    { id: B1, title: "Segunda", key: null },
+  ]);
+  expect(c.rpc).toHaveBeenCalledTimes(1);
+});
