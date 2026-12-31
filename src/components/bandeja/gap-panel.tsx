@@ -191,13 +191,12 @@ function Candidates({
   const [top] = free;
   const row = (person: GapPost["candidates"][number]) => {
     const state = SAID[person.state];
-    const [first = "", ...last] = person.name.split(" ");
     return (
       <li key={person.id}>
         <TeamAvatar
           team={team}
           size="sm"
-          initials={initials(first, last.at(-1) ?? "", person.name)}
+          initials={initials("", "", person.name)}
         />
         <div>
           <strong>{person.name}</strong>

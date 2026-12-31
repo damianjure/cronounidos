@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 222 abiertos: 8 en «Ahora», 6 por decidir, 130 de código, 52 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 221 abiertos: 8 en «Ahora», 6 por decidir, 129 de código, 52 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -58,7 +58,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda 8 · Equipos, personas y permisos | 13 | 13 |
 | Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
 | Tanda 10 · Música y Setlist | 7 | 4 |
-| Tanda 11 · Reuniones, calendario y escritorio | 6 | 0 |
+| Tanda 11 · Reuniones, calendario y escritorio | 5 | 0 |
 | Tanda 12 · Correo, cuenta y detalles sueltos | 14 | 0 |
 | Pedidos grandes: primero el diseño | 6 | 1 |
 
@@ -220,15 +220,14 @@ C90 sale de leer las canciones del Setlist y no las de cada actividad. C85, C86 
 
 ### Tanda 11 · Reuniones, calendario y escritorio
 
-Reuniones, Inicio y Recursos en computadora ya están (31/12/2026). Toca: `cronograma/page.tsx`, `calendar-month.tsx`, `songs-library.tsx`.
+Todas las pantallas en computadora ya están (31/12/2026), salvo lo de C119. Toca: `cronograma/page.tsx`, `calendar-month.tsx`, `songs-library.tsx`.
 
 - [ ] **C109 · Falta** · Baja · Reuniones con un filtro puesto, a 360 px: el botón «Buscar» se corta al lado de «Filtros» y «Limpiar filtros». (siete ajustes de roles, 30/12/2026)
   - Unido el 26/12/2026: Recursos es la pantalla larga que falta acortar (5025 px a 360 px el 06/12/2026), y `/administracion/historial` mide 3082 px. El detalle de la fase está en el historial.
 - [ ] **C40 · Falta** · Un mes sin reuniones no ofrece ninguna acción. (La reunión y Puestos, 04/12/2026)
 - [ ] **C140 · Falta** · Calendario: una reunión con puestos solo opcionales dice «Sin puestos» (`calendar-month.tsx`). En Personas ya se aclara cuántos opcionales hay. (La reunión y Puestos, 04/12/2026)
 - [ ] **C111 · Medir antes** · Baja · Calendario en tablet parada (820 px): dentro del día el nombre queda en «10:00 ·…» y «Sin puestos» se parte. Ya estaba. (el mes y lo que sigue, 26/12/2026) **Se cruza con** C140.
-- [ ] **C119 · Falta** · Segunda fase, escritorio (decisión del propietario: primero celular): editor con las pestañas arriba del título, al revés que sus pantallas hermanas; botón de crear en la barra superior en Inicio, Reuniones y Personas y en la página en Bandeja y Recursos; lista de Reuniones con el texto pegado al borde; Iglesia con el rótulo pegado al campo; Nueva reunión con el título a la izquierda y el contenido centrado; migas y resaltado del menú distintos en las cuatro pestañas de Administración. (pasada visual de las reglas únicas, 22/12/2026)
-- [ ] **C110 · Falta** · Baja · Administración › Iglesia: el campo «Dirección de la iglesia» no ocupa el ancho de la tarjeta, en escritorio queda pegado a su rótulo y deja un hueco grande abajo. (visto al sumar «Conectar ProDeck», 28/12/2026)
+- [ ] **C119 · A medias** · Escritorio: quedan el editor con las pestañas arriba del título, al revés que sus pantallas hermanas; Nueva reunión con el título a la izquierda y el contenido centrado; y migas y resaltado del menú distintos en las cuatro pestañas de Administración. El resto se resolvió con las pantallas en computadora (31/12/2026). (pasada visual de las reglas únicas, 22/12/2026)
 
 ### Tanda 12 · Correo, cuenta y detalles sueltos
 

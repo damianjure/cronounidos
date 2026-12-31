@@ -25,20 +25,25 @@ import type { TeamDesk } from "@/lib/team-desk-load";
 const Desk = createContext<{
   team: string;
   teamName: string;
+  /** The team as the screen names it. */
+  shown: string;
   read: TeamDesk | "failed" | null;
   meeting: DeskMeeting | "failed" | null;
-}>({ team: "", teamName: "", read: null, meeting: null });
+}>({ team: "", teamName: "", shown: "", read: null, meeting: null });
 
 /** One read of each for the whole screen; a phone never asks for them. */
 export function TeamDeskProvider({
   team,
   teamName,
+  shown,
   meetingId,
   after,
   children,
 }: {
   team: string;
   teamName: string;
+  /** The team as the screen names it. */
+  shown: string;
   meetingId: string;
   /** Day of the chosen meeting. */
   after: string;
@@ -52,7 +57,7 @@ export function TeamDeskProvider({
     wide ? `/api/reuniones/${meetingId}` : null,
   );
   return (
-    <Desk.Provider value={{ team, teamName, read, meeting }}>
+    <Desk.Provider value={{ team, teamName, shown, read, meeting }}>
       {children}
     </Desk.Provider>
   );
@@ -109,7 +114,7 @@ export function TeamBand({
   total: number;
 }) {
   const wide = useWide();
-  const { meeting: read } = useContext(Desk);
+  const { meeting: read, shown } = useContext(Desk);
   if (!wide) return null;
   const program = read && read !== "failed" ? read : null;
   return (
@@ -124,7 +129,15 @@ export function TeamBand({
             </p>
           )}
           {program && (
-            <p>{teamSentence(program.blocks, team, program.end, member)}</p>
+            <p>
+              {teamSentence(
+                program.blocks,
+                team,
+                program.end,
+                member,
+                shown || team,
+              )}
+            </p>
           )}
           {read === "failed" && <p>No se pudo cargar el programa.</p>}
         </div>

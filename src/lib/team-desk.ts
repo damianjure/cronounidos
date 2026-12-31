@@ -21,8 +21,10 @@ export function teamSentence(
   team: string,
   end: string | null,
   member: boolean,
+  /** As the screen calls it: Programa is «Coordinación» there. */
+  shown = team,
 ) {
-  const who = member ? "Tu equipo" : team;
+  const who = member ? "Tu equipo" : shown;
   const at = blocks.flatMap((b, i) => (b.teams.includes(team) ? [i] : []));
   if (!at.length) return `${who} no tiene actividades en este programa.`;
   const names = at.map((i) => blocks[i].name);

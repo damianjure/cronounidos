@@ -3,6 +3,7 @@
 /* The programme, the list of activities and the chosen one. Only drawn there. */
 .meet-desk { display: grid; gap: var(--space-5); }
 .meet-list, .meet-rows { margin: 0; padding: 0; list-style: none; }
+.meet-list > .agenda-section { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-2) var(--space-1); }
 
 @media screen and (min-width: 1024px) {
   /* The rest of the meeting reads below the two columns, never above them. */

@@ -37,7 +37,7 @@
   /* Reading and forms: Mi cuenta, Historial and Administración keep one column
      that can be read, starting where every title starts. */
   .shell:not([data-preview="mobile"]) .main:has(> .page-heading[data-narrow]) > * { max-width: 880px; }
-  .shell:not([data-preview="mobile"]) .main:has(> .page-heading[data-narrow]) > .panel.stack { max-width: 720px; }
+  .shell:not([data-preview="mobile"]) .main:has(> .page-heading[data-narrow]) > :is(.panel.stack, .panel.stack ~ details) { max-width: 720px; }
   .shell:not([data-preview="mobile"]) .main:has(> .page-heading[data-narrow]) > .panel.stack > label { display: grid; gap: var(--space-1); }
   .shell:not([data-preview="mobile"]) .main:has(> .page-heading[data-narrow]) > .panel.stack > label > input { width: 100%; }
 }

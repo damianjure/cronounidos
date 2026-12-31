@@ -299,6 +299,7 @@ export default async function MyArea({
       team={area.id}
       after={meeting.date}
       teamName={teamName}
+      shown={area.name}
       meetingId={meeting.id}
     >
       {screen}

@@ -99,3 +99,11 @@
   .shell:not([data-preview="mobile"]) .team-page-heading > .icon-button { flex: none; width: 44px; height: 44px; }
   .shell:not([data-preview="mobile"]) .main:has(> .team-page-heading) > :not(.page-heading) { max-width: 880px; }
 }
+
+/* The longest team name fits beside its three tabs. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .shell:not([data-preview="mobile"]) .main > .page-heading.team-page-heading[data-desk-heading] { gap: var(--space-2); }
+  .shell:not([data-preview="mobile"]) .team-page-heading[data-desk-heading] h1 { font-size: var(--text-lg); }
+  /* One line: beside both pickers there is no room for why every team is seen. */
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading]:has(.area-picker) > div > .muted { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

@@ -59,6 +59,10 @@ describe("the programme band of a team", () => {
     expect(teamSentence(program, "Música", "10:50", false)).toBe(
       "Música está en Alabanza (10:10), Adoración (10:20) y Cierre (10:40).",
     );
+    // Programa is called «Coordinación» on its screen.
+    expect(
+      teamSentence(program, "Multimedia", "10:50", false, "Coordinación"),
+    ).toBe("Coordinación no tiene actividades en este programa.");
     expect(teamSentence(program, "Multimedia", "10:50", true)).toBe(
       "Tu equipo no tiene actividades en este programa.",
     );
