@@ -217,6 +217,11 @@ select t.id,p.id,r.id from t,p,r,m,a;`,
   await page.getByRole("button", { name: "Mostrame", exact: true }).click();
   // Nobody has been asked yet: that step is not there, nor counted.
   await at("Recorrido: 1 de 5", "Mirá qué reunión es");
+  const meetingPicker =
+    info.project.name === "mobile-auth"
+      ? page.locator(".team-change > summary")
+      : page.getByRole("combobox", { name: "Reunión", exact: true });
+  await expect(meetingPicker).toHaveClass(/driver-active-element/);
   await next.click();
   await at("Recorrido: 2 de 5", "Cubrí los puestos vacíos");
   await next.click();

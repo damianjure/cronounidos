@@ -54,6 +54,7 @@ export async function loadContentsByMeeting(
         .eq("org_id", orgId)
         .is("parent_meeting_id", null)
         .neq("status", "cancelled")
+        .neq("status", "finished")
         .gte("date", today)
         .order("date")
         .limit(20),
@@ -63,7 +64,7 @@ export async function loadContentsByMeeting(
         .eq("org_id", orgId)
         .is("parent_meeting_id", null)
         .neq("status", "cancelled")
-        .lt("date", today)
+        .or(`date.lt.${today},status.eq.finished`)
         .order("date", { ascending: false })
         .limit(30),
       readAll(

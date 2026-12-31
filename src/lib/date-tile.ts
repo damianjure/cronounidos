@@ -18,8 +18,13 @@ export function dateTileParts(date: string, today = argentinaDate()) {
   if (days === 0) return { number: "Hoy", label: "" };
   if (days > 0)
     return { number: String(days), label: days > 1 ? "días" : "día" };
+  return calendarDateTileParts(date);
+}
+
+export function calendarDateTileParts(date: string) {
+  const day = noon(date);
   return {
-    number: String(noon(date).getUTCDate()),
-    label: month.format(noon(date)).replace(".", ""),
+    number: String(day.getUTCDate()),
+    label: month.format(day).replace(".", ""),
   };
 }

@@ -45,7 +45,7 @@ it("names the meeting and activity of each use, for «Dónde se usa»", async ()
       chain[k] = () => chain;
     chain.range = () => chain;
     chain.gt = () => chain;
-    chain.lt = () => {
+    chain.or = () => {
       past = true;
       return chain;
     };
