@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 229 abiertos: 8 en «Ahora», 6 por decidir, 135 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 228 abiertos: 8 en «Ahora», 6 por decidir, 134 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -11,7 +11,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Guía «Cómo se usa Crono US» (menú «Ayuda»): el propietario tiene que compartir la página; mientras sea privada, los testers no la pueden abrir. Le faltan tres recorridos: cargar una canción, invitar con enlace o QR y abrir el enlace público sin cuenta. (guía visual, 29/12/2026)
 - [ ] Reunión de prueba para los testers (domingo 10/1/2027, 10:00, publicada en la app real; movida el 30/12/2026 desde el 3/1). Falta asignarle un puesto a cada uno, porque un integrante sin puesto no la ve. Al terminar, cancelarla y decidir si se borran los ejemplos que se cargaron: siete funciones de equipo, dos canciones, un mensaje y un anuncio. (testers, 27/12/2026)
 - [ ] Marca propia: el logo ya está en la app (30/12/2026). Falta buscar marcas parecidas (en Argentina, en el INPI) antes de imprimir o pagar algo, y decidir si se registra. (opción 9 del lienzo de mejoras visuales, 07/12/2026; logo, 30/12/2026)
-- [ ] Volver a cargar en Supabase las plantillas `confirmation`, `invite` y `password_changed_notification`, después de fusionar «Cinco detalles de los correos»: hasta entonces esos tres correos siguen diciendo «un líder». (revisión de correos, 30/12/2026)
 - [ ] Logo en las cuentas de afuera: cambiar a mano la foto del WhatsApp de soporte y la del ingreso con Google. Hecho el 30/12/2026: la guía de «Ayuda» y las fotos de `avisos@` y `cuenta@unidos.digital`, vistas en Gmail en la computadora. Decidir además el «Logo» del PDF del programa: dice «Logo de la organización» y muestra el ícono de la app. (revisión de íconos pedida por el propietario, 30/12/2026)
 - [ ] Velocidad: medir en el celular, con sesión, la entrada a Inicio después de publicar la comprobación de sesión en paralelo. Antes de ese cambio: 2,1 a 2,5 s tras unos 5 minutos sin uso. Desde el 30/12/2026 Supabase tampoco se duerme: la medida incluye las dos mejoras. (velocidad, 27/12/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md): un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
@@ -50,16 +49,16 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda | Puntos | Con base |
 | --- | --- | --- |
 | Tanda 1 · Inicio: que diga lo que pasa | 12 | 1 |
-| Tanda 2 · Editor y publicar | 16 | 1 |
+| Tanda 2 · Editor y publicar | 15 | 1 |
 | Tanda 3 · Volver y hojas | 9 | 0 |
 | Tanda 4 · Avisar cómo salió | 9 | 0 |
 | Tanda 5 · Personas de la reunión y disponibilidad | 16 | 6 |
 | Tanda 6 · Bandeja y avisos | 10 | 7 |
-| Tanda 7 · En vivo | 6 | 2 |
+| Tanda 7 · En vivo | 7 | 2 |
 | Tanda 8 · Equipos, personas y permisos | 13 | 13 |
 | Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
 | Tanda 10 · Música y Setlist | 8 | 5 |
-| Tanda 11 · Reuniones, calendario y escritorio | 7 | 0 |
+| Tanda 11 · Reuniones, calendario y escritorio | 8 | 0 |
 | Tanda 12 · Correo, cuenta y detalles sueltos | 15 | 2 |
 | Pedidos grandes: primero el diseño | 5 | 1 |
 
@@ -95,7 +94,6 @@ Un solo pase por el editor. Al publicar y al compartir el setlist hace falta lo 
 - [ ] **C15 · Falta** · Baja · Ensayo › «Equipos invitados» ofrece el equipo propio y responde «No se pudo completar la acción.» Visto una vez. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** El selector descarta a los ya invitados, pero no al equipo dueño del ensayo (`ensayo-invitations.tsx`).
 - [ ] **C122 · Falta** · Hoja de actividad › Personas: «Pedir puestos» mide 44 px pero se ve como texto común; no parece un enlace. (segunda tanda de las reglas únicas, 22/12/2026)
 - [ ] **C123 · Falta** · Nueva reunión: la flecha de la fila de una reunión habitual es mucho más chica que las demás flechas de fila. (segunda tanda de las reglas únicas, 22/12/2026)
-- [ ] **C137 · Medir antes** · «Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo). (Textos largos, 03/12/2026)
 - [ ] **C3 · Medir antes** · Para quien no publica, la primera pantalla del editor no muestra actividades. (pasada por el cronograma, 12/12/2026) **Se cruza con** C43.
 - [ ] **C16 · Medir antes** · Baja · Actividad › Canciones: el buscador fijo tapa a medias las filas al desplazar. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** No se encontró un buscador fijo en esa pestaña: reproducirlo antes de tocar.
 - [ ] **C33 · Falta** · Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026) **Decidido 30/12/2026:** Sí: solo cuando falla el guardado, un aviso fijo abajo con «Reintentar». Si todo va bien no aparece nada.
