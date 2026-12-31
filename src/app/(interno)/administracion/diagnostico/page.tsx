@@ -6,6 +6,7 @@ import {
   mailBlockedSentence,
   type MailProviderStatus,
 } from "@/lib/mail/provider-status";
+import { loadMailProblems, mailProblemText } from "@/lib/mail/problems";
 import { diagnosticEvents } from "@/lib/diagnostics";
 import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 const zone = ARGENTINA_ZONE;
@@ -145,12 +146,13 @@ export default async function DiagnosticBacklog({
   if (!access) return null;
   const requested = Number((await searchParams).dias);
   const days = periods.find((p) => p === requested) ?? 7;
-  const [{ data, error }, mail] = await Promise.all([
+  const [{ data, error }, mail, problems] = await Promise.all([
     access.client.rpc("diagnostic_backlog", {
       p_org: access.orgId,
       p_days: days,
     }),
     loadMailProviderStatus(access.client, access.orgId),
+    loadMailProblems(access.client, access.orgId),
   ]);
   const parsed = error ? null : backlog.safeParse(data);
   const result = parsed?.success ? parsed.data : null;
@@ -199,6 +201,33 @@ export default async function DiagnosticBacklog({
           )}
         </ul>
       </section>
+      {!problems && !!(mail?.failed || mail?.review) && (
+        <p className="notice error" role="alert">
+          No se pudo cargar la lista de correos con problema.
+        </p>
+      )}
+      {!!problems?.length && (
+        <details className="panel">
+          <summary>Correos con problema ({problems.length})</summary>
+          <p className="muted">
+            La app no los vuelve a mandar: si hace falta, avisale a la persona.
+            {!!mail &&
+              mail.failed + mail.review > problems.length &&
+              ` Son los ${problems.length} más nuevos.`}
+          </p>
+          <ul className="member-list">
+            {problems.map((row, i) => {
+              const text = mailProblemText(row);
+              return (
+                <li key={i}>
+                  <div>{`${text.what} · ${text.who}`}</div>
+                  <div className="muted">{`${text.why} · ${moment(row.at).replace(" ", "\u00a0")}`}</div>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
       {result && (
         <>
           <details className="panel report-table">

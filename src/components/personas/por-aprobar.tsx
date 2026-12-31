@@ -1,14 +1,9 @@
 import Link from "next/link";
-import { ConfirmForm } from "@/components/confirm-form";
-import { SubmitButton } from "@/components/submit-button";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { PersonRequestInbox } from "@/components/personas/person-request-inbox";
-import { suspendMember } from "@/app/(interno)/administracion/actions";
+import { RejectAccount } from "@/components/personas/reject-account";
 import { fichaPath } from "@/lib/personas-tabs";
 import type { PendingAccount, PorAprobarData } from "@/lib/por-aprobar";
-
-const REJECT_NOTE =
-  "La cuenta queda sin acceso. Podés volver a aprobarla más adelante desde su ficha.";
 
 function AccountRow({
   account,
@@ -31,31 +26,19 @@ function AccountRow({
           Revisar
         </Link>
         {reject && (
-          <ConfirmForm
-            action={suspendMember}
-            confirm={{
-              title: `¿Rechazar a ${account.name}?`,
-              description: REJECT_NOTE,
-              confirmLabel: "Rechazar",
-            }}
-          >
-            <input type="hidden" name="orgId" value={orgId} />
-            <input type="hidden" name="userId" value={account.userId} />
-            <input
-              type="hidden"
-              name="ret"
-              value="/personas?view=por-aprobar"
-            />
-            <SubmitButton variant="outline">Rechazar</SubmitButton>
-          </ConfirmForm>
+          <RejectAccount
+            orgId={orgId}
+            userId={account.userId}
+            name={account.name}
+          />
         )}
       </div>
     </li>
   );
 }
 
-// «Por aprobar»: the first door in. «Revisar» opens the ficha, where the person
-// of the directory and the team are chosen and the access is approved.
+// «Por aprobar»: the first door in. «Revisar» opens the ficha, where the team is
+// chosen and the access is approved.
 export function PorAprobar({
   data,
   orgId,

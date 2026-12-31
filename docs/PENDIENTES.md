@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 228 abiertos: 8 en «Ahora», 6 por decidir, 134 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 223 abiertos: 8 en «Ahora», 6 por decidir, 131 de código, 52 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -44,7 +44,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 
 - **Falta:** no está en el código. **A medias:** una parte ya está; el cotejo dice qué queda. **Medir antes:** no se puede saber leyendo; reproducirlo o medirlo primero.
 - **Base:** necesita una migración. Dentro de una tanda van aparte de los cambios de pantalla, y las que cambian permisos pasan por `rls-reviewer`.
-- El número (C1 a C160) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C161.
+- El número (C1 a C161) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C162.
 
 | Tanda | Puntos | Con base |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
 | Tanda 10 · Música y Setlist | 8 | 5 |
 | Tanda 11 · Reuniones, calendario y escritorio | 8 | 0 |
-| Tanda 12 · Correo, cuenta y detalles sueltos | 15 | 2 |
+| Tanda 12 · Correo, cuenta y detalles sueltos | 14 | 0 |
 | Pedidos grandes: primero el diseño | 5 | 1 |
 
 ### Tanda 1 · Inicio: que diga lo que pasa
@@ -234,10 +234,8 @@ Reuniones, Inicio y Recursos en computadora ya están (31/12/2026). Toca: `crono
 
 ### Tanda 12 · Correo, cuenta y detalles sueltos
 
-No se cruzan con las demás: sirven para completar una tanda corta. C153 va en dos pasos: primero el código, después la migración. Toca: estilos, correo, Diagnóstico.
+No se cruzan con las demás: sirven para completar una tanda corta. Toca: estilos, correo, Diagnóstico.
 
-- [ ] **C153 · Falta · base** · Media · El correo «Alguien se bajó» dice «no puede» también cuando la persona salió del equipo; el aviso de la app ya lo distingue. El envío rechaza campos nuevos: primero va el código y después la migración (origen: arreglos antes de testers, 23/12/2026).
-- [ ] **C154 · Falta · base** · Media · Administración › Diagnóstico muestra cuántos correos hay fallidos y en revisión, pero no cuáles (hoy, solo la consulta de `docs/EMAIL.md`): sumar la lista, sin direcciones, y cómo reenviar uno. (auditoría general, 22/12/2026; el conteo se sumó el 22/12/2026)
 - [ ] **C160 · Falta** · Baja · Sin sesión, las pantallas de cuenta piden igual los números de la Bandeja y reciben un 401: un pedido de más, que no se ve. (ingreso nuevo, 28/12/2026)
 - [ ] **C147 · Falta** · Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material. (Recorrido como usuario, 20/12/2026)
 - [ ] **C132 · A medias** · La misma cosa se llama «Cronograma», «Programa» y «Vista del cronograma»; y el equipo se nombra «Programa» y «Coordinación»: el renombre a «Coordinación» es parcial, solo cambia la etiqueta en algunos lugares (`program-invites.ts:25`) y `teams.name` sigue «Programa» en las migraciones (verificado 05/12/2026). La pantalla ya se llama «Reuniones», pero «Cronograma» sigue en el título de la pestaña del navegador y en «Buscala en Cronograma.» (29/12/2026). (La reunión y Puestos, 04/12/2026; antes también en «Renombrar «Programa» a «Coordinación»», h:393, y en «Visual o de texto», 14/12/2026) **Cotejo 30/12/2026:** El título de la pestaña y «Buscala en Reuniones» ya están; queda «Programa» o «Coordinación» como nombre del equipo.
@@ -250,6 +248,7 @@ No se cruzan con las demás: sirven para completar una tanda corta. C153 va en d
 - [ ] **C9 · Medir antes** · Baja · Completar perfil: «Tus equipos» queda pegado al botón «Guardar y continuar». (recorrido de las nueve fichas, 29/12/2026)
 - [ ] **C13 · Medir antes** · Baja · Espacios fuera de regla a 360 px, de antes de esta tanda: 32 px después de las pestañas de Contenidos (`section-tabs`), 16 px en las pestañas de la reunión (`reunion-moments`) y 16 px en En vivo (`live-layout`). (recorrido de las nueve fichas, 29/12/2026)
 - [ ] **C30 · Medir antes** · Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px. (recorrido final por rol, 23/12/2026)
+- [ ] **C161 · Por decidir** · Baja · Diagnóstico lista los correos con problema, pero no permite reenviar uno. Decidir si hace falta: un reenvío puede duplicar un correo que sí salió. (lista de correos con problema, 30/12/2026)
 - [ ] **C105 · A medias** · Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión) **Cotejo 30/12/2026:** Solo la usa una prueba.
 - [ ] **C152 · Falta** · Baja · «Sonido» y «Sonido Stream» llevan el mismo ícono (`team-dot.tsx`): se distinguen por el color y el nombre. (diseño Tinta, 29/12/2026) **Decidido 30/12/2026:** Sonido pasa a perillas de consola (`SlidersVertical`) y Sonido Stream a auricular con micrófono (`Headset`). Elegidos sobre boceto.
 
@@ -309,7 +308,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Siete ajustes de roles: con cuentas reales, un Responsable abre un borrador, el Pastor ve el setlist compartido y un integrante entra a Recursos. (siete ajustes de roles, 30/12/2026)
 - [ ] Ingreso «Tu lugar»: entrar con una cuenta real, con contraseña y con Google hasta el final, y verlo en el teléfono con la letra del sistema grande y el teclado abierto. Con Google ya entró el propietario (30/12/2026); falta una cuenta nueva y con contraseña. (ingreso nuevo, 28/12/2026)
 - [ ] ProDeck: la lectura de Crono US ya está instalada en la Mac del propietario (28/12/2026); falta crear la clave en Administración › Iglesia, ver el orden y el bloque en vivo en la cabina y medir cuánto tarda en producción. (lectura para ProDeck, 28/12/2026)
-- [ ] Probar una invitación por correo real de punta a punta en `/registro` (la plantilla quedó pegada en el Supabase real el 21/12/2026). (Pasada F1, 18/11/2026)
 - [ ] Probar en producción el alta con aprobación (#410) de punta a punta: que un Responsable (no admin) pida una persona y Administración la apruebe y la rechace. El 12/12/2026 ya se comprobó sin guardar nada: ingreso, vista de lectura (responsables y canciones) y editor sobre un borrador; no había pedidos pendientes. (cierre y prueba en producción, 12/12/2026)
 - [ ] Autor de las 326 canciones importadas con «Crédito pendiente»: completar desde `Creditos.csv` cuando se verifique. (importación del repertorio, 11/12/2026)
 - [ ] Probar con una casilla real «cambió la fecha», «te sacaron» y «alguien se bajó», y los que nadie vio llegar desde el 21/12/2026: programa enviado a revisión y devuelto, aviso al Responsable al publicar, «No puedo» de un equipo sin Responsable y «Tu invitación vence», con su botón «Aceptar invitación». (UX por rol, 13/12/2026; correos y avisos, 21/12/2026)
@@ -337,7 +335,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 - [ ] Confirmar en Brevo qué código devuelve cuando se acaba el crédito: la app frena la cola con 401, 402 y 403 sin haberlo visto en un caso real. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Supabase real, «Max rows» (Project Settings › API): confirmar que es 1000. Con un valor menor, las listas largas seguirían cortadas sin aviso (`PAGE_SIZE` en `src/lib/read-all.ts`). (deuda técnica, 24/12/2026)
-- [ ] Supabase real: confirmar que corre el borrado diario de los registros de correo de más de 90 días. (retención de correos, 22/12/2026)
 - [ ] Baja · Brevo: borrar las dos plantillas inactivas «Prueba logo», que se usaron para probar los remitentes. (remitentes con logo, 30/12/2026)
 
 ## Pruebas y deuda técnica
@@ -373,6 +370,7 @@ Decidido el 15/12/2026: lo que solo importa al sumar una segunda iglesia queda p
 
 - [ ] Baja · `accessContext.membership` no filtra por organización (baja, aviso de la revisión): sin acotar a ACCESS_REQUEST_ORG_SLUG. (h:640) (Arreglos antes de seguir con el teléfono, 18/11/2026)
   - Unido el 26/12/2026: la lectura de avisos tampoco filtra por iglesia; quien esté en dos vería los suyos de ambas.
+  - Unido el 31/12/2026: «Correos con problema» (Diagnóstico) tampoco separa por iglesia: el Admin de una vería los correos fallidos de alguien que está en dos, sin direcciones ni contenido. El propietario decidió no hacerlo ahora.
   - Repetido en otra sección: (ownMembership sin org; baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, aplicada en producción). (h:788) (Verificación contra el código, 20/11/2026)
 - [ ] Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14): ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace antes de sumar una segunda iglesia; con una sola no protege a nadie. (h:168) (primera carga 12/11/2026, §4)
 
