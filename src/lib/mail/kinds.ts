@@ -460,7 +460,7 @@ const meetingReminder: MailKind = {
     const place = p.place?.join(", ");
     const mates = p.with ? listed(p.with) : undefined;
     const rows = [
-      ...(place ? [{ label: "Tu lugar", value: place }] : []),
+      ...(place ? [{ label: "Tu puesto", value: place }] : []),
       ...(mates ? [{ label: "Con vos", value: mates }] : []),
     ];
     const missing = p.missing ?? [];
@@ -547,7 +547,8 @@ const assignmentNoAnswer: MailKind = {
     const since = `desde hace ${p.days} ${p.days === 1 ? "día" : "días"}`;
     const waiting = `${p.planner ? `${p.planner} espera` : "Esperan"} tu respuesta ${since}`;
     const rows = [
-      ...(p.place ? [{ label: "Tu lugar", value: p.place }] : []),
+      { label: "Reunión", value: p.title },
+      ...(p.place ? [{ label: "Tu puesto", value: p.place }] : []),
       ...(p.time ? [{ label: "Empieza", value: p.time }] : []),
     ];
     const answer = `${origin}/bandeja?tab=responder&meeting=${p.meetingId}`;
@@ -555,10 +556,10 @@ const assignmentNoAnswer: MailKind = {
     const footer =
       "Llega una sola vez, 3 días después de asignarte, si no respondiste.";
     return {
-      subject: `¿Podés el ${lower(date)}?`,
+      subject: about("¿Podés?", p.title, p.date),
       text: [
         "¿Podés?",
-        `${date} · ${p.title}`,
+        date,
         waiting,
         ...rows.map((r) => `${r.label}: ${r.value}`),
         "",
@@ -575,7 +576,7 @@ const assignmentNoAnswer: MailKind = {
         subtitle: date,
         blocks: [
           { kind: "p", text: waiting, strong: true },
-          ...(rows.length ? [{ kind: "rows" as const, rows }] : []),
+          { kind: "rows", rows },
         ],
         action: { kind: "button", label: "Sí, puedo", href: answer },
         secondary: { label: "No puedo", href: answer },
@@ -918,7 +919,7 @@ const week: MailKind = {
     const line = [
       ...(turnsCount ? [count(turnsCount, "reunión", "reuniones")] : []),
       ...(openCount
-        ? [count(openCount, "lugar sin cubrir", "lugares sin cubrir")]
+        ? [count(openCount, "puesto sin cubrir", "puestos sin cubrir")]
         : []),
       ...(people
         ? [count(people, "persona sin responder", "personas sin responder")]
@@ -941,7 +942,7 @@ const week: MailKind = {
         ? [
             openCount === 1
               ? `Falta quién haga ${open[0].role} el ${weekday(open[0].date)}.`
-              : `Faltan ${openCount} lugares por cubrir.`,
+              : `Faltan ${openCount} puestos por cubrir.`,
           ]
         : []),
       ...(waiting ? [didNot] : []),
@@ -1093,19 +1094,19 @@ const teamPublished: MailKind = {
       },
       open
         ? { label: "Sin cubrir", value: more(roles, open - p.open.length) }
-        : { label: "Lugares", value: people ? "equipo completo" : "Ninguno" },
+        : { label: "Puestos", value: people ? "equipo completo" : "Ninguno" },
     ];
     const summary =
       people || open
         ? [
             count(people, "persona", "personas"),
             open
-              ? count(open, "lugar sin cubrir", "lugares sin cubrir")
+              ? count(open, "puesto sin cubrir", "puestos sin cubrir")
               : "equipo completo",
           ].join(" · ")
         : "sin personas ni puestos";
     const action = {
-      label: open ? "Cubrir los lugares" : "Ver el equipo",
+      label: open ? "Cubrir los puestos" : "Ver el equipo",
       href: `${origin}/cronograma/${p.meetingId}/personas`,
     };
     const footer = `Te llega porque sos Responsable de ${p.team}.`;
