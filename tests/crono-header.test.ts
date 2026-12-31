@@ -20,6 +20,7 @@ vi.mock("@/app/(interno)/cronograma/actions", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 import Schedule from "../src/app/(interno)/cronograma/page";
 import {
@@ -485,7 +486,19 @@ describe("caras en la tarjeta", () => {
       const html = await render();
       expect(html).toContain("Reunión general");
       expect(html).not.toContain('class="team-summary"');
+      // «Sin puestos» is only said when it was read, never for a failure.
+      expect(html.includes("Sin puestos")).toBe(posts !== "error");
     }
+  });
+
+  it("con puestos y nadie asignado cuenta igual, aunque la base no dé personas", async () => {
+    setup({
+      canEdit: true,
+      rows: [row()],
+      confirmations: { [A]: "error" },
+      posts: [{ status: null, priority: "required" }],
+    });
+    expect(await render()).toContain("<strong>0 de 1</strong>");
   });
 
   it("no hay caras en el historial ni en reuniones canceladas", async () => {

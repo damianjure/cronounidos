@@ -18,8 +18,8 @@ export function ScheduleFilterRow({
   search: ReactNode;
   /** A search or a status filter is applied. */
   active: boolean;
-  /** The pills and the calendar link of the row. */
-  children: [ReactNode, ReactNode];
+  /** The pills of the row. */
+  children: ReactNode;
 }) {
   const [toggled, setToggled] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -29,11 +29,10 @@ export function ScheduleFilterRow({
     // Inside the tap, so phones bring up the keyboard.
     panel.current?.querySelector<HTMLInputElement>('input[name="q"]')?.focus();
   };
-  const [views, calendar] = children;
   return (
     <>
       <div className="schedule-views">
-        {views}
+        {children}
         {search && (
           <button
             type="button"
@@ -44,10 +43,8 @@ export function ScheduleFilterRow({
             onClick={press}
           >
             <Search size={20} aria-hidden="true" />
-            <span className="schedule-search-word">Buscar</span>
           </button>
         )}
-        {calendar}
       </div>
       <div
         id="schedule-search"

@@ -344,9 +344,6 @@ describe("the page", () => {
     expect(list.indexOf("R2")).toBeLessThan(list.indexOf("R1"));
     expect(words(list)).toContain("Te toca: Guitarra · Música");
     expect(cell(html, "2099-01-10")).toContain('data-mine="true"');
-    expect(html.indexOf('class="calendar-grid"')).toBeLessThan(
-      html.indexOf('aria-label="Cobertura del mes"'),
-    );
     expect(html).not.toContain("No pudimos marcar");
   });
   it("marks the past days you served, as the calendar read tells it", async () => {

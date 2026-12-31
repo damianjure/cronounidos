@@ -148,6 +148,7 @@ Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen, y cinco 
 | Rol | Tamaño / peso | Uso |
 |---|---|---|
 | Título de pantalla | 28/700 (36 desde 768 px) | Uno por pantalla |
+| Nombre de la reunión | 28/700 | En su página, a todo ancho, y en el panel de Reuniones en computadora |
 | Título de sección | 18/800 | Sobre el fondo, con el total o la acción a la derecha |
 | Título de tarjeta | 16/700 | El primer título dentro de una tarjeta |
 | Título de estado vacío | 18/800 | Igual que el de sección |

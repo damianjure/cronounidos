@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 231 abiertos: 8 en «Ahora», 6 por decidir, 137 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 229 abiertos: 8 en «Ahora», 6 por decidir, 135 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -16,7 +16,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Velocidad: medir en el celular, con sesión, la entrada a Inicio después de publicar la comprobación de sesión en paralelo. Antes de ese cambio: 2,1 a 2,5 s tras unos 5 minutos sin uso. Desde el 30/12/2026 Supabase tampoco se duerme: la medida incluye las dos mejoras. (velocidad, 27/12/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md): un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
 - [ ] Seguir con lo que encontró la pasada en el celular: los cinco puntos de prioridad alta están hechos (25/12/2026) y quedan los de prioridad media y baja, repartidos en las tandas (C15 a C22). Falta ver los cinco en un teléfono real, sobre todo el teclado. Resultado: [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado). (pasada en el celular, 25/12/2026)
-- [ ] Rediseño de escritorio, punto 7: Cronograma como tabla compacta (fecha, reunión, estado, confirmados, ⋯) con la Table de shadcn. Es lo próximo a construir, después de la pasada en el celular (decisión del propietario, 25/12/2026); siguen el 8 (Recursos) y el 9 (Inicio en dos columnas), en la tanda 11 (C133 y C145). (Rediseño de escritorio, 07/12/2026) **Cotejo 30/12/2026:** falta entero; hoy es una lista y la app todavía no tiene la Table. **30/12/2026:** revisadas Reuniones, Recursos e Inicio en la computadora; los primeros bocetos de los puntos 7, 8 y 9 no le gustaron al propietario («como haber estirado un celular»); segunda vuelta mostrada, espera su respuesta.
+- [ ] Rediseño de escritorio: **Reuniones ya está construida** (30/12/2026, [DECISIONS](DECISIONS.md#reuniones-en-computadora--30122026)); reemplaza a la tabla del punto 7. Siguen, en este orden, Inicio en dos columnas (C145) y Recursos (C133), según la segunda vuelta de bocetos que el propietario aceptó. (Rediseño de escritorio, 07/12/2026)
 
 ## Por decidir (tuyo)
 
@@ -59,7 +59,7 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda 8 · Equipos, personas y permisos | 13 | 13 |
 | Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
 | Tanda 10 · Música y Setlist | 8 | 5 |
-| Tanda 11 · Reuniones, calendario y escritorio | 9 | 0 |
+| Tanda 11 · Reuniones, calendario y escritorio | 7 | 0 |
 | Tanda 12 · Correo, cuenta y detalles sueltos | 15 | 2 |
 | Pedidos grandes: primero el diseño | 5 | 1 |
 
@@ -224,19 +224,17 @@ C88 y C90 salen de lo mismo: leer las canciones del Setlist y no las de cada act
 
 ### Tanda 11 · Reuniones, calendario y escritorio
 
-Arranca con la tabla de Reuniones (punto 7, en «Ahora»): C109 toca el mismo archivo y C133 usa la misma tabla. Después, el resto del escritorio. Toca: `cronograma/page.tsx`, `calendar-month.tsx`, `songs-library.tsx`.
+Reuniones en computadora ya está (30/12/2026); C109 toca el mismo archivo. Después, el resto del escritorio. Toca: `cronograma/page.tsx`, `calendar-month.tsx`, `songs-library.tsx`.
 
 - [ ] **C109 · Falta** · Baja · Reuniones con un filtro puesto, a 360 px: el botón «Buscar» se corta al lado de «Filtros» y «Limpiar filtros». (siete ajustes de roles, 30/12/2026) **Se cruza con** C133.
 - [ ] **C133 · A medias** · 8. Recursos: búsqueda, Filtros y Agregar en una barra; canciones en tabla. Los formularios ya se montan al abrir la ficha en la copia local (14/12/2026, ver [STATUS-HISTORIAL](STATUS-HISTORIAL.md#rendimiento-de-la-ficha-de-canciones-14122026)). Por qué primero: sigue al 7; está aprobado y medido (4.001 elementos en Recursos). (Rediseño de escritorio, 07/12/2026) **Cotejo 30/12/2026:** Canciones ya muestra de a 10; faltan la barra única y la tabla. **Se cruza con** C109.
   - Unido el 26/12/2026: Recursos es la pantalla larga que falta acortar (5025 px a 360 px el 06/12/2026), y `/administracion/historial` mide 3082 px. El detalle de la fase está en el historial.
-- [ ] **C162 · Falta** · Reuniones no muestra confirmados en una reunión con gente asignada: en la copia local, «Domingo con cambios» tiene 20 asignaciones (19 sin responder) y la lista del Admin no dice nada. `faceSummary` cuenta solo puestos obligatorios y sin ellos no devuelve cuenta; **Causa (30/12/2026):** asignar gente desde una actividad del programa no crea un puesto, así que también puede pasar con reuniones reales. Falta mostrar «Sin puestos» en lugar de nada. (revisión de escritorio, 30/12/2026) **Se cruza con** C118.
 - [ ] **C40 · Falta** · Un mes sin reuniones no ofrece ninguna acción. (La reunión y Puestos, 04/12/2026)
 - [ ] **C140 · Falta** · Calendario: una reunión con puestos solo opcionales dice «Sin puestos» (`calendar-month.tsx`). En Personas ya se aclara cuántos opcionales hay. (La reunión y Puestos, 04/12/2026)
 - [ ] **C111 · Medir antes** · Baja · Calendario en tablet parada (820 px): dentro del día el nombre queda en «10:00 ·…» y «Sin puestos» se parte. Ya estaba. (el mes y lo que sigue, 26/12/2026) **Se cruza con** C140.
 - [ ] **C119 · Falta** · Segunda fase, escritorio (decisión del propietario: primero celular): editor con las pestañas arriba del título, al revés que sus pantallas hermanas; botón de crear en la barra superior en Inicio, Reuniones y Personas y en la página en Bandeja y Recursos; lista de Reuniones con el texto pegado al borde; Iglesia con el rótulo pegado al campo; Nueva reunión con el título a la izquierda y el contenido centrado; migas y resaltado del menú distintos en las cuatro pestañas de Administración. (pasada visual de las reglas únicas, 22/12/2026)
 - [ ] **C110 · Falta** · Baja · Administración › Iglesia: el campo «Dirección de la iglesia» no ocupa el ancho de la tarjeta, en escritorio queda pegado a su rótulo y deja un hueco grande abajo. (visto al sumar «Conectar ProDeck», 28/12/2026)
 - [ ] **C145 · Falta** · Baja · 9. Inicio en dos columnas: Ahora y Para vos a la izquierda, Después a la derecha. Por qué primero: último punto aprobado del rediseño de escritorio. Nota 15/12/2026: es V06, que el propietario dejó para después (14/12/2026). (Rediseño de escritorio, 07/12/2026) **Se cruza con** C125.
-- [ ] **C118 · Falta** · Calendario, Lista y Cobertura: el cambio entre las tres se muestra de tres maneras (pestañas en Calendario, un ícono en la lista, pestañas «Calendario · Cobertura» en Cobertura). Falta decidir una sola. (pasada visual de las reglas únicas, 22/12/2026) **Se cruza con** C40. **Decidido 30/12/2026, sobre boceto:** Las mismas pestañas en las tres, «Lista · Calendario · Cobertura», bajo el título; Cobertura solo para quien ya la ve. En la lista, «Buscar» pasa a una lupa al final de esa fila y se va el ícono de calendario: en el boceto a 360 px la primera reunión baja 24 px (con «Buscar» a la vista bajaba 64).
 
 ### Tanda 12 · Correo, cuenta y detalles sueltos
 

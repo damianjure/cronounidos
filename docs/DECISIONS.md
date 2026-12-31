@@ -1,5 +1,18 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Reuniones en computadora — 30/12/2026
+
+El propietario rechazó los primeros bocetos («como haber estirado un celular») y aceptó la segunda vuelta: «Empezar por uniones, suaviza apenas el fucsia y […] en el programa donde estoy yo […] aparezca una referencia […] que no sea muy invasivo, pero que se note.»
+
+- **Elegir a la izquierda, trabajar a la derecha.** Desde 1024 px, la lista queda al costado y la reunión elegida se ve entera al lado, sin entrar y volver.
+- **El programa se dibuja como tiempo:** cada actividad ocupa lo que dura, con el color de su equipo. En la lista, la misma tira en chico.
+- **«Vos»:** una línea fina blanca sobre las actividades propias. Si el puesto es de toda la reunión, la línea la cruza entera y lo dice.
+- **Fucsia más suave** solo en estas tiras; en el celular y en En vivo no cambia.
+- **Quien planifica** ve los puestos por equipo y qué falta, cada cosa con su botón. **Los demás** ven el programa y su parte. Nadie ve algo que no viera ya en la página de la reunión.
+- **Las tres vistas, iguales en las tres pantallas:** «Lista · Calendario · Cobertura»; Cobertura, solo para quien ya la veía. Se van el ícono de calendario de la lista y «Cobertura del mes».
+- **«Sin puestos»** se dice en la lista en lugar de no decir nada.
+- **En el celular** la lista no cambia, salvo las pestañas y la lupa sin texto.
+
 ## Logo de Crono US — 30/12/2026
 
 El propietario eligió «Ya viene» entre las rondas de `logo-sencillo` («Me gusta el Outfit y me gusta la número 2») y aprobó el antes y después («Construilo así»).
