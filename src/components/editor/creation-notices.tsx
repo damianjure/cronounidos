@@ -132,13 +132,15 @@ export function PastDueChoice({
 export function DayProgramNotice({ offer }: { offer: DayOffer | null }) {
   if (!offer) return null;
   return (
-    <div className="notice" role="status" data-day-offer={offer.kind}>
+    <div className="notice same-day" role="status" data-day-offer={offer.kind}>
       <strong>{offer.heading}</strong>
       <p>«{offer.title}»</p>
-      <Link className="button button-outline" href={offer.href}>
-        {offer.action}
-      </Link>
-      <small>{offer.hint}</small>
+      <p>{offer.hint}</p>
+      <div className="same-day-actions">
+        <Link className="button button-outline" href={offer.href}>
+          {offer.action}
+        </Link>
+      </div>
     </div>
   );
 }
