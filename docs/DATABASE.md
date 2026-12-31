@@ -417,6 +417,11 @@ Dan las mismas respuestas con menos trabajo. No cambian tablas, políticas ni da
 - `private.request_notices_on_leave()` borra los avisos de pedidos de quien ya no puede abrir la reunión privada de un equipo. La llaman disparadores diferidos en `assignments`, `block_participants`, `meeting_groups`, `team_memberships` y `profiles`. Al guardar un programa las participaciones se borran y se vuelven a escribir: solo cuenta el acceso que queda al final. Una cuenta suspendida los conserva hasta volver.
 - Ninguna de las dos toca, al aplicarse, datos guardados.
 
+## Correos con problema (migración `20270218141800`, 30/12/2026)
+
+- `public.mail_problems(p_org)`: los correos `failed` y `review` de las tres colas, hasta 50, del más nuevo al más viejo. Mira los mismos que cuenta `public.mail_provider_status` y tiene la misma puerta: solo Admin. Devuelve tipo, estado, motivo, nombre de la persona y fecha; nunca la dirección, el título de una reunión ni el contenido.
+- Solo lee. Pruebas: `tests/integration/mail-provider-block.test.ts`.
+
 ## Siete ajustes de roles (migración `20270218141700`, 30/12/2026, aplicada al Supabase real)
 
 - `public.led_drafts(p_org)` y `public.led_draft(p_meeting)`: los borradores generales que nunca se publicaron, para un Responsable de equipo. La segunda arma el programa sin notas, campos, canciones ni recursos, y sin el nombre de un predicador oculto. La tabla `meetings` sigue sin mostrarle esas filas.

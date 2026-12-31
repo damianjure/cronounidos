@@ -7,6 +7,8 @@ vi.mock("next/navigation", () => ({
     throw new Error("404");
   }),
 }));
+import { MAIL_KINDS } from "@/lib/mail/kinds";
+import { mailProblemText } from "@/lib/mail/problems";
 import Diagnostics from "../src/app/(interno)/administracion/diagnostico/page";
 const backlog = {
   errors: [
@@ -158,4 +160,78 @@ it("says mail has nothing failed and no block, or that it could not be read", as
   );
   withMail(null);
   expect(await render()).toContain("Correo: no se pudo leer el estado");
+});
+
+const withProblems = (status: unknown, problems: unknown) =>
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : name === "mail_provider_status"
+        ? { data: status, error: null }
+        : name === "mail_problems"
+          ? problems === null
+            ? { data: null, error: { message: "x" } }
+            : { data: problems, error: null }
+          : { data: backlog, error: null },
+  );
+
+it("lists which mails had a problem: what, for whom, why and when", async () => {
+  withProblems({ ...mail, failed: 1, review: 1 }, [
+    {
+      kind: "team_left_posts",
+      status: "review",
+      reason: "content_error",
+      person: "Ana Ficticia",
+      at: "2026-12-22T17:20:00Z",
+    },
+    {
+      kind: "a_kind_from_later",
+      status: "failed",
+      reason: "a_reason_from_later",
+      person: null,
+      at: "2026-12-21T17:20:00Z",
+    },
+  ]);
+  const html = await render();
+  expect(m.rpc).toHaveBeenCalledWith("mail_problems", { p_org: "org" });
+  expect(html).toContain("Correos con problema (2)");
+  expect(html).toContain(
+    '<div>Alguien dejó el equipo · Ana Ficticia</div><div class="muted">En revisión: no se pudo armar el texto · 22/12,\u00a014:20</div>',
+  );
+  // A kind or a reason the app does not know yet still shows.
+  expect(html).toContain(
+    '<div>Otro correo · —</div><div class="muted">Fallido · 21/12,\u00a014:20</div>',
+  );
+  expect(html).not.toContain("a_reason_from_later");
+});
+
+it("says the list is cut when more mails failed than it brings", async () => {
+  withProblems({ ...mail, failed: 60 }, Array(50).fill(problem));
+  expect(await render()).toContain("Son los 50 más nuevos.");
+  withProblems({ ...mail, failed: 1 }, [problem]);
+  expect(await render()).not.toContain("más nuevos");
+});
+
+it("has no mail list with nothing to show, and says so when it cannot be read", async () => {
+  withProblems(mail, []);
+  expect(await render()).not.toContain("Correos con problema");
+  withProblems({ ...mail, failed: 1 }, null);
+  expect(await render()).toContain(
+    "No se pudo cargar la lista de correos con problema.",
+  );
+  // Nothing failed: a list that cannot be read is not worth a warning.
+  withProblems(mail, null);
+  expect(await render()).not.toContain("correos con problema");
+});
+
+const problem = {
+  kind: "week",
+  status: "failed" as const,
+  reason: null,
+  person: null,
+  at: "2026-12-21T17:20:00Z",
+};
+it("words every mail kind that the app sends", () => {
+  for (const kind of Object.keys(MAIL_KINDS))
+    expect(mailProblemText({ ...problem, kind }).what).not.toBe("Otro correo");
 });

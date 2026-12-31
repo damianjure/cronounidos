@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 247 abiertos: 8 en «Ahora», 3 por decidir, 160 de código, 50 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 244 abiertos: 8 en «Ahora», 3 por decidir, 159 de código, 48 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 29/12/2026 pasaron al historial los terminados y se cotejó con el diseño publicado lo que Tinta y En vivo pudieron resolver; los demás no se volvieron a revisar desde el 26/12/2026. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -227,8 +227,7 @@ Origen de todos: recorrido final por rol del 23/12/2026, revisado por dos jueces
 
 ### Correos y cuenta (8)
 
-- [ ] Media · El correo «Alguien se bajó» dice «no puede» también cuando la persona salió del equipo; el aviso de la app ya lo distingue. El envío rechaza campos nuevos: primero va el código y después la migración (origen: arreglos antes de testers, 23/12/2026).
-- [ ] Media · Administración › Diagnóstico muestra cuántos correos hay fallidos y en revisión, pero no cuáles (hoy, solo la consulta de `docs/EMAIL.md`): sumar la lista, sin direcciones, y cómo reenviar uno. (auditoría general, 22/12/2026; el conteo se sumó el 22/12/2026)
+- [ ] Baja · Diagnóstico lista los correos con problema, pero no permite reenviar uno. Decidir si hace falta: un reenvío puede duplicar un correo que sí salió. (lista de correos con problema, 30/12/2026)
 - [ ] Baja · Inicio, aviso de correo frenado: «Ver diagnóstico» es un enlace dentro del texto, de menos de 44 px de alto; pasarlo a fila entera o botón, como pide el estándar para Inicio. (captura a 360 px, 22/12/2026)
 - [ ] Baja · «Pedir días»: después de enviar, el mes elegido vuelve al siguiente; si se pidió otro, «ese mes» queda junto a un mes que no es. (prueba en pantalla, 22/12/2026)
 - [ ] Probar el primer aviso real que manda la app desde «Crono US <avisos@unidos.digital>» (por ejemplo, publicar una reunión con alguien asignado) y que llegue a la bandeja de entrada. `cuenta@unidos.digital` ya se probó el 21/12/2026 con «Olvidé mi contraseña». (remitentes en unidos.digital, 21/12/2026)
@@ -281,7 +280,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Siete ajustes de roles: con cuentas reales, un Responsable abre un borrador, el Pastor ve el setlist compartido y un integrante entra a Recursos. (siete ajustes de roles, 30/12/2026)
 - [ ] Ingreso «Tu lugar»: entrar con una cuenta real, con contraseña y con Google hasta el final, y verlo en el teléfono con la letra del sistema grande y el teclado abierto. Con Google ya entró el propietario (30/12/2026); falta una cuenta nueva y con contraseña. (ingreso nuevo, 28/12/2026)
 - [ ] ProDeck: la lectura de Crono US ya está instalada en la Mac del propietario (28/12/2026); falta crear la clave en Administración › Iglesia, ver el orden y el bloque en vivo en la cabina y medir cuánto tarda en producción. (lectura para ProDeck, 28/12/2026)
-- [ ] Probar una invitación por correo real de punta a punta en `/registro` (la plantilla quedó pegada en el Supabase real el 21/12/2026). (Pasada F1, 18/11/2026)
 - [ ] Probar en producción el alta con aprobación (#410) de punta a punta: que un Responsable (no admin) pida una persona y Administración la apruebe y la rechace. El 12/12/2026 ya se comprobó sin guardar nada: ingreso, vista de lectura (responsables y canciones) y editor sobre un borrador; no había pedidos pendientes. (cierre y prueba en producción, 12/12/2026)
 - [ ] Autor de las 326 canciones importadas con «Crédito pendiente»: completar desde `Creditos.csv` cuando se verifique. (importación del repertorio, 11/12/2026)
 - [ ] Probar con una casilla real «cambió la fecha», «te sacaron» y «alguien se bajó», y los que nadie vio llegar desde el 21/12/2026: programa enviado a revisión y devuelto, aviso al Responsable al publicar, «No puedo» de un equipo sin Responsable y «Tu invitación vence», con su botón «Aceptar invitación». (UX por rol, 13/12/2026; correos y avisos, 21/12/2026)
@@ -305,7 +303,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 - [ ] Confirmar en Brevo qué código devuelve cuando se acaba el crédito: la app frena la cola con 401, 402 y 403 sin haberlo visto en un caso real. (arreglo del rechazo del proveedor, 22/12/2026)
 - [ ] Supabase real, «Max rows» (Project Settings › API): confirmar que es 1000. Con un valor menor, las listas largas seguirían cortadas sin aviso (`PAGE_SIZE` en `src/lib/read-all.ts`). (deuda técnica, 24/12/2026)
-- [ ] Supabase real: confirmar que corre el borrado diario de los registros de correo de más de 90 días. (retención de correos, 22/12/2026)
 - [ ] Baja · Brevo: borrar las dos plantillas inactivas «Prueba logo», que se usaron para probar los remitentes. (remitentes con logo, 30/12/2026)
 
 ## Pruebas y deuda técnica
