@@ -3,20 +3,22 @@ import { initials } from "@/lib/avatar";
 import { Avatar } from "./avatar";
 
 // A made-up Sunday: the initials are nobody's, and the owner chose them and their
-// order. Each activity has the tone of its team. DESIGN-PANTALLAS «Tu lugar».
+// order. DESIGN-PANTALLAS «Tu lugar».
 const PROGRAM = [
-  { time: "19:00", name: "Bienvenida", tone: 3, people: ["UN"] },
+  { time: "19:00", name: "Bienvenida", people: ["UN"] },
   {
     time: "19:05",
     name: "Alabanza",
-    tone: 2,
     people: ["ID", "OS", "PA", "RA"],
     you: true,
   },
-  { time: "19:40", name: "Mensaje", tone: 1, people: ["SE"] },
-  { time: "20:15", name: "Oración", tone: 6, people: ["RV", "IR"] },
+  { time: "19:40", name: "Mensaje", people: ["SE"] },
+  { time: "20:15", name: "Oración", people: ["RV", "IR"] },
 ];
 const ORDER = PROGRAM.flatMap((block) => block.people);
+// The eight team tones, mixed so that no two alike sit together. In ORDER.
+const TONES = [3, 2, 4, 0, 6, 5, 1, 7];
+const toneOf = (who: string) => TONES[ORDER.indexOf(who)];
 
 // The left side of the login: a meeting whose team is complete but for one
 // place, yours. Decoration only: the form never waits for it, and everything
@@ -53,7 +55,10 @@ export function LoginField({
           {PROGRAM.map((block) => (
             <div key={block.time} className="login-block">
               <span className="login-time">{block.time}</span>
-              <span className="login-node" data-team={block.tone} />
+              <span
+                className="login-node"
+                data-team={toneOf(block.people[0])}
+              />
               <strong>{block.name}</strong>
               <span className="login-people">
                 {block.people.map((who) => (
@@ -62,7 +67,7 @@ export function LoginField({
                     className="login-seat"
                     style={{ "--n": ORDER.indexOf(who) } as React.CSSProperties}
                   >
-                    <Avatar initials={who} size="sm" tone={block.tone} />
+                    <Avatar initials={who} size="sm" tone={toneOf(who)} />
                   </span>
                 ))}
                 {block.you && (
