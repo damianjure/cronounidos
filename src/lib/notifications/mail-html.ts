@@ -57,7 +57,8 @@ export type MailBlock =
       kind: "rows";
       label?: string;
       rows: {
-        label: string;
+        // Without it the value goes first («Libres ese día»).
+        label?: string;
         value: string;
         state?: string;
         link?: { label: string; href: string };
@@ -152,7 +153,7 @@ function block(b: MailBlock) {
           ? `<span style="font-size: 14px; display: block">${link(r.link.href, r.link.label, " display: inline-block; padding: 8px 0;")}</span>`
           : "";
     return `${b.label ? `<p style="margin: 20px 0 0; font-size: 14px; font-weight: 600; color: ${SOFT}; letter-spacing: 0.05em">${esc(b.label)}</p>` : ""}${table(
-      `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.rows.map((r, i) => `<tr><td style="padding: 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}"><span style="font-size: 14px; color: ${SOFT}; display: block">${esc(r.label)}</span><strong style="font-size: 16px; display: block; margin-top: 2px">${esc(r.value)}</strong>${extra(r)}</td></tr>`).join("")}</table>`)}</tr>`,
+      `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.rows.map((r, i) => `<tr><td style="padding: 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}">${r.label ? `<span style="font-size: 14px; color: ${SOFT}; display: block">${esc(r.label)}</span>` : ""}<strong style="font-size: 16px; display: block;${r.label ? " margin-top: 2px" : ""}">${esc(r.value)}</strong>${extra(r)}</td></tr>`).join("")}</table>`)}</tr>`,
       ` margin-top: ${b.label ? 8 : 20}px; border-radius: 12px`,
     )}`;
   }
