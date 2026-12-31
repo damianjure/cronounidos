@@ -273,14 +273,16 @@ it("Ahora · Responsable va a responder lo suyo antes de completar los puestos d
   expect(ahora).toContain(">Confirmar</button>");
   expect(ahora).toContain(">No puedo</button>");
   expect(ahora).toContain('name="expected"');
-  expect(ahora).not.toContain("Completar puestos");
+  expect(ahora).not.toMatch(/Completar puestos|Ver respuestas/);
   expect(section(html, "Tus fechas", "Después")).toContain("Otro encuentro");
   expect(section(html, "Para hacer", "Tus fechas")).not.toContain(M1);
 
   // After answering this meeting, another later assignment doesn't hide the team.
   extra.my_assignment_calendar = [{ ...own, status: "confirmed" }, later];
   const team = section(await render(), "Ahora", "Para hacer");
-  expect(team).toContain("Completar puestos");
+  // The only post has someone who has not answered: nothing to fill, only to follow.
+  expect(team).toContain("Sin responder: Guitarra");
+  expect(team).toContain("Ver respuestas");
   expect(team).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
   expect(team).not.toContain("next-step-title");
 });

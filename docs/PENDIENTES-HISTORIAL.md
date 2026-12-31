@@ -12,6 +12,13 @@
 
 ---
 
+## Terminados el 31/12/2026: pantallas en computadora
+
+- [x] Rediseño de escritorio: Reuniones, Inicio, Recursos, Personas, Equipo, Mi servicio, Bandeja, la reunión por dentro, Materiales y Contenidos; Mi cuenta, Historial y Administración, con el ancho limitado.
+- [x] C26: Inicio del Responsable dice «Sin nadie» y «Sin responder» en lugar de «Faltan…».
+- [x] C88: «Última vez» de una canción deja de contar la que se quitó del Setlist (migración `20270218142200`).
+- [x] C110: en Administración › Iglesia, el campo de la dirección ocupa el ancho de la tarjeta.
+
 ## Terminados el 30/12/2026: correos
 
 - [x] El correo «Alguien se bajó» decía «no puede» también cuando la persona salía del equipo. Resuelto el 29/12/2026 con el aviso único «X dejó el equipo: N sin cubrir» (migraciones `20270218135100` y `20270218135200`); confirmado el 30/12/2026 en las funciones de la base real. (arreglos antes de testers, 23/12/2026)

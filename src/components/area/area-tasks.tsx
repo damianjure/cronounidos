@@ -47,7 +47,12 @@ export function AreaTasks({
       {tasks.length === 0 && <p className="muted">Todavía no hay tareas.</p>}
       <ul className="member-list">
         {tasks.map((task) => (
-          <li key={task.id} id={`tarea-${task.id}`}>
+          <li
+            key={task.id}
+            id={`tarea-${task.id}`}
+            data-done={task.done || undefined}
+            data-check={task.canClose || undefined}
+          >
             <h3>
               {task.title}{" "}
               <span className="st" data-tone="neutral">
@@ -240,7 +245,7 @@ export function AreaTasks({
               </details>
             )}
             {task.canClose && (
-              <form action={setAreaTaskDone}>
+              <form action={setAreaTaskDone} className="area-task-close">
                 <input type="hidden" name="meeting" value={meeting} />
                 <input type="hidden" name="team" value={team} />
                 <input type="hidden" name="task" value={task.id} />

@@ -1,7 +1,7 @@
 import { RereadAfterSave } from "@/components/reread-after-save";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { UserPlus } from "lucide-react";
+import { Upload, UserPlus } from "lucide-react";
 import {
   canRemoveFromRoster,
   functionsLocked,
@@ -454,34 +454,59 @@ export default async function People({
   // The guided tour is of the whole task, and only Admin names a Responsable.
   const offersTour = view === "equipos" && canAdmin && mayEditTeams;
   const showDirectory = view === "personas" || view === "equipos";
+  const load =
+    view === "personas" && mayAssign
+      ? { href: "/personas/cargar", label: "Cargar varias" }
+      : view === "equipos" && (mayEditTeams || mayEditGeneralRoles)
+        ? { href: "/personas/roles", label: "Cargar varias funciones" }
+        : null;
+  const sectionTabs = (
+    <PersonasTabs
+      tabs={tabs}
+      current={view}
+      pending={porAprobar?.count ?? null}
+    />
+  );
   return (
     <>
       <RereadAfterSave />
-      <div className="page-heading">
+      <div
+        className="page-heading"
+        data-desk-heading=""
+        data-people-view={view}
+      >
         <div>
           <h1>Personas y equipos</h1>
         </div>
         {view === "personas" && (mayAssign || addTeams.length > 0) && (
           <div className="directory-add">
-            {addPerson(<UserPlus size={20} aria-hidden="true" />)}
+            {addPerson(
+              <>
+                <UserPlus size={20} aria-hidden="true" />
+                <span className="wide-only people-desk-add-word">Agregar</span>
+              </>,
+            )}
           </div>
         )}
+        {/* On a computer tabs and actions share the title's row. */}
+        <div className="wide-only people-desk-tabs">{sectionTabs}</div>
+        {load && (
+          <Link
+            className="button button-outline wide-only people-desk-load"
+            href={load.href}
+            aria-label={load.label}
+            title={load.label}
+          >
+            <Upload size={20} aria-hidden="true" />
+          </Link>
+        )}
       </div>
-      {view === "personas" && mayAssign && (
-        <Link className="button button-outline" href="/personas/cargar">
-          Cargar varias
+      {load && (
+        <Link className="button button-outline phone-only" href={load.href}>
+          {load.label}
         </Link>
       )}
-      {view === "equipos" && (mayEditTeams || mayEditGeneralRoles) && (
-        <Link className="button button-outline" href="/personas/roles">
-          Cargar varias funciones
-        </Link>
-      )}
-      <PersonasTabs
-        tabs={tabs}
-        current={view}
-        pending={porAprobar?.count ?? null}
-      />
+      {sectionTabs}
       <PersonasNotices
         // With a team open, its «Roles» say it: never two notices for one thing.
         error={

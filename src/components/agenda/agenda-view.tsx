@@ -48,23 +48,9 @@ export function AgendaView({
   const mobile = useMobileLayout();
   const tone = useActivityTone();
   const side = !mobile;
-  // «Armado» is for whoever plans: the database hides other people's
-  // responsibles from members, so their count would read as empty.
-  const ready = agendaReadiness(blocks);
-  const showReady = (readiness || !!(editHref || onEdit)) && ready.total > 0;
   return (
     <>
-      {showReady && (
-        <div className="agenda-ready">
-          <strong>Armado</strong>
-          <span className="agenda-ready-bar" aria-hidden="true">
-            <span style={{ width: `${(ready.done / ready.total) * 100}%` }} />
-          </span>
-          <span className="muted">
-            {missingResponsiblesLabel(ready.total - ready.done)}
-          </span>
-        </div>
-      )}
+      <AgendaReady blocks={blocks} show={readiness || !!(editHref || onEdit)} />
       <div
         className={`agenda-workspace${side && stack.current ? " with-detail" : ""}`}
       >
@@ -138,23 +124,7 @@ export function AgendaView({
                     )}
                   </span>
                   <ChevronRight size={18} aria-hidden="true" />
-                  {!!b.parts?.length && (
-                    <span className="agenda-parts">
-                      {b.parts.map((part) => (
-                        <span className="agenda-part" key={part.key}>
-                          <time>{part.start}</time>
-                          <span>
-                            <strong>{part.title}</strong>
-                            {part.person && <small>{part.person}</small>}
-                            {part.songs.map((song, n) => (
-                              <small key={n}>♪ {song}</small>
-                            ))}
-                          </span>
-                          <small>{minutesLabel(part.durationSeconds)}</small>
-                        </span>
-                      ))}
-                    </span>
-                  )}
+                  {!!b.parts?.length && <AgendaParts parts={b.parts} />}
                 </button>
               </li>
             ),
@@ -172,6 +142,89 @@ export function AgendaView({
           side={side}
         />
       </div>
+    </>
+  );
+}
+
+// «Armado» is for whoever plans: the database hides other people's
+// responsibles from members, so their count would read as empty.
+export function AgendaReady({
+  blocks,
+  show,
+}: {
+  blocks: AgendaBlock[];
+  show: boolean;
+}) {
+  const ready = agendaReadiness(blocks);
+  if (!show || !ready.total) return null;
+  return (
+    <div className="agenda-ready">
+      <strong>Armado</strong>
+      <span className="agenda-ready-bar" aria-hidden="true">
+        <span style={{ width: `${(ready.done / ready.total) * 100}%` }} />
+      </span>
+      <span className="muted">
+        {missingResponsiblesLabel(ready.total - ready.done)}
+      </span>
+    </div>
+  );
+}
+
+/** The sequential parts of an activity, as whoever serves reads them. */
+export function AgendaParts({
+  parts,
+}: {
+  parts: NonNullable<AgendaBlock["parts"]>;
+}) {
+  return (
+    <span className="agenda-parts">
+      {parts.map((part) => (
+        <span className="agenda-part" key={part.key}>
+          <time>{part.start}</time>
+          <span>
+            <strong>{part.title}</strong>
+            {part.person && <small>{part.person}</small>}
+            {part.songs.map((song, n) => (
+              <small key={n}>♪ {song}</small>
+            ))}
+          </span>
+          <small>{minutesLabel(part.durationSeconds)}</small>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** What one item of an activity says and links to. */
+export function AgendaItemBody({ item }: { item: AgendaSection }) {
+  return (
+    <>
+      {item.text && <p className="detail-text">{item.text}</p>}
+      {!!item.links?.length && (
+        <div className="editor-toolbar">
+          {item.links.map((link) => (
+            <a
+              key={link.label}
+              className="button button-outline"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir en {link.label} ↗
+            </a>
+          ))}
+        </div>
+      )}
+      {item.href && (
+        <a
+          className="button button-outline"
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Abrir recurso original ↗
+        </a>
+      )}
     </>
   );
 }
@@ -352,36 +405,7 @@ export function AgendaDetails({
               )}
             </>
           ) : (
-            <>
-              {frame.item.text && (
-                <p className="detail-text">{frame.item.text}</p>
-              )}
-              {!!frame.item.links?.length && (
-                <div className="editor-toolbar">
-                  {frame.item.links.map((link) => (
-                    <a
-                      key={link.label}
-                      className="button button-outline"
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Abrir en {link.label} ↗
-                    </a>
-                  ))}
-                </div>
-              )}
-              {frame.item.href && (
-                <a
-                  className="button button-outline"
-                  href={frame.item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Abrir recurso original ↗
-                </a>
-              )}
-            </>
+            <AgendaItemBody item={frame.item} />
           )}
         </DetailSheet>
       )}

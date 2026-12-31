@@ -5,6 +5,7 @@ import { loadAgenda, MeetingHiddenError } from "@/lib/agenda/server";
 import { loadLedDraft } from "@/lib/agenda/led-draft";
 import { consultationRevision, programSpan } from "@/lib/agenda/model";
 import { faceSummary } from "@/lib/cronograma-header";
+import { listFilters } from "@/lib/schedule-list";
 import {
   coverageRange,
   matrixRows,
@@ -22,8 +23,47 @@ type Access = Extract<
   { state: "approved" }
 >;
 
+const confirmations = z.object({
+  assignments: z.array(
+    z.object({
+      personName: z.string(),
+      teamName: z.string().nullable(),
+      roleName: z.string().nullable(),
+      activity: z.string().nullable(),
+      status: z.string(),
+    }),
+  ),
+});
+type PostPerson = z.infer<typeof confirmations>["assignments"][number];
+
 /** The same count as the list and Personas; optional posts show but not count. */
-export function deskPosts(rows: MatrixRow[]): DeskPosts {
+export function deskPosts(
+  rows: MatrixRow[],
+  people: PostPerson[] = [],
+): DeskPosts {
+  const key = (team: string | null, role: string | null, status: unknown) =>
+    JSON.stringify([team, role, status]);
+  // The coverage has no names. Posts of one role and state are alike, so any
+  // order is right, but only when there are as many people as posts.
+  const holders = new Map<string, string[]>();
+  for (const p of people) {
+    if (p.activity !== "Puesto de la reunión") continue;
+    const at = key(p.teamName, p.roleName, p.status);
+    holders.set(at, [...(holders.get(at) ?? []), p.personName]);
+  }
+  const personOf = (row: MatrixRow) => {
+    const same = rows.filter(
+      (r) =>
+        r.teamName === row.teamName &&
+        r.roleName === row.roleName &&
+        r.status === row.status,
+    );
+    const names = holders.get(key(row.teamName, row.roleName, row.status));
+    if (names?.length !== same.length) return null;
+    const name = names[same.indexOf(row)];
+    // What the database says when the reader may not see who it is.
+    return name === "Persona asignada" ? null : name;
+  };
   const summary = faceSummary([], rows);
   const names = [...new Set(rows.map((row) => row.teamName))].sort((a, b) =>
     a.localeCompare(b, "es", { sensitivity: "base" }),
@@ -43,6 +83,7 @@ export function deskPosts(rows: MatrixRow[]): DeskPosts {
             role: row.roleName,
             status: row.status,
             optional: row.priority === "optional",
+            person: personOf(row),
           })),
       };
     }),
@@ -55,14 +96,50 @@ async function readPosts(
   id: string,
   date: string,
 ): Promise<DeskMeeting["posts"]> {
-  const read = await client.rpc("coverage_matrix", {
-    p_org: orgId,
-    ...coverageRange(date),
-  });
+  const [read, answers] = await Promise.all([
+    client.rpc("coverage_matrix", { p_org: orgId, ...coverageRange(date) }),
+    // Refused with nobody assigned: the posts then show without names.
+    client.rpc("get_meeting_confirmations", { p_meeting: id }),
+  ]);
   const rows = matrixRows.safeParse(read.data);
   // Never «sin puestos» for a read that failed.
   if (read.error || !rows.success) return "failed";
-  return deskPosts(rows.data.filter((row) => row.meetingId === id));
+  const people = confirmations.safeParse(answers.data);
+  return deskPosts(
+    rows.data.filter((row) => row.meetingId === id),
+    people.success ? people.data.assignments : [],
+  );
+}
+
+const one = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (v) => (Array.isArray(v) ? (v[0] ?? null) : v),
+    schema.nullable(),
+  );
+const taskRows = z.array(
+  z.object({ title: z.string(), teams: one(z.object({ name: z.string() })) }),
+);
+
+/** The same tasks the meeting's Resumen calls «Vencida». */
+async function readOverdue(
+  client: Access["client"],
+  id: string,
+): Promise<DeskMeeting["overdue"]> {
+  const { data, error } = await client
+    .from("area_tasks")
+    .select("title,teams(name)")
+    .eq("meeting_id", id)
+    .eq("status", "active")
+    .eq("required", true)
+    .eq("done", false)
+    .lt("due_date", listFilters({}).today)
+    .order("due_date");
+  const rows = taskRows.safeParse(data);
+  if (error || !rows.success) return null;
+  return rows.data.map((t) => ({
+    title: t.title,
+    team: t.teams?.name ?? null,
+  }));
 }
 
 /**
@@ -91,10 +168,18 @@ export async function loadDeskMeeting(
         whole: false,
         blocks: deskBlocks(draft.blocks),
         posts: null,
+        overdue: [],
       }
     );
   }
-  const open = agenda.status === "draft" || agenda.status === "published";
+  // The list shows the coverage only to whoever plans; so does the panel.
+  const plans =
+    agenda.canEdit &&
+    (agenda.status === "draft" || agenda.status === "published");
+  const [posts, overdue] = await Promise.all([
+    plans ? readPosts(access.client, access.orgId, id, agenda.date) : null,
+    plans ? readOverdue(access.client, id) : [],
+  ]);
   return {
     title: agenda.title,
     date: agenda.date,
@@ -104,19 +189,11 @@ export async function loadDeskMeeting(
     canEdit: agenda.canEdit,
     whole: Boolean(agenda.wholeMeeting),
     blocks: deskBlocks(agenda.blocks),
-    // The list shows the coverage only to whoever plans; so does the panel.
-    posts:
-      open && agenda.canEdit
-        ? await readPosts(access.client, access.orgId, id, agenda.date)
-        : null,
+    posts,
+    overdue,
   };
 }
 
-const one = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(
-    (v) => (Array.isArray(v) ? (v[0] ?? null) : v),
-    schema.nullable(),
-  );
 const stripRows = z.array(
   z.object({
     revision_id: z.string(),

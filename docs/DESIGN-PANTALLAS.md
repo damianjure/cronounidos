@@ -51,6 +51,11 @@ Está ordenado de lo general a lo particular, como los sistemas de diseño de la
   - [Reuniones en computadora — 30/12/2026](#reuniones-en-computadora--30122026)
   - [Inicio en computadora — 31/12/2026](#inicio-en-computadora--31122026)
   - [Recursos en computadora — 31/12/2026](#recursos-en-computadora--31122026)
+  - [Personas y Equipo en computadora — 31/12/2026](#personas-y-equipo-en-computadora--31122026)
+  - [Bandeja y Mi servicio en computadora — 31/12/2026](#bandeja-y-mi-servicio-en-computadora--31122026)
+  - [La reunión por dentro en computadora — 31/12/2026](#la-reunión-por-dentro-en-computadora--31122026)
+  - [Materiales y Contenidos en computadora — 31/12/2026](#materiales-y-contenidos-en-computadora--31122026)
+  - [Mi cuenta, Historial y Administración en computadora — 31/12/2026](#mi-cuenta-historial-y-administración-en-computadora--31122026)
 - [Parte 4 · Estándar de pantalla](#parte-4--estándar-de-pantalla)
   - [Estándar de pantalla — 02/12/2026](#estándar-de-pantalla--02122026)
   - [Reglas medibles del Estándar (chequeo automático) — 02/12/2026](#reglas-medibles-del-estándar-chequeo-automático--02122026)
@@ -403,9 +408,6 @@ Medido en la app a 360 px, claro y oscuro, con cuentas de prueba locales. Sin pr
 Aprobado por el propietario con [Crono-Docu: informes/wireframes-escritorio/index.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframes-escritorio/index.html) (capturas reales del antes y después, y wireframes). Todo se limita al escritorio (≥1024 px con puntero fino); en el celular no cambia nada.
 
 **Vigente:**
-- **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
-- **Personas, filas compactas:** el contacto es una sola línea gris a la derecha (correo · teléfono; si faltan los dos, «Sin correo ni teléfono») y el avatar de la fila mide 40 px. La fila queda en 60 px. «Sin correo ni teléfono» solo lo ve quien administra contactos: para el resto una ficha ausente puede ser una ficha oculta.
-- **Personas, fila entera:** toda la fila es el enlace, cambia de fondo al pasar el mouse y la flecha va al final. Los filtros de equipo bajan de línea en vez de cortarse.
 - **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora), partiendo con guion en vez de quedar cortado; si no entra, termina en «…». «Sin puestos» baja de línea. Con dos reuniones se ven las dos (hora y nombre); desde tres, el pliegue «3 reuniones». **Desde 1200 px con puntero fino lo reemplaza «Mejoras visuales, etapa E9» (chip de una línea, máximo 2 por celda y «+N más»).**
 - **Calendario, leyenda y día elegido:** la leyenda larga va debajo del mes. Con el panel al costado (≥1200 px) queda fijo al desplazar.
 - **Calendario sin salto:** el mes junto al día elegido depende de la media query de escritorio (`.shell:not([data-preview="mobile"])`), no del modo que se calcula en el navegador. Antes se dibujaba como celular y se acomodaba después (CLS 0,17 → 0).
@@ -415,8 +417,7 @@ Aprobado por el propietario con [Crono-Docu: informes/wireframes-escritorio/inde
 - **Menú lateral, alto de cada opción:** 40 px, excepción a los 44 solo con mouse (≥1024 px con puntero fino), para que entren más opciones sin desplazar. En pantallas táctiles siguen los 44.
 - **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).
 
-Recursos como tabla compacta, Inicio en dos columnas y Cronograma como tabla quedaron reemplazados por «Reuniones en computadora», «Inicio en computadora» y «Recursos en computadora».
-
+Personas en dos columnas, Recursos como tabla compacta, Inicio en dos columnas y Cronograma como tabla quedaron reemplazados por las secciones «… en computadora» que siguen.
 
 ### Reuniones en computadora — 30/12/2026
 
@@ -427,7 +428,7 @@ Aprobado por el propietario sobre la segunda vuelta de bocetos ([DECISIONS](DECI
 - **Elegir:** un clic en el título la abre al lado; con ⌘, Ctrl o Mayús abre su página. La elegida queda en `?reunion=`, para volver a ella. Al entrar, la primera.
 - **Banda del programa (128 px de alto):** cada actividad mide lo que dura, con 26 px como mínimo; si no entra, se desplaza dentro de la tarjeta. Angosta, el nombre va en vertical y los minutos quedan en el globo de ayuda. Los títulos no llevan bloque. Debajo, las horas que entran sin pisarse, y siempre la del final.
 - **«Vos»:** línea de 3 px sobre las actividades propias, una por tramo seguido. El lector de pantalla oye «participás vos».
-- **Equipos y Qué falta (quien planifica):** cada puesto dice su estado con ícono y color; el opcional sin nadie no va en rojo. Si la lectura falla se dice, nunca «Sin puestos».
+- **Equipos y Qué falta (quien planifica):** cada puesto dice su estado con ícono y color; el opcional sin nadie no va en rojo. Si la lectura falla se dice, nunca «Sin puestos». Cada puesto suma el nombre de quien lo tiene, y «Qué falta», las tareas vencidas («Tareas sin leer» si no se pudo saber). (31/12/2026)
 - **Programa y Tu parte (los demás):** hora, actividad y a cargo; sus actividades y sus canciones.
 - **Color:** `--team-2-band`, el fucsia más suave, solo en la tira y en la banda.
 
@@ -443,9 +444,48 @@ Desde 1024 px ([DECISIONS](DECISIONS.md#inicio-y-recursos-en-computadora--311220
 Desde 1024 px; en el celular la canción sigue abriendo en su hoja. Título y pestañas en la fila de la barra superior, en las tres pestañas.
 
 - **Tres columnas desde 1280 px** (lista 320 a 400, canción, Setlist 240 a 280), cada una con su desplazamiento. De 1024 a 1279, el Setlist va debajo de la canción.
-- **Lista:** diez canciones por página, artista, BPM en su columna, «sin letra» en ámbar, «＋» para sumarla o la tilde si ya está. La elegida, en tinta.
+- **Lista:** diez canciones por página, artista, BPM en su columna, «sin letra» en ámbar, cuándo se usó por última vez, si se usó (31/12/2026), «＋» para sumarla o la tilde si ya está. La elegida, en tinta.
 - **Canción:** al entrar, la primera. No tiene botón de cerrar. Con algo escrito sin guardar, elegir otra pregunta antes. Letra en dos columnas si es larga; «Escuchar» arriba.
 - **Setlist** de la próxima reunión que la persona puede editar: orden, tono o «Sin tono», y la canción abierta marcada. «＋» suma sin cerrar la canción que se está mirando.
+
+### Personas y Equipo en computadora — 31/12/2026
+
+Desde 1024 px ([DECISIONS](DECISIONS.md#el-resto-de-las-pantallas-en-computadora--31122026)); en el celular no se dibujan ni se piden.
+
+- **Personas:** equipos con su cantidad, lista y ficha, cada uno con su desplazamiento. La lista dice equipo, función y «Última vez»; la elegida, en tinta. La ficha lleva contacto, funciones, próximas fechas con su estado, veces en 30 días, permisos y «Abrir la ficha completa». «Filtros» queda debajo de los equipos.
+- **Equipo:** el nombre del equipo y la reunión en la barra superior; el programa dibujado, con las actividades del equipo en su color; debajo, Puestos, Preparación, Indicaciones y Quién puede.
+- **Quién puede:** primero quienes ya respondieron; los demás, plegados. Las veces en 30 días se dicen desde una.
+- **Datos de asignaciones:** solo para quien ya los ve. Sin permiso no se dice nada, nunca «0 veces» ni «Sin fechas»; si la lectura falla, se dice. Si quien mira no asigna en todos los equipos de la persona, dice «En tus equipos».
+
+### Bandeja y Mi servicio en computadora — 31/12/2026
+
+Desde 1024 px ([DECISIONS](DECISIONS.md#el-resto-de-las-pantallas-en-computadora--31122026)). En el celular no cambian.
+
+- **Bandeja:** la lista a la izquierda, con los días que faltan; lo elegido a la derecha, con su respuesta.
+- **«No puede»:** el motivo, si lo dejó, y «Quién puede reemplazar a…», con lo que respondió ese día, «Última vez» y las veces en el mes desde una. «Elegir» asigna ahí mismo; «Ver todo el equipo» queda plegado. Quien no asigna en ese equipo no ve candidatos.
+- **Mi servicio:** próximas fechas con hora, función, tira del programa, con quién toca servir y la respuesta; debajo, «Ya serviste». A la derecha, el calendario de dos meses, «Otro día» y «Vacaciones o viaje». «Cargar un viaje» lleva a esa parte.
+- **Una lectura que falla**, se dice; nunca aparece como cero ni como lista vacía.
+
+### La reunión por dentro en computadora — 31/12/2026
+
+Desde 1024 px: el programa dibujado arriba, las actividades a la izquierda y la elegida a la derecha. En el celular no cambia.
+
+- **Al entrar** se abre la actividad del enlace; si no hay, la propia, la del equipo o la primera, en ese orden.
+- **La actividad:** horario, equipo y quién está a cargo; quiénes están, con su respuesta, y canciones con su tono, solo a quien ya los ve; indicaciones; «Editar actividad» para quien edita.
+- **Borrador que lee un Responsable:** la misma vista, sin respuestas ni tonos.
+- **Una lectura que falla**, se dice. «En vivo» y las observaciones conservan su disposición.
+
+### Materiales y Contenidos en computadora — 31/12/2026
+
+Desde 1024 px, lista a la izquierda y lo elegido a la derecha; los dos paneles terminan a la misma altura. En el celular no cambian.
+
+- **Materiales:** reuniones con los días que faltan, canciones, novedades y su programa en tira; «Pasadas», plegadas. A la derecha, el Setlist con el tono de cada canción (solo a quien ya lo ve) y Multimedia por actividad, con «Abrir Setlist» y «Abrir Multimedia».
+- **Contenidos:** título, tipo, «Abrir», «Editar» y «Dónde se usa» (reunión y actividad). El formulario se abre con «Editar»; lo escrito sin guardar no se pierde al elegir otro.
+- **Sin permiso** no se ofrece; una lectura que falla, se dice.
+
+### Mi cuenta, Historial y Administración en computadora — 31/12/2026
+
+Una sola columna de 880 px como máximo (720 los formularios), que empieza donde empieza el título de cualquier pantalla. El resto no cambia.
 
 ## Parte 4 · Estándar de pantalla
 
@@ -924,6 +964,10 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 - **En vivo desde Inicio:** la barra aparece para todos; «Abrir en vivo» para quien edita y «Ver en vivo» para el resto.
 - **Responder un turno (04/12/2026):** «Confirmar» arriba y «No puedo» abajo, los dos a todo el ancho, con 8 px entre sí; «Deshacer» / «Volver a pendiente» va debajo de ambos. Los dos abren un modal que pregunta «¿Confirmás que vas?» o «¿Confirmás que no podés?» (con el nombre si se responde por otra persona: «¿Confirmás que Ana va?»), con «Sí, confirmo» y debajo «Cancelar» (de contorno); se cierra sin responder con «Cancelar», tocando afuera, con Atrás o con Escape, y ya no lleva ✕ (cambia lo del 04/12; decidido 10/12/2026). Al confirmar se vuelve a la misma página. Un doble toque no responde. Sin motivo. «Aún no lo sé» volvió el 13/12/2026 (ver «El integrante responde como quiere»). Igual en Inicio, la reunión, Avisos, Confirmaciones, Personas y Notificaciones. Reemplaza el «Motivo (opcional)» y el «Aún no lo sé» del 17/11/2026 y la fila de tres botones de Respuestas.
 
+
+### Inicio del Responsable: «Sin nadie» y «Sin responder» — 31/12/2026
+
+En celular y computadora, en lugar de «Faltan…»: «Sin nadie» nombra los puestos obligatorios sin persona y «Sin responder», los que tienen a alguien que todavía no contestó.
 
 ### Inicio del Responsable: quién se bajó — 15/12/2026
 

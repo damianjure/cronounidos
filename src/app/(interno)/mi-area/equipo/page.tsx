@@ -8,6 +8,7 @@ import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import { PersonRequestInbox } from "@/components/personas/person-request-inbox";
 import { CrossTeamRequest } from "@/components/cross-team-request";
 import { notFound } from "next/navigation";
+import { ByWidth } from "@/components/team/by-width";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
@@ -102,6 +103,29 @@ export const metadata = { title: "Detalle del equipo" };
 
 /** Plan 6.1: Personas (lo de siempre), Formaciones y Disponibilidad. */
 type TeamTab = "personas" | "formaciones" | "disponibilidad";
+
+/** On a computer the way back, the title and the tabs share the top row. */
+function DeskTeamHeading({
+  back,
+  title,
+  children,
+}: {
+  back?: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="page-heading team-page-heading" data-desk-heading>
+      {back && (
+        <Link className="icon-button" href={back} aria-label="Volver a Equipo">
+          <ChevronLeft size={18} aria-hidden="true" />
+        </Link>
+      )}
+      <h1>{title}</h1>
+      {children}
+    </div>
+  );
+}
 
 /** U3 · Responsable «Equipo»: people with an account, Integrante. */
 export default async function AreaTeam({
@@ -214,27 +238,46 @@ export default async function AreaTeam({
           ).find((x) => x.teamId === shown)
         : undefined;
     const titled = own ? teamLabel(own) : other?.name;
+    const title = titled ? `Equipo · ${titled}` : "Disponibilidad del equipo";
     // La disponibilidad del equipo llegó acá desde /disponibilidad/equipo. La
     // puerta es la de la consulta de disponibilidad, no la de gestión del
     // equipo: el Coordinador también entra, aunque no administre sus personas.
     return (
       <>
-        {area && (
-          <Link className="back-link" href={`/mi-area?area=${area.teamId}`}>
-            <ChevronLeft size={18} aria-hidden="true" />
-            Equipo
-          </Link>
-        )}
-        <div className="page-heading">
-          <div>
-            <h1>
-              {titled ? `Equipo · ${titled}` : "Disponibilidad del equipo"}
-            </h1>
-            <p className="muted">«Disponible» no es una asignación.</p>
-          </div>
-        </div>
-        {/* Its refusals are said once, by TeamAvailability. */}
-        {area && !other && tabBar}
+        <ByWidth
+          wide={
+            <>
+              <DeskTeamHeading
+                back={area && `/mi-area?area=${area.teamId}`}
+                title={title}
+              >
+                {area && !other && tabBar}
+              </DeskTeamHeading>
+              <p className="muted">«Disponible» no es una asignación.</p>
+            </>
+          }
+          phone={
+            <>
+              {area && (
+                <Link
+                  className="back-link"
+                  href={`/mi-area?area=${area.teamId}`}
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                  Equipo
+                </Link>
+              )}
+              <div className="page-heading">
+                <div>
+                  <h1>{title}</h1>
+                  <p className="muted">«Disponible» no es una asignación.</p>
+                </div>
+              </div>
+              {/* Its refusals are said once, by TeamAvailability. */}
+              {area && !other && tabBar}
+            </>
+          }
+        />
         <TeamAvailability
           access={a}
           teamId={params.equipo ?? area?.teamId}
@@ -821,15 +864,32 @@ export default async function AreaTeam({
   ];
   return (
     <>
-      <Link className="back-link" href={`/mi-area?area=${area.teamId}`}>
-        <ChevronLeft size={18} aria-hidden="true" />
-        Equipo
-      </Link>
-      <div className="page-heading">
-        <h1>Equipo · {teamName}</h1>
-      </div>
-      {notices}
-      {tabBar}
+      <ByWidth
+        wide={
+          <>
+            <DeskTeamHeading
+              back={`/mi-area?area=${area.teamId}`}
+              title={`Equipo · ${teamName}`}
+            >
+              {tabBar}
+            </DeskTeamHeading>
+            {notices}
+          </>
+        }
+        phone={
+          <>
+            <Link className="back-link" href={`/mi-area?area=${area.teamId}`}>
+              <ChevronLeft size={18} aria-hidden="true" />
+              Equipo
+            </Link>
+            <div className="page-heading">
+              <h1>Equipo · {teamName}</h1>
+            </div>
+            {notices}
+            {tabBar}
+          </>
+        }
+      />
       {managed.length > 1 && (
         <nav className="filter-pills filter-pills-wrap" aria-label="Equipos">
           {managed.map((x) => (

@@ -6,6 +6,7 @@ import { groupSongsView, mySongBlocks } from "@/lib/music/editor-setlist";
 import { TapList, TapRow } from "@/components/tap-row";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { noteList } from "@/lib/team-notes";
@@ -185,6 +186,7 @@ export async function Consultation({
                 className="button button-outline"
                 href={`/cronograma/${id}${origin}`}
               >
+                <Pencil size={18} className="wide-only" aria-hidden="true" />
                 Editar
               </Link>
             )}
@@ -194,6 +196,7 @@ export async function Consultation({
                 className="button button-outline"
                 href={`/cronograma/${id}${origin}`}
               >
+                <Pencil size={18} className="wide-only" aria-hidden="true" />
                 Editar
               </Link>
             )}
@@ -263,8 +266,9 @@ export async function Consultation({
           ))}
         </TapList>
       )}
-      <section className="agenda-page" aria-label="Actividades">
+      <section className="agenda-page" aria-label="Actividades" data-desk>
         <ScopedAgenda
+          desk
           blocks={agenda.blocks}
           editHref={agenda.canEdit ? `/cronograma/${id}${origin}` : undefined}
           personalized={!!agenda.viewer}

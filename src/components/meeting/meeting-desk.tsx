@@ -285,10 +285,11 @@ function PostChip({ post }: { post: DeskPost }) {
     <li
       className="desk-post"
       data-tone={post.optional && tone === "empty" ? "optional" : tone}
-      title={`${post.role}: ${said}${post.optional ? " (opcional)" : ""}`}
+      title={`${post.role}: ${post.person ? `${post.person}, ` : ""}${said}${post.optional ? " (opcional)" : ""}`}
     >
       <Icon size={14} aria-hidden="true" />
       {post.role}
+      {post.person && <span className="desk-post-person">{post.person}</span>}
       <span className="visually-hidden">
         : {said}
         {post.optional && ", opcional"}
@@ -347,6 +348,7 @@ function DeskPending({
   posts: DeskPosts;
 }) {
   const { vacant, cannot, waiting } = deskMissing(posts);
+  const { overdue } = meeting;
   const people = `/cronograma/${id}/personas`;
   const rows = [
     posts.teams.length === 0 && {
@@ -363,7 +365,7 @@ function DeskPending({
     },
     cannot.count > 0 && {
       title: plural(cannot.count, "persona no puede", "personas no pueden"),
-      detail: cannot.roles.join(", "),
+      detail: cannot.people.join(", "),
       action: "Reemplazar",
       href: people,
     },
@@ -373,10 +375,27 @@ function DeskPending({
         "puesto sin responder",
         "puestos sin responder",
       ),
-      detail: waiting.teams.join(" · "),
+      detail: waiting.people.join(", "),
       action: "Ver personas",
       href: people,
     },
+    overdue === null && {
+      title: "Tareas sin leer",
+      detail: "No se pudo saber si hay vencidas",
+      action: "Ver tareas",
+      href: `/mi-area?meeting=${id}`,
+    },
+    overdue !== null &&
+      overdue.length > 0 && {
+        title: plural(overdue.length, "tarea vencida", "tareas vencidas"),
+        detail: overdue
+          .map((task) =>
+            task.team ? `${task.title} (${task.team})` : task.title,
+          )
+          .join(", "),
+        action: "Ver tareas",
+        href: `/mi-area?meeting=${id}`,
+      },
     meeting.changes && {
       title: "Cambios sin publicar",
       detail: "El equipo todavía ve el programa anterior",

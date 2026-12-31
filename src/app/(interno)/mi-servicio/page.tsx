@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { RereadAfterSave } from "@/components/reread-after-save";
 import Link from "next/link";
 import { ErrorState } from "@/components/error-state";
 import { ServiceDates } from "@/components/mi-servicio/dates";
+import { ServiceScreen } from "@/components/mi-servicio/service-desk";
 import {
   ServiceFunctions,
   ServiceTeamSummary,
@@ -75,133 +77,138 @@ export default async function MiServicio({
   return (
     <>
       <RereadAfterSave />
-      <div className="page-heading">
-        <h1>Mi servicio</h1>
-      </div>
-      <nav className="section-tabs" aria-label="Mi servicio">
-        {tabs.map(({ key, href, label }) => (
-          <Link
-            key={key}
-            href={href}
-            aria-current={key === active.key ? "page" : undefined}
-          >
-            {label}
-            {key === "disponibilidad" && !!pending && (
-              <>
-                <span className="notice-dot" aria-hidden="true" />
-                <span className="sr-only"> pendiente</span>
-              </>
-            )}
-          </Link>
-        ))}
-      </nav>
-      {active.key === "disponibilidad" && !!pending && (
-        <section
-          className="panel"
-          data-attention
-          aria-labelledby="service-pending-title"
-        >
-          <h2 id="service-pending-title">Te falta</h2>
-          <p>
-            <Link href={queriesHref}>
-              {pending === 1
-                ? "1 consulta de disponibilidad por responder"
-                : `${pending} consultas de disponibilidad por responder`}
+      <ServiceScreen stamp={randomUUID()} query={{ tab, ok, error, t }}>
+        <div className="page-heading">
+          <h1>Mi servicio</h1>
+        </div>
+        <nav className="section-tabs" aria-label="Mi servicio">
+          {tabs.map(({ key, href, label }) => (
+            <Link
+              key={key}
+              href={href}
+              aria-current={key === active.key ? "page" : undefined}
+            >
+              {label}
+              {key === "disponibilidad" && !!pending && (
+                <>
+                  <span className="notice-dot" aria-hidden="true" />
+                  <span className="sr-only"> pendiente</span>
+                </>
+              )}
             </Link>
-          </p>
-        </section>
-      )}
-      {active.key === "fechas" && !dates && (
-        <ErrorState title="No se pudo cargar" />
-      )}
-      {active.key === "fechas" && dates && (
-        <>
+          ))}
+        </nav>
+        {active.key === "disponibilidad" && !!pending && (
           <section
-            className="panel service-summary"
-            aria-label="Tu perfil de servicio"
+            className="panel"
+            data-attention
+            aria-labelledby="service-pending-title"
           >
-            <div className="ink-card service-who">
-              {name && <strong>{name}</strong>}
-              <ServiceTeamSummary teams={roles.teams} />
-            </div>
-            <dl className="service-stats">
-              <div>
-                <dt>Este año</dt>
-                <dd>{participation ?? "No se pudo cargar"}</dd>
-              </div>
-              <div>
-                <dt>Última</dt>
-                <dd>
-                  {dates.past[0] ? shortDateLabel(dates.past[0].date) : "—"}
-                </dd>
-              </div>
-              <div>
-                <dt>Próxima</dt>
-                <dd>
-                  {dates.upcoming[0]
-                    ? shortDateLabel(dates.upcoming[0].date)
-                    : "—"}
-                </dd>
-              </div>
-            </dl>
+            <h2 id="service-pending-title">Te falta</h2>
+            <p>
+              <Link href={queriesHref}>
+                {pending === 1
+                  ? "1 consulta de disponibilidad por responder"
+                  : `${pending} consultas de disponibilidad por responder`}
+              </Link>
+            </p>
           </section>
-          <ServiceDates
-            title="Próximas"
-            dates={dates.upcoming}
-            empty="No tenés fechas próximas"
-            emptyHint="Cuando te asignen, aparecen acá."
-            emptyAction={{
-              href: "/mi-servicio?tab=disponibilidad",
-              label: "Marcar días que puedo",
-            }}
-          />
-          <ServiceDates
-            title="Pasadas"
-            dates={dates.past}
-            empty="No tenés fechas pasadas confirmadas"
-          />
-        </>
-      )}
-      {active.key === "disponibilidad" && (
-        <AvailabilityView
-          access={access}
-          query={{ ok, error, t }}
-          own={profile}
-          embedded
-        />
-      )}
-      {active.key === "funciones" &&
-        (roles.failed ? (
+        )}
+        {active.key === "fechas" && !dates && (
           <ErrorState title="No se pudo cargar" />
-        ) : (
-          <ServiceFunctions teams={roles.teams} />
-        ))}
-      {active.key !== "funciones" && (
-        <details className="page-help">
-          <summary>Cómo funciona</summary>
-          <dl className="facts">
-            {active.key === "fechas" ? (
-              <div>
-                <dt>Este año</dt>
-                <dd>Cuentan las reuniones pasadas donde participaste.</dd>
+        )}
+        {active.key === "fechas" && dates && (
+          <>
+            <section
+              className="panel service-summary"
+              aria-label="Tu perfil de servicio"
+            >
+              <div className="ink-card service-who">
+                {name && <strong>{name}</strong>}
+                <ServiceTeamSummary teams={roles.teams} />
               </div>
-            ) : (
-              <>
+              <dl className="service-stats">
                 <div>
-                  <dt>Cambiar un día</dt>
-                  <dd>Tocalo de nuevo: el tercer toque lo deja sin avisar.</dd>
+                  <dt>Este año</dt>
+                  <dd>{participation ?? "No se pudo cargar"}</dd>
                 </div>
                 <div>
-                  <dt>Día sin avisar</dt>
+                  <dt>Última</dt>
                   <dd>
-                    No quiere decir que no puedas: solo que todavía no avisaste.
+                    {dates.past[0] ? shortDateLabel(dates.past[0].date) : "—"}
                   </dd>
                 </div>
-              </>
-            )}
-          </dl>
-        </details>
-      )}
+                <div>
+                  <dt>Próxima</dt>
+                  <dd>
+                    {dates.upcoming[0]
+                      ? shortDateLabel(dates.upcoming[0].date)
+                      : "—"}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+            <ServiceDates
+              title="Próximas"
+              dates={dates.upcoming}
+              empty="No tenés fechas próximas"
+              emptyHint="Cuando te asignen, aparecen acá."
+              emptyAction={{
+                href: "/mi-servicio?tab=disponibilidad",
+                label: "Marcar días que puedo",
+              }}
+            />
+            <ServiceDates
+              title="Pasadas"
+              dates={dates.past}
+              empty="No tenés fechas pasadas confirmadas"
+            />
+          </>
+        )}
+        {active.key === "disponibilidad" && (
+          <AvailabilityView
+            access={access}
+            query={{ ok, error, t }}
+            own={profile}
+            embedded
+          />
+        )}
+        {active.key === "funciones" &&
+          (roles.failed ? (
+            <ErrorState title="No se pudo cargar" />
+          ) : (
+            <ServiceFunctions teams={roles.teams} />
+          ))}
+        {active.key !== "funciones" && (
+          <details className="page-help">
+            <summary>Cómo funciona</summary>
+            <dl className="facts">
+              {active.key === "fechas" ? (
+                <div>
+                  <dt>Este año</dt>
+                  <dd>Cuentan las reuniones pasadas donde participaste.</dd>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <dt>Cambiar un día</dt>
+                    <dd>
+                      Tocalo de nuevo: el tercer toque lo deja sin avisar.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Día sin avisar</dt>
+                    <dd>
+                      No quiere decir que no puedas: solo que todavía no
+                      avisaste.
+                    </dd>
+                  </div>
+                </>
+              )}
+            </dl>
+          </details>
+        )}
+      </ServiceScreen>
     </>
   );
 }

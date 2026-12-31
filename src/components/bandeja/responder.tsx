@@ -16,6 +16,7 @@ import {
 } from "@/components/respuestas/confirm-tab";
 import { SwapCard } from "@/components/bandeja/cambio";
 import { StepDownCard } from "@/components/bandeja/no-puede-seguir";
+import { InboxDesk, InboxPanel } from "@/components/bandeja/inbox-desk";
 import {
   FeedbackCard,
   FeedbackHistory,
@@ -25,6 +26,7 @@ import { JoinRequestCard } from "@/components/team-request-inbox";
 import { TapList, TapRow } from "@/components/tap-row";
 import { EmptyState } from "@/components/empty-state";
 import { bandejaList, type BandejaItem } from "@/lib/bandeja";
+import { gapTitle, inboxRows } from "@/lib/bandeja-desk";
 import { SOURCE_FAILED, type BandejaLoad } from "@/lib/bandeja-load";
 import { rejectedLabel } from "@/lib/account-review";
 import { pendingReviewNote } from "@/lib/review-inbox";
@@ -251,14 +253,7 @@ function Card({
       return gap
         ? row(
             `/cronograma/${gap.meetingId}/personas`,
-            [
-              gap.names.length && `${gap.names.join(", ")} no puede`,
-              gap.posts?.length && `Sin cubrir: ${gap.posts.join(", ")}`,
-              gap.left?.length &&
-                `${gap.left.join(", ")} ${gap.left.length > 1 ? "dejaron" : "dejó"} el equipo`,
-            ]
-              .filter(Boolean)
-              .join(" · "),
+            gapTitle(gap),
             `${gap.teamName} · ${gap.title} · Reemplazar`,
             gap.date,
           )
@@ -307,7 +302,7 @@ export function BandejaResponder({
     items.find((i) => i.kind === kind);
   const firstDates = firstOf("disponibilidad");
   const firstFeedback = firstOf("feedback");
-  return (
+  const top = (
     <>
       {messages.ok && (
         <p role="status" className="notice">
@@ -325,72 +320,10 @@ export function BandejaResponder({
         />
       )}
       {!load.ownPersonId && !load.failed.includes("turnos") && <NotLinked />}
-      {segments(items, firstTurn).map((segment) =>
-        segment.folded ? (
-          <div key={segment.items[0].key} className="fold-list bandeja-folds">
-            {segment.items.map((item) => {
-              const meeting = load.meetings.find(
-                (m) => m.meetingId === rest(item),
-              );
-              const waiting =
-                meeting?.own.filter(
-                  (r) => r.status === "pending" || r.status === "unsure",
-                ).length ?? 0;
-              return (
-                <details
-                  key={item.key}
-                  id={`bandeja-${item.key}`}
-                  className="fold-row"
-                  name="bandeja-turno"
-                  open={rest(item) === noticeMeetingId}
-                >
-                  <summary>
-                    <strong>{meeting?.title}</strong>
-                    <small>
-                      {meeting ? `${dateLabel(meeting.date)} · ` : ""}
-                      {meeting?.movedFrom && waiting > 0
-                        ? "cambió el día · "
-                        : ""}
-                      {waiting} por contestar
-                    </small>
-                  </summary>
-                  <Card
-                    item={item}
-                    load={load}
-                    client={client}
-                    lead={false}
-                    noticeId={noticeId}
-                    noticeMeetingId={noticeMeetingId}
-                  />
-                </details>
-              );
-            })}
-          </div>
-        ) : (
-          segment.items.map((item) => (
-            <div
-              key={item.key}
-              id={`bandeja-${item.key}`}
-              className="bandeja-item"
-            >
-              {item === firstDates && <span id="disponibilidad" />}
-              {item === firstFeedback && <span id="feedback" />}
-              <Card
-                item={item}
-                load={load}
-                client={client}
-                lead={item === firstInvitation}
-                firstTurn={item === firstTurn}
-                noticeId={noticeId}
-                noticeMeetingId={noticeMeetingId}
-              />
-            </div>
-          ))
-        ),
-      )}
-      {clean && load.ownPersonId && items.length === 0 && (
-        <EmptyState title="Estás al día" hint="Nada para responder." framed />
-      )}
+    </>
+  );
+  const foot = (
+    <>
       {(firstDates ||
         load.availabilityAnswered.length > 0 ||
         load.asksAnswered.length > 0) && (
@@ -469,5 +402,79 @@ export function BandejaResponder({
         anchor={!firstFeedback}
       />
     </>
+  );
+  return (
+    <InboxDesk rows={inboxRows(load)} top={top} footer={foot}>
+      {segments(items, firstTurn).map((segment) =>
+        segment.folded ? (
+          <div key={segment.items[0].key} className="fold-list bandeja-folds">
+            {segment.items.map((item) => {
+              const meeting = load.meetings.find(
+                (m) => m.meetingId === rest(item),
+              );
+              const waiting =
+                meeting?.own.filter(
+                  (r) => r.status === "pending" || r.status === "unsure",
+                ).length ?? 0;
+              return (
+                <InboxPanel
+                  key={item.key}
+                  itemKey={item.key}
+                  fold={{
+                    open: rest(item) === noticeMeetingId,
+                    title: meeting?.title,
+                    detail: (
+                      <>
+                        {meeting ? `${dateLabel(meeting.date)} · ` : ""}
+                        {meeting?.movedFrom && waiting > 0
+                          ? "cambió el día · "
+                          : ""}
+                        {waiting} por contestar
+                      </>
+                    ),
+                  }}
+                >
+                  <Card
+                    item={item}
+                    load={load}
+                    client={client}
+                    lead={false}
+                    noticeId={noticeId}
+                    noticeMeetingId={noticeMeetingId}
+                  />
+                </InboxPanel>
+              );
+            })}
+          </div>
+        ) : (
+          segment.items.map((item) => (
+            <InboxPanel
+              key={item.key}
+              itemKey={item.key}
+              gap={load.gaps.find(
+                (g) => `puesto-${g.meetingId}-${g.teamId}` === item.key,
+              )}
+            >
+              <div id={`bandeja-${item.key}`} className="bandeja-item">
+                {item === firstDates && <span id="disponibilidad" />}
+                {item === firstFeedback && <span id="feedback" />}
+                <Card
+                  item={item}
+                  load={load}
+                  client={client}
+                  lead={item === firstInvitation}
+                  firstTurn={item === firstTurn}
+                  noticeId={noticeId}
+                  noticeMeetingId={noticeMeetingId}
+                />
+              </div>
+            </InboxPanel>
+          ))
+        ),
+      )}
+      {clean && load.ownPersonId && items.length === 0 && (
+        <EmptyState title="Estás al día" hint="Nada para responder." framed />
+      )}
+    </InboxDesk>
   );
 }

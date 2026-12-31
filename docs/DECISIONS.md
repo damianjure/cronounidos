@@ -1,5 +1,24 @@
 # Decisiones aprobadas — Crono Unidos
 
+## El resto de las pantallas en computadora — 31/12/2026
+
+El propietario aceptó los bocetos («Sí, construilas así») y pidió revisar los datos dibujados que la app no tenía. Sobre esa lista respondió «Sí, construí todo».
+
+- **Personas:** equipos, lista y ficha a la vista a la vez. «Última vez» y «2 veces este mes» solo para quien ya ve esas asignaciones; WhatsApp y Correo solo para quien ya ve el teléfono y el correo. No se cuenta por año.
+- **Bandeja:** se elige a la izquierda y se responde a la derecha. En «no puede» están ahí mismo el motivo y quién puede reemplazar.
+- **Equipo:** programa, puestos, preparación, indicaciones y quién puede, juntos. Las tareas dicen solo el día.
+- **Mi servicio:** próximas fechas, con quién toca servir y el calendario, sin pestañas.
+- **La reunión por dentro:** el estado de cada persona y el tono, solo para quien ya los ve; los demás ven nombres y canciones.
+- **Materiales y Contenidos:** el boceto dibujaba una biblioteca de archivos en Materiales, que en realidad es el Setlist y lo de Multimedia de cada reunión. La biblioteca con «Dónde se usa» va en Contenidos, sin equipo, autor ni fecha de subida.
+- **Mi cuenta, Historial y Administración:** solo se limita el ancho.
+- **Reuniones:** cada puesto dice quién lo tiene, y «Qué falta» suma las tareas vencidas.
+- **Canciones:** la lista dice cuándo se usó cada una por última vez, solo en computadora.
+- **Inicio del Responsable:** «Sin nadie» y «Sin responder» en lugar de «Faltan…». Es lo único que también cambia en el celular.
+- **«Última vez» de una canción** deja de contar la que se quitó de un Setlist ya compartido (C88).
+- **Reuniones canceladas:** no cuentan como «Última vez» que alguien sirvió, tampoco en el celular al elegir a quién asignar.
+- **Descartado:** la hora en las tareas, y el autor y la fecha de los archivos.
+- **Para después de los testers:** sugerir la duración real de En vivo al armar el programa.
+
 ## Inicio y Recursos en computadora — 31/12/2026
 
 Segunda y tercera pantalla del mismo rediseño, sobre la segunda vuelta de bocetos que el propietario aceptó.

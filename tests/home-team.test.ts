@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { nextTeamStaffing } from "../src/lib/home-team";
+import { nextTeamStaffing, openPostsLine } from "../src/lib/home-team";
 
 const TEAM = "team-stream";
 const row = (
@@ -55,4 +55,25 @@ it("is null when the team has no required post in any of them, or there are no m
     ),
   ).toBeNull();
   expect(nextTeamStaffing([row("m2", null)], TEAM, [])).toBeNull();
+});
+
+it("tells a post with nobody from one that waits for an answer", () => {
+  const { staffing } = nextTeamStaffing(
+    [
+      row("m1", null, { roleName: "Bajo" }),
+      row("m1", "unavailable", { roleName: "Teclado" }),
+      row("m1", "pending", { roleName: "Voz 1" }),
+      row("m1", "unsure", { roleName: "Voz 2" }),
+      row("m1", "confirmed", { roleName: "Batería" }),
+    ],
+    TEAM,
+    meetings,
+  )!;
+  expect(openPostsLine(staffing)).toBe(
+    "Sin nadie: Bajo y Teclado · Sin responder: Voz 1 y Voz 2",
+  );
+  expect(openPostsLine({ vacant: [], waiting: ["Voz 1"] })).toBe(
+    "Sin responder: Voz 1",
+  );
+  expect(openPostsLine({ vacant: [], waiting: [] })).toBe("Puestos cubiertos");
 });

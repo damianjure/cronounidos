@@ -76,7 +76,7 @@ export default async function Reports({
   const timing = timingReport.safeParse(timingResult.data);
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading" data-narrow>
         <div>
           <h1>Reportes</h1>
         </div>

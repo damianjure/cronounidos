@@ -86,6 +86,13 @@ function board({
       column === "status" && value === "unavailable"
         ? query("declined", whenDeclined)
         : chain;
+    chain.neq = (column: string, value: unknown) =>
+      query(table, {
+        ...result,
+        data: Array.isArray(result.data)
+          ? result.data.filter((row) => row[column] !== value)
+          : result.data,
+      });
     return chain;
   };
   const client = {
@@ -162,6 +169,18 @@ describe("loadPositionsBoard, who served before", () => {
       value.assignGroups(teamId, uuid(8))[0].people[0].detail;
     expect(detail(MUSIC)).toMatch(/11.*2 veces este mes/);
     expect(detail(MEDIA)).toMatch(/2.*0 veces este mes/);
+  });
+
+  it("leaves out the meetings that were cancelled", async () => {
+    const value = await board({
+      served: ok([
+        past(MUSIC, "2099-10-04", 20),
+        { ...past(MUSIC, "2099-10-11", 21), status: "cancelled" },
+      ]),
+    });
+    expect(value.assignGroups(MUSIC, uuid(8))[0].people[0].detail).toMatch(
+      /4.*1 vez este mes/,
+    );
   });
 
   it("says nothing about the past when that read fails", async () => {

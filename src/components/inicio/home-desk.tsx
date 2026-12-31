@@ -1,19 +1,13 @@
 "use client";
 import Link from "next/link";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import {
   DeskBand,
   StripBlocks,
   useWide,
 } from "@/components/meeting/meeting-desk";
-import { appPath } from "@/lib/app-path";
+import { useDeskRead } from "@/components/use-desk-read";
 import { fullDateLabel } from "@/lib/date-label";
 import { monthCells, weekDays } from "@/lib/home-days";
 import { shortDayLabel } from "@/lib/home-emphasis";
@@ -28,23 +22,6 @@ const Home = createContext<{
   week: Week | "failed" | null;
   meeting: DeskMeeting | null;
 }>({ wide: false, week: null, meeting: null });
-
-/** Asked for once, and only on a computer. */
-function useRead<T>(path: string | null) {
-  const [read, setRead] = useState<{ path: string; data: T | "failed" }>();
-  useEffect(() => {
-    if (!path) return;
-    const stop = new AbortController();
-    const keep = (data: T | "failed") => {
-      if (!stop.signal.aborted) setRead({ path, data });
-    };
-    fetch(appPath(path), { signal: stop.signal })
-      .then(async (r) => keep(r.ok ? ((await r.json()) as T) : "failed"))
-      .catch(() => keep("failed"));
-    return () => stop.abort();
-  }, [path]);
-  return read && read.path === path ? read.data : null;
-}
 
 /**
  * Inicio on a computer (owner, 31/12/2026): the week and two columns for
@@ -62,8 +39,8 @@ export function HomeDesk({
   children: ReactNode;
 }) {
   const wide = useWide();
-  const week = useRead<Week>(wide && staff ? "/api/inicio/semana" : null);
-  const meeting = useRead<DeskMeeting>(
+  const week = useDeskRead<Week>(wide && staff ? "/api/inicio/semana" : null);
+  const meeting = useDeskRead<DeskMeeting>(
     wide && meetingId ? `/api/reuniones/${meetingId}` : null,
   );
   return (

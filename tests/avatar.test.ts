@@ -81,6 +81,7 @@ it("path is the owner's folder plus a fixed name", () => {
 });
 
 it.each([
+  ["", "", "Carla Domínguez (vos)", "CD"],
   ["Ana", "Pérez", "", "AP"],
   ["", "", "Beto Gómez", "BG"],
   ["", "", "Ana María Pérez", "AP"],

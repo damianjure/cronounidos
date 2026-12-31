@@ -31,6 +31,14 @@ const REVIEWED: Record<string, string> = {
   // The strips of the meetings the list already shows (`meeting_list`).
   "src/lib/meeting-desk-load.ts":
     "por id (reuniones ya listadas por meeting_list)",
+  "src/lib/agenda/activity-desk-load.ts": "por id",
+  "src/lib/bandeja-desk-load.ts": "por id",
+  "src/lib/materials-desk-load.ts": "por id",
+  // Who served and where: a post in a parallel programme counts too.
+  "src/lib/staffing/served.ts": "por puestos confirmados de un equipo",
+  "src/lib/people-desk-load.ts": "por puestos de una persona",
+  // Leaves out rehearsals; parallel programmes count, they also have posts.
+  "src/lib/team-desk-load.ts": "próximas fechas de un equipo, sin ensayos",
   // UX 1a: the published date of the one meeting being staffed.
   "src/lib/staffing/board.ts": "por id",
   "src/lib/share-program/server.ts": "por id",

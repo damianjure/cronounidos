@@ -31,7 +31,7 @@ export default async function Iglesia({
   const address = typeof data?.address === "string" ? data.address : "";
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading" data-narrow>
         <div>
           <h1>Iglesia</h1>
         </div>

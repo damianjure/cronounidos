@@ -557,3 +557,12 @@ No cambia datos guardados. Reemplaza la escritura de `20261103091500`.
 
 - `private.replacement_choices(p_assignment, p_day)`: quién está libre ese día en el equipo del puesto. Se cierra a `anon` y `authenticated`; la llama solo `private.assignment_email_message`, con la identidad de quien recibe el correo y las reglas de asignar (`private.can_assign_in_team`) y de leer respuestas (`private.can_ask_availability`).
 - Pruebas: `tests/integration/replacement-choices-mail.test.ts`.
+
+## Canciones quitadas del Setlist (migración `20270218142200`, 31/12/2026)
+
+«Última vez» y el historial de una canción leían también las canciones viejas del programa. Con el Setlist ya compartido, esa lista vieja no se borra pero dejó de valer.
+
+- `song_last_played` deja de contar el programa cuando `private.setlist_settled(reunión)` es verdadero; ahí solo cuenta el Setlist. Mismos permisos y misma zona horaria.
+- `settled_setlists(uuid[])` (nueva) devuelve cuáles de esas reuniones ya usan solo el Setlist, y únicamente las que quien pregunta puede leer. `anon` no la puede usar.
+- **Límite conocido:** si Música agrega al Setlist una canción que ya estaba en el programa y todavía no volvió a compartir, quien solo lee la biblioteca no ve ese uso en el historial hasta que se comparta.
+- No cambia datos y se puede volver a correr. **Deshacer:** `song_last_played` como en `20270218135700`, con la zona horaria de `20270218141400`, y borrar `settled_setlists(uuid[])`.

@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useId, useState, type ReactNode } from "react";
 import { Check, X } from "lucide-react";
+import { DayAnswersMonth } from "@/components/availability/day-answers-month";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { saveDayAnswers } from "@/app/(interno)/disponibilidad/actions";
@@ -29,6 +30,35 @@ const spoken = new Intl.DateTimeFormat("es-AR", {
 });
 const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
 
+/** The calendar's two buttons share a row; the list keeps its one. */
+function DayActions({
+  grid,
+  all,
+  many,
+  label,
+  onAll,
+  children,
+}: {
+  grid: boolean;
+  all: boolean;
+  many: boolean;
+  label: string;
+  onAll: () => void;
+  children: ReactNode;
+}) {
+  if (!grid) return children;
+  return (
+    <div className="day-month-actions">
+      {many && (
+        <button type="button" className="button button-outline" onClick={onAll}>
+          {all ? "Limpiar" : label}
+        </button>
+      )}
+      {children}
+    </div>
+  );
+}
+
 /**
  * «¿Qué domingos podés?»: one list for both answers. The answer lives on the
  * day itself (one tap «puedo», two «no puedo», three clears it) and everything
@@ -46,6 +76,8 @@ export function DayAnswers({
   locked,
   trips,
   saved,
+  grid = false,
+  due = [],
   children,
 }: {
   personId: string;
@@ -64,6 +96,10 @@ export function DayAnswers({
   trips: string[][];
   /** Set right after a save, so it is said out loud. */
   saved?: string;
+  /** Month calendars instead of the list; only «Mi servicio» on a computer. */
+  grid?: boolean;
+  /** With `grid`: days the person serves and has not answered. */
+  due?: string[];
   /** The trip form, folded next to «Otro día». */
   children: ReactNode;
 }) {
@@ -114,7 +150,26 @@ export function DayAnswers({
     setOther("");
   };
 
-  const months = groupByMonth([...days, ...extras]);
+  const shown = [
+    ...days,
+    ...extras,
+    ...(grid ? due.filter((d) => d >= from && d <= last) : []),
+  ];
+  const months = groupByMonth(shown);
+  const labelOf = (d: string) => {
+    const answer = answerOf(d);
+    const said =
+      answer === "yes"
+        ? can
+        : answer === "no"
+          ? `no ${can}${inTrip(d) ? ", por un viaje" : ""}`
+          : grid && due.includes(d)
+            ? "te toca, sin responder"
+            : "sin avisar";
+    return `${spoken.format(at(d))}: ${said}`;
+  };
+  const open = shown.filter((d) => !inTrip(d) && !(d in told));
+  const all = open.every((d) => answerOf(d) === "yes");
   const changes = dayChanges(answers, draft, Object.keys(draft).filter(inTrip));
   const label = answersLabel(changes, mine);
   const answered = Object.keys(answers).length + Object.keys(told).length > 0;
@@ -133,114 +188,157 @@ export function DayAnswers({
             <input key={d} type="hidden" name={kind} value={d} />
           )),
         )}
-        <p className="day-answers-how" id={`${id}-how`}>
-          <span>
-            <i data-answer="yes" aria-hidden="true">
-              <Check size={13} strokeWidth={3} />
-            </i>
-            1 toque: {can}
-          </span>
-          <span>
-            <i data-answer="no" aria-hidden="true">
-              <X size={13} strokeWidth={3} />
-            </i>
-            2 toques: no {can}
-          </span>
-        </p>
+        {grid ? (
+          <p className="day-answers-how" id={`${id}-how`}>
+            Un clic: {can}. Dos: no {can}.
+          </p>
+        ) : (
+          <p className="day-answers-how" id={`${id}-how`}>
+            <span>
+              <i data-answer="yes" aria-hidden="true">
+                <Check size={13} strokeWidth={3} />
+              </i>
+              1 toque: {can}
+            </span>
+            <span>
+              <i data-answer="no" aria-hidden="true">
+                <X size={13} strokeWidth={3} />
+              </i>
+              2 toques: no {can}
+            </span>
+          </p>
+        )}
         {state.message && (
           <p className="notice error" role="alert" tabIndex={-1}>
             {state.message}
           </p>
         )}
-        <div className="panel day-answers-list">
-          {months.map((group) => {
-            const month = group[0].slice(0, 7);
-            const free = group.filter((d) => !inTrip(d) && !(d in told));
-            const every = free.every((d) => answerOf(d) === "yes");
-            return (
-              <div
-                key={month}
-                role="group"
-                aria-labelledby={`${id}-${month}`}
-                aria-describedby={`${id}-how`}
-              >
-                <div className="day-answers-head">
-                  <strong id={`${id}-${month}`}>
-                    {monthTitle(
-                      Number(month.slice(0, 4)),
-                      Number(month.slice(5)),
-                    )}
-                  </strong>
-                  {free.length > 1 && (
-                    <button
-                      type="button"
-                      aria-describedby={`${id}-${month}`}
-                      onClick={() => set(free, every ? null : "yes")}
-                    >
-                      {every ? "Limpiar" : `${mine ? "Puedo" : "Puede"} todos`}
-                    </button>
-                  )}
-                </div>
-                <div className="day-answers-days">
-                  {group.map((d) => {
-                    const answer = answerOf(d);
-                    const said =
-                      answer === "yes"
-                        ? can
-                        : answer === "no"
-                          ? `no ${can}${inTrip(d) ? ", por un viaje" : ""}`
-                          : "sin avisar";
-                    return (
+        {grid ? (
+          <>
+            <div className="day-months">
+              {months.map((group) => (
+                <DayAnswersMonth
+                  key={group[0].slice(0, 7)}
+                  month={group[0].slice(0, 7)}
+                  id={`${id}-${group[0].slice(0, 7)}`}
+                  days={group}
+                  stateOf={(d) =>
+                    answerOf(d) ?? (due.includes(d) ? "due" : null)
+                  }
+                  labelOf={labelOf}
+                  onTap={tap}
+                />
+              ))}
+            </div>
+            <ul className="day-legend">
+              <li data-state="yes">{mine ? "Podés" : "Puede"}</li>
+              <li data-state="no">No {mine ? "podés" : "puede"}</li>
+              <li data-state="due">Te toca, sin responder</li>
+              <li>Falta decir</li>
+            </ul>
+          </>
+        ) : (
+          <div className="panel day-answers-list">
+            {months.map((group) => {
+              const month = group[0].slice(0, 7);
+              const free = group.filter((d) => !inTrip(d) && !(d in told));
+              const every = free.every((d) => answerOf(d) === "yes");
+              return (
+                <div
+                  key={month}
+                  role="group"
+                  aria-labelledby={`${id}-${month}`}
+                  aria-describedby={`${id}-how`}
+                >
+                  <div className="day-answers-head">
+                    <strong id={`${id}-${month}`}>
+                      {monthTitle(
+                        Number(month.slice(0, 4)),
+                        Number(month.slice(5)),
+                      )}
+                    </strong>
+                    {free.length > 1 && (
                       <button
-                        key={d}
                         type="button"
-                        data-day={d}
-                        data-answer={answer ?? undefined}
-                        data-trip={inTrip(d) ? "" : undefined}
-                        aria-label={`${spoken.format(at(d))}: ${said}`}
-                        onClick={() => tap(d)}
+                        aria-describedby={`${id}-${month}`}
+                        onClick={() => set(free, every ? null : "yes")}
                       >
-                        {answer === "yes" && (
-                          <Check size={14} strokeWidth={3} aria-hidden="true" />
-                        )}
-                        {answer === "no" && (
-                          <X size={14} strokeWidth={3} aria-hidden="true" />
-                        )}
-                        {Number(d.slice(8))}
-                        {at(d).getUTCDay() !== 0 && (
-                          <small>
-                            {weekday.format(at(d)).replace(".", "")}
-                          </small>
-                        )}
+                        {every
+                          ? "Limpiar"
+                          : `${mine ? "Puedo" : "Puede"} todos`}
                       </button>
-                    );
-                  })}
+                    )}
+                  </div>
+                  <div className="day-answers-days">
+                    {group.map((d) => {
+                      const answer = answerOf(d);
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          data-day={d}
+                          data-answer={answer ?? undefined}
+                          data-trip={inTrip(d) ? "" : undefined}
+                          aria-label={labelOf(d)}
+                          onClick={() => tap(d)}
+                        >
+                          {answer === "yes" && (
+                            <Check
+                              size={14}
+                              strokeWidth={3}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {answer === "no" && (
+                            <X size={14} strokeWidth={3} aria-hidden="true" />
+                          )}
+                          {Number(d.slice(8))}
+                          {at(d).getUTCDay() !== 0 && (
+                            <small>
+                              {weekday.format(at(d)).replace(".", "")}
+                            </small>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
         {hint && (
           <p className="notice" role="status">
             {hint}
           </p>
         )}
-        <SubmitButton
-          data-idle={label ? undefined : ""}
-          aria-disabled={label ? undefined : true}
-          onClick={(event) => {
-            if (!label) event.preventDefault();
-          }}
+        <DayActions
+          grid={grid}
+          all={all}
+          many={open.length > 1}
+          label={`${mine ? "Puedo" : "Puede"} todos`}
+          onAll={() => set(open, all ? null : "yes")}
         >
-          {label ??
-            (answered ? (
-              <>
-                <Check size={16} strokeWidth={3} aria-hidden="true" /> Avisado
-              </>
-            ) : (
-              "Tocá los domingos"
-            ))}
-        </SubmitButton>
+          <SubmitButton
+            data-idle={label ? undefined : ""}
+            aria-disabled={label ? undefined : true}
+            onClick={(event) => {
+              if (!label) event.preventDefault();
+            }}
+          >
+            {grid
+              ? "Guardar"
+              : (label ??
+                (answered ? (
+                  <>
+                    <Check size={16} strokeWidth={3} aria-hidden="true" />{" "}
+                    Avisado
+                  </>
+                ) : (
+                  "Tocá los domingos"
+                )))}
+          </SubmitButton>
+        </DayActions>
         <p className="sr-only" role="status">
           {saved && !label ? "Avisado. Coordinación ya lo ve." : ""}
         </p>

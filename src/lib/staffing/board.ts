@@ -2,9 +2,10 @@ import type { requireAccess } from "@/lib/auth";
 import { isDbError } from "@/lib/db-errors";
 import { unavailableOn } from "@/lib/availability/model";
 import { isWaiting, saidNoTo } from "@/lib/confirmations/model";
-import { assignList, availabilityOf, servedSummary } from "./assign-list";
+import { assignList, availabilityOf } from "./assign-list";
 import { coverageProgress, type MatrixRow } from "./coverage";
 import { blockStaffing, conflicts, staffing } from "./model";
+import { loadServed, type Served } from "./served";
 import { readAll } from "@/lib/read-all";
 
 export type ApprovedAccess = Extract<
@@ -28,14 +29,6 @@ type ParticipationLead = {
 type DeclinedPost = Parameters<typeof saidNoTo>[0] & {
   person_id: string;
   meeting_required_positions: { team_id: string };
-};
-type ServedMeeting = {
-  id: string;
-  date: string;
-  assignments: {
-    person_id: string;
-    meeting_required_positions: { team_id: string };
-  }[];
 };
 type LiveReplacement = {
   id: string;
@@ -197,15 +190,10 @@ export async function loadPositionsBoard(
   const askedByTeam = new Map<string, boolean | null>();
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
-  const servedByTeam = new Map<string, ReturnType<typeof servedSummary>>();
   // Who is known to have no account, with their function. The answers of the day
   // carry it for the people asked; on a published meeting `unreachable_people`
   // adds everybody else (without a function) and names the blocked accounts.
   const noAccountByTeam = new Map<string, Map<string, string | null>>();
-  // Six months is enough to tell who has not served lately, and bounds the read.
-  const since = day
-    ? new Date(Date.parse(day) - 183 * 86_400_000).toISOString().slice(0, 10)
-    : "";
   // A «puedo» only confirms when the published date is that same day.
   const meetingRead = day
     ? Promise.resolve(
@@ -216,28 +204,12 @@ export async function loadPositionsBoard(
           .maybeSingle(),
       )
     : null;
-  // One read for every team, from the meetings of those months: asked from
-  // `assignments`, the database checked who may see every assignment ever made
-  // before looking at its date.
   const servedRead =
     day && view.teams.length
-      ? readAll(
-          // Same rows the person already reads (assign or confirm).
-          () =>
-            access.client
-              .from("meetings")
-              .select(
-                "id,date,assignments!inner(person_id,meeting_required_positions!inner(team_id))",
-              )
-              .in(
-                "assignments.meeting_required_positions.team_id",
-                view.teams.map((t) => t.id),
-              )
-              .eq("assignments.status", "confirmed")
-              .is("assignments.replaced_by_id", null)
-              .gte("date", since)
-              .lt("date", day),
-          ["id"],
+      ? loadServed(
+          access.client,
+          view.teams.map((t) => t.id),
+          day,
         )
       : null;
   const [away, , published, unreachable, served] = await Promise.all([
@@ -315,20 +287,7 @@ export async function loadPositionsBoard(
     ),
     servedRead,
   ]);
-  if (day && served?.data) {
-    const rows = (served.data as unknown as ServedMeeting[]).flatMap(
-      ({ assignments, ...meetings }) =>
-        assignments.map((post) => ({ ...post, meetings })),
-    );
-    for (const t of view.teams)
-      servedByTeam.set(
-        t.id,
-        servedSummary(
-          rows.filter((x) => x.meeting_required_positions.team_id === t.id),
-          day,
-        ),
-      );
-  }
+  const servedByTeam = served ?? new Map<string, Served>();
   const unreachableRows = Array.isArray(unreachable?.data)
     ? (unreachable.data as { person_id: string; reason: string }[])
     : [];

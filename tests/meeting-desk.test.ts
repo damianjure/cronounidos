@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   agenda: vi.fn(),
   draft: vi.fn(),
   rpc: vi.fn(),
+  tasks: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
 vi.mock("@/lib/agenda/server", () => {
@@ -74,14 +75,19 @@ const agenda = (over = {}) => ({
   ...over,
 });
 
+// The overdue tasks: every filter returns the same query, the last one answers.
+const tasksQuery: Record<string, unknown> = { order: m.tasks };
+for (const step of ["select", "eq", "lt"]) tasksQuery[step] = () => tasksQuery;
+
 beforeEach(() => {
   vi.clearAllMocks();
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
-    client: { rpc: m.rpc },
+    client: { rpc: m.rpc, from: () => tasksQuery },
   });
   m.rpc.mockResolvedValue({ data: [], error: null });
+  m.tasks.mockResolvedValue({ data: [], error: null });
 });
 
 const read = async (id = ID) => {
@@ -142,16 +148,46 @@ it("«Qué falta» tells nobody, «no puedo» and no answer apart, without the o
   );
   expect(missing.vacant).toMatchObject({ count: 1, roles: ["Bajo"] });
   expect(missing.cannot).toMatchObject({ count: 1, roles: ["Batería"] });
-  expect(missing.waiting).toMatchObject({ count: 2, teams: ["Música 2"] });
+  expect(missing.waiting).toMatchObject({
+    count: 2,
+    people: ["Guitarra", "Teclado"],
+  });
 });
 
 it("only asks for the posts when the reader plans", async () => {
   m.agenda.mockResolvedValue(agenda());
   expect((await read()).body.posts).toBeNull();
   expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.tasks).not.toHaveBeenCalled();
   m.agenda.mockResolvedValue(agenda({ canEdit: true }));
   m.rpc.mockResolvedValue({ data: [post("Bajo", null)], error: null });
   expect((await read()).body.posts).toMatchObject({ confirmed: 0, total: 1 });
+});
+
+it("whoever plans gets who holds each post and the overdue tasks", async () => {
+  m.agenda.mockResolvedValue(agenda({ canEdit: true }));
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "coverage_matrix"
+      ? { data: [post("Guitarra", "pending")], error: null }
+      : { data: { assignments: [holder()] }, error: null },
+  );
+  m.tasks.mockResolvedValue({
+    data: [{ title: "Afinar", teams: { name: "Música" } }],
+    error: null,
+  });
+  const { body } = await read();
+  expect(body.posts.teams[0].posts[0].person).toBe("Ana Ficticia");
+  expect(body.overdue).toEqual([{ title: "Afinar", team: "Música" }]);
+  // Without names or tasks the panel still opens, and does not hide it.
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "coverage_matrix"
+      ? { data: [post("Guitarra", "pending")], error: null }
+      : { data: null, error: { message: "Forbidden" } },
+  );
+  m.tasks.mockResolvedValue({ data: null, error: { message: "x" } });
+  const blind = (await read()).body;
+  expect(blind.posts.teams[0].posts[0].person).toBeNull();
+  expect(blind.overdue).toBeNull();
 });
 
 it("a failed read of the posts is said, never shown as a meeting without posts", async () => {
@@ -193,6 +229,7 @@ const detail = (over: Partial<DeskMeeting> = {}) =>
           block({ id: "b", name: "Mensaje" } as Partial<AgendaBlock>),
         ]),
         posts: null,
+        overdue: [],
         ...over,
       },
     }),
@@ -242,4 +279,50 @@ it("a phone never draws the panel", () => {
   expect(
     css.indexOf(".desk-panel:not([hidden]) { display: block"),
   ).toBeGreaterThan(wide);
+});
+
+const holder = (over = {}) => ({
+  personName: "Ana Ficticia",
+  teamName: "Música",
+  roleName: "Guitarra",
+  activity: "Puesto de la reunión",
+  status: "pending",
+  ...over,
+});
+const people = (posts: ReturnType<typeof deskPosts>) =>
+  posts.teams[0].posts.map((p) => p.person);
+
+it("a post says who holds it, and never guesses", () => {
+  const rows = [post("Guitarra", "pending"), post("Bajo", null)];
+  expect(people(deskPosts(rows, [holder()]))).toEqual(["Ana Ficticia", null]);
+  // Another state, an activity instead of a post, or a name kept from the reader.
+  for (const other of [
+    { status: "confirmed" },
+    { activity: "Alabanza" },
+    { personName: "Persona asignada" },
+  ])
+    expect(people(deskPosts(rows, [holder(other)]))).toEqual([null, null]);
+  // More answers than posts: nobody can tell whose it is.
+  expect(
+    people(deskPosts(rows, [holder(), holder({ personName: "Luz Ficticia" })])),
+  ).toEqual([null, null]);
+});
+
+it("what is missing names the person and the overdue tasks", () => {
+  const html = detail({
+    canEdit: true,
+    posts: deskPosts([post("Guitarra", "pending")], [holder()]),
+    overdue: [{ title: "Afinar guitarras", team: "Música" }],
+  });
+  expect(html).toContain("Ana Ficticia (Guitarra)");
+  expect(html).toContain("1 tarea vencida");
+  expect(html).toContain("Afinar guitarras (Música)");
+  const covered = deskPosts([post("Voz", "confirmed")]);
+  // A failed read of the tasks is not «todo listo».
+  const failed = detail({ canEdit: true, posts: covered, overdue: null });
+  expect(failed).toContain("No se pudo saber si hay vencidas");
+  expect(failed).not.toContain("Está todo listo");
+  expect(detail({ canEdit: true, posts: covered, overdue: [] })).toContain(
+    "Está todo listo",
+  );
 });

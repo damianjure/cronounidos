@@ -19,7 +19,7 @@ import {
   type OpenPost,
 } from "@/lib/home-open-posts";
 import {
-  missingLine,
+  openPostsLine,
   steppedDownLine,
   type SteppedDown,
   type teamStaffing,
@@ -163,7 +163,7 @@ export function TeamStaffingCard({
       >
         <span style={{ width: `${percent}%` }} />
       </div>
-      <p>{missingLine(staffing.missing)}</p>
+      <p>{openPostsLine(staffing)}</p>
       {stepped && <p>{stepped}</p>}
       <HomeBand meetingId={meeting.id} />
       {staffing.missing.length > 0 && teamId && (
@@ -171,7 +171,7 @@ export function TeamStaffingCard({
           className="button button-primary"
           href={`/mi-area?area=${teamId}&meeting=${meeting.id}`}
         >
-          Completar puestos
+          {staffing.vacant.length > 0 ? "Completar puestos" : "Ver respuestas"}
         </Link>
       )}
     </section>

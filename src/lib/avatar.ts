@@ -64,8 +64,9 @@ export function initials(first: string, last: string, fallback = "") {
     .filter(Boolean)
     .join("");
   if (letters) return letters.toUpperCase();
-  // Only a display name: first letter of its first and last word.
-  const words = fallback.trim().split(/\s+/).filter(Boolean);
+  // Only a display name: first letter of its first and last word, without what
+  // a list adds after it («(vos)»).
+  const words = fallback.split(/\s+/).filter((w) => w && !w.startsWith("("));
   const pair = words.length > 1 ? [words[0], words.at(-1) ?? ""] : words;
   return pair
     .map((w) => w[0])
