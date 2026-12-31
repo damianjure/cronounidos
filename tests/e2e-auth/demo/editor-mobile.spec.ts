@@ -22,6 +22,20 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
     has: page.locator("summary", { hasText: "Faltan 4 responsables" }),
   });
   await expect(missing).toHaveAttribute("open", "");
+  // On a phone each text of its heading takes one line, the note under the title.
+  const [title, note] = await missing
+    .locator("summary > :is(strong, .muted)")
+    .evaluateAll((texts) =>
+      texts.map((text) => {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const lines = [...range.getClientRects()].map((r) => Math.round(r.top));
+        return { lines: new Set(lines).size, top: Math.min(...lines) };
+      }),
+    );
+  expect(title.lines).toBe(1);
+  expect(note.lines).toBe(1);
+  expect(note.top).toBeGreaterThan(title.top);
   await missing.locator("summary").click();
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".editor-heading")).toHaveCount(0);
