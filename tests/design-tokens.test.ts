@@ -176,15 +176,15 @@ const palettes = {
     scope: ".dark",
     nextViolet: 0.18,
     colors: {
-      bg: "#1d1d21",
-      panel: "#2a2a30",
+      bg: "#121215",
+      panel: "#2e2e35",
       text: "#f2f2f4",
       muted: "#c6c6cf",
       control: "#9a9aa5",
       accent: "#f2f2f4",
       "primary-text": "#1b1b1f",
       "status-yellow": "#f6c665",
-      "coverage-yellow-bg": "#4a3a14",
+      "coverage-yellow-bg": "#4e3e19",
       "status-red": "#ff9d94",
       "status-green": "#7ddc9a",
       "live-now-bg": "#c4a5ff",
@@ -233,7 +233,7 @@ describe.each(Object.entries(palettes))("Tinta: %s", (_, palette) => {
     const expected =
       scope === ":root"
         ? ["#1b1b1f", "#ffffff", "#d4d4da"]
-        : ["#3b3b44", "#ffffff", "#d4d4da"];
+        : ["#4a4a56", "#ffffff", "#d4d4da"];
     expect(["emphasis-bg", "emphasis-fg", "emphasis-muted"].map(get)).toEqual(
       expected,
     );
@@ -277,6 +277,16 @@ describe.each(Object.entries(palettes))("Tinta: %s", (_, palette) => {
   ])("--%s UI on --%s reaches WCAG AA (3:1)", (fg, bg) => {
     expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(3);
   });
+});
+
+// Owner, 31/12/2026 («se ve todo medio plano»): on the night theme a card has to
+// show against the page, and the emphasis card against the other cards.
+it("keeps the night page, its cards and the emphasis card apart", () => {
+  const night = (name: string) => color(name, ".dark");
+  expect(contrast(night("panel"), night("bg"))).toBeGreaterThanOrEqual(1.35);
+  expect(contrast(night("emphasis-bg"), night("panel"))).toBeGreaterThanOrEqual(
+    1.5,
+  );
 });
 
 const css = readAppCss();

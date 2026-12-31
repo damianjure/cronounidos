@@ -1,5 +1,14 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Tema oscuro con más diferencia entre capas — 31/12/2026
+
+El propietario mandó una foto de Inicio en su celular: «se ve todo medio plano». Entre tres variantes sobre la app corriendo eligió la C.
+
+- **Qué cambia:** el fondo es más oscuro (`#121215`), las tarjetas un poco más claras (`#2e2e35`) y la tarjeta destacada más clara todavía (`#4a4a56`). La tarjeta contra el fondo pasa de 1,18:1 a 1,39:1, y la destacada contra las demás, de 1,29:1 a 1,54:1.
+- **Reemplaza** «el fondo oscuro es lavado» (Tinta, 28/12/2026). El aviso corto sigue lavado y el tema claro no cambia de paleta.
+- **En vivo y Escenario** usan los mismos tonos y conservan la regla del 29/12/2026: lo que no es «Ahora» casi no da luz.
+- **Descartadas:** A, solo el fondo más oscuro; B, solo las tarjetas más claras.
+
 ## El resto de las pantallas en computadora — 31/12/2026
 
 El propietario aceptó los bocetos («Sí, construilas así») y pidió revisar los datos dibujados que la app no tenía. Sobre esa lista respondió «Sí, construí todo».

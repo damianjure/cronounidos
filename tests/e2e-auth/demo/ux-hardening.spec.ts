@@ -1,5 +1,6 @@
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
+import { designTokens } from "../../../src/lib/design-tokens";
 import { openActivityPicker } from "../../helpers/editor-add";
 test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", async ({
   page,
@@ -50,8 +51,8 @@ test("color del navegador sigue tema manual y no el sistema", async ({
   await page.getByRole("button", { name: /Este dispositivo/ }).click();
   const device = page.getByRole("dialog");
   for (const [theme, color] of [
-    ["dark", "#1c1b20"],
-    ["light", "#ebeef2"],
+    ["dark", designTokens.background.dark],
+    ["light", designTokens.background.light],
   ]) {
     await device.getByLabel("Tema", { exact: true }).selectOption(theme);
     await expect

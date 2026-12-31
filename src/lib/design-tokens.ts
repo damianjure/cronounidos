@@ -1,6 +1,6 @@
 // Generado por npm run design:sync desde src/app/tokens.css.
 export const designTokens = {
-  background: { light: "#e7e7ea", dark: "#1d1d21" },
+  background: { light: "#e7e7ea", dark: "#121215" },
   browserChrome: "#e7e7ea",
   paper: "#fff",
   emphasis: { bg: "#1b1b1f", fg: "#ffffff" },
