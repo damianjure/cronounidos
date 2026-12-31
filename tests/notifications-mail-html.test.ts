@@ -15,14 +15,19 @@ const base = {
   roles: ["Sonido"],
 };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
-// The logo in the band, exactly once; without it the mail is the one approved
-// before (30/12/2026), so the pins below still hold.
-const LOGO = `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding: 0 10px 0 0; vertical-align: middle"><img src="${origin}/icons/mail-mark.png" width="24" height="28" alt="" style="display: block; border: 0"></td><td style="vertical-align: middle; color: #ffffff">`;
+// The logo in the band and the outline of the main button, exactly as approved on
+// 31/12/2026; without them the mail is the one approved before (30/12/2026), so
+// the pins below still hold.
+const LOGO = `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding: 0; vertical-align: middle"><img src="${origin}/icons/mail-logo.png" width="104" height="28" alt="Crono US" style="display: block; border: 0"></td><td style="vertical-align: middle; color: #ffffff">`;
+const OUTLINED = "padding: 12px 8px; border: 2px solid #4c4c54;";
 const withoutLogo = (html: string) => {
   expect(html.split(LOGO)).toHaveLength(2);
   expect(html.match(/<img/g)).toHaveLength(1);
   const [before, after] = html.split(LOGO);
-  return before + after.replace("</td></tr></table>", "");
+  expect(html.split(OUTLINED)).toHaveLength(2);
+  return (before + after.replace("</td></tr></table>", ""))
+    .replace('display: block">· ', 'display: block">Crono US · ')
+    .replace(OUTLINED, "padding: 14px 8px;");
 };
 
 // Pins the HTML that existing notices already produce, so new optional blocks

@@ -51,7 +51,7 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
         label: "Admin",
         summary: "Administrás la aplicación y a las personas que entran.",
         perms: [
-          "Todo lo anterior, más aprobar cuentas y dar permisos.",
+          "Armar y publicar reuniones, aprobar cuentas y dar permisos.",
           "Ver los datos privados de contacto.",
         ],
         limits: "",

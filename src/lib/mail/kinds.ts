@@ -310,8 +310,8 @@ function when(at: Date, now: Date) {
 
 const STEPS = [
   {
-    title: "Marcá los días que no podés.",
-    text: "Así no te asignan cuando estás de viaje.",
+    title: "Marcá los días que podés servir.",
+    text: "Así te asignan cuando podés y no cuando estás de viaje.",
   },
   {
     title: "Sumá tu foto y teléfono.",
@@ -563,8 +563,7 @@ const assignmentNoAnswer: MailKind = {
         waiting,
         ...rows.map((r) => `${r.label}: ${r.value}`),
         "",
-        `Sí, puedo: ${answer}`,
-        `No puedo: ${answer}`,
+        `Responder: ${answer}`,
         "",
         once,
         footer,
@@ -578,8 +577,7 @@ const assignmentNoAnswer: MailKind = {
           { kind: "p", text: waiting, strong: true },
           { kind: "rows", rows },
         ],
-        action: { kind: "button", label: "Sí, puedo", href: answer },
-        secondary: { label: "No puedo", href: answer },
+        action: { kind: "button", label: "Responder", href: answer },
         footnote: once,
         footer,
       },
@@ -678,7 +676,7 @@ const invitationExpired: MailKind = {
 };
 
 // Mail 07, queued from the in-app notice of a request that waits for an answer.
-// The buttons open the place where the app answers that request today.
+// One button: no link can answer for the person, so two would open the same page.
 const request: MailKind = {
   class: "notice",
   render(payload, origin) {
@@ -691,8 +689,7 @@ const request: MailKind = {
     let subtitle: string | undefined;
     let preheader: string;
     let blocks: MailHtmlInput["blocks"];
-    let yes: { label: string; href: string };
-    let no: { label: string; href: string } | undefined;
+    let act: { label: string; href: string };
     let sees: string | undefined;
     let footer: string;
     if (p.type === "responsible") {
@@ -708,8 +705,7 @@ const request: MailKind = {
           text: `${p.person ?? "Alguien"} te propone como responsable de ${p.team}. Podés aceptar o decir que no por ahora.`,
         },
       ];
-      yes = { label: "Aceptar", href: answer };
-      no = { label: "No por ahora", href: answer };
+      act = { label: "Responder", href: answer };
       sees = `${first(p.person) ?? "Quien te propuso"} ve tu respuesta.`;
       footer = `Te llega porque ${p.person ? `${p.person} te eligió` : "te eligieron"} como responsable de ${p.team}.`;
     } else if (p.type === "task") {
@@ -730,8 +726,7 @@ const request: MailKind = {
           ],
         },
       ];
-      yes = { label: "La tomo", href: answer };
-      no = { label: "No puedo", href: answer };
+      act = { label: "Responder", href: answer };
       sees = `${first(p.person) ?? "Quien te la ofreció"} ve tu respuesta.`;
       footer = `Te llega porque ${p.person ? `${p.person} te eligió` : "te eligieron"} para esta tarea.`;
     } else if (p.type === "account") {
@@ -752,7 +747,7 @@ const request: MailKind = {
           text: `${p.rejectedOn ? "Su cuenta no fue aprobada." : "Su cuenta está suspendida."} ${how}`,
         },
       ];
-      yes = {
+      act = {
         label: "Revisar",
         href: `${origin}${p.userId ? fichaPath(null, p.userId) : "/personas?view=personas"}`,
       };
@@ -768,14 +763,10 @@ const request: MailKind = {
       blocks = [
         { kind: "p", text: `${changed} Revisalas antes de la reunión.` },
       ];
-      yes = { label: "Revisar", href: `${origin}/material/${p.meetingId}` };
+      act = { label: "Revisar", href: `${origin}/material/${p.meetingId}` };
       sees = "Marcá «Revisé la letra» o «Actualicé en ProPresenter».";
       footer = "Te llega porque Multimedia tiene que revisar estas letras.";
     }
-    const links = [
-      `${yes.label}: ${yes.href}`,
-      ...(no ? [`${no.label}: ${no.href}`] : []),
-    ];
     return {
       subject: detail ? about(title, ...detail) : title,
       text: [
@@ -791,7 +782,7 @@ const request: MailKind = {
               : [],
         ),
         "",
-        ...links,
+        `${act.label}: ${act.href}`,
         ...(sees ? ["", sees] : []),
         "",
         footer,
@@ -802,8 +793,7 @@ const request: MailKind = {
         title,
         ...(subtitle ? { subtitle } : {}),
         blocks,
-        action: { kind: "button", label: yes.label, href: yes.href },
-        ...(no ? { secondary: no } : {}),
+        action: { kind: "button", label: act.label, href: act.href },
         ...(sees ? { footnote: sees } : {}),
         footer,
       },

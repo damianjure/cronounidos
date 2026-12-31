@@ -6,7 +6,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
 - **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218142200`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
-- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase. En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
+- **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase (la versión nueva de esos cuatro falta cargarla a mano). En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -29,6 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Repaso de todos los mensajes** (sin migraciones ni permisos): en modo oscuro el logo ya no sale invertido y el botón se distingue; siete textos corregidos en correos y WhatsApp. Falta volver a cargar las cuatro plantillas de cuenta en Supabase y verlo en Gmail.
 - **31/12 · Tema oscuro con más diferencia entre capas** (sin migraciones ni permisos): fondo más oscuro, tarjetas más claras y la destacada más clara todavía, en toda la app. Falta un celular real.
 - **31/12 · Las pestañas de «Editar actividad» ya no se mezclan con los campos** (sin migraciones ni permisos): al deslizar, «Datos · Personas · Más» queda fija sobre un fondo liso. Falta un celular real.
 - **31/12 · El resto de las pantallas en computadora** (migración `20270218142200`, aplicada al Supabase real; no cambia permisos): Personas, Equipo, Mi servicio, Bandeja, la reunión por dentro, Materiales y Contenidos, con la lista y lo elegido a la vez. En el celular solo cambia Inicio del Responsable: «Sin nadie» y «Sin responder». Falta con cuentas reales.

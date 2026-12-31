@@ -27,7 +27,7 @@ describe("account_approved", () => {
     expect(r.page.subtitle).toBe("Ya podés entrar");
     expect(r.text).toContain("Equipo de Sonido · integrante");
     expect(r.text).toContain("PARA EMPEZAR");
-    expect(r.text).toContain("1. Marcá los días que no podés.");
+    expect(r.text).toContain("1. Marcá los días que podés servir.");
     expect(r.text).toContain("2. Sumá tu foto y teléfono.");
     expect(r.text).toContain("3. Agregala a la pantalla del celular.");
     expect(r.text).toContain(`Entrar a Crono US: ${origin}`);
@@ -79,7 +79,7 @@ describe("account_approved", () => {
     );
     expect(mail.html).toContain("Ya podés entrar");
     expect(mail.html).toContain("PARA EMPEZAR");
-    expect(mail.html).toContain("Marcá los días que no podés.");
+    expect(mail.html).toContain("Marcá los días que podés servir.");
     expect(mail.html).toContain("Equipo de Sonido · integrante");
     expect(mail.html).toContain("Entrar a Crono US");
     expect(mail.html).toContain(
@@ -349,7 +349,7 @@ describe("assignment_no_answer", () => {
   it("is a notice, so it can be muted", () =>
     expect(noAnswer.class).toBe("notice"));
 
-  it("asks again, once, with both answers", () => {
+  it("asks again, once, with one button to answer", () => {
     const r = noAnswer.render(payload, origin);
     expect(r.subject).toBe("¿Podés?: Reunión general, domingo 27 de diciembre");
     expect(r.page.title).toBe("¿Podés?");
@@ -362,8 +362,7 @@ describe("assignment_no_answer", () => {
     expect(r.text).toContain("Reunión: Reunión general");
     expect(r.text).toContain("Empieza: 10:00");
     const answer = `${origin}/bandeja?tab=responder&meeting=${meetingId}`;
-    expect(r.text).toContain(`Sí, puedo: ${answer}`);
-    expect(r.text).toContain(`No puedo: ${answer}`);
+    expect(r.text).toContain(`Responder: ${answer}`);
     expect(r.text).toContain(
       "Es el único recordatorio: no te vamos a insistir de nuevo.",
     );
@@ -372,10 +371,11 @@ describe("assignment_no_answer", () => {
     );
     expect(r.page.action).toEqual({
       kind: "button",
-      label: "Sí, puedo",
+      label: "Responder",
       href: answer,
     });
-    expect(r.page.secondary).toEqual({ label: "No puedo", href: answer });
+    // No link answers for the person: two buttons would open the same page.
+    expect(r.page.secondary).toBeUndefined();
   });
 
   it("works without the planner, the place and the time", () => {
@@ -391,11 +391,10 @@ describe("assignment_no_answer", () => {
     );
   });
 
-  it("renders both buttons and the prefs link in the HTML", () => {
+  it("renders the button and the prefs link in the HTML", () => {
     const mail = outboxMail(noAnswer, payload, origin, "notice", to);
     expect(mail.html).toContain("Reunión general");
-    expect(mail.html).toContain("Sí, puedo");
-    expect(mail.html).toContain("No puedo");
+    expect(mail.html).toContain(">Responder</a>");
     expect(mail.html).toContain("Domingo 27 de diciembre");
     expect(mail.html).toContain("Es el único recordatorio");
     expect(mail.html).toContain("Elegir qué avisos recibir");
@@ -563,18 +562,17 @@ describe("request", () => {
     expect(r.page.title).toBe("Laura Méndez te propone de responsable");
     expect(r.page.subtitle).toBe("Responsable de Sonido");
     const answer = `${origin}/bandeja?tab=responder`;
-    expect(r.text).toContain(`Aceptar: ${answer}`);
-    expect(r.text).toContain(`No por ahora: ${answer}`);
+    expect(r.text).toContain(`Responder: ${answer}`);
     expect(r.text).toContain("Laura ve tu respuesta.");
     expect(r.text).toContain(
       "Te llega porque Laura Méndez te eligió como responsable de Sonido.",
     );
     expect(r.page.action).toEqual({
       kind: "button",
-      label: "Aceptar",
+      label: "Responder",
       href: answer,
     });
-    expect(r.page.secondary).toEqual({ label: "No por ahora", href: answer });
+    expect(r.page.secondary).toBeUndefined();
   });
 
   it("works without the name of who proposes", () => {
@@ -610,10 +608,11 @@ describe("request", () => {
     const answer = `${origin}/mi-area?area=${teamId}&meeting=${meetingId}`;
     expect(r.page.action).toEqual({
       kind: "button",
-      label: "La tomo",
+      label: "Responder",
       href: answer,
     });
-    expect(r.page.secondary).toEqual({ label: "No puedo", href: answer });
+    // No link answers for the person: two buttons would open the same page.
+    expect(r.page.secondary).toBeUndefined();
     expect(r.text).toContain("Marta ve tu respuesta.");
     expect(r.text).toContain(
       "Te llega porque Marta Demo te eligió para esta tarea.",
@@ -723,7 +722,7 @@ describe("request", () => {
     expect(two.text).toContain("2 letras cambiaron en Reunión general.");
   });
 
-  it("renders the buttons and the prefs link in the HTML", () => {
+  it("renders the button and the prefs link in the HTML", () => {
     const mail = outboxMail(
       request,
       { type: "responsible", person: "Laura Méndez", team: "Sonido" },
@@ -731,8 +730,7 @@ describe("request", () => {
       "notice",
       to,
     );
-    expect(mail.html).toContain("Aceptar");
-    expect(mail.html).toContain("No por ahora");
+    expect(mail.html).toContain(">Responder</a>");
     expect(mail.html).toContain("Elegir qué avisos recibir");
   });
 

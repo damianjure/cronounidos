@@ -59,7 +59,7 @@ it.each([
   ],
   [
     { ...base, kind: "removed" },
-    "Cambio en tu participación: Reunión general, domingo 4 de enero",
+    "Ya no estás en este puesto: Reunión general, domingo 4 de enero",
     `${origin}/bandeja?tab=leer`,
   ],
   [
@@ -213,7 +213,7 @@ it.each([
   // The logo is the only image (owner, 30/12/2026).
   const images = html.match(/<img[^>]*>/g);
   expect(images).toHaveLength(1);
-  expect(images![0]).toMatch(/src="https:\/\/[^"?]+\/icons\/mail-mark\.png"/);
+  expect(images![0]).toMatch(/src="https:\/\/[^"?]+\/icons\/mail-logo\.png"/);
   expect(html).not.toMatch(/\sclass=/);
   expect(html).not.toContain("Dejar de recibir");
 });

@@ -125,7 +125,14 @@ describe("invite.html", () => {
   });
   it("says both ways in, the validity and what to do if it was not expected", () => {
     expect(html).toContain("Continuar con Google");
-    expect(html).toContain("30 días");
+    // The link lasts otp_expiry, not the 30 days of the invitation. A new one
+    // comes from «Recuperar»: Supabase drops the password an invited person
+    // chooses in «Crear cuenta» (31/12/2026, tried on Supabase Auth 2.186).
+    expect(html).toContain(
+      "Tu invitación vale 30 días. Si el enlace ya venció",
+    );
+    expect(html).toContain('href="https://unidos.digital/crono/recuperar"');
+    expect(html).not.toContain("/registro");
     expect(html).toContain("Si no esperabas esta invitación");
     expect(html).toContain("{{ .Email }}");
   });
@@ -136,13 +143,20 @@ describe("invite.html", () => {
     // The logo is the only image (owner, 30/12/2026).
     const images = html.match(/<img[^>]*>/g);
     expect(images).toHaveLength(1);
-    expect(images![0]).toMatch(/src="https:\/\/[^"?]+\/icons\/mail-mark\.png"/);
+    expect(images![0]).toMatch(/src="https:\/\/[^"?]+\/icons\/mail-logo\.png"/);
   });
   it("has a preview line, a visible fallback address and no layout that needs CSS classes", () => {
     expect(html).toContain("display:none");
     expect(html).toContain("copiá esta dirección");
     expect(html).not.toMatch(/class="/);
   });
+});
+
+it("no role says «todo lo anterior»: the mail shows one role, alone", () => {
+  for (const role of ["member", "leader", "editor", "planner", "admin"])
+    expect(
+      JSON.stringify(invitationData({ displayName: "A", role })),
+    ).not.toMatch(/lo anterior/i);
 });
 
 describe("invitationAccess", () => {
