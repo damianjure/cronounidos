@@ -29,6 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Guía del Responsable y reuniones finalizadas en Contenidos** (copia local, pendiente de publicación): la guía de escritorio señala dónde elegir la reunión y continúa al asignar. Contenidos muestra las reuniones finalizadas en «Pasadas», incluso si se cerraron antes de la fecha.
 - **31/12 · Tiempos de las animaciones elegidos por el propietario** (sin migraciones ni permisos): hojas, modales, menús y pliegues entran y salen con movimiento; En vivo no cambia. Falta un iPhone y un Android reales.
 - **31/12 · Íconos con el peso de su texto y barra de abajo en tinta** (sin migraciones ni permisos): los íconos junto a negrita van más gruesos en toda la app, y la página actual se distingue de un vistazo. Falta un celular real.
 - **31/12 · Repaso de todos los mensajes** (sin migraciones ni permisos): en modo oscuro el logo ya no sale invertido y el botón se distingue; siete textos corregidos en correos y WhatsApp. Las cuatro plantillas de cuenta ya están cargadas en Supabase (las cargó el propietario). Falta verlo en Gmail.
