@@ -318,3 +318,26 @@ for (const role of roles) {
     await page.context().clearCookies();
   });
 }
+
+test("la presentación, sin cuenta, dice cómo instalar la app en ese celular", async ({
+  page,
+}, testInfo) => {
+  const phone = testInfo.project.name.startsWith("mobile");
+  await page.goto("/conoce#integrante");
+  const next = page.locator("#next");
+  for (let i = 0; i < 6 && (await next.innerText()) !== "Ver otro rol"; i++) {
+    const done = page.locator("#bars .on");
+    const seen = await done.count();
+    await next.click();
+    await expect(done).toHaveCount(seen + 1);
+  }
+  const install = page.getByRole("heading", { name: "Tenela a mano" });
+  await expect(install).toHaveCount(phone ? 1 : 0);
+  if (phone) {
+    await expect(page.getByText("Abrí Crono US en Safari")).toBeVisible();
+    await page.getByRole("button", { name: "Tengo un Android" }).click();
+    await expect(page.getByText("Abrí Crono US en Chrome")).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Entrar a Crono US" }).click();
+  await expect(page).toHaveURL(/\/ingresar/);
+});

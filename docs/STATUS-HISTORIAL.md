@@ -1,5 +1,7 @@
 ## 31/12/2026
 
+- **La presentación se ve entera y distingue iPhone y Android (31/12/2026; sin migraciones ni permisos; pedido del propietario, sobre boceto):** las capturas de `/conoce` se subían de más y cortaban el logo o un renglón. Ahora llegan enteras y bajan por debajo del encabezado solo cuando lo resaltado no entra, hasta un renglón sin texto. En iPhone y Android cambia el teléfono dibujado y se suma «Tenela a mano», con los pasos para instalar. Medido en siete aparatos simulados, de 320 a 1440 px. Con el celular acostado, el recuadro de cinco pantallas no entra entero.
+
 - **«Ayuda» corta, presentación pública e invitación por WhatsApp (31/12/2026; sin migraciones ni permisos; aprobado por el propietario sobre boceto):** «Ayuda» pasa de hasta seis filas a tres para todos los roles: «Conocé Crono US», «Paso a paso» (`/ayuda`) y «Escribinos por WhatsApp». La presentación vive en `public/conoce.html`, se abre en `/conoce` sin sesión y con sus letras e imágenes propias; al final se comparte o se vuelve a donde estaba la persona. La invitación por WhatsApp muestra las caras del ingreso, con el equipo en negrita y el enlace en su renglón; las dos imágenes salen de `scripts/tarjetas-enlace.mjs`. Se quitó la variable `HELP_GUIDE_URL`. Recorrido en la app local con cinco roles, una cuenta con tres roles y una invitación válida de ida y vuelta (sigue vigente después de mirar la presentación), en claro y oscuro.
 
 ## 30/12/2026

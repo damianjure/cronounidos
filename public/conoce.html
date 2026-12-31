@@ -69,6 +69,18 @@ nav button{min-height:52px;border-radius:16px;border:2px solid var(--ink);backgr
 nav #next{flex:1;background:var(--ink);color:#fff}
 nav #next.quiet{background:none;color:var(--ink)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.phone{display:flex;flex-direction:column}
+.glass{position:relative;flex:1;overflow:hidden}
+.bar{position:relative;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:700 12px/1 "Nunito Sans",system-ui;color:#1b1b1f;background-size:100% 9000%}
+.bar.night{color:#fff}
+.bar i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1b1b1f;border-radius:99px}
+.bar svg{display:block}
+.android .phone{border-radius:28px 28px 0 0}.android .bar i{width:12px;height:12px}
+.ios .phone{border-radius:46px 46px 0 0}.ios .bar{height:36px;padding:4px 26px 0}.ios .bar i{width:84px;height:22px}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border-radius:18px;background:#fff;font-weight:600;font-size:17px;line-height:1.3}
+.steps svg{flex:none;width:36px;height:36px;padding:7px;border-radius:12px;background:var(--ink);color:#fff}
+.other{align-self:center;margin-top:12px;padding:10px;background:none;border:0;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion:no-preference){
 .on .phone{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
 .on .ring{animation:ring 1.1s .55s ease-out 2 both}
@@ -83,7 +95,7 @@ nav #next.quiet{background:none;color:var(--ink)}
 @keyframes pop{from{transform:translateY(16px) scale(.94);opacity:0}}
 }
 @media (min-width:700px) and (min-height:760px){main{height:min(100dvh - 40px,860px);margin:20px auto;border-radius:28px;overflow:hidden}}
-@media (max-height:660px){.top{height:42px}h1,h2{font-size:28px;margin-bottom:6px}p{font-size:16px}.phone{margin-top:14px}.roles button{min-height:52px;padding:6px 16px}.roles b{font-size:18px}.roles small{font-size:14px}.gain{margin-top:10px}.gain li{padding:10px 0;font-size:19px}nav{padding-top:8px;padding-bottom:8px}}
+@media (max-height:660px){.steps{margin-top:12px;gap:8px}.steps li{min-height:52px;padding:7px 12px;font-size:16px}.other{margin-top:4px;padding:8px}.ways{padding-top:4px;gap:8px}.ways>*{min-height:48px}.top{height:42px}h1,h2{font-size:28px;margin-bottom:6px}p{font-size:16px}.phone{margin-top:14px}.roles button{min-height:52px;padding:6px 16px}.roles b{font-size:18px}.roles small{font-size:14px}.gain{margin-top:10px}.gain li{padding:10px 0;font-size:19px}nav{padding-top:8px;padding-bottom:8px}}
 </style>
 </head>
 <body>
@@ -142,18 +154,27 @@ const share = async (b) => {
   } catch (e) { if (e.name !== "AbortError") b.textContent = "No se pudo compartir"; }
 };
 const $ = (i) => document.getElementById(i), deck = $("deck"), pct = (v, t) => (v / t) * 100 + "%";
+// On a phone the drawing looks like it and the end says how to install the app. An iPad says it is a Mac.
+const ua = navigator.userAgent, root = document.documentElement.classList;
+let dev = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : /Android/.test(ua) ? "android" : "";
+if (dev) root.add(dev);
 let now = "inicio", at = 0, list = [];
 const phone = ([ , title, , img, r, cuts, head = 62]) => {
   const at = r || [0, 0, 0, 0], src = `src="conoce/img/${img}.jpg" width="780" height="1600"`;
   const ring = r ? `<div class="ring" style="left:${pct(Math.max(r[0],5),390)};top:${pct(r[1],800)};width:${pct(Math.min(r[2],380),390)};height:${pct(r[3],800)}"></div>` : "";
-  return `<div class="phone"><div class="shot" data-r="${[head, at[1], at[1] + at[3], ...cuts]}"><img ${src} alt="Pantalla de la app: ${title}">${ring}</div><div class="head" style="aspect-ratio:390/${head}" aria-hidden="true"><img ${src} alt=""></div></div>`; };
+  const bar = dev ? `<div class="bar${/^viv/.test(img) ? " night" : ""}" style="background-image:url(conoce/img/${img}.jpg)" aria-hidden="true"><span>9:41</span><i></i><svg width="22" height="11" viewBox="0 0 22 11"><rect x=".7" y=".7" width="18" height="9.6" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2.6" y="2.6" width="12" height="5.8" rx="1.2" fill="currentColor"/><path d="M20.8 3.8v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>` : "";
+  return `<div class="phone">${bar}<div class="glass"><div class="shot" data-r="${[head, at[1], at[1] + at[3], ...cuts]}"><img ${src} alt="Pantalla de la app: ${title}">${ring}</div><div class="head" style="aspect-ratio:390/${head}" aria-hidden="true"><img ${src} alt=""></div></div></div>`; };
+const I = { web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', up:'<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>', dots:'<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.4"/>', add:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>' };
+const STEPS = { ios:[["web","Abrí Crono US en Safari"],["up","Tocá Compartir"],["add","Elegí «Agregar a inicio» y confirmá «Agregar»"]], android:[["web","Abrí Crono US en Chrome"],["dots","Tocá el menú de tres puntos"],["add","Elegí «Instalar aplicación» o «Agregar a pantalla principal»"]] };
 const slide = (s, i) => {
   if (Array.isArray(s)) return `<section><h2>${s[1]}</h2><p>${s[2]}</p>${phone(s)}</section>`;
   const t = i || now !== "inicio" ? "h2" : "h1", head = `<${t}>${s.h}</${t}>${s.p ? `<p>${s.p}</p>` : ""}`;
   if (s.faces) return `<section><div class="mid"><div>${head}</div><div class="faces" aria-hidden="true">${["UN","ID","OS","PA","RA","SE","RV","IR"].map((x, n) => `<span style="--n:${n};--f:${["#54acff","#ff80b0","#12b8a4","#ffc4e4","#fff","#f07bf5","#3fe0f5","#c39ac4"][n]}">${x}</span>`).join("")}<span class="you" style="--n:9">Vos</span></div></div></section>`;
   if (s.say) return `<section>${head}<div class="mid" aria-hidden="true">${s.say.map((x, n) => `<div class="say" style="--n:${n}">${x}</div>`).join("")}</div></section>`;
   if (s.roles) return `<section>${head}<div class="roles">${Object.entries(DECKS).filter(([k]) => k !== "inicio").map(([k, d]) => `<button type="button" data-go="${k}"><b>${d.name}</b><small>${d.tag}</small></button>`).join("")}</div></section>`;
-  return `<section>${head}<ul class="gain">${s.gain.map((x) => `<li>${x}</li>`).join("")}</ul>${way.start ? `<p class="start"><b>Para empezar:</b> ${way.start}</p>` : ""}<div class="ways">${way.to ? `<a class="main" href="${way.to}">${way.name}</a>` : ""}<button type="button" data-share>Compartir</button></div></section>`;
+  const ways = `<div class="ways">${way.to ? `<a class="main" href="${way.to}">${way.name}</a>` : ""}<button type="button" data-share>Compartir</button></div>`;
+  if (s.gain) return `<section>${head}<ul class="gain">${s.gain.map((x) => `<li>${x}</li>`).join("")}</ul>${way.start ? `<p class="start"><b>Para empezar:</b> ${way.start}</p>` : ""}${dev ? "" : ways}</section>`;
+  return `<section>${head}<ol class="steps">${STEPS[dev].map(([k, x]) => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg><span>${x}</span></li>`).join("")}</ol><button type="button" class="other" data-other>${dev === "ios" ? "Tengo un Android" : "Tengo un iPhone"}</button>${ways}</section>`;
 };
 // Shows each screen from the top. Only when the highlighted box does not fit, it goes down
 // under the header of the app, to a row without text, so nothing is cut in half.
@@ -179,7 +200,7 @@ const paint = () => {
 };
 const show = (name, i = 0) => {
   const d = DECKS[name]; now = name; at = i;
-  list = d.gain ? [...d.slides, { c:"lila", h:"Qué ganás vos", gain:d.gain }] : d.slides;
+  list = d.gain ? [...d.slides, { c:"lila", h:"Qué ganás vos", gain:d.gain }, ...(dev ? [{ c:"celeste", h:"Tenela a mano", p:"Cuando entres, sumá Crono US a la pantalla de inicio de tu celular.", steps:1 }] : [])] : d.slides;
   $("role").textContent = d.name || "";
   $("bars").innerHTML = list.map(() => "<i></i>").join("");
   deck.innerHTML = list.map(slide).join("");
@@ -195,7 +216,8 @@ const prev = () => at ? to(at - 1) : now !== "inicio" && go("inicio", DECKS.inic
 deck.addEventListener("scroll", () => { const i = Math.round(deck.scrollLeft / deck.clientWidth); if (i !== at && list[i]) { at = i; paint(); } }, { passive: true });
 deck.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) return go(b.dataset.go);
   const s = e.target.closest("[data-share]"); if (s) return share(s); if (e.target.closest("a")) return;
-  if (list[at].roles) return; const r = deck.getBoundingClientRect(); e.clientX - r.left < r.width * .3 ? prev() : next(); });
+  if (e.target.closest("[data-other]")) { root.remove(dev); dev = dev === "ios" ? "android" : "ios"; root.add(dev); show(now, at); return deck.querySelector("[data-other]").focus(); }
+  if (list[at].roles || list[at].steps) return; const r = deck.getBoundingClientRect(); e.clientX - r.left < r.width * .3 ? prev() : next(); });
 $("next").onclick = next; $("prev").onclick = prev;
 addEventListener("keydown", (e) => { if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft") prev(); });
 addEventListener("resize", () => { frame(); deck.scrollTo({ left: at * deck.clientWidth, behavior: "instant" }); });
