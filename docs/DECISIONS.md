@@ -1899,3 +1899,34 @@ Decididos por el propietario sobre la tabla de roles; las pantallas, sobre antes
 - **Elegido:** que Google devuelva a la persona a la app y Supabase abra la sesión con la identidad firmada. Es gratis. Se descartó el dominio propio de Supabase, que cuesta 10 dólares por mes además de un plan pago.
 - **El camino por Supabase queda como respaldo:** se usa si faltan las claves en Vercel.
 - **El costo:** la clave del cliente de Google pasa a estar también en Vercel, solo del lado del servidor.
+
+## Decisiones que frenaban las tandas de pendientes — 30/12/2026
+
+Respondidas por el propietario con un ejemplo de cada caso. Sin construir todavía: el estado de cada una está en [PENDIENTES](PENDIENTES.md), con el mismo número.
+
+- **C33:** Sí: solo cuando falla el guardado, un aviso fijo abajo con «Reintentar». Si todo va bien no aparece nada.
+- **C127:** Sí: «+ Indicación» a pedido, igual que la nota; si ya tiene texto, el campo se muestra siempre.
+- **C126:** Sí: «Recordarles» va relleno mientras falte responder alguien.
+- **C21:** Quien condujo cuenta, aunque no tenga puesto: el número de arriba coincide con la lista.
+- **C66:** Entra igual, y se avisa a quien invitó que el correo es distinto al de la ficha.
+- **C74:** Sí: el Responsable de Multimedia abre los archivos de todas las actividades de una reunión en la que sirve su equipo. No los de otras reuniones ni los de ensayos privados.
+- **C59:** Se cierra: borrar o cambiar el mensaje de un predicador oculto queda para quien puede ver el nombre.
+- **C85:** Sí: Coordinación sigue viendo los enlaces después de compartido, también quien además está en Transmisión.
+- **C86:** Sí: quien está en Multimedia y Coordinación ve el tono.
+- **C87:** Para quien puede leerlo, «4 canciones · en preparación»; el resto sigue leyendo «Setlist sin compartir».
+- **C50:** Sí: un lugar en la reunión para enlaces de Sonido, que ven Sonido y Sonido Stream. Sin subir archivos. Primero, boceto.
+- **C152:** Sonido pasa a perillas de consola (`SlidersVertical`) y Sonido Stream a auricular con micrófono (`Headset`). Elegidos sobre boceto.
+- **C118:** Las mismas pestañas en las tres, «Lista · Calendario · Cobertura», bajo el título; Cobertura solo para quien ya la ve. En la lista, «Buscar» pasa a una lupa al final de esa fila y se va el ícono de calendario: en el boceto a 360 px la primera reunión baja 24 px (con «Buscar» a la vista bajaba 64).
+
+Quedan como están:
+
+- **C8:** Se deja como está: lo propio va primero en «Ahora» solo si es de la próxima reunión.
+- **C71:** Está bien que «Puedo» cargue también en los borradores: se puede cambiar antes de publicar.
+- **C77:** Alcanza con que lo sepa Admin.
+- **C61:** No hay datos que limpiar: el 30/12/2026 se contaron 0 reuniones privadas en la base real.
+- **C151:** Sin aviso: la versión nueva se toma al cambiar de pantalla.
+- **C129:** Quedan chicos (14/600), sobre boceto: es un menú y los títulos solo ordenan. Excepción escrita en `DESIGN.md`.
+
+La de C8 reemplaza la del 25/11/2026 («lo propio primero»), que nunca se construyó para otras fechas.
+
+Para más adelante: la portada de `unidos.digital` para Media US y los avisos por WhatsApp (C106), que se investigan otro día con más proveedores que Brevo.

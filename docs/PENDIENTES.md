@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (30/12/2026):** 236 abiertos: 9 en «Ahora», 25 por decidir, 122 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (30/12/2026):** 230 abiertos: 9 en «Ahora», 6 por decidir, 135 de código, 54 para probar en celular o con cuenta real, 24 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -25,60 +25,19 @@ Las de código están agrupadas por la tanda que frenan: conviene responderlas j
 ### De producto
 
 - [ ] Baja · Setlist: mostrar el equipo del día propuesto también a los integrantes comunes de Música. Hoy no leen los puestos: requiere una migración de lectura. Decidido el 24/12/2026: esperar qué dicen los testers. (menos toques, tanda 3, 24/12/2026)
-- [ ] Portada de `unidos.digital` para Media US: una página del equipo con el acceso a Crono US, otras aplicaciones, Canva y Notion. Hoy la portada lleva a la app. Decidir quién la ve (abierta o con ingreso) y si va en un proyecto aparte. Direcciones: [DOMINIO-UNIDOS-DIGITAL](DOMINIO-UNIDOS-DIGITAL.md). (idea del propietario, 30/12/2026)
+- [ ] Portada de `unidos.digital` para Media US: una página del equipo con el acceso a Crono US, otras aplicaciones, Canva y Notion. Hoy la portada lleva a la app. Decidir quién la ve (abierta o con ingreso) y si va en un proyecto aparte. Direcciones: [DOMINIO-UNIDOS-DIGITAL](DOMINIO-UNIDOS-DIGITAL.md). (idea del propietario, 30/12/2026) **30/12/2026:** queda para más adelante; la portada sigue llevando a la app.
 - [ ] Páginas públicas para Google (presentación, privacidad y condiciones): el borrador está en [PAGINAS-PUBLICAS-GOOGLE](producto/PAGINAS-PUBLICAS-GOOGLE-2026-12-30.md). Falta decidir el nombre legal y el domicilio del responsable, la regla para menores de 18 y el borrado completo a pedido. Sin ellas Google no muestra a todos el nombre ni el logo; no frena a los testers. (panel de Google, 30/12/2026)
 
 Los 45 puntos anteriores se revisaron y respondieron el 23/12/2026 ([DECISIONS](DECISIONS.md), «Decisiones pendientes», tandas 1 a 6).
 
 ### Antes de la tanda 1 (Inicio)
 
-- [ ] **C8 · Falta** · Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. Además, su puesto pendiente no sale en «Ahora» si no es de la reunión inmediata (recorrido final, 23/12/2026). (prueba en celular de la copia «Simplificar por rol», 21/12/2026) **Cotejo 30/12/2026:** Va contra el orden que hoy fija DESIGN-PANTALLAS: decidir primero. **Se cruza con** C26, C31.
-  - Unido el 26/12/2026: también en Inicio de Coordinación, la reunión de hoy va antes que la propia asignación. Hoy es lo que dice DESIGN-PANTALLAS («Ahora»): lo propio va primero solo si es de la próxima reunión; decidir si se cambia.
 - [ ] **C31 · Falta** · Baja · Al confirmar en Inicio no hay un «Listo, confirmaste»; aparece otra tarjeta igual. Es lo decidido el 14/12/2026: ver qué dicen los testers. (recorrido final por rol, 23/12/2026)
 - [ ] **C107 · Medir antes** · Baja · Con lo que digan los testers, ver si confunde que Inicio muestre por separado la tarjeta del equipo y la lista «Falta» a quien ve las dos. (decisión del propietario, 23/12/2026)
 
-### Antes de la tanda 2 (editor)
-
-- [ ] **C33 · Falta** · Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026)
-- [ ] **C127 · A medias** · Plan UI/UX 17/12 · Editor de actividad, sin decidir: «Indicación para en vivo» y su ayuda (el boceto no la mostraba; se conserva) podrían ir también «a pedido»; y el selector de tono del Setlist corta «Tono Do#m» en 96 px (en el editor se ensanchó a 128 px). **Cotejo 30/12/2026:** El tono ya no debería cortarse (`width: auto`); queda decidir la indicación.
-
-### Antes de la tanda 5 (disponibilidad)
-
-- [ ] **C126 · Falta** · Equipo › Disponibilidad: sin el relleno de «Preguntar por más días» la pantalla quedó sin acción principal destacada; decidir si lleva un botón relleno. (segunda tanda de las reglas únicas, 22/12/2026)
-
-### Antes de la tanda 7 (En vivo)
-
-- [ ] **C21 · Falta · base (quizás)** · Baja · Cierre: quien condujo sin tener un puesto figura como «Trabajó», y arriba dice «Servidores 1» con 2 personas debajo. Sospecha: falta confirmar la regla. (pasada en el celular, 25/12/2026)
-
-### Antes de la tanda 8 (equipos y permisos)
-
-- [ ] **C66 · Falta · base** · Baja · «Enlace para esta persona» no compara el correo de la cuenta que entra con el correo guardado en la ficha: si son distintos, entra igual. Decidir si avisa o lo rechaza. (deudas de permisos, 24/12/2026)
-- [ ] **C71 · A medias** · Función principal: Form conectado; sin persona activa; auto-asigna borradores (h:138) (primera carga 12/11/2026, §3) **Cotejo 30/12/2026:** El formulario ya está y exige persona activa; queda decidir si está bien que cargue también en borradores.
-- [ ] **C74 · Falta · base** · Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404). (Lo del nombre del predicador quedó resuelto con `20270105090000`.) (auditoría de permisos del 10/12/2026)
-- [ ] **C77 · Falta · base (quizás)** · «Ficha de persona › Equipos»: un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin. (Prueba de funcionamiento por rol, 04/12/2026) **Cotejo 30/12/2026:** Que conserve el rol es a propósito; solo falta decidir si se le avisa a alguien más que Admin.
-
-### Antes de la tanda 9 (privacidad)
-
-- [ ] **C59 · Falta · base** · Media · Un Integrante de Coordinación no puede reemplazar a un predicador oculto, pero sí borrar su mensaje si todavía no se usó, o elegir otro mensaje en el borrador: el predicador se pierde sin que sepa quién era. Decidir si se cierra. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
-- [ ] **C61 · Falta · base** · Baja · Avisos de pedidos de reuniones privadas que ya se mandaron a quien no puede abrirlas: siguen guardados. Decidir si se borran una sola vez; toca datos reales. Mirar también los que no tienen `requestId`: `private.prune_request_notices` no los encuentra. (revisión de permisos, 30/12/2026)
-
-### Antes de la tanda 10 (Música)
-
-- [ ] **C85 · Falta · base** · Baja · Decidir: con el setlist ya compartido y al día, Coordinación no ve los enlaces de Spotify y YouTube, que sí ve mientras se prepara. Quien está en Transmisión y Coordinación también los pierde al compartirse. (siete ajustes de roles, 30/12/2026) **Se cruza con** C86, C87.
-- [ ] **C86 · Falta · base** · Baja · Decidir: quien está en Multimedia y Coordinación no ve el tono, y quien está en Transmisión y Coordinación sí. Lo de Multimedia es anterior a los siete ajustes. (siete ajustes de roles, 30/12/2026)
-- [ ] **C87 · Falta** · Baja · Coordinación ya lee el setlist en preparación, pero la lista de reuniones y la copia sin conexión siguen diciendo «Setlist sin compartir». Decidir el texto. (siete ajustes de roles, 30/12/2026)
-- [ ] **C50 · Falta** · Material de Sonido (hallazgo 4 del recorrido por equipo 19/12/2026, **sin decidir**): una nota como «Ver la lista de canales en el material» manda a un Material que Sonido y streaming no ven; falta un lugar para el material de Sonido. Informe: docs/auditoria-flujos/recorrido-equipos-19-12.md. **Se cruza con** C74, C94.
-
-### Antes de la tanda 11 (escritorio)
-
-- [ ] **C118 · Falta** · Calendario, Lista y Cobertura: el cambio entre las tres se muestra de tres maneras (pestañas en Calendario, un ícono en la lista, pestañas «Calendario · Cobertura» en Cobertura). Falta decidir una sola. (pasada visual de las reglas únicas, 22/12/2026) **Se cruza con** C40.
-
 ### Sin apuro
 
-- [ ] **C129 · Falta** · Baja · «Más»: los títulos de grupo («Reuniones», «Personas», «Ayuda») miden 14/600 y el Estándar pide 18/800 para un título de sección. Decidir si se agrandan o quedan como excepción escrita. (chequeo de diseño al enlazar la guía, 27/12/2026)
-- [ ] **C151 · Falta** · Baja · Con la app abierta, una versión nueva se ve recién al cambiar de pantalla o al volver a abrirla, sin aviso. Decidir si hace falta avisar. (publicación de Tinta, 29/12/2026)
-- [ ] **C152 · Falta** · Baja · «Sonido» y «Sonido Stream» llevan el mismo ícono (`team-dot.tsx`): se distinguen por el color y el nombre. (diseño Tinta, 29/12/2026)
-- [ ] **C106 · Falta** · Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026)
+- [ ] **C106 · Falta** · Baja · Avisos por WhatsApp, optativos por persona: elegir el proveedor cuando se encaren; ver antes si alcanza con Brevo ([PLAN-AVISOS](PLAN-AVISOS.md)). (Plan de avisos, 21/12/2026) **30/12/2026:** el propietario quiere mirar otros proveedores además de Brevo, en una investigación aparte, otro día. Precios de ese día en [PLAN-AVISOS](PLAN-AVISOS.md).
 
 ## Por construir o arreglar (código)
 
@@ -91,24 +50,24 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda | Puntos | Con base |
 | --- | --- | --- |
 | Tanda 1 · Inicio: que diga lo que pasa | 12 | 1 |
-| Tanda 2 · Editor y publicar | 14 | 1 |
+| Tanda 2 · Editor y publicar | 16 | 1 |
 | Tanda 3 · Volver y hojas | 9 | 0 |
 | Tanda 4 · Avisar cómo salió | 9 | 0 |
-| Tanda 5 · Personas de la reunión y disponibilidad | 15 | 6 |
+| Tanda 5 · Personas de la reunión y disponibilidad | 16 | 6 |
 | Tanda 6 · Bandeja y avisos | 10 | 7 |
-| Tanda 7 · En vivo | 5 | 2 |
-| Tanda 8 · Equipos, personas y permisos | 11 | 11 |
-| Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 6 | 6 |
-| Tanda 10 · Música y Setlist | 5 | 3 |
-| Tanda 11 · Reuniones, calendario y escritorio | 8 | 0 |
-| Tanda 12 · Correo, cuenta y detalles sueltos | 14 | 2 |
-| Pedidos grandes: primero el diseño | 4 | 1 |
+| Tanda 7 · En vivo | 6 | 2 |
+| Tanda 8 · Equipos, personas y permisos | 13 | 13 |
+| Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
+| Tanda 10 · Música y Setlist | 8 | 5 |
+| Tanda 11 · Reuniones, calendario y escritorio | 9 | 0 |
+| Tanda 12 · Correo, cuenta y detalles sueltos | 15 | 2 |
+| Pedidos grandes: primero el diseño | 5 | 1 |
 
 ### Tanda 1 · Inicio: que diga lo que pasa
 
-Es lo primero que ven los testers. «Falta» quiere decir cosas distintas en Inicio y en Equipo: fijar una sola regla (C26 y C18) antes de cambiar textos. Conviene resolver antes C8. Toca: `home-view.ts`, `home-team.ts`, `home-next.ts`, `src/components/inicio/`.
+Es lo primero que ven los testers. «Falta» quiere decir cosas distintas en Inicio y en Equipo: fijar una sola regla (C26 y C18) antes de cambiar textos. Toca: `home-view.ts`, `home-team.ts`, `home-next.ts`, `src/components/inicio/`.
 
-- [ ] **C26 · Falta** · Inicio del Responsable: dice «Faltan…» y «Completar puestos» con los puestos asignados sin confirmar. (recorrido final por rol, 23/12/2026) **Cotejo 30/12/2026:** Cuenta como «Falta» todo puesto obligatorio sin confirmar, aunque tenga persona (`home-team.ts`). **Se cruza con** C18, C8, C107.
+- [ ] **C26 · Falta** · Inicio del Responsable: dice «Faltan…» y «Completar puestos» con los puestos asignados sin confirmar. (recorrido final por rol, 23/12/2026) **Cotejo 30/12/2026:** Cuenta como «Falta» todo puesto obligatorio sin confirmar, aunque tenga persona (`home-team.ts`). **Se cruza con** C18, C107.
 - [ ] **C23 · Falta** · Baja · Quien no tiene equipo lee «Estás al día» en Inicio, sin decir qué falta. (prueba completa por rol, 24/12/2026) **Se cruza con** C68.
 - [ ] **C49 · Falta** · «En vivo» abre pantallas distintas según de dónde se toque: la barra y el aviso abren la consola para todos; Inicio manda a quien no edita a la vista de seguimiento (`nav.ts`, `inicio/meeting-cards.tsx`). (auditoría general, 22/12/2026) **Se cruza con** C14, C52.
 - [ ] **C52 · Falta** · En vivo: una jornada interrumpida no se muestra como tal en Inicio. (E15 T6/T7, primera carga 12/11/2026) **Cotejo 30/12/2026:** En vivo y Escenario ya lo dicen; falta Inicio (`home-next.ts`).
@@ -139,6 +98,8 @@ Un solo pase por el editor. Al publicar y al compartir el setlist hace falta lo 
 - [ ] **C137 · Medir antes** · «Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo). (Textos largos, 03/12/2026)
 - [ ] **C3 · Medir antes** · Para quien no publica, la primera pantalla del editor no muestra actividades. (pasada por el cronograma, 12/12/2026) **Se cruza con** C43.
 - [ ] **C16 · Medir antes** · Baja · Actividad › Canciones: el buscador fijo tapa a medias las filas al desplazar. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** No se encontró un buscador fijo en esa pestaña: reproducirlo antes de tocar.
+- [ ] **C33 · Falta** · Editor en celular: sin la barra fija, «Publicar», el estado de guardado y «Reintentar» se van con el scroll. Probar un fallo de guardado estando abajo en el programa y decidir si el aviso de error queda fijo. (rediseño de cinco pantallas, 22/12/2026) **Decidido 30/12/2026:** Sí: solo cuando falla el guardado, un aviso fijo abajo con «Reintentar». Si todo va bien no aparece nada.
+- [ ] **C127 · A medias** · Plan UI/UX 17/12 · Editor de actividad, sin decidir: «Indicación para en vivo» y su ayuda (el boceto no la mostraba; se conserva) podrían ir también «a pedido»; y el selector de tono del Setlist corta «Tono Do#m» en 96 px (en el editor se ensanchó a 128 px). **Cotejo 30/12/2026:** El tono ya no debería cortarse (`width: auto`); queda decidir la indicación. **Decidido 30/12/2026:** Sí: «+ Indicación» a pedido, igual que la nota; si ya tiene texto, el campo se muestra siempre.
 
 ### Tanda 3 · Volver y hojas
 
@@ -188,6 +149,7 @@ Primero la regla de a quién se puede asignar (C82, C83 y C84, en la base y en l
 - [ ] **C112 · Falta** · Baja · Reunión › Personas: «Te toca…» se ve más fino que en las otras pestañas, porque `.vista-personas-reunion strong` afina todas las negritas de la pantalla. Ya estaba. (ficha de la reunión, 25/12/2026) **Se cruza con** C128.
 - [ ] **C128 · Medir antes** · Acento: pantallas que todavía mezclan familias (por ejemplo `/cronograma/[id]/personas`; `/confirmaciones` ya redirige a la Bandeja); volver a medir. (Correcciones de la auditoría de pantallas)
 - [ ] **C139 · Medir antes** · «Puestos»: en el celular las flechas de «Para atender» también quedan desparejas (fuera de lo aprobado para escritorio; visto el 08/12/2026). (Rediseño de escritorio, 07/12/2026)
+- [ ] **C126 · Falta** · Equipo › Disponibilidad: sin el relleno de «Preguntar por más días» la pantalla quedó sin acción principal destacada; decidir si lleva un botón relleno. (segunda tanda de las reglas únicas, 22/12/2026) **Decidido 30/12/2026:** Sí: «Recordarles» va relleno mientras falte responder alguien.
 
 ### Tanda 6 · Bandeja y avisos
 
@@ -213,6 +175,7 @@ Se prueba con dos sesiones abiertas. C20 es corto: la función para ceder el con
 - [ ] **C54 · Falta** · Pedir la interrupción cuando uno mismo tiene el control pregunta dos veces qué pasó con la actividad («Terminó / Se interrumpió» y «Qué pasa con la actividad en curso»), y el recuadro queda pegado a «Planificado vs. real»; lo mismo «Jornada interrumpida» con la barra de botones. Falta mostrar antes y después. (recorrido, 27/12/2026) **Se cruza con** C12.
 - [ ] **C22 · Medir antes · base (quizás)** · Baja · En vivo: una integrante de Música sin puesto en la reunión no vio la lista de canciones, y quien conduce y la suplente sí. Sin investigar. (pasada en el celular, 25/12/2026) **Cotejo 30/12/2026:** Si la lectura de canciones falla, la pantalla lo oculta sin avisar (`use-worship-songs.ts`): empezar por ahí.
 - [ ] **C55 · Medir antes · base (quizás)** · Baja · La oferta de «Ceder el control» tardó 5,4 s en llegarle a la otra persona (una medición local); vence a los 2 minutos. Las respuestas de control sí avisan al instante. (recorrido, 27/12/2026)
+- [ ] **C21 · Falta · base (quizás)** · Baja · Cierre: quien condujo sin tener un puesto figura como «Trabajó», y arriba dice «Servidores 1» con 2 personas debajo. Sospecha: falta confirmar la regla. (pasada en el celular, 25/12/2026) **Decidido 30/12/2026:** Quien condujo cuenta, aunque no tenga puesto: el número de arriba coincide con la lista.
 
 ### Tanda 8 · Equipos, personas y permisos
 
@@ -230,27 +193,33 @@ Cambia permisos: va sola, con `rls-reviewer`. C80 y C81 son la misma marca de Re
 - [ ] **C78 · Falta · base** · «Mi área (`/mi-area`)»: se puede asignar una tarea de ensayo a alguien que no puede abrirla; la ve en sus pendientes (revisión de permisos del 05/12/2026). (Prueba de funcionamiento por rol, 04/12/2026) **Se cruza con** C79.
 - [ ] **C79 · Falta · base** · Baja · «Mi área (`/mi-area`)»: `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] **C70 · Falta · base** · Baja · `offer_days` y `remove_offered_day` quedaron sin uso en la app: retirarles el permiso en una migración; ya se puede, #582 se publicó el 22/12/2026. (Mi servicio, 21/12/2026) **Cotejo 30/12/2026:** Confirmado sin uso en la app; hay pruebas que las llaman.
+- [ ] **C66 · Falta · base** · Baja · «Enlace para esta persona» no compara el correo de la cuenta que entra con el correo guardado en la ficha: si son distintos, entra igual. Decidir si avisa o lo rechaza. (deudas de permisos, 24/12/2026) **Decidido 30/12/2026:** Entra igual, y se avisa a quien invitó que el correo es distinto al de la ficha.
+- [ ] **C74 · Falta · base** · Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404). (Lo del nombre del predicador quedó resuelto con `20270105090000`.) (auditoría de permisos del 10/12/2026) **Decidido 30/12/2026:** Sí: el Responsable de Multimedia abre los archivos de todas las actividades de una reunión en la que sirve su equipo. No los de otras reuniones ni los de ensayos privados.
 
 ### Tanda 9 · Privacidad: predicador oculto y reuniones privadas
 
-También va sola, con `rls-reviewer`. Son dos grupos: una sola regla para el nombre oculto (C56, C57 y C58) y una para los avisos al perder el acceso (C60, C62 y C63). Resolver antes C59 y C61. Toca: migraciones.
+También va sola, con `rls-reviewer`. Son dos grupos: una sola regla para el nombre oculto (C56, C57 y C58) y una para los avisos al perder el acceso (C60, C62 y C63). Toca: migraciones.
 
 - [ ] **C56 · Falta · base** · Media · `get_draft_snapshot` sigue abierta por API para un Responsable de equipo: devuelve notas y el identificador de un predicador oculto. La pantalla nueva usa `led_draft`, que no los trae. Limitarla a quien edita, revisando antes quién más la usa. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026) **Cotejo 30/12/2026:** La app no la usa; solo quedan pruebas que la llaman. **Se cruza con** C57, C58, C59.
 - [ ] **C57 · Falta · base** · Baja · Predicador oculto en la reunión publicada: `get_agenda_relevance` todavía marca «Mi equipo» en su actividad y `get_program_parts` lo nombra a quien puede verlo en el directorio. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026) **Se cruza con** C58.
 - [ ] **C58 · Falta · base** · Baja · En Personas, `get_block_staffing` nombra a un predicador oculto ante el Responsable del equipo con el que fue asignado. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026)
 - [ ] **C60 · Falta · base** · Baja · Si un pedido se manda o se responde en el mismo instante en que se retira al equipo invitado, su aviso puede quedar: `create_request` y `answer_request` leen la reunión sin bloquearla. (revisión de permisos, 30/12/2026) **Se cruza con** C62, C63.
-- [ ] **C62 · Falta · base** · Baja · Las otras respuestas sobre una reunión privada (invitación a un ensayo, tarea o reemplazo aceptados o rechazados, `private.notify_answer`) también llevan título y fecha, y se conservan si quien las recibió pierde después el acceso. (avisos de pedidos de reuniones privadas, 30/12/2026) **Se cruza con** C61, C63.
+- [ ] **C62 · Falta · base** · Baja · Las otras respuestas sobre una reunión privada (invitación a un ensayo, tarea o reemplazo aceptados o rechazados, `private.notify_answer`) también llevan título y fecha, y se conservan si quien las recibió pierde después el acceso. (avisos de pedidos de reuniones privadas, 30/12/2026) **Se cruza con** C63.
 - [ ] **C63 · Falta · base** · Baja · Si la cuenta de quien pidió está suspendida cuando le responden sobre una reunión privada, no recibe ese aviso al volver; la respuesta queda en Pedidos. (avisos de pedidos de reuniones privadas, 30/12/2026)
+- [ ] **C59 · Falta · base** · Media · Un Integrante de Coordinación no puede reemplazar a un predicador oculto, pero sí borrar su mensaje si todavía no se usó, o elegir otro mensaje en el borrador: el predicador se pierde sin que sepa quién era. Decidir si se cierra. Es anterior a los siete ajustes. (revisión de permisos, 30/12/2026) **Decidido 30/12/2026:** Se cierra: borrar o cambiar el mensaje de un predicador oculto queda para quien puede ver el nombre.
 
 ### Tanda 10 · Música y Setlist
 
-C88 y C90 salen de lo mismo: leer las canciones del Setlist y no las de cada actividad. Conviene resolver antes C85, C86 y C87, que tocan la misma lectura. Toca: `get_repertoire`, `song-history.ts`, `/repertorio/[id]`.
+C88 y C90 salen de lo mismo: leer las canciones del Setlist y no las de cada actividad. C85, C86 y C87 tocan la misma lectura: van juntos. Toca: `get_repertoire`, `song-history.ts`, `/repertorio/[id]`.
 
 - [ ] **C88 · Falta · base** · Baja · «Última vez que se tocó» y el historial de una canción siguen contando una que se quitó del Setlist. (revisión de la entrega 8, 29/12/2026) **Se cruza con** C90.
 - [ ] **C90 · Falta · base** · Baja · ProDeck muestra una sola vez la canción que se toca en dos actividades. (revisión de la entrega 8, 29/12/2026) **Se cruza con** C88.
 - [ ] **C93 · Falta · base** · Confirmar una letra «en todas» no comprueba que la corrección sea la que se vio (igual que la confirmación por reunión). (rls-reviewer, 11/12/2026)
 - [ ] **C108 · Medir antes** · Baja · Setlist para quien solo lee: hay 32 entre las tarjetas de canción y el Estándar pide 8. Es anterior a los siete ajustes. (siete ajustes de roles, 30/12/2026) **Se cruza con** C115.
 - [ ] **C115 · Falta** · Baja · Hoja de una canción del Setlist: hueco de más entre «Guardar», «Letra» y «Nota interna» (cerca de 32 px a la vista; medir). (menos toques, tanda 3, 24/12/2026)
+- [ ] **C85 · Falta · base** · Baja · Decidir: con el setlist ya compartido y al día, Coordinación no ve los enlaces de Spotify y YouTube, que sí ve mientras se prepara. Quien está en Transmisión y Coordinación también los pierde al compartirse. (siete ajustes de roles, 30/12/2026) **Se cruza con** C86, C87. **Decidido 30/12/2026:** Sí: Coordinación sigue viendo los enlaces después de compartido, también quien además está en Transmisión.
+- [ ] **C86 · Falta · base** · Baja · Decidir: quien está en Multimedia y Coordinación no ve el tono, y quien está en Transmisión y Coordinación sí. Lo de Multimedia es anterior a los siete ajustes. (siete ajustes de roles, 30/12/2026) **Decidido 30/12/2026:** Sí: quien está en Multimedia y Coordinación ve el tono.
+- [ ] **C87 · Falta** · Baja · Coordinación ya lee el setlist en preparación, pero la lista de reuniones y la copia sin conexión siguen diciendo «Setlist sin compartir». Decidir el texto. (siete ajustes de roles, 30/12/2026) **Decidido 30/12/2026:** Para quien puede leerlo, «4 canciones · en preparación»; el resto sigue leyendo «Setlist sin compartir».
 
 ### Tanda 11 · Reuniones, calendario y escritorio
 
@@ -264,7 +233,8 @@ Arranca con la tabla de Reuniones (punto 7, en «Ahora»): C109 toca el mismo ar
 - [ ] **C111 · Medir antes** · Baja · Calendario en tablet parada (820 px): dentro del día el nombre queda en «10:00 ·…» y «Sin puestos» se parte. Ya estaba. (el mes y lo que sigue, 26/12/2026) **Se cruza con** C140.
 - [ ] **C119 · Falta** · Segunda fase, escritorio (decisión del propietario: primero celular): editor con las pestañas arriba del título, al revés que sus pantallas hermanas; botón de crear en la barra superior en Inicio, Reuniones y Personas y en la página en Bandeja y Recursos; lista de Reuniones con el texto pegado al borde; Iglesia con el rótulo pegado al campo; Nueva reunión con el título a la izquierda y el contenido centrado; migas y resaltado del menú distintos en las cuatro pestañas de Administración. (pasada visual de las reglas únicas, 22/12/2026)
 - [ ] **C110 · Falta** · Baja · Administración › Iglesia: el campo «Dirección de la iglesia» no ocupa el ancho de la tarjeta, en escritorio queda pegado a su rótulo y deja un hueco grande abajo. (visto al sumar «Conectar ProDeck», 28/12/2026)
-- [ ] **C145 · Falta** · Baja · 9. Inicio en dos columnas: Ahora y Para vos a la izquierda, Después a la derecha. Por qué primero: último punto aprobado del rediseño de escritorio. Nota 15/12/2026: es V06, que el propietario dejó para después (14/12/2026). (Rediseño de escritorio, 07/12/2026) **Se cruza con** C8, C125.
+- [ ] **C145 · Falta** · Baja · 9. Inicio en dos columnas: Ahora y Para vos a la izquierda, Después a la derecha. Por qué primero: último punto aprobado del rediseño de escritorio. Nota 15/12/2026: es V06, que el propietario dejó para después (14/12/2026). (Rediseño de escritorio, 07/12/2026) **Se cruza con** C125.
+- [ ] **C118 · Falta** · Calendario, Lista y Cobertura: el cambio entre las tres se muestra de tres maneras (pestañas en Calendario, un ícono en la lista, pestañas «Calendario · Cobertura» en Cobertura). Falta decidir una sola. (pasada visual de las reglas únicas, 22/12/2026) **Se cruza con** C40. **Decidido 30/12/2026, sobre boceto:** Las mismas pestañas en las tres, «Lista · Calendario · Cobertura», bajo el título; Cobertura solo para quien ya la ve. En la lista, «Buscar» pasa a una lupa al final de esa fila y se va el ícono de calendario: en el boceto a 360 px la primera reunión baja 24 px (con «Buscar» a la vista bajaba 64).
 
 ### Tanda 12 · Correo, cuenta y detalles sueltos
 
@@ -285,6 +255,7 @@ No se cruzan con las demás: sirven para completar una tanda corta. C153 va en d
 - [ ] **C13 · Medir antes** · Baja · Espacios fuera de regla a 360 px, de antes de esta tanda: 32 px después de las pestañas de Contenidos (`section-tabs`), 16 px en las pestañas de la reunión (`reunion-moments`) y 16 px en En vivo (`live-layout`). (recorrido de las nueve fichas, 29/12/2026)
 - [ ] **C30 · Medir antes** · Baja · «Estamos revisando tu cuenta»: contenido fuera de la tarjeta a 360 px. (recorrido final por rol, 23/12/2026)
 - [ ] **C105 · A medias** · Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión) **Cotejo 30/12/2026:** Solo la usa una prueba.
+- [ ] **C152 · Falta** · Baja · «Sonido» y «Sonido Stream» llevan el mismo ícono (`team-dot.tsx`): se distinguen por el color y el nombre. (diseño Tinta, 29/12/2026) **Decidido 30/12/2026:** Sonido pasa a perillas de consola (`SlidersVertical`) y Sonido Stream a auricular con micrófono (`Headset`). Elegidos sobre boceto.
 
 ### Pedidos grandes: primero el diseño
 
@@ -295,6 +266,7 @@ No entran en una tanda: cada uno necesita boceto y tu aprobación antes de escri
 - [ ] **C94 · Falta** · **Pedido** · Materiales, cambio más grande: poder agregar el enlace o la letra desde el bloque en el programa («Pasar material a Multimedia», sin salir de ahí), y desde «Material de Multimedia» un botón «Pedir algo a…» que abra un Pedido con la reunión y el bloque ya cargados. Hoy llegar al material son cuatro toques desde «Más» y Multimedia no puede enviar nada a otro equipo (los Pedidos son de texto, sin adjuntos). Los dos cambios chicos (pestaña «Material» también para Programa y Admin, y estado por reunión en la lista) ya están hechos (10/12/2026). (pregunta del propietario sobre el flujo de Materiales, 10/12/2026) **Se cruza con** C50, C74.
   - Repetido en otra sección: **F5.2** · «Material desde el bloque del programa» (P15): diseño primero, después documento ODD propio. (faltafinal 11/12)
 - [ ] **C136 · Falta · base (quizás)** · Llevar la foto con aro de color a las demás pantallas con foto y nombre: Equipos (`team-positions`), Personas (`directory-view`), Historial (`history-days`); hace falta una lectura central de fotos que respete `photo_shared`. Las iniciales ya llevan el color del equipo en Personas y en las filas del equipo (28/12/2026). (propietario, 11/12/2026) **Se cruza con** C133.
+- [ ] **C50 · Falta** · Material de Sonido (hallazgo 4 del recorrido por equipo 19/12/2026, **sin decidir**): una nota como «Ver la lista de canales en el material» manda a un Material que Sonido y streaming no ven; falta un lugar para el material de Sonido. Informe: docs/auditoria-flujos/recorrido-equipos-19-12.md. **Se cruza con** C74, C94. **Decidido 30/12/2026:** Sí: un lugar en la reunión para enlaces de Sonido, que ven Sonido y Sonido Stream. Sin subir archivos. Primero, boceto.
 
 ## Por probar en celular o con cuenta real
 

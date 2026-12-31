@@ -224,7 +224,7 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 
 ### 5. Títulos de sección
 
-Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700.
+Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700. Excepción: los títulos de grupo de «Más» van en 14/600 y gris, porque solo ordenan un menú (30/12/2026, propietario).
 
 ### 6. Pastilla de estado
 
