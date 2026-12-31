@@ -16,12 +16,19 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
     "Layout específico mobile.",
   );
   const rows = page.locator(".editor-timeline .editor-block");
+  // What is missing opens by itself above the activities, up to five rows
+  // (DESIGN-PANTALLAS.md › «Faltan N cosas»); folded, the first activity fits.
+  const missing = page.locator("details").filter({
+    has: page.locator("summary", { hasText: "Faltan 4 responsables" }),
+  });
+  await expect(missing).toHaveAttribute("open", "");
+  await missing.locator("summary").click();
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".editor-heading")).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "Dom 18/10 · 10:00–11:05",
   );
-  const bar = page.getByRole("region", { name: "Acciones del cronograma" });
+  const bar = page.getByRole("region", { name: "Acciones del programa" });
   // Nothing to save yet: the save button reads «Guardado ✓».
   const heading = page.locator(".editor-mobile-heading");
   await expect(
@@ -30,22 +37,26 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
   await expect(
     heading.getByRole("button", { name: "Guardado ✓", exact: true }),
   ).toBeInViewport({ ratio: 1 });
-  // Compact row: names on the left, the duration as text on the right.
+  // The row (21-tinta.css): time and duration on top, the name, who is in
+  // charge, all from the same edge; «Mover» at the end.
   const first = rows.first();
-  const name = await first.locator(".block-select").boundingBox();
-  const duration = await first.locator(".duration-field").boundingBox();
-  expect(name && duration).toBeTruthy();
-  expect(duration!.x).toBeGreaterThanOrEqual(name!.x + name!.width - 1);
-  // The duration sits on the first line with the title, not centered on the
-  // whole card (DESIGN.md › Editor, fila de actividad, 12/12/2026); time and
-  // people align.
-  const center = (box: { y: number; height: number }) => box.y + box.height / 2;
-  const handle = await first.locator(".drag-handle").boundingBox();
-  expect(Math.abs(center(name!) - center(duration!))).toBeLessThanOrEqual(1);
-  const time = await first.locator(".planned-time").boundingBox();
-  const meta = await first.locator(".block-meta").boundingBox();
+  const box = async (selector: string) =>
+    (await first.locator(selector).boundingBox())!;
+  const center = (area: { y: number; height: number }) =>
+    area.y + area.height / 2;
+  const time = await box(".planned-time");
+  const duration = await box(".duration-field");
+  const name = await box(".block-select");
+  const meta = await box(".block-meta");
+  const handle = await box(".drag-handle");
+  expect(Math.abs(center(time) - center(duration))).toBeLessThanOrEqual(1);
+  expect(duration.x).toBeGreaterThanOrEqual(time.x + time.width);
+  expect(center(name)).toBeGreaterThan(time.y + time.height);
+  expect(center(meta)).toBeGreaterThan(center(name));
+  for (const area of [duration, name, meta])
+    expect(handle.x).toBeGreaterThanOrEqual(area.x + area.width - 1);
   const textStarts = await first.evaluate((row) =>
-    [".planned-time", ".block-meta-line"].map((selector) => {
+    [".planned-time", ".block-select", ".block-meta-line"].map((selector) => {
       // The text itself: «Elegir» is a button whose touch area sticks out 8px.
       const text = document
         .createTreeWalker(row.querySelector(selector)!, NodeFilter.SHOW_TEXT)
@@ -55,9 +66,9 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
       return range.getBoundingClientRect().x;
     }),
   );
-  expect(Math.abs(textStarts[0] - textStarts[1])).toBeLessThanOrEqual(1);
-  expect(meta!.x - (handle!.x + handle!.width)).toBeGreaterThanOrEqual(4);
-  expect(name!.x - (time!.x + time!.width)).toBeGreaterThanOrEqual(4);
+  expect(Math.max(...textStarts) - Math.min(...textStarts)).toBeLessThanOrEqual(
+    1,
+  );
   // Tapping the secondary line selects the activity like its name does.
   const second = rows.nth(1);
   await second.locator(".block-meta").click();
@@ -101,7 +112,7 @@ test("mobile: el encabezado conserva publicación confirmada y rollback", async 
     !info.project.name.startsWith("mobile"),
     "Layout específico mobile.",
   );
-  const bar = page.getByRole("region", { name: "Acciones del cronograma" });
+  const bar = page.getByRole("region", { name: "Acciones del programa" });
   // Fields are edited in a sheet that saves by itself, so the draft is left
   // unsaved by removing the first (empty) activity from it.
   await openFirstActivityEditor(page, true);
@@ -140,7 +151,7 @@ test("desktop conserva barra superior y resumen", async ({ page }, info) => {
   );
   await expect(page.locator(".editor-metadata")).toBeVisible();
   await expect(
-    page.getByRole("region", { name: "Acciones del cronograma" }),
+    page.getByRole("region", { name: "Acciones del programa" }),
   ).toHaveCount(0);
   // «Guardar ahora» only matters while there is something to save.
   const save = page.getByRole("button", { name: "Guardado ✓", exact: true });
@@ -158,7 +169,7 @@ test("editor mobile sin violaciones axe en claro y oscuro", async ({
     await page.emulateMedia({ colorScheme: scheme });
     await page.reload();
     await expect(
-      page.getByRole("region", { name: "Acciones del cronograma" }),
+      page.getByRole("region", { name: "Acciones del programa" }),
     ).toBeVisible();
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
