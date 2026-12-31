@@ -3,18 +3,22 @@ import { CATALOGUE_ROWS } from "@/lib/list-cuts";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { splitFullName } from "@/lib/editor/model";
 import {
   responsibleGroups,
-  typedActions,
   type PickerData,
 } from "@/lib/staffing/responsible-list";
+import {
+  AddWithoutAccountButton,
+  AddWithoutAccountForm,
+  useAddWithoutAccount,
+} from "./add-without-account";
 type Person = { id: string; name: string };
 /** Past this many rows the rest stays behind a button. */
 
 // The people of an activity: tap a person to add them, tap again to take them
-// out. Typing narrows the list over the whole directory and offers «invitado»
-// (this activity only) and, for who can create people, «Crear persona».
+// out. Typing narrows the list over the whole directory. «Sumar a alguien sin
+// cuenta» is always in sight and takes along what was typed; `offerAdd` is off
+// where the tab shows it on its own.
 export function ResponsiblePicker({
   people,
   data,
@@ -29,6 +33,7 @@ export function ResponsiblePicker({
   onToggle,
   onGuest,
   onCreatePerson,
+  offerAdd = true,
 }: {
   people: Person[];
   data: PickerData | null;
@@ -42,27 +47,25 @@ export function ResponsiblePicker({
   canCreatePerson: boolean;
   disabled: boolean;
   onToggle: (personId: string) => void;
-  onGuest: (name: string) => void;
+  onGuest: (name: string) => boolean;
   onCreatePerson: (firstName: string, lastName: string) => Promise<boolean>;
+  offerAdd?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
-  const [creating, setCreating] = useState<{
-    firstName: string;
-    lastName: string;
-  } | null>(null);
+  const { adding, setAdding, button } = useAddWithoutAccount();
   const name = query.trim();
-  if (creating)
+  if (adding)
     return (
-      <QuickPersonForm
-        initial={creating}
+      <AddWithoutAccountForm
+        name={name}
+        canCreatePerson={canCreatePerson}
         disabled={disabled}
-        submitLabel="Crear y agregar"
-        onCancel={() => setCreating(null)}
-        onSubmit={async (firstName, lastName) => {
-          if (!(await onCreatePerson(firstName, lastName))) return;
-          setCreating(null);
-          setQuery("");
+        onGuest={onGuest}
+        onCreatePerson={onCreatePerson}
+        onClose={(added) => {
+          if (added) setQuery("");
+          setAdding(false);
         }}
       />
     );
@@ -76,7 +79,6 @@ export function ResponsiblePicker({
   });
   const total = groups.reduce((n, group) => n + group.people.length, 0);
   let room = all || name ? Infinity : CATALOGUE_ROWS;
-  const actions = typedActions(query, canCreatePerson);
   return (
     <div className="responsible-picker">
       <label className="field">
@@ -109,6 +111,13 @@ export function ResponsiblePicker({
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+      {offerAdd && (
+        <AddWithoutAccountButton
+          buttonRef={button}
+          disabled={disabled}
+          onClick={() => setAdding(true)}
+        />
+      )}
       {notice && (
         <p className="muted" role="status">
           {notice}
@@ -165,34 +174,11 @@ export function ResponsiblePicker({
           Ver las {total}
         </Button>
       )}
-      {actions.guest && (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={disabled}
-          onClick={() => {
-            onGuest(name);
-            setQuery("");
-          }}
-        >
-          Agregar «{name}» como invitado
-        </Button>
-      )}
-      {actions.create && (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={disabled}
-          onClick={() => setCreating(splitFullName(name))}
-        >
-          Crear persona «{name}»
-        </Button>
-      )}
     </div>
   );
 }
-// Quick directory add: first and last name only. Shared by «Crear persona»
-// and «Pasar a persona».
+// Quick directory add: first and last name only, for a guest that moves
+// to the directory.
 export function QuickPersonForm({
   initial,
   disabled,

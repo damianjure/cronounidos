@@ -410,11 +410,24 @@ test("responsables: un toque agrega y saca, invitado de una sola vez y crear per
   const field = section.getByRole("searchbox", { name: "Buscar persona" });
   await field.fill("ALEX");
   await expect(alex).toBeVisible();
-  // A one-time guest: no person, labelled «Invitado».
+  // A one-time guest: no person, labelled «Invitado». The button is in sight
+  // without typing, and takes along what the search already had.
+  await field.fill("");
+  const add = section.getByRole("button", {
+    name: "Sumar a alguien sin cuenta",
+  });
+  await expect(add).toBeVisible();
   await field.fill("Pr. Juan Ficticio");
-  await section
-    .getByRole("button", { name: "Agregar «Pr. Juan Ficticio» como invitado" })
-    .click();
+  await add.click();
+  const fullName = section.getByLabel("Nombre y apellido", { exact: true });
+  await expect(fullName).toHaveValue("Pr. Juan Ficticio");
+  await expect(fullName).toBeFocused();
+  // «Cancelar» goes back to the search as it was.
+  await section.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await expect(field).toHaveValue("Pr. Juan Ficticio");
+  await expect(add).toBeFocused();
+  await add.click();
+  await section.getByRole("button", { name: "Sumar", exact: true }).click();
   await expect(section).toContainText("Invitado");
   await expect(count).toContainText("Responsables (2)");
   // The guest role is free text, not limited to team roles.
@@ -424,19 +437,25 @@ test("responsables: un toque agrega y saca, invitado de una sola vez y crear per
   );
   // Creating a person also adds them.
   await field.fill("Rocío Nueva Persona");
+  await add.click();
   await section
-    .getByRole("button", { name: "Crear persona «Rocío Nueva Persona»" })
-    .click();
+    .getByRole("radio", { name: /Guardar en el directorio/ })
+    .check();
   await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue(
     "Rocío Nueva",
   );
   await expect(page.getByLabel("Apellido", { exact: true })).toHaveValue(
     "Persona",
   );
-  await page
-    .getByRole("button", { name: "Crear y agregar", exact: true })
-    .click();
+  await section.getByRole("button", { name: "Sumar", exact: true }).click();
   await expect(count).toContainText("Responsables (3)");
+  // The same guest twice is refused and the form stays with the name.
+  await add.click();
+  await fullName.fill("pr. juan ficticio");
+  await fullName.press("Enter");
+  await expect(fullName).toHaveValue("pr. juan ficticio");
+  await expect(count).toContainText("Responsables (3)");
+  await section.getByRole("button", { name: "Cancelar", exact: true }).click();
   await field.fill("rocio");
   await expect(
     section.getByRole("button", { name: /Rocío Nueva Persona/ }).first(),
@@ -451,7 +470,7 @@ test("responsables: un toque agrega y saca, invitado de una sola vez y crear per
   ).toEqual([]);
 });
 
-test("invitado: «Pasar a persona» lo reemplaza por un responsable del directorio", async ({
+test("invitado: «Guardar en el directorio» lo reemplaza por un responsable del directorio", async ({
   page,
 }) => {
   await tab(page, "Personas").click();
@@ -459,12 +478,13 @@ test("invitado: «Pasar a persona» lo reemplaza por un responsable del director
   const field = section.getByRole("searchbox", { name: "Buscar persona" });
   await field.fill("Pr. Juan Ficticio");
   await section
-    .getByRole("button", { name: "Agregar «Pr. Juan Ficticio» como invitado" })
+    .getByRole("button", { name: "Sumar a alguien sin cuenta" })
     .click();
+  await section.getByRole("button", { name: "Sumar", exact: true }).click();
   await expect(section.getByText("Invitado", { exact: true })).toBeVisible();
   await page
     .getByRole("button", {
-      name: "Pasar Pr. Juan Ficticio a persona del directorio",
+      name: "Guardar en el directorio a Pr. Juan Ficticio",
     })
     .click();
   await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue(

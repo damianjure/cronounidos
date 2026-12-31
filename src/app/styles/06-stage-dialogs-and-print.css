@@ -394,6 +394,7 @@
 /* «Responsables»: the people list reuses the assignment rows. */
 .responsible-picker {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
 }
@@ -446,6 +447,62 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: var(--space-3);
+}
+/* «Sumar a alguien sin cuenta»: it takes the place of the search. */
+.add-without-account {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.add-without-account > :is(.field, .field-grid, p) {
+  margin: 0;
+}
+.add-without-account .field {
+  display: grid;
+  gap: var(--space-1);
+}
+.add-without-account legend {
+  padding: 0;
+  font-weight: var(--weight-strong);
+}
+.add-without-account .editor-add-actions {
+  display: flex;
+}
+.add-without-account small,
+.guest-row small {
+  display: block;
+  color: var(--muted);
+}
+/* With large text the label takes two lines instead of widening the sheet. */
+.responsible-picker > .button,
+.conduct-picker + .button {
+  white-space: normal;
+}
+.conduct-picker + .button {
+  width: 100%;
+}
+.conduct-picker + .button,
+.conduct-picker + .add-without-account {
+  margin-top: var(--space-3);
+}
+/* A guest: name and bin, then the function and the directory full width. */
+.guest-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0;
+  overflow-wrap: anywhere;
+}
+.guest-row > input,
+.guest-row > .button-text {
+  grid-column: 1 / -1;
+}
+.guest-row > .button-text {
+  justify-self: start;
 }
 
 .guest-role {

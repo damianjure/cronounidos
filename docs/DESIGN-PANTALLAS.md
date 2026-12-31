@@ -768,7 +768,9 @@ Aprobado por el propietario el 14/12/2026. En el editor, pestaña Personas, los 
 - **Un toque** agrega y otro saca (casilla marcada y fila resaltada). Sin botón de confirmar. El responsable nuevo toma el equipo de la lista; en «Todos», queda sin equipo. Volver a tocar a alguien ya guardado lo recupera como estaba.
 - **Grupos y filas:** los de la hoja de asignar (`.assign-row`, «Pueden», «Sin respuesta», «No pueden»). Sin consulta previa o sin datos del equipo, una sola lista. «Todos» no dice «puede»; las ausencias sí se ven. Si falla la lectura: «No pudimos leer quién puede ese día.» y la lista sirve igual.
 - **Largo:** hasta 12 filas y «Ver las N»; lo elegido nunca se oculta. Buscar recorre todo el directorio; quien no es del equipo va en «Otras personas».
-- **Solo al escribir:** «Agregar «X» como invitado» y, con permiso, «Crear persona «X»» (crea y agrega).
+- **Sin cuenta (aprobado el 31/12/2026 sobre boceto; reemplaza «solo al escribir»):** «+ Sumar a alguien sin cuenta» está siempre a la vista, debajo de «Buscar persona», y lleva puesto lo que ya se escribió. Al tocarlo, un formulario ocupa el lugar del buscador: nombre, «Solo esta vez» (elegida) o «Guardar en el directorio», y «No le llega ningún aviso: avisale vos.». El directorio pide nombre y apellido por separado. Sin permiso para crear personas queda solo «Queda solo en esta actividad.». «Sumar» va con borde: el relleno es «Guardar actividad».
+- **Equipo con puestos:** ese botón queda fuera del pliegue «Elegir quién conduce». Suma a la actividad, no a un puesto.
+- **Fila del invitado:** nombre y papelera; debajo, a todo el ancho, «Función» y «Guardar en el directorio» (antes «Pasar a persona»).
 - **Ausencia:** pide motivo antes de agregar.
 - **Rol:** opcional, se elige en «Elegidas». En una asignación ya guardada no se cambia (la reemplazaría y se perdería la confirmación).
 - **Aire:** 12 entre campos y lista, 8 entre filas, 20 entre grupos.
