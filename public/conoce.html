@@ -39,7 +39,9 @@ section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:fl
 h1,h2{font:800 clamp(30px,8.6vw,38px)/1.06 Nunito,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 p{margin:0;font-size:18px;text-wrap:pretty}
 .phone{position:relative;flex:1;min-height:220px;margin:22px auto 0;width:min(100%,336px);border:8px solid var(--ink);border-bottom:0;border-radius:34px 34px 0 0;background:var(--ink);overflow:hidden;box-shadow:0 18px 40px #1b1b1f40}
-.shot{position:absolute;inset:0 0 auto}
+.shot{position:absolute;inset:0 0 auto;transform:translateY(var(--y))}
+.head{position:relative;overflow:hidden}
+.head img{display:block;width:100%;height:auto}
 .shot img{display:block;width:100%;height:auto}
 .ring{position:absolute;border:3px solid var(--c);border-radius:14px;box-shadow:0 0 0 3px var(--ink)}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:12px}
@@ -70,6 +72,10 @@ nav #next.quiet{background:none;color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){
 .on .phone{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
 .on .ring{animation:ring 1.1s .55s ease-out 2 both}
+/* Arrives whole and then goes down; the one that leaves waits off screen to go back up. */
+.shot{transform:translateY(var(--from));transition:transform 0s .5s}
+.on .shot{transform:translateY(var(--y));transition:transform .7s .9s cubic-bezier(.4,0,.2,1)}
+.on .down .ring{animation-delay:1.6s}
 .on .say,.on .faces span{animation:pop .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*.22s + .15s)}
 .on .faces span{animation-delay:calc(var(--n)*.09s + .15s)}
 @keyframes up{from{transform:translateY(70px);opacity:0}}
@@ -89,36 +95,36 @@ nav #next.quiet{background:none;color:var(--ink)}
 <script>
 {
 const C = { azul:"#54acff", rosa:"#ff80b0", lila:"#b3bcff", celeste:"#3fe0f5", fucsia:"#f07bf5", claro:"#ffc4e4", verde:"#12b8a4" };
-// [color, title, text, screen, first visible px of the 390 × 800 screen, highlighted box x y w h]
+// [color, title, text, screen of 390 × 800, highlighted box x y w h, rows without text where it may be cut, height of its fixed header]
 const DECKS = {
   inicio: { slides: [
     { c:"lila", h:"La reunión la hacemos entre muchos", p:"Crono US pone a todos de acuerdo.", faces:1 },
     { c:"rosa", h:"¿Te suenan estas preguntas?", p:"Con Crono US, la respuesta está siempre en el mismo lugar.", say:["¿Quién toca el domingo?","¿A qué hora hay que estar?","No puedo ir, ¿a quién le aviso?","¿Qué canciones van?"] },
-    ["azul","Sabés qué te toca","Qué día, a qué hora y en qué puesto. Respondés ahí mismo.","int-1-inicio",70,[16,149,358,281]],
-    ["verde","Se ve qué falta","Si alguien no puede, su Responsable lo ve y busca a otra persona.","resp-6-falta",70,[20,346,350,64]],
-    ["celeste","En vivo, todos miran lo mismo","Qué está pasando, cuánto falta y qué sigue.","viv-5",70,[0,183,390,202]],
+    ["azul","Sabés qué te toca","Qué día, a qué hora y en qué puesto. Respondés ahí mismo.","int-1-inicio",[16,149,358,281],[75,106,140]],
+    ["verde","Se ve qué falta","Si alguien no puede, su Responsable lo ve y busca a otra persona.","resp-6-falta",[20,346,350,64],[75,120,202,227,246,271,296,333]],
+    ["celeste","En vivo, todos miran lo mismo","Qué está pasando, cuánto falta y qué sigue.","viv-5",[0,183,390,202],[74,139,173]],
     { c:"claro", h:"¿Cuál es tu lugar?", p:"Tocá tu rol y mirá qué hace la app por vos.", roles:1 },
   ]},
   integrante: { name:"Integrante", tag:"Servís en un equipo", slides: [
-    ["azul","Avisá qué días podés","Marcás los domingos que sí y los que no. Así lo saben antes de asignarte.","dias-6",135,[16,253,358,198]],
-    ["lila","Mirá cuándo te toca","El programa completo, con tu equipo resaltado.","int-4-reunion",240,[8,563,374,88]],
-    ["rosa","¿Surgió algo? Avisá","Tocás «Ya no puedo» y tu Responsable lo ve.","int-5-inicio",90,[33,369,324,44]],
+    ["azul","Avisá qué días podés","Marcás los domingos que sí y los que no. Así lo saben antes de asignarte.","dias-6",[16,253,358,198],[76,122,186,216,247]],
+    ["lila","Mirá cuándo te toca","El programa completo, con tu equipo resaltado.","int-4-reunion",[8,563,374,88],[74,135,172,195,223,288,324,344,368,432,490,536]],
+    ["rosa","¿Surgió algo? Avisá","Tocás «Ya no puedo» y tu Responsable lo ve.","int-5-inicio",[33,369,324,44],[75,106,140,182,208,241,305,365]],
   ], gain:["Sabés qué te toca sin tener que preguntar","Respondés en segundos","Si no podés, avisás desde ahí mismo"] },
   responsable: { name:"Responsable", tag:"Llevás adelante un equipo", slides: [
-    ["verde","Tu equipo, de un vistazo","Cuántos confirmaron y qué puestos falta cubrir.","resp-5-confirmo",80,[16,129,358,154]],
-    ["celeste","Repartí mejor","Al asignar, ves quién se ofreció y cuántas veces sirvió este mes.","resp-2-elegir",230,[15,298,334,70]],
-    ["rosa","Reemplazá a tiempo","Ves quién no puede y elegís a otra persona del mismo equipo.","resp-6-falta",150,[240,356,121,44]],
-    ["lila","¿Sos de Música?","Armás el setlist con tonos y voces, y lo compartís con los otros equipos.","set-7",120,[12,440,366,128]],
+    ["verde","Tu equipo, de un vistazo","Cuántos confirmaron y qué puestos falta cubrir.","resp-5-confirmo",[16,129,358,154],[75,120]],
+    ["celeste","Repartí mejor","Al asignar, ves quién se ofreció y cuántas veces sirvió este mes.","resp-2-elegir",[15,298,334,70],[120,156,186,221,262,295],100],
+    ["rosa","Reemplazá a tiempo","Ves quién no puede y elegís a otra persona del mismo equipo.","resp-6-falta",[240,356,121,44],[75,120,202,227,246,271,296,338]],
+    ["lila","¿Sos de Música?","Armás el setlist con tonos y voces, y lo compartís con los otros equipos.","set-7",[12,440,366,128],[74,133,168,206,242,314,392,432]],
   ], gain:["Ves de una quién falta","Repartís mejor entre todos","Los avisos los manda la app"] },
   coordinacion: { name:"Coordinación", tag:"Armás y conducís la reunión", slides: [
-    ["lila","No arrancás de cero","La reunión habitual ya trae título, equipos y plantilla.","coord-2-origen",125,[16,370,358,151]],
-    ["azul","Armá con calma","Queda en borrador. Los avisos salen recién cuando publicás.","coord-9-armado",70,[229,85,93,44]],
-    ["fucsia","Publicá sabiendo qué falta","La app te muestra lo pendiente y a quién le va a avisar.","coord-10-publicar",150,[34,212,322,172]],
-    ["celeste","Conducí con el reloj a la vista","Un toque y pasás a la actividad que sigue.","viv-4",170,[0,183,390,202]],
+    ["lila","No arrancás de cero","La reunión habitual ya trae título, equipos y plantilla.","coord-2-origen",[16,370,358,151],[81,126,174,238,281,317,354]],
+    ["azul","Armá con calma","Queda en borrador. Los avisos salen recién cuando publicás.","coord-9-armado",[229,85,93,44],[74]],
+    ["fucsia","Publicá sabiendo qué falta","La app te muestra lo pendiente y a quién le va a avisar.","coord-10-publicar",[34,212,322,172],[74,135,185,209]],
+    ["celeste","Conducí con el reloj a la vista","Un toque y pasás a la actividad que sigue.","viv-4",[0,183,390,202],[74,139,173]],
   ], gain:["Armás la reunión sin empezar de cero","Sabés qué falta antes de publicar","El domingo, todos siguen el mismo programa"] },
   admin: { name:"Admin", tag:"Das acceso a personas y equipos", slides: [
-    ["verde","Todos en una sola lista","Cada persona, con sus equipos.","admin-2-personas",80,null],
-    ["claro","Vos elegís qué puede hacer cada uno","La app te explica cada nivel ahí mismo.","admin-4c-nivel",230,[10,377,370,144]],
+    ["verde","Todos en una sola lista","Cada persona, con sus equipos.","admin-2-personas",null,[]],
+    ["claro","Vos elegís qué puede hacer cada uno","La app te explica cada nivel ahí mismo.","admin-4c-nivel",[10,377,370,144],[169,195,227,268,300,318,344,359],108],
   ], gain:["Personas y equipos, ordenados","Cada uno entra con su propio acceso","Invitás por correo desde la app"] },
 };
 // Where the person came from decides the way out: `?invitacion`, `?app`, `?correo`, or a shared link.
@@ -137,8 +143,10 @@ const share = async (b) => {
 };
 const $ = (i) => document.getElementById(i), deck = $("deck"), pct = (v, t) => (v / t) * 100 + "%";
 let now = "inicio", at = 0, list = [];
-const phone = (s) => { const [ , , , img, y, r] = s, sh = 800;
-  return `<div class="phone"><div class="shot" data-y="${y}" data-r="${r ? r[1] + "," + (r[1] + r[3]) : ""}"><img src="conoce/img/${img}.jpg" width="780" height="1600" alt="Pantalla de la app: ${s[1]}">${r ? `<div class="ring" style="left:${pct(Math.max(r[0],5),390)};top:${pct(r[1],sh)};width:${pct(Math.min(r[2],380),390)};height:${pct(r[3],sh)}"></div>` : ""}</div></div>`; };
+const phone = ([ , title, , img, r, cuts, head = 62]) => {
+  const at = r || [0, 0, 0, 0], src = `src="conoce/img/${img}.jpg" width="780" height="1600"`;
+  const ring = r ? `<div class="ring" style="left:${pct(Math.max(r[0],5),390)};top:${pct(r[1],800)};width:${pct(Math.min(r[2],380),390)};height:${pct(r[3],800)}"></div>` : "";
+  return `<div class="phone"><div class="shot" data-r="${[head, at[1], at[1] + at[3], ...cuts]}"><img ${src} alt="Pantalla de la app: ${title}">${ring}</div><div class="head" style="aspect-ratio:390/${head}" aria-hidden="true"><img ${src} alt=""></div></div>`; };
 const slide = (s, i) => {
   if (Array.isArray(s)) return `<section><h2>${s[1]}</h2><p>${s[2]}</p>${phone(s)}</section>`;
   const t = i || now !== "inicio" ? "h2" : "h1", head = `<${t}>${s.h}</${t}>${s.p ? `<p>${s.p}</p>` : ""}`;
@@ -147,12 +155,17 @@ const slide = (s, i) => {
   if (s.roles) return `<section>${head}<div class="roles">${Object.entries(DECKS).filter(([k]) => k !== "inicio").map(([k, d]) => `<button type="button" data-go="${k}"><b>${d.name}</b><small>${d.tag}</small></button>`).join("")}</div></section>`;
   return `<section>${head}<ul class="gain">${s.gain.map((x) => `<li>${x}</li>`).join("")}</ul>${way.start ? `<p class="start"><b>Para empezar:</b> ${way.start}</p>` : ""}<div class="ways">${way.to ? `<a class="main" href="${way.to}">${way.name}</a>` : ""}<button type="button" data-share>Compartir</button></div></section>`;
 };
-// Frames each screen: its first visible px, moved so the highlighted box always fits.
+// Shows each screen from the top. Only when the highlighted box does not fit, it goes down
+// under the header of the app, to a row without text, so nothing is cut in half.
 const frame = () => deck.querySelectorAll(".shot").forEach((e) => {
-  const z = e.clientWidth / 390, seen = e.parentElement.clientHeight / z, [a, b] = e.dataset.r.split(",").map(Number);
-  let y = +e.dataset.y;
-  if (b) y = Math.min(Math.max(y, b + 18 - seen), a - 14);
-  e.style.transform = `translateY(${-Math.max(0, Math.min(y, 800 - seen)) * z}px)`;
+  const z = e.clientWidth / 390, seen = e.parentElement.clientHeight / z;
+  const [head, , end, ...cuts] = e.dataset.r.split(",").map(Number);
+  const need = end + 18 - seen, cut = cuts.find((c) => c - head >= need) ?? cuts.at(-1) ?? head;
+  // A sheet already scrolled in its capture starts at its first clean row.
+  const from = head > 100 ? cuts[0] - head : 0, y = need > 0 ? cut - head : from;
+  e.style.setProperty("--from", `${-from * z}px`);
+  e.style.setProperty("--y", `${-y * z}px`);
+  e.classList.toggle("down", y > from);
 });
 const paint = () => {
   document.documentElement.style.setProperty("--c", C[Array.isArray(list[at]) ? list[at][0] : list[at].c]);
