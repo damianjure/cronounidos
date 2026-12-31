@@ -97,7 +97,11 @@ export function recolectar() {
     if (e.matches(".detail-sheet-header h2")) return "hoja";
     if (e.matches(":is(.section-tabs,.view-tabs) > :is(a,button)"))
       return "pestana";
-    if (e.matches(".section-heading,.inicio-group-title,.section-title > h2"))
+    if (
+      e.matches(
+        ".section-heading,.inicio-group-title,.section-title > h2,.desk-section > h3",
+      )
+    )
       return "seccion";
     if (!e.matches("h2,h3,h4")) return undefined;
     if (e.closest(".empty,.empty-state")) return "vacio";

@@ -407,7 +407,7 @@ Aprobado por el propietario con [Crono-Docu: informes/wireframes-escritorio/inde
 Aprobado por el propietario sobre la segunda vuelta de bocetos ([DECISIONS](DECISIONS.md#reuniones-en-computadora--30122026)). Desde 1024 px; en el celular el panel no se dibuja ni se pide. Reemplaza a «Cronograma como tabla compacta».
 
 - **Encabezado:** título, «Lista · Calendario · Cobertura» y las acciones, en la fila de la barra superior. Igual en las tres pantallas. En el celular, las pestañas van en su fila bajo el título.
-- **Lista (320 a 400 px, con su propio desplazamiento):** semana, número y día, título, hora, estado y «5 de 12», y la tira del programa (8 px). Los equipos que faltan no van en la fila: están en el panel. La elegida, en tinta.
+- **Lista (340 a 400 px, con su propio desplazamiento):** semana, número y día, título, hora, estado y «5 de 12», y la tira del programa (8 px). Los equipos que faltan no van en la fila: están en el panel. La elegida, en tinta.
 - **Elegir:** un clic en el título la abre al lado; con ⌘, Ctrl o Mayús abre su página. La elegida queda en `?reunion=`, para volver a ella. Al entrar, la primera.
 - **Banda del programa (128 px de alto):** cada actividad mide lo que dura, con 26 px como mínimo; si no entra, se desplaza dentro de la tarjeta. Angosta, el nombre va en vertical y los minutos quedan en el globo de ayuda. Los títulos no llevan bloque. Debajo, las horas que entran sin pisarse, y siempre la del final.
 - **«Vos»:** línea de 3 px sobre las actividades propias, una por tramo seguido. El lector de pantalla oye «participás vos».

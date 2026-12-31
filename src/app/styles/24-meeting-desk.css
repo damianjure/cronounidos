@@ -16,11 +16,14 @@
   .shell:not([data-preview="mobile"]) .main .page-heading:has(> .view-tabs) :is(.button, .page-heading-actions .button):not(.button-outline):not(.button-ghost):not(:has(~ .button)) { position: static; }
 
   .shell:not([data-preview="mobile"]) .main:has(.desk) { max-width: 1480px; }
-  .shell:not([data-preview="mobile"]) .desk:not([data-empty]) { display: grid; grid-template-columns: clamp(320px, 30vw, 400px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  .shell:not([data-preview="mobile"]) .desk:not([data-empty]) { display: grid; grid-template-columns: clamp(340px, 30vw, 400px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
   .shell:not([data-preview="mobile"]) .desk-list { position: sticky; top: 72px; max-height: calc(100dvh - 72px - var(--space-5)); overflow-y: auto; border-radius: var(--radius-card); background: var(--panel); }
   .shell:not([data-preview="mobile"]) .main.estandar .desk-list > .panel { padding: var(--space-3); border: 0; background: none; box-shadow: none; }
   .shell:not([data-preview="mobile"]) .desk-list .schedule-views { margin-block: 0 var(--space-3); }
   .shell:not([data-preview="mobile"]) .desk-panel:not([hidden]) { display: block; min-width: 0; }
+
+  .shell:not([data-preview="mobile"]) .main .desk .schedule-views > .filter-pills { flex-wrap: nowrap; }
+  .shell:not([data-preview="mobile"]) .main .desk .schedule-views > .filter-pills > a { padding-inline: var(--space-2-half); gap: var(--space-1); }
 
   /* A row: the day, the name, its state and the strip. */
   .shell:not([data-preview="mobile"]) .desk-week { display: block; margin: var(--space-3) var(--space-2) var(--space-1); color: var(--muted); font-size: var(--text-sm); }
