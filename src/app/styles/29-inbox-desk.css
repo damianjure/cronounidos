@@ -1,1 +1,32 @@
 /* «Bandeja» on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md). */
+@media (min-width: 1024px) {
+  /* «Leer» and «Enviado» are one column: only its width is limited. */
+  .shell:not([data-preview="mobile"]) .main:has(> [data-inbox-heading]) > :not([data-inbox-heading], .work-desk) { max-width: 760px; }
+
+  .shell:not([data-preview="mobile"]) .inbox-rows { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .shell:not([data-preview="mobile"]) .inbox-rows .work-row svg { flex: none; }
+  .shell:not([data-preview="mobile"]) .inbox-rows .inbox-days { flex: none; }
+  .shell:not([data-preview="mobile"]) .inbox-foot { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+  .shell:not([data-preview="mobile"]) .inbox-foot:empty { display: none; }
+  .shell:not([data-preview="mobile"]) .inbox-foot :is(.panel, .page-action, p) { margin-block: 0; }
+  /* The cards sit on the pane: folds and their list draw no second box. */
+  .shell:not([data-preview="mobile"]) .inbox-detail .bandeja-folds { display: contents; }
+  .shell:not([data-preview="mobile"]) .inbox-detail .bandeja-item > * { margin-block: 0; }
+  .shell:not([data-preview="mobile"]) .inbox-detail .bandeja-item > .panel { padding: 0; border: 0; background: none; box-shadow: none; }
+
+  .shell:not([data-preview="mobile"]) .gap-panel { display: grid; gap: var(--space-4); }
+  .shell:not([data-preview="mobile"]) .gap-panel :is(h2, h3, p) { margin: 0; }
+  .shell:not([data-preview="mobile"]) .gap-panel section { display: grid; gap: var(--space-3); }
+  .shell:not([data-preview="mobile"]) .gap-head { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+  .shell:not([data-preview="mobile"]) .gap-head > div { flex: 1 1 0; min-width: 0; }
+  .shell:not([data-preview="mobile"]) .gap-head .button { flex: none; }
+  .shell:not([data-preview="mobile"]) .gap-panel section h3 { font-size: var(--text-section); font-weight: var(--weight-heavy); }
+  .shell:not([data-preview="mobile"]) .gap-reason { padding: var(--space-4); border-radius: var(--radius); background: var(--wash); }
+  .shell:not([data-preview="mobile"]) .gap-people { margin: 0; padding: 0; list-style: none; }
+  .shell:not([data-preview="mobile"]) .gap-people > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: 64px; border-top: 1px solid var(--line); }
+  .shell:not([data-preview="mobile"]) .gap-people > li > div { flex: 1 1 0; min-width: 130px; }
+  .shell:not([data-preview="mobile"]) .gap-people small { display: block; color: var(--muted); font-size: var(--text-sm); }
+  .shell:not([data-preview="mobile"]) .gap-people form { margin: 0; }
+  .shell:not([data-preview="mobile"]) .gap-people .avatar { flex: none; }
+  .shell:not([data-preview="mobile"]) .gap-rest summary { cursor: pointer; }
+}

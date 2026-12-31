@@ -1,1 +1,40 @@
 /* «Mi servicio» on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md). */
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .service-desk { --work-columns: minmax(0, 1fr) minmax(348px, 49%); }
+  .shell:not([data-preview="mobile"]) .service-functions { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading] > .service-functions ~ .button { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+  .shell:not([data-preview="mobile"]) .service-dates { display: grid; gap: var(--space-5); min-width: 0; }
+  .shell:not([data-preview="mobile"]) .service-dates h2 { margin: 0 0 var(--space-3); }
+  .shell:not([data-preview="mobile"]) .service-dates h2 small { margin-inline-start: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+  .shell:not([data-preview="mobile"]) .service-list,
+  .shell:not([data-preview="mobile"]) .service-past { margin: 0; padding: 0; list-style: none; }
+  .shell:not([data-preview="mobile"]) .service-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding-block: var(--space-3); border-top: 1px solid var(--line); }
+  .shell:not([data-preview="mobile"]) .service-what { flex: 1 1 220px; min-width: 0; }
+  .shell:not([data-preview="mobile"]) .service-what > a { display: inline-block; min-height: var(--space-6); font-weight: var(--weight-heavy); }
+  .shell:not([data-preview="mobile"]) .service-what p { margin: 0; font-size: var(--text-sm); }
+  .shell:not([data-preview="mobile"]) .service-what .desk-strip { margin-block: var(--space-1-half); }
+  .shell:not([data-preview="mobile"]) .service-answer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .shell:not([data-preview="mobile"]) .service-answer form { margin: 0; }
+  .shell:not([data-preview="mobile"]) .service-past > li { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; border-top: 1px solid var(--line); }
+  .shell:not([data-preview="mobile"]) .service-past a { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; }
+  .shell:not([data-preview="mobile"]) .service-desk > .service-availability { padding-inline: var(--space-4); }
+  .shell:not([data-preview="mobile"]) .service-availability > h2 { margin: 0 0 var(--space-2); }
+  .shell:not([data-preview="mobile"]) .day-months { display: grid; grid-template-columns: repeat(auto-fit, minmax(216px, 1fr)); gap: var(--space-4); align-items: start; }
+  .shell:not([data-preview="mobile"]) .day-month { display: grid; gap: var(--space-2); }
+  .shell:not([data-preview="mobile"]) .day-month-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(44px, 1.4fr); gap: var(--space-compact) 0; text-align: center; }
+  .shell:not([data-preview="mobile"]) .day-month-grid > :is(span, button) { display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  .shell:not([data-preview="mobile"]) .day-month-grid > small { color: var(--muted); }
+  .shell:not([data-preview="mobile"]) .day-month-grid > button { gap: var(--space-compact); padding: 0; border: 1px solid var(--control); border-radius: var(--radius); background: var(--status-neutral-bg); color: var(--text); font: inherit; font-weight: var(--weight-heavy); cursor: pointer; }
+  .shell:not([data-preview="mobile"]) .day-month-grid > button[data-answer="yes"],
+  .shell:not([data-preview="mobile"]) .day-legend > li[data-state="yes"]::before { border-color: var(--coverage-green-fg); background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
+  .shell:not([data-preview="mobile"]) .day-month-grid > button[data-answer="no"],
+  .shell:not([data-preview="mobile"]) .day-legend > li[data-state="no"]::before { border-color: var(--coverage-red-fg); background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
+  .shell:not([data-preview="mobile"]) .day-month-grid > button[data-answer="due"],
+  .shell:not([data-preview="mobile"]) .day-legend > li[data-state="due"]::before { border-color: var(--coverage-yellow-fg); background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+  .shell:not([data-preview="mobile"]) .day-legend { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+  .shell:not([data-preview="mobile"]) .day-legend > li { display: flex; align-items: center; gap: var(--space-2); }
+  .shell:not([data-preview="mobile"]) .day-legend > li::before { content: ""; flex: none; width: 14px; height: 14px; border: 1px solid var(--control); border-radius: var(--space-compact); background: var(--status-neutral-bg); }
+  .shell:not([data-preview="mobile"]) .day-month-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .shell:not([data-preview="mobile"]) .day-month-actions > .button { flex: 1; }
+  .shell:not([data-preview="mobile"]) .day-month-actions > .button[data-idle] { border: 1px dashed var(--control); background: var(--wash); color: var(--muted); cursor: default; }
+}

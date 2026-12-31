@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeskHeading } from "@/components/bandeja/desk-heading";
 
 const BANDEJA_TABS = ["responder", "leer", "enviado"] as const;
 export type BandejaTab = (typeof BANDEJA_TABS)[number];
@@ -36,13 +37,7 @@ export function BandejaHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <h1>Bandeja</h1>
-        </div>
-        {action}
-      </div>
+    <DeskHeading action={action}>
       <nav className="view-tabs respuestas-tabs" aria-label="Bandeja">
         {BANDEJA_TABS.map((tab) => {
           const count = tab === "enviado" ? null : counts[tab];
@@ -67,6 +62,6 @@ export function BandejaHeader({
           );
         })}
       </nav>
-    </>
+    </DeskHeading>
   );
 }

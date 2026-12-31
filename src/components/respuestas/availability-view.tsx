@@ -1,71 +1,32 @@
 import { KeepForm } from "@/components/keep-form";
+import {
+  AvailabilityNotices,
+  errorMessages,
+} from "@/components/respuestas/availability-notices";
+import {
+  loadDayConflicts,
+  loadPersonDays,
+} from "@/components/respuestas/person-days";
+import { TripList } from "@/components/respuestas/trip-list";
 import { ErrorState } from "@/components/error-state";
-import { FlashToast } from "@/components/flash-toast";
 import { AddDaysForm } from "@/components/availability/add-days-form";
 import { BlockedConflicts } from "@/components/availability/blocked-conflicts";
-import { ConfirmForm } from "@/components/confirm-form";
-import { loadConfirmar } from "@/lib/respuestas";
 import { DayAnswers } from "@/components/availability/day-answers";
-import { dayBoard } from "@/lib/availability/day-answers";
-import { loadToldDays } from "@/lib/availability/told-days";
 import { RequiredLabel } from "@/components/ui/required";
 import { Users } from "lucide-react";
 import { TapList, TapRow } from "@/components/tap-row";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { rangeLabel } from "@/lib/availability/model";
-import { firstAskableDay } from "@/lib/availability/dates";
 import { linkRequestWhatsappUrl } from "@/lib/share";
 import {
   acceptOwnPersonSuggestion,
   createOwnPerson,
   linkOwnPerson,
-  removeUnavailability,
 } from "@/app/(interno)/disponibilidad/actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { permissionRpc } from "@/lib/permission-rpc";
 import { readAll } from "@/lib/read-all";
-const okMessages: Record<string, string> = {
-  agregado: "Días guardados. Coordinación los verá al asignar.",
-  quitado: "Días quitados.",
-  vinculado: "Cuenta vinculada a tu persona.",
-  respuesta: "Respuesta guardada.",
-};
-const errorMessages: Record<string, string> = {
-  rango:
-    "Revisá las fechas: hasta 180 días, sin pasado y la final después de la inicial.",
-  permiso: "No tenés permiso para cargar la disponibilidad de esta persona.",
-  guardar:
-    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
-  datos: "Elegí una persona de la lista.",
-  vincular: "No se pudo vincular la cuenta. Reintentá.",
-  crear: "No se pudo crear tu persona. Reintentá.",
-  crear_ambiguous:
-    "Tu cuenta figura en más de una organización. Pedile a Admin que la vincule.",
-  crear_suggestion:
-    "Ya hay una persona con tu correo verificado en el directorio. Confirmá el vínculo sugerido en lugar de crear otra.",
-  crear_not_approved:
-    "Tu cuenta todavía no está aprobada, así que no se puede crear tu persona.",
-  crear_no_profile: "No encontramos tu perfil. Cerrá sesión y volvé a entrar.",
-  crear_needs_name:
-    "Falta tu nombre en el perfil. Completalo en «Completá tus datos» y volvé acá.",
-  asignada:
-    "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta.",
-  noconsultada: "Esa fecha ya no está en tus consultas.",
-};
-const rows = z.array(
-  z.object({
-    id: z.uuid(),
-    person_id: z.uuid(),
-    starts_on: z.string(),
-    ends_on: z.string(),
-    note: z.string().nullable(),
-  }),
-);
-const offeredRows = z.array(
-  z.object({ id: z.uuid(), person_id: z.uuid(), day: z.string() }),
-);
 const personSuggestion = z
   .object({
     orgId: z.uuid(),
@@ -245,55 +206,16 @@ export async function AvailabilityView({
       </>
     );
   }
-  // Five independent questions about the same person: one round.
-  const [listed, person, offeredRead, told, askable] = await Promise.all([
-    access.client.rpc("list_unavailability", { p_person: personId }),
-    access.client
-      .from("people")
-      .select("first_name,last_name")
-      .eq("id", personId)
-      .maybeSingle(),
-    access.client.rpc("list_offered_days", { p_person: personId }),
-    // The database only tells each person their own answers.
-    mine ? loadToldDays(access.client) : {},
-    mine
-      ? access.client.rpc("list_askable_teams", { p_org: access.orgId })
-      : null,
-  ]);
-  const days = rows.safeParse(listed.data);
-  if (listed.error || !days.success) {
+  const read = await loadPersonDays(access, personId, mine);
+  if (!read) {
     if (embedded) return <ErrorState title="No se pudo cargar" />;
     throw new Error("No se pudo cargar la disponibilidad.");
   }
-  const offered = offeredRows.safeParse(offeredRead.data);
-  // The database counts days in UTC: from 21:00 today can no longer be answered.
-  const from = firstAskableDay();
-  const board =
-    !offeredRead.error && offered.success
-      ? dayBoard(
-          from,
-          offered.data.map((o) => o.day),
-          days.data,
-          told,
-        )
-      : null;
+  const { board, days, name, askable } = read;
+  const from = read.from;
   const canAsk = Array.isArray(askable?.data) && askable.data.length > 0;
-  const name = person.data
-    ? `${person.data.first_name} ${person.data.last_name}`
-    : null;
   const today = argentinaDate();
-  // Only the person can decline their own turn, so only their view asks.
-  const assigned =
-    mine && days.data.length
-      ? await loadConfirmar(access.client, access.orgId, access.user.id)
-      : null;
-  const conflicts = (assigned?.meetings ?? []).filter(
-    (meeting) =>
-      meeting.own.length > 0 &&
-      days.data.some(
-        (d) => d.starts_on <= meeting.date && meeting.date <= d.ends_on,
-      ),
-  );
+  const { conflicts, failed } = await loadDayConflicts(access, mine, days);
   return (
     <>
       {!embedded && (
@@ -312,26 +234,7 @@ export async function AvailabilityView({
           </div>
         </div>
       )}
-      {(query.ok === "agregado" || query.ok === "quitado") && (
-        <FlashToast
-          message="Disponibilidad actualizada"
-          description={okMessages[query.ok]}
-        />
-      )}
-      {query.ok &&
-        query.ok !== "agregado" &&
-        query.ok !== "quitado" &&
-        query.ok !== "dias" &&
-        okMessages[query.ok] && (
-          <p className="notice" role="status">
-            {okMessages[query.ok]}
-          </p>
-        )}
-      {query.error && errorMessages[query.error] && (
-        <p className="notice error" role="alert">
-          {errorMessages[query.error]}
-        </p>
-      )}
+      <AvailabilityNotices query={query} />
       <section
         className="day-answers-section"
         aria-labelledby="day-answers-title"
@@ -369,52 +272,17 @@ export async function AvailabilityView({
       <BlockedConflicts
         meetings={conflicts}
         personId={personId}
-        failed={!!assigned?.failed}
+        failed={failed}
         saved={
           query.ok === "agregado" || query.ok === "dias" ? query.t : undefined
         }
       />
-      {!!board?.listed.length && (
-        <section className="panel" aria-labelledby="days-title">
-          <h2 id="days-title">Vacaciones y viajes</h2>
-          <ul className="member-list">
-            {board.listed.map((row) => {
-              const label = rangeLabel(row.starts_on, row.ends_on);
-              return (
-                <li key={row.id} className="home-assignment">
-                  <div>
-                    <strong id={`dias-${row.id}`}>{label}</strong>
-                    {row.note && <p className="muted">{row.note}</p>}
-                  </div>
-                  <ConfirmForm
-                    action={removeUnavailability}
-                    confirm={{
-                      title: `¿Quitar ${label}?`,
-                      description: mine
-                        ? "Quien arma la reunión ya no va a ver que no podés."
-                        : "Quien arma la reunión ya no va a ver que no puede.",
-                      confirmLabel: "Quitar",
-                    }}
-                  >
-                    <input type="hidden" name="id" value={row.id} />
-                    <input type="hidden" name="personId" value={personId} />
-                    {embedded && (
-                      <input type="hidden" name="volver" value="mi-servicio" />
-                    )}
-                    <SubmitButton
-                      variant="outline"
-                      pendingText="Quitando…"
-                      aria-label={`Quitar ${label}`}
-                    >
-                      Quitar
-                    </SubmitButton>
-                  </ConfirmForm>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <TripList
+        trips={board?.listed ?? []}
+        personId={personId}
+        mine={mine}
+        embedded={embedded}
+      />
       {canAsk && (
         <TapList>
           <TapRow
