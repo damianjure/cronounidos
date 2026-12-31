@@ -1,0 +1,36 @@
+/* The rest of the screens on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md).
+   Shared pieces, chosen by attribute: [data-desk-heading] on the page heading,
+   .work-desk around the columns and .work-pane on each one. A phone draws none
+   of it: the wrappers do not exist there. */
+.work-desk, .work-desk-body { display: contents; }
+.wide-only { display: none; }
+
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .wide-only { display: revert; }
+  .shell:not([data-preview="mobile"]) .phone-only { display: none; }
+
+  /* Title, tabs and actions share the top bar's row: 64 high, leaving 60 for the account. */
+  .shell:not([data-preview="mobile"]):has([data-desk-heading]) .topbar-crumbs { visibility: hidden; }
+  .shell:not([data-preview="mobile"]) .main:has([data-desk-heading]) { max-width: 1480px; }
+  .shell:not([data-preview="mobile"]) .main > .page-heading[data-desk-heading] { position: sticky; top: 0; z-index: 31; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); height: 64px; margin: calc(-1 * (var(--space-7) + var(--space-4) + var(--space-5))) calc(var(--space-7) + var(--space-3)) var(--space-2) 0; }
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading] h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading] > :is(.view-tabs, .section-tabs) { flex: 0 1 auto; min-width: 0; margin-block: 0; }
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading] > :is(.view-tabs, .section-tabs) > a { flex: none; }
+  .shell:not([data-preview="mobile"]) .page-heading[data-desk-heading] > :is(.page-heading-actions, .button, .desk-heading-end) { flex: none; margin-inline-start: auto; }
+
+  /* Columns with their own scroll, as tall as the window under the bar. The
+     screen sets --work-columns. */
+  .shell:not([data-preview="mobile"]) .work-desk { --work-h: calc(100dvh - 72px - var(--space-5)); display: grid; grid-template-columns: var(--work-columns, clamp(320px, 30vw, 400px) minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+  .shell:not([data-preview="mobile"]) .main:has(> .work-desk[data-fill]) { padding-bottom: 0; }
+  .shell:not([data-preview="mobile"]) .work-pane { box-sizing: border-box; min-width: 0; max-height: var(--work-h); margin: 0; padding: var(--space-5); overflow-y: auto; border: 0; border-radius: var(--radius-card); background: var(--panel); box-shadow: none; }
+  .shell:not([data-preview="mobile"]) .work-desk[data-fill] > .work-pane { height: var(--work-h); }
+  .shell:not([data-preview="mobile"]) .work-pane[data-list] { padding: var(--space-3); }
+
+  /* A row of a list; the chosen one is the ink one. */
+  .main .work-row { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: 100%; min-height: 52px; padding: var(--space-2); border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: start; text-decoration: none; }
+  .main .work-row > :nth-child(2) { flex: 1; min-width: 0; }
+  .main .work-row small { display: block; color: var(--muted); font-size: var(--text-sm); }
+  .main .work-row:hover { background: var(--wash); }
+  .main .work-row[aria-current] { background: var(--emphasis-bg); color: var(--emphasis-fg); }
+  .main .work-row[aria-current] :is(strong, small, svg, .muted) { color: inherit; }
+}
