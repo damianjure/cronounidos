@@ -15,7 +15,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Velocidad: medir en el celular, con sesión, la entrada a Inicio después de publicar la comprobación de sesión en paralelo. Antes de ese cambio: 2,1 a 2,5 s tras unos 5 minutos sin uso. Desde el 30/12/2026 Supabase tampoco se duerme: la medida incluye las dos mejoras. (velocidad, 27/12/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md): un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
 - [ ] Seguir con lo que encontró la pasada en el celular: los cinco puntos de prioridad alta están hechos (25/12/2026) y quedan los de prioridad media y baja, repartidos en las tandas (C15 a C22). Falta ver los cinco en un teléfono real, sobre todo el teclado. Resultado: [PLAN-PASADA-CELULAR-25-12](PLAN-PASADA-CELULAR-25-12.md#7-resultado). (pasada en el celular, 25/12/2026)
-- [ ] Rediseño de escritorio: **Reuniones, Inicio y Recursos › Canciones ya están construidas** (31/12/2026, [DECISIONS](DECISIONS.md#inicio-y-recursos-en-computadora--31122026)). Falta el resto de las pantallas, que hoy son la del celular estirada: Personas, Equipo, Mi servicio, la reunión por dentro, Bandeja, Materiales y Contenidos, Mi cuenta y Administración. Primero, el antes y después. (Rediseño de escritorio, 07/12/2026)
 
 ## Por decidir (tuyo)
 
@@ -44,11 +43,11 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 
 - **Falta:** no está en el código. **A medias:** una parte ya está; el cotejo dice qué queda. **Medir antes:** no se puede saber leyendo; reproducirlo o medirlo primero.
 - **Base:** necesita una migración. Dentro de una tanda van aparte de los cambios de pantalla, y las que cambian permisos pasan por `rls-reviewer`.
-- El número (C1 a C160) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C161.
+- El número (C1 a C162) es fijo, aunque el punto cambie de lugar. Los nuevos siguen desde C163.
 
 | Tanda | Puntos | Con base |
 | --- | --- | --- |
-| Tanda 1 · Inicio: que diga lo que pasa | 12 | 1 |
+| Tanda 1 · Inicio: que diga lo que pasa | 11 | 1 |
 | Tanda 2 · Editor y publicar | 15 | 1 |
 | Tanda 3 · Volver y hojas | 9 | 0 |
 | Tanda 4 · Avisar cómo salió | 9 | 0 |
@@ -57,16 +56,15 @@ Cotejado con el código publicado el 30/12/2026 y ordenado en tandas: cada una t
 | Tanda 7 · En vivo | 7 | 2 |
 | Tanda 8 · Equipos, personas y permisos | 13 | 13 |
 | Tanda 9 · Privacidad: predicador oculto y reuniones privadas | 7 | 7 |
-| Tanda 10 · Música y Setlist | 8 | 5 |
+| Tanda 10 · Música y Setlist | 7 | 4 |
 | Tanda 11 · Reuniones, calendario y escritorio | 8 | 0 |
 | Tanda 12 · Correo, cuenta y detalles sueltos | 15 | 2 |
 | Pedidos grandes: primero el diseño | 5 | 1 |
 
 ### Tanda 1 · Inicio: que diga lo que pasa
 
-Es lo primero que ven los testers. «Falta» quiere decir cosas distintas en Inicio y en Equipo: fijar una sola regla (C26 y C18) antes de cambiar textos. Toca: `home-view.ts`, `home-team.ts`, `home-next.ts`, `src/components/inicio/`.
+Es lo primero que ven los testers. Inicio ya separa «Sin nadie» de «Sin responder» (31/12/2026); Equipo todavía cuenta distinto (C18). Toca: `home-view.ts`, `home-team.ts`, `home-next.ts`, `src/components/inicio/`.
 
-- [ ] **C26 · Falta** · Inicio del Responsable: dice «Faltan…» y «Completar puestos» con los puestos asignados sin confirmar. (recorrido final por rol, 23/12/2026) **Cotejo 30/12/2026:** Cuenta como «Falta» todo puesto obligatorio sin confirmar, aunque tenga persona (`home-team.ts`). **Se cruza con** C18, C107.
 - [ ] **C23 · Falta** · Baja · Quien no tiene equipo lee «Estás al día» en Inicio, sin decir qué falta. (prueba completa por rol, 24/12/2026) **Se cruza con** C68.
 - [ ] **C49 · Falta** · «En vivo» abre pantallas distintas según de dónde se toque: la barra y el aviso abren la consola para todos; Inicio manda a quien no edita a la vista de seguimiento (`nav.ts`, `inicio/meeting-cards.tsx`). (auditoría general, 22/12/2026) **Se cruza con** C14, C52.
 - [ ] **C52 · Falta** · En vivo: una jornada interrumpida no se muestra como tal en Inicio. (E15 T6/T7, primera carga 12/11/2026) **Cotejo 30/12/2026:** En vivo y Escenario ya lo dicen; falta Inicio (`home-next.ts`).
@@ -134,7 +132,7 @@ Primero la regla de a quién se puede asignar (C82, C83 y C84, en la base y en l
 - [ ] **C84 · Falta · base** · La base no rechaza asignar a una cuenta suspendida o eliminada: las listas ya no la ofrecen, pero una pantalla vieja o una lectura fallida todavía podría asignarla. Ya pasaba antes de ocultarlas. (revisión de la parte de base de datos, 26/12/2026) **Se cruza con** C82, C83.
 - [ ] **C82 · Falta** · Baja · Al buscar en una actividad a alguien con la cuenta suspendida o eliminada, la lista no lo muestra y ofrece crear otra persona con ese nombre: podría avisar que su cuenta está bloqueada. (arreglos antes de los testers, 26/12/2026) **Se cruza con** C83, C84.
 - [ ] **C83 · Falta · base** · Baja · Una cuenta todavía sin aprobar se puede asignar sin que la pantalla diga que no va a recibir el aviso. (revisión de permisos, 26/12/2026) **Se cruza con** C82, C84.
-- [ ] **C18 · Falta** · Baja · Equipo: «1 de 1 confirmó» con la barra llena al lado de «Falta 1 respuesta»; una cuenta los necesarios y la otra también los opcionales (`positions-missing.tsx:170`). (pasada en el celular, 25/12/2026) **Se cruza con** C26.
+- [ ] **C18 · Falta** · Baja · Equipo: «1 de 1 confirmó» con la barra llena al lado de «Falta 1 respuesta»; una cuenta los necesarios y la otra también los opcionales (`positions-missing.tsx:170`). (pasada en el celular, 25/12/2026)
 - [ ] **C25 · A medias · base (quizás)** · Asignar: la hoja no avisa si la persona ya sirve en otro equipo en la misma reunión. (Lo de marcar a quien ya dijo «No puedo» a un puesto se hizo el 23/12/2026.) (recorrido final por rol, 23/12/2026) **Cotejo 30/12/2026:** La hoja ya dice «Ya tiene X en esta reunión»; falta el equipo y lo que quien asigna no alcanza a ver. **Se cruza con** C97, C38.
 - [ ] **C97 · Falta** · Baja · Usar una formación: que la hoja diga, antes de enviar, quiénes ya tienen puesto. La base ya no les pregunta. (entrega 4, 29/12/2026) **Se cruza con** C25.
 - [ ] **C38 · Falta · base** · «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. (etapa 5; UX por rol, 13/12/2026) **Cotejo 30/12/2026:** La vista previa descuenta ausencias y «No puedo», pero no a quien está ocupado a esa hora. **Se cruza con** C25.
@@ -209,10 +207,9 @@ También va sola, con `rls-reviewer`. Son dos grupos: una sola regla para el nom
 
 ### Tanda 10 · Música y Setlist
 
-C88 y C90 salen de lo mismo: leer las canciones del Setlist y no las de cada actividad. C85, C86 y C87 tocan la misma lectura: van juntos. Toca: `get_repertoire`, `song-history.ts`, `/repertorio/[id]`.
+C90 sale de leer las canciones del Setlist y no las de cada actividad. C85, C86 y C87 tocan la misma lectura: van juntos. Toca: `get_repertoire`, `song-history.ts`, `/repertorio/[id]`.
 
-- [ ] **C88 · Falta · base** · Baja · «Última vez que se tocó» y el historial de una canción siguen contando una que se quitó del Setlist. (revisión de la entrega 8, 29/12/2026) **Se cruza con** C90.
-- [ ] **C90 · Falta · base** · Baja · ProDeck muestra una sola vez la canción que se toca en dos actividades. (revisión de la entrega 8, 29/12/2026) **Se cruza con** C88.
+- [ ] **C90 · Falta · base** · Baja · ProDeck muestra una sola vez la canción que se toca en dos actividades. (revisión de la entrega 8, 29/12/2026)
 - [ ] **C93 · Falta · base** · Confirmar una letra «en todas» no comprueba que la corrección sea la que se vio (igual que la confirmación por reunión). (rls-reviewer, 11/12/2026)
 - [ ] **C108 · Medir antes** · Baja · Setlist para quien solo lee: hay 32 entre las tarjetas de canción y el Estándar pide 8. Es anterior a los siete ajustes. (siete ajustes de roles, 30/12/2026) **Se cruza con** C115.
 - [ ] **C115 · Falta** · Baja · Hoja de una canción del Setlist: hueco de más entre «Guardar», «Letra» y «Nota interna» (cerca de 32 px a la vista; medir). (menos toques, tanda 3, 24/12/2026)
@@ -257,6 +254,7 @@ No se cruzan con las demás: sirven para completar una tanda corta. C153 va en d
 
 No entran en una tanda: cada uno necesita boceto y tu aprobación antes de escribir código. Toca: a definir.
 
+- [ ] **C162 · Falta** · Después de los testers · Al armar el programa, sugerir la duración real de En vivo: «Pusiste 20 min; las últimas 4 veces duró 28». Necesita reuniones reales terminadas. (escritorio, aprobado por el propietario el 31/12/2026)
 - [ ] **C43 · Falta** · **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y cómo se lee la línea de actividades (los circulitos que se superponían ya no están: desde el 28/12/2026 es la cápsula del color de cada equipo); flujo + textos + roles, hallazgos antes de tocar. «Subir» y «Bajar» ya existen en el menú «···» de la actividad (b2234e2, 17/12/2026); queda confirmar que sean lo que se pidió el 10/12/2026. (propietario, 09/12/2026, después de la pasada)
 - [ ] **C44 · Falta · base** · Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026. (Análisis después de publicar, 07/12/2026)
 - [ ] **C94 · Falta** · **Pedido** · Materiales, cambio más grande: poder agregar el enlace o la letra desde el bloque en el programa («Pasar material a Multimedia», sin salir de ahí), y desde «Material de Multimedia» un botón «Pedir algo a…» que abra un Pedido con la reunión y el bloque ya cargados. Hoy llegar al material son cuatro toques desde «Más» y Multimedia no puede enviar nada a otro equipo (los Pedidos son de texto, sin adjuntos). Los dos cambios chicos (pestaña «Material» también para Programa y Admin, y estado por reunión en la lista) ya están hechos (10/12/2026). (pregunta del propietario sobre el flujo de Materiales, 10/12/2026) **Se cruza con** C50, C74.

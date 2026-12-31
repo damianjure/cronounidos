@@ -51,6 +51,10 @@ Está ordenado de lo general a lo particular, como los sistemas de diseño de la
   - [Reuniones en computadora — 30/12/2026](#reuniones-en-computadora--30122026)
   - [Inicio en computadora — 31/12/2026](#inicio-en-computadora--31122026)
   - [Recursos en computadora — 31/12/2026](#recursos-en-computadora--31122026)
+  - [Personas y Equipo en computadora — 31/12/2026](#personas-y-equipo-en-computadora--31122026)
+  - [La reunión por dentro en computadora — 31/12/2026](#la-reunión-por-dentro-en-computadora--31122026)
+  - [Materiales y Contenidos en computadora — 31/12/2026](#materiales-y-contenidos-en-computadora--31122026)
+  - [Mi cuenta, Historial y Administración en computadora — 31/12/2026](#mi-cuenta-historial-y-administración-en-computadora--31122026)
 - [Parte 4 · Estándar de pantalla](#parte-4--estándar-de-pantalla)
   - [Estándar de pantalla — 02/12/2026](#estándar-de-pantalla--02122026)
   - [Reglas medibles del Estándar (chequeo automático) — 02/12/2026](#reglas-medibles-del-estándar-chequeo-automático--02122026)
@@ -413,7 +417,7 @@ Aprobado por el propietario sobre la segunda vuelta de bocetos ([DECISIONS](DECI
 - **Elegir:** un clic en el título la abre al lado; con ⌘, Ctrl o Mayús abre su página. La elegida queda en `?reunion=`, para volver a ella. Al entrar, la primera.
 - **Banda del programa (128 px de alto):** cada actividad mide lo que dura, con 26 px como mínimo; si no entra, se desplaza dentro de la tarjeta. Angosta, el nombre va en vertical y los minutos quedan en el globo de ayuda. Los títulos no llevan bloque. Debajo, las horas que entran sin pisarse, y siempre la del final.
 - **«Vos»:** línea de 3 px sobre las actividades propias, una por tramo seguido. El lector de pantalla oye «participás vos».
-- **Equipos y Qué falta (quien planifica):** cada puesto dice su estado con ícono y color; el opcional sin nadie no va en rojo. Si la lectura falla se dice, nunca «Sin puestos».
+- **Equipos y Qué falta (quien planifica):** cada puesto dice su estado con ícono y color; el opcional sin nadie no va en rojo. Si la lectura falla se dice, nunca «Sin puestos». Cada puesto suma el nombre de quien lo tiene, y «Qué falta», las tareas vencidas («Tareas sin leer» si no se pudo saber). (31/12/2026)
 - **Programa y Tu parte (los demás):** hora, actividad y a cargo; sus actividades y sus canciones.
 - **Color:** `--team-2-band`, el fucsia más suave, solo en la tira y en la banda.
 
@@ -429,9 +433,39 @@ Desde 1024 px ([DECISIONS](DECISIONS.md#inicio-y-recursos-en-computadora--311220
 Desde 1024 px; en el celular la canción sigue abriendo en su hoja. Título y pestañas en la fila de la barra superior, en las tres pestañas.
 
 - **Tres columnas desde 1280 px** (lista 320 a 400, canción, Setlist 240 a 280), cada una con su desplazamiento. De 1024 a 1279, el Setlist va debajo de la canción.
-- **Lista:** diez canciones por página, artista, BPM en su columna, «sin letra» en ámbar, «＋» para sumarla o la tilde si ya está. La elegida, en tinta.
+- **Lista:** diez canciones por página, artista, BPM en su columna, «sin letra» en ámbar, cuándo se usó por última vez, si se usó (31/12/2026), «＋» para sumarla o la tilde si ya está. La elegida, en tinta.
 - **Canción:** al entrar, la primera. No tiene botón de cerrar. Con algo escrito sin guardar, elegir otra pregunta antes. Letra en dos columnas si es larga; «Escuchar» arriba.
 - **Setlist** de la próxima reunión que la persona puede editar: orden, tono o «Sin tono», y la canción abierta marcada. «＋» suma sin cerrar la canción que se está mirando.
+
+### Personas y Equipo en computadora — 31/12/2026
+
+Desde 1024 px ([DECISIONS](DECISIONS.md#el-resto-de-las-pantallas-en-computadora--31122026)); en el celular no se dibujan ni se piden.
+
+- **Personas:** equipos con su cantidad, lista y ficha, cada uno con su desplazamiento. La lista dice equipo, función y «Última vez»; la elegida, en tinta. La ficha lleva contacto, funciones, próximas fechas con su estado, veces en 30 días, permisos y «Abrir la ficha completa». «Filtros» queda debajo de los equipos.
+- **Equipo:** el nombre del equipo y la reunión en la barra superior; el programa dibujado, con las actividades del equipo en su color; debajo, Puestos, Preparación, Indicaciones y Quién puede.
+- **Quién puede:** primero quienes ya respondieron; los demás, plegados. Las veces en 30 días se dicen desde una.
+- **Datos de asignaciones:** solo para quien ya los ve. Sin permiso no se dice nada, nunca «0 veces» ni «Sin fechas»; si la lectura falla, se dice. Si quien mira no asigna en todos los equipos de la persona, dice «En tus equipos».
+
+### La reunión por dentro en computadora — 31/12/2026
+
+Desde 1024 px: el programa dibujado arriba, las actividades a la izquierda y la elegida a la derecha. En el celular no cambia.
+
+- **Al entrar** se abre la actividad del enlace; si no hay, la propia, la del equipo o la primera, en ese orden.
+- **La actividad:** horario, equipo y quién está a cargo; quiénes están, con su respuesta, y canciones con su tono, solo a quien ya los ve; indicaciones; «Editar actividad» para quien edita.
+- **Borrador que lee un Responsable:** la misma vista, sin respuestas ni tonos.
+- **Una lectura que falla**, se dice. «En vivo» y las observaciones conservan su disposición.
+
+### Materiales y Contenidos en computadora — 31/12/2026
+
+Desde 1024 px, lista a la izquierda y lo elegido a la derecha; los dos paneles terminan a la misma altura. En el celular no cambian.
+
+- **Materiales:** reuniones con los días que faltan, canciones, novedades y su programa en tira; «Pasadas», plegadas. A la derecha, el Setlist con el tono de cada canción (solo a quien ya lo ve) y Multimedia por actividad, con «Abrir Setlist» y «Abrir Multimedia».
+- **Contenidos:** título, tipo, «Abrir», «Editar» y «Dónde se usa» (reunión y actividad). El formulario se abre con «Editar»; lo escrito sin guardar no se pierde al elegir otro.
+- **Sin permiso** no se ofrece; una lectura que falla, se dice.
+
+### Mi cuenta, Historial y Administración en computadora — 31/12/2026
+
+Una sola columna de 880 px como máximo (720 los formularios), que empieza donde empieza el título de cualquier pantalla. El resto no cambia.
 
 ## Parte 4 · Estándar de pantalla
 
