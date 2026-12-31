@@ -135,7 +135,10 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
     .fill(personName);
   const rows = page.getByRole("list", { name: "Personas del directorio" });
   await expect(rows.locator(":scope > li")).toHaveCount(1);
-  await expect(rows).toContainText("Sin cuenta vinculada");
+  // The table of a computer shortens it: «Sin cuenta».
+  await expect(rows).toContainText(
+    info.project.name === "mobile-auth" ? "Sin cuenta vinculada" : "Sin cuenta",
+  );
   await expect(rows).toContainText(teamName);
   await page.getByText("Filtros", { exact: true }).click();
   await page
@@ -176,7 +179,7 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
     .getByRole("link", { name: "Equipos", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: teamName, exact: true }),
+    page.getByRole("link", { name: `Ver equipo ${teamName}` }),
   ).toBeVisible();
 });
 
@@ -187,13 +190,33 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   const suffix = `${info.project.name}-${Date.now()}`;
   const songName = `Canción ${suffix}`;
   const fileName = `Imagen ${suffix}`;
-  // A row of the catalog: one fold per item, opened before using it.
+  // On a computer: the list at the left and the chosen item at the right.
+  const desk = info.project.name === "desktop-auth";
+  // A row of the catalog: on a phone, one fold per item.
   const rowNamed = (name: string) =>
-    page.locator("details.fold-row").filter({
-      has: page.locator("summary > strong", { hasText: name }),
-    });
+    desk
+      ? page.locator(".library-rows > li").filter({ hasText: name })
+      : page.locator("details.fold-row").filter({
+          has: page.locator("summary > strong", { hasText: name }),
+        });
+  // Where the item and its forms are.
+  const itemNamed = (name: string) =>
+    desk
+      ? page.locator(".library-item").filter({
+          has: page.getByRole("heading", { name, exact: true }),
+        })
+      : rowNamed(name);
+  // Opened before using it.
   const openRow = async (name: string) => {
     const row = rowNamed(name);
+    if (desk) {
+      await row.getByRole("button").click();
+      const item = itemNamed(name);
+      const edit = item.getByRole("button", { name: "Editar", exact: true });
+      if ((await edit.getAttribute("aria-expanded")) === "false")
+        await edit.click();
+      return item;
+    }
     if ((await row.getAttribute("open")) === null)
       await row.locator(":scope > summary").click();
     return row;
@@ -207,12 +230,17 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(songName));
   const added = page.locator("li.song-row").filter({ hasText: songName });
   await expect(added.locator(".song-open")).toHaveCount(0);
-  await added.locator(".song-summary").click();
+  // A computer opens the first song by itself.
+  if (!desk) await added.locator(".song-summary").click();
   await expect(added.locator(".song-summary")).toHaveAttribute(
     "aria-expanded",
     "true",
   );
-  const data = page.locator("dialog.detail-sheet details.song-data");
+  // A sheet over the list on a phone, a column beside it on a computer.
+  const songSheet = page.locator(".detail-sheet").filter({
+    has: page.getByRole("heading", { name: songName, exact: true }),
+  });
+  const data = songSheet.locator("details.song-data");
   await data.locator("summary").click();
   await data
     .locator('input[name="spotifyUrl"]')
@@ -229,9 +257,10 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await expect(libraryRow.locator(".song-row-text > strong")).toHaveText(
     songName,
   );
-  // La fila conserva la URL de Spotify ya normalizada.
+  // The link keeps the normalized Spotify address: in the row on a phone, in
+  // the column of the open song on a computer.
   await expect(
-    libraryRow.getByRole("link", {
+    (desk ? songSheet : libraryRow).getByRole("link", {
       name: `Escuchar «${songName}» en Spotify (se abre en otra pestaña)`,
       exact: true,
     }),
@@ -240,11 +269,8 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     "https://open.spotify.com/track/1234567890123456789012",
   );
   // Los dos servicios viven en la ficha, pestaña «Link».
-  await libraryRow.locator(".song-summary").click();
-  await page
-    .locator("dialog.detail-sheet")
-    .getByRole("link", { name: "Link", exact: true })
-    .click();
+  if (!desk) await libraryRow.locator(".song-summary").click();
+  await songSheet.getByRole("link", { name: "Link", exact: true }).click();
   for (const [service, href] of [
     ["Spotify", "https://open.spotify.com/track/1234567890123456789012"],
     ["YouTube", "https://www.youtube.com/watch?v=abcdefghijk"],
@@ -261,8 +287,14 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     ["Google Drive", "https://drive.google.com/file/d/ficticio/view"],
     ["Canva", "https://www.canva.com/design/ficticio/view"],
   ]) {
-    const addResource = page.locator("details.catalog-add");
-    if ((await addResource.getAttribute("open")) === null)
+    const addResource = desk
+      ? itemNamed("Agregar recurso").locator(".panel")
+      : page.locator("details.catalog-add");
+    if (desk)
+      await page
+        .getByRole("button", { name: "+ Recurso", exact: true })
+        .click();
+    else if ((await addResource.getAttribute("open")) === null)
       await addResource.locator(":scope > summary").click();
     await addResource
       .locator('input[name="title"]')
@@ -272,20 +304,16 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
       .getByRole("button", { name: "Agregar al catálogo", exact: true })
       .click();
     const resource = await openRow(provider + " " + suffix);
-    await expect(
-      resource.getByRole("link", {
-        name: "Abrir " + provider + " ↗",
-        exact: true,
-      }),
-    ).toHaveAttribute("href", url);
-    await expect(
-      resource.getByRole("link", {
-        name: "Abrir " + provider + " ↗",
-        exact: true,
-      }),
-    ).toHaveAttribute("rel", "noopener noreferrer");
+    const resourceLink = resource.getByRole("link", {
+      name: desk ? "Abrir" : "Abrir " + provider + " ↗",
+      exact: true,
+    });
+    await expect(resourceLink).toHaveAttribute("href", url);
+    await expect(resourceLink).toHaveAttribute("rel", "noopener noreferrer");
   }
 
+  if (desk)
+    await page.getByRole("button", { name: "+ Recurso", exact: true }).click();
   const upload = page.locator("details").filter({
     has: page.locator("summary", { hasText: "Subir archivo privado" }),
   });
@@ -359,13 +387,20 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     .locator('input[type="file"]')
     .setInputFiles(path.resolve("public/icons/icon-512.png"));
   await replacement.getByRole("button", { name: "Reemplazar archivo" }).click();
+  if (desk) {
+    // Saving closes the forms on a computer: open them again.
+    await expect(
+      row.getByRole("button", { name: "Editar", exact: true }),
+    ).toHaveAttribute("aria-expanded", "false");
+    await openRow(fileName);
+  }
   await expect
     .poll(() =>
-      rowNamed(fileName).locator('input[name="oldPath"]').first().inputValue(),
+      itemNamed(fileName).locator('input[name="oldPath"]').first().inputValue(),
     )
     .not.toBe(previousPath);
   await expect(page.getByRole("status")).toContainText("Catálogo actualizado");
-  const newPath = await rowNamed(fileName)
+  const newPath = await itemNamed(fileName)
     .locator('input[name="oldPath"]')
     .first()
     .inputValue();
@@ -561,6 +596,10 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Personas", exact: true })
     .click();
+  // «Equipos» has the same button: wait for the list, or its sheet is lost.
+  await expect(
+    page.getByRole("searchbox", { name: "Buscar persona", exact: true }),
+  ).toBeVisible();
   const personName = `Responsable ${suffix}`;
   await page
     .getByRole("button", { name: "Agregar persona", exact: true })
@@ -583,9 +622,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Equipos", exact: true })
     .click();
-  await page
-    .getByRole("link", { name: `Ver equipo ${teamName}`, exact: true })
-    .click();
+  await page.getByRole("link", { name: `Ver equipo ${teamName}` }).click();
   const team = page.getByRole("region", {
     name: `Equipo ${teamName}`,
     exact: true,

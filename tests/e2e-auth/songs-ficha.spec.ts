@@ -45,8 +45,21 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   await page.goto(list);
   const rows = page.locator("li.song-row");
   const open = page.locator(".song-open");
+  // On a computer the song is a column beside the list: there is always one
+  // open (the first), and it has no close button.
+  const column = info.project.name === "desktop-auth";
+  const sheet = page.locator(
+    column ? "aside.detail-sheet" : "dialog.detail-sheet",
+  );
+  const sheetTitle = sheet.getByRole("heading", { level: 2 });
   await expect(rows).toHaveCount(10);
-  await expect(open).toHaveCount(0);
+  if (column) {
+    await expect(sheetTitle).toHaveText(`${prefix} 01`);
+    await expect(page).toHaveURL(/song=/);
+    await expect(
+      sheet.getByRole("button", { name: "Cerrar detalles" }),
+    ).toHaveCount(0);
+  } else await expect(open).toHaveCount(0);
 
   const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
   const shifts: Record<string, [number, number]> = {};
@@ -69,12 +82,14 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
 
   const row = rows.filter({ hasText: `${prefix} 06` });
   const summary = row.locator(".song-summary");
-  await keepsScroll("abrir", summary, () => expect(open).toHaveCount(1));
+  await keepsScroll("abrir", summary, () =>
+    expect(sheetTitle).toHaveText(`${prefix} 06`),
+  );
+  await expect(open).toHaveCount(1);
   await expect(summary).toHaveAttribute("aria-expanded", "true");
   await expect(page).toHaveURL(/song=.*ficha=letra|ficha=letra.*song=/);
   const songUrl = page.url();
 
-  const sheet = page.locator("dialog.detail-sheet");
   const close = () =>
     sheet.getByRole("button", { name: "Cerrar detalles" }).click();
   const tabLink = (name: string) =>
@@ -85,25 +100,29 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
     await expect(open).toHaveCount(1);
   }
 
-  // Back closes the sheet, whatever tab was open, and the list stays put.
-  await page.goBack();
-  await expect(sheet).toHaveCount(0);
-  await expect(page).not.toHaveURL(/song=/);
-  await expect(rows).toHaveCount(10);
+  if (!column) {
+    // Back closes the sheet, whatever tab was open, and the list stays put.
+    await page.goBack();
+    await expect(sheet).toHaveCount(0);
+    await expect(page).not.toHaveURL(/song=/);
+    await expect(rows).toHaveCount(10);
 
-  // So does the close button.
-  await keepsScroll("reabrir", summary, () => expect(sheet).toHaveCount(1));
-  await close();
-  await expect(sheet).toHaveCount(0);
+    // So does the close button.
+    await keepsScroll("reabrir", summary, () => expect(sheet).toHaveCount(1));
+    await close();
+    await expect(sheet).toHaveCount(0);
+  }
 
-  // Another song opens in its own sheet.
+  // Another song opens in its own sheet, or takes the place in the column.
   const other = rows.filter({ hasText: `${prefix} 07` });
   await other.locator(".song-summary").click();
-  await expect(sheet.getByRole("heading", { level: 2 })).toHaveText(
-    `${prefix} 07`,
-  );
-  await close();
-  await expect(sheet).toHaveCount(0);
+  await expect(sheetTitle).toHaveText(`${prefix} 07`);
+  await expect(open).toHaveCount(1);
+  await expect(rows).toHaveCount(10);
+  if (!column) {
+    await close();
+    await expect(sheet).toHaveCount(0);
+  }
 
   // Direct link, including the tab; closing it leaves the list.
   await page.goto(songUrl.replace("ficha=letra", "ficha=video"));
@@ -113,15 +132,20 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   // Editing keeps the song open.
   await tabLink("Letra").click();
   const lyrics = sheet.locator('textarea[name="lyrics"]');
+  const saveOf = (field: "lyrics" | "chords") =>
+    sheet
+      .locator("form")
+      .filter({ has: page.locator(`textarea[name="${field}"]`) })
+      .getByRole("button", { name: "Guardar", exact: true });
   await lyrics.fill("Primera letra ficticia");
-  await sheet.getByRole("button", { name: "Guardar letra" }).click();
+  await saveOf("lyrics").click();
   await expect(sheet.locator(".lyrics-text")).toHaveText(
     "Primera letra ficticia",
   );
   // The editor is folded once the song has lyrics.
   await sheet.getByText("Editar letra", { exact: true }).click();
   await lyrics.fill("Segunda letra ficticia");
-  await sheet.getByRole("button", { name: "Guardar letra" }).click();
+  await saveOf("lyrics").click();
   await expect(sheet.locator(".lyrics-text")).toHaveText(
     "Segunda letra ficticia",
   );
@@ -140,27 +164,33 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   await expect(sheet.locator(".detail-sheet-title")).toContainText(
     "Grupo ficticio",
   );
-  await close();
-  await expect(sheet).toHaveCount(0);
+  if (!column) {
+    await close();
+    await expect(sheet).toHaveCount(0);
+  }
   await expect(row.locator(".song-summary")).toContainText("Grupo ficticio");
 
   // Refused chords: the sheet stays with what was typed, and closing asks first.
-  await summary.click();
+  if (!column) await summary.click();
   await tabLink("Acordes").click();
   const chords = sheet.locator('textarea[name="chords"]');
   await chords.fill("[C sin cerrar");
   await sheet.locator('select[name="key"]').selectOption("D");
-  await sheet.getByRole("button", { name: /cifrado/i }).click();
+  await saveOf("chords").click();
   await expect(sheet.getByRole("alert")).toContainText("corchete");
   await expect(chords).toHaveValue("[C sin cerrar");
-  await close();
-  await page.getByRole("button", { name: "Cerrar sin guardar" }).click();
-  await expect(sheet).toHaveCount(0);
+  if (!column) {
+    await close();
+    await page.getByRole("button", { name: "Cerrar sin guardar" }).click();
+    await expect(sheet).toHaveCount(0);
+  }
 
-  // Pagination keeps working, with nothing open.
+  // Pagination keeps working: nothing open on a phone, the first one of the
+  // page on a computer.
   await page.goto(list + "&page=2");
   await expect(rows).toHaveCount(2);
-  await expect(open).toHaveCount(0);
+  if (column) await expect(sheetTitle).toHaveText(`${prefix} 11`);
+  else await expect(open).toHaveCount(0);
 
   info.annotations.push({ type: "scroll", description: "before/after" });
   console.log(`scroll ${info.project.name}`, JSON.stringify(shifts));
