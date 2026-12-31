@@ -11,6 +11,7 @@ import {
   type RevisionRow,
   type SongRow,
 } from "./by-meeting";
+import { placesByItem, type UsePlace } from "./places";
 import { readAll } from "@/lib/read-all";
 import { loadSetlistSongs } from "@/lib/music/setlist-songs";
 
@@ -184,7 +185,32 @@ export async function loadContentsByMeeting(
     songs: (songs.data ?? []) as SongRow[],
     preachers,
   });
+  const meetingOfRevision = new Map(
+    [...latest.values()].map((r) => [r.id, r.meeting_id]),
+  );
+  const blockPlaces = new Map(
+    blockRows.map((b) => [
+      b.id,
+      { meetingId: meetingOfRevision.get(b.revision_id)!, name: b.name },
+    ]),
+  );
+  const used = (rows: LinkRow[], key: string) =>
+    placesByItem(rows, key, blockPlaces, meetings);
+  const seriesPlaces = new Map<string, UsePlace[]>();
+  for (const m of [...meetings].sort((a, b) => a.date.localeCompare(b.date)))
+    if (m.series_id)
+      seriesPlaces.set(m.series_id, [
+        ...(seriesPlaces.get(m.series_id) ?? []),
+        { meetingId: m.id, title: m.title, date: m.date, activity: "" },
+      ]);
   return {
+    // Meetings of use per catalog item, for «Dónde se usa» on a computer.
+    places: {
+      series: seriesPlaces,
+      messages: used(blockMessages, "message_id"),
+      resources: used(resourceLinks, "resource_id"),
+      announcements: used(blockAnnouncements, "announcement_id"),
+    },
     upcoming: all
       .filter((m) => upcomingIds.has(m.id))
       .map((m) => ({ ...m, opensSetlist: openable?.has(m.id) })),

@@ -1,1 +1,52 @@
-/* «Materiales» and «Contenidos» on a computer (owner, 31/12/2026; DESIGN-PANTALLAS.md). */
+/* «Materiales» and «Contenidos» on a computer (owner, 31/12/2026): the list at
+   the left, the chosen one at the right. A phone draws none of it. */
+
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .main:has(:is(.library-desk, .catalog-view)) { max-width: 1480px; }
+  .shell:not([data-preview="mobile"]) .main:has(.library-desk) { padding-bottom: 0; }
+  /* «Contenidos» keeps its row of views above the columns. */
+  .shell:not([data-preview="mobile"]) .catalog-view .library-desk { --work-h: calc(100dvh - 72px - var(--space-5) - var(--size-touch) - var(--space-4)); }
+  .shell:not([data-preview="mobile"]) .catalog-view > .filter-pills { flex-basis: 100%; margin: 0; }
+  .shell:not([data-preview="mobile"]) .catalog-view .enlaces-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; }
+
+  .library-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .library-search { display: flex; flex: 1 1 160px; min-width: 0; align-items: center; gap: var(--space-2); box-sizing: border-box; min-height: var(--size-touch); padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+  .main .library-search > input { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; }
+  .library-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .main .library-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .main .library-rows .work-row { font: inherit; cursor: pointer; }
+  .main .library-rows .work-row strong { display: block; overflow-wrap: anywhere; }
+  .main .library-rows .work-row[aria-current] :is(.date-tile, .date-tile *) { color: inherit; }
+  .library-rows .desk-strip { margin-top: var(--space-1); }
+  .main .library-desk .song-fold { margin: var(--space-3) 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+  .library-detail-head { margin-bottom: var(--space-4); }
+  .library-meeting-head, .library-actions-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-3); }
+  .main .library-detail h2 { margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); overflow-wrap: anywhere; }
+  .main .library-detail-head p { margin: 0; }
+  .library-meeting-head > nav, .library-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .library-detail-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  .library-detail-columns > * { min-width: 0; margin: 0; }
+  .library-detail-columns > [hidden] { display: none; }
+  /* An item is one column: its forms when open, then preview and where it is used. */
+  .main .library-detail h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
+  .library-preview { display: block; box-sizing: border-box; width: 100%; max-height: 320px; margin-bottom: var(--space-4); border-radius: var(--radius); background: var(--wash); object-fit: contain; }
+  .main .library-detail-columns .fold-body { padding: 0; }
+
+  /* Hairline rows: songs of the Setlist and meetings of «Dónde se usa». */
+  .main .library-lines { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+  .library-lines > li { border-top: 1px solid var(--line); }
+  .main .library-lines > li > * { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: var(--size-touch); color: var(--text); text-decoration: none; }
+  .library-lines small { color: var(--muted); font-size: var(--text-sm); }
+  .main .library-lines > li > a:hover { background: var(--wash); }
+  .main .library-activities { margin: 0; padding: 0; list-style: none; }
+  .library-activities > li { padding-block: var(--space-2); border-top: 1px solid var(--line); }
+  .library-activity-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .main .library-activities h4 { margin: 0; font-size: inherit; }
+  .main .library-activities p { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+  .library-activities a { display: flex; align-items: center; min-height: var(--size-touch); overflow-wrap: anywhere; }
+}
+
+@media (min-width: 1280px) {
+  .shell:not([data-preview="mobile"]) .library-detail-columns:has(> section + section) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
