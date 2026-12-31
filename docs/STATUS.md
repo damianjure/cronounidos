@@ -29,6 +29,8 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Tema oscuro con más diferencia entre capas** (sin migraciones ni permisos): fondo más oscuro, tarjetas más claras y la destacada más clara todavía, en toda la app. Falta un celular real.
+- **31/12 · Las pestañas de «Editar actividad» ya no se mezclan con los campos** (sin migraciones ni permisos): al deslizar, «Datos · Personas · Más» queda fija sobre un fondo liso. Falta un celular real.
 - **31/12 · El resto de las pantallas en computadora** (migración `20270218142200`, aplicada al Supabase real; no cambia permisos): Personas, Equipo, Mi servicio, Bandeja, la reunión por dentro, Materiales y Contenidos, con la lista y lo elegido a la vez. En el celular solo cambia Inicio del Responsable: «Sin nadie» y «Sin responder». Falta con cuentas reales.
 - **31/12 · La presentación se ve entera y distingue iPhone y Android** (sin migraciones ni permisos): ninguna pantalla se corta arriba y, en el celular, termina con los pasos para instalar la app. Falta un celular real.
 - **31/12 · Inicio y Recursos en computadora** (sin migraciones ni permisos): la semana, lo que falta y la próxima reunión a la vista en Inicio; en Recursos, la lista, la canción y el Setlist juntos. En el celular no cambia. Falta con cuentas reales.
