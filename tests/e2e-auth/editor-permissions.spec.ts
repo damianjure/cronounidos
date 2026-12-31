@@ -4,6 +4,20 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 
+const sql = (query: string) =>
+  execFileSync(
+    "psql",
+    [
+      "--no-psqlrc",
+      process.env.E2E_DB_URL!,
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-qAtc",
+      query,
+    ],
+    { encoding: "utf8" },
+  ).trim();
+
 test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas", async ({
   page,
 }, info) => {
@@ -46,25 +60,16 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
       ).error,
     ).toBeNull();
     // Approving asks for a team: the base ones have to exist.
-    const programTeam = execFileSync(
-      "psql",
-      [
-        "--no-psqlrc",
-        process.env.E2E_DB_URL!,
-        "-Atc",
-        `select private.ensure_base_teams('${org}'::uuid); select id from public.teams where org_id='${org}'::uuid and area_key='program'`,
-      ],
-      { encoding: "utf8" },
+    const programTeam = sql(
+      `select private.ensure_base_teams('${org}'::uuid); select id from public.teams where org_id='${org}'::uuid and area_key='program'`,
     )
-      .trim()
       .split("\n")
       .pop()!;
     // Archived below while the approval page is open: that page is then old.
     const oldTeam = `Equipo E2E ${userId.slice(0, 8)}`;
-    expect(
-      (await service.from("teams").insert({ org_id: org, name: oldTeam }))
-        .error,
-    ).toBeNull();
+    sql(
+      `insert into public.teams(org_id, name) values ('${org}', '${oldTeam}')`,
+    );
     await page.goto("/personas?view=por-aprobar");
     await expect(page).toHaveURL(/\/ingresar\?volver=/);
     await expect(
@@ -90,25 +95,17 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     const teams = page.getByRole("group", { name: "¿En qué equipo sirve?" });
     const old = teams.getByRole("button", { name: oldTeam, exact: true });
     await old.click();
-    expect(
-      (
-        await service
-          .from("teams")
-          .update({ active: false })
-          .eq("org_id", org)
-          .eq("name", oldTeam)
-      ).error,
-    ).toBeNull();
+    sql(
+      `update public.teams set active=false where org_id='${org}' and name='${oldTeam}'`,
+    );
     // The page still counts that team; the server does not.
     await approve.click();
     await expect(page.getByText("Elegí al menos un equipo")).toBeVisible();
-    const waiting = await service
-      .from("memberships")
-      .select("status")
-      .eq("org_id", org)
-      .eq("user_id", userId)
-      .single();
-    expect(waiting.data?.status).toBe("pending");
+    expect(
+      sql(
+        `select status from public.memberships where org_id='${org}' and user_id='${userId}'`,
+      ),
+    ).toBe("pending");
     await old.click();
     await teams
       .getByRole("button")
