@@ -1,8 +1,8 @@
 # Handoff — cierre de faltafinal (12/12/2026)
 
-**Estado al 21/12/2026: superado, no retomar.** `main` ya está muy por delante de `75f727a` (#402). El alta con aprobación para equipos con Responsable se construyó (#410, #440). Las ramas de «F7, grupo C» y de «Trabajo local sin publicar» ya no aparecen entre las ramas del repositorio (limpieza F7 del 12/12/2026; comprobado con `git branch -a`). Lo que sigue abierto (F1.2, F5.1, F5.2, F7) está en [PENDIENTES.md](PENDIENTES.md); el estado vigente, en [STATUS.md](STATUS.md). Las notas de «Cosas que cuestan tiempo» siguen siendo útiles como consejos de entorno.
+**Estado al 21/12/2026: superado, no retomar.** `main` ya está muy por delante de `75f727a` (#402). El alta con aprobación para equipos con Responsable se construyó (#410, #440). Las ramas de «F7, grupo C» y de «Trabajo local sin publicar» ya no aparecen entre las ramas del repositorio (limpieza F7 del 12/12/2026; comprobado con `git branch -a`). Lo que sigue abierto (F1.2, F5.1, F5.2, F7) está en [PENDIENTES.md](../PENDIENTES.md); el estado vigente, en [STATUS.md](../STATUS.md). Las notas de «Cosas que cuestan tiempo» siguen siendo útiles como consejos de entorno.
 
-Para retomar en una sesión nueva. El estado vigente está en [STATUS.md](STATUS.md) y lo que falta, en [PENDIENTES.md](PENDIENTES.md); este archivo junta lo que no cabe ahí.
+Para retomar en una sesión nueva. El estado vigente está en [STATUS.md](../STATUS.md) y lo que falta, en [PENDIENTES.md](../PENDIENTES.md); este archivo junta lo que no cabe ahí.
 
 ## Dónde está `main`
 

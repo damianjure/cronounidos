@@ -1,69 +1,95 @@
-# Crono US
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/logo/crono-us/crono-us-oscuro.svg">
+    <img src="design/logo/crono-us/crono-us.svg" alt="Crono US" width="320">
+  </picture>
+</p>
 
-PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
+<p align="center">
+  App web para planificar y coordinar las reuniones de Unidos para Servir.<br>
+  <a href="https://unidos.digital/crono/">Abrir la app</a> ·
+  <a href="https://unidos.digital/crono/conoce">Conocer Crono US</a> ·
+  <a href="docs/README.md">Documentación</a>
+</p>
 
-**Aplicación:** [unidos.digital/crono](https://unidos.digital/crono/) (Production). Ingreso por correo, con aprobación de usuarios y permisos por equipo; Google aún desactivado.
+<p align="center">
+  <img src="public/conoce/img/int-1-inicio.jpg" alt="Inicio: una fecha para confirmar" width="230">
+  <img src="public/conoce/img/coord-9-armado.jpg" alt="Armado del programa de una reunión" width="230">
+  <img src="public/conoce/img/viv-4.jpg" alt="Seguimiento de la reunión en vivo" width="230">
+</p>
 
-## Dónde está cada cosa
+## Qué hace
 
-| Necesito… | Ver |
-| --- | --- |
-| Saber en qué estado está el proyecto | [docs/STATUS.md](docs/STATUS.md) (vigente, se actualiza con cada cambio) |
-| Un panorama del proyecto verificado contra el código | [Crono-Docu: informes/INFORME-PROYECTO-2026-11-03.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/INFORME-PROYECTO-2026-11-03.md) (arquitectura, seguridad, calidad, hallazgos y qué leer) |
-| Qué se lanzó y cómo volver atrás | [docs/archivo/PRODUCTION-RELEASE.md](docs/archivo/PRODUCTION-RELEASE.md), [docs/RECUPERACION.md](docs/RECUPERACION.md) |
-| Alcance aprobado y decisiones | [docs/PRD.md](docs/PRD.md), [docs/DECISIONS.md](docs/DECISIONS.md), [AGENTS.md](AGENTS.md) |
-| Qué queda pendiente ahora | [docs/PENDIENTES.md](docs/PENDIENTES.md) (por prioridad y por tema); lo hecho está en [docs/STATUS.md](docs/STATUS.md); [PENDIENTES-2026-10-27](docs/archivo/PENDIENTES-2026-10-27.md) es histórico |
-| Cómo trabajar y subir cambios | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) |
-| Qué sigue | [docs/ROADMAP-V2.md](docs/ROADMAP-V2.md) (el [ROADMAP](docs/ROADMAP.md) original se conserva como historial) |
-| Montar un entorno | [docs/SETUP.md](docs/SETUP.md) |
-| Cualquier otro documento | [docs/README.md](docs/README.md) (índice por tema) |
+- **Programa:** arma cada reunión por actividades, con las horas calculadas. El borrador queda separado de lo publicado.
+- **Personas y equipos:** asigna puestos, muestra qué falta cubrir y permite responder «Confirmar», «No puedo» o «Aún no lo sé».
+- **En vivo:** muestra qué pasa ahora, qué sigue y cuánto adelanto o demora hay.
+- **Música y materiales:** canciones, letras, setlist y contenidos de cada reunión.
+- **Avisos:** en la app y por correo.
 
-**Repositorio privado (desde el 23/10/2026):** no subir claves, `.env*` ni datos reales de personas; las semillas y pruebas usan datos ficticios. `main` no tiene protección de rama: en un repositorio privado GitHub la exige en el plan Pro.
+Se instala desde el navegador en el celular o la computadora (PWA). Cada persona entra con correo o con Google, un administrador aprueba la cuenta y los permisos dependen de su equipo.
 
-## Ejecutar
+## Tecnología
 
-Requiere Node.js 24 LTS y npm. Las versiones de paquetes están fijadas y el lockfile está incluido.
+Next.js (App Router), React y TypeScript · Tailwind CSS · Supabase (PostgreSQL, Auth, Storage y Realtime) · Vercel · Vitest y Playwright.
+
+## Empezar
+
+Requiere Node.js 24 y npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abrí http://localhost:3000. Para probar el editor sin backend, usá http://localhost:3000/demo/editor (datos ficticios, sin guardar datos reales). Sin variables de Supabase se muestra explícitamente el estado **sin configurar**, no datos de demostración disfrazados de producción.
+La app queda en <http://127.0.0.1:3000>. Sin variables de Supabase avisa que está sin configurar; el editor se puede probar igual en <http://127.0.0.1:3000/demo/editor>, con datos ficticios.
 
-Para conectar datos, copiá `.env.example` a `.env.local` y completá las variables con un **nuevo proyecto independiente cronounidos**. Seguí [docs/SETUP.md](docs/SETUP.md) antes de aplicar migraciones o habilitar cuentas. No reutilizar Supabase de caja-chica ni docu-media-us.
+Para trabajar con datos, copiar `.env.example` a `.env.local` y seguir [docs/SETUP.md](docs/SETUP.md) con un proyecto de Supabase propio.
 
-## Verificación
+## Comandos
 
-GitHub Actions está apagado: la verificación es local y obligatoria. `npm run verify` corre todo y deja un bloque para pegar en el PR (ver [CONTRIBUTING.md](CONTRIBUTING.md)). Los pasos sueltos:
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Abre la app en modo desarrollo |
+| `npm test` | Corre los tests |
+| `npm run test:rls` | Corre los tests de base de datos y permisos, sin Docker |
+| `npm run test:e2e` | Recorre la app en el navegador, sin sesión |
+| `npm run test:e2e:auth:local` | Recorre la app con sesión (requiere Docker y Supabase local) |
+| `npm run migracion:nueva -- nombre` | Crea una migración con la versión correcta |
+| `npm run verify` | Verificación completa, obligatoria antes de fusionar |
 
-```sh
-npm run verify
-npm run lint
-npm run typecheck
-npm run format:check
-npm run knip
-npm test
-npm run test:coverage
-npm run build
-npx playwright install --with-deps chromium
-npm run test:e2e
-# Con Supabase local/Colima activo: también ejecuta flujos autenticados y Storage
-npm run test:e2e:auth:local
-```
+No hay CI: GitHub Actions está apagado y la verificación se corre en local. El flujo completo está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Las E2E usan el build de producción sin backend configurado. La suite SQL/RLS usa PostgreSQL embebido (PGlite), con `auth.uid()` simulado, y no requiere Docker. Además se probaron Auth y PostgREST contra Supabase local con Colima y cuentas ficticias. Chrome instalado ya ejecuta las E2E locales y en CI; las limitaciones actuales están en [el cierre de Sprint 2](docs/archivo/SPRINT-2-CLOSURE.md).
+## Estructura
 
-## Organización
+| Carpeta | Contenido |
+| --- | --- |
+| `src/app/` | Rutas, páginas y estilos; `tokens.css` es la única fuente de colores |
+| `src/components/` | Componentes de la interfaz |
+| `src/lib/` | Reglas de negocio y acceso a datos |
+| `supabase/` | Migraciones, plantillas de correo y datos de ejemplo |
+| `tests/` | Tests unitarios, de permisos y de navegador |
+| `scripts/` | Verificación, migraciones y mediciones |
+| `docs/` | Documentación; empezar por el [índice](docs/README.md) |
+| `design/` | Logo y bocetos |
+| `odd/tasks/` | Registro de las tareas grandes |
 
-- `src/app/`: App Router, agenda pública, Auth email, rutas protegidas y administración.
-- `src/components/`: navegación responsive, temas y componentes UI estilo shadcn (Slot/CVA).
-- `src/lib/`: dominio y clientes Supabase separados (público, sesión, servidor privilegiado).
-- `supabase/migrations/`: esquema, RLS, constraints, RPCs y snapshots reproducibles.
-- `supabase/seed.sql`: solo identidades ficticias de dominio, **sin usuarios Auth**.
-- `tests/`: dominio, Auth mockeado, SQL/RLS ejecutado y PWA; Playwright desktop/mobile.
-- `.github/workflows/ci.yml`: lint, typecheck, tests/cobertura, build y E2E base/autenticadas. **GitHub Actions está apagado desde el 03/11/2026**: la verificación es local (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
+## Documentación
 
-## Reglas del producto
+| Para saber… | Ver |
+| --- | --- |
+| Qué está publicado hoy | [docs/STATUS.md](docs/STATUS.md) |
+| Qué falta | [docs/PENDIENTES.md](docs/PENDIENTES.md) |
+| Qué se decidió y por qué | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Cómo está construida | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/DATABASE.md](docs/DATABASE.md) |
+| Qué puede hacer cada rol | [docs/ROLES-V2.md](docs/ROLES-V2.md) |
+| Reglas de diseño | [DESIGN.md](DESIGN.md) |
+| Cómo recuperarse de una falla | [docs/RECUPERACION.md](docs/RECUPERACION.md) |
+| Reglas de trabajo | [AGENTS.md](AGENTS.md) y [CONTRIBUTING.md](CONTRIBUTING.md) |
 
-La documentación aprobada en `docs/PRD.md`, `docs/DECISIONS.md` y `AGENTS.md` mantiene la autoridad. La agenda pública expone únicamente actividades, horarios y duración de la revisión publicada. Registrar/verificar un correo no concede membresía ni permisos. No cacheamos documentos de usuarios autenticados.
+## Seguridad y datos
+
+Este repositorio es público. No se suben claves, archivos `.env` ni datos reales de personas: las semillas y las pruebas usan datos ficticios. Para informar un problema de seguridad, ver [SECURITY.md](SECURITY.md).
+
+## Licencia
+
+El código no tiene una licencia de uso abierta. Para usarlo o copiarlo, consultar antes a [@damianjure](https://github.com/damianjure).

@@ -1,6 +1,6 @@
 # Cómo trabajar en Crono US
 
-Repositorio privado. Antes de empezar leé [AGENTS.md](AGENTS.md) y [docs/STATUS.md](docs/STATUS.md).
+El repositorio es público: nada de claves ni datos reales. Antes de empezar leé [AGENTS.md](AGENTS.md) y [docs/STATUS.md](docs/STATUS.md).
 
 ## Flujo
 1. Rama propia desde `main` (`feat/…`, `fix/…`, `docs/…`, `chore/…`). Nunca se trabaja directo en `main`.

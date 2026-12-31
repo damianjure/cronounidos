@@ -1,6 +1,6 @@
 # Handoff: asignar por rol (opciones A y B)
 
-**Estado al 21/12/2026: cerrado, no retomar.** #543 se fusionó (`1af7989`); T2 a T6 entraron por #548 (`1d2f3e5`, `3ec11bd`, `efdadeb`) y el cierre por #549. Las migraciones `20270218120700`, `…0800` y `…0900` están en `main` y aplicadas al Supabase real (19/12/2026, ver `STATUS.md`). Lo que sigue abierto vive en [PENDIENTES.md](PENDIENTES.md), sección «Asignar por rol: lo que quedó afuera». Lo de abajo es el registro de cómo se trabajó, con su estado de entonces.
+**Estado al 21/12/2026: cerrado, no retomar.** #543 se fusionó (`1af7989`); T2 a T6 entraron por #548 (`1d2f3e5`, `3ec11bd`, `efdadeb`) y el cierre por #549. Las migraciones `20270218120700`, `…0800` y `…0900` están en `main` y aplicadas al Supabase real (19/12/2026, ver `STATUS.md`). Lo que sigue abierto vive en [PENDIENTES.md](../PENDIENTES.md), sección «Asignar por rol: lo que quedó afuera». Lo de abajo es el registro de cómo se trabajó, con su estado de entonces.
 
 Actualizado el 19/12/2026. ~~Rama `feat/asignar-por-rol`, creada desde `claude/publicar-responsables-guardado-28cb2d` (`bd9a54d`, PR #543 sin fusionar). Nada está publicado: sin push, sin PR.~~ (Ya publicado: ver el estado de arriba.)
 

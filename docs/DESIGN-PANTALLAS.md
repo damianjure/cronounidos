@@ -900,7 +900,7 @@ Aprobado por el propietario sobre tres bocetos animados ([wireframes/ingreso-ani
 
 ### Componentes y bibliotecas preparados
 
-El [bootstrap de octubre](BOOTSTRAP-DESIGN.md) es un registro histórico. Los componentes compartidos que usa la app viven en `src/components/ui/`, con su estilo en los tokens y reglas comunes. El calendario vigente es el de Crono (`src/components/calendar/`). Una futura migración de calendario o PWA requiere su propia revisión de teclado, foco, contraste, ambos temas y privacidad.
+El [bootstrap de octubre](archivo/BOOTSTRAP-DESIGN.md) es un registro histórico. Los componentes compartidos que usa la app viven en `src/components/ui/`, con su estilo en los tokens y reglas comunes. El calendario vigente es el de Crono (`src/components/calendar/`). Una futura migración de calendario o PWA requiere su propia revisión de teclado, foco, contraste, ambos temas y privacidad.
 
 
 ### Pantallas de cuenta — 12/12/2026
@@ -1758,11 +1758,11 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 | Documento | Rol |
 |---|---|
 | [MOBILE-UX](MOBILE-UX.md) | Contrato de interacción móvil y consulta, vigente como complemento |
-| [GUIA-VISUAL](GUIA-VISUAL.md) (sus imágenes, `docs/design/visual-guide-v1/`, se retiraron del árbol) | Propuesta visual del 18/10, histórica |
-| [BOOTSTRAP-DESIGN](BOOTSTRAP-DESIGN.md) (la salida `design-system/reference/ui-ux-pro-max.generated.md` se retiró del árbol) | Skills instaladas y salida del generador (violeta/dorado), **no aprobada** |
+| [GUIA-VISUAL](archivo/GUIA-VISUAL.md) (sus imágenes, `docs/design/visual-guide-v1/`, se retiraron del árbol) | Propuesta visual del 18/10, histórica |
+| [BOOTSTRAP-DESIGN](archivo/BOOTSTRAP-DESIGN.md) (la salida `design-system/reference/ui-ux-pro-max.generated.md` se retiró del árbol) | Skills instaladas y salida del generador (violeta/dorado), **no aprobada** |
 | [UX-AUDIT](archivo/UX-AUDIT-2026-10-20.md), [UX-HARDENING](archivo/UX-HARDENING-2026-10-20.md), [UI-SECOND-PASS](archivo/UI-SECOND-PASS.md), [CIERRE-UX](archivo/CIERRE-UX-2026-10-21.md) | Auditorías y cierres de la segunda pasada |
 | [UX-EXPLORATION](archivo/UX-EXPLORATION-2026-10-20.md), [UX-FOLLOWUP](archivo/UX-FOLLOWUP-2026-10-20.md), [UX-SKILLS-REVIEW](archivo/UX-SKILLS-REVIEW-2026-10-21.md), [UX-WIREFRAMES-INTEGRALES](archivo/UX-WIREFRAMES-INTEGRALES-2026-10-21.md) | Exploraciones y wireframes |
-| [MATRIZ-UI](MATRIZ-UI.md) | Matriz de cobertura y marca «Crono US» |
+| [MATRIZ-UI](archivo/MATRIZ-UI.md) | Matriz de cobertura y marca «Crono US» |
 | [Unificación Códex](UNIFICACION-CODEX.md), [Continuidad](archivo/CONTINUIDAD-CODEX-2026-10-28.md) | Acuerdos A01–A65 y cómo retomar |
 
 ### Historial de la UI en el celular, Fases 0 a 7
@@ -1774,7 +1774,7 @@ Recorrido por equipo, hallazgos 10 a 12. «Solapamientos» pasa a «Choques de h
 
 ### Revisión de textos de toda la app (aprobada el 21/12/2026)
 
-El propietario aprobó entera la revisión de [docs/REVISION-TEXTOS-21-12.md](REVISION-TEXTOS-21-12.md). Las reglas no cambian; se aplicaron en toda la app, y quedan dos fórmulas fijas:
+El propietario aprobó entera la revisión de [docs/archivo/REVISION-TEXTOS-21-12.md](archivo/REVISION-TEXTOS-21-12.md). Las reglas no cambian; se aplicaron en toda la app, y quedan dos fórmulas fijas:
 
 - **Error al guardar** (por red o sin causa conocida): «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.». Si el error dice algo propio (permiso, dato repetido, estado de la reunión), conserva esa parte y cierra con «Reintentá.».
 - **Error al cargar:** «No se pudo cargar {qué}. Reintentá.». En estos dos errores se dice «Reintentá», no «Probá de nuevo», «Intentá de nuevo» ni «Volvé a intentar». Los demás avisos todavía mezclan esos verbos.

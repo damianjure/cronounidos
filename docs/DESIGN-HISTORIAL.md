@@ -4,7 +4,7 @@ Movido desde `DESIGN.md` (Parte 11) el 10/12/2026, sin cambiar una palabra de la
 
 ### UI en el celular, Fase 0 y 1 — 24/11/2026
 
-Aprobada por el propietario con los wireframes `docs/informes/wireframe-ui-celular-*.html` (cartel «Decisión» de cada pantalla). Plan: [PLAN-UI-CELULAR.md](docs/PLAN-UI-CELULAR.md). Sin colores ni tokens nuevos.
+Aprobada por el propietario con los wireframes `docs/informes/wireframe-ui-celular-*.html` (cartel «Decisión» de cada pantalla). Plan: [PLAN-UI-CELULAR.md](archivo/PLAN-UI-CELULAR.md). Sin colores ni tokens nuevos.
 
 **Piezas comunes** (y de qué biblioteca sale cada una): `DateTile kind="weekday"` («Dom 22», sobre `.date-tile`); `StatusPill`/`ChipPill` con los chips de `src/lib/status-chip.ts` (amarillo pendiente, rojo vencida o no puede, reborde verde confirmado, gris sin dato; ícono de `lucide-react` y texto, nunca solo color); `TapList`/`TapRow` (fila entera tocable con flecha, `next/link` y `lucide-react`, objetivo de 44 px); `RequestCard` (tarjeta de pedido, fecha + título + acciones). No se sumó ninguna dependencia.
 
