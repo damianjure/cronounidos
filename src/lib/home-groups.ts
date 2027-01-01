@@ -157,7 +157,7 @@ export type AhoraKind =
 /**
  * The one card of «Ahora»: the first that applies, in this order — meeting in
  * progress, the person's own assignment to confirm, a post of their team to fill
- * in a draft, something that asks for an
+ * in a draft (after a vacancy of the team in a sooner meeting), something that asks for an
  * answer (invitations, proposals and pending requests), the team's staffing,
  * the next meeting, then «Estás al día». Never «Estás al día» above a pending
  * list or when a required read failed.
@@ -171,6 +171,8 @@ export function ahoraKind(input: {
   openPosts?: boolean;
   /** A team Responsable with the team's staffing for the next meeting. */
   teamStaffing?: boolean;
+  /** That staffing has a vacancy in a meeting before the draft's. */
+  teamSooner?: boolean;
   /** Next meeting for those who edit, follow area progress or serve as Pastor. */
   preparing: boolean;
   canEdit: boolean;
@@ -181,7 +183,8 @@ export function ahoraKind(input: {
 }): AhoraKind | null {
   if (input.live) return "live";
   if (input.showsAssignment) return "participation";
-  if (input.openPosts) return "open-posts";
+  if (input.openPosts)
+    return input.teamStaffing && input.teamSooner ? "team" : "open-posts";
   if (input.responses > 0) return "respond";
   if (input.teamStaffing) return "team";
   if (input.preparing) return "preparing";

@@ -608,6 +608,68 @@ it("actualizar clave con sesión válida redirige", async () => {
     password: "una-frase-larga-y-propia",
   });
 });
+/** The password step for an account whose own rows read like this. */
+function accountRows(
+  memberships: { status: string; rejected_at?: string | null }[],
+  profile: Record<string, unknown> | null,
+) {
+  mocks.from.mockImplementation((table: string) => {
+    const result = {
+      data: table === "memberships" ? memberships : profile,
+      error: null,
+    };
+    const query = {
+      select: () => query,
+      eq: () => query,
+      order: async () => result,
+      maybeSingle: async () => result,
+    };
+    return query;
+  });
+  // No team link kept: only the mark of the recovery link.
+  mocks.cookieGet.mockImplementation(((name: string) =>
+    name === "crono-password-reset" ? { value: "1" } : undefined) as never);
+}
+const savePassword = () => authAction("update", { message: "" }, form());
+it("an invited person goes straight from the password to their data, in one redirect", async () => {
+  accountRows([{ status: "pending" }], { profile_completed_at: null });
+  mocks.rpc.mockResolvedValue({ data: { approved: true }, error: null });
+  await expect(savePassword()).rejects.toThrow(
+    "redirect:/completar-perfil?volver=%2Finicio",
+  );
+  expect(mocks.rpc).toHaveBeenCalledWith("claim_my_invitation");
+});
+it("an invited person whose data is complete goes straight to Inicio", async () => {
+  accountRows([], { profile_completed_at: "2026-12-31" });
+  mocks.rpc.mockResolvedValue({ data: { approved: true }, error: null });
+  await expect(savePassword()).rejects.toThrow(/redirect:\/inicio$/);
+  expect(mocks.rpc).toHaveBeenCalledWith("claim_my_invitation");
+});
+it.each([
+  ["suspended", [{ status: "suspended" }]],
+  ["refused", [{ status: "suspended", rejected_at: "2026-12-01" }]],
+  ["already approved", [{ status: "approved" }]],
+])(
+  "the password step never claims for an account that is %s",
+  async (_, rows) => {
+    accountRows(rows, { profile_completed_at: null });
+    await expect(savePassword()).rejects.toThrow(/redirect:\/inicio$/);
+    expect(mocks.rpc).not.toHaveBeenCalledWith("claim_my_invitation");
+  },
+);
+it("without an invitation, or when the claim fails, the password step goes on as before", async () => {
+  accountRows([{ status: "pending" }], { profile_completed_at: null });
+  mocks.rpc.mockResolvedValue({ data: { approved: false }, error: null });
+  await expect(savePassword()).rejects.toThrow(/redirect:\/inicio$/);
+  mocks.rpc.mockRejectedValue(new Error("network"));
+  await expect(savePassword()).rejects.toThrow(/redirect:\/inicio$/);
+});
+it("a team link kept while signing in is still confirmed first", async () => {
+  accountRows([{ status: "pending" }], { profile_completed_at: null });
+  mocks.cookieGet.mockReturnValue({ value: "a".repeat(64) });
+  await expect(savePassword()).rejects.toThrow(/redirect:\/inicio$/);
+  expect(mocks.rpc).not.toHaveBeenCalledWith("claim_my_invitation");
+});
 it("solicitud de acceso usa la organización configurada en el servidor e ignora el formulario", async () => {
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const f = new FormData();

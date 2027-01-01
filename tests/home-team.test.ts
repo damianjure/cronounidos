@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { nextTeamStaffing, openPostsLine } from "../src/lib/home-team";
+import {
+  nextTeamStaffing,
+  openPostsLine,
+  vacancySooner,
+} from "../src/lib/home-team";
 
 const TEAM = "team-stream";
 const row = (
@@ -46,6 +50,26 @@ it("stays on the next meeting when everything is covered, as before", () => {
   expect(found?.staffing.missing).toEqual([]);
 });
 
+it("with nothing missing nearby, a vacancy further on is shown instead of hidden", () => {
+  const later = [{ id: "m4" }, { id: "m5" }, { id: "m6" }];
+  const rows = [
+    row("m1", "confirmed"),
+    row("m4", "pending"), // waiting, far ahead: it can wait
+    row("m5", "unavailable"),
+    row("m6", null),
+  ];
+  expect(nextTeamStaffing(rows, TEAM, meetings, later)?.meetingId).toBe("m5");
+  // Something missing nearby still goes first.
+  expect(
+    nextTeamStaffing([...rows, row("m2", "pending")], TEAM, meetings, later)
+      ?.meetingId,
+  ).toBe("m2");
+  // And without a vacancy later, it stays on the next meeting, as before.
+  expect(
+    nextTeamStaffing(rows.slice(0, 2), TEAM, meetings, later)?.meetingId,
+  ).toBe("m1");
+});
+
 it("is null when the team has no required post in any of them, or there are no meetings", () => {
   expect(
     nextTeamStaffing(
@@ -76,4 +100,15 @@ it("tells a post with nobody from one that waits for an answer", () => {
     "Sin responder: Voz 1",
   );
   expect(openPostsLine({ vacant: [], waiting: [] })).toBe("Puestos cubiertos");
+});
+
+it("the team's vacancy goes first only when its meeting is before the draft's", () => {
+  const vacant = { vacant: ["Batería"] };
+  expect(vacancySooner(vacant, "2027-01-02", "2027-02-21")).toBe(true);
+  expect(vacancySooner(vacant, "2027-02-21", "2027-02-21")).toBe(false);
+  expect(vacancySooner(vacant, "2027-03-07", "2027-02-21")).toBe(false);
+  // Waiting for an answer is not a vacancy.
+  expect(vacancySooner({ vacant: [] }, "2027-01-02", "2027-02-21")).toBe(false);
+  expect(vacancySooner(null, "2027-01-02", "2027-02-21")).toBe(false);
+  expect(vacancySooner(vacant, undefined, "2027-02-21")).toBe(false);
 });

@@ -94,3 +94,18 @@ it("a post of a draft asked of the team comes after live and the own assignment,
   expect(ahoraKind({ ...input, live: true })).toBe("live");
   expect(ahoraKind({ ...input, openPosts: false })).toBe("respond");
 });
+
+it("a vacancy of the team in a sooner meeting goes before a draft further ahead", () => {
+  const input = {
+    ...none,
+    openPosts: true,
+    responses: 1,
+    teamStaffing: true,
+    teamSooner: true,
+  };
+  expect(ahoraKind(input)).toBe("team");
+  expect(ahoraKind({ ...input, showsAssignment: true })).toBe("participation");
+  expect(ahoraKind({ ...input, live: true })).toBe("live");
+  // Without the team card there is nothing to put first.
+  expect(ahoraKind({ ...input, teamStaffing: false })).toBe("open-posts");
+});

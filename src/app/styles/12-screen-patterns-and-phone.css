@@ -115,6 +115,11 @@
 .respuestas-tabs .respuestas-count {
   margin-left: var(--space-1);
 }
+/* On the ink of the open tab the number swaps its colors, as in the bottom bar. */
+.respuestas-tabs a[aria-current="page"] .respuestas-count {
+  background: var(--selection-fg);
+  color: var(--selection-bg);
+}
 .respuestas-note {
   margin: var(--space-3) 0 0;
 }

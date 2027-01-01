@@ -233,6 +233,7 @@ Ver la tabla de «Texto»: página 28/700, sección 18/800, tarjeta 16/700. Exce
 - Cuatro tonos: bien (verde), aviso (amarillo), problema (rojo) y neutro (gris). El rojo es solo para un problema real, nunca para «falta».
 - **Lo normal no se anuncia.** En una lista de reuniones, también en Calendario, «Publicada» no lleva nada; solo las excepciones llevan pastilla («Borrador», «Cancelada», «Con cambios sin publicar»). Dentro de la reunión, «Publicada» va como pastilla verde bajo el título.
 - Un estado se dice una vez por pantalla. En filas angostas la pastilla va debajo del texto, no al lado.
+- **El número con pastilla propia se invierte sobre la opción activa** (barra de abajo y pestañas de Bandeja): con el mismo fondo, su relleno no se ve y el texto queda descentrado (propietario, 31/12/2026).
 
 ### 7. Tarjetas
 

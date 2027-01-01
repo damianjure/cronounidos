@@ -67,23 +67,47 @@ export function teamStaffing(
  * The meeting the team card is about, among the upcoming ones in date order:
  * the first where the team has a required post still unconfirmed, so a later
  * vacancy is not hidden by a next meeting without the team's posts. With
- * nothing missing anywhere it stays on the next meeting, as before; `null`
+ * nothing missing there, a post with nobody in a `later` meeting is shown, and
+ * without one either it stays on the next meeting, as before; `null`
  * when that one has no required post of the team either.
  */
 export function nextTeamStaffing(
   rows: MatrixRow[],
   teamId: string,
   meetings: { id: string }[],
+  later: { id: string }[] = [],
 ) {
   for (const meeting of meetings) {
     const staffing = teamStaffing(rows, teamId, meeting.id);
     if (staffing && staffing.missing.length > 0)
       return { meetingId: meeting.id, staffing };
   }
+  for (const meeting of later) {
+    const staffing = teamStaffing(rows, teamId, meeting.id);
+    if (staffing && staffing.vacant.length > 0)
+      return { meetingId: meeting.id, staffing };
+  }
   const next = meetings[0];
   if (!next) return null;
   const staffing = teamStaffing(rows, teamId, next.id);
   return staffing ? { meetingId: next.id, staffing } : null;
+}
+
+/**
+ * The team has a post with nobody in a meeting before the draft that asks for
+ * people: the nearest one is solved first. Dates are ISO days.
+ */
+export function vacancySooner(
+  staffing: { vacant: string[] } | null,
+  meetingDate: string | undefined,
+  draftDate: string | undefined,
+) {
+  return (
+    !!staffing?.vacant.length &&
+    !!meetingDate &&
+    !!draftDate &&
+    meetingDate < draftDate
+  );
 }
 
 /** «Bajo y Voz 2»; at most three names. */

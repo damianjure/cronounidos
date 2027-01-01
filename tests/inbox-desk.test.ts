@@ -10,7 +10,10 @@ import {
 import { loadGapDesk } from "@/lib/bandeja-desk-load";
 import type { BandejaLoad } from "@/lib/bandeja-load";
 
-const board = vi.hoisted(() => ({ canAssign: true }));
+const board = vi.hoisted(() => ({
+  canAssign: true,
+  blockPeople: [] as unknown[],
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/staffing/board", () => ({
   loadPositionsBoard: async () => ({
@@ -20,6 +23,7 @@ vi.mock("@/lib/staffing/board", () => ({
       teams: [
         {
           id: "t1",
+          name: "Música",
           canAssign: board.canAssign,
           positions: [
             {
@@ -36,6 +40,7 @@ vi.mock("@/lib/staffing/board", () => ({
         },
       ],
     },
+    blockPeople: board.blockPeople,
     assignGroups: () => [
       { title: "Pueden", people: [{ id: "a", name: "Ana", detail: "" }] },
     ],
@@ -215,6 +220,27 @@ describe("one team's hole, read for the panel", () => {
       true,
     );
     expect((await read(refused))?.posts[0].reasonFailed).toBe(false);
+  });
+  it("names who cannot do an activity without a post, and leaves who was replaced", async () => {
+    const one = (id: string, personName: string, status: string) => ({
+      id,
+      personId: id,
+      personName,
+      teamId: "t1",
+      roleName: "Alabanza",
+      status,
+    });
+    board.blockPeople = [
+      one("b1", "Ana Paz", "unavailable"),
+      one("b2", "Beto Sol", "confirmed"),
+    ];
+    const desk = await read(refused);
+    board.blockPeople = [];
+    expect(desk?.direct).toEqual([
+      { personName: "Ana Paz", activity: "Alabanza", leftTeam: false },
+    ]);
+    // The post keeps its own section, with who can take it.
+    expect(desk?.posts.map((p) => p.personName)).toEqual(["Tomás"]);
   });
   it("offers nobody where the reader cannot assign", async () => {
     board.canAssign = false;

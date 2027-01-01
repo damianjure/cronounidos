@@ -12,6 +12,7 @@ import { appBaseUrl, appBasePath } from "@/lib/app-path";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { accessContext, type OwnMembership } from "@/lib/auth";
+import { afterPasswordPath } from "@/lib/invited-entry";
 import { credentials, loginInput } from "@/lib/auth-validation";
 import {
   authFailure,
@@ -24,6 +25,7 @@ import { checkNewPassword, closeOtherSessions } from "@/lib/password-check";
 import { supabaseConfig } from "@/lib/env";
 import { accessRequestOrgSlug } from "@/lib/access-request";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
+import { LINK_COOKIE } from "@/lib/invitations";
 import { RETURN_COOKIE, afterLoginPath } from "@/lib/session-expired";
 const RESET_MARK = "crono-password-reset";
 export type AuthResult = FormResult;
@@ -151,7 +153,9 @@ export async function authAction(
   // who guessed the old password) is signed out; this session stays.
   await closeOtherSessions(client);
   jar.delete(RESET_MARK);
-  redirect("/inicio");
+  redirect(
+    await afterPasswordPath(client, user.id, jar.get(LINK_COOKIE)?.value),
+  );
 }
 // The step that actually uses the one-time link. It is a form POST on purpose:
 // mail scanners and previewers only GET, so they cannot spend the link.

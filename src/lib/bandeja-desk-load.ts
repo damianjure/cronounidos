@@ -3,6 +3,7 @@ import type { accessContext } from "@/lib/auth";
 import { replacements, type Replacement } from "@/lib/bandeja-desk";
 import { readTurns } from "@/lib/service-desk";
 import { loadPositionsBoard } from "@/lib/staffing/board";
+import { missingPlaces, peoplePlaces } from "@/lib/staffing/people-places";
 
 type Access = Extract<
   Awaited<ReturnType<typeof accessContext>>,
@@ -35,6 +36,8 @@ export type GapDesk = {
   canAssign: boolean;
   nobodyAsked: boolean;
   posts: GapPost[];
+  /** Who cannot do an activity without a post: replaced in the meeting. */
+  direct: { personName: string; activity: string; leftTeam: boolean }[];
 };
 
 /**
@@ -80,6 +83,16 @@ export async function loadGapDesk(
     unchecked: board.unchecked(teamId),
     canAssign,
     nobodyAsked: board.nobodyAsked(teamId),
+    direct: missingPlaces(board, peoplePlaces(board, rows ?? [])).flatMap(
+      (p) =>
+        p.personName && !p.post && !p.takenBy && p.teamName === team.name
+          ? {
+              personName: p.personName,
+              activity: p.title,
+              leftTeam: !!p.leftTeam,
+            }
+          : [],
+    ),
     posts: team.positions.flatMap((position) => {
       const holder = position.assignment;
       if (position.priority === "optional" || holder?.status !== "unavailable")

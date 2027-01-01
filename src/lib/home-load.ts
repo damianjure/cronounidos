@@ -288,7 +288,7 @@ export async function loadHome(
           let staffingMeeting = nextMeeting as typeof nextMeeting | undefined;
           let steppedDown: SteppedDown = [];
           try {
-            const soon = (upcoming.data ?? []).slice(0, 4);
+            const ahead = upcoming.data ?? [];
             const read = await rpcOnce("coverage_matrix", {
               p_org: access.orgId,
               ...coverageRange(nextMeeting.date),
@@ -298,11 +298,12 @@ export async function loadHome(
               const found = nextTeamStaffing(
                 rows.data,
                 firstResponsible.teamId,
-                soon,
+                ahead.slice(0, 4),
+                ahead.slice(4),
               );
               if (found) {
                 staffing = found.staffing;
-                staffingMeeting = soon.find((m) => m.id === found.meetingId);
+                staffingMeeting = ahead.find((m) => m.id === found.meetingId);
                 // Who stepped down is a nicety: a failed read keeps the card
                 // as it was.
                 const gone = await rpcOnce("team_stepped_down", {
