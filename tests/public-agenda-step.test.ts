@@ -125,3 +125,18 @@ it("the public page does not count a line as an activity nor give it a duration"
   expect(html).toContain("1 actividad ·");
   expect(html).not.toMatch(/>0 min/);
 });
+
+it("a template that could not be read is not offered to be replaced", () => {
+  const html = renderToStaticMarkup(
+    createElement(PublicAgendaStep, {
+      initial: { on: true, rows: [row("Prédica", false)], lines: [] },
+      start: "11:00",
+      times: {},
+      hasTemplate: false,
+      unreadTemplate: true,
+      onChange: () => {},
+    }),
+  );
+  expect(html).toContain("No se pudo leer la plantilla de la iglesia");
+  expect(html).not.toContain("Usar esto en las próximas reuniones");
+});

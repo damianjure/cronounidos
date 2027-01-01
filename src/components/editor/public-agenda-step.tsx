@@ -93,17 +93,22 @@ export function PublicAgendaStep({
           times={times}
           onChange={(next) => change({ ...answer, choice: next })}
         />
-        <label className="pubag-remember">
-          <input
-            type="checkbox"
-            checked={answer.remember}
-            onChange={(e) => change({ ...answer, remember: e.target.checked })}
-          />
-          <span>
-            <strong>Usar esto en las próximas reuniones</strong>
-            <small>Queda como plantilla de la iglesia.</small>
-          </span>
-        </label>
+        {/* Saving over a template nobody could read would lose the rest of it. */}
+        {!unreadTemplate && (
+          <label className="pubag-remember">
+            <input
+              type="checkbox"
+              checked={answer.remember}
+              onChange={(e) =>
+                change({ ...answer, remember: e.target.checked })
+              }
+            />
+            <span>
+              <strong>Usar esto en las próximas reuniones</strong>
+              <small>Queda como plantilla de la iglesia.</small>
+            </span>
+          </label>
+        )}
         <Button onClick={() => sheet.current?.close()}>Listo</Button>
       </SheetDialog>
     </div>
