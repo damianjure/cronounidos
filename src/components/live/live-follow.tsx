@@ -8,11 +8,14 @@ import { LiveOwnPosts } from "@/components/live/live-own-posts";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
 import { NoteList, TeamNoteFold } from "@/components/live/live-notes";
-import { songsSummary, type integranteView } from "@/lib/live/now-next";
+import { integranteView, songsSummary } from "@/lib/live/now-next";
+import type { FollowSource } from "@/lib/live/follow-source";
 
 type LiveFollowProps = {
   meetingId: string;
   view: ReturnType<typeof integranteView> | null;
+  /** What the page read, to redraw from a newer live; null without a live. */
+  source: FollowSource | null;
   finished: boolean;
   closedAt: string | null;
   timezone: string;
@@ -21,9 +24,23 @@ type LiveFollowProps = {
 };
 
 // En vivo for someone who only follows the meeting (screen 9): what is on now,
-// «Te toca» and the whole program. The page feeds it; it asks for a fresh
-// render when the meeting changes (see useLiveFollowRefresh).
-export function LiveFollow(props: LiveFollowProps) {
+// «Te toca» and the whole program. The page feeds the first state; afterwards
+// the live is read from the browser (see useLiveFollowRefresh).
+export function LiveFollow({ source, ...page }: LiveFollowProps) {
+  const live = useLiveFollowRefresh(page.meetingId, !page.finished, source);
+  const props = { ...page };
+  // The page may have been drawn again after the last read: the newest wins.
+  if (
+    live &&
+    source &&
+    Date.parse(live.serverNow) > Date.parse(source.serverNow)
+  ) {
+    props.view = integranteView(live, source.mine, undefined, source.teamNames);
+    props.finished = page.finished || live.status === "finished";
+    props.closedAt = live.closedAt;
+    // The songs belong to the turn the page read.
+    if (props.view.turn?.id !== page.view?.turn?.id) props.songs = [];
+  }
   const { view, finished } = props;
   return (
     <>
@@ -48,8 +65,7 @@ function LiveFollowBody({
   timezone,
   songs,
   showSummary,
-}: LiveFollowProps) {
-  useLiveFollowRefresh(meetingId, !finished);
+}: Omit<LiveFollowProps, "source">) {
   const tone = useActivityTone();
   const clock = (instant: number) => timeLabel(instant, timezone);
   if (finished)

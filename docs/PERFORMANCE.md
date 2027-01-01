@@ -222,3 +222,17 @@ Antes y después alternados, mediana de 8 pedidos (3 en «pasadas») y 4 apertur
 - **Un cambio propio** hecho en el editor se vio en la lista a los 170 ms de volver, dentro de los 30 segundos.
 - **Al cambiar de cuenta** en el mismo aparato, la segunda persona vuelve a pedir todo.
 - Falta medirlo publicado y en un celular real.
+
+## Nota del 01/01/2027: seguir el vivo y la foto de perfil
+
+App compilada en la Mac, celular simulado, datos ficticios, mismo recorrido antes y después.
+
+| Qué | Antes | Después |
+| --- | --- | --- |
+| Seguir el vivo 30 s, sin avisos instantáneos: pedidos a Vercel | 37 | 7 |
+| En esos 30 s: lecturas del servidor | 105 | 0 |
+| Volver a la pantalla: pedidos a Vercel | 12 | 1 |
+| Cambiar de pantalla, con foto: pedidos directos a la base | 5 (9 en «Más») | 1 |
+
+- **Hoja de estilos:** cada pantalla baja los estilos de toda la app y usa entre el 6 y el 8 %. Separarlos ahorraría, como mucho, medio segundo en la primera visita con 4G lenta. No se hizo.
+- **Sin medir:** celular real, app publicada y muchos celulares en el mismo wifi.

@@ -1,5 +1,11 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Seguir el vivo sin volver a pedir la página — 01/01/2027
+
+- La pantalla que sigue el vivo lee `get_live_state` directo desde el navegador, con los permisos de quien mira, igual que la consola.
+- Vuelve a pedir la página solo si cambian el estado, el programa publicado, las personas asignadas, el turno propio o el permiso para operar, si el vivo no se puede leer, y cada 5 minutos.
+- La foto de perfil propia se reutiliza 50 minutos, siempre para la misma cuenta.
+
 ## Íconos con el peso de su texto y barra de abajo en tinta — 31/12/2026
 
 El propietario mandó un consejo de diseño sobre el peso de los íconos y preguntó si el de la página actual resalta en la barra de abajo. Eligió sobre bocetos hechos con la app.

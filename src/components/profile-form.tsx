@@ -9,6 +9,7 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { shrinkPhoto } from "@/lib/avatar-client";
+import { thenForgetOwnAvatar } from "@/lib/own-avatar";
 import type { ProfileFieldKey, ProfilePrefill } from "@/lib/profile";
 
 const FIELD: Record<
@@ -40,6 +41,8 @@ const FIELD: Record<
     hint: "Opcional. Admin ve la fecha; el Coordinador de reunión y el Responsable de tu equipo, solo el día y el mes.",
   },
 };
+
+const save = keepOnFailure(thenForgetOwnAvatar(completeProfile));
 
 function PhotoField({
   avatarUrl,
@@ -167,7 +170,7 @@ export function ProfileForm({
   // Saving also asks Admin for access, so the button says it.
   asksAccess?: boolean;
 }) {
-  const [state, action] = useActionState(keepOnFailure(completeProfile), {
+  const [state, action] = useActionState(save, {
     message: "",
   });
   const { ref, attrs, error } = useFormFeedback(state);

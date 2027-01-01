@@ -30,6 +30,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Últimos cambios
 
 - **01/01 · Correcciones de la revisión de código** (publicado, PR 726): Puestos guarda el motivo con la asignación y lo limita a esa fecha. En vivo conserva los reemplazos ante una falla de lectura. Los pedidos de alta permiten retomar la invitación y se protege la propuesta de Responsable. Setlist puede actualizar una lista compartida al quitar la última canción, el BPM se guarda por separado y la copia offline admite más de cien asignaciones. Migraciones `20270218142600` a `20270218142800`, aplicadas.
+- **01/01 · Seguir el vivo y la foto de perfil, con muchos menos pedidos** (sin migraciones ni permisos): quien sigue la reunión lee solo el estado del vivo, y la foto se baja una vez. Falta un celular real.
 - **01/01 · Estilos sin uso afuera**: 80 clases que ninguna pantalla usaba, sin cambio a la vista.
 - **01/01 · Editor: todo el nombre abre la actividad, y pruebas viejas afuera**: la zona táctil de la duración ya no tapa el borde de arriba del nombre (C179). Salieron las pruebas que solo cuidaban código o estilos sin uso, junto con ese código.
 - **01/01 · Pruebas de navegador al día** (solo pruebas): la del predicador oculto vuelve a comprobar la privacidad en todas las salidas, y la suite bajo `/crono` refleja la app de hoy.

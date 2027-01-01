@@ -89,6 +89,7 @@ const html = (snapshot: ReturnType<typeof running>) =>
     createElement(LiveFollow, {
       meetingId: ID,
       view: integranteView(snapshot, mine),
+      source: null,
       finished: false,
       closedAt: null,
       timezone: tz,
