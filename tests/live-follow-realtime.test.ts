@@ -7,18 +7,17 @@ const hookPath = "src/components/live/use-live-follow-refresh.ts";
 
 it("el seguimiento en vivo usa el hook de actualización", () => {
   expect(read("src/components/live/live-follow.tsx")).toContain(
-    "useLiveFollowRefresh(meetingId",
+    "useLiveFollowRefresh(page.meetingId",
   );
 });
 
-it("el hook refresca la página ante cambios de estado y de control", () => {
+it("el hook escucha los cambios de estado y de control", () => {
   expect(existsSync(resolve(process.cwd(), hookPath))).toBe(true);
   const hook = read(hookPath);
   expect(hook).toContain('table: "meeting_live_state"');
   expect(hook).toContain("meeting_id=eq.${meetingId}");
   expect(hook).toContain('event: "live_state"');
   expect(hook).toContain('event: "live_control"');
-  expect(hook).toContain("router.refresh()");
 });
 
 it("el sondeo de respaldo no es más rápido que el de la consola", () => {

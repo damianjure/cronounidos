@@ -11,6 +11,7 @@ import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { warmTabs } from "@/components/meeting/warm-tabs";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { readLive } from "@/lib/live-actions";
+import { followSource } from "@/lib/live/follow-source";
 import { integranteView } from "@/lib/live/now-next";
 import {
   loadBlockSongTitles,
@@ -91,6 +92,9 @@ export default async function EnVivo({
       <LiveFollow
         meetingId={id}
         view={view}
+        source={
+          snapshot && mine ? followSource(snapshot, mine, teamNames) : null
+        }
         finished={finished}
         closedAt={snapshot?.closedAt ?? null}
         timezone={snapshot?.timezone ?? "America/Argentina/Buenos_Aires"}
