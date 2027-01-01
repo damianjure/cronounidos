@@ -788,6 +788,14 @@ describe("quién ve invitaciones y pedidos en la lista", () => {
 });
 
 describe("si se corta entre confirmar e invitar", () => {
+  const offeredRetry = async (by: number, request: string) =>
+    (
+      await w.as<{ invitationRetry: boolean }>(
+        by,
+        `select "invitationRetry" from public.list_team_person_requests('${org}',null) where id='${request}'`,
+      )
+    ).rows[0]?.invitationRetry;
+
   const wants = async (first: string) => {
     const r = await ask(U.programResp, t.music, {
       first,
@@ -801,10 +809,14 @@ describe("si se corta entre confirmar e invitar", () => {
   };
   it("repetir la respuesta permite invitar, sin otra persona ni otro aviso", async () => {
     const { r, p } = await wants("Olga");
+    expect(await offeredRetry(U.musicResp, r)).toBe(true);
+    expect(await offeredRetry(U.programResp, r)).toBe(false);
+    expect(await offeredRetry(U.soundResp, r)).toBeUndefined();
     const seen = await told(U.programResp, "team_person_accepted");
     expect(await answer(U.musicResp, r)).toBe("accepted");
     // The invitation was stored but not sent: still pending work.
     await invite(U.musicResp, p, t.music);
+    expect(await offeredRetry(U.musicResp, r)).toBe(true);
     expect(await answer(U.musicResp, r)).toBe("accepted");
     expect(await count(`public.people where first_name='Olga'`)).toBe(1);
     expect(await told(U.programResp, "team_person_accepted")).toBe(seen);
@@ -834,6 +846,7 @@ describe("si se corta entre confirmar e invitar", () => {
       await w.db.exec(
         `update public.directory_access_requests set status='${status}',attempted_at=now() where person_id='${p}'`,
       );
+      expect(await offeredRetry(U.musicResp, r), status).toBe(false);
       expect(await fail(answer(U.musicResp, r)), status).toBe(
         "Request already decided",
       );
@@ -842,11 +855,13 @@ describe("si se corta entre confirmar e invitar", () => {
   it("sin correo, ya con cuenta o fuera del equipo no queda nada por completar", async () => {
     const plain = await ask(U.programResp, t.music, { first: "Rita" });
     expect(await answer(U.musicResp, plain)).toBe("accepted");
+    expect(await offeredRetry(U.musicResp, plain)).toBe(false);
     expect(await fail(answer(U.musicResp, plain))).toBe(
       "Request already decided",
     );
     const joined = await wants("Sara");
     await account(joined.p);
+    expect(await offeredRetry(U.musicResp, joined.r)).toBe(false);
     expect(await fail(answer(U.musicResp, joined.r))).toBe(
       "Request already decided",
     );
@@ -854,6 +869,7 @@ describe("si se corta entre confirmar e invitar", () => {
     await w.db.exec(
       `delete from public.team_memberships where person_id='${left.p}'`,
     );
+    expect(await offeredRetry(U.musicResp, left.r)).toBe(false);
     expect(await fail(answer(U.musicResp, left.r))).toBe(
       "Request already decided",
     );

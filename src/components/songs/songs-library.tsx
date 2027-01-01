@@ -521,7 +521,7 @@ export async function SongsLibrary({
         initial={initial}
         initialKey={chordsKey}
         label="Guardar"
-        media={media}
+        bpm={media.bpm}
         keep={fichaBase}
       />
     );

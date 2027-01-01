@@ -101,6 +101,37 @@ describe("update_song_media", () => {
   });
 });
 
+describe("update_song_bpm", () => {
+  const change = (user: number | null, target: string, bpm: number | null) =>
+    as(db, user, `select public.update_song_bpm('${target}',${bpm})`);
+
+  it("edits or clears only the BPM, preserving the current links", async () => {
+    await edit(U.admin, song, "120", `'${spotify}','${youtube}'`);
+    for (const [user, bpm] of [
+      [U.musicResp, 130],
+      [U.musicCollab, 140],
+      [U.admin, null],
+    ] as const) {
+      await change(user, song, bpm);
+      expect(await stored(song)).toEqual({
+        title: "Canción ficticia",
+        lyrics: "Letra original",
+        bpm,
+        spotify_url: spotify,
+        youtube_url: youtube,
+      });
+    }
+  });
+
+  it("enforces the same permissions and range as the media editor", async () => {
+    for (const user of [U.musicViewer, U.mmResp, U.plain, U.soundResp])
+      await expect(change(user, song, 80)).rejects.toThrow(/Forbidden/);
+    await expect(change(null, song, 80)).rejects.toThrow(/permission denied/);
+    await expect(change(U.admin, foreignSong, 80)).rejects.toThrow(/Forbidden/);
+    await expect(change(U.admin, song, 301)).rejects.toThrow(/Invalid bpm/);
+  });
+});
+
 describe("can_open_material", () => {
   const can = async (user: number | null, target = org) =>
     (await as(db, user, `select public.can_open_material('${target}') as ok`))

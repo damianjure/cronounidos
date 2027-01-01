@@ -30,7 +30,7 @@ export const offlineSnapshot = z.strictObject({
   version: z.literal(1),
   userId: z.uuid(),
   syncedAt: instant,
-  mine: z.array(calendarAssignment.strict()).max(100),
+  mine: z.array(calendarAssignment.strict()),
   meetings: z.array(offlineMeeting).max(10),
 });
 export type OfflineSnapshot = z.infer<typeof offlineSnapshot>;

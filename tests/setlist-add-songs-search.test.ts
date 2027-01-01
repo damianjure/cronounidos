@@ -29,9 +29,9 @@ vi.mock("react", async (original) => {
     useEffect: () => undefined,
   };
 });
-const m = vi.hoisted(() => ({ search: vi.fn() }));
+const m = vi.hoisted(() => ({ search: vi.fn(), add: vi.fn() }));
 vi.mock("@/app/(interno)/repertorio/[id]/actions", () => ({
-  addSetlistSong: vi.fn(),
+  addSetlistSong: m.add,
   dropSetlistSong: vi.fn(),
   searchSetlistSongs: m.search,
 }));
@@ -59,19 +59,19 @@ const text = (node: ReactNode): string =>
         ? String(node)
         : "";
 
-const tree = () => {
+const tree = (version = 1) => {
   hooks.at = 0;
   return nodes(
     AddSongsSheet({
       meetingId: "m",
-      version: 1,
+      version,
       blocks: [{ blockKey: "b", name: "Alabanza" }],
       items: [],
     }),
   );
 };
-const type = async (value: string) => {
-  const input = tree().find((n) => n.props.type === "search")!;
+const type = async (value: string, version = 1) => {
+  const input = tree(version).find((n) => n.props.type === "search")!;
   (input.props.onChange as (e: unknown) => void)({ target: { value } });
   await vi.runAllTimersAsync();
 };
@@ -82,8 +82,12 @@ beforeEach(() => {
   hooks.cells = [];
   vi.useFakeTimers();
   m.search.mockReset().mockResolvedValue([]);
+  m.add.mockReset();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("«Agregar canciones», before and after searching", () => {
   it("says a song is missing only after looking for it", async () => {
@@ -93,5 +97,47 @@ describe("«Agregar canciones», before and after searching", () => {
     expect(missing()).toBe(true);
     await type("");
     expect(missing()).toBe(false);
+  });
+
+  it("sends the stored token as soon as it adopts the programme list", async () => {
+    const original = 1_200_000_000;
+    m.search.mockResolvedValue([
+      { id: "one", title: "Primera", area_tag: "music" },
+      { id: "two", title: "Segunda", area_tag: "music" },
+    ]);
+    m.add
+      .mockResolvedValueOnce({
+        ok: true,
+        songId: "one",
+        version: 1,
+        lyrics: "has",
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        songId: "two",
+        version: 2,
+        lyrics: "has",
+      });
+    vi.stubGlobal("requestAnimationFrame", vi.fn());
+    const clickAdd = async (title: string) => {
+      const button = tree(original).find(
+        (n) => n.props["aria-label"] === `Agregar ${title}`,
+      )!;
+      (button.props.onClick as () => void)();
+      await vi.runAllTimersAsync();
+    };
+
+    await type("Canciones", original);
+    await clickAdd("Primera");
+    await clickAdd("Segunda");
+
+    expect(m.add).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ expectedVersion: original }),
+    );
+    expect(m.add).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ expectedVersion: 1 }),
+    );
   });
 });

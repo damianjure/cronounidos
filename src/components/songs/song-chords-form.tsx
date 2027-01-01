@@ -21,16 +21,14 @@ export function SongChordsForm({
   initial,
   initialKey,
   label,
-  media,
+  bpm,
   keep = {},
 }: {
   songId: string;
   initial: string;
   initialKey: string | null;
   label: string;
-  /** El BPM se guarda con el mismo botón. La base lo escribe junto con los
-   *  enlaces, así que ellos viajan sin cambios. */
-  media: { bpm: string; spotifyUrl: string; youtubeUrl: string };
+  bpm: string;
   /** La búsqueda, los filtros y la página a los que vuelve la ficha. */
   keep?: Record<string, string>;
 }) {
@@ -42,10 +40,7 @@ export function SongChordsForm({
       {Object.entries(keep).map(([k, v]) => (
         <input key={k} type="hidden" name={`keep_${k}`} value={v} />
       ))}
-      <input type="hidden" name="id" value={songId} />
-      <input type="hidden" name="bpmBefore" value={media.bpm} />
-      <input type="hidden" name="spotifyUrl" value={media.spotifyUrl} />
-      <input type="hidden" name="youtubeUrl" value={media.youtubeUrl} />
+      <input type="hidden" name="bpmBefore" value={bpm} />
       <label className="field">
         BPM (opcional)
         <input
@@ -54,7 +49,7 @@ export function SongChordsForm({
           name="bpm"
           min={20}
           max={300}
-          defaultValue={media.bpm}
+          defaultValue={bpm}
         />
       </label>
       <label className="field">

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { justifyUnavailableAssignment } from "@/lib/justify-unavailable";
 import {
   addParticipantInput,
   cleanForm,
@@ -69,15 +68,15 @@ export async function addParticipant(form: FormData) {
   const v = addParticipantInput.safeParse(cleanForm(form));
   if (!v.success) return back(form, "error", "datos");
   const p = v.data;
-  return run(form, async (client) => {
+  return run(form, (client) => {
     if (p.personId && p.unavailableReason) {
-      const rejected = await justifyUnavailableAssignment(
-        client,
-        p.meetingId,
-        p.personId,
-        p.unavailableReason,
-      );
-      if (rejected) return { error: rejected };
+      return client.rpc("add_block_participant_with_reason", {
+        p_meeting: p.meetingId,
+        p_block_key: p.blockKey,
+        p_person: p.personId,
+        p_function: p.function,
+        p_reason: p.unavailableReason,
+      });
     }
     return client.rpc("add_block_participant", {
       p_meeting: p.meetingId,

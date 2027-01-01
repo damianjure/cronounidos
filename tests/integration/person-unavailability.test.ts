@@ -160,6 +160,81 @@ it("assigning someone unavailable requires a recorded reason first", async () =>
     { reason: "Es la única operadora disponible", created_by: id(3) },
   ]);
 });
+it("rolls back a stale staffing reason and keeps each reason on its own meeting date", async () => {
+  const shiftedMeeting = id(350);
+  const originalRevision = id(351);
+  const shiftedRevision = id(352);
+  const vacancy = id(353);
+  const block = id(354);
+  const key = id(355);
+  const originalPosition = id(356);
+  await db.exec(`
+    insert into public.meetings(id,org_id,title,date,start_local_time)
+      values('${shiftedMeeting}','${org}','Reunión de prueba',current_date+74,'10:00');
+    insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time)
+      values('${originalRevision}','${org}','${shiftedMeeting}',1,'${id(3)}',now()+interval '74 days','Reunión de prueba',current_date+74,'10:00');
+    insert into public.meeting_blocks(id,org_id,revision_id,name,sort_order,duration_seconds,client_key)
+      values('${block}','${org}','${originalRevision}','Bienvenida',0,300,'${key}');
+    update public.meeting_revisions set published_at=now() where id='${originalRevision}';
+    update public.meetings set published_revision_id='${originalRevision}', status='published' where id='${shiftedMeeting}';
+    insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index)
+      values('${vacancy}','${org}','${shiftedMeeting}','${team}','${role}','critical',1),
+        ('${originalPosition}','${org}','${shiftedMeeting}','${team}','${role}','required',2);
+    insert into public.person_unavailability(org_id,person_id,starts_on,ends_on)
+      values('${org}','${sinCuenta}',current_date+74,current_date+75);
+  `);
+  const assign = (reason?: string, version = 1) =>
+    as(
+      1,
+      reason
+        ? `select public.staff_meeting_position_with_reason('${vacancy}',${version},'${sinCuenta}',null,null,null,'${reason}')`
+        : `select public.staff_meeting_position('${vacancy}',${version},'${sinCuenta}',null,null,null)`,
+    );
+  const overrides = () =>
+    db.query(
+      `select meeting_day-current_date as day_offset, reason from private.assignment_unavailability_overrides where meeting_id='${shiftedMeeting}' order by meeting_day`,
+    );
+  await expect(assign("Suplencia inicial", 999)).rejects.toMatchObject({
+    code: "CU102",
+  });
+  expect((await overrides()).rows).toEqual([]);
+  expect(
+    (
+      await db.query(
+        `select id from public.assignments where meeting_id='${shiftedMeeting}'`,
+      )
+    ).rows,
+  ).toEqual([]);
+  await as(
+    1,
+    `select public.justify_unavailable_assignment('${shiftedMeeting}','${sinCuenta}','Motivo original')`,
+  );
+  await db.exec(`
+    insert into public.assignments(org_id,meeting_id,position_id,person_id,team_id,role_id)
+      values('${org}','${shiftedMeeting}','${originalPosition}','${sinCuenta}','${team}','${role}');
+    insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time)
+      values('${shiftedRevision}','${org}','${shiftedMeeting}',2,'${id(3)}',now()+interval '75 days','Reunión de prueba',current_date+75,'10:00');
+    update public.meetings set draft_revision_id='${shiftedRevision}' where id='${shiftedMeeting}';
+  `);
+  await expect(assign()).rejects.toMatchObject({ code: "CU101" });
+  await as(
+    1,
+    `select public.add_block_participant_with_reason('${shiftedMeeting}','${key}','${sinCuenta}','Oración','Motivo para la fecha publicada')`,
+  );
+  await expect(assign()).rejects.toMatchObject({ code: "CU101" });
+  await assign("Motivo para la nueva fecha");
+  expect(
+    (
+      await db.query(
+        `select person_id from public.assignments where position_id='${vacancy}'`,
+      )
+    ).rows,
+  ).toEqual([{ person_id: sinCuenta }]);
+  expect((await overrides()).rows).toEqual([
+    { day_offset: 74, reason: "Motivo para la fecha publicada" },
+    { day_offset: 75, reason: "Motivo para la nueva fecha" },
+  ]);
+});
 it("someone already in the meeting is not blocked when the plan is saved again", async () => {
   await db.exec(
     `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting2}','${position2}','${ana}')`,

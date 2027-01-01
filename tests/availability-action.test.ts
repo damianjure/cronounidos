@@ -161,14 +161,20 @@ it("removes one range", async () => {
 it("records a reason for the editor and reports the result instead of redirecting", async () => {
   m.rpc.mockResolvedValue({ data: null, error: null });
   expect(
-    await justifyUnavailable(meeting, person, "  Única operadora  "),
+    await justifyUnavailable(
+      meeting,
+      person,
+      "  Única operadora  ",
+      "2029-12-09",
+    ),
   ).toEqual({ ok: true });
-  expect(m.rpc).toHaveBeenCalledWith("justify_unavailable_assignment", {
+  expect(m.rpc).toHaveBeenCalledWith("justify_unavailable_assignment_on", {
     p_meeting: meeting,
     p_person: person,
     p_reason: "Única operadora",
+    p_day: "2029-12-09",
   });
-  expect(await justifyUnavailable(meeting, person, "x")).toEqual({
+  expect(await justifyUnavailable(meeting, person, "x", "2029-12-09")).toEqual({
     ok: false,
     message: "Escribí un motivo de 3 a 300 caracteres.",
   });
@@ -176,7 +182,9 @@ it("records a reason for the editor and reports the result instead of redirectin
     data: null,
     error: { code: "42501", message: "Forbidden" },
   });
-  expect(await justifyUnavailable(meeting, person, "Motivo válido")).toEqual({
+  expect(
+    await justifyUnavailable(meeting, person, "Motivo válido", "2029-12-09"),
+  ).toEqual({
     ok: false,
     message: "No tenés permiso para asignar a esta persona.",
   });

@@ -33,13 +33,14 @@ async function seedSongs(prefix: string) {
     })),
   );
   if (inserted.error) throw inserted.error;
+  return { service, orgId: org.id };
 }
 
 test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", async ({
   page,
 }, info) => {
   const prefix = `QA Ficha ${info.project.name}-${Date.now()}`;
-  await seedSongs(prefix);
+  const { service, orgId } = await seedSongs(prefix);
   await login(page);
   const list = "/recursos?tab=canciones&q=" + encodeURIComponent(prefix);
   await page.goto(list);
@@ -174,6 +175,26 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   if (!column) await summary.click();
   await tabLink("Acordes").click();
   const chords = sheet.locator('textarea[name="chords"]');
+  // Another editor saves the link while this accordion still has the old values.
+  const spotify = "https://open.spotify.com/track/0000000000000000000000";
+  const savedLink = await service
+    .from("songs")
+    .update({ spotify_url: spotify })
+    .eq("org_id", orgId)
+    .eq("title", `${prefix} 06`)
+    .select("id")
+    .single();
+  expect(savedLink.error).toBeNull();
+  await sheet.getByLabel("BPM (opcional)").fill("92");
+  await saveOf("chords").click();
+  await expect(sheet.getByText("BPM guardado", { exact: false })).toBeVisible();
+  const media = await service
+    .from("songs")
+    .select("bpm,spotify_url")
+    .eq("id", savedLink.data!.id)
+    .single();
+  expect(media.data).toEqual({ bpm: 92, spotify_url: spotify });
+
   await chords.fill("[C sin cerrar");
   await sheet.locator('select[name="key"]').selectOption("D");
   await saveOf("chords").click();

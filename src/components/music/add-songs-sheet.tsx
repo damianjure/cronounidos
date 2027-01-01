@@ -132,8 +132,11 @@ export function AddSongsSheet({
   const [said, setSaid] = useState<{ text: string; bad?: boolean } | null>(
     null,
   );
-  // The answer of an action and the refreshed page can land apart.
-  const [known, setKnown] = useState(version);
+  // A save can replace a programme-derived token with a smaller stored version.
+  const [known, setKnown] = useState({ rendered: version, saved: version });
+  const expectedVersion = known.rendered === version ? known.saved : version;
+  if (known.rendered !== version)
+    setKnown({ rendered: version, saved: version });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef("");
   const status = useRef<HTMLParagraphElement>(null);
@@ -183,13 +186,13 @@ export function AddSongsSheet({
       const result = await addSetlistSong({
         meetingId,
         blockKey,
-        expectedVersion: Math.max(version, known),
+        expectedVersion,
         ...rest,
       }).catch(() => null);
       if (!result) return say(UNCONFIRMED, true);
       if (!result.ok)
         return say(errorText[result.error] ?? errorText.datos, true);
-      setKnown(result.version);
+      setKnown({ rendered: version, saved: result.version });
       setAdded((list) => [...list, result.songId]);
       if (done?.(result) === false) return;
       say(addedText(title, result.lyrics));
@@ -200,12 +203,12 @@ export function AddSongsSheet({
       const result = await dropSetlistSong({
         meetingId,
         songId: hit.id,
-        expectedVersion: Math.max(version, known),
+        expectedVersion,
       }).catch(() => null);
       if (!result) return say(UNCONFIRMED, true);
       if (!result.ok)
         return say(errorText[result.error] ?? errorText.datos, true);
-      setKnown(result.version);
+      setKnown({ rendered: version, saved: result.version });
       setAdded((list) => list.filter((id) => id !== hit.id));
       say(`«${hit.title}» quitada.`);
     });

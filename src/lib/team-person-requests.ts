@@ -28,6 +28,7 @@ const rowSchema = z.object({
   existing: z.boolean().default(false),
   /** Who answers; null is Admin (nobody leads the team with an account). */
   confirmer: z.string().nullable().default(null),
+  invitationRetry: z.boolean().default(false),
 });
 export type TeamPersonRequestRow = z.infer<typeof rowSchema> & {
   /** Whole days since it was asked; computed on the server. */
@@ -37,6 +38,16 @@ export type TeamPersonRequestData = {
   rows: TeamPersonRequestRow[];
   error: string | null;
 };
+
+export function personRequestNeedsAttention(
+  row: TeamPersonRequestRow,
+): boolean {
+  return (
+    !row.mine &&
+    (row.status === "pending" ||
+      (row.status === "accepted" && row.invitationRetry))
+  );
+}
 
 const since = (days: number) =>
   days < 1 ? "hoy" : `hace ${days} ${days === 1 ? "día" : "días"}`;

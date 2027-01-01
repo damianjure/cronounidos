@@ -4,9 +4,10 @@ import { useActionState, useState } from "react";
 import { resolveTeamPersonRequest } from "@/app/(interno)/team-person-request-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
-import type {
-  TeamPersonRequestData,
-  TeamPersonRequestRow,
+import {
+  personRequestNeedsAttention,
+  type TeamPersonRequestData,
+  type TeamPersonRequestRow,
 } from "@/lib/team-person-requests";
 
 function Row({
@@ -32,6 +33,7 @@ function Row({
     {},
   );
   const [rejecting, setRejecting] = useState(false);
+  const retry = row.status === "accepted" && row.invitationRetry;
   const duplicate = state.error?.includes("Ya hay una persona") ?? false;
   return (
     <li>
@@ -40,9 +42,13 @@ function Row({
         {row.teamName} · lo pide {row.requestedByName}
       </p>
       {row.existing && <p className="muted">Ya está en el directorio.</p>}
-      {row.email && (
+      {retry ? (
+        <p className="muted">
+          Ya está en el equipo. Falta invitar a {row.email}.
+        </p>
+      ) : row.email ? (
         <p className="muted">Al aceptar, se invita a {row.email}.</p>
-      )}
+      ) : null}
       {row.note ? <p className="muted">Nota: {row.note}</p> : null}
       <form
         action={action}
@@ -54,7 +60,7 @@ function Row({
         }}
       >
         <input type="hidden" name="request" value={row.id} />
-        {rejecting ? (
+        {rejecting && !retry ? (
           <>
             <label>
               ¿Por qué no? (opcional)
@@ -84,12 +90,12 @@ function Row({
             <SubmitButton
               name="decision"
               value="accept"
-              disabled={!!state.success}
-              pendingText="Aceptando…"
+              disabled={!!state.success && !retry}
+              pendingText={retry ? "Reintentando…" : "Aceptando…"}
             >
-              Aceptar
+              {retry ? "Reintentar invitación" : "Aceptar"}
             </SubmitButton>
-            {duplicate && (
+            {duplicate && !retry && (
               <SubmitButton
                 name="decision"
                 value="accept-duplicate"
@@ -100,14 +106,16 @@ function Row({
                 Es otra persona
               </SubmitButton>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pending || !!state.success}
-              onClick={() => setRejecting(true)}
-            >
-              Rechazar
-            </Button>
+            {!retry && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending || !!state.success}
+                onClick={() => setRejecting(true)}
+              >
+                Rechazar
+              </Button>
+            )}
           </div>
         )}
       </form>
@@ -124,7 +132,7 @@ function Row({
 export function PersonRequestInbox({ rows, error }: TeamPersonRequestData) {
   // An answered row leaves the list with the page: what happened stays here.
   const [answered, setAnswered] = useState("");
-  const pending = rows.filter((row) => row.status === "pending" && !row.mine);
+  const pending = rows.filter(personRequestNeedsAttention);
   if (!error && !answered && pending.length === 0) return null;
   return (
     <section className="panel" aria-labelledby="person-requests-title">

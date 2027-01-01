@@ -109,23 +109,29 @@ export async function justifyUnavailable(
   meetingId: string,
   personId: string,
   reason: string,
+  day: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const text = reason.trim();
   if (text.length < 3 || text.length > 300)
     return { ok: false, message: "Escribí un motivo de 3 a 300 caracteres." };
   if (
     !z.uuid().safeParse(meetingId).success ||
-    !z.uuid().safeParse(personId).success
+    !z.uuid().safeParse(personId).success ||
+    !z.iso.date().safeParse(day).success
   )
     return { ok: false, message: "No se pudo registrar el motivo." };
   const access = await requireAccess();
   if (access.state !== "approved")
     return { ok: false, message: "Tu sesión no está activa." };
-  const { error } = await access.client.rpc("justify_unavailable_assignment", {
-    p_meeting: meetingId,
-    p_person: personId,
-    p_reason: text,
-  });
+  const { error } = await access.client.rpc(
+    "justify_unavailable_assignment_on",
+    {
+      p_meeting: meetingId,
+      p_person: personId,
+      p_reason: text,
+      p_day: day,
+    },
+  );
   if (error)
     return {
       ok: false,

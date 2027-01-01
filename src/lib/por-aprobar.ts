@@ -1,6 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
-import { loadTeamPersonRequests } from "@/lib/team-person-requests";
+import {
+  loadTeamPersonRequests,
+  personRequestNeedsAttention,
+} from "@/lib/team-person-requests";
 import { readAll } from "@/lib/read-all";
 
 export type PendingAccount = {
@@ -103,8 +106,7 @@ export async function loadPorAprobar(
     count:
       pendingAccounts.length +
       teamRequests.rows.length +
-      personRequests.rows.filter((row) => row.status === "pending" && !row.mine)
-        .length,
+      personRequests.rows.filter(personRequestNeedsAttention).length,
   };
 }
 export type PorAprobarData = Awaited<ReturnType<typeof loadPorAprobar>>;

@@ -49,7 +49,7 @@ export function LiveConsole({
   answersHref = `/cronograma/${initial.meetingId}/personas`,
 }: {
   initial: LiveSnapshot;
-  initialReplacements?: LiveReplacementSummary[];
+  initialReplacements?: LiveReplacementSummary[] | null;
   canStaffMeeting?: boolean;
   answersHref?: string;
 }) {
@@ -72,6 +72,7 @@ export function LiveConsole({
     pendingChanges,
     resumeOptions,
     replacements,
+    replacementsStale,
     refresh,
     apply,
     applyRelay,
@@ -369,6 +370,7 @@ export function LiveConsole({
             <LiveReplacements
               meetingId={snapshot.meetingId}
               replacements={replacements}
+              stale={replacementsStale}
               canManageNow={canStaffMeeting && snapshot.status === "running"}
             />
           )}

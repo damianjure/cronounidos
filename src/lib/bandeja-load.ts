@@ -52,7 +52,10 @@ import {
   loadStepDowns,
   type StepDown,
 } from "@/lib/live/step-downs";
-import { loadTeamPersonRequests } from "@/lib/team-person-requests";
+import {
+  loadTeamPersonRequests,
+  personRequestNeedsAttention,
+} from "@/lib/team-person-requests";
 import {
   loadJoinRequestsToAnswer,
   type JoinRequestToAnswer,
@@ -120,6 +123,7 @@ type BandejaPerson = {
   teamId: string;
   teamName: string;
   personName: string;
+  invitationRetry?: boolean;
   /** Asked to join: answered here. Without it, a row that opens Equipo. */
   join?: JoinRequestToAnswer;
 };
@@ -445,12 +449,13 @@ export async function loadBandeja({
           );
           if (asked.error) failed.add("personas");
           for (const r of asked.rows)
-            if (r.status === "pending" && !r.mine)
+            if (personRequestNeedsAttention(r))
               found.set(r.id, {
                 id: r.id,
                 teamId: team.teamId,
                 teamName: r.teamName,
                 personName: r.personName,
+                invitationRetry: r.invitationRetry,
               });
         }),
       );
@@ -459,12 +464,13 @@ export async function loadBandeja({
         const orphans = await loadTeamPersonRequests(client, orgId, null);
         if (orphans.error) failed.add("personas");
         for (const r of orphans.rows)
-          if (r.status === "pending" && !r.mine && !r.confirmer)
+          if (personRequestNeedsAttention(r) && !r.confirmer)
             found.set(r.id, {
               id: r.id,
               teamId: r.teamId,
               teamName: r.teamName,
               personName: r.personName,
+              invitationRetry: r.invitationRetry,
             });
       }
       return [...found.values()];

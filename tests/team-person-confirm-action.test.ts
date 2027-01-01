@@ -145,6 +145,22 @@ it("says when the person is in the team and the invitation did not go out", asyn
   );
 });
 
+it("reports an unchecked invitation after accepting and can finish on retry", async () => {
+  outcome("accepted");
+  m.row.mockResolvedValue({ data: null, error: { code: "57014" } });
+  expect((await accept()).success).toMatch(
+    /Persona agregada al equipo\. No se pudo comprobar la invitación/,
+  );
+  expect(called()).not.toContain("invite_person_access");
+  expect(m.send).not.toHaveBeenCalled();
+
+  stored("l@example.invalid");
+  expect((await accept()).success).toContain(
+    "Invitación enviada a l@example.invalid.",
+  );
+  expect(m.send).toHaveBeenCalledTimes(1);
+});
+
 it("Coordinación stores a new person through the directory, never twice by name", async () => {
   const add = (allowDuplicate = false) =>
     addTeamPerson({

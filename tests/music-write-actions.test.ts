@@ -104,21 +104,26 @@ const item = (lyrics: string | null) => ({
 function setlist({
   library = null as string | null,
   inside = false,
+  initialVersion = 2,
+  savedVersion = undefined as number | undefined,
+  failReadAfterSave = false,
   saveError = null as { message: string } | null,
   lyricsError = null as { message: string } | null,
 } = {}) {
   let there = inside;
-  let version = 2;
+  let version = initialVersion;
+  const nextVersion = savedVersion ?? initialVersion + 1;
   m.rpc.mockImplementation(
     async (fn: string, args: Record<string, unknown>) => {
       if (fn === "add_library_song") return { data: created, error: null };
-      if (fn === "save_repertoire") {
+      if (fn === "save_repertoire_with_version") {
         if (saveError) return { error: saveError };
         there = (args.p_items as unknown[]).length > 0;
-        version += 1;
-        return { error: null };
+        version = nextVersion;
+        return { data: version, error: null };
       }
       if (fn === "save_song_lyrics") return { error: lyricsError };
+      if (failReadAfterSave && version === nextVersion) return { data: null };
       return {
         error: null,
         data: {
@@ -146,7 +151,7 @@ it("agrega una canción de la biblioteca y devuelve la versión nueva, sin redir
   });
   expect(called()).not.toContain("add_library_song");
   expect(m.rpc).toHaveBeenCalledWith(
-    "save_repertoire",
+    "save_repertoire_with_version",
     expect.objectContaining({
       p_items: [{ songId: created, blockKey: block }],
       p_expected_version: 2,
@@ -173,7 +178,7 @@ it("avisa si la canción ya está en el setlist, sin agregarla otra vez", async 
     ok: false,
     error: "repetida",
   });
-  expect(called()).not.toContain("save_repertoire");
+  expect(called()).not.toContain("save_repertoire_with_version");
 });
 it("no agrega con una versión vieja", async () => {
   setlist();
@@ -210,7 +215,7 @@ it("si falla la letra, la canción queda agregada y reintentar guarda solo la le
   await expect(
     addSetlistSong({ ...fresh, lyrics: "Verso" }),
   ).resolves.toMatchObject({ ok: true, lyrics: "saved" });
-  expect(called()).not.toContain("save_repertoire");
+  expect(called()).not.toContain("save_repertoire_with_version");
 });
 it("rechaza datos incompletos o una letra demasiado larga sin tocar la base", async () => {
   await expect(addSetlistSong(base)).resolves.toEqual({
@@ -239,6 +244,30 @@ it("quita la canción recién agregada y conserva la guarda de versión", async 
     }),
   ).resolves.toEqual({ ok: false, error: "conflicto" });
 });
+it("al adoptar el setlist devuelve la versión guardada aunque falle la lectura de letra", async () => {
+  const initialVersion = 1_200_000_000;
+  setlist({ initialVersion, savedVersion: 1, failReadAfterSave: true });
+  await expect(
+    addSetlistSong({
+      ...base,
+      expectedVersion: initialVersion,
+      songId: created,
+    }),
+  ).resolves.toMatchObject({ ok: true, version: 1 });
+});
+
+it("quitar devuelve un token guardado que puede ser menor que el anterior", async () => {
+  const initialVersion = 1_200_000_000;
+  setlist({ inside: true, initialVersion, savedVersion: 1 });
+  await expect(
+    dropSetlistSong({
+      meetingId: meeting,
+      songId: created,
+      expectedVersion: initialVersion,
+    }),
+  ).resolves.toEqual({ ok: true, version: 1 });
+});
+
 it("busca en la biblioteca y no confunde un fallo con «no está»", async () => {
   const row = { id: created, title: "Roca", artist: null, area_tag: "music" };
   m.rpc.mockResolvedValue({ data: [row], error: null });

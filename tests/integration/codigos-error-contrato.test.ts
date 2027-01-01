@@ -575,6 +575,18 @@ const reshapedLater = [
   // quién está libre. Lo cuida replacement-choices-mail.test.ts.
   "assignment_email_message",
   "replacement_choices",
+  // Arreglos del Code Review: asignaciones con motivo, altas y Setlist.
+  "guard_unavailable_assignment",
+  "require_participant_available",
+  "justify_unavailable_assignment",
+  "justify_unavailable_assignment_on",
+  "record_unavailable_assignment_reason",
+  "staff_meeting_position_with_reason",
+  "replace_block_person_with_reason",
+  "add_block_participant_with_reason",
+  "team_person_invitation_can_retry",
+  "save_repertoire_with_version",
+  "update_song_bpm",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

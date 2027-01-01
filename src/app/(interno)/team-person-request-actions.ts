@@ -11,8 +11,11 @@ export type TeamPersonRequestState = { error?: string; success?: string };
 const refresh = () => {
   revalidatePath("/personas");
   revalidatePath("/mi-area/equipo");
+  revalidatePath("/bandeja");
 };
 const noAccount = "Necesitás una cuenta aprobada.";
+const invitationUnverified =
+  "No se pudo comprobar la invitación. Revisá los pedidos de alta y las invitaciones.";
 
 function failure(error: DbErrorLike | undefined, fallback: string) {
   if (isDbError(error, "teamWithoutResponsible"))
@@ -93,12 +96,14 @@ async function inviteConfirmed(
   client: ApprovedAccess["client"],
   request: string,
 ): Promise<string> {
-  const { data } = await client
+  const { data, error } = await client
     .from("team_person_requests")
     .select("team_id,person_id,email")
     .eq("id", request)
     .maybeSingle();
-  if (!data?.email || !data.person_id) return "";
+  if (error || !data || (data.email && !data.person_id))
+    return invitationUnverified;
+  if (!data.email) return "";
   const form = new FormData();
   form.set("person", data.person_id);
   form.set("email", data.email);
@@ -171,6 +176,12 @@ export async function resolveTeamPersonRequest(
           "No se pudo responder. Puede haber sido resuelto. Actualizá la página.",
         ),
       };
+    const invitation =
+      accept && data === "accepted"
+        ? await inviteConfirmed(a.client, parsed.data.request).catch(
+            () => invitationUnverified,
+          )
+        : "";
     refresh();
     if (data === "expired") return { success: "Ese pedido ya había vencido." };
     if (data === "void")
@@ -180,10 +191,6 @@ export async function resolveTeamPersonRequest(
     if (!accept) return { success: "Pedido rechazado." };
     if (data === "offered")
       return { success: "Confirmado. Falta que lo acepte en la app." };
-    const invitation = await inviteConfirmed(
-      a.client,
-      parsed.data.request,
-    ).catch(() => "No sabemos si salió la invitación: miralo en Invitaciones.");
     return {
       success: ["Persona agregada al equipo.", invitation]
         .filter(Boolean)

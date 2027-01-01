@@ -125,7 +125,8 @@ const unav = () =>
       note: "Viaje",
     }),
   );
-const justify = () => justifyUnavailable(meeting, person, "Motivo suficiente");
+const justify = () =>
+  justifyUnavailable(meeting, person, "Motivo suficiente", "2029-12-09");
 const claim = () => claimTask(form({ meetingId: meeting, taskId: row }));
 const confirm = () =>
   confirmParticipant(

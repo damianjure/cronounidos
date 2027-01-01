@@ -19,7 +19,8 @@ const ERRORS: Record<string, string> = {
   "sin-equipo": "No se aprobó: elegí en qué equipo sirve.",
   confirmar: "Confirmá el cambio para continuar.",
   revision: "No se cerró el pedido. Reintentá.",
-  responsable: "Es Responsable de este equipo: lo puede quitar un Admin.",
+  responsable:
+    "Solo Admin puede quitar a un Responsable o a alguien con una propuesta pendiente.",
   "ultimo-admin":
     "Tiene que quedar al menos un Admin. Nombrá a otra persona primero.",
 };

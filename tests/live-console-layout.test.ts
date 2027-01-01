@@ -444,6 +444,17 @@ it("shows the three replacement states and opens management from the console", (
   expect(render(false)).not.toContain('aria-label="Reemplazos"');
 });
 
+it("warns when the first replacement read fails without offering management", () => {
+  const html = renderToStaticMarkup(
+    h(LiveConsole, {
+      initial: snapshot(false),
+      initialReplacements: null,
+    }),
+  );
+  expect(html).toContain("No se pudieron consultar los reemplazos.");
+  expect(html).not.toContain("Gestionar en Personas");
+});
+
 it("keeps current replacement states readable during an interruption", () => {
   const html = renderToStaticMarkup(
     h(LiveConsole, {

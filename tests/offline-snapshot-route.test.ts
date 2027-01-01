@@ -169,6 +169,23 @@ it("returns a private, uncached, schema-valid snapshot without notes", async () 
   expect(snapshot.mine).toHaveLength(1);
   expect(text).not.toContain("Nota privada");
 });
+it("keeps the programs when there are more than 100 assignments", async () => {
+  const mine = Array.from({ length: 101 }, (_, i) => ({
+    ...mineRow,
+    assignment_id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+  }));
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_assignment_calendar"
+      ? ok(mine)
+      : { data: null, error: { code: "42501" } },
+  );
+  const response = await get();
+  expect(response.status).toBe(200);
+  const snapshot = offlineSnapshot.parse(await response.json());
+  expect(snapshot.mine).toHaveLength(101);
+  expect(snapshot.meetings).toHaveLength(2);
+});
+
 it("reads three meetings with three queries in all and one Setlist each", async () => {
   seed([1, 2, 3]);
   expect(await read()).toHaveLength(3);
