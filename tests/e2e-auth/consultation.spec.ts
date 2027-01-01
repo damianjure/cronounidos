@@ -85,6 +85,14 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
     .getByRole("heading", { name: metadata.title, exact: true })
     .getByRole("link")
     .click();
+  // On a computer the meeting opens beside the list, and from there its page.
+  const mobile = info.project.name === "mobile-auth";
+  if (!mobile) {
+    const beside = page.getByRole("region", { name: "Reunión elegida" });
+    await expect(beside).toContainText(metadata.title);
+    await expect(beside).not.toContainText("Borrador secreto");
+    await beside.locator(`a[href$="/cronograma/${id}/ver"]`).click();
+  }
   await expect(page).toHaveURL(new RegExp(`/cronograma/${id}/ver$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     metadata.title,
@@ -97,14 +105,14 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
   ).toBeVisible();
   await expect(page.getByText("Actividad secreta sin publicar")).toHaveCount(0);
   await page.getByRole("button", { name: /Alabanza publicada/ }).click();
-  await page.getByRole("button", { name: "Nota para Coordinación" }).click();
-  await expect(
-    page.getByRole(info.project.name === "mobile-auth" ? "dialog" : "region", {
-      name: "Nota para Coordinación",
-      exact: true,
-    }),
-  ).toContainText(block.notes);
-  await page.getByRole("button", { name: "Cerrar detalles" }).click();
+  const activity = page.getByRole("region", { name: "Actividad elegida" });
+  if (mobile) {
+    await page.getByRole("button", { name: "Nota para Coordinación" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Nota para Coordinación", exact: true }),
+    ).toContainText(block.notes);
+    await page.getByRole("button", { name: "Cerrar detalles" }).click();
+  } else await expect(activity).toContainText(block.notes);
   expect(
     (
       await new AxeBuilder({ page })
@@ -164,7 +172,10 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
     await expect(
       page.getByRole("button", { name: "Nota para Coordinación" }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Cerrar detalles" }).click();
+    if (mobile)
+      await page.getByRole("button", { name: "Cerrar detalles" }).click();
+    else await expect(activity).toContainText("Alabanza publicada");
+    await expect(page.getByText(block.notes)).toHaveCount(0);
     // loading.tsx streams the shell first, so a missing meeting answers 200 with
     // the not-found view instead of a 404 status. Assert what the reader sees.
     const expectNotFound = async (meetingId: string, title?: string) => {
@@ -229,7 +240,7 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
       .getByRole("link", { name: "Equipos", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await page
-    .getByRole("link", { name: `Ver equipo ${team.data!.name}`, exact: true })
+    .getByRole("link", { name: `Ver equipo ${team.data!.name}` })
     .click();
   await expect(
     page.getByRole("tab", { name: "Integrantes", exact: true }),

@@ -61,22 +61,34 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
 
   await login(page, email);
   await page.goto("/mi-servicio");
-  await page
-    .getByRole("navigation", { name: "Mi servicio" })
-    .getByRole("link", { name: "Disponibilidad" })
-    .click();
+  // On a computer both parts of «Mi servicio» are side by side, without tabs.
+  if (info.project.name.startsWith("mobile"))
+    await page
+      .getByRole("navigation", { name: "Mi servicio" })
+      .getByRole("link", { name: "Disponibilidad" })
+      .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Mi servicio",
   );
   // One tap «puedo», two taps «no puedo», sent together.
-  const pills = page.locator(".day-answers-days button");
+  const pills = page.getByRole("button", {
+    name: /: (sin avisar|puedo|no puedo)$/,
+  });
   await pills.nth(1).click();
   await pills.nth(2).click();
   await pills.nth(2).click();
+  // On a computer the days are a month calendar with a plain «Guardar».
   await page
-    .getByRole("button", { name: "Avisar: 1 puedo · 1 no puedo" })
+    .getByRole("button", {
+      name: info.project.name.startsWith("desktop")
+        ? "Guardar"
+        : "Avisar: 1 puedo · 1 no puedo",
+      exact: true,
+    })
     .click();
-  await expect(page.getByRole("button", { name: "Avisado" })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Avisado. Coordinación ya" }),
+  ).toBeAttached();
   expect(
     sql(
       `select (select count(*) from private.person_offered_days where person_id='${personId}')||'-'||(select count(*) from public.person_unavailability where person_id='${personId}')`,
@@ -228,7 +240,19 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       name: new RegExp(`Disponible Ficticia ${suffix} no puede`),
     });
     await expect(gap).toBeVisible();
-    await expect(gap).toHaveAttribute(
+    // On a computer it opens beside the list, and the meeting from there.
+    let opens = gap;
+    if (info.project.name.startsWith("desktop")) {
+      await gap.click();
+      const chosen = p.getByRole("region", { name: "Elegido" });
+      await expect(
+        chosen.getByRole("heading", {
+          name: `Disponible Ficticia ${suffix} no puede`,
+        }),
+      ).toBeVisible();
+      opens = chosen.getByRole("link", { name: "Abrir reunión" });
+    }
+    await expect(opens).toHaveAttribute(
       "href",
       `/cronograma/${meeting.meetingId}/personas`,
     );

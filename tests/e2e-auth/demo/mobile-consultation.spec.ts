@@ -10,7 +10,7 @@ test("consulta por niveles: equipo, canciones, notas, Atrás y retorno de foco",
     page.getByRole("button", { name: /Mover|Arrastrar/ }),
   ).toHaveCount(0);
   const trigger = page.getByRole("button", {
-    name: /10:10 Alabanza y Adoración/,
+    name: /10:10.*Alabanza y Adoración/,
   });
   await trigger.click();
   const dialog = page
@@ -50,7 +50,7 @@ test("opcional vacío no aparece y cerrar un nivel profundo vuelve a la lista", 
   page,
 }, info) => {
   await demoGoto(page, "/demo/cronograma");
-  await page.getByRole("button", { name: /10:00 Prueba de sonido/ }).click();
+  await page.getByRole("button", { name: /10:00.*Prueba de sonido/ }).click();
   const dialog = page
     .getByRole(info.project.name.startsWith("mobile") ? "dialog" : "region")
     .filter({ has: page.getByRole("button", { name: "Cerrar detalles" }) });
@@ -60,7 +60,7 @@ test("opcional vacío no aparece y cerrar un nivel profundo vuelve a la lista", 
   await dialog.getByRole("button", { name: "Cerrar detalles" }).click();
   await demoGoto(page, "/demo/cronograma");
   await page
-    .getByRole("button", { name: /10:10 Alabanza y Adoración/ })
+    .getByRole("button", { name: /10:10.*Alabanza y Adoración/ })
     .click();
   await dialog.getByRole("button", { name: /Enlace de ejemplo/ }).click();
   await expect(
@@ -136,7 +136,7 @@ test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste"
   }
   await demoGoto(page, "/demo/cronograma");
   await page
-    .getByRole("button", { name: /10:10 Alabanza y Adoración/ })
+    .getByRole("button", { name: /10:10.*Alabanza y Adoración/ })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(

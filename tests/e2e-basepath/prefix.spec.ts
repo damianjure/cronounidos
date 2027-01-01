@@ -5,6 +5,7 @@ import {
   privateNote,
 } from "../helpers/mobile-editor";
 import path from "node:path";
+import { startBlankMeeting } from "../e2e-auth/new-meeting";
 import { openActivityPicker } from "../helpers/editor-add";
 
 const prefix = "/crono";
@@ -20,6 +21,21 @@ async function login(page: Page) {
   await expect(page).toHaveURL(/\/crono\/inicio$/);
 }
 
+// Without a session a page answers 307, or 200 with the redirect inside when
+// its shell was already on the way. Both must end in this app's own sign-in.
+async function expectSignIn(page: Page, route: string) {
+  const response = await page.request.get(`${prefix}${route}`, {
+    maxRedirects: 0,
+  });
+  if (response.status() === 307)
+    expect(
+      new URL(response.headers().location, "http://127.0.0.1:3102").pathname,
+    ).toBe("/crono/ingresar");
+  else expect(response.status()).toBe(200);
+  await page.goto(`${prefix}${route}`);
+  await expect(page).toHaveURL(/\/crono\/ingresar(\?|$)/);
+}
+
 test("prefijo: navegación, assets, manifest, worker y offline aislados", async ({
   page,
   context,
@@ -31,7 +47,8 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
   expect(root.status()).toBe(307);
   expect(root.headers().location).toBe("http://127.0.0.1:3102/crono/");
   await page.goto(prefix);
-  await expect(page).toHaveURL(/\/crono\/$/);
+  // Without a session the front door is the sign-in.
+  await expect(page).toHaveURL(/\/crono\/ingresar$/);
   await expect(page).toHaveTitle(/Crono US/);
   const links = await page
     .locator('a[href^="/"]')
@@ -86,6 +103,7 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
     "/crono/icons/icon-192.png",
     "/crono/icons/icon-512.png",
     "/crono/offline-reader.js",
+    "/crono/offline.css",
     "/crono/offline.html",
   ]);
   await context.setOffline(true);
@@ -102,7 +120,6 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
 });
 
 test("prefijo: denegaciones y callbacks nunca redirigen fuera de /crono", async ({
-  request,
   page,
 }) => {
   for (const route of [
@@ -111,20 +128,14 @@ test("prefijo: denegaciones y callbacks nunca redirigen fuera de /crono", async 
     "/auth/callback?error=access_denied",
     "/auth/confirm?token_hash=invalid&type=invalid",
   ]) {
-    const response = await request.get(`${prefix}${route}`, {
-      maxRedirects: 0,
-    });
-    expect(response.status()).toBe(307);
-    const location = response.headers().location;
-    expect(new URL(location, "http://127.0.0.1:3102").pathname).toBe(
-      "/crono/ingresar",
-    );
+    await expectSignIn(page, route);
   }
   await page.goto(`${prefix}/ingresar`);
   await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
   await expect(page).toHaveURL(/\/crono\/registro$/);
   await page
-    .getByRole("link", { name: "Ya tengo cuenta", exact: true })
+    .getByRole("main")
+    .getByRole("link", { name: "Ingresar", exact: true })
     .click();
   await expect(page).toHaveURL(/\/crono\/ingresar$/);
 });
@@ -143,7 +154,8 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
   await page
     .getByLabel("Buscar por título o artista")
     .fill("Sin coincidencia de prueba");
-  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await page.getByLabel("Buscar por título o artista").press("Enter");
+  await expect(page).toHaveURL(/[?&]q=Sin/);
   expect(new URL(page.url()).pathname).toBe("/crono/recursos");
   expect(new URL(page.url()).searchParams.get("q")).toBe(
     "Sin coincidencia de prueba",
@@ -159,6 +171,7 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
     ).put("/crono/old", new Response("propio"));
   });
   await page.goto(`${prefix}/inicio`);
+  await page.getByLabel("Menú de cuenta").click();
   await page
     .getByRole("button", { name: "Cerrar sesión", exact: true })
     .click();
@@ -173,11 +186,7 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
   await expect
     .poll(() => page.evaluate(() => caches.keys()))
     .toEqual(["otra-app-prueba"]);
-  const denied = await context.request.get(`${prefix}/inicio`, {
-    maxRedirects: 0,
-  });
-  expect(denied.status()).toBe(307);
-  expect(denied.headers().location).toContain("/crono/ingresar");
+  await expectSignIn(page, "/inicio");
 });
 
 test("prefijo: Storage privado y alta/edición/publicación real en Supabase local", async ({
@@ -187,7 +196,11 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await login(page);
   const suffix = `${info.project.name}-${Date.now()}`;
   const title = `Archivo prefijo ${suffix}`;
-  await page.goto(`${prefix}/recursos?tab=contenidos`);
+  await page.goto(
+    `${prefix}/recursos?tab=contenidos&vista=catalogo&tipo=resources`,
+  );
+  const mobile = info.project.name.startsWith("mobile");
+  if (!mobile) await page.getByRole("button", { name: "+ Recurso" }).click();
   const upload = page.locator("details").filter({
     has: page.locator("summary", { hasText: "Subir archivo privado" }),
   });
@@ -197,36 +210,52 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
     .locator('input[type="file"]')
     .setInputFiles(path.resolve("public/icons/icon-192.png"));
   await upload.getByRole("button", { name: "Subir recurso" }).click();
-  const row = page
-    .locator("li")
-    .filter({ has: page.getByRole("heading", { name: title }) });
-  const href = await row
-    .getByRole("link", { name: "Abrir archivo privado" })
-    .getAttribute("href");
+  let file = page
+    .locator("details.fold-row")
+    .filter({ has: page.locator("summary", { hasText: title }) })
+    .getByRole("link", { name: "Abrir archivo privado" });
+  if (mobile) await page.getByText(title, { exact: true }).click();
+  else {
+    await page.getByRole("button", { name: title }).click();
+    file = page
+      .locator(".library-item:not([hidden])")
+      .getByRole("link", { name: "Abrir", exact: true });
+  }
+  const href = await file.getAttribute("href");
   expect(href).toMatch(/^\/crono\/recursos\/[0-9a-f-]+$/);
   const signed = await context.request.get(href!, { maxRedirects: 0 });
   expect(signed.status()).toBe(307);
   expect(signed.headers().location).toContain("/storage/v1/object/sign/");
   await page.goto(`${prefix}/cronograma/nueva`);
   const meeting = `Reunión prefijo ${suffix}`;
-  await page.getByRole("button", { name: /^En blanco/ }).click();
-  await page.locator('input[name="date"]').fill("2026-11-22");
-  await page.getByRole("button", { name: "Siguiente" }).click();
+  // Its own day on every run: two meetings cannot start at the same time.
+  const day = Math.floor(Date.now() / 1000) % 9000;
+  await startBlankMeeting(
+    page,
+    new Date(Date.UTC(2070, 0, 1) + day * 86_400_000)
+      .toISOString()
+      .slice(0, 10),
+  );
   await page.locator('input[name="title"]').fill(meeting);
   await page.getByRole("button", { name: "Crear borrador" }).click();
-  await expect(page).toHaveURL(/\/crono\/cronograma\/[0-9a-f-]{36}$/);
-  const meetingId = page.url().split("/").at(-1)!;
+  await expect(page).toHaveURL(
+    /\/crono\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/,
+  );
+  const meetingId = new URL(page.url()).pathname.split("/").at(-1)!;
   await page.goto(`${prefix}/cronograma`);
   await page.getByRole("button", { name: "Buscar reunión" }).click();
-  await page.getByRole("textbox", { name: "Buscar reunión" }).fill(meeting);
-  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  const search = page.getByRole("textbox", { name: "Buscar reunión" });
+  await search.fill(meeting);
+  await search.press("Enter");
   await expect(page).toHaveURL(/\/crono\/cronograma\?/);
   expect(new URL(page.url()).searchParams.get("q")).toBe(meeting);
   await expect(
     page.getByRole("heading", { name: meeting, exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Historial", exact: true }),
+    page
+      .getByRole("main")
+      .getByRole("link", { name: "Historial", exact: true }),
   ).toHaveAttribute("href", new RegExp("^/crono/cronograma\\?"));
   await page.goto(`${prefix}/cronograma/${meetingId}`);
   const picker = await openActivityPicker(page);
@@ -249,9 +278,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
     .getByRole("button", { name: /^Publicar( igual)?$/ })
     .click();
   await expect(
-    page
-      .locator("[data-sonner-toast]")
-      .filter({ hasText: "Cambios publicados." }),
+    page.getByRole("status").filter({ hasText: "Cambios publicados." }),
   ).toBeVisible();
   const publicResponse = await context.request.get(
     `${prefix}/reuniones/${meetingId}`,

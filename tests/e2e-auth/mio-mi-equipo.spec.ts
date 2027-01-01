@@ -110,7 +110,7 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
 
   await login(page, email);
   await page.goto(`/cronograma/${meeting.meetingId}/ver`);
-  const list = page.getByRole("list", { name: "Actividades del cronograma" });
+  const list = page.getByRole("list", { name: "Actividades del programa" });
   const rows = list.getByRole("listitem");
   await expect(rows).toHaveCount(4);
   const group = page.getByRole("group", { name: "Ver" });

@@ -248,4 +248,18 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     .getByRole("button", { name: "Quitar del escenario", exact: true })
     .click();
   await expect(page.locator(".live-stage-message")).toHaveCount(0);
+  // Close it: a live left running leads Inicio for everybody in later specs.
+  const live = await client
+    .from("meeting_live_state")
+    .select("version")
+    .eq("meeting_id", meeting.meetingId)
+    .single();
+  expect(live.error).toBeNull();
+  const closed = await client.rpc("transition_live", {
+    p_meeting: meeting.meetingId,
+    p_version: live.data!.version,
+    p_request: crypto.randomUUID(),
+    p_command: "close",
+  });
+  expect(closed.error).toBeNull();
 });

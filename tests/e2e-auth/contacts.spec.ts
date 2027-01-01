@@ -40,6 +40,12 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
   });
   await expect(personLink).toBeVisible();
   await personLink.click();
+  // On a computer the list shows the person beside it, with a way to the ficha.
+  if (info.project.name.startsWith("desktop"))
+    await page
+      .getByRole("region", { name: "Persona elegida" })
+      .getByRole("link", { name: "Abrir la ficha completa" })
+      .click();
   const panel = page;
   await panel
     .getByRole("button", { name: "Editar contacto", exact: true })

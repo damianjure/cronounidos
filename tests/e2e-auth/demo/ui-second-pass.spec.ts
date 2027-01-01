@@ -34,7 +34,7 @@ test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiv
 }, info) => {
   await demoGoto(page, "/demo/cronograma");
   const first = page.getByRole("button", {
-    name: /10:10 Alabanza y Adoración/,
+    name: /10:10.*Alabanza y Adoración/,
   });
   await first.click();
   const detail = page.getByRole(
@@ -55,7 +55,7 @@ test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiv
     await expect(
       page.getByRole("region", { name: "Equipo ficticio", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: /10:00 Prueba de sonido/ }).click();
+    await page.getByRole("button", { name: /10:00.*Prueba de sonido/ }).click();
     await expect(
       page.getByRole("region", { name: "Prueba de sonido", exact: true }),
     ).toBeVisible();
@@ -69,7 +69,7 @@ test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiv
       page.getByRole("region", { name: "Prueba de sonido", exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("button", { name: /10:00 Prueba de sonido/ }),
+      page.getByRole("button", { name: /10:00.*Prueba de sonido/ }),
     ).toBeFocused();
   }
 });
