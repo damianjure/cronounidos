@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (01/01/2027):** 236 abiertos: 9 en «Ahora», 7 por decidir, 143 de código, 53 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (01/01/2027):** 237 abiertos: 9 en «Ahora», 7 por decidir, 143 de código, 54 para probar en celular o con cuenta real, 22 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -286,8 +286,9 @@ No entran en una tanda: cada uno necesita boceto y tu aprobación antes de escri
 
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
-### En el Android (Samsung S23) (15)
+### En el Android (Samsung S23) (16)
 
+- [ ] Seguir un vivo real y mirar la foto de perfil: que la pantalla avance sola, que una nota corregida llegue y que la foto aparezca (arreglos del 01/01/2027).
 - [ ] Recorridos «Crear una reunión», «Cargar equipos» y «Preparar mi equipo»: hacerlos enteros con el teclado abierto, y cortarlos a la mitad. (recorridos guiados, 30/12/2026)
 - [ ] «Invitar a varios»: tocar «Compartir», elegir WhatsApp y ver que el mensaje llega con un solo enlace y con la tarjetita («Te invitaron a un equipo en Crono US»); y que los correos lleguen a varias personas. (invitar a varios, 29/12/2026)
 - [ ] Escenario con el celular acostado de verdad y en una sala a oscuras, y el ícono de un equipo listo en Inicio. El propietario ya vio el resto del diseño Tinta en su S23, en la app publicada (29/12/2026). (diseño Tinta, 28/12/2026)
