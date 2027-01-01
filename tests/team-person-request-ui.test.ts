@@ -31,6 +31,7 @@ const row: TeamPersonRequestRow = {
   email: null,
   existing: false,
   confirmer: "Ana Ficticia",
+  invitationRetry: false,
 };
 it("says who it is waiting for and since when", () => {
   expect(requestStateText(row)).toBe("Esperando a Ana Ficticia · hace 2 días");
@@ -47,6 +48,25 @@ it("says who it is waiting for and since when", () => {
   expect(requestStateText({ ...row, confirmer: null, waitingDays: 0 })).toBe(
     "Esperando a Admin · hoy",
   );
+});
+
+it("shows a retry after confirmation only when the database offers it", () => {
+  const accepted = {
+    ...row,
+    status: "accepted" as const,
+    email: "luis@example.invalid",
+    invitationRetry: true,
+    mine: false,
+  };
+  const render = (request: TeamPersonRequestRow) =>
+    renderToStaticMarkup(
+      createElement(PersonRequestInbox, { rows: [request], error: null }),
+    );
+  expect(render(accepted)).toContain("Reintentar invitación");
+  expect(render(accepted)).toContain("Ya está en el equipo.");
+  expect(render(accepted)).not.toContain("Rechazar");
+  expect(render({ ...accepted, invitationRetry: false })).toBe("");
+  expect(render({ ...accepted, mine: true })).toBe("");
 });
 it("counts the pending ones and shows nothing when there is no request", () => {
   const list = (rows: TeamPersonRequestRow[]) =>

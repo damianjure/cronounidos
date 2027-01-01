@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { isDbError } from "@/lib/db-errors";
 import { staffing } from "@/lib/staffing/model";
 
 const replacementStatus = z.enum(["needed", "proposed", "accepted"]);
@@ -37,7 +38,7 @@ export function showsLiveReplacements(status: string) {
 export async function loadLiveReplacements(
   client: SupabaseClient,
   meetingId: string,
-): Promise<LiveReplacementSummary[]> {
+): Promise<LiveReplacementSummary[] | null> {
   const { data, error } = await client
     .from("live_replacements")
     .select("team_id,position_id,status,manual")
@@ -46,7 +47,9 @@ export async function loadLiveReplacements(
     .order("requested_at", { ascending: false })
     .order("id", { ascending: false });
   const rows = requests.safeParse(data);
-  if (error || !rows.success || !rows.data.length) return [];
+  if (isDbError(error, "forbidden")) return [];
+  if (error || !rows.success) return null;
+  if (!rows.data.length) return [];
 
   // RLS also lets the original and proposed people see their own request.
   // The staffing RPC lists only the teams with both assign and read_people.
@@ -54,7 +57,9 @@ export async function loadLiveReplacements(
     p_meeting: meetingId,
   });
   const view = staffing.safeParse(managed.data);
-  if (managed.error || !view.success || view.data.closed) return [];
+  if (isDbError(managed.error, "forbidden")) return [];
+  if (managed.error || !view.success) return null;
+  if (view.data.closed) return [];
 
   const positions = new Map(
     view.data.teams.flatMap((team) =>

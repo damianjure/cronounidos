@@ -6,7 +6,7 @@ type Client = ApprovedAccess["client"];
 export type JustifyError = { code?: string; message: string };
 
 /** Registra el motivo de quien marcó el día como no disponible (RPC). */
-export async function justifyUnavailableAssignment(
+async function justifyUnavailableAssignment(
   client: Client,
   meetingId: string,
   personId: string,

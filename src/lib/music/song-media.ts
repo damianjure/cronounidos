@@ -16,9 +16,11 @@ const providerUrl = (provider: "spotify" | "youtube") =>
       }
     });
 
+export const songBpm = z.coerce.number().int().min(20).max(300).nullable();
+
 const songMedia = z.object({
   id: z.uuid(),
-  bpm: z.coerce.number().int().min(20).max(300).nullable(),
+  bpm: songBpm,
   spotify: providerUrl("spotify"),
   youtube: providerUrl("youtube"),
 });

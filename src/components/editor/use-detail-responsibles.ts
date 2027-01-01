@@ -56,6 +56,7 @@ export function useDetailResponsibles({
         snapshot.meetingId,
         personId,
         reason,
+        snapshot.metadata.date,
       );
       if (!justified.ok) {
         setError(justified.message);

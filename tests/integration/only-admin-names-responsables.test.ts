@@ -89,7 +89,7 @@ describe("only Admin names or removes the Responsable", () => {
     expect(await level()).toBe("collaborator");
   });
 
-  it("the team list: whoever edits every list takes off anybody but the Responsable", async () => {
+  it("the team list protects pending proposals and current Responsables", async () => {
     // A manual «asignar» edits every list; being Coordinador as well no longer helps.
     await w.db.exec(
       `update public.permission_grants set source=null where org_id='${org}' and subject_user_id='${id(U.programResp)}' and team_id is null and permission='assign'`,
@@ -99,6 +99,14 @@ describe("only Admin names or removes the Responsable", () => {
         by,
         `select public.remove_team_member('${org}','${team}','${person}')`,
       );
+    await name(U.admin, true);
+    const proposal = await pending();
+    expect(proposal).toBeDefined();
+    await expect(take(U.programResp)).rejects.toMatchObject({ code: "CU523" });
+    expect(await pending()).toBe(proposal);
+    expect(await level()).toBe("collaborator");
+    await name(U.admin, false);
+
     await w.save(member, null, [{ team, level: "responsible" }]);
     expect(await fail(take(U.programResp))).toBe("Responsible");
     expect(await level()).toBe("responsible");

@@ -212,7 +212,9 @@ function Card({
       return person
         ? row(
             `/mi-area/equipo?area=${person.teamId}&tab=personas`,
-            `Piden sumar a ${person.personName} a ${person.teamName}`,
+            person.invitationRetry
+              ? `Falta invitar a ${person.personName} a ${person.teamName}`
+              : `Piden sumar a ${person.personName} a ${person.teamName}`,
             "Se resuelve en Equipo › Personas",
           )
         : null;

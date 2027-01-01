@@ -10,7 +10,8 @@ let w: World;
 const onlyProgram = id(300),
   both = id(301),
   uneven = id(302),
-  fresh = id(303);
+  fresh = id(303),
+  shareThenClear = id(304);
 const revision = (m: string) => m.replace("0003", "0013");
 const worshipBlock = (m: string) => m.replace("0003", "0023");
 const otherBlock = (m: string) => m.replace("0003", "0033");
@@ -21,7 +22,8 @@ const partA = id(6001),
 const song = (n: number) => id(7000 + n);
 const singer = id(8000),
   voice = id(8001);
-const MM = 14;
+const MM = 14,
+  MM_RESP = 15;
 // Opens the published meeting without loading songs.
 const READER = U.programCollab;
 
@@ -99,7 +101,7 @@ async function everywhere(m: string) {
 const before: Record<string, Awaited<ReturnType<typeof everywhere>>> = {};
 
 beforeAll(async () => {
-  w = await World.create(1, FIRST);
+  w = await World.create(2, FIRST);
   const area = (u: number, team: string, level: string) =>
     w.save(u, null, [{ team: w.teams[team], level }]);
   await area(U.programResp, "program", "responsible");
@@ -109,11 +111,12 @@ beforeAll(async () => {
   await area(U.soundResp, "sound", "responsible");
   await area(U.soundCollab, "sound", "collaborator");
   await area(MM, "multimedia", "collaborator");
+  await area(MM_RESP, "multimedia", "responsible");
   await w.save(U.pastor, "consulta");
   await w.db.exec(
     `insert into public.pastor_access(org_id,user_id) values('${org}','${id(U.pastor)}') on conflict do nothing`,
   );
-  const meetings = [onlyProgram, both, uneven, fresh];
+  const meetings = [onlyProgram, both, uneven, fresh, shareThenClear];
   await w.db.exec(`
 insert into public.block_types(id,org_id,name,kind) values('${id(500)}','${org}','Alabanza del día','worship');
 insert into public.people(id,org_id,first_name,last_name) values('${singer}','${org}','Ana','Ficticia'),('${voice}','${org}','Luz','Ficticia');
@@ -215,18 +218,16 @@ describe("the meetings that already have songs", () => {
     expect(await saveItems(U.musicResp, onlyProgram, [], 0)).toBe(
       "Repertoire version conflict",
     );
-    expect(
-      await saveItems(
-        U.musicResp,
-        onlyProgram,
-        list.slice(0, 1).map(({ songId, blockKey, key }) => ({
-          songId,
-          blockKey,
-          key,
-        })),
-        version,
-      ),
-    ).toBe("ok");
+    const first = list.slice(0, 1).map(({ songId, blockKey, key }) => ({
+      songId,
+      blockKey,
+      key,
+    }));
+    const save = `save_repertoire_with_version('${onlyProgram}','${JSON.stringify(first)}'::jsonb,null,${version})`;
+    expect(await attempt(U.pastor, save)).toBe("Forbidden");
+    expect(await attempt(null, save)).toMatch(/permission denied/);
+    expect(version).toBeGreaterThan(1_000_000_000);
+    expect(await rpc(U.musicResp, save)).toBe(1);
     expect(await items(U.musicResp, onlyProgram)).toEqual(["Canción 1"]);
     const saved = await setlist(U.musicResp, onlyProgram);
     expect(saved).toMatchObject({ programSongs: false, version: 1 });
@@ -451,6 +452,76 @@ describe("the rest of the readers", () => {
       ["Canción 3", worshipBlock(fresh)],
       ["Canción 4", otherBlock(fresh)],
     ]);
+  });
+  it("shares removals with Multimedia when the shared setlist becomes empty", async () => {
+    const m = shareThenClear;
+    const share = `share_repertoire('${m}')`;
+    expect(await attempt(U.musicResp, share)).toBe("Empty repertoire");
+    expect(
+      await saveItems(U.musicResp, m, [
+        { songId: song(3), blockKey: worshipKey(m) },
+      ]),
+    ).toBe("ok");
+    expect(await rpc(U.musicResp, share)).toBe(1);
+
+    const current = await setlist(U.musicResp, m);
+    expect(await saveItems(U.musicResp, m, [], current.version)).toBe("ok");
+    expect(await rpc(U.musicResp, share)).toBe(2);
+    const view = await rpc<{ songs: object[] }>(
+      U.plain,
+      `get_worship_view('${m}')`,
+    );
+    expect(view.songs).toEqual([]);
+    const notices = async () =>
+      (
+        await w.db.query<{
+          kind: string;
+          read_at: Date | null;
+          payload_json: Record<string, unknown>;
+        }>(
+          `select kind, read_at, payload_json from public.assignment_notifications
+           where meeting_id = '${m}' and user_id = '${id(MM_RESP)}'
+           and kind in ('alabanza_habilitada', 'repertoire_shared')`,
+        )
+      ).rows;
+    const afterClear = await notices();
+    expect(afterClear).toHaveLength(2);
+    expect(afterClear).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "alabanza_habilitada",
+          read_at: expect.any(Date),
+          payload_json: expect.objectContaining({ songsCount: 1 }),
+        }),
+        expect.objectContaining({
+          kind: "repertoire_shared",
+          read_at: null,
+          payload_json: expect.objectContaining({ removed: ["Canción 3"] }),
+        }),
+      ]),
+    );
+
+    expect(
+      await saveItems(
+        U.musicResp,
+        m,
+        [
+          { songId: song(3), blockKey: worshipKey(m) },
+          { songId: song(4), blockKey: worshipKey(m) },
+        ],
+        (await setlist(U.musicResp, m)).version,
+      ),
+    ).toBe("ok");
+    expect(await rpc(U.musicResp, share)).toBe(3);
+    const afterRefill = await notices();
+    expect(afterRefill).toHaveLength(3);
+    expect(afterRefill).toContainEqual(
+      expect.objectContaining({
+        kind: "alabanza_habilitada",
+        read_at: null,
+        payload_json: expect.objectContaining({ songsCount: 2 }),
+      }),
+    );
   });
   it("lists where each song is used: all for who plans, only the shared for the rest", async () => {
     const rows = async (u: number | null) =>

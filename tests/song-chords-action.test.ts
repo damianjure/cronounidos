@@ -102,17 +102,17 @@ it("vuelve con la búsqueda y la página, así la ficha se reabre donde estaba",
 });
 
 // One «Guardar» for the tab (owner, 29/12/2026): the BPM goes with the chords.
-const media = { id: song, bpmBefore: "", spotifyUrl: "", youtubeUrl: "" };
+const tempo = { bpmBefore: "" };
 it("guarda el BPM junto con el cifrado, solo si cambió", async () => {
-  const values = { ...media, songId: song, chords: chart, key: "C" };
+  const values = { ...tempo, songId: song, chords: chart, key: "C" };
   await expect(saveSongChords(form({ ...values, bpm: "72" }))).rejects.toThrow(
     "ok=cifrado",
   );
   expect(m.rpc.mock.calls.map(([name]) => name)).toEqual([
     "save_song_chords",
-    "update_song_media",
+    "update_song_bpm",
   ]);
-  expect(m.rpc.mock.calls[1][1]).toMatchObject({ p_song: song, p_bpm: 72 });
+  expect(m.rpc.mock.calls[1][1]).toEqual({ p_song: song, p_bpm: 72 });
   m.rpc.mockClear();
   await expect(
     saveSongChords(form({ ...values, bpm: "72", bpmBefore: "72" })),
@@ -121,14 +121,32 @@ it("guarda el BPM junto con el cifrado, solo si cambió", async () => {
 });
 it("sin cifrado guarda el BPM solo", async () => {
   await expect(
-    saveSongChords(form({ ...media, songId: song, chords: "", bpm: "90" })),
+    saveSongChords(form({ ...tempo, songId: song, chords: "", bpm: "90" })),
   ).rejects.toThrow("ok=bpm");
-  expect(m.rpc.mock.calls.map(([name]) => name)).toEqual(["update_song_media"]);
+  expect(m.rpc.mock.calls.map(([name]) => name)).toEqual(["update_song_bpm"]);
+});
+it("borra el BPM sin reenviar enlaces de un formulario viejo", async () => {
+  await expect(
+    saveSongChords(
+      form({
+        songId: song,
+        chords: "",
+        bpm: "",
+        bpmBefore: "90",
+        spotifyUrl: "enlace viejo",
+        youtubeUrl: "enlace viejo",
+      }),
+    ),
+  ).rejects.toThrow("ok=bpm");
+  expect(m.rpc).toHaveBeenCalledExactlyOnceWith("update_song_bpm", {
+    p_song: song,
+    p_bpm: null,
+  });
 });
 it("un BPM inválido no guarda nada y lo dice", async () => {
   await expect(
     saveSongChords(
-      form({ ...media, songId: song, chords: chart, key: "C", bpm: "999" }),
+      form({ ...tempo, songId: song, chords: chart, key: "C", bpm: "999" }),
     ),
   ).resolves.toEqual({
     message: "Ingresá un BPM entre 20 y 300, o dejalo vacío.",
@@ -140,7 +158,7 @@ it("si falla solo el BPM, dice que el cifrado quedó", async () => {
   m.rpc.mockResolvedValueOnce({ error: { message: "offline" } });
   await expect(
     saveSongChords(
-      form({ ...media, songId: song, chords: chart, key: "C", bpm: "72" }),
+      form({ ...tempo, songId: song, chords: chart, key: "C", bpm: "72" }),
     ),
   ).resolves.toEqual({
     message: "Se guardó el cifrado, no el BPM. Reintentá.",

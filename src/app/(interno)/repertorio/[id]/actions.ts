@@ -107,6 +107,24 @@ async function save(
   return error;
 }
 
+async function saveWithVersion(
+  d: Draft,
+  items: RepertoireEntry[],
+): Promise<{ ok: true; version: number } | { ok: false; error: string }> {
+  const { data, error } = await d.access.client.rpc(
+    "save_repertoire_with_version",
+    {
+      p_meeting: d.meetingId,
+      p_items: toSaveItems(items),
+      p_playlist: d.playlist,
+      p_expected_version: d.version,
+    },
+  );
+  return !error && typeof data === "number"
+    ? { ok: true, version: data }
+    : { ok: false, error: rpcErrorCode(error) };
+}
+
 async function persist(
   d: Draft,
   items: RepertoireEntry[],
@@ -180,23 +198,24 @@ export async function addSetlistSong(
   }
   const inside = d.items.some((x) => x.songId === songId);
   if (inside && !lyrics) return { ok: false, error: "repetida" };
+  let version = d.version;
   if (!inside) {
-    const error = await save(
+    const saved = await saveWithVersion(
       d,
       addItem(d.items, {
         songId,
         blockKey: p.data.blockKey,
         key: p.data.key || null,
       }),
-      d.playlist,
     );
-    if (error) {
+    if (!saved.ok) {
       revalidatePath(path);
       return {
         ok: false,
-        error: p.data.songId ? rpcErrorCode(error) : "parcial",
+        error: p.data.songId ? saved.error : "parcial",
       };
     }
+    version = saved.version;
   }
   const after = await access.client.rpc("get_repertoire", {
     p_meeting: d.meetingId,
@@ -205,7 +224,6 @@ export async function addSetlistSong(
   const music =
     view.success && view.data.scope === "music" ? view.data : undefined;
   const added = music?.items.find((i) => i.songId === songId);
-  const version = music?.version ?? d.version + (inside ? 0 : 1);
   const had = Boolean(added?.lyrics?.trim());
   if (inside && had) return { ok: false, error: "repetida" };
   let state: Extract<AddSongResult, { ok: true }>["lyrics"] = had
@@ -245,16 +263,12 @@ export async function dropSetlistSong(input: {
   const access = await requireAccess();
   if (access.state !== "approved") return { ok: false, error: "permiso" };
   const d = await readDraft(access, p.data.meetingId, input.expectedVersion);
-  const error =
+  const result =
     d.error !== undefined
-      ? d.error
-      : await save(d, removeItem(d.items, p.data.songId), d.playlist).then(
-          (e) => (e ? rpcErrorCode(e) : null),
-        );
+      ? { ok: false as const, error: d.error }
+      : await saveWithVersion(d, removeItem(d.items, p.data.songId));
   revalidatePath(`/repertorio/${p.data.meetingId}`);
-  return error
-    ? { ok: false, error }
-    : { ok: true, version: input.expectedVersion + 1 };
+  return result;
 }
 
 export type LibraryHit = {

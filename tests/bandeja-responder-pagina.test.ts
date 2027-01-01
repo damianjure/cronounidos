@@ -393,6 +393,13 @@ describe("/bandeja", () => {
       ],
       people: [
         { id: id(62), teamId: id(63), teamName: "Sonido", personName: "Nico" },
+        {
+          id: id(67),
+          teamId: id(63),
+          teamName: "Sonido",
+          personName: "Eva",
+          invitationRetry: true,
+        },
       ],
       gaps: [
         {
@@ -420,6 +427,7 @@ describe("/bandeja", () => {
     expect(html).toContain(`href="/cronograma/${id(60)}"`);
     expect(html).toContain("Lucía quiere entrar");
     expect(html).toContain("Piden sumar a Nico a Sonido");
+    expect(html).toContain("Falta invitar a Eva a Sonido");
     expect(html).toContain(`/mi-area/equipo?area=${id(63)}&amp;tab=personas`);
     expect(html).toContain("Diego no puede · Ana, Beto dejaron el equipo");
     expect(html).toContain(`href="/cronograma/${id(64)}/personas"`);

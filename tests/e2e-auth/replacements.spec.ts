@@ -284,6 +284,29 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
     };
 
     await request(true);
+    await page.goto(`/en-vivo/${meetingId}`);
+    const replacements = page.getByRole("region", { name: "Reemplazos" });
+    await expect(replacements.getByText("Necesita reemplazo")).toBeVisible();
+    const replacementRead = "**/rest/v1/live_replacements?*";
+    await page.route(replacementRead, (route) =>
+      route.fulfill({
+        status: 500,
+        json: { message: "Lectura no disponible" },
+      }),
+    );
+    try {
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await expect(replacements.getByRole("status")).toContainText(
+        "No se pudieron actualizar los reemplazos",
+        { timeout: 15_000 },
+      );
+      await expect(replacements.getByText("Necesita reemplazo")).toBeVisible();
+    } finally {
+      await page.unroute(replacementRead);
+    }
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(replacements.getByRole("status")).toHaveCount(0);
+    await expect(replacements.getByText("Necesita reemplazo")).toBeVisible();
     await choose("propose", "proposed:false");
     await shot(page, "replacement-proposed");
     await act("Cancelar propuesta", "needed:false");

@@ -63,7 +63,7 @@ function setup({
         people: [],
       })),
     },
-    error: denied ? { message: "Forbidden" } : null,
+    error: denied ? { code: "42501", message: "Forbidden" } : null,
   });
   const client = { from, rpc } as unknown as Parameters<
     typeof loadLiveReplacements
@@ -136,4 +136,17 @@ it("skips the staffing read with no current requests and hides closed meetings",
     closed: true,
   });
   expect(await loadLiveReplacements(closed.client, meeting)).toEqual([]);
+});
+
+it("distinguishes a failed read from an empty list", async () => {
+  const unavailable = setup();
+  unavailable.order.mockResolvedValue({
+    data: null,
+    error: { message: "Network" },
+  });
+  expect(await loadLiveReplacements(unavailable.client, meeting)).toBeNull();
+
+  const posts = setup({ rows: [row(guitar, music, "needed")] });
+  posts.rpc.mockResolvedValue({ data: null, error: { message: "Network" } });
+  expect(await loadLiveReplacements(posts.client, meeting)).toBeNull();
 });

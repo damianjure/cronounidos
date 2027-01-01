@@ -40,9 +40,12 @@ const BROADCAST_JITTER_MS = 400;
 
 export function useLiveSync(
   initial: LiveSnapshot,
-  initialReplacements: LiveReplacementSummary[],
+  initialReplacements: LiveReplacementSummary[] | null,
 ) {
-  const [replacements, setReplacements] = useState(initialReplacements);
+  const [replacementRead, setReplacementRead] = useState({
+    rows: initialReplacements ?? [],
+    stale: initialReplacements === null,
+  });
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(initial);
   const [now, setNow] = useState(Date.parse(initial.serverNow));
   const [message, setMessage] = useState("");
@@ -147,10 +150,14 @@ export function useLiveSync(
     const client = supabase.current;
     const rows =
       client && !denied.current && showsLiveReplacements(latest.current.status)
-        ? await loadLiveReplacements(client, initial.meetingId).catch(() => [])
+        ? await loadLiveReplacements(client, initial.meetingId).catch(
+            () => null,
+          )
         : [];
     if (mounted.current && isCurrent() && !denied.current)
-      setReplacements(rows);
+      setReplacementRead((previous) =>
+        rows === null ? { ...previous, stale: true } : { rows, stale: false },
+      );
   }, [initial.meetingId]);
   const reads = useRef(newestOnly());
   const refresh = useCallback(async () => {
@@ -427,7 +434,8 @@ export function useLiveSync(
     interruption,
     pendingChanges,
     resumeOptions,
-    replacements,
+    replacements: replacementRead.rows,
+    replacementsStale: replacementRead.stale,
     refresh,
     apply,
     applyRelay,

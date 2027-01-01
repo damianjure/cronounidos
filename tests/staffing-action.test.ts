@@ -120,14 +120,34 @@ it("staffing: a reason outside 3 to 300 characters stays in the form", async () 
   expect(result.message).toMatch(/entre 3 y 300/);
   expect(m.redirect).not.toHaveBeenCalled();
 });
-it("staffing: success records the reason, assigns and goes back with ok", async () => {
+it("staffing: sends the reason and the guarded assignment together", async () => {
   await staffPosition(none, staff());
-  expect(m.rpc).toHaveBeenCalledWith("justify_unavailable_assignment", {
-    p_meeting: meeting,
+  expect(m.rpc.mock.calls.map(([name]) => name)).toEqual([
+    "staff_meeting_position_with_reason",
+    "get_staffing_conflicts",
+  ]);
+  expect(m.rpc).toHaveBeenCalledWith("staff_meeting_position_with_reason", {
+    p_position: position,
+    p_version: 1,
     p_person: person,
+    p_expected: null,
+    p_status: null,
+    p_responded_at: null,
     p_reason: "Única operadora disponible",
   });
   expect(m.redirect).toHaveBeenCalledWith(`${back}?ok=1`);
+});
+it("staffing: a rejected assignment has no separate justification call", async () => {
+  m.rpc.mockResolvedValueOnce({
+    data: null,
+    error: { code: "CU102", message: "Staffing conflict" },
+  });
+  const result = await staffPosition(none, staff());
+  expect(m.rpc.mock.calls.map(([name]) => name)).toEqual([
+    "staff_meeting_position_with_reason",
+    "get_meeting_staffing",
+  ]);
+  expect(result.message).toMatch(/La reunión cambió/);
 });
 it("falls back to the schedule when the meeting id itself is invalid", async () => {
   await configurePosition(form({ meetingId: "../x" }));

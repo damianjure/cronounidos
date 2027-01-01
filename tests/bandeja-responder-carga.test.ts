@@ -25,7 +25,8 @@ vi.mock("@/lib/por-aprobar", () => ({
 vi.mock("@/lib/team-request-inbox", () => ({
   loadJoinRequestsToAnswer: m.joins,
 }));
-vi.mock("@/lib/team-person-requests", () => ({
+vi.mock("@/lib/team-person-requests", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/team-person-requests")>()),
   loadTeamPersonRequests: m.people,
 }));
 import { StepDownCard } from "@/components/bandeja/no-puede-seguir";
@@ -316,6 +317,14 @@ describe("loadBandeja", () => {
                   status: "accepted",
                   mine: false,
                 },
+                {
+                  id: id(88),
+                  personName: "Eva",
+                  teamName: "Cámara",
+                  status: "accepted",
+                  mine: false,
+                  invitationRetry: true,
+                },
               ]
             : [],
         error: null,
@@ -327,8 +336,12 @@ describe("loadBandeja", () => {
     expect(load.people.find((p) => p.id === nico.id)?.join).toEqual(nico);
     expect(load.people.map((p) => p.personName).sort()).toEqual([
       "Ana",
+      "Eva",
       "Nico",
     ]);
+    expect(
+      load.people.find((person) => person.id === id(88))?.invitationRetry,
+    ).toBe(true);
   });
 
   it("Admin also answers the requests of the teams nobody leads", async () => {

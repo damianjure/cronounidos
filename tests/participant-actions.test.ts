@@ -96,27 +96,21 @@ it("participant: el código CU101 alcanza para reconocer la ausencia, aunque el 
   );
 });
 
-it("records an explicitly supplied availability reason before adding", async () => {
+it("adds the participant and records the reason in the same RPC", async () => {
   const f = form();
   f.set("blockKey", "33333333-3333-4333-8333-333333333333");
   f.set("personId", participantId);
   f.set("function", "Oración");
   f.set("unavailableReason", "Excepción acordada");
   await expect(addParticipant(f)).rejects.toThrow("?ok=1");
-  expect(mocks.rpc).toHaveBeenNthCalledWith(
-    1,
-    "justify_unavailable_assignment",
-    {
-      p_meeting: meetingId,
-      p_person: participantId,
-      p_reason: "Excepción acordada",
-    },
-  );
-  expect(mocks.rpc).toHaveBeenNthCalledWith(
-    2,
-    "add_block_participant",
-    expect.objectContaining({ p_person: participantId }),
-  );
+  expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  expect(mocks.rpc).toHaveBeenCalledWith("add_block_participant_with_reason", {
+    p_meeting: meetingId,
+    p_block_key: f.get("blockKey"),
+    p_person: participantId,
+    p_function: "Oración",
+    p_reason: "Excepción acordada",
+  });
 });
 
 it.each(["", "../../x", "not-a-uuid", "//evil.example"])(

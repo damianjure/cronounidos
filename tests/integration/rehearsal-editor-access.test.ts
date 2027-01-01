@@ -171,6 +171,32 @@ describe("el Responsable edita el ensayo de su equipo", () => {
     expect(published.o).toBe(luces);
   });
 
+  it("el Responsable justifica para la fecha de su borrador de ensayo", async () => {
+    const person = id(400);
+    await db.exec(`
+      insert into public.people(id,org_id,first_name,last_name)
+        values ('${person}','${org}','Persona','Ficticia');
+      insert into public.team_memberships(org_id,team_id,person_id)
+        values ('${org}','${luces}','${person}');
+      insert into public.permission_grants(org_id,subject_user_id,team_id,permission,source)
+        values ('${org}','${id(lucesLead)}','${luces}','assign','area_role');
+    `);
+    const justify = (meeting: string) =>
+      actor(db).as(
+        lucesLead,
+        `select public.justify_unavailable_assignment_on('${meeting}','${person}','Motivo ficticio','2030-01-11')`,
+      );
+
+    await expect(justify(ordinary)).rejects.toMatchObject(forbidden);
+    await expect(justify(rehearsal)).resolves.toBeTruthy();
+    const reasons = await db.query(
+      `select meeting_id, meeting_day::text from private.assignment_unavailability_overrides where person_id = '${person}'`,
+    );
+    expect(reasons.rows).toEqual([
+      { meeting_id: rehearsal, meeting_day: "2030-01-11" },
+    ]);
+  });
+
   it("can_edit_rehearsal responde por la reunión, no por la iglesia", async () => {
     expect(await canEdit(lucesLead, rehearsal)).toBe(true);
     expect(await canEdit(lucesLead, rehearsalSonido)).toBe(false);

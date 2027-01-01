@@ -23,7 +23,7 @@ export type LiveResult =
   | {
       ok: true;
       snapshot: LiveSnapshot;
-      replacements?: LiveReplacementSummary[];
+      replacements?: LiveReplacementSummary[] | null;
       canStaffMeeting?: boolean;
     }
   | { ok: false; message: string; denied: boolean; unavailable?: boolean };
@@ -79,7 +79,7 @@ export async function readLive(
   if (options?.includeReplacements && snapshot.data.status !== "finished") {
     const [replacements, canStaffMeeting] = await Promise.all([
       showsLiveReplacements(snapshot.data.status)
-        ? loadLiveReplacements(access.client, id).catch(() => [])
+        ? loadLiveReplacements(access.client, id).catch(() => null)
         : [],
       permissionRpc(access.client, "can_staff_meeting", { p_meeting: id })
         .then(({ data, error }) => !error && data === true)

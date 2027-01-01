@@ -292,7 +292,7 @@ it("solo «puedo» sin ausencia entra confirmado: «no puedo», ausencia u otro 
     `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${pos[0]}','${sinCuenta}')`,
   );
   await db.exec(
-    `update private.availability_requests set response='can' where person_id='${sinCuenta}' and date=current_date+10;insert into public.person_unavailability(org_id,person_id,starts_on,ends_on) values('${org}','${sinCuenta}',current_date+10,current_date+10);insert into private.assignment_unavailability_overrides(meeting_id,person_id,org_id,reason,created_by) values('${meeting}','${sinCuenta}','${org}','Motivo de prueba','${id(3)}')`,
+    `update private.availability_requests set response='can' where person_id='${sinCuenta}' and date=current_date+10;insert into public.person_unavailability(org_id,person_id,starts_on,ends_on) values('${org}','${sinCuenta}',current_date+10,current_date+10);insert into private.assignment_unavailability_overrides(meeting_id,person_id,org_id,reason,created_by,meeting_day) values('${meeting}','${sinCuenta}','${org}','Motivo de prueba','${id(3)}',current_date+10)`,
   );
   await db.exec(
     `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${pos[1]}','${sinCuenta}')`,

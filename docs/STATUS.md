@@ -29,6 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **01/01 · Correcciones de la revisión de código** (copia local, pendiente de publicación): Puestos guarda el motivo con la asignación y lo limita a esa fecha. En vivo conserva los reemplazos ante una falla de lectura. Los pedidos de alta permiten retomar la invitación y se protege la propuesta de Responsable. Setlist puede actualizar una lista compartida al quitar la última canción, el BPM se guarda por separado y la copia offline admite más de cien asignaciones. Migraciones locales `20270218142600` a `20270218142800`.
 - **01/01 · Pruebas de navegador al día** (solo pruebas): la del predicador oculto vuelve a comprobar la privacidad en todas las salidas, y la suite bajo `/crono` refleja la app de hoy.
 - **31/12 · Agenda pública: se elige al publicar** (migración `20270218142300`, antes de la app): sale «Visibilidad» de cada actividad; al publicar se elige qué se ve, cómo se lee y si queda como plantilla; Administración suma «Agenda pública». Falta un celular real.
 - **31/12 · Prueba final y sus cuatro arreglos** (sin migraciones ni permisos): la persona invitada pasa directo de la contraseña a sus datos; el Inicio del Responsable muestra primero lo más cercano; «no puede» sin puesto aparece en «Responder»; y la pestaña abierta de Bandeja queda centrada. Los demás hallazgos, en la tanda 13 de PENDIENTES.

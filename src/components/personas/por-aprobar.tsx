@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { PersonRequestInbox } from "@/components/personas/person-request-inbox";
 import { RejectAccount } from "@/components/personas/reject-account";
+import { personRequestNeedsAttention } from "@/lib/team-person-requests";
 import { fichaPath } from "@/lib/personas-tabs";
 import type { PendingAccount, PorAprobarData } from "@/lib/por-aprobar";
 
@@ -53,7 +54,8 @@ export function PorAprobar({
     pendingAccounts.length === 0 &&
     teamRequests.rows.length === 0 &&
     !teamRequests.error &&
-    !personRequests.rows.some((row) => row.status === "pending" && !row.mine);
+    !personRequests.error &&
+    !personRequests.rows.some(personRequestNeedsAttention);
   return (
     <>
       {(teamRequests.error || teamRequests.rows.length > 0) && (

@@ -1,5 +1,6 @@
 "use server";
 import { justifyIfGiven } from "@/lib/justify-unavailable";
+import { reasonLengthOk } from "@/lib/reason-length";
 import { isConfirmed } from "@/lib/confirmed";
 import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { redirect } from "next/navigation";
@@ -82,17 +83,10 @@ export async function staffPosition(
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
-  // A reason typed in the form is recorded before assigning someone who marked
-  // the meeting day as unavailable; without it the database refuses.
-  const rejected = await justifyIfGiven(
-    access.client,
-    p.meetingId,
-    p.personId,
-    form.get("unavailableReason"),
-  );
-  if (rejected) return await finishInForm(form, p.meetingId, rejected);
+  const reason = String(form.get("unavailableReason") ?? "").trim();
+  if (reason && !reasonLengthOk(reason)) return inForm("motivo");
   const { data: successor, error } = await access.client.rpc(
-    "staff_meeting_position",
+    reason ? "staff_meeting_position_with_reason" : "staff_meeting_position",
     {
       p_position: p.positionId,
       p_version: p.version,
@@ -100,6 +94,7 @@ export async function staffPosition(
       p_expected: p.expected,
       p_status: p.status,
       p_responded_at: p.respondedAt,
+      ...(reason ? { p_reason: reason } : {}),
     },
   );
   // The optional note for the person being assigned: the same function the
@@ -333,21 +328,18 @@ export async function replaceBlockPerson(
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
-  // A reason typed in the form is recorded before assigning someone who marked
-  // the meeting day as unavailable; without it the database refuses.
-  const rejected = await justifyIfGiven(
-    access.client,
-    p.meetingId,
-    p.personId,
-    form.get("unavailableReason"),
+  const reason = String(form.get("unavailableReason") ?? "").trim();
+  if (reason && !reasonLengthOk(reason)) return inForm("motivo");
+  const { error } = await access.client.rpc(
+    reason ? "replace_block_person_with_reason" : "replace_block_person",
+    {
+      p_meeting: p.meetingId,
+      p_version: p.version,
+      p_assignment: p.assignmentId,
+      p_person: p.personId,
+      ...(reason ? { p_reason: reason } : {}),
+    },
   );
-  if (rejected) return await finishInForm(form, p.meetingId, rejected);
-  const { error } = await access.client.rpc("replace_block_person", {
-    p_meeting: p.meetingId,
-    p_version: p.version,
-    p_assignment: p.assignmentId,
-    p_person: p.personId,
-  });
   if (error)
     return await refused(form, p.meetingId, error, async () => {
       const read = await access.client.rpc("get_block_staffing", {
