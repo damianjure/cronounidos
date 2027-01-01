@@ -50,23 +50,27 @@ it("stays on the next meeting when everything is covered, as before", () => {
   expect(found?.staffing.missing).toEqual([]);
 });
 
-it("with nothing missing nearby, a vacancy further on is shown instead of hidden", () => {
+it("a post with nobody goes before one that waits for an answer in a nearer meeting", () => {
   const later = [{ id: "m4" }, { id: "m5" }, { id: "m6" }];
   const rows = [
     row("m1", "confirmed"),
-    row("m4", "pending"), // waiting, far ahead: it can wait
+    row("m2", "pending"), // waiting: the person answers, not the Responsable
     row("m5", "unavailable"),
     row("m6", null),
   ];
   expect(nextTeamStaffing(rows, TEAM, meetings, later)?.meetingId).toBe("m5");
-  // Something missing nearby still goes first.
-  expect(
-    nextTeamStaffing([...rows, row("m2", "pending")], TEAM, meetings, later)
-      ?.meetingId,
-  ).toBe("m2");
-  // And without a vacancy later, it stays on the next meeting, as before.
+  // With no vacancy anywhere, the nearest one that waits, as before.
   expect(
     nextTeamStaffing(rows.slice(0, 2), TEAM, meetings, later)?.meetingId,
+  ).toBe("m2");
+  // One that only waits and is further on does not take the next meeting's place.
+  expect(
+    nextTeamStaffing(
+      [row("m1", "confirmed"), row("m4", "pending")],
+      TEAM,
+      meetings,
+      later,
+    )?.meetingId,
   ).toBe("m1");
 });
 

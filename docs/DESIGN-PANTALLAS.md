@@ -996,7 +996,7 @@ Movido desde «Alcance y excepciones del Estándar».
 
 Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden una respuesta» reúne las invitaciones y los pedidos pendientes que la persona puede responder; cada pedido enlaza a su fila en «Me piden» (`/pedidos?ver=me-piden#pedido-<id>`). Para el Responsable, su asignación pendiente de esa reunión va antes de «Completar puestos», que vuelve cuando ya no ocupa «Ahora». El Pastor sin pedidos ve la próxima reunión visible. Se conservan los tokens `--emphasis-*` de Inicio. Orden derivado: el propietario debe confirmarlo.
 
-**Lo más cercano primero (propietario, 31/12/2026):** si al equipo le falta alguien en una reunión anterior a la del borrador que le pide puestos, «Ahora» muestra esa reunión y no el borrador. En la misma fecha va el borrador. Esperar una respuesta no cuenta como falta.
+**Lo más cercano primero (propietario, 31/12/2026):** si al equipo le falta alguien en una reunión anterior a la del borrador que le pide puestos, «Ahora» muestra esa reunión y no el borrador. En la misma fecha va el borrador. Esperar una respuesta no cuenta como falta: un puesto sin nadie va antes que uno que espera respuesta en una reunión más cercana.
 
 
 ### Mejoras visuales, etapa E3 (Inicio) — 07/12/2026

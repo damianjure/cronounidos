@@ -288,18 +288,37 @@ export async function loadHome(
           let staffingMeeting = nextMeeting as typeof nextMeeting | undefined;
           let steppedDown: SteppedDown = [];
           try {
-            const ahead = upcoming.data ?? [];
-            const read = await rpcOnce("coverage_matrix", {
-              p_org: access.orgId,
-              ...coverageRange(nextMeeting.date),
-            });
+            const near = upcoming.data ?? [];
+            const range = coverageRange(nextMeeting.date);
+            // The nearest four are the list of Inicio; a vacancy can be in any
+            // meeting the coverage reaches.
+            const [read, rest] = await Promise.all([
+              rpcOnce("coverage_matrix", { p_org: access.orgId, ...range }),
+              access.client
+                .from("meeting_list")
+                .select("id,title,date,status")
+                .eq("org_id", access.orgId)
+                .gte("date", range.p_from)
+                .lte("date", range.p_to)
+                .in("status", ["draft", "published"])
+                .order("date")
+                .order("start_local_time")
+                .order("id")
+                .limit(50),
+            ]);
+            const ahead = [
+              ...near,
+              ...(rest.data ?? []).filter(
+                (m) => !near.some((n) => n.id === m.id),
+              ),
+            ];
             const rows = matrixRows.safeParse(read.error ? null : read.data);
             if (rows.success) {
               const found = nextTeamStaffing(
                 rows.data,
                 firstResponsible.teamId,
-                ahead.slice(0, 4),
-                ahead.slice(4),
+                near,
+                ahead.slice(near.length),
               );
               if (found) {
                 staffing = found.staffing;

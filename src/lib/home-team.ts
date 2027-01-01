@@ -64,12 +64,11 @@ export function teamStaffing(
 }
 
 /**
- * The meeting the team card is about, among the upcoming ones in date order:
- * the first where the team has a required post still unconfirmed, so a later
- * vacancy is not hidden by a next meeting without the team's posts. With
- * nothing missing there, a post with nobody in a `later` meeting is shown, and
- * without one either it stays on the next meeting, as before; `null`
- * when that one has no required post of the team either.
+ * The meeting the team card is about, among the upcoming ones in date order
+ * (`meetings`, the nearest ones, and then `later`): the first with a required
+ * post that has nobody, which is what the Responsable can solve; without one,
+ * the first of the nearest that waits for an answer; and with nothing missing,
+ * the next meeting. `null` when that one has no required post of the team.
  */
 export function nextTeamStaffing(
   rows: MatrixRow[],
@@ -77,16 +76,21 @@ export function nextTeamStaffing(
   meetings: { id: string }[],
   later: { id: string }[] = [],
 ) {
-  for (const meeting of meetings) {
-    const staffing = teamStaffing(rows, teamId, meeting.id);
-    if (staffing && staffing.missing.length > 0)
-      return { meetingId: meeting.id, staffing };
-  }
-  for (const meeting of later) {
-    const staffing = teamStaffing(rows, teamId, meeting.id);
-    if (staffing && staffing.vacant.length > 0)
-      return { meetingId: meeting.id, staffing };
-  }
+  const first = (
+    among: { id: string }[],
+    lacks: (s: NonNullable<ReturnType<typeof teamStaffing>>) => boolean,
+  ) => {
+    for (const meeting of among) {
+      const staffing = teamStaffing(rows, teamId, meeting.id);
+      if (staffing && lacks(staffing))
+        return { meetingId: meeting.id, staffing };
+    }
+    return null;
+  };
+  const found =
+    first([...meetings, ...later], (s) => s.vacant.length > 0) ??
+    first(meetings, (s) => s.missing.length > 0);
+  if (found) return found;
   const next = meetings[0];
   if (!next) return null;
   const staffing = teamStaffing(rows, teamId, next.id);
