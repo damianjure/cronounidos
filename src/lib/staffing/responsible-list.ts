@@ -107,9 +107,3 @@ export function toggleResponsible(
     ],
   };
 }
-
-/** «Invitado» and «Crear persona» only exist once something is typed. */
-export function typedActions(query: string, canCreatePerson: boolean) {
-  const typed = query.trim().length > 0;
-  return { guest: typed, create: typed && canCreatePerson };
-}

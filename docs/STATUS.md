@@ -29,6 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Sumar a alguien sin cuenta a una actividad, siempre a la vista** (sin migraciones ni permisos nuevos): en «Personas» de la actividad, solo por esa vez o guardándolo en el directorio. Falta un celular real.
 - **31/12 · Tarjeta de faltantes del editor, sin textos cortados en el celular** (sin migraciones ni permisos; C164): «No impiden publicar» va debajo del título. Falta un celular real.
 - **31/12 · Guía del Responsable y reuniones finalizadas en Contenidos** (copia local, pendiente de publicación): la guía de escritorio señala dónde elegir la reunión y continúa al asignar. Contenidos muestra las reuniones finalizadas en «Pasadas», incluso si se cerraron antes de la fecha.
 - **31/12 · Tiempos de las animaciones elegidos por el propietario** (sin migraciones ni permisos): hojas, modales, menús y pliegues entran y salen con movimiento; En vivo no cambia. Falta un iPhone y un Android reales.

@@ -10,7 +10,6 @@ import { assignList } from "@/lib/staffing/assign-list";
 import {
   responsibleGroups,
   toggleResponsible,
-  typedActions,
   type PickerData,
 } from "@/lib/staffing/responsible-list";
 
@@ -122,12 +121,6 @@ it("one tap adds, another removes, and a saved one comes back as it was", () => 
   );
 });
 
-it("offers guest and create only while typing, create only with permission", () => {
-  expect(typedActions("", true)).toEqual({ guest: false, create: false });
-  expect(typedActions("Zoe", false)).toEqual({ guest: true, create: false });
-  expect(typedActions("Zoe", true)).toEqual({ guest: true, create: true });
-});
-
 it("lists people without typing and without an add button", () => {
   const html = renderToStaticMarkup(
     createElement(ResponsiblePicker, {
@@ -142,13 +135,14 @@ it("lists people without typing and without an add button", () => {
       canCreatePerson: false,
       disabled: false,
       onToggle: () => {},
-      onGuest: () => {},
+      onGuest: () => true,
       onCreatePerson: async () => true,
     }),
   );
   expect(html).toContain('aria-pressed="true"');
   expect(html).toContain("Ana Ficticia");
   expect(html).toContain("Todos");
-  expect(html).not.toContain("como invitado");
+  // Owner, 31/12/2026: adding someone without an account is always in sight.
+  expect(html).toContain("Sumar a alguien sin cuenta");
   expect(html).not.toContain("Agregar responsable");
 });

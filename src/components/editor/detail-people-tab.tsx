@@ -17,6 +17,7 @@ import {
   toggleResponsible,
   type PickerData,
 } from "@/lib/staffing/responsible-list";
+import { AddWithoutAccount } from "./add-without-account";
 import { QuickPersonForm, ResponsiblePicker } from "./responsible-picker";
 import type { useDetailResponsibles } from "./use-detail-responsibles";
 
@@ -91,6 +92,34 @@ export function DetailPeopleTab({
     people
       .filter((p) => !hiddenIds.has(p.id))
       .map((p) => ({ ...p, name: p.name + (suffixes.get(p.id) ?? "") }));
+  const addProps = {
+    canCreatePerson,
+    disabled: busy,
+    onGuest: (name: string) => {
+      const added = addGuest(active.guests, name, "");
+      if (added.ok) edit({ guests: added.guests });
+      else
+        setError(
+          added.reason === "full"
+            ? "Una actividad admite hasta 20 invitados."
+            : "Ese invitado ya está en la actividad.",
+        );
+      return added.ok;
+    },
+    onCreatePerson: async (firstName: string, lastName: string) => {
+      const created = await createPerson(firstName, lastName, team || null);
+      if (!created) return false;
+      edit({
+        responsibles: toggleResponsible(
+          active.responsibles,
+          created.personId,
+          team,
+        ).responsibles,
+      });
+      announce(`${created.name} quedó en el directorio y como responsable.`);
+      return true;
+    },
+  };
   const picker = (
     <ResponsiblePicker
       key={listKey}
@@ -110,32 +139,9 @@ export function DetailPeopleTab({
       day={snapshot.metadata.date}
       unavailable={unavailable}
       selected={chosen}
-      canCreatePerson={canCreatePerson}
-      disabled={busy}
       onToggle={(id) => void toggle(id)}
-      onGuest={(name) => {
-        const added = addGuest(active.guests, name, "");
-        if (added.ok) edit({ guests: added.guests });
-        else
-          setError(
-            added.reason === "full"
-              ? "Una actividad admite hasta 20 invitados."
-              : "Ese invitado ya está en la actividad.",
-          );
-      }}
-      onCreatePerson={async (firstName, lastName) => {
-        const created = await createPerson(firstName, lastName, team || null);
-        if (!created) return false;
-        edit({
-          responsibles: toggleResponsible(
-            active.responsibles,
-            created.personId,
-            team,
-          ).responsibles,
-        });
-        announce(`${created.name} quedó en el directorio y como responsable.`);
-        return true;
-      }}
+      offerAdd={!ownPosts}
+      {...addProps}
     />
   );
   return (
@@ -206,30 +212,13 @@ export function DetailPeopleTab({
               }}
             />
           ) : (
-            <div className="selection-row" key={`guest-${index}-${g.name}`}>
+            <div className="guest-row" key={`guest-${index}-${g.name}`}>
               <span>
-                {g.name}
+                <strong>{g.name}</strong>
                 <small>
                   <span className="guest-tag">Invitado</span> · Solo esta
-                  actividad, sin confirmación
+                  actividad. Avisale vos.
                 </small>
-                <input
-                  className="guest-role"
-                  aria-label={`Función de ${g.name}`}
-                  placeholder="Función (ej.: Expositora)"
-                  maxLength={80}
-                  value={g.role}
-                  disabled={busy}
-                  onChange={(e) =>
-                    edit({
-                      guests: active.guests.map((guest, i) =>
-                        i === index
-                          ? { ...guest, role: e.target.value }
-                          : guest,
-                      ),
-                    })
-                  }
-                />
               </span>
               <button
                 type="button"
@@ -244,25 +233,42 @@ export function DetailPeopleTab({
               >
                 <Trash2 size={16} />
               </button>
+              <input
+                aria-label={`Función de ${g.name}`}
+                placeholder="Función (ej.: Expositora)"
+                maxLength={80}
+                value={g.role}
+                disabled={busy}
+                onChange={(e) =>
+                  edit({
+                    guests: active.guests.map((guest, i) =>
+                      i === index ? { ...guest, role: e.target.value } : guest,
+                    ),
+                  })
+                }
+              />
               {canCreatePerson && (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="text"
                   disabled={busy}
-                  aria-label={`Pasar ${g.name} a persona del directorio`}
+                  aria-label={`Guardar en el directorio a ${g.name}`}
                   onClick={() => setConverting(index)}
                 >
-                  Pasar a persona
+                  Guardar en el directorio
                 </Button>
               )}
             </div>
           ),
         )}
         {ownPosts ? (
-          <details className="conduct-picker">
-            <summary>Elegir quién conduce</summary>
-            {picker}
-          </details>
+          <>
+            <details className="conduct-picker">
+              <summary>Elegir quién conduce</summary>
+              {picker}
+            </details>
+            <AddWithoutAccount key={listKey} {...addProps} />
+          </>
         ) : (
           picker
         )}
