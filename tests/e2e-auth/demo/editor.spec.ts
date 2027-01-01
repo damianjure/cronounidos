@@ -14,6 +14,34 @@ test.beforeEach(async ({ page }) => {
     page.getByText("Demostración con datos ficticios", { exact: true }),
   ).toBeVisible();
 });
+test("the whole name opens the activity; the duration keeps 44px above it", async ({
+  page,
+}) => {
+  const rows = page.locator(".editor-timeline .editor-block");
+  await expect(rows.first()).toContainText("Prueba de sonido");
+  const answers = await rows.evaluateAll((items) =>
+    items.flatMap((row) => {
+      const duration = row.querySelector("button.duration-field");
+      const name = row.querySelector(".block-name-line strong");
+      if (!duration || !name) return [];
+      row.scrollIntoView({ block: "center" });
+      const button = duration.getBoundingClientRect();
+      const x = button.left + button.width / 2;
+      const at = (y: number) =>
+        document.elementFromPoint(x, y)?.closest("button");
+      let height = 0;
+      for (let y = button.top + 0.5; y < button.bottom; y++)
+        if (at(y) === duration) height++;
+      const top = name.getBoundingClientRect().top;
+      return [
+        { nameTop: at(top + 1)?.className, durationHeight: Math.round(height) },
+      ];
+    }),
+  );
+  expect(answers.length).toBeGreaterThan(1);
+  for (const answer of answers)
+    expect(answer).toEqual({ nameTop: "block-select", durationHeight: 44 });
+});
 test("reordenar con botones recalcula y rollback restaura orden previo", async ({
   page,
 }) => {
