@@ -24,7 +24,6 @@
 .main .team-fold > summary { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 60px; }
 .main .team-fold > summary::after { grid-column: 3; grid-row: 1; }
 .vista-personas-reunion .team-fold > summary .st { white-space: nowrap; }
-.team-fold .team-tone-pill { justify-self: start; margin-inline-start: calc(-1 * var(--space-compact)); padding: 0 var(--space-3); font-size: var(--text-md); line-height: var(--leading-pill); }
 .team-fold .place-text { gap: var(--space-compact); }
 .main .vista-personas-reunion .fold-row > .fold-body { grid-template-columns: minmax(0, 1fr); }
 .vista-personas-reunion .fold-row :is(.button, select) { max-width: 100%; min-width: 0; }
@@ -102,17 +101,7 @@
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
 }
-:where(.main:not(:has([data-force-dark])) :is(.panel, .home-next, .account-card, .account-cover)) h2,
-:where(dialog, .confirm-dialog, .team-request-dialog, .detail-sheet) h2,
-.panel .section-title > h2,
-.panel > h3:first-child,
-.panel > :first-child > h3:first-child,
-.account-card > h3:first-child,
-.home-step h3,
-.home-card-head h3,
-.request-card-head h3,
-.invitation-card h3,
-.directory-team-card > h3 {
+:where(.main:not(:has([data-force-dark])) :is(.panel, .home-next, .account-card, .account-cover)) h2, :where(dialog, .confirm-dialog, .team-request-dialog, .detail-sheet) h2, .panel .section-title > h2, .panel > h3:first-child, .panel > :first-child > h3:first-child, .account-card > h3:first-child, .home-step h3, .home-card-head h3, .request-card-head h3, .invitation-card h3 {
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
 }

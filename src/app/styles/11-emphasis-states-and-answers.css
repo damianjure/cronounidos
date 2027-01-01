@@ -46,7 +46,6 @@
   color: var(--emphasis-btn-fg);
   border-color: var(--emphasis-btn-bg);
 }
-.home-next-focus .home-card-issues { border-top-color: var(--emphasis-muted); }
 .home-next-focus .home-todo li { border-top-color: color-mix(in srgb, var(--emphasis-fg) 25%, transparent); }
 .live-message-banner {
   background: var(--emphasis-bg);
@@ -163,11 +162,7 @@
 /* Title link of the next-meeting card: a 44px touch target (F9-11). */
 .home-card-head h3 a { display: inline-flex; align-items: center; min-height: 44px; }
 /* /personas: person and team-member links are 44px tall (F9-11). */
-a.directory-person-link,
 .directory-team-member a { display: inline-flex; align-items: center; min-height: 44px; }
-.home-meeting-item { display: flex; align-items: center; gap: var(--space-3); }
-.home-card-issues { border-top: 1px solid var(--line); padding-top: var(--space-3); }
-.home-card-issues h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
 
 /* Línea de tiempo: nodo con ícono, pestañas segmentadas y notas dirigidas (2A–2C). */
 .meeting-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
@@ -177,8 +172,6 @@ a.directory-person-link,
 .note-box .st { margin-bottom: var(--space-1); }
 .note-box .button-text { display: inline-flex; align-items: center; min-height: 44px; }
 .view-tasks summary .attention { display: inline-flex; vertical-align: -3px; margin-right: var(--space-1); color: var(--status-yellow); }
-
-.home-step-rule { border: 0; border-top: 1px solid color-mix(in srgb, var(--emphasis-fg) 25%, transparent); margin: var(--space-2) 0; width: 100%; }
 .home-step-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .home-step-actions > * { flex: 1; min-height: 44px; justify-content: center; }
 .home-step .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
@@ -245,16 +238,6 @@ a.directory-person-link,
   flex-wrap: wrap;
   gap: var(--space-3);
 }
-/* R-8: every row of «Más acciones» wears the same outlined control. */
-.live-more-content > details > summary {
-  padding: 0 var(--space-4);
-  border: 1px solid var(--control);
-  border-radius: var(--radius);
-}
-.live-more-content > button {
-  width: 100%;
-}
-
 
 /* E19: «Agregar aquí» between activities and swipe-to-delete. */
 .editor-block .swipe-actions {
@@ -278,7 +261,6 @@ a.directory-person-link,
   border-color: var(--danger);
   color: var(--panel);
 }
-
 
 /* ConfirmForm wraps its controls in a fieldset to disable them before
    hydration; the box itself must not show. */
@@ -324,9 +306,6 @@ a.directory-person-link,
 /* Cobertura: pestañas y navegación del mes (una sola pantalla). */
 .coverage-month-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-3); }
 .coverage-month-nav .coverage-month { margin: 0; flex: 1; text-align: center; }
-.coverage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
-.coverage-summary strong { font-size: var(--text-coverage-total); }
-.coverage-summary-facts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .coverage-how { margin-block: var(--space-4); }
 .coverage-how summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 
@@ -344,18 +323,6 @@ a.directory-person-link,
 }
 .account-details[open] > summary {
   margin-bottom: var(--space-3);
-}
-
-
-/* Inicio: only the next meeting gets a box; the rest of the screen is flat
-   sections separated by a line, so the eye has one place to start. */
-.panel.home-flat {
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-  padding-inline: 0;
 }
 
 /* Details: balanced card titles, the kicker as a quiet line instead of a
@@ -391,9 +358,6 @@ a.directory-person-link,
 .main .answer-stack > form:not(.answer-stack) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; }
 .main .answer-stack .button { width: 100%; min-height: 44px; justify-content: center; }
 .main .answer-stack > .overflow-menu { justify-self: end; }
-.main .avisos-requests { margin-block: var(--space-4); }
-.main .avisos-requests > h2 { margin: 0 0 var(--space-2); }
-.main .avisos-requests > .tap-list { margin: 0; }
 .main .invitation-offers form.answer-stack, .main .rehearsal-invite form.answer-stack { margin-top: var(--space-3); }
 
 /* A standalone action above a panel keeps a gap, so the two never touch. */
@@ -420,5 +384,4 @@ a.directory-person-link,
 .person-actions > details[open] {
   order: 2;
 }
-
 

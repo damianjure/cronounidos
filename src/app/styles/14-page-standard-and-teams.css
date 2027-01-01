@@ -5,8 +5,6 @@
   margin-bottom: var(--space-3);
 }
 
-
-
 .main.estandar h1 {
   margin: 0;
   overflow-wrap: normal;
@@ -33,7 +31,6 @@
   color: var(--text);
 }
 
-
 .main.estandar h3,
 .main.estandar .item-title {
   line-height: var(--leading-snug);
@@ -57,7 +54,6 @@
   margin-bottom: var(--space-4);
 }
 
-
 .main.estandar .page-help {
   margin-block: var(--space-2);
 }
@@ -72,7 +68,6 @@
 .main.estandar .page-heading .directory-add {
   margin-top: 0;
 }
-
 
 .main.estandar .directory-bar .directory-search {
   flex: 1 1 100%;
@@ -143,12 +138,6 @@
   /* Wrap between words only: «diciembre» is never cut mid-word. */
   overflow-wrap: normal;
   hyphens: manual;
-}
-
-
-
-@media (max-width: 700px) {
-
 }
 
 /* Vertical rhythm between blocks (DESIGN.md «Estándar de pantalla»): 8 between
@@ -231,7 +220,7 @@
    a heading or a strip (16), measured with scripts/medir-estandar.mjs. */
 .main.estandar
   > :is(.section-tabs, .view-tabs, .filter-pills, .notice-filters)
-  + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel, .page-heading, .page-action, h2, .note-cards, .request-cards) {
+  + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel, .page-heading, .page-action, h2, .request-cards) {
   margin-top: var(--space-4);
 }
 
@@ -401,7 +390,6 @@ details > form .button {
 .team-members .member-ask .page-help {
   margin: 0;
 }
-
 
 /* 03/12/2026: person sheet · «Avanzado» fields and buttons never stick. */
 .personas-advanced h3 { margin-block: var(--space-6) var(--space-2); }

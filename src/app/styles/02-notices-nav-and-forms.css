@@ -319,25 +319,6 @@ form.auth-form {
 .placeholder svg {
   color: var(--accent);
 }
-.more-links {
-  display: grid;
-  gap: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-.more-links a {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--line);
-}
-.more-links a:first-child {
-  border-top: 0;
-}
 .visually-hidden,
 .sr-only {
   position: absolute;
@@ -396,19 +377,6 @@ form.auth-form {
   .sidebar nav a[aria-current="page"] {
     background: var(--sidebar-active-bg);
     color: var(--sidebar-active-fg);
-  }
-  .sidebar-footer {
-    margin-top: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    font-size: var(--text-xs);
-    color: var(--sidebar-footer);
-  }
-  .sidebar-footer a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
   }
   .shell:not([data-preview="mobile"]) .bottom-nav {
     display: none;

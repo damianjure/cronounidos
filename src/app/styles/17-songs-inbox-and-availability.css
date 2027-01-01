@@ -134,8 +134,6 @@
   .main .catalog-add > summary:active { scale: none; }
 }
 .main .catalog-view { margin-top: var(--space-4); }
-/* «Próximas · Con faltantes · Pasadas»: boxed in the accent like the other tabs. */
-.main .catalog-view .enlaces-filter a[aria-current="true"] { background: var(--panel); color: var(--text); border-color: var(--accent); }
 /* Mi cuenta (15/12/2026): each sheet is as tall as what it holds. */
 .detail-sheet.account-sheet { height: fit-content; }
 .account-sheet form > button[type="submit"] { position: sticky; bottom: 0; width: 100%; margin-top: var(--space-4); }
@@ -188,7 +186,7 @@
    only what opens inside a screen is added: fold contents fade in (opacity only, 150 ms, once);
    nothing moves under the finger. Not in En vivo, not in matrices or tables. */
 @keyframes fade-in { from { opacity: 0; } }
-details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *) > :not(summary) {
+details[open]:not(.overflow-menu, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *) > :not(summary) {
   animation: fade-in var(--duration-fade) var(--ease-out) backwards;
 }
 .editor-save-state { transition: color var(--duration-saved) var(--ease-out); }

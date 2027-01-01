@@ -218,9 +218,6 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-regular);
 }
-.home-empty-line {
-  margin-top: var(--space-4);
-}
 
 /* ---- Wireframes: desktop ---- */
 .topbar-crumbs {
@@ -369,8 +366,6 @@
     flex-wrap: wrap;
   }
 }
-@media (max-width: 700px) {
-}
 /* Editor: compact heading and tabs, so the list starts higher. */
 @media (max-width: 700px) {
   .editor-mobile-heading {
@@ -384,20 +379,4 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
-.more-account {
-  margin-block: var(--space-4) var(--space-2);
-  font-size: var(--text-sm);
-}
-.home-fold {
-  padding-block: 0;
-}
-.home-fold h2 {
-  margin: 0;
-}
-.home-fold details[open] > summary {
-  margin-bottom: var(--space-2);
-}
-.home-fold details[open] {
-  padding-bottom: var(--space-4);
 }

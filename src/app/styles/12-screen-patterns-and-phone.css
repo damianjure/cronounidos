@@ -1,14 +1,7 @@
 /* Shared screen patterns (DESIGN.md · «Patrones de pantalla»). Change them here
    and every list reads the same way.
-   .item-head: item title on the left, its state chip on the right.
    .meta-line: secondary data under a title, 14px muted.
    .quote-block: a reply or note that belongs to the item above it. */
-.item-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
 .item-title {
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
@@ -49,33 +42,6 @@
 /* An action that closes a list sits 16px under it. */
 .list-action {
   margin-top: var(--space-4);
-}
-/* A link inside a screen header hangs 16px under its subtitle. */
-.heading-link {
-  margin-top: var(--space-4);
-}
-/* Inicio: «Áreas» is a section, not another boxed block: no rule, 48 above. */
-.panel.home-flat.home-areas {
-  border-top: 0;
-  padding-top: var(--space-7);
-}
-.home-areas h2 {
-  margin-bottom: var(--space-3);
-}
-/* Cobertura: the main figure spans the row; the rest sit in a 2-column grid. */
-.coverage-stats > .coverage-stat-main { grid-column: 1 / -1; }
-.coverage-stats > div[data-alert="true"] dt { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--coverage-red-fg); font-weight: var(--weight-strong); }
-
-/* A list of items with a head (title + state chip): 16 inside each item, and the
-   panel's own padding frames the first and the last. */
-.member-list:has(.item-head) > li {
-  padding-block: var(--space-4);
-}
-.member-list:has(.item-head) > li:first-child {
-  padding-top: 0;
-}
-.member-list:has(.item-head) > li:last-child {
-  padding-bottom: 0;
 }
 /* Bandeja › Responder: several posts of one meeting, each with its buttons. */
 .bandeja-turn .member-list > li {
@@ -182,19 +148,10 @@
 .tarjeta-note-form { margin-top: var(--space-2); }
 .tarjeta-note-form > summary { min-height: 44px; display: flex; align-items: center; }
 
-
 /* Enlaces y Contenidos (paso 6): pestañas, filtro y renglones por reunión. */
-.enlaces-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2); }
-.enlaces-filter a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text); text-decoration: none; }
-.enlaces-filter a[aria-current="true"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: var(--weight-strong); }
 .enlaces-list { list-style: none; padding: 0; margin: 0; }
-.enlaces-meeting-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: var(--weight-strong); }
-.enlaces-date { color: var(--accent); text-transform: uppercase; font-size: var(--text-sm); }
-.enlaces-pill { font-size: var(--text-sm); padding: var(--space-compact) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--muted); font-weight: var(--weight-regular); }
-.enlaces-missing { color: var(--coverage-yellow-fg); background: var(--coverage-yellow-bg); border: 1px dashed var(--warning-line); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); font-weight: var(--weight-strong); }
 .enlaces-blocks { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
 .enlaces-month { font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-block: var(--space-4) var(--space-2); }
-.enlaces-usage { margin-block: 0; }
 .enlaces-paste { margin-block: var(--space-2); }
 
 /* Reunión por momento (paso 11): encabezado común, momentos y puertas. */
@@ -229,18 +186,7 @@
 .agenda-ready-bar { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--wash); overflow: hidden; }
 .agenda-ready-bar > span { display: block; height: 100%; background: var(--accent); }
 .agenda-ready .muted { white-space: nowrap; }
-/* The colour of the kind lives only on the node (one table, one variable). */
-.reunion-sub { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.reunion-sub a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text); text-decoration: none; }
-.reunion-sub a[aria-current="page"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: var(--weight-strong); }
-.reunion-section { margin-block: var(--space-4); }
 .reunion-kicker { font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-block: 0 var(--space-2); }
-.reunion-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; padding: var(--space-3) var(--space-4); margin-bottom: var(--space-2); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--text); text-decoration: none; }
-.reunion-row small { display: block; color: var(--muted); }
-.reunion-go { color: var(--accent); }
-.reunion-now { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius-card); }
-.reunion-now small { display: block; color: var(--muted); }
-.reunion-next { margin-block: 0 var(--space-3); }
 .reunion-observe { display: flex; margin-top: var(--space-3); justify-content: center; }
 .reunion-hint { margin-top: var(--space-2); font-size: var(--text-sm); }
 
@@ -303,11 +249,6 @@
 .status-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; }
 .status-action { flex: none; white-space: nowrap; font-weight: var(--weight-strong); color: var(--accent); }
 .status-item small { display: block; color: var(--muted); font-size: var(--text-sm); }
-.people-list { margin-bottom: var(--space-3); }
-.people-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding-block: var(--space-2); }
-.people-row + .people-row { border-top: 1px solid var(--line); }
-.people-assign { min-height: 44px; }
-.people-add { width: 100%; }
 
 /* Fase 3: canciones de un bloque con su voz principal (acordeón en la fila). */
 .editor-block .block-songs {
@@ -392,11 +333,7 @@
 .account-sheet .settings-row { margin-block: var(--space-3); }
 
 /* Entre equipos (pantallas 10 y 11): carpetas en pastillas, notas con borde, pedidos con ficha de fecha. */
-.note-cards, .request-cards { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
-.note-cards .note-card { align-items: stretch; text-align: left; width: 100%; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--text); text-decoration: none; }
-.note-cards .note-card-head { display: flex; justify-content: space-between; gap: var(--space-2); color: var(--muted); font-size: var(--text-sm); }
-.note-card-body { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
-.note-card-foot { color: var(--muted); font-size: var(--text-sm); }
+.request-cards { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
 .request-item { padding: var(--space-3) var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); display: flex; flex-direction: column; gap: var(--space-3); }
 .request-item-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .request-item-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
@@ -492,15 +429,9 @@
 .notice-group { margin-bottom: var(--space-4); }
 .notice-group > h2 { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); margin-bottom: var(--space-2); }
 .notice-group > h2 > span { font-weight: var(--weight-regular); }
-.notice-group .notice-list { margin-top: var(--space-3); }
 /* Needs attention (owner, 10/12/2026): the whole card outlined in the accent,
    2 px drawn as the 1 px border plus a 1 px inner ring so nothing moves; no
    side bar. It goes away once the card is read or answered (DESIGN.md › Estado). */
-.notice-item.notice-decide,
-.main.estandar .notice-item.notice-decide,
-.notice-item.unread,
-.main.estandar .notice-item.unread,
-.note-cards .note-card[data-unread],
 .panel[data-attention],
 .main.estandar .panel[data-attention],
 .request-item[data-attention] {

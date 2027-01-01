@@ -2,7 +2,7 @@
    Shared pieces, chosen by attribute: [data-desk-heading] on the page heading,
    .work-desk around the columns and .work-pane on each one. A phone draws none
    of it: the wrappers do not exist there. */
-.work-desk, .work-desk-body { display: contents; }
+.work-desk { display: contents; }
 .wide-only { display: none; }
 
 @media (min-width: 1024px) {

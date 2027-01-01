@@ -646,17 +646,14 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 | Clase | Qué es | Dónde se usa |
 |---|---|---|
 | `.page-heading` | Cabecera: `h1` + bajada de 14 px + acción opcional | Todas las pantallas |
-| `.heading-link` | Enlace que cuelga 16 px bajo la bajada | Calendario → matriz de cobertura |
 | `.section-heading` | `h2` de sección dentro de una pantalla (32 arriba, 12 abajo) | Mi área (reunión elegida) |
-| `.item-head` | Título del ítem a la izquierda, chip de estado a la derecha | Ensayos |
 | `.item-title` | Título de un ítem de lista: 16/600, sea cual sea su nivel de encabezado (`h2` bajo el `h1`, sin saltar niveles) | Pedidos |
 | `.meta-line` | Datos secundarios bajo un título, 14 px muted | Pedidos, Ensayos |
 | `.quote-block` / `.quote-block-author` | Respuesta o nota que pertenece al ítem de arriba (filete de 2 px) | Pedidos |
 | `.list-action` | Acción que cierra una lista, 16 px debajo | Inicio → «Agregar a mi calendario» |
-| `.consult-actions` + `.consult-share` + `.consult-more` | Dos acciones principales a la vista y «···» con el resto | Ver cronograma |
+| `.consult-share` + `.consult-more` | Dos acciones principales a la vista y «···» con el resto | Ver cronograma |
 | `.admin-tabs` | Pestañas en una fila que se desliza; la actual se centra sola (`ScrollCurrentIntoView`) | Administración |
 | `.editor-insert-row button` | «+» de 24 px con zona táctil de todo el ancho de la fila y 32 px de alto (el hueco de 32 px entre filas; excepción a los 44 px: uno de 44 px solo cabe pisando a las filas vecinas, que era el defecto) | Editor |
-| `.coverage-stat-main` | Dato principal a ancho completo; el resto en grilla de 2 | Matriz de cobertura |
 
 **Jerarquía por pantalla** (qué manda y qué acompaña):
 

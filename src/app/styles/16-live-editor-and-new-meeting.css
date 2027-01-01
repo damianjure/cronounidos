@@ -44,12 +44,10 @@
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters { display: flex; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters > summary { min-height: 44px; flex: 1; }
 
-
 /* Reuniones › Lista (11/12/2026, propuesta A): la leyenda de los puntos vive en
    un «ⓘ» junto a Próximas/Historial; las caras llevan el punto en la esquina
    (antes cada cara heredaba el relleno y la línea de `.member-list li`); la
    tarjeta ya no lleva el punto de estado a la izquierda: lo dice la píldora. */
-.schedule-periods-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .schedule-list > li[data-state] { padding-left: 0; }
 .schedule-list > li[data-state]::before { content: none; }
 

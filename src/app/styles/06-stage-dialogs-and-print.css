@@ -139,8 +139,7 @@
   }
 }
 
-/* Inicio: asignaciones para responder con acción directa. */
-.consult-actions { align-items: flex-start; }
+/* Inicio: the next meeting, solid in the accent. */
 .home-next {
   margin: 0 0 var(--space-4);
   padding: var(--space-3);
@@ -180,7 +179,6 @@
 /* La pista se ve aunque no haya relleno todavía. */
 .home-progress { background: color-mix(in srgb, currentColor 22%, transparent); }
 .home-next-areas { display: flex; justify-content: space-between; gap: var(--space-2); }
-.home-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .home-todo { list-style: none; margin: 0; padding: 0; }
 .home-todo li {
   display: grid;
@@ -211,20 +209,6 @@
   align-items: center;
   gap: var(--space-2);
   margin-left: auto;
-}
-.notice-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-.notice-item {
-  display: grid;
-  gap: var(--space-2);
-}
-.notice-item h2 {
-  font-size: var(--text-md);
 }
 .reason-input {
   width: 100%;
