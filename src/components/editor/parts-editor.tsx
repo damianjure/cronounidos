@@ -42,7 +42,7 @@ export function PredefinedBlockMenu({
         <option value="">Actividad predefinida…</option>
         {PREDEFINED_BLOCKS.map((b) => (
           <option key={b.key} value={b.key}>
-            {b.name} · {b.visibility === "public" ? "público" : "interno"}
+            {b.name}
           </option>
         ))}
         {templates.map((t) => (

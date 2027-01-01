@@ -374,7 +374,6 @@ export function SortableBlock({
               )}
             </>
           )}
-          {block.visibility === "internal" ? " · Interna" : ""}
         </small>
         {block.resourceIds.length > 0 && (
           <small>

@@ -87,7 +87,7 @@ it("free time has no people line, only «Sin actividad»", () => {
   expect(html).toContain("Sin actividad");
   expect(html).not.toContain("Sin responsable");
 });
-it("parallel activities and Interna are kept before the names", () => {
+it("parallel activities are kept before the names, and what the public agenda hides is not marked", () => {
   const sub = {
     clientKey: uid(200),
     title: "Sonido",
@@ -107,7 +107,7 @@ it("parallel activities and Interna are kept before the names", () => {
     }),
   );
   expect(html).toContain("1 en simultáneo");
-  expect(html).toContain("Interna");
+  expect(html).not.toContain("Interna");
   expect(names(html)).toBe("Ana M.");
 });
 it("an unknown person does not break the row", () => {

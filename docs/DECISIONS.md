@@ -2031,3 +2031,11 @@ Quedan como están:
 La de C8 reemplaza la del 25/11/2026 («lo propio primero»), que nunca se construyó para otras fechas.
 
 Para más adelante: la portada de `unidos.digital` para Media US y los avisos por WhatsApp (C106), que se investigan otro día con más proveedores que Brevo.
+
+## Agenda pública: se elige al publicar — 31/12/2026
+
+Decisión del propietario, sobre boceto: lo que se ve afuera se elige una sola vez, al publicar, y no en cada actividad. Se puede no publicar en la agenda, escribir cómo se lee cada actividad, sumar renglones propios y guardar todo como plantilla de la iglesia, que se cambia en Administración.
+
+- Una actividad que no está en la plantilla queda oculta hasta que alguien la elija.
+- Guarda la plantilla quien puede publicar o administrar.
+- Reemplaza la frase de la confirmación de publicar (E12 T6) y el campo «Visibilidad» de la actividad. El dato `visibility` sigue siendo el que manda.

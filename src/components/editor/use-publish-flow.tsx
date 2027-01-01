@@ -1,7 +1,11 @@
 "use client";
 import { useState } from "react";
+import { toast } from "sonner";
 import type { useConfirm } from "@/components/ui/confirm-dialog";
-import { loadPublishCheck } from "@/app/(interno)/cronograma/actions";
+import {
+  loadPublishCheck,
+  savePublicAgendaTemplate,
+} from "@/app/(interno)/cronograma/actions";
 import { blocksToComplete } from "@/lib/editor/completion";
 import { diffBlocks } from "@/lib/editor/block-diff";
 import {
@@ -12,12 +16,19 @@ import {
   publishTitle,
   withoutResponsibleLine,
 } from "@/lib/editor/publish-preview";
-import type { EditorSnapshot } from "@/lib/editor/model";
+import { plannedTimes, type EditorSnapshot } from "@/lib/editor/model";
+import {
+  rememberedTemplate,
+  startingChoice,
+  withAgendaChoice,
+} from "@/lib/editor/public-agenda";
+import { PublicAgendaStep, type AgendaAnswer } from "./public-agenda-step";
 
 /** «Publicar»: what it says before, the question and the publication itself. */
 export function usePublishFlow({
   snapshot,
   demo,
+  hasAgenda,
   coveredByWorship,
   confirm,
   persist,
@@ -25,6 +36,8 @@ export function usePublishFlow({
 }: {
   snapshot: EditorSnapshot;
   demo: boolean;
+  /** A main meeting: rehearsals and parallel programs have no public agenda. */
+  hasAgenda: boolean;
   coveredByWorship: (block: { blockTypeId: string | null }) => boolean;
   confirm: ReturnType<typeof useConfirm>[1];
   persist: (
@@ -67,7 +80,7 @@ export function usePublishFlow({
     // EDIT-13: both reads travel in one call and run together there.
     // Without a connection the call rejects instead of answering.
     const reads = demo
-      ? { preview: null, published: null }
+      ? { preview: null, published: null, template: null }
       : await loadPublishCheck(current.meetingId).catch(
           () => "unreachable" as const,
         );
@@ -75,7 +88,7 @@ export function usePublishFlow({
       if (await confirm(connectionRetry)) await askPublish();
       return;
     }
-    const { preview, published } = reads;
+    const { preview, published, template } = reads;
     const move =
       published?.ok &&
       published.date &&
@@ -135,6 +148,29 @@ export function usePublishFlow({
           );
       }
     }
+    const saved = template?.ok ? template.template : null;
+    const agenda: { answer: AgendaAnswer } | null =
+      hasAgenda && template
+        ? {
+            answer: {
+              choice: startingChoice(
+                current.blocks,
+                current.metadata.publicLines ?? [],
+                // Unread, it counts as one that knows nothing: all hidden.
+                template.ok ? saved : { on: true, items: [], lines: [] },
+                firstPublish
+                  ? null
+                  : new Set(
+                      published?.ok
+                        ? published.blocks.map((b) => b.clientKey)
+                        : [],
+                    ),
+              ),
+              remember: false,
+            },
+          }
+        : null;
+    const times = plannedTimes(current.metadata, current.blocks);
     if (
       await confirm(
         demo
@@ -163,7 +199,28 @@ export function usePublishFlow({
                   ))}
                 </>
               ),
-              body: changesTable,
+              body: agenda ? (
+                <>
+                  <PublicAgendaStep
+                    initial={agenda.answer.choice}
+                    start={current.metadata.startLocalTime}
+                    times={Object.fromEntries(
+                      current.blocks.map((b, i) => [
+                        b.clientKey,
+                        times[i].label,
+                      ]),
+                    )}
+                    hasTemplate={!!saved}
+                    unreadTemplate={!template?.ok}
+                    onChange={(answer) => {
+                      agenda.answer = answer;
+                    }}
+                  />
+                  {changesTable}
+                </>
+              ) : (
+                changesTable
+              ),
               confirmLabel:
                 notice.confirmLabel ??
                 publishConfirmLabel(notice.review.length),
@@ -171,7 +228,27 @@ export function usePublishFlow({
             },
       )
     )
-      void persist(current, current, true);
+      void publishWith(current, agenda?.answer ?? null, saved);
+  }
+  async function publishWith(
+    current: EditorSnapshot,
+    answer: AgendaAnswer | null,
+    saved: Parameters<typeof rememberedTemplate>[0],
+  ) {
+    const done = await persist(
+      answer ? withAgendaChoice(current, answer.choice) : current,
+      current,
+      true,
+    );
+    if (!done || !answer?.remember) return;
+    // The meeting is out either way: only the template may need another try.
+    const kept = await savePublicAgendaTemplate(
+      rememberedTemplate(saved, answer.choice),
+    ).catch(() => ({ ok: false }));
+    if (!kept.ok)
+      toast.error(
+        "La reunión se publicó, pero no se guardó la plantilla de la agenda.",
+      );
   }
   return { publishing, requestPublish };
 }

@@ -718,7 +718,7 @@ Aprobado por el propietario el 17/12/2026 sobre boceto (plan UI/UX, tanda 5). Si
 
 - **«Subir» y «Bajar»** salen de su fila (51 px sobre las pestañas) y pasan al menú «···» de la hoja, primero en la lista, con el mismo nombre accesible («Mover {actividad} arriba/abajo») y sus `disabled` en los extremos. El menú se cierra al mover. El menú ↕ de cada fila del programa no cambia.
 - **Nombre y Minutos** (`.name-minutes`; en la hoja del celular, un renglón cada uno desde el 29/12/2026: el nombre pasa de 152 a 324 px a 360): etiquetas «Nombre» y «Minutos»; los minutos llevan «−» y «+» de 44 px que mueven de a 5 (`stepMinutes`, de un valor como 12,5 llega al múltiplo de 5 más cercano; entre 0 y 1440) y el número sigue editable. Los nombres accesibles conservan las palabras largas («Nombre de la actividad», «Duración (minutos)»). El encabezado de sección no tiene minutos y deja el nombre a todo el ancho.
-- **Visibilidad:** la opción dice «Agenda pública» (antes «Actividad visible en agenda pública»); «Solo agenda interna» no cambia.
+- **Visibilidad:** salió de la actividad el 31/12/2026: se elige al publicar (ver «Agenda pública: se elige al publicar», en la parte 10).
 - **Nota para el equipo, a pedido** (29/12/2026; antes «Nota privada»): vacía, es el botón de contorno «+ Nota para el equipo»; con texto, o después de tocarlo, el campo queda abierto (aunque se lo vacíe, hasta cambiar de actividad). Dice quién la lee: «Pueden leerla todo el equipo Música, Coordinación y Admin.». Sin equipo se llama «Nota para Coordinación» y dice «Pueden leerla Coordinación y Admin.». El mismo nombre va en el contenido del equipo y en la vista de la reunión. «Indicación para en vivo» y su ayuda no cambian.
 - **Canciones:** «En orden · N» con la misma fila que el Setlist (número, título) y, en cada una, el selector de tono compartido (`SongKeySelect`, con «Sin tono» y los tonos del Setlist; un tono viejo en texto libre se conserva como opción), el asa para arrastrar y «Quitar». «Tono de cada canción (opcional)» desaparece. El catálogo (búsqueda y opciones) queda detrás de «+ Agregar canciones»: se abre solo si la lista está vacía, se queda abierto mientras se agrega («Listo» lo cierra) y vuelve a aparecer si se vacía la lista. «¿En qué parte se toca cada canción?» no cambia. Las voces no están en el editor (se eligen en el Setlist), así que la fila no las dice.
 - **Medido a 360 px, claro y oscuro, con 5 canciones:** Datos de 914 a 751 px de contenido, Canciones de 1 416 a 424 px; «+5 minutos y escribir la nota»: de 105 a 0 px de desplazamiento. Costo: abrir el catálogo suma un toque y escribir la primera nota también; la fila de canción es de 52 px con el título en dos líneas, y un nombre largo se corta en su campo (se lee entero en el título de la hoja). Detalle en `docs/auditoria-pantallas/19-linea-base-toques-17-12.md`.
@@ -1668,6 +1668,18 @@ Aprobado por el propietario sobre boceto. Es `/reuniones/[id]`, lo que abre «Co
 - **Terminada o cancelada:** tarjeta común con «Esta reunión ya terminó» o «Esta reunión se canceló», título, día y hora, iglesia y «Ir a Inicio». Sin programa ni otras reuniones.
 - **En el chat:** el mensaje dice título, día y hora. La vista previa lleva una imagen con la fecha, el título y el horario, en los colores de la tarjeta de énfasis. La página pide a los buscadores que no la muestren.
 - **Portada:** `/` lleva al ingreso o a Inicio. «Ver agenda pública» se quitó del ingreso, de la salida, de la espera de aprobación y de la invitación; en el resto de la app se dice «enlace público».
+
+#### Agenda pública: se elige al publicar (31/12/2026)
+
+Aprobado por el propietario el 31/12/2026 sobre boceto. Armar el programa no pregunta qué se ve afuera: la actividad no lleva «Visibilidad», su fila no dice «Interna» y «Actividad predefinida» no dice «público» ni «interno».
+
+- **En la pregunta de «Publicar»:** un recuadro «Agenda pública» con un interruptor, qué se ve («Se ven 4 de 7 actividades») y «Elegir qué se ve». Apagado dice «No se publica. El equipo la ve igual en la app.» Reemplaza la línea «Quien tenga el enlace público va a ver el programa.». Publicar con lo que ya viene elegido no suma ningún toque.
+- **«Qué se ve en la agenda pública» (hoja):** una fila por actividad con casilla, hora y nombre. El lápiz abre «Cómo se lee en la agenda»; si cambia, debajo queda «En el programa: …». «Agregar un renglón» suma un texto propio con su hora (hasta 10). «Listo» vuelve a la pregunta; «Escape» cierra primero la hoja.
+- **Plantilla de la iglesia:** «Usar esto en las próximas reuniones» la guarda. Viene marcada solo la primera vez, cuando todavía no hay plantilla, para que una reunión especial no la cambie sin querer.
+- **Qué viene elegido:** la primera vez, la plantilla; una actividad que no está en ella queda oculta. Al volver a publicar, lo que ya estaba publicado; solo lo nuevo sigue a la plantilla. Sin plantilla, lo que tenía cada actividad.
+- **Durante el vivo:** una actividad agregada entonces queda oculta; se elige al volver a publicar.
+- **Administración › «Agenda pública»:** la misma lista, sin horas; los renglones llevan los minutos desde el comienzo.
+- **No sale nunca:** los ensayos y los programas en paralelo no muestran el recuadro.
 
 ### «Conectar ProDeck» en Administración › Iglesia — 28/12/2026
 

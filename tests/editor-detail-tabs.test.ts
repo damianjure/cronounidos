@@ -156,8 +156,8 @@ it("Minutos lleva «−» y «+» de a 5, y Datos no se pliega", () => {
   expect(datos).toContain(">Nombre<");
   expect(datos).toContain(">Minutos<");
   expect(datos).not.toContain("<details");
-  expect(datos).toContain("Enlace público");
-  expect(datos).not.toContain("Actividad visible en");
+  // What the public agenda shows is chosen when publishing.
+  expect(datos).not.toMatch(/Visibilidad|Enlace público|agenda/i);
 });
 
 it("la nota vacía es «+ Nota para Coordinación» y con texto el campo ya está abierto", () => {

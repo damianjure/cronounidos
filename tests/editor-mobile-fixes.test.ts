@@ -51,6 +51,6 @@ it("EDIT-13: la vista previa y los bloques publicados se piden en paralelo", () 
   expect(
     readFileSync("src/app/(interno)/cronograma/actions.ts", "utf8"),
   ).toMatch(
-    /Promise\.all\(\[\s*readPublishPreview\(client, meetingId\),\s*readPublishedBlocks\(client, meetingId\),?\s*\]\)/,
+    /Promise\.all\(\[\s*readPublishPreview\(client, meetingId\),\s*readPublishedBlocks\(client, meetingId\),\s*readAgendaTemplate\(client, editor\.access\.orgId\),?\s*\]\)/,
   );
 });

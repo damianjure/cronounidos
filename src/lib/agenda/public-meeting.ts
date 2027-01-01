@@ -9,6 +9,7 @@ export type PublicRow = {
   starts_at: string;
   duration_seconds: number;
   timezone: string;
+  /** Negative: a line of the agenda with no activity behind it. */
   sort_order: number;
   // Free time, already labelled «Libre» by the server.
   is_free?: boolean;

@@ -93,6 +93,14 @@ export function useConfirm() {
         <AlertDialog.Content
           ref={content}
           className="confirm-dialog"
+          // A sheet opened from the question is what Escape closes first.
+          onEscapeKeyDown={(event) => {
+            const sheet =
+              content.current?.querySelector<HTMLDialogElement>("dialog[open]");
+            if (!sheet) return;
+            event.preventDefault();
+            sheet.close();
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             opener.current?.focus();
