@@ -78,7 +78,7 @@ describe("«···» menus hold only rows (rule 2)", () => {
 
 describe("one fold chevron (rule 8)", () => {
   const GENERAL =
-    "details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after";
+    "details:not(.overflow-menu, .block-menu, .schedule-more-filters) > summary::after";
 
   it("is drawn by a single CSS rule", () => {
     const drawn: string[] = [];

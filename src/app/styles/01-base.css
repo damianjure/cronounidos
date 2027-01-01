@@ -210,12 +210,10 @@ p {
   scale: var(--scale-press);
 }
 /* Other pressables get the same feedback: icon buttons and Más rows. */
-.icon-button,
-.more-links a {
+.icon-button {
   transition: scale var(--duration-press) var(--ease-out);
 }
-.icon-button:active:not(:disabled):not(.drag-handle),
-.more-links a:active {
+.icon-button:active:not(:disabled):not(.drag-handle) {
   scale: var(--scale-press);
 }
 /* The app answers a tap with its own «apretado»; no grey flash from the system. */
@@ -235,7 +233,6 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .button:active:not(:disabled),
   .icon-button:active:not(:disabled),
-  .more-links a:active,
   :is(.section-tabs, .view-tabs, .filter-pills) > a:active,
   .segmented label:active,
   .fold-form > summary:active {
@@ -252,7 +249,6 @@ p {
 :is(
   .button,
   .icon-button,
-  .forward-link,
   .back-link,
   .setup-steps,
   .block-name-line,

@@ -342,10 +342,10 @@ Clases compartidas de la hoja de estilos (`src/app/globals.css` y sus partes en 
 |---|---|
 | Cabecera de página | `.page-heading` |
 | Volver | `.back-link` |
-| Título de sección, con total o acción a la derecha | `.section-heading`, `.heading-link` |
+| Título de sección, con total o acción a la derecha | `.section-heading` |
 | Tarjeta | `.panel` |
 | Lista de filas que se tocan | `.tap-list` |
-| Ítem: cabecera, título y línea de detalle | `.item-head`, `.item-title`, `.meta-line` |
+| Ítem: título y línea de detalle | `.item-title`, `.meta-line` |
 | Pastilla de estado | `.st` |
 | Ayuda plegada «Cómo funciona» | `.page-help` |
 | Estado vacío | `.empty-state` |

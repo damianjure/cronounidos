@@ -1,5 +1,4 @@
 /* Cronograma (04/12/2026): the whole row opens the meeting; «⋯» holds the rest. */
-.schedule-periods-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; }
 .member-list .schedule-row { flex-wrap: nowrap; align-items: flex-start; }
 .schedule-row-main { flex: 1 1 0; }
 .schedule-row-main h3 a::after { content: ""; position: absolute; inset: 0; }
@@ -13,11 +12,7 @@
   .shell:not([data-preview="mobile"]) .schedule-filter-sheet { top: 100%; right: 0; }
 }
 
-/* The team list lives inside its fold: no card within a card. */
-.main .home-areas .tap-list { border: 0; border-radius: 0; background: transparent; margin: 0; }
-
 /* Inicio and Avisos against the screen standard (04/12/2026). */
-.main .home-fold .tap-list { border: 0; border-radius: 0; background: transparent; margin: 0; padding-inline: 0; }
 .main .tap-row > a, .main .setup-steps a { min-height: 44px; }
 .main .pendientes-heading { margin-top: var(--space-2); margin-bottom: var(--space-4); }
 .main .respuestas-tabs ~ * + :is(p, section) { margin-top: var(--space-4); }
@@ -71,10 +66,7 @@
 .main .fold-body { display: grid; gap: var(--space-4); padding-bottom: var(--space-4); min-width: 0; }
 .main .fold-body h3 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-strong); }
 .main .fold-body .editor-fields { margin: 0; }
-.main .catalog-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
-.main .catalog-types a { justify-content: center; padding-inline: 0; font-size: var(--text-sm); }
 .main .catalog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); }
-.main .catalog-count { margin: 0; }
 .main .catalog-add[open] { flex-basis: 100%; }
 .main .catalog-add > summary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: var(--space-4); border-radius: var(--radius-sm); background: var(--primary-bg); color: var(--primary-text); font-weight: var(--weight-strong); list-style: none; cursor: pointer; }
 .main .catalog-add > summary::-webkit-details-marker { display: none; }
@@ -290,19 +282,6 @@
    <strong> inside the bold summary computed to. */
 .main .editor-mobile-heading h1 { font-size: var(--text-xl); }
 .editor-metadata > summary strong { font-weight: var(--weight-heavy); }
-
-/* Personas review 08/12/2026 (owner): one list of teams. The folded row is the
-   team's coverage with its name as a pill in the team tone (option C); team
-   tones never use the red, yellow or green of a status. */
-.team-tone-pill { display: inline-block; margin: 0; max-width: 100%; overflow-wrap: anywhere; padding: var(--space-compact) var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: var(--text-xl); background: var(--status-neutral-bg); color: var(--text); }
-.team-tone-pill[data-team="0"] { background: var(--team-0-bg); color: var(--team-0); }
-.team-tone-pill[data-team="1"] { background: var(--team-1-bg); color: var(--team-1); }
-.team-tone-pill[data-team="2"] { background: var(--team-2-bg); color: var(--team-2); }
-.team-tone-pill[data-team="3"] { background: var(--team-3-bg); color: var(--team-3); }
-.team-tone-pill[data-team="4"] { background: var(--team-4-bg); color: var(--team-4); }
-.team-tone-pill[data-team="5"] { background: var(--team-5-bg); color: var(--team-5); }
-.team-tone-pill[data-team="6"] { background: var(--team-6-bg); color: var(--team-6); }
-.team-tone-pill[data-team="7"] { background: var(--team-7-bg); color: var(--team-7); }
 /* Folded rows: the title takes the line and the state pill drops below it
    instead of squeezing the title into three lines; titles are 700. */
 .vista-personas-reunion .team-accordion > summary { flex-wrap: wrap; }
@@ -363,7 +342,6 @@ details.participant-note > summary { display: inline-flex; }
 .cierre-teams details.person-row { display: block; }
 .cierre-teams details.person-row > summary { flex-wrap: nowrap; }
 .cierre-teams details.person-row > summary > .muted { flex: 1; min-width: 0; line-height: var(--leading-snug); }
-.cierre-teams details.person-row > summary > .team-tone-pill { flex: none; font-size: var(--text-md); font-weight: var(--weight-bold); line-height: var(--leading-pill); padding: var(--space-compact) var(--space-2); }
 /* En vivo (seguimiento) 08/12/2026: línea «Sigue» / «Primero» de la tarjeta Ahora. */
 /* Indicaciones de la actividad en vivo 19/12/2026: una línea por indicación, sin tarjeta propia. */
 .live-notes { display: grid; gap: var(--space-1); list-style: none; margin: var(--space-2) 0; padding: 0; overflow-wrap: anywhere; }

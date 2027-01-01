@@ -1,40 +1,3 @@
-/* Puestos: cobertura arriba y un puesto por tarjeta. */
-.coverage-summary {
-  display: grid;
-  gap: var(--space-2);
-  margin-block: var(--space-5);
-  padding: var(--space-5);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.coverage-summary p {
-  margin: 0;
-}
-.coverage-bar {
-  height: 8px;
-  background: var(--wash);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-.coverage-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--coverage-stripe-gray);
-}
-.coverage-summary[data-state="red"] .coverage-bar > span {
-  background: var(--coverage-stripe-red);
-}
-.coverage-summary[data-state="yellow"] .coverage-bar > span {
-  background: var(--coverage-stripe-yellow);
-}
-.coverage-summary[data-state="green"] .coverage-bar > span {
-  background: var(--coverage-stripe-green);
-}
-.coverage-state {
-  font-weight: var(--weight-strong);
-}
-
 .person-actions {
   display: flex;
   flex-wrap: wrap;
@@ -62,44 +25,6 @@
 .person-actions > details[open],
 .editor-toolbar > details[open] {
   flex-basis: 100%;
-}
-/* Accesos by task: only on phones; desktop keeps every section visible. */
-.admin-views { display: none; }
-@media (max-width: 700px) {
-  /* Second level: underlined tabs, so they read as views inside the section
-     chosen above, not as another row of the same pills. */
-  .admin-views {
-    display: flex;
-    gap: var(--space-4);
-    margin-bottom: var(--space-4);
-    overflow-x: auto;
-    border-bottom: 1px solid var(--line);
-  }
-  .admin-views a {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 var(--space-1);
-    border: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: var(--muted);
-    font-size: var(--text-sm);
-    white-space: nowrap;
-    text-decoration: none;
-  }
-  .admin-views a[aria-current="page"] {
-    border-bottom-color: var(--accent);
-    color: var(--text);
-    font-weight: var(--weight-bold);
-  }
-  .admin-view[data-active="false"] { display: none; }
-  /* Accounts: name and state, then both actions on one row instead of stacked. */
-  .admin-view[data-view="cuentas"] .member-list li { padding: var(--space-3) 0; }
-  .admin-view[data-view="cuentas"] .member-list li > p { display: inline-block; margin: var(--space-2) var(--space-2) 0 0; }
-  .admin-view[data-view="cuentas"] .member-list li > form { display: inline-flex; margin-top: var(--space-2); }
 }
 .live-readonly {
   background: var(--wash);
@@ -167,12 +92,12 @@ details > summary {
 details > summary::-webkit-details-marker {
   display: none;
 }
-details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary {
+details:not(.overflow-menu, .block-menu, .schedule-more-filters) > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after,
+details:not(.overflow-menu, .block-menu, .schedule-more-filters) > summary::after,
 .fold-chevron {
   content: "";
   display: inline-block;
@@ -186,7 +111,7 @@ details:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > s
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--duration-chevron) var(--ease-out);
 }
-details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filters) > summary::after,
+details[open]:not(.overflow-menu, .block-menu, .schedule-more-filters) > summary::after,
 details[open] > summary .fold-chevron,
 [aria-expanded="true"] > .fold-chevron {
   transform: translateY(2px) rotate(225deg);
@@ -309,9 +234,6 @@ section:not(.panel) > .empty-state .empty-icon {
 }
 .empty-state > p { margin: 0; font-size: var(--text-sm); }
 .empty-state > :is(a, button, form, .button) { margin-top: var(--space-2); }
-.home-empty-line {
-  margin: 0;
-}
 
 /* ---- Wireframes: activity sheet ---- */
 .detail-sheet {

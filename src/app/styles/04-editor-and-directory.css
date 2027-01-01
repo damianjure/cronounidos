@@ -97,9 +97,6 @@
   .shell:not([data-preview="mobile"]) .desktop-editor-control {
     display: inline-flex;
   }
-  .shell:not([data-preview="mobile"]) .mobile-editor-add {
-    display: none;
-  }
   .shell:not([data-preview="mobile"]) .editor-heading {
     align-items: flex-start;
     gap: var(--space-5);
@@ -117,8 +114,6 @@
   }
         /* Compact visible frames, while preserving 44px pointer/touch targets. */
           }
-@media (prefers-reduced-motion: reduce) {
-  }
 .catalog-description {
   display: block;
   color: var(--muted);
@@ -138,23 +133,11 @@
 .install-steps li + li { margin-top: var(--space-3); }
 .install-device { max-width: 360px; }
 
-@media (min-width: 1450px) {
-    }
-
 /* Directory: membership in a team is not application access. */
 .directory {
   display: grid;
   gap: var(--space-5);
   container-type: inline-size;
-}
-.directory-summary {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-.directory-summary-pending {
-  color: var(--coverage-yellow-fg);
-  font-weight: var(--weight-bold);
 }
 .directory-toolbar {
   display: grid;
@@ -171,14 +154,6 @@
 .directory-toolbar select {
   width: 100%;
   min-width: 0;
-}
-.directory-status.is-active {
-  background: var(--coverage-green-bg);
-  color: var(--coverage-green-fg);
-  border-color: transparent;
-}
-.directory-status.is-inactive {
-  color: var(--muted);
 }
 @container (max-width: 659px) {
   .directory-toolbar {
@@ -208,8 +183,7 @@
 .directory-list-heading p {
   margin: 0;
 }
-.directory-list,
-.directory-team-grid {
+.directory-list {
   list-style: none;
   padding: 0;
   margin: var(--space-4) 0 0;
@@ -224,14 +198,6 @@
   gap: var(--space-3);
   align-items: center;
 }
-.directory-person-main {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.directory-person-main strong,
-.directory-team-card h3,
 .directory-team-detail h2 {
   overflow-wrap: anywhere;
 }
@@ -241,29 +207,7 @@
   font-size: var(--text-xs);
   margin-top: var(--space-1);
 }
-.directory-person-main small {
-  margin-top: 0;
-  line-height: var(--leading-snug);
-}
 .directory-person {
-  gap: var(--space-2);
-}
-.directory-avatar {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  border-radius: 50%;
-  background: var(--wash);
-  color: var(--accent);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-}
-.directory-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: var(--space-2);
 }
 .directory-chip {
@@ -281,7 +225,6 @@ a.directory-chip {
   min-height: 44px;
   text-decoration: none;
 }
-.directory-manage summary,
 .directory-team-content summary,
 .directory-add summary,
 .directory-general summary {
@@ -296,44 +239,16 @@ a.directory-chip {
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
-.directory-manage summary::-webkit-details-marker,
 .directory-team-content summary::-webkit-details-marker,
 .directory-add summary::-webkit-details-marker,
 .directory-general summary::-webkit-details-marker {
   display: none;
-}
-.directory-actions {
-  padding: var(--space-3);
-  margin-top: var(--space-2);
-  background: var(--wash);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-}
-.directory-person:has(.directory-manage[open]) {
-  align-items: start;
-}
-.directory-manage[open] {
-  grid-column: 1 / -1;
 }
 .directory-add {
   margin-top: var(--space-3);
 }
 .directory-add .editor-fields {
   max-width: 640px;
-}
-.directory-team-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-}
-.directory-team-card {
-  border: 1px solid var(--line);
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  min-width: 0;
-}
-.directory-team-card h3 {
-  margin: 0 0 var(--space-3);
 }
 .directory-team-content {
   display: grid;
@@ -360,9 +275,6 @@ a.directory-chip {
 }
 .directory-team-detail .editor-fields {
   max-width: 680px;
-}
-.directory-access p {
-  max-width: 65ch;
 }
 .directory-general {
   margin-top: var(--space-5);
@@ -391,14 +303,6 @@ a.directory-chip {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .directory-team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (min-width: 1100px) {
-  .directory-team-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
