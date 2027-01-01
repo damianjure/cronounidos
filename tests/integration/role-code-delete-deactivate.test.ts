@@ -57,6 +57,10 @@ describe("lo que ya podía hacer sigue igual", () => {
       U.soundResp,
       `update public.roles set name='Letras y proyección' where id='${coded}'`,
     );
+    const { rows } = await w.db.query<{ name: string }>(
+      `select name from public.roles where id='${coded}'`,
+    );
+    expect(rows[0].name).toBe("Letras y proyección");
   });
 
   it("desactiva y borra una función sin código", async () => {
