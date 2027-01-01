@@ -261,7 +261,7 @@ Una función nueva que no cumpla rompe la CI. Para agregar una excepción, justi
 
 Migración `20270218142300_agenda_publica_al_publicar`, aditiva. Va **antes** de publicar la versión de la app: «Compartir programa» lee las columnas nuevas.
 
-- `meeting_blocks.public_name`: cómo se lee afuera la actividad; vacío, su nombre. `meeting_revisions.public_lines`: hasta 10 renglones `{text, offsetMinutes}` sin actividad detrás. Viajan en el programa como `publicName` y `publicLines`, ausentes si están vacíos.
+- `meeting_blocks.public_name`: cómo se lee afuera la actividad; vacío, su nombre. `meeting_revisions.public_lines`: hasta 10 renglones `{text, offsetMinutes}` (de -360 a 1440) sin actividad detrás. Viajan en el programa como `publicName` y `publicLines`, ausentes si están vacíos.
 - `public_agenda`, `public_now` y `public_meeting_card` los muestran solo en la versión publicada de una reunión principal. Un renglón tiene duración 0 y orden negativo. Sin actividades visibles ni renglones, el enlace no existe.
 - `apply_live_changes` deja oculta la actividad que no estaba en el programa del vivo: ahí nadie eligió mostrarla.
 - `private.public_agenda_templates`: una plantilla por iglesia, sin acceso directo. La leen y la guardan `public_agenda_template(org)` y `save_public_agenda_template(org, definition)`, con `publish` o `administer`.

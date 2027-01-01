@@ -108,6 +108,13 @@ it("out of the agenda there is no public link at all; with only a line there is"
     publicLines: [{ text: "Puertas abiertas", offsetMinutes: 30 }],
   });
   expect(await card(ids.meeting)).toEqual([{ at: "10:30" }]);
+  await publish(ids.meeting, [block("Prédica")], {
+    publicLines: [{ text: "Puertas abiertas", offsetMinutes: -30 }],
+  });
+  expect((await agenda(ids.meeting)).map((r) => [r.activity, r.at])).toEqual([
+    ["Puertas abiertas", "09:30"],
+    ["Prédica", "10:00"],
+  ]);
 });
 
 it("a saved draft does not change what the anonymous reader sees", async () => {
@@ -127,7 +134,8 @@ it("a saved draft does not change what the anonymous reader sees", async () => {
 it("refuses lines or names that are not valid", async () => {
   for (const publicLines of [
     [{ text: "", offsetMinutes: 0 }],
-    [{ text: "a", offsetMinutes: -1 }],
+    [{ text: "a", offsetMinutes: -361 }],
+    [{ text: "a", offsetMinutes: "-" }],
     [{ text: "a", offsetMinutes: 1441 }],
     Array.from({ length: 11 }, () => ({ text: "a", offsetMinutes: 0 })),
     "x",

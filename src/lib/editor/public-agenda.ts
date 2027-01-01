@@ -6,10 +6,12 @@ import type { EditorBlock, EditorSnapshot } from "./model";
 // «not in the agenda» is nothing visible and no line of its own.
 
 export const MAX_PUBLIC_LINES = 10;
+/** How long before the start a line may be: doors open, coffee. */
+export const MAX_MINUTES_BEFORE = 360;
 /** A line with no activity behind it, in minutes from the start. */
 export const publicLineSchema = z.object({
   text: z.string().trim().min(1).max(200),
-  offsetMinutes: z.number().int().min(0).max(1440),
+  offsetMinutes: z.number().int().min(-MAX_MINUTES_BEFORE).max(1440),
 });
 export type PublicLine = z.infer<typeof publicLineSchema>;
 
@@ -172,10 +174,13 @@ export function agendaSummary(choice: AgendaChoice) {
     : activities;
 }
 
-/** «11:30» for 30 minutes after an 11:00 start, and back. */
+/**
+ * «11:30» for 30 minutes after an 11:00 start, and back. A time up to six hours
+ * before the start is before it; any other one comes after, past midnight too.
+ */
 export function lineTime(start: string, offsetMinutes: number) {
   const [h, m] = start.split(":").map(Number);
-  const at = (h * 60 + m + offsetMinutes) % 1440;
+  const at = (h * 60 + m + offsetMinutes + 1440) % 1440;
   return `${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`;
 }
 export function lineOffset(start: string, time: string) {
@@ -183,7 +188,8 @@ export function lineOffset(start: string, time: string) {
     const [h, m] = v.split(":").map(Number);
     return h * 60 + m;
   };
-  return (minutes(time) - minutes(start) + 1440) % 1440;
+  const after = (minutes(time) - minutes(start) + 1440) % 1440;
+  return after >= 1440 - MAX_MINUTES_BEFORE ? after - 1440 : after;
 }
 
 /**

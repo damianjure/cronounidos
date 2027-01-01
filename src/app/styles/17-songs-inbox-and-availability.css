@@ -586,13 +586,15 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .pubag-name { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .pubag-name small, .pubag-remember small, .pubag-minutes small { color: var(--muted); font-size: var(--text-sm); }
 li[data-off] .pubag-name strong { color: var(--muted); font-weight: var(--weight-medium); }
-.pubag-line { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-2); }
-.pubag-line > input:not([type="time"]) { flex: 1; width: auto; min-width: 0; }
+.pubag-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); }
+/* Its words on a row of their own: beside the time they were cut at 360 px. */
+.pubag-line > input:not([type="time"]) { order: 1; flex: 1 0 100%; min-width: 0; }
 .pubag-line > input[type="time"] { flex: none; width: 8.75rem; padding-inline: var(--space-2); }
 .pubag-row > .icon-button, .pubag-line > .icon-button { border-color: transparent; background: none; }
-.pubag-minutes { display: grid; width: 96px; }
-.pubag-minutes input { width: 100%; }
+.pubag-minutes { display: flex; align-items: center; gap: var(--space-2); }
+.pubag-minutes input { flex: none; width: 96px; }
 .pubag-remember { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; margin-block: var(--space-3); cursor: pointer; }
 .pubag-remember > span { display: grid; }
 .pubag-step .detail-sheet-body > .button, .pubag-template > .button { width: 100%; }
 .pubag-template > h2 { margin-top: 0; }
+.pubag-template > .muted { margin-block: var(--space-3); }

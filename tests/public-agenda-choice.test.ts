@@ -140,6 +140,14 @@ it("says how much is seen, and turns a time into minutes from the start", () => 
   expect(lineTime("11:00", 90)).toBe("12:30");
   expect(lineOffset("11:00", "12:30")).toBe(90);
   expect(lineOffset("23:30", "00:15")).toBe(45);
+  // Before the start it is that same day, never the next one.
+  expect(lineOffset("11:00", "10:30")).toBe(-30);
+  expect(lineTime("11:00", -30)).toBe("10:30");
+  expect(lineOffset("00:10", "23:50")).toBe(-20);
+  expect(lineTime("00:10", -20)).toBe("23:50");
+  expect(lineOffset("11:00", "22:00")).toBe(660);
+  for (const time of ["05:00", "05:01", "04:59", "00:00", "23:59"])
+    expect(lineTime("11:00", lineOffset("11:00", time))).toBe(time);
 });
 
 it("the settings list what the template knows, then the other activities, hidden", () => {

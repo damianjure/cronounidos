@@ -4,7 +4,7 @@
 -- · meeting_blocks.public_name: cómo se lee afuera una actividad («Prédica» →
 --   «Mensaje»). Vacío: su nombre.
 -- · meeting_revisions.public_lines: renglones propios, sin actividad detrás:
---   [{"text", "offsetMinutes"}], minutos desde el comienzo. Hasta 10.
+--   [{"text", "offsetMinutes"}], minutos desde el comienzo (negativo: antes). Hasta 10.
 -- · `visibility` sigue diciendo si una actividad se ve; «no publicar en la
 --   agenda» es ninguna visible y ningún renglón. El enlace público, su
 --   encabezado y «Ahora» ya respondían vacío en ese caso.
@@ -41,8 +41,8 @@ begin
   for line in select value from jsonb_array_elements(p_lines) loop
     if jsonb_typeof(line) <> 'object'
       or length(btrim(coalesce(line->>'text', ''))) not between 1 and 200
-      or coalesce(line->>'offsetMinutes', '') !~ '^[0-9]{1,4}$'
-      or (line->>'offsetMinutes')::integer > 1440 then
+      or coalesce(line->>'offsetMinutes', '') !~ '^-?[0-9]{1,4}$'
+      or (line->>'offsetMinutes')::integer not between -360 and 1440 then
       raise exception 'Invalid public lines';
     end if;
     clean := clean || jsonb_build_object(

@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  MAX_MINUTES_BEFORE,
   MAX_PUBLIC_LINES,
   lineOffset,
   lineTime,
@@ -66,6 +67,33 @@ function ActivityRow({
   );
 }
 
+/** Minutes from the start. What is being typed («-») stays until it is a number. */
+function MinutesInput({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+}) {
+  const [typed, setTyped] = useState<string | null>(null);
+  return (
+    <input
+      type="number"
+      aria-label="Minutos desde el comienzo"
+      min={-MAX_MINUTES_BEFORE}
+      max={1440}
+      value={typed ?? value}
+      onBlur={() => setTyped(null)}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        const next = Math.trunc(e.target.valueAsNumber);
+        if (Number.isFinite(next))
+          onChange(Math.min(1440, Math.max(-MAX_MINUTES_BEFORE, next)));
+      }}
+    />
+  );
+}
+
 /**
  * What the public agenda shows, one row per activity, and the lines of its
  * own. Used when publishing (with the times of that meeting) and by the
@@ -120,22 +148,11 @@ export function PublicAgendaFields({
               />
             ) : (
               <label className="pubag-minutes">
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={1440}
+                <MinutesInput
                   value={l.offsetMinutes}
-                  onChange={(e) =>
-                    line(i, {
-                      offsetMinutes: Math.min(
-                        1440,
-                        Math.max(0, Math.trunc(Number(e.target.value)) || 0),
-                      ),
-                    })
-                  }
+                  onChange={(offsetMinutes) => line(i, { offsetMinutes })}
                 />
-                <small>min desde el comienzo</small>
+                <small>min (−30: antes)</small>
               </label>
             )}
             <input
