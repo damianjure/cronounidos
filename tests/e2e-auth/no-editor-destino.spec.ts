@@ -16,13 +16,21 @@ const missing = "No encontramos esta reunión";
 type Account = {
   key: string;
   edits: boolean;
+  /** Reads a draft without editing it (DECISIONS: «Borrador para Responsables»). */
+  readsDraft?: boolean;
   team?: "music" | "program";
   level?: "responsible" | "collaborator";
   grant?: "read_agenda";
 };
 const accounts: Account[] = [
   { key: "integrante", edits: false, team: "music", level: "collaborator" },
-  { key: "responsable", edits: false, team: "music", level: "responsible" },
+  {
+    key: "responsable",
+    edits: false,
+    readsDraft: true,
+    team: "music",
+    level: "responsible",
+  },
   { key: "consulta", edits: false, grant: "read_agenda" },
   { key: "programa", edits: true, team: "program", level: "responsible" },
 ];
@@ -151,6 +159,19 @@ commit;`);
       const html = await hidden!.text();
       if (account.edits) {
         expect(html).not.toContain(`<h1>${missing}</h1>`);
+      } else if (account.readsDraft) {
+        expect(html).not.toContain(`<h1>${missing}</h1>`);
+        await expect(
+          page.getByText(
+            "Borrador: puede cambiar hasta que Coordinación lo publique.",
+          ),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("button", { name: /^(Guardar|Publicar|Agregar)/ }),
+        ).toHaveCount(0);
+        await expect(page.getByRole("link", { name: /^Editar/ })).toHaveCount(
+          0,
+        );
       } else {
         expect(html).toContain(`<h1>${missing}</h1>`);
         await expect(

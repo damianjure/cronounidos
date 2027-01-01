@@ -26,8 +26,11 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(title));
   const row = page.locator("li.song-row").filter({ hasText: title });
   await row.locator(".song-summary").click();
-  const form = page.locator("dialog.detail-sheet details.song-data");
-  await form.locator("summary").click();
+  // A dialog on the phone, a column beside the list on a computer.
+  const form = page
+    .locator(".detail-sheet details.song-data")
+    .filter({ hasText: "Editar canción" });
+  await form.locator("summary").first().click();
   const save = form.getByRole("button", {
     name: "Guardar cambios",
     exact: true,
@@ -74,7 +77,8 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await expect(libraryRow).toBeVisible();
   await expect(libraryRow.locator("strong")).toHaveText(title);
   await expect(
-    libraryRow.getByRole("link", {
+    // In its row on the phone, in the open song's header on a computer.
+    page.getByRole("link", {
       name: `Escuchar «${title}» en Spotify (se abre en otra pestaña)`,
       exact: true,
     }),
@@ -82,11 +86,16 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
 });
 test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async ({
   page,
-}) => {
+}, info) => {
   await login(page);
   await page.goto("/recursos?tab=contenidos&vista=catalogo&tipo=resources");
-  const form = page.locator("details.catalog-add");
-  await form.locator(":scope > summary").click();
+  // The phone unfolds the form; the computer opens it beside the list.
+  const mobile = info.project.name.startsWith("mobile");
+  const form = mobile
+    ? page.locator("details.catalog-add")
+    : page.locator(".library-item:not([hidden])");
+  if (mobile) await form.locator(":scope > summary").click();
+  else await page.getByRole("button", { name: /^\+ / }).click();
   await form
     .getByLabel("Título", { exact: true })
     .fill("Documento ficticio a corregir");
@@ -106,7 +115,11 @@ test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async (
   await expect(form.locator("select[name=resourceType]")).toHaveValue(
     "document",
   );
-  await expect(form).toHaveAttribute("open", "");
+  if (mobile) await expect(form).toHaveAttribute("open", "");
+  else
+    await expect(
+      form.getByRole("heading", { name: /^Agregar / }),
+    ).toBeVisible();
 });
 test("seguimiento UX: Inicio usa ruta protegida y primer paso respeta la sesión", async ({
   page,

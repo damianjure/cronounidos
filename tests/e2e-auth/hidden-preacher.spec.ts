@@ -30,6 +30,20 @@ function sql(query: string) {
     { encoding: "utf8" },
   ).trim();
 }
+// The phone opens the activity and then its item; the computer shows the chosen
+// activity beside the list, with what the item says already in sight.
+async function openMessage(page: Page, title: string) {
+  await page
+    .getByRole("list", { name: "Actividades del programa" })
+    .getByRole("button", { name: /Mensaje/ })
+    .click();
+  const item = page.getByRole("button", { name: title });
+  const open = page
+    .getByRole("region", { name: "Actividad elegida" })
+    .getByText(title);
+  await expect(item.or(open).first()).toBeVisible();
+  if (await item.count()) await item.click();
+}
 const today = () =>
   new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
 
@@ -136,8 +150,7 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
     const page = await ctx.newPage();
     await login(page, planner.email);
     await page.goto(`/cronograma/${meeting.meetingId}/ver`);
-    await page.getByRole("button", { name: /Mensaje.*30 min/ }).click();
-    await page.getByRole("button", { name: `Mensaje ${suffix}` }).click();
+    await openMessage(page, `Mensaje ${suffix}`);
     await expect(page.getByText("Predicador", { exact: true })).toBeVisible();
     expect(await page.content()).not.toContain(WITNESS);
     expect(await page.content()).not.toContain("Ficticio");
@@ -160,14 +173,24 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
     expect(text).not.toContain("Testigo");
     expect(text).not.toContain("Zeta");
 
-    // Enlace para compartir (WhatsApp): solo título, fecha y enlace público.
-    await page.goto(`/cronograma/${meeting.meetingId}/ver`);
-    const wa = await page
-      .locator('a[href^="https://wa.me/"]')
-      .evaluateAll((a) =>
-        a.map((x) => decodeURIComponent(x.getAttribute("href")!)),
-      );
-    for (const href of wa) expect(href).not.toContain(WITNESS);
+    // Mensaje de WhatsApp: se captura la dirección que abriría, sin salir de la
+    // app, y se mira también la página pública a la que lleva.
+    await page.evaluate(() => {
+      window.open = (url) => {
+        document.body.dataset.opened = String(url);
+        return null;
+      };
+    });
+    await page.getByRole("button", { name: "Compartir por WhatsApp" }).click();
+    const sent = decodeURIComponent(
+      (await page.locator("body").getAttribute("data-opened")) ?? "",
+    );
+    expect(sent).toContain("https://wa.me/");
+    expect(sent).toContain(metadata.title);
+    expect(sent).not.toContain(WITNESS);
+    const shared = await page.request.get(`/reuniones/${meeting.meetingId}`);
+    expect(shared.status()).toBe(200);
+    expect(await shared.text()).not.toContain(WITNESS);
 
     // Copia offline y respuesta del servidor.
     const snapshot = await page.request.get("/api/offline/snapshot");
@@ -184,8 +207,7 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
     const page2 = await ctx2.newPage();
     await login(page2, pastor.email);
     await page2.goto(`/cronograma/${meeting.meetingId}/ver`);
-    await page2.getByRole("button", { name: /Mensaje.*30 min/ }).click();
-    await page2.getByRole("button", { name: `Mensaje ${suffix}` }).click();
+    await openMessage(page2, `Mensaje ${suffix}`);
     await expect(
       page2.getByText(`Predicador: ${WITNESS}`).last(),
     ).toBeVisible();

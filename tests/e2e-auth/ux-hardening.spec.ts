@@ -110,7 +110,9 @@ test("directorio conserva contexto y entradas inválidas; filtros sobreviven rel
     "active",
   );
   await expect(page.getByLabel("Orden", { exact: true })).toHaveValue("desc");
-  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: `Ver equipo ${name}` }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Limpiar filtros", exact: true })
     .click();
