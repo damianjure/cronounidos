@@ -12,6 +12,7 @@ import { ahoraKind, bandejaRow, forYou, staffRows } from "@/lib/home-groups";
 import { SUMMARY_ROWS } from "@/lib/list-cuts";
 import { bandejaList } from "@/lib/bandeja";
 import { shortDayLabel } from "@/lib/home-emphasis";
+import { vacancySooner } from "@/lib/home-team";
 import {
   participationMeetings,
   upcomingDates,
@@ -316,6 +317,11 @@ export async function buildHome(
     forYouTotal: forYouAll.length,
     openPosts: openPosts.length > 0,
     teamStaffing: !!staffing && !seesAreas,
+    teamSooner: vacancySooner(
+      staffing,
+      data.staffingMeeting?.date,
+      openPosts[0]?.date,
+    ),
     readFailed,
   });
   // Until something is published, whoever builds meetings sees the first one.

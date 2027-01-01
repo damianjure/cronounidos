@@ -6,6 +6,8 @@ const m = vi.hoisted(() => ({
   rpc: vi.fn(),
   roles: vi.fn(),
   upcoming: [] as unknown[],
+  // What the wider read of a team Responsable answers; null: the same list.
+  ahead: null as unknown[] | null,
   notifications: 0,
   name: "Ana Pérez" as string | null,
   person: null as string | null,
@@ -71,6 +73,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.bandeja.mockResolvedValue({ failed: [] });
   m.upcoming = upcoming;
+  m.ahead = null;
   m.notifications = 0;
   m.name = "Ana Pérez";
   m.person = null;
@@ -138,9 +141,14 @@ beforeEach(() => {
           select: () => chain,
           eq: () => chain,
           gte: () => chain,
+          lte: () => chain,
           in: () => chain,
           order: () => chain,
-          limit: () => Promise.resolve({ data: m.upcoming, error: null }),
+          limit: (n: number) =>
+            Promise.resolve({
+              data: n > 4 && m.ahead ? m.ahead : m.upcoming,
+              error: null,
+            }),
         };
         return chain;
       },
@@ -766,4 +774,49 @@ describe("Plan UI/UX, tanda 7: una reunión, un lugar", () => {
     m.upcoming = [upcoming[0]];
     expect(await render()).not.toContain("[[practice-invite]]");
   });
+});
+
+it("Ahora · Responsable: a vacancy after the four nearest meetings goes before a draft further on", async () => {
+  m.person = T2;
+  m.roles.mockResolvedValue({
+    admin: false,
+    special: null,
+    areas: [{ teamId: T1, name: "Música", level: "responsible" }],
+  });
+  const meeting = (n: number, date: string, title: string) => ({
+    id: `66666666-6666-4666-8666-66666666666${n}`,
+    title,
+    date,
+    status: "published",
+  });
+  m.upcoming = [1, 2, 3, 4].map((n) =>
+    meeting(n, `2099-11-0${n}`, `Cercana ${n}`),
+  );
+  m.ahead = [...m.upcoming, meeting(5, "2099-11-12", "Ensayo con baja")];
+  const post = (n: number, status: string | null) => ({
+    meetingId: `66666666-6666-4666-8666-66666666666${n}`,
+    teamId: T1,
+    teamName: "Música",
+    roleId: T2,
+    roleName: "Guitarra",
+    priority: "required",
+    status,
+  });
+  extra.coverage_matrix = [post(1, "pending"), post(5, "unavailable")];
+  extra.can_edit_meetings = false;
+  extra.list_my_open_posts = [
+    {
+      meetingId: M2,
+      title: "Borrador lejano",
+      date: "2099-12-20",
+      teamId: T1,
+      teamName: "Música",
+      positionId: T2,
+      role: "Batería",
+      requestedBy: null,
+    },
+  ];
+  const ahora = section(await render(), "Ahora", "Para hacer");
+  expect(ahora).toContain("Ensayo con baja");
+  expect(ahora).not.toContain("Borrador lejano");
 });

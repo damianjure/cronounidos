@@ -25,7 +25,7 @@ export type OwnMembership = "none" | "pending" | "suspended" | "rejected";
 // auth.uid()). Doubt of any kind answers "none", the behavior before this
 // existed: it never turns anyone into approved, only changes what the
 // not-approved screen says.
-async function ownMembership(
+export async function ownMembership(
   client: Awaited<ReturnType<typeof serverClient>>,
   userId: string,
 ): Promise<OwnMembership> {

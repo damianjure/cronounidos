@@ -64,26 +64,54 @@ export function teamStaffing(
 }
 
 /**
- * The meeting the team card is about, among the upcoming ones in date order:
- * the first where the team has a required post still unconfirmed, so a later
- * vacancy is not hidden by a next meeting without the team's posts. With
- * nothing missing anywhere it stays on the next meeting, as before; `null`
- * when that one has no required post of the team either.
+ * The meeting the team card is about, among the upcoming ones in date order
+ * (`meetings`, the nearest ones, and then `later`): the first with a required
+ * post that has nobody, which is what the Responsable can solve; without one,
+ * the first of the nearest that waits for an answer; and with nothing missing,
+ * the next meeting. `null` when that one has no required post of the team.
  */
 export function nextTeamStaffing(
   rows: MatrixRow[],
   teamId: string,
   meetings: { id: string }[],
+  later: { id: string }[] = [],
 ) {
-  for (const meeting of meetings) {
-    const staffing = teamStaffing(rows, teamId, meeting.id);
-    if (staffing && staffing.missing.length > 0)
-      return { meetingId: meeting.id, staffing };
-  }
+  const first = (
+    among: { id: string }[],
+    lacks: (s: NonNullable<ReturnType<typeof teamStaffing>>) => boolean,
+  ) => {
+    for (const meeting of among) {
+      const staffing = teamStaffing(rows, teamId, meeting.id);
+      if (staffing && lacks(staffing))
+        return { meetingId: meeting.id, staffing };
+    }
+    return null;
+  };
+  const found =
+    first([...meetings, ...later], (s) => s.vacant.length > 0) ??
+    first(meetings, (s) => s.missing.length > 0);
+  if (found) return found;
   const next = meetings[0];
   if (!next) return null;
   const staffing = teamStaffing(rows, teamId, next.id);
   return staffing ? { meetingId: next.id, staffing } : null;
+}
+
+/**
+ * The team has a post with nobody in a meeting before the draft that asks for
+ * people: the nearest one is solved first. Dates are ISO days.
+ */
+export function vacancySooner(
+  staffing: { vacant: string[] } | null,
+  meetingDate: string | undefined,
+  draftDate: string | undefined,
+) {
+  return (
+    !!staffing?.vacant.length &&
+    !!meetingDate &&
+    !!draftDate &&
+    meetingDate < draftDate
+  );
 }
 
 /** «Bajo y Voz 2»; at most three names. */

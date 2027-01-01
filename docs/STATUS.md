@@ -29,6 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Prueba final y sus cuatro arreglos** (sin migraciones ni permisos): la persona invitada pasa directo de la contraseña a sus datos; el Inicio del Responsable muestra primero lo más cercano; «no puede» sin puesto aparece en «Responder»; y la pestaña abierta de Bandeja queda centrada. Los demás hallazgos, en la tanda 13 de PENDIENTES.
 - **31/12 · Sumar a alguien sin cuenta a una actividad, siempre a la vista** (sin migraciones ni permisos nuevos): en «Personas» de la actividad, solo por esa vez o guardándolo en el directorio. Falta un celular real.
 - **31/12 · Tarjeta de faltantes del editor, sin textos cortados en el celular** (sin migraciones ni permisos; C164): «No impiden publicar» va debajo del título. Falta un celular real.
 - **31/12 · Guía del Responsable y reuniones finalizadas en Contenidos** (copia local, pendiente de publicación): la guía de escritorio señala dónde elegir la reunión y continúa al asignar. Contenidos muestra las reuniones finalizadas en «Pasadas», incluso si se cerraron antes de la fecha.

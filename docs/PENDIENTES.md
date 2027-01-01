@@ -253,10 +253,27 @@ No se cruzan con las demás: sirven para completar una tanda corta. Toca: estilo
 - [ ] **C105 · A medias** · Calendario: el botón «Calendario de Apple» y el bloque «Ver en el calendario del teléfono» ya existen (`calendario/page.tsx:260`, b9d1199); queda decidir si se borra la ruta `api/calendario/mis-asignaciones` (sin llamadores en `src`). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión) **Cotejo 30/12/2026:** Solo la usa una prueba.
 - [ ] **C152 · Falta** · Baja · «Sonido» y «Sonido Stream» llevan el mismo ícono (`team-dot.tsx`): se distinguen por el color y el nombre. (diseño Tinta, 29/12/2026) **Decidido 30/12/2026:** Sonido pasa a perillas de consola (`SlidersVertical`) y Sonido Stream a auricular con micrófono (`Headset`). Elegidos sobre boceto.
 
+### Tanda 13 · Prueba final del 31/12/2026
+
+Lo que encontró el recorrido completo antes de los testers y quedó sin arreglar. Toca: varias pantallas; repartir según lo que se trabaje.
+
+- [ ] **C167 · Falta** · Media · Dos personas con el mismo nombre no se distinguen al reemplazar ni en Equipo › Personas; se puede asignar a la equivocada. `DESIGN.md` ya pide «Juan Pérez · Alabanza». (prueba final, 31/12/2026)
+- [ ] **C168 · Falta** · Media · «Publicar cambios» no dice que cambió la hora de inicio de la reunión: solo compara actividades (`lib/editor/block-diff.ts`). Los avisos sí salen bien. (prueba final, 31/12/2026)
+- [ ] **C169 · Falta** · Media · Recursos › Materiales muestra como «Próxima reunión» una ya cerrada ese mismo día. (prueba final, 31/12/2026)
+- [ ] **C170 · Falta** · Media · Equipo › «Invitar a varios» trae ya elegida a una persona cuya cuenta Admin acaba de eliminar. (prueba final, 31/12/2026)
+- [ ] **C171 · Falta** · Media · El teléfono que la persona carga al registrarse no pasa a su ficha del directorio. (prueba final, 31/12/2026)
+- [ ] **C172 · Falta · base** · Media · `list_my_asks` es la consulta que más tiempo de base usa: 223 ms de promedio en 6.897 llamadas, casi siempre para devolver cero filas. (prueba final, 31/12/2026)
+- [ ] **C173 · Falta** · Media · En vivo interrumpida, en computadora: «Reanudar la reunión» queda debajo de todo el programa y no se ve sin bajar. (prueba final, 31/12/2026)
+- [ ] **C178 · Falta · base** · Baja · `claim_my_invitation` no rechaza una cuenta eliminada con una invitación pendiente: responde «aprobada» aunque `is_member` le sigue negando el acceso. Leído en el código, sin reproducir. (revisión de permisos, 31/12/2026)
+- [ ] **C174 · Falta** · Baja · Detalles de Personas y Equipo: la × pide dos toques después de «Guardar rol»; «Operación completada.» no dice qué pasó; «Activa · Cuenta suspendida»; «Rita quiere entrar» repite la fila al abrirla. (prueba final, 31/12/2026)
+- [ ] **C175 · Falta** · Baja · Detalles de En vivo: el aviso «Otra persona ya tomó el control.» sale dos veces; «Sin responsables asignados.» en una actividad cuyas partes sí tienen; «Libre» y «Tiempo libre» para lo mismo; un 403 escondido en `live_lyrics_updates`. (prueba final, 31/12/2026)
+- [ ] **C176 · Falta** · Baja · Una nota sin equipo cierra el cuadro y muestra el error detrás; una plantilla acepta un nombre repetido sin avisar; 0 px entre las tarjetas del editor en computadora; Cobertura abre en el mes que termina el último día del mes; un texto con poco contraste en Inicio de escritorio. (prueba final, 31/12/2026)
+
 ### Pedidos grandes: primero el diseño
 
 No entran en una tanda: cada uno necesita boceto y tu aprobación antes de escribir código. Toca: a definir.
 
+- [ ] **C177 · Por decidir · base** · **Pedido** · Elegir la agenda pública al publicar y no en cada actividad: publicarla o no, marcar qué se ve, escribir cómo se lee afuera, y una plantilla de la iglesia que ya venga aplicada. Sale «Visibilidad» del editor. Boceto mostrado el 31/12/2026, sin aprobar todavía. (pedido del propietario, 31/12/2026)
 - [ ] **C162 · Falta** · Después de los testers · Al armar el programa, sugerir la duración real de En vivo: «Pusiste 20 min; las últimas 4 veces duró 28». Necesita reuniones reales terminadas. (escritorio, aprobado por el propietario el 31/12/2026)
 - [ ] **C43 · Falta** · **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y cómo se lee la línea de actividades (los circulitos que se superponían ya no están: desde el 28/12/2026 es la cápsula del color de cada equipo); flujo + textos + roles, hallazgos antes de tocar. «Subir» y «Bajar» ya existen en el menú «···» de la actividad (b2234e2, 17/12/2026); queda confirmar que sean lo que se pidió el 10/12/2026. (propietario, 09/12/2026, después de la pasada)
 - [ ] **C44 · Falta · base** · Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026. (Análisis después de publicar, 07/12/2026)
@@ -342,6 +359,8 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ## Pruebas y deuda técnica
 
+- [ ] **Media** · La prueba de navegador «predicador oculto» busca un botón con el nombre viejo y se corta antes de comprobar la privacidad: hoy no cuida nada. A mano se comprobó que el nombre no sale en 14 direcciones, en el PDF del equipo ni en lo que se comparte. (prueba final, 31/12/2026)
+- [ ] `npm run test:e2e:auth:local`: fallan pruebas que buscan nombres de antes del rediseño (`availability`, `consultation`, `contacts`, `editor-desktop`, `mobile-consultation`, `mio-mi-equipo`, `ui-second-pass`, `ux-followup`, `ux-hardening`, `no-editor-destino`). (prueba final, 31/12/2026)
 - [ ] Baja · `scripts/medir-aire.mjs` marca dos falsas fallas: espera 0 px entre el título y las pestañas de la reunión (la regla del CSS es 16) y mide el título oculto de Contenidos. (entrega 1, 29/12/2026)
 - [ ] Falta una prueba de pantalla de «Enlace para esta persona»: que «Unirse» muestre el nombre antes de confirmar, y que el botón aparezca en el equipo y en la ficha. La base sí está probada. (revisión de permisos, 24/12/2026)
 - [ ] Baja · Dos mensajes que no dan la causa exacta: a una cuenta que quedó por aprobar, En vivo y el editor le dicen «Tu sesión venció»; y un enlace con usuario y contraseña recibe «Pegá un enlace que empiece con https://» (origen: revisión del código de los textos, 30/12/2026).

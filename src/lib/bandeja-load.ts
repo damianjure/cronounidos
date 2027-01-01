@@ -42,6 +42,10 @@ import {
 import { pendingReviewsSchema, type PendingReview } from "@/lib/review-inbox";
 import { argentinaDate } from "@/lib/schedule-list";
 import { assignableOnly, coverScope } from "@/lib/staffing/assignable-only";
+import {
+  loadBlockStepDowns,
+  type BlockStepDown,
+} from "@/lib/staffing/block-step-downs";
 import { coverageRanges, matrixRows } from "@/lib/staffing/coverage";
 import {
   leftRequiredPost,
@@ -495,6 +499,17 @@ export async function loadBandeja({
         date: string;
       }[];
       if (list.length === 0) return [];
+      // Apart from the posts: if it fails it is said, and the posts still show.
+      const directRead = loadBlockStepDowns(
+        client,
+        rpc,
+        orgId,
+        list.map((m) => m.id),
+        scope,
+      ).catch(() => {
+        failed.add("puestos");
+        return [] as BlockStepDown[];
+      });
       const reads = await Promise.all(
         coverageRanges(list.map((m) => m.date)).map((range) =>
           rpc("coverage_matrix", { p_org: orgId, ...range }),
@@ -563,7 +578,7 @@ export async function loadBandeja({
       }));
       for (const { gone } of named) Promise.resolve(gone).catch(() => null);
       const decidable = await assignableOnly(rpc, named, (h) => h);
-      return Promise.all(
+      const gaps: BandejaGap[] = await Promise.all(
         decidable.map(async ({ posts, gone: read, ...hole }) => {
           const gone = await read;
           const names = steppedDownRows.safeParse(
@@ -590,6 +605,53 @@ export async function loadBandeja({
             : { ...hole, posts };
         }),
       );
+      const direct = await assignableOnly(
+        rpc,
+        (await directRead).filter(
+          (d) =>
+            !live.some(
+              (step) =>
+                step.meetingId === d.meetingId &&
+                step.teamId === d.teamId &&
+                step.personName === d.personName &&
+                step.roleName === d.roleName,
+            ),
+        ),
+        (d) => d,
+      );
+      if (direct.length === 0) return gaps;
+      const teamNames = new Map(
+        (ctx?.areas ?? []).map((a) => [a.teamId, a.name]),
+      );
+      const unnamed = direct.filter((d) => !teamNames.has(d.teamId));
+      if (unnamed.length) {
+        const teams = await client
+          .from("teams")
+          .select("id,name")
+          .in("id", [...new Set(unnamed.map((d) => d.teamId))]);
+        for (const t of (teams.data ?? []) as { id: string; name: string }[])
+          teamNames.set(t.id, t.name);
+      }
+      for (const d of direct) {
+        let gap = gaps.find(
+          (g) => g.meetingId === d.meetingId && g.teamId === d.teamId,
+        );
+        if (!gap) {
+          const meeting = byId.get(d.meetingId)!;
+          gap = {
+            meetingId: d.meetingId,
+            teamId: d.teamId,
+            teamName: teamNames.get(d.teamId) ?? "Equipo",
+            title: meeting.title,
+            date: meeting.date,
+            names: [],
+          };
+          gaps.push(gap);
+        }
+        const into = d.leftTeam ? (gap.left ??= []) : gap.names;
+        if (!into.includes(d.personName)) into.push(d.personName);
+      }
+      return gaps;
     }),
     guard("puestos", [] as StepDown[], () => stepDownRead),
     // A swap asked on a post this person staffs: they approve or reject it.

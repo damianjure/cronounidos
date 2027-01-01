@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -455,6 +455,155 @@ describe("loadBandeja", () => {
     expect(load.gaps.map((g) => [g.teamId, g.names])).toEqual([
       [id(70), ["Ana"]],
     ]);
+  });
+
+  describe("«no puede» of someone added straight to an activity, without a post", () => {
+    const person = (
+      n: number,
+      personName: string,
+      teamId: string | null,
+      status = "unavailable",
+      over: object = {},
+    ) => ({
+      id: id(n),
+      personId: id(n + 100),
+      personName,
+      teamId,
+      roleName: "Guitarra",
+      status,
+      ...over,
+    });
+    const open = (
+      blocks: unknown,
+      over: Record<string, unknown> = {},
+      error: object | null = null,
+    ) => {
+      m.nav.mockResolvedValue(RESPONSIBLE);
+      m.tables.meetings = [
+        { id: id(60), title: "Culto", date: FUTURE },
+        { id: id(61), title: "Vigilia", date: FUTURE },
+      ];
+      m.tables.assignments = [{ meeting_id: id(60) }, { meeting_id: id(60) }];
+      m.rpc.mockImplementation(async (name: string) =>
+        name === "get_block_staffing"
+          ? { data: blocks, error }
+          : { data: over[name] ?? [], error: null },
+      );
+    };
+    afterEach(() => {
+      delete m.tables.assignments;
+    });
+
+    it("is a row to replace, once per person, only for the own teams", async () => {
+      open([
+        person(1, "Tomás Ríos", id(70)),
+        person(1, "Tomás Ríos", id(70)), // the same one in two activities
+        person(2, "Ana Paz", id(70), "unavailable", { leftTeam: true }),
+        person(3, "Bruno Sol", id(70), "confirmed"),
+        person(4, "Eva Luz", id(99)), // a team that is not theirs
+        person(5, "Leo Mar", null),
+      ]);
+      const load = await loadBandeja(reader);
+      expect(load.gaps).toEqual([
+        {
+          meetingId: id(60),
+          teamId: id(70),
+          teamName: "Sonido",
+          title: "Culto",
+          date: FUTURE,
+          names: ["Tomás Ríos"],
+          left: ["Ana Paz"],
+        },
+      ]);
+      expect(bandejaList(load).filter((i) => i.kind === "puesto")).toHaveLength(
+        1,
+      );
+      expect(load.failed).toEqual([]);
+      // Only the meeting that has one is asked.
+      expect(calls("get_block_staffing")).toBe(1);
+    });
+
+    describe("with changes not published yet", () => {
+      // The draft keeps its own copy, still waiting; the answer is in what is
+      // published.
+      const published = (blocks: unknown[]) => {
+        open(blocks, {
+          get_meeting_confirmations: {
+            meetingId: id(60),
+            title: "Culto",
+            date: FUTURE,
+            assignments: [
+              {
+                id: id(1),
+                personId: id(101),
+                personName: "Tomás Ríos",
+                teamName: "Sonido",
+                roleName: "Guitarra",
+                activity: "Alabanza",
+                status: "unavailable",
+                respondedAt: "2026-12-31T20:00:00+00:00",
+                history: [],
+              },
+            ],
+          },
+        });
+        m.tables.assignments = [
+          { id: id(1), meeting_id: id(60), team_id: id(70) },
+        ];
+      };
+
+      it("the answer given on the published version still asks for someone", async () => {
+        published([person(7, "Tomás Ríos", id(70), "pending")]);
+        const load = await loadBandeja(reader);
+        expect(load.gaps.map((g) => [g.teamId, g.names])).toEqual([
+          [id(70), ["Tomás Ríos"]],
+        ]);
+      });
+
+      it("leaves once the draft has who replaces them", async () => {
+        published([
+          person(8, "Bruno Sol", id(70), "pending", {
+            replaces: [{ id: id(1), personName: "Tomás Ríos" }],
+          }),
+        ]);
+        expect((await loadBandeja(reader)).gaps).toEqual([]);
+      });
+    });
+
+    it("who may not read one meeting just does not see it: nothing failed", async () => {
+      open(null, {}, { code: "42501" });
+      const load = await loadBandeja(reader);
+      expect(load.failed).toEqual([]);
+      expect(load.gaps).toEqual([]);
+    });
+
+    it("joins the open posts of that team and meeting in the same row", async () => {
+      open([person(1, "Tomás Ríos", id(70))], {
+        coverage_matrix: [
+          {
+            meetingId: id(60),
+            teamId: id(70),
+            teamName: "Sonido",
+            roleId: id(90),
+            roleName: "FOH",
+            priority: "required",
+            status: "unavailable",
+          },
+        ],
+        team_stepped_down: [{ personName: "Diego Paz", roleName: "FOH" }],
+      });
+      const load = await loadBandeja(reader);
+      expect(load.gaps.map((g) => g.names)).toEqual([
+        ["Diego Paz", "Tomás Ríos"],
+      ]);
+    });
+
+    it("a failed read says so and keeps the open posts", async () => {
+      open(null, {}, { code: "XX000" });
+      const load = await loadBandeja(reader);
+      expect(load.failed).toContain("puestos");
+      expect(load.gaps).toEqual([]);
+    });
   });
 
   it("«Alguien de tu equipo no puede»: unavailable posts of the next meetings, own teams only, no replacement", async () => {

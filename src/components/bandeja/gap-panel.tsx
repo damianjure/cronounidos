@@ -13,6 +13,7 @@ import type { GapDesk, GapPost } from "@/lib/bandeja-desk-load";
 import { agoLabel } from "@/lib/entre-equipos";
 import { splitReplacements } from "@/lib/bandeja-desk";
 import { firstName } from "@/lib/home-admin";
+import { steppedAwayText } from "@/lib/staffing/model";
 import { fullDateLabel } from "@/lib/date-label";
 import {
   confirmHint,
@@ -78,7 +79,13 @@ export function GapPanel({
     `${read.title}`,
     `${day.replace(",", "")}${read.time ? `, ${read.time}` : ""}`,
   ];
-  const names = [...new Set(read.posts.map((p) => p.personName))];
+  const names = [
+    ...new Set(
+      [...read.posts, ...read.direct.filter((p) => !p.leftTeam)].map(
+        (p) => p.personName,
+      ),
+    ),
+  ];
   return (
     <div className="gap-panel">
       <div className="gap-head">
@@ -95,9 +102,15 @@ export function GapPanel({
           Abrir reunión
         </Link>
       </div>
-      {!read.posts.length && (
+      {!read.posts.length && !read.direct.length && (
         <p className="muted">Abrí la reunión para cubrir el puesto.</p>
       )}
+      {read.direct.map((p) => (
+        <p key={`${p.personName}-${p.activity}`}>
+          {steppedAwayText(p.personName, p.leftTeam)} en «{p.activity}». Abrí la
+          reunión para reemplazar.
+        </p>
+      ))}
       {read.posts.map((post) => (
         <section key={post.positionId} aria-label={post.role}>
           {read.posts.length > 1 && (
