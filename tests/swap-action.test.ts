@@ -10,16 +10,10 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
-import { withCode } from "./helpers/db-error-variants";
-import {
-  cancelSwapFromNotice,
-  decideSwapFromNotice,
-  requestSwapFromNotice,
-} from "@/app/(interno)/avisos/actions";
+import { decideSwapFromNotice } from "@/app/(interno)/avisos/actions";
 const notice = "00000000-0000-4000-8000-000000000001",
   assignment = "00000000-0000-4000-8000-000000000002",
   meeting = "00000000-0000-4000-8000-000000000003",
-  person = "00000000-0000-4000-8000-000000000004",
   request = "00000000-0000-4000-8000-000000000005";
 function form(values: Record<string, string>) {
   const f = new FormData();
@@ -43,50 +37,6 @@ beforeEach(() => {
     },
   });
   m.rpc.mockResolvedValue({ data: request, error: null });
-});
-it("proposes a teammate for the noticed assignment", async () => {
-  m.notice.mockResolvedValue({
-    data: {
-      id: notice,
-      kind: "assigned",
-      assignment_id: assignment,
-      meeting_id: meeting,
-    },
-    error: null,
-  });
-  await requestSwapFromNotice(
-    form({ noticeId: notice, personId: person, note: " Viaje " }),
-  );
-  expect(m.rpc).toHaveBeenCalledWith("request_swap", {
-    p_assignment: assignment,
-    p_person: person,
-    p_note: "Viaje",
-  });
-  expect(m.redirect).toHaveBeenLastCalledWith(
-    "/bandeja?tab=responder&ok=cambio",
-  );
-});
-it.each([
-  ["A swap is already pending", "cambio-pendiente"],
-  ["Proposed person must belong to the same team", "datos"],
-  ["Invalid swap", "vigente"],
-])("maps request error %s", async (message, code) => {
-  m.notice.mockResolvedValue({
-    data: {
-      id: notice,
-      kind: "assigned",
-      assignment_id: assignment,
-      meeting_id: meeting,
-    },
-    error: null,
-  });
-  m.rpc.mockResolvedValue({ data: null, error: withCode(message) });
-  await requestSwapFromNotice(
-    form({ noticeId: notice, personId: person, note: "" }),
-  );
-  expect(m.redirect).toHaveBeenLastCalledWith(
-    `/bandeja?tab=responder&error=${code}`,
-  );
 });
 it("planning decides the pending request behind its notice", async () => {
   m.notice.mockResolvedValue({
@@ -128,23 +78,6 @@ it("planning decides the pending request behind its notice", async () => {
   await decideSwapFromNotice(form({ noticeId: notice, decision: "reject" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
     "/bandeja?tab=responder&error=resuelto",
-  );
-});
-it("cancels the caller's own pending request", async () => {
-  m.notice.mockResolvedValue({
-    data: {
-      id: notice,
-      kind: "assigned",
-      assignment_id: assignment,
-      meeting_id: meeting,
-    },
-    error: null,
-  });
-  m.pending.mockResolvedValue({ data: { id: request }, error: null });
-  await cancelSwapFromNotice(form({ noticeId: notice }));
-  expect(m.rpc).toHaveBeenCalledWith("cancel_swap", { p_request: request });
-  expect(m.redirect).toHaveBeenCalledWith(
-    "/bandeja?tab=responder&ok=cancelado",
   );
 });
 it("a forbidden decision says the team's Responsable decides it", async () => {

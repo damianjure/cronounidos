@@ -396,9 +396,6 @@ it("the app serves its own web font with system fallbacks", () => {
   expect(tokens).toMatch(/--font-system:[^;]*sans-serif;/);
   expect(tokens).toContain("--font-nunito-sans");
 });
-it("the sidebar's public agenda link is a full touch target", () => {
-  expect(css).toMatch(/\.sidebar-footer a\s*\{[^}]*min-height:\s*44px/);
-});
 it("components do not use Tailwind's 12px text either", async () => {
   const { execFileSync } = await import("node:child_process");
   let hits = "";

@@ -19,10 +19,8 @@ const notice = {
 };
 
 vi.mock("@/app/(interno)/avisos/actions", () => ({
-  cancelSwapFromNotice: vi.fn(),
   decideSwapFromNotice: vi.fn(),
   markAllNoticesRead: vi.fn(),
-  requestSwapFromNotice: vi.fn(),
 }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -116,9 +114,6 @@ it("3. after «No puedo» nobody is offered to propose a replacement: the leader
   expect(html).toContain(">Aprobar cambio<");
   expect(html).toContain(">Rechazar<");
 });
-// «Cancelar pedido» (4. a pending swap request can be cancelled by whoever
-// asked) went with the Avisos page: member swap proposals are off, so nobody
-// can ask; cancelSwapFromNotice stays covered by swap-action.test.ts.
 
 it("5. whoever asked for the change reads that it was approved", () => {
   const [approved] = assignmentNoticeList.parse([

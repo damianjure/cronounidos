@@ -5,7 +5,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 ## Hoy (31/12/2026)
 
 - **App:** <https://unidos.digital/crono>. `crono.unidos.digital` es un atajo que lleva ahí. Está publicado todo lo fusionado en `main`.
-- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218142300`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
+- **Base real:** aplicadas todas las migraciones del repositorio, hasta `20270218142800`. Plan Pro de Supabase desde el 30/12/2026, con servidor Micro y límite de gasto activado.
 - **Diseño:** Tinta en toda la app; En vivo y Escenario, siempre en oscuro. Los correos y el ícono también. El logo nuevo va en la app y en todos los correos, también en los cuatro de cuenta que manda Supabase (la versión nueva de esos cuatro falta cargarla a mano). En Gmail, el círculo de los dos remitentes (`avisos@` y `cuenta@`) también lo muestra.
 - **Uso real:** falta la prueba con testers ([GUIA-TESTERS](GUIA-TESTERS.md)).
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en [CONTRIBUTING](../CONTRIBUTING.md).
@@ -29,7 +29,8 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
-- **01/01 · Correcciones de la revisión de código** (copia local, pendiente de publicación): Puestos guarda el motivo con la asignación y lo limita a esa fecha. En vivo conserva los reemplazos ante una falla de lectura. Los pedidos de alta permiten retomar la invitación y se protege la propuesta de Responsable. Setlist puede actualizar una lista compartida al quitar la última canción, el BPM se guarda por separado y la copia offline admite más de cien asignaciones. Migraciones locales `20270218142600` a `20270218142800`.
+- **01/01 · Correcciones de la revisión de código** (publicado, PR 726): Puestos guarda el motivo con la asignación y lo limita a esa fecha. En vivo conserva los reemplazos ante una falla de lectura. Los pedidos de alta permiten retomar la invitación y se protege la propuesta de Responsable. Setlist puede actualizar una lista compartida al quitar la última canción, el BPM se guarda por separado y la copia offline admite más de cien asignaciones. Migraciones `20270218142600` a `20270218142800`, aplicadas.
+- **01/01 · Editor: todo el nombre abre la actividad, y pruebas viejas afuera**: la zona táctil de la duración ya no tapa el borde de arriba del nombre (C179). Salieron las pruebas que solo cuidaban código o estilos sin uso, junto con ese código.
 - **01/01 · Pruebas de navegador al día** (solo pruebas): la del predicador oculto vuelve a comprobar la privacidad en todas las salidas, y la suite bajo `/crono` refleja la app de hoy.
 - **31/12 · Agenda pública: se elige al publicar** (migración `20270218142300`, antes de la app): sale «Visibilidad» de cada actividad; al publicar se elige qué se ve, cómo se lee y si queda como plantilla; Administración suma «Agenda pública». Falta un celular real.
 - **31/12 · Prueba final y sus cuatro arreglos** (sin migraciones ni permisos): la persona invitada pasa directo de la contraseña a sus datos; el Inicio del Responsable muestra primero lo más cercano; «no puede» sin puesto aparece en «Responder»; y la pestaña abierta de Bandeja queda centrada. Los demás hallazgos, en la tanda 13 de PENDIENTES.

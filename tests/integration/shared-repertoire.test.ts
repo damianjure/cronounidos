@@ -442,7 +442,11 @@ describe("A11 reset only when something changed", () => {
 
 describe("songs.lyrics is written only by Música writers", () => {
   const setLyrics = (u: number, song: string) =>
-    as(db, u, `update public.songs set lyrics='Cambiada' where id='${song}'`);
+    as(
+      db,
+      u,
+      `update public.songs set lyrics='Cambiada' where id='${song}' returning id`,
+    );
   it("refuses a plan holder outside Música and Solo ve, and keeps the material untouched", async () => {
     await db.exec(
       `insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(U.mmResp)}','plan'),('${org}','${id(U.mmResp)}','read_content'),('${org}','${id(U.musicViewer)}','plan'),('${org}','${id(U.musicViewer)}','read_content') on conflict do nothing`,
@@ -465,18 +469,20 @@ describe("songs.lyrics is written only by Música writers", () => {
     ).toBe("Letra uno");
   });
   it("still lets that plan holder edit other song columns", async () => {
-    await as(
+    // Row security would skip the row without an error: count what was saved.
+    const { rows } = await as(
       db,
       U.mmResp,
-      `update public.songs set artist='Otro' where id='${s1}'`,
+      `update public.songs set artist='Otro' where id='${s1}' returning id`,
     );
+    expect(rows).toHaveLength(1);
   });
   it("allows Música Responsable, Colabora and Admin", async () => {
     await db.exec(
       `insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(U.musicResp)}','plan'),('${org}','${id(U.musicResp)}','read_content'),('${org}','${id(U.musicCollab)}','plan'),('${org}','${id(U.musicCollab)}','read_content') on conflict do nothing`,
     );
     for (const u of [U.musicResp, U.musicCollab, U.admin])
-      await setLyrics(u, s1);
+      expect((await setLyrics(u, s1)).rows, `user ${u}`).toHaveLength(1);
   });
 });
 

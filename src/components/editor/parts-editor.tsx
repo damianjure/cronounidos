@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { offerable, type Catalog, type EditorBlock } from "@/lib/editor/model";
 import { NoNotice, type Conduct } from "./no-notice";
 import {
-  PREDEFINED_BLOCKS,
   mergeParts,
   splitIntoParts,
   withPartsDuration,
@@ -13,47 +12,6 @@ import {
 
 type Item = { id: string; name: string };
 type Part = EditorBlock["parts"][number];
-
-// Predefined blocks (U6): Bautismo and Santa Cena are public, the rest internal.
-export function PredefinedBlockMenu({
-  disabled,
-  onAdd,
-  templates = [],
-  onAddTemplate,
-}: {
-  disabled: boolean;
-  onAdd: (key: string) => void;
-  templates?: { id: string; name: string }[];
-  onAddTemplate?: (id: string) => void;
-}) {
-  return (
-    <label className="predefined-block">
-      <span className="visually-hidden">Actividad predefinida</span>
-      <select
-        disabled={disabled}
-        value=""
-        onChange={(e) => {
-          const value = e.target.value;
-          if (!value) return;
-          if (value.startsWith("template:")) onAddTemplate?.(value.slice(9));
-          else onAdd(value);
-        }}
-      >
-        <option value="">Actividad predefinida…</option>
-        {PREDEFINED_BLOCKS.map((b) => (
-          <option key={b.key} value={b.key}>
-            {b.name}
-          </option>
-        ))}
-        {templates.map((t) => (
-          <option key={t.id} value={`template:${t.id}`}>
-            {t.name} · plantilla propia
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 // «Dividir en partes»: ordered, sequential parts with person, duration, note
 // and one indication per area. Not the parallel sub-activities.

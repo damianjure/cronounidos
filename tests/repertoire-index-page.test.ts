@@ -1,6 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
-import { songCountLabel } from "@/lib/music/repertoire";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -79,16 +78,6 @@ const mount = (views: Record<string, unknown>) => {
   });
 };
 beforeEach(() => vi.resetAllMocks());
-
-it("labels the count of songs, never an invented number", () => {
-  expect(songCountLabel(music(3) as never)).toBe("3 canciones");
-  expect(songCountLabel(music(1) as never)).toBe("1 canción");
-  expect(songCountLabel(music(0) as never)).toBe("Sin canciones");
-  expect(songCountLabel({ scope: "shared", shared: null })).toBe(
-    "Setlist sin compartir",
-  );
-  expect(songCountLabel(null)).toBeNull();
-});
 
 it("each upcoming meeting shows how many songs its repertoire has", async () => {
   mount({ [uuid(1)]: music(3), [uuid(2)]: music(0), [uuid(3)]: "error" });

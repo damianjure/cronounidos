@@ -63,7 +63,16 @@ test("mobile: actividades en la primera pantalla y acciones arriba", async ({
   const name = await box(".block-select");
   const meta = await box(".block-meta");
   const handle = await box(".drag-handle");
-  expect(Math.abs(center(time) - center(duration))).toBeLessThanOrEqual(1);
+  // The texts share a line; the duration's touch area only grows above it.
+  const [timeText, durationText] = await first.evaluate((row) =>
+    [".planned-time", ".duration-field"].map((selector) => {
+      const range = document.createRange();
+      range.selectNodeContents(row.querySelector(selector)!);
+      const { top, height } = range.getBoundingClientRect();
+      return top + height / 2;
+    }),
+  );
+  expect(Math.abs(timeText - durationText)).toBeLessThanOrEqual(1);
   expect(duration.x).toBeGreaterThanOrEqual(time.x + time.width);
   expect(center(name)).toBeGreaterThan(time.y + time.height);
   expect(center(meta)).toBeGreaterThan(center(name));

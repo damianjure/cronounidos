@@ -18,15 +18,6 @@ export type MissingItem = {
   task?: { id: string; title: string };
 };
 
-/** «Falta para el domingo». */
-export function missingHeading(date: string) {
-  const day = new Intl.DateTimeFormat("es-AR", {
-    weekday: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T12:00:00Z`));
-  return `Falta para el ${day}`;
-}
-
 export function missingItems({
   meetingId,
   view,

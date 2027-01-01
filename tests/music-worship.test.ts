@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_LEAD_VOICES,
-  addVoice,
   exitSummary,
   hasLyrics,
   linkGapText,
@@ -10,8 +9,6 @@ import {
   parseSongLeadVoices,
   parseWorshipDay,
   proposedDayTeam,
-  removeVoice,
-  shareAvailable,
   teamOfDay,
   voiceOptions,
   voicesFull,
@@ -98,41 +95,15 @@ describe("enlaces: secundarios y opcionales", () => {
     const summary = exitSummary(songs);
     expect(summary.lyrics.map((s) => s.songId)).toEqual([uid(1), uid(2)]);
     expect(summary.links.map((s) => s.songId)).toEqual([uid(2)]);
-    // Compartir depende del permiso y del vivo, nunca de estas listas (S5).
-    expect(shareAvailable({ canShare: true, locked: false })).toBe(true);
-    // Lo que falta no cambia el permiso de compartir: no se cuela en la vista.
-    const withGaps = { canShare: true, locked: false, ...summary };
-    expect(shareAvailable(withGaps)).toBe(true);
-    expect(shareAvailable({ canShare: true, locked: true })).toBe(false);
-    expect(shareAvailable({ canShare: false, locked: false })).toBe(false);
   });
 });
 
 describe("voces: de una a tres por canción", () => {
-  it("suma hasta tres y la cuarta no entra", () => {
-    let voices: string[] = [];
-    for (const person of [uid(1), uid(2), uid(3)])
-      voices = addVoice(voices, person);
-    expect(voices).toEqual([uid(1), uid(2), uid(3)]);
+  it("con tres ya no hay lugar para otra", () => {
+    const voices = [uid(1), uid(2), uid(3)];
     expect(MAX_LEAD_VOICES).toBe(3);
-    expect(addVoice(voices, uid(4))).toEqual([uid(1), uid(2), uid(3)]);
     expect(voicesFull(voices)).toBe(true);
     expect(voicesFull(voices.slice(0, 2))).toBe(false);
-  });
-
-  it("no repite una persona ni acepta una voz vacía", () => {
-    expect(addVoice([uid(1)], uid(1))).toEqual([uid(1)]);
-    expect(addVoice([uid(1)], "")).toEqual([uid(1)]);
-    expect(addVoice([uid(1), uid(2)], "")).toEqual([uid(1), uid(2)]);
-    expect(new Set(addVoice([uid(1), uid(2)], uid(3))).size).toBe(3);
-  });
-
-  it("quitar deja el resto en orden", () => {
-    expect(removeVoice([uid(1), uid(2), uid(3)], uid(2))).toEqual([
-      uid(1),
-      uid(3),
-    ]);
-    expect(removeVoice([uid(1)], uid(9))).toEqual([uid(1)]);
   });
 
   it("las personas para elegir son el equipo del día y, sin equipo, Música", () => {
@@ -257,10 +228,6 @@ describe("addVoiceSlot («+ Otra voz»)", () => {
   });
   it("does not add a slot while another one is still empty", () => {
     expect(addVoiceSlot(["a", ""])).toEqual(["a", ""]);
-  });
-  it("keeps addVoice dropping empty and duplicate ids", () => {
-    expect(addVoice(["a"], "")).toEqual(["a"]);
-    expect(addVoice(["a"], "a")).toEqual(["a"]);
   });
 });
 

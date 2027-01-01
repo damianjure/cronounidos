@@ -18,10 +18,7 @@ vi.mock("next/navigation", () => ({
   },
   RedirectType: { replace: "replace" },
 }));
-import {
-  decideSwapFromNotice,
-  requestSwapFromNotice,
-} from "@/app/(interno)/avisos/actions";
+import { decideSwapFromNotice } from "@/app/(interno)/avisos/actions";
 import {
   addUnavailability,
   justifyUnavailable,
@@ -105,12 +102,6 @@ type Case = [
   run: () => Promise<unknown>,
   expected: RegExp,
 ];
-const swap = () => {
-  noticeKind = "assigned";
-  return requestSwapFromNotice(
-    form({ noticeId: notice, personId: person, note: "x" }),
-  );
-};
 const decide = () => {
   noticeKind = "planner_swap_request";
   return decideSwapFromNotice(form({ noticeId: notice, decision: "approve" }));
@@ -230,8 +221,6 @@ const cases: Case[] = [
     /error=motivo/,
   ],
   ["saveTeamNotes", "versionConflict", teamNotes, /error=conflicto/],
-  ["requestSwap", "swapAlreadyPending", swap, /cambio-pendiente/],
-  ["requestSwap", "invalidSwap", swap, /error=vigente/],
   ["decideSwap", "swapNotPending", decide, /error=resuelto/],
   ["decideSwap", "swapStale", decide, /error=resuelto/],
   ["decideSwap", "personUnavailable", decide, /error=disponibilidad/],

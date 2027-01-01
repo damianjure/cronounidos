@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  birthdayLabel,
   profileCompletion,
   profileInput,
   profilePrefill,
@@ -168,15 +167,5 @@ describe("profileCompletion", () => {
     expect(
       profileCompletion({ profile_completed_at: "2026-11-03T12:00:00Z" }),
     ).toBe(true);
-  });
-});
-
-describe("birthdayLabel", () => {
-  it("formats without shifting the day", () => {
-    expect(birthdayLabel("1990-03-14")).toBe("14 de marzo de 1990");
-    expect(birthdayLabel("2000-01-01")).toBe("1 de enero de 2000");
-  });
-  it("returns the raw value when it cannot be read", () => {
-    expect(birthdayLabel("nope")).toBe("nope");
   });
 });

@@ -258,24 +258,27 @@ describe("el formato y la versión", () => {
       expect(formatBits(mask)).toBe(formatByDivision(mask));
   });
 
-  it("la versión lleva su BCH en las dos copias", () => {
-    const code = qrCode(urls[1]);
-    const readBack = read(code);
-    if (readBack.version < 7) return;
-    expect(versionBits(readBack.version)).toBe(
-      (readBack.version << 12) | (versionBits(readBack.version) & 0xfff),
-    );
-    // Las dos copias dicen lo mismo y la versión de la matriz.
-    const bits = versionBits(readBack.version);
-    const at = (i: number) => ((bits >>> i) & 1) === 1;
-    const size = code.size;
-    for (let i = 0; i < 18; i++) {
-      const a = size - 11 + (i % 3);
-      const b = Math.floor(i / 3);
-      expect(code.dark[b][a]).toBe(at(i));
-      expect(code.dark[a][b]).toBe(at(i));
-    }
-  });
+  // Solo las versiones 7 en adelante escriben su número. Los valores son los de
+  // la tabla de la norma, no los de la fórmula del codificador.
+  it.each([
+    [7, 110, 0x07c94],
+    [8, 140, 0x085bc],
+    [9, 170, 0x09a99],
+  ])(
+    "la versión %i lleva su BCH en las dos copias",
+    (version, length, standard) => {
+      const code = qrCode("b".repeat(length));
+      expect(read(code).version).toBe(version);
+      expect(versionBits(version)).toBe(standard);
+      for (let i = 0; i < 18; i++) {
+        const a = code.size - 11 + (i % 3);
+        const b = Math.floor(i / 3);
+        const bit = ((standard >>> i) & 1) === 1;
+        expect(code.dark[b][a]).toBe(bit);
+        expect(code.dark[a][b]).toBe(bit);
+      }
+    },
+  );
 });
 
 describe("los patrones obligatorios", () => {

@@ -33,9 +33,7 @@ it("the editor timeline panel drops its own frame on phones (rows are the cards)
   ).toBe("transparent");
 });
 
-it("More is one grouped card with separators, not one card per link", () => {
-  expect(cssValue(".more-links", "gap")).toBe("0");
-  expect(cssValue(".more-links a", "border-top")).toBe("1px solid var(--line)");
+it("group titles in «Más» use the small text", () => {
   expect(cssValue(".more-group-title", "font-size")).toBe("var(--text-xs)");
 });
 

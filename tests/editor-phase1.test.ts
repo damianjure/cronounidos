@@ -88,6 +88,10 @@ it("the row's controls are 44px and the name wraps up to two lines", () => {
   expect(cssValue(`${row} .drag-handle`, "min-height")).toBe("44px");
   expect(cssValue(`${row} button.duration-field`, "min-height")).toBe("44px");
   expect(cssValue(`${row} .block-select`, "min-height")).toBe("44px");
+  // The duration grows only upwards: below it starts the name.
+  expect(cssValue(`${row} button.duration-field`, "margin-block")).toBe(
+    "calc(var(--space-2-half) * -2) 0",
+  );
   expect(cssValue(`${row} .block-name-line strong`, "-webkit-line-clamp")).toBe(
     "2",
   );

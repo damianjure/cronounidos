@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   assignmentNotice,
   assignmentNoticeList,
-  canRespond,
   isPlannerNotice,
   noticeKind,
   noticeLink,
@@ -126,12 +125,6 @@ it("schedule_changed says what changed in order, length and songs", () => {
       .detail,
   ).toContain("Canciones: ahora sin canciones (antes Canción A (G))");
 });
-it("only assignments still offered can be answered from the notice", () => {
-  expect(canRespond("assigned")).toBe(true);
-  expect(canRespond("schedule_changed")).toBe(true);
-  expect(canRespond("removed")).toBe(false);
-  expect(canRespond("meeting_cancelled")).toBe(false);
-});
 it("rejects unknown kinds instead of rendering them", () => {
   expect(() => notice("something_else")).toThrow();
 });
@@ -140,7 +133,6 @@ it("reminders invite an answer; planning notices name the person and point to Pu
     title: "Recordatorio: confirmá tu asignación como Operador de stream",
     detail: "Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
   });
-  expect(canRespond("reminder_pending")).toBe(true);
   expect(
     noticeText(
       notice("planner_unavailable_response", { person: "Ana Ficticia" }),
@@ -177,7 +169,6 @@ it("reminders invite an answer; planning notices name the person and point to Pu
       notice("planner_unavailable_response", { person: "Ana Ficticia" }),
     ).detail,
   ).not.toContain("Motivo");
-  expect(canRespond("planner_unavailable_response")).toBe(false);
   expect(isPlannerNotice("planner_unavailability_conflict")).toBe(true);
   expect(isPlannerNotice("assigned")).toBe(false);
 });
@@ -192,7 +183,6 @@ it("the «Aún no lo sé» notice to planning names the person, the days left an
       "Respondió «Aún no lo sé»; faltan 2 días · Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
   });
   expect(isPlannerNotice("planner_unsure_pending")).toBe(true);
-  expect(canRespond("planner_unsure_pending")).toBe(false);
 });
 it("swap notices name who asked, who would cover, and the outcome", () => {
   expect(
@@ -211,7 +201,6 @@ it("swap notices name who asked, who would cover, and the outcome", () => {
   expect(noticeText(notice("swap_rejected")).title).toBe(
     "Coordinación rechazó tu pedido de cambio",
   );
-  expect(canRespond("swap_rejected")).toBe(false);
 });
 it("a live message shows its text and who it was for, without actions", () => {
   const n = notice("live_message", {
@@ -222,7 +211,6 @@ it("a live message shows its text and who it was for, without actions", () => {
     title: "Subir al escenario",
     detail: "Mensaje en vivo para Música · Reunión pública",
   });
-  expect(canRespond(n.kind)).toBe(false);
   expect(isPlannerNotice(n.kind)).toBe(false);
 });
 it("the live banner shows the newest unread live message from the last 15 minutes", async () => {
@@ -326,7 +314,6 @@ describe("task notices", () => {
     expect(noticeText(notice("task_reactivated")).title).toBe(
       "Se reactivó la tarea «Letras»",
     );
-    expect(canRespond("task_cancelled")).toBe(false);
   });
   it("says when a task needs a responsible and about the proposal", () => {
     expect(noticeText(notice("task_needs_responsible")).title).toBe(
@@ -346,19 +333,16 @@ describe("task notices", () => {
     expect(noticeText(notice("task_overdue")).title).toBe(
       "Se venció una tarea",
     );
-    expect(canRespond("task_reminder")).toBe(false);
   });
   it("tells about a primary function change", () => {
     expect(noticeText(notice("primary_function_changed")).title).toContain(
       "función principal",
     );
-    expect(canRespond("primary_function_changed")).toBe(false);
   });
   it("tells about a team withdrawn from a rehearsal", () => {
     expect(noticeText(notice("rehearsal_team_withdrawn")).title).toContain(
       "retirado",
     );
-    expect(canRespond("rehearsal_team_withdrawn")).toBe(false);
     const declined = notice("rehearsal_team_withdrawn");
     declined.payload_json.declined = true;
     expect(noticeText(declined).title).toBe("Multimedia no va al ensayo");
@@ -370,11 +354,9 @@ describe("task notices", () => {
       "live_replacement_accepted",
     ] as const) {
       expect(noticeText(notice(k)).title).toContain("reempla");
-      expect(canRespond(k)).toBe(false);
     }
   });
   it("is informational: no response buttons", () => {
-    expect(canRespond("task_assigned")).toBe(false);
     expect(isPlannerNotice("task_reset")).toBe(false);
   });
 });
@@ -416,7 +398,6 @@ it("review_published says the draft is out and opens the meeting", () => {
     href: `/cronograma/${n.meeting_id}/ver`,
     label: "Ver reunión",
   });
-  expect(canRespond("review_published")).toBe(false);
 });
 
 it("availability_answered counts people and opens that team's days", () => {
@@ -446,7 +427,6 @@ it("availability_answered counts people and opens that team's days", () => {
   expect(
     noticeLink("availability_answered", null, null, { teamId: "t" })?.href,
   ).toBe("/mi-area/equipo?tab=disponibilidad&equipo=t");
-  expect(canRespond("availability_answered")).toBe(false);
 });
 
 it("does not repeat a date already in a review notice meeting title", () => {
@@ -564,7 +544,6 @@ it("the assignment notice carries the manager's note, and the «Aún no lo sé»
     noticeText(notice("reminder_pending", { reminder: "unsure", daysLeft: 1 }))
       .detail,
   ).toContain("falta 1 día");
-  expect(canRespond("reminder_pending")).toBe(true);
 });
 
 it("no screen invents a reason when none was written", () => {

@@ -12,22 +12,18 @@ vi.mock("next/navigation", () => ({
   },
 }));
 import {
-  saveSongVoices,
   saveWorshipNote,
   saveWorshipTeam,
 } from "../src/app/(interno)/repertorio/[id]/actions";
 
-// Alabanza (S4) · las tres escrituras nuevas de la carga en Música. Las funciones
+// Alabanza (S4) · las escrituras de la carga en Música. Las funciones
 // de la base son las que deciden quién puede (Responsable de Música, Colabora o
-// Admin); acá se verifica que la pantalla le pase exactamente lo elegido, que no
-// invente un cuarto elemento en las voces, que el equipo pueda quedar vacío y que
+// Admin); acá se verifica que la pantalla le pase exactamente lo elegido, que
+// el equipo pueda quedar vacío y que
 // la aclaración se recorte sin bloquear. Datos ficticios.
 const meeting = "70000000-0000-4000-8000-000000000001";
-const song = "70000000-0000-4000-8000-000000000002";
 const p1 = "70000000-0000-4000-8000-000000000011";
 const p2 = "70000000-0000-4000-8000-000000000012";
-const p3 = "70000000-0000-4000-8000-000000000013";
-const p4 = "70000000-0000-4000-8000-000000000014";
 
 type Field = [string, string];
 const form = (...fields: Field[]) => {
@@ -80,50 +76,6 @@ it("una persona mal escrita no llega a la base", async () => {
   await expect(saveWorshipTeam(form(["person", "no-es-uuid"]))).rejects.toThrow(
     "?error=equipo",
   );
-  expect(m.rpc).not.toHaveBeenCalled();
-});
-
-it("las voces se guardan de una a tres, sin repetir", async () => {
-  await expect(
-    saveSongVoices(
-      form(["songId", song], ["voice", p1], ["voice", p2], ["voice", ""]),
-    ),
-  ).rejects.toThrow("?ok=voces");
-  expect(m.rpc).toHaveBeenCalledWith("save_song_lead_voices", {
-    p_meeting: meeting,
-    p_song: song,
-    p_people: [p1, p2],
-  });
-  vi.clearAllMocks();
-  await expect(
-    saveSongVoices(
-      form(
-        ["songId", song],
-        ["voice", p1],
-        ["voice", p1],
-        ["voice", p2],
-        ["voice", p3],
-      ),
-    ),
-  ).rejects.toThrow("?ok=voces");
-  expect(m.rpc).toHaveBeenCalledWith(
-    "save_song_lead_voices",
-    expect.objectContaining({ p_people: [p1, p2, p3] }),
-  );
-});
-
-it("la cuarta voz no llega a la base", async () => {
-  await expect(
-    saveSongVoices(
-      form(
-        ["songId", song],
-        ["voice", p1],
-        ["voice", p2],
-        ["voice", p3],
-        ["voice", p4],
-      ),
-    ),
-  ).rejects.toThrow("?error=voces");
   expect(m.rpc).not.toHaveBeenCalled();
 });
 

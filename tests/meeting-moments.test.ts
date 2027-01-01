@@ -38,7 +38,6 @@ import {
   type MeetingNav,
 } from "../src/lib/meeting-nav";
 import { MeetingMoments } from "../src/components/meeting/meeting-nav";
-import { liveNowNext } from "../src/lib/live/now-next";
 import Personas from "../src/app/(interno)/cronograma/[id]/personas/page";
 import Cierre from "../src/app/(interno)/cronograma/[id]/cierre/page";
 import EnVivo from "../src/app/(interno)/cronograma/[id]/en-vivo/page";
@@ -459,20 +458,6 @@ it("En vivo: una reunión terminada ofrece ver la ejecución", async () => {
   expect(html).not.toContain("/observacion");
   expect(html).not.toContain("No se pudo");
   expect(html).not.toContain("Ver todo el programa");
-});
-
-it("liveNowNext ignora el tiempo libre y no inventa actividad", () => {
-  expect(liveNowNext(snapshot() as never)).toEqual({
-    status: "running",
-    now: "Mensaje",
-    next: "Ofrenda",
-  });
-  expect(
-    liveNowNext(snapshot({ status: "ready", activeBlockId: null }) as never),
-  ).toMatchObject({
-    now: null,
-    next: "Ofrenda",
-  });
 });
 
 // The editor's content lives in editor-content.tsx (page.tsx only wraps it in Suspense).

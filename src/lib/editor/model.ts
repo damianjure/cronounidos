@@ -410,16 +410,6 @@ export function offerable<T extends { id: string; blocked?: boolean }>(
   return people.filter((p) => !p.blocked || kept.has(p.id));
 }
 
-// Directory suggestions while typing: accent and case insensitive.
-export function matchPeople<T extends { name: string }>(
-  people: T[],
-  query: string,
-  limit = 8,
-) {
-  const q = searchText(query);
-  if (!q) return [];
-  return people.filter((p) => searchText(p.name).includes(q)).slice(0, limit);
-}
 export type AddGuestResult =
   | { ok: true; guests: z.infer<typeof guestSchema>[] }
   | { ok: false; reason: "full" | "duplicate" };

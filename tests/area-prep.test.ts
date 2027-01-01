@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   areaPrepSchema,
   areaProgress,
-  nextAreaState,
   saveTaskInput,
   stateLabel,
 } from "@/lib/area-prep";
@@ -20,35 +19,6 @@ describe("areaProgress", () => {
       "Sin tareas necesarias",
     );
     expect(areaProgress([]).required).toBe(0);
-  });
-});
-
-describe("nextAreaState (mirrors the database rule)", () => {
-  it("becomes Lista when every Necesaria is done", () => {
-    expect(nextAreaState("pending", [task(true, true)], false)).toBe("ready");
-  });
-  it("ignores Opcionales and stays Pendiente with pending Necesarias", () => {
-    expect(
-      nextAreaState("pending", [task(true, true), task(true, false)], false),
-    ).toBe("pending");
-    expect(nextAreaState("pending", [task(false, false)], false)).toBe(
-      "pending",
-    );
-  });
-  it("does not turn an empty area into Lista", () => {
-    expect(nextAreaState("pending", [], false)).toBe("pending");
-  });
-  it("drops Lista when a Necesaria is undone or added", () => {
-    expect(nextAreaState("ready", [task(true, false)], false)).toBe("pending");
-  });
-  it("keeps No interviene until new work appears (A36)", () => {
-    expect(nextAreaState("not_involved", [], false)).toBe("not_involved");
-    expect(nextAreaState("not_involved", [task(true, false)], true)).toBe(
-      "pending",
-    );
-  });
-  it("keeps a manual Lista while nothing changes", () => {
-    expect(nextAreaState("ready", [task(true, true)], false)).toBe("ready");
   });
 });
 
@@ -152,15 +122,6 @@ describe("areaPrepSchema", () => {
         tasks: [],
       }),
     ).toThrow();
-  });
-});
-
-describe("area status visual semantics", () => {
-  it("keeps pending amber, ready green and not-involved neutral", async () => {
-    const { stateTone } = await import("@/lib/area-prep");
-    expect(stateTone("pending")).toBe("pending");
-    expect(stateTone("ready")).toBe("success");
-    expect(stateTone("not_involved")).toBe("neutral");
   });
 });
 

@@ -382,7 +382,7 @@ it("el tiempo libre no admite responsables ni paralelas", () => {
   ).toBe(false);
 });
 it("los invitados son nombre y rol de la actividad, sin persona", async () => {
-  const { splitFullName, matchPeople } = await import("@/lib/editor/model");
+  const { splitFullName } = await import("@/lib/editor/model");
   const block = {
     ...emptyBlock("Plenaria"),
     guests: [{ name: "Pr. Juan Ficticio", role: "Predicador" }],
@@ -411,15 +411,6 @@ it("los invitados son nombre y rol de la actividad, sin persona", async () => {
     lastName: "Pérez",
   });
   expect(splitFullName("Juan")).toEqual({ firstName: "Juan", lastName: "" });
-  const people = [
-    { id: "1", name: "Ángela Ruiz" },
-    { id: "2", name: "Juan Pérez" },
-    { id: "3", name: "Juana Gómez" },
-  ];
-  expect(matchPeople(people, "angela").map((p) => p.id)).toEqual(["1"]);
-  expect(matchPeople(people, "jua").map((p) => p.id)).toEqual(["2", "3"]);
-  expect(matchPeople(people, "  ")).toEqual([]);
-  expect(matchPeople(people, "a", 2)).toHaveLength(2);
 });
 
 it("addGuest respeta el tope de 20 y no repite nombres", () => {

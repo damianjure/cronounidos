@@ -5,7 +5,6 @@ import {
   feedToken,
   feedUrl,
   googleCalendarUrl,
-  outlookCalendarUrl,
 } from "@/lib/calendar/feed";
 
 const token = "a".repeat(64);
@@ -39,14 +38,6 @@ it("Google Calendar receives the whole feed URL, not a shortened one", () => {
   const cid = decodeURIComponent(google.split("cid=")[1]);
   expect(cid).toBe(url.replace("https://", "webcal://"));
   expect(cid).toContain(token);
-});
-
-it("Outlook u otro recibe el enlace completo con su nombre", () => {
-  const url = feedUrl(origin, token);
-  const outlook = outlookCalendarUrl(url, "Mi calendario · Crono US");
-  const parsed = new URL(outlook);
-  expect(parsed.searchParams.get("url")).toBe(url);
-  expect(parsed.searchParams.get("name")).toBe("Mi calendario · Crono US");
 });
 
 it("unanswered assignments are tentative in «Mi calendario»", () => {
