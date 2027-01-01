@@ -13,6 +13,10 @@ const sender = "crono@example.invalid",
 
 let x: Awaited<ReturnType<typeof e18World>>;
 const db = () => x.w.db;
+// The database counts months in Buenos Aires. `current_date` is UTC here, and
+// from 21:00 on the last day of a month it is already in the next one.
+const today =
+  "(clock_timestamp() at time zone 'America/Argentina/Buenos_Aires')::date";
 const role = id(950),
   soundRole = id(951);
 const roleOf = (team: string) => (team === x.teams.sound ? soundRole : role);
@@ -241,7 +245,7 @@ describe("the daily cap", () => {
 
 describe("request_team_days", () => {
   // The month after this one, as the first of the month.
-  const next = "date_trunc('month',current_date+interval '1 month')::date";
+  const next = `date_trunc('month',${today}+interval '1 month')::date`;
   const call = (who: number | null, team: string, month = next) =>
     x.w.as<{ n: number }>(
       who,
@@ -392,7 +396,7 @@ describe("request_team_days", () => {
         await call(
           U.admin,
           x.teams.music,
-          "date_trunc('month',current_date+interval '2 months')::date",
+          `date_trunc('month',${today}+interval '2 months')::date`,
         )
       ).rows[0].n,
     ).toBe(3);
@@ -405,14 +409,14 @@ describe("request_team_days", () => {
       await failure(
         U.admin,
         x.teams.music,
-        "date_trunc('month',current_date)::date",
+        `date_trunc('month',${today})::date`,
       ),
     ).toBe("ALLOWED");
     const bad = [
-      "date_trunc('month',current_date-interval '1 month')::date",
-      "date_trunc('month',current_date)::date+1",
-      "date_trunc('month',current_date+interval '6 months')::date",
-      "date_trunc('month',current_date+interval '13 months')::date",
+      `date_trunc('month',${today}-interval '1 month')::date`,
+      `date_trunc('month',${today})::date+1`,
+      `date_trunc('month',${today}+interval '6 months')::date`,
+      `date_trunc('month',${today}+interval '13 months')::date`,
       "null::date",
     ];
     for (const m of bad) {
@@ -426,7 +430,7 @@ describe("request_team_days", () => {
     // The 20th of this month in Buenos Aires: the job asks about next month.
     const sent = (
       await db().query<{ n: number }>(
-        "select private.dispatch_days_mails((date_trunc('month',current_date)+interval '19 days 16 hours') at time zone 'UTC') n",
+        `select private.dispatch_days_mails((date_trunc('month',${today})+interval '19 days 16 hours') at time zone 'UTC') n`,
       )
     ).rows[0].n;
     expect(sent).toBe(1);
