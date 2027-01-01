@@ -136,25 +136,13 @@ export function parseSongLeadVoices(
   );
 }
 
-/** Suma una voz si hay lugar y no está repetida; la cuarta no entra. */
-export function addVoice(voices: string[], personId: string): string[] {
-  if (!personId || voices.includes(personId)) return voices;
-  if (voices.length >= MAX_LEAD_VOICES) return voices;
-  return [...voices, personId];
-}
-
 /**
  * «+ Otra voz»: opens one empty slot to pick a person in. Only one empty slot at a
- * time and never past the maximum; `addVoice` still rejects empty ids for
- * saved data.
+ * time and never past the maximum.
  */
 export function addVoiceSlot(slots: string[]): string[] {
   if (slots.length >= MAX_LEAD_VOICES || slots.includes("")) return slots;
   return [...slots, ""];
-}
-
-export function removeVoice(voices: string[], personId: string): string[] {
-  return voices.filter((voice) => voice !== personId);
 }
 
 export function voicesFull(voices: unknown[]) {
@@ -220,12 +208,4 @@ export function exitSummary(
   songs: (SongWithLinks & { lyrics?: string | null })[],
 ) {
   return { lyrics: missingLyrics(songs), links: missingLinks(songs) };
-}
-
-/**
- * El «Compartir» que ya existe (S5) depende del permiso y de que el vivo no haya
- * empezado. Nunca del resumen: la nota y los faltantes no bloquean nada.
- */
-export function shareAvailable(view: { canShare: boolean; locked: boolean }) {
-  return view.canShare && !view.locked;
 }

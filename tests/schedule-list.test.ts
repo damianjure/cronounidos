@@ -1,10 +1,5 @@
 import { expect, it } from "vitest";
-import {
-  listFilters,
-  listHref,
-  escapeSearch,
-  isSectionActive,
-} from "@/lib/schedule-list";
+import { listFilters, listHref, escapeSearch } from "@/lib/schedule-list";
 it("listas: próximos por defecto, fecha argentina y parámetros acotados", () => {
   const now = new Date("2026-10-20T01:00:00Z");
   expect(listFilters({}, now)).toEqual({
@@ -53,10 +48,4 @@ it("búsqueda literal y paginación conservan filtros sin inyectar una expresió
   expect(parsed.searchParams.get("q")).toBe("oración & música");
   expect(parsed.searchParams.get("view")).toBe("history");
   expect(parsed.searchParams.get("status")).toBe("finished");
-});
-it("la sección activa incluye descendientes, no prefijos parecidos", () => {
-  expect(isSectionActive("/cronograma/123/ver", "/cronograma")).toBe(true);
-  expect(isSectionActive("/cronograma", "/cronograma")).toBe(true);
-  expect(isSectionActive("/cronogramas", "/cronograma")).toBe(false);
-  expect(isSectionActive("/", "/inicio")).toBe(false);
 });

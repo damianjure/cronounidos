@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { credentials, safeRedirect } from "@/lib/auth-validation";
+import { credentials } from "@/lib/auth-validation";
 import { supabaseConfig } from "@/lib/env";
 import { vi, afterEach } from "vitest";
 afterEach(() => vi.unstubAllEnvs());
@@ -7,13 +7,6 @@ it("validación email/clave", () => {
   expect(
     credentials.safeParse({ email: "bad", password: "short" }).success,
   ).toBe(false);
-});
-it("redirect nunca sale del sitio", () => {
-  expect(safeRedirect("//evil.test")).toBe("/inicio");
-  expect(safeRedirect("https://evil.test")).toBe("/inicio");
-  expect(safeRedirect(null)).toBe("/inicio");
-  expect(safeRedirect("/inicio")).toBe("/inicio");
-  expect(safeRedirect("/\\evil")).toBe("/inicio");
 });
 it("sin variables no inventa backend", () => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");

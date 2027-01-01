@@ -21,7 +21,6 @@ vi.mock("@/components/availability/add-days-form", () => ({
   AddDaysForm: () => null,
 }));
 import Availability from "../src/app/(interno)/disponibilidad/page";
-import { submitFeedback } from "../src/app/(interno)/feedback/actions";
 
 const me = "20000000-0000-4000-8000-000000000001";
 const other = "20000000-0000-4000-8000-000000000002";
@@ -53,45 +52,6 @@ beforeEach(() => {
   });
 });
 
-const feedbackForm = () => {
-  const form = new FormData();
-  form.set("requestId", me);
-  form.set("category", "all_good");
-  form.set("comment", "Comentario ficticio");
-  return form;
-};
-it("feedback validation returns directly to the tab with its error, without writing", async () => {
-  expect(await target(() => submitFeedback(new FormData()))).toContain(
-    "/bandeja?tab=responder&error=feedback-datos#feedback",
-  );
-  expect(m.rpc).not.toHaveBeenCalled();
-  expect(m.access).not.toHaveBeenCalled();
-});
-it("feedback persistence failure keeps the error on the canonical tab", async () => {
-  m.rpc.mockResolvedValue({ error: true });
-  expect(await target(() => submitFeedback(feedbackForm()))).toContain(
-    "/bandeja?tab=responder&error=feedback-guardar#feedback",
-  );
-  expect(m.rpc).toHaveBeenCalledTimes(1);
-});
-it("feedback success keeps its notice and existing submission payload", async () => {
-  expect(await target(() => submitFeedback(feedbackForm()))).toContain(
-    "/bandeja?tab=responder&ok=feedback#feedback",
-  );
-  expect(m.rpc).toHaveBeenCalledTimes(1);
-  expect(m.rpc).toHaveBeenCalledWith("submit_meeting_feedback", {
-    p_request: me,
-    p_category: "all_good",
-    p_comment: "Comentario ficticio",
-  });
-});
-it("feedback still requires an approved account", async () => {
-  m.access.mockResolvedValue({ state: "pending" });
-  expect(await target(() => submitFeedback(feedbackForm()))).toContain(
-    "/ingresar",
-  );
-  expect(m.rpc).not.toHaveBeenCalled();
-});
 it("/disponibilidad lands on the Disponibilidad tab, keeping notice and form key", async () => {
   expect(
     await target(() =>

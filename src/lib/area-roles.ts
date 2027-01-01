@@ -81,10 +81,6 @@ export const levelRoleKey = (
       ? "responsible"
       : "member";
 
-/** Only Admin has a description; Pastor («consulta») is a separate access without one. */
-export const specialRoleKey = (role: SpecialRole | null): RoleKey | null =>
-  role === "admin" ? "admin" : null;
-
 // Team-scoped grants of a team Responsable use this id and name in accessSummary.
 const OWN_TEAM = { id: "own", name: "su equipo" };
 const ORG = null;

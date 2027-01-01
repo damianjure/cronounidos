@@ -168,22 +168,6 @@ export function expectedRows(rows: ConfirmationRow[]) {
     respondedAt,
   }));
 }
-export function groupByPerson(rows: ConfirmationRow[]) {
-  const groups = new Map<
-    string,
-    { personId: string; name: string; rows: ConfirmationRow[] }
-  >();
-  for (const row of rows) {
-    const group = groups.get(row.personId) ?? {
-      personId: row.personId,
-      name: row.personName,
-      rows: [],
-    };
-    group.rows.push(row);
-    groups.set(row.personId, group);
-  }
-  return [...groups.values()];
-}
 // Anything not seen yet wins, then «Aún no lo sé», then a decline, so a person
 // only reads as confirmed once every one of their assignments is.
 export function personStatus(

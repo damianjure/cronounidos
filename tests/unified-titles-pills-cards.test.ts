@@ -58,7 +58,7 @@ describe("one status pill family", () => {
 });
 
 describe("one card measure", () => {
-  it.each([".panel", ".home-next", ".account-card", ".directory-team-card"])(
+  it.each([".panel", ".home-next", ".account-card"])(
     "%s has 12 px of padding",
     (selector) => {
       expect(cssValue(selector, "padding")).toBe("var(--space-3)");

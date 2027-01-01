@@ -9,9 +9,6 @@ const stateNames: Record<AreaState, string> = {
   not_involved: "No interviene",
 };
 export const stateLabel = (state: AreaState) => stateNames[state];
-export const stateTone = (state: AreaState) =>
-  state === "pending" ? "pending" : state === "ready" ? "success" : "neutral";
-
 type ProgressTask = { required: boolean; done: boolean };
 /** Only Necesarias count toward the area state (A20 precisions). */
 export function areaProgress(tasks: ProgressTask[]) {
@@ -24,24 +21,6 @@ export function areaProgress(tasks: ProgressTask[]) {
       ? `${done} de ${required.length} necesarias`
       : "Sin tareas necesarias",
   };
-}
-
-/**
- * Same rule as private.recompute_area_state (the database is the authority;
- * this drives previews and tests): Lista when every Necesaria is done and there
- * is at least one; undoing or adding a Necesaria drops Lista; new work wakes a
- * No interviene area (A36). Coverage of people plays no part.
- */
-export function nextAreaState(
-  current: AreaState,
-  tasks: ProgressTask[],
-  newWork: boolean,
-): AreaState {
-  const { required, done } = areaProgress(tasks);
-  let state = newWork && current === "not_involved" ? "pending" : current;
-  if (state === "pending" && required > 0 && required === done) state = "ready";
-  else if (state === "ready" && required > done) state = "pending";
-  return state;
 }
 
 const assignee = z.object({

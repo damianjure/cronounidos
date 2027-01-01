@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { missingItems, missingHeading } from "@/lib/meeting-missing";
+import { missingItems } from "@/lib/meeting-missing";
 import { backTo, originQuery } from "@/lib/back-to";
 
 const post = (
@@ -93,10 +93,6 @@ describe("lo que falta", () => {
       ["Bajo sin confirmar", "Música · Ana"],
       ["Voz sin asignar", "Música · Leo no puede"],
     ]);
-  });
-
-  it("names the day", () => {
-    expect(missingHeading("2026-12-20")).toBe("Falta para el domingo");
   });
 
   it("goes back to the meeting, and old origins stay as they were", () => {

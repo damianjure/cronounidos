@@ -1039,11 +1039,6 @@ export function noticeLink(
       return null;
   }
 }
-// Only notices about an assignment that is still offered can be answered.
-export const canRespond = (kind: NoticeKind) =>
-  kind === "assigned" ||
-  kind === "schedule_changed" ||
-  kind === "reminder_pending";
 // Notices sent to planning about someone else's assignment.
 export const isPlannerNotice = (kind: NoticeKind) =>
   kind.startsWith("planner_");

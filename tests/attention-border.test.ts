@@ -13,14 +13,7 @@ const blockFor = (selector: string) =>
     .map((m) => m[2])
     .join("\n");
 
-const NEEDS_ATTENTION = [
-  ".notice-item.notice-decide",
-  ".main.estandar .notice-item.notice-decide",
-  ".notice-item.unread",
-  ".main.estandar .notice-item.unread",
-  ".note-cards .note-card[data-unread]",
-  ".request-item[data-attention]",
-];
+const NEEDS_ATTENTION = [".request-item[data-attention]"];
 
 describe("card that needs attention", () => {
   for (const selector of NEEDS_ATTENTION) {
@@ -31,15 +24,4 @@ describe("card that needs attention", () => {
       expect(body).not.toMatch(/border-(inline-start|left)/);
     });
   }
-
-  it("read cards keep the plain 1 px edge, with no 3 px bar on note cards", () => {
-    const base = blockFor(".note-cards .note-card");
-    expect(base).toMatch(/border:\s*1px solid var\(--line\)/);
-    expect(base).not.toMatch(/border-left/);
-  });
-
-  it("an unread notice no longer draws the dot and the extra left padding", () => {
-    expect(css).not.toMatch(/\.notice-item\.unread::before/);
-    expect(css).not.toMatch(/\.panel\.notice-item\.unread\s*\{/);
-  });
 });

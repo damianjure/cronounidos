@@ -101,26 +101,3 @@ export function profileCompletion(row: ProfileRow | null | undefined) {
   if (!row || row.profile_completed_at === undefined) return null;
   return row.profile_completed_at !== null;
 }
-
-const MONTHS = [
-  "enero",
-  "febrero",
-  "marzo",
-  "abril",
-  "mayo",
-  "junio",
-  "julio",
-  "agosto",
-  "septiembre",
-  "octubre",
-  "noviembre",
-  "diciembre",
-];
-// «14 de marzo de 1990» from the YYYY-MM-DD a date column returns; no timezone
-// maths, so the day never shifts.
-export function birthdayLabel(value: string) {
-  const [y, m, d] = value.split("-").map(Number);
-  return m >= 1 && m <= 12 && d >= 1 && y
-    ? `${d} de ${MONTHS[m - 1]} de ${y}`
-    : value;
-}

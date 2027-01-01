@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { canRespond, noticeKind } from "@/lib/notifications/model";
+import { noticeKind } from "@/lib/notifications/model";
 import { logEvent } from "@/lib/log";
 
 async function markRead(
@@ -74,44 +74,6 @@ export async function markAllNoticesRead() {
   );
 }
 
-const swapInput = z.object({
-  noticeId: z.uuid(),
-  personId: z.uuid(),
-  note: z
-    .string()
-    .transform((value) => value.trim() || null)
-    .refine((value) => !value || value.length <= 300),
-});
-// The assigned person proposes a teammate; whoever can staff decides.
-export async function requestSwapFromNotice(form: FormData) {
-  const parsed = swapInput.safeParse({
-    noticeId: form.get("noticeId"),
-    personId: form.get("personId"),
-    note: String(form.get("note") ?? ""),
-  });
-  if (!parsed.success) return redirect("/bandeja?tab=responder&error=datos");
-  const access = await requireAccess();
-  if (access.state !== "approved") return redirect("/ingresar");
-  const notice = await loadNotice(access, parsed.data.noticeId, canRespond);
-  if (!notice) return redirect("/bandeja?tab=responder&error=datos");
-  const { error } = await access.client.rpc("request_swap", {
-    p_assignment: notice.assignment_id,
-    p_person: parsed.data.personId,
-    p_note: parsed.data.note,
-  });
-  if (error)
-    return redirect(
-      `/bandeja?tab=responder&error=${
-        isDbError(error, "swapAlreadyPending")
-          ? "cambio-pendiente"
-          : isDbError(error, "invalidSwap")
-            ? "vigente"
-            : "datos"
-      }`,
-    );
-  refresh(notice.meeting_id);
-  return redirect("/bandeja?tab=responder&ok=cambio");
-}
 export async function decideSwapFromNotice(form: FormData) {
   const noticeId = z.uuid().safeParse(form.get("noticeId"));
   const decision = z
@@ -156,28 +118,4 @@ export async function decideSwapFromNotice(form: FormData) {
   return redirect(
     `/bandeja?tab=responder&ok=${decision.data === "approve" ? "aprobado" : "rechazado"}`,
   );
-}
-// Whoever asked takes the request back while nobody has decided it.
-export async function cancelSwapFromNotice(form: FormData) {
-  const noticeId = z.uuid().safeParse(form.get("noticeId"));
-  if (!noticeId.success) return redirect("/bandeja?tab=responder&error=datos");
-  const access = await requireAccess();
-  if (access.state !== "approved") return redirect("/ingresar");
-  const notice = await loadNotice(access, noticeId.data, canRespond);
-  if (!notice) return redirect("/bandeja?tab=responder&error=datos");
-  const pending = await access.client
-    .from("swap_requests")
-    .select("id")
-    .eq("assignment_id", notice.assignment_id)
-    .eq("status", "pending")
-    .maybeSingle();
-  if (pending.error || !pending.data)
-    return redirect("/bandeja?tab=responder&error=resuelto");
-  // The database only cancels the caller's own request.
-  const { error } = await access.client.rpc("cancel_swap", {
-    p_request: pending.data.id,
-  });
-  if (error) return redirect("/bandeja?tab=responder&error=resuelto");
-  refresh(notice.meeting_id);
-  return redirect("/bandeja?tab=responder&ok=cancelado");
 }

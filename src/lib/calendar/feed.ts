@@ -45,6 +45,3 @@ export function googleCalendarUrl(subscription: string) {
 export function appleCalendarUrl(subscription: string) {
   return subscription.replace(/^https?:\/\//, "webcal://");
 }
-export function outlookCalendarUrl(subscription: string, name: string) {
-  return `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(subscription)}&name=${encodeURIComponent(name)}`;
-}

@@ -15,7 +15,6 @@ import { worshipDay } from "@/lib/music/worship";
 // puras de lib/music/worship, que se prueban aparte.
 vi.mock("@/app/(interno)/repertorio/[id]/actions", () => ({
   saveSongToneVoices: vi.fn(),
-  saveSongVoices: vi.fn(),
   saveWorshipNote: vi.fn(),
   saveWorshipTeam: vi.fn(),
 }));

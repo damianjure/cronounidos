@@ -3,7 +3,6 @@ import {
   confirmationRequest,
   confirmationSnapshot,
   expectedRows,
-  groupByPerson,
   isWaiting,
   ownConfirmationLabels,
   confirmationLabels,
@@ -60,17 +59,6 @@ describe("contrato de confirmaciones", () => {
     expect(expectedRows([row])).toEqual([
       { id: row.id, status: "pending", respondedAt: null },
     ]);
-  });
-  it("agrupa roles por identidad, no por nombre", () => {
-    const second = { ...row, id: crypto.randomUUID() };
-    const other = {
-      ...row,
-      id: crypto.randomUUID(),
-      personId: crypto.randomUUID(),
-    };
-    const groups = groupByPerson([row, second, other]);
-    expect(groups).toHaveLength(2);
-    expect(groups[0].rows).toHaveLength(2);
   });
   it("acepta solo estados conocidos, UUIDs, timestamp explícito y hasta cien filas únicas", () => {
     const request = {

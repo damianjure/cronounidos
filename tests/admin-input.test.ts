@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   approveMemberInput,
   grantInput,
-  linkPersonInput,
   revokeInput,
 } from "@/lib/auth-validation";
 const a = "00000000-0000-4000-8000-000000000001";
@@ -94,10 +93,7 @@ describe("validación de acciones de administración", () => {
       }).success,
     ).toBe(true);
   });
-  it("vincular persona y revocar exigen UUID", () => {
-    expect(
-      linkPersonInput.parse({ orgId: a, userId: b, personId: "" }).personId,
-    ).toBeNull();
+  it("revocar exige UUID", () => {
     expect(revokeInput.safeParse({ orgId: a, grantId: "null" }).success).toBe(
       false,
     );

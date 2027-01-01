@@ -76,9 +76,6 @@ export const INVITATION_LABEL: Record<string, string> = {
   cancelled: "Cancelada",
   withdrawn: "Retirado",
 };
-export function privacyLine(ownerTeam: string): string {
-  return `Privado: lo ven ${ownerTeam} y los equipos que acepten`;
-}
 // «20:00» + duraciones → horario de cada bloque y hora de cierre.
 export function programTimes(
   startLocalTime: string,
@@ -94,55 +91,6 @@ export function programTimes(
     return s;
   });
   return { starts, end: fmt(minutes) };
-}
-const REHEARSAL_ERRORS: [DbErrorKey, string][] = [
-  ["forbidden", "No tenés permiso para hacer esto con este ensayo."],
-  ["alreadyInvited", "Ese equipo ya tiene una invitación vigente."],
-  ["notPending", "La invitación ya fue respondida."],
-  ["onlyPending", "Solo se puede cancelar una invitación sin respuesta."],
-  ["onlyAccepted", "Solo se puede retirar a un equipo que ya aceptó."],
-  [
-    "meetingIsLive",
-    "No se puede retirar a un equipo mientras el ensayo está en vivo.",
-  ],
-  ["meetingClosed", "El ensayo ya terminó o fue cancelado."],
-  ["versionConflict", "Otra persona cambió el ensayo; recargá y reintentá."],
-  ["invalidTeam", "Elegí otro equipo."],
-];
-export function rehearsalError(error: DbErrorLike): string {
-  const hit = REHEARSAL_ERRORS.find(([key]) => isDbError(error, key));
-  return hit
-    ? hit[1]
-    : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
-}
-
-// CONF-9: the rehearsal page used to print whatever `?ok=`/`?error=` carried, so a
-// crafted link could show text in the app's own voice. Only messages the app
-// itself produces are shown; anything else is dropped.
-const FIXED_REHEARSAL_MESSAGES = [
-  "Invitación enviada.",
-  "Invitación cancelada.",
-  "Equipo retirado.",
-  "Confirmá el retiro para continuar.",
-  "Ensayo publicado.",
-  "Guardado.",
-  "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
-];
-export function knownRehearsalMessage(
-  text: string | null | undefined,
-): string | null {
-  if (!text) return null;
-  return [
-    ...FIXED_REHEARSAL_MESSAGES,
-    ...REHEARSAL_ERRORS.map(([, text]) => text),
-  ].includes(text)
-    ? text
-    : null;
-}
-
-/** CONF-4: the RPCs raise 'Forbidden' for people who may not manage the rehearsal. */
-export function isForbidden(error: DbErrorLike | null | undefined): boolean {
-  return isDbError(error, "forbidden");
 }
 export function statusLabel(status: string): string {
   if (status === "draft") return "Borrador";

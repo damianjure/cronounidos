@@ -482,23 +482,6 @@ async function writeVoices(
   return error;
 }
 
-export async function saveSongVoices(form: FormData) {
-  const { access, meetingId } = await context(form);
-  const songId = z.uuid().safeParse(form.get("songId"));
-  if (!songId.success) return back(meetingId, "error", "datos");
-  const parsed = voicesFrom(form);
-  if (!parsed.success) return back(meetingId, "error", "voces");
-  const error = await writeVoices(
-    access.client,
-    meetingId,
-    songId.data,
-    parsed.data,
-  );
-  if (error) return back(meetingId, "error", rpcErrorCode(error));
-  revalidatePath(`/repertorio/${meetingId}`);
-  return back(meetingId, "ok", "voces");
-}
-
 // Un solo «Guardar» para el tono, la parte y las voces de una canción: valida todo antes
 // de escribir y después usa los mismos pasos de siempre, en orden: el tono con
 // la versión que vio la pantalla (solo si cambió) y las voces. Si la base

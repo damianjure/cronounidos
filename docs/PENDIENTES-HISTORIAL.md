@@ -2409,3 +2409,8 @@ Respondido por el propietario, con un ejemplo de cada caso.
 ## Movido el 31/12/2026 desde PENDIENTES.md (tarjeta de faltantes)
 
 - [x] ~~C164 · Falta · Baja · Editor en celular: en la tarjeta de faltantes, «Faltan 4 responsables» y «No impiden publicar» quedan lado a lado y cada uno se corta en dos renglones (`.missing-card > summary`). Visto en la demostración; con boceto antes de tocarlo. (pruebas del editor, 31/12/2026)~~ Hecho: en el celular, el segundo texto va debajo del título.
+
+## Movido el 01/01/2027 desde PENDIENTES.md (nombre de la actividad)
+
+- [x] ~~C179 · Falta · Baja · Editor, lista de actividades: la zona táctil de la duración tapa los 8 px de arriba del nombre. Tocar ahí abre los minutos y no la actividad; en celular y computadora. (pruebas de navegador, 01/01/2027)~~ Hecho el 01/01/2027: la zona de la duración sigue midiendo 44 px pero crece solo hacia arriba; todo el nombre abre la actividad.
+- [x] ~~`npm run test:e2e:auth:local`: fallan pruebas que buscan nombres de antes del rediseño (`availability`, `consultation`, `contacts`, `editor-desktop`, `mobile-consultation`, `mio-mi-equipo`, `ui-second-pass`, `ux-followup`, `ux-hardening`, `no-editor-destino`). (prueba final, 31/12/2026)~~ Hecho el 01/01/2027 (PR 725).

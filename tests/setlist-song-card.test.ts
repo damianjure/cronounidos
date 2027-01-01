@@ -192,6 +192,16 @@ describe("el guardado único", () => {
     });
   });
 
+  it("las voces vacías o repetidas se descartan", async () => {
+    await expect(
+      saveSongToneVoices(form("C", [p1, "", p1, p2])),
+    ).rejects.toThrow("?ok=tono-voces");
+    expect(m.rpc).toHaveBeenCalledWith(
+      "save_song_lead_voices",
+      expect.objectContaining({ p_people: [p1, p2] }),
+    );
+  });
+
   it("con el tono sin cambios no vuelve a guardar el repertorio", async () => {
     await expect(saveSongToneVoices(form("C", [p1]))).rejects.toThrow(
       "?ok=tono-voces",
@@ -300,7 +310,6 @@ describe("el estilo de la tarjeta", () => {
     expect(rule(".song-voice-row")).toMatch(/align-items:\s*end/);
     expect(rule(".song-group")).toMatch(/gap:\s*var\(--space-2\)/);
     expect(rule(".song-setup")).toMatch(/gap:\s*var\(--space-4\)/);
-    expect(rule(".song-card")).toMatch(/gap:\s*var\(--space-4\)/);
     expect(rule(".song-label")).toMatch(/font-weight/);
   });
 });

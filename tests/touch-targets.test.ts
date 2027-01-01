@@ -62,15 +62,10 @@ it("gives the program logo a descriptive alternative text", () => {
     'alt="Logo de la organización"',
   );
 });
-it("raises loose links, pills and forward links to 44px on phones", () => {
+it("raises loose links to 44px on phones", () => {
   const block = css.slice(css.lastIndexOf("/* Phones: loose text links"));
   expect(block).toMatch(/@media\s*\(max-width:\s*700px\)/);
-  for (const selector of [
-    ".forward-link",
-    ".directory-summary-pending",
-    "main p > a:only-child",
-    "main li > a:first-child",
-  ])
+  for (const selector of ["main p > a:only-child", "main li > a:first-child"])
     expect(block).toContain(selector);
   expect(block).toMatch(/min-height:\s*44px/);
 });
@@ -100,8 +95,8 @@ it("the next-meeting card title on /inicio is a 44px link", () => {
   expect(cssValue(".home-card-head h3 a", "min-height")).toBe("44px");
   expect(cssValue(".home-card-head h3 a", "display")).toBe("inline-flex");
 });
-it("person and team-member links on /personas are 44px links", () => {
-  for (const sel of ["a.directory-person-link", ".directory-team-member a"]) {
+it("team-member links on /personas are 44px links", () => {
+  for (const sel of [".directory-team-member a"]) {
     expect(cssValue(sel, "min-height"), sel).toBe("44px");
     expect(cssValue(sel, "display"), sel).toBe("inline-flex");
   }

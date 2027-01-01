@@ -9,14 +9,6 @@ export const loginInput = z.object({
   email: z.email().max(254),
   password: z.string().min(1).max(128),
 });
-export function safeRedirect(path: string | null) {
-  return path &&
-    path.startsWith("/") &&
-    !path.startsWith("//") &&
-    !path.includes("\\")
-    ? path
-    : "/inicio";
-}
 // Admin form inputs, validated before reaching the database (17/10/2026).
 // FormData returns null for missing fields; "" means "no team/person".
 const optionalUuid = z.preprocess(
@@ -42,11 +34,6 @@ export const approveMemberInput = z.object({
   userId: z.uuid(),
   role: z.enum(["admin", "leader", "member"]),
   teamId: optionalUuid,
-});
-export const linkPersonInput = z.object({
-  orgId: z.uuid(),
-  userId: z.uuid(),
-  personId: optionalUuid,
 });
 export const memberInput = z.object({ orgId: z.uuid(), userId: z.uuid() });
 export const grantInput = z.object({

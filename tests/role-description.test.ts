@@ -7,7 +7,6 @@ import {
   describeRole,
   levelRoleKey,
   roleGrants,
-  specialRoleKey,
   type RoleKey,
 } from "@/lib/area-roles";
 import { RoleSelect } from "@/components/personas/role-select";
@@ -109,11 +108,6 @@ describe("role keys", () => {
     expect(levelRoleKey("collaborator", null)).toBe("member");
     expect(levelRoleKey("collaborator")).toBe("member");
     expect(levelRoleKey("responsible", "music")).toBe("responsible");
-  });
-  it("only Admin is a special role with a description", () => {
-    expect(specialRoleKey("admin")).toBe("admin");
-    expect(specialRoleKey("consulta")).toBeNull();
-    expect(specialRoleKey(null)).toBeNull();
   });
 });
 

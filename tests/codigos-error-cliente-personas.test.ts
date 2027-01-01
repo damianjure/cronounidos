@@ -19,11 +19,7 @@ import {
   askTeamPerson,
   resolveTeamPersonRequest,
 } from "@/app/(interno)/team-person-request-actions";
-import {
-  isForbidden,
-  rehearsalError,
-  rehearsalErrorCode,
-} from "@/lib/rehearsal";
+import { rehearsalErrorCode } from "@/lib/rehearsal";
 import { DB_ERRORS, type DbErrorKey } from "@/lib/db-errors";
 import { dbErrorVariants, otherDbError } from "./helpers/db-error-variants";
 
@@ -138,29 +134,4 @@ describe("ensayos (lib/rehearsal.ts)", () => {
         expect(rehearsalErrorCode(error)).toBe(code));
   it("rehearsalErrorCode: un error ajeno → error", () =>
     expect(rehearsalErrorCode(otherDbError)).toBe("error"));
-  const texts: DbErrorKey[] = [
-    "forbidden",
-    "alreadyInvited",
-    "notPending",
-    "onlyPending",
-    "onlyAccepted",
-    "meetingIsLive",
-    "meetingClosed",
-    "versionConflict",
-    "invalidTeam",
-  ];
-  for (const key of texts)
-    for (const { label, error } of dbErrorVariants(key))
-      it(`rehearsalError: ${key} por ${label}`, () =>
-        expect(rehearsalError(error)).not.toBe(
-          "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
-        ));
-  it("rehearsalError: un error ajeno no filtra el mensaje crudo", () =>
-    expect(rehearsalError(otherDbError)).toBe(
-      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
-    ));
-  for (const { label, error } of dbErrorVariants("forbidden"))
-    it(`isForbidden por ${label}`, () => expect(isForbidden(error)).toBe(true));
-  it("isForbidden: un error ajeno no lo es", () =>
-    expect(isForbidden(otherDbError)).toBe(false));
 });

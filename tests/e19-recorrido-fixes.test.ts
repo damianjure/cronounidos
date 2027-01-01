@@ -52,7 +52,6 @@ vi.mock("@/components/submit-button", async () => {
 import Catalogos from "../src/app/(interno)/cronograma/catalogos/page";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 import { BlockPicker } from "@/components/editor/block-picker";
-import { PredefinedBlockMenu } from "@/components/editor/parts-editor";
 import { readAppCss } from "./helpers/app-css";
 import {
   readDetailPanelSource,
@@ -128,21 +127,6 @@ it("el selector y los botones del editor dicen «actividad», no «bloque»", ()
   expect(editor).toContain("Actividad agregada al borrador");
 });
 
-// R-24 · The predefined menu label is hidden, not printed beside the buttons.
-it("la etiqueta «Actividad predefinida» queda oculta de verdad", () => {
-  const html = renderToStaticMarkup(
-    h(PredefinedBlockMenu, { disabled: false, onAdd: () => {} }),
-  );
-  const cls =
-    html.match(/<span class="([^"]+)">Actividad predefinida/)?.[1] ?? "";
-  expect(cls).not.toBe("");
-  expect(cssValue(`.${cls}`, "position")).toBe("absolute");
-  expect(cssValue(`.${cls}`, "clip")).toBeDefined();
-  // The select still carries its visible placeholder and its option list.
-  expect(html).toMatch(
-    /<option[^>]*value=""[^>]*>Actividad predefinida…<\/option>/,
-  );
-});
 it("las demás etiquetas ocultas (carga) usan una clase que existe", () => {
   expect(cssValue(".sr-only", "position")).toBe("absolute");
   expect(css).toContain(".visually-hidden");

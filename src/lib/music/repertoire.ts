@@ -239,16 +239,6 @@ export function songCountText(songs: number | null, shared: boolean | null) {
   return `${songs} ${songs === 1 ? "canción" : "canciones"}`;
 }
 
-export function songCountLabel(view: RepertoireView | null) {
-  if (!view) return null;
-  if (view.scope === "shared")
-    return songCountText(
-      view.shared ? view.shared.items.length : null,
-      !!view.shared,
-    );
-  return songCountText(view.items.length, null);
-}
-
 export const materialCapabilities = z.object({
   canMark: z.boolean(),
   canLink: z.boolean(),
