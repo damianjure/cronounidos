@@ -79,28 +79,28 @@ test("búsqueda de biblioteca conserva selección y permite quitarla con filtro 
   page,
 }) => {
   await blockRows(page).nth(1).locator(".block-select").click();
-  await tab(page, "Canciones").click();
-  const choices = page.locator("details").filter({
-    has: page.locator("summary", { hasText: "En orden" }),
-  });
+  // Songs are loaded in the Setlist since 29/12/2026: links keep the picker.
+  await tab(page, "Más").click();
+  const choices = page.locator('details[data-detail-section="resources"]');
+  await choices.locator("summary").first().click();
   await choices
-    .getByRole("button", { name: "Agregar Canción de prueba", exact: true })
+    .getByRole("button", { name: "Agregar Enlace de ejemplo", exact: true })
     .click();
-  const search = choices.getByLabel("Buscar en Canciones en orden");
+  const search = choices.getByLabel("Buscar en Recursos y enlaces");
   await search.fill("no existe");
   await expect(
     choices.getByText("Sin coincidencias. Probá otra búsqueda."),
   ).toBeVisible();
   await expect(choices.locator(".selection-row")).toContainText(
-    "Canción de prueba",
+    "Enlace de ejemplo",
   );
   await choices
-    .getByRole("button", { name: "Quitar Canción de prueba", exact: true })
+    .getByRole("button", { name: "Quitar Enlace de ejemplo", exact: true })
     .click();
-  await search.fill("artista ficticio");
+  await search.fill("ejemplo");
   await expect(
     choices.getByRole("button", {
-      name: "Agregar Canción de prueba",
+      name: "Agregar Enlace de ejemplo",
       exact: true,
     }),
   ).toBeVisible();
@@ -305,22 +305,53 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
       .evaluateAll((elements) =>
         elements.map((e) => {
           const r = e.getBoundingClientRect();
-          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+          return {
+            name: e.classList.contains("block-move-menu")
+              ? "block-move-menu"
+              : e.classList[0],
+            left: r.left,
+            right: r.right,
+            top: r.top,
+            bottom: r.bottom,
+          };
         }),
       );
     for (let i = 0; i < boxes.length; i++)
       for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i],
           b = boxes[j];
+        // The 44px areas of the name and the duration grow over the line of the
+        // time on purpose: what each one answers to is checked below.
+        if (
+          [a.name, b.name].includes("block-select") &&
+          [a.name, b.name].some((name) =>
+            ["planned-time", "duration-field"].includes(name),
+          )
+        )
+          continue;
         expect(
           a.right <= b.left ||
             b.right <= a.left ||
             a.bottom <= b.top ||
             b.bottom <= a.top,
+          `${a.name} / ${b.name} at ${width}`,
         ).toBe(true);
       }
-    // Two bare lines: narrow, but still 44px tall for the finger.
-    await expect(row.locator(".drag-handle")).toHaveCSS("min-width", "28px");
+    // Each of those two still answers in the middle of its own text.
+    for (const selector of [".block-name-line strong", ".duration-field"])
+      expect(
+        await row.locator(selector).evaluate((element) => {
+          const r = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          );
+          return hit?.closest("button") === element.closest("button");
+        }),
+        `${selector} at ${width}`,
+      ).toBe(true);
+    // Two bare lines with a whole 44px area around them.
+    await expect(row.locator(".drag-handle")).toHaveCSS("min-width", "44px");
     await expect(row.locator(".drag-handle")).toHaveCSS("min-height", "44px");
     expect(
       (await row.locator(".duration-field").boundingBox())!.width,
@@ -346,7 +377,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(rows).toHaveCount(5);
   const free = rows.last();
   await expect(free).toHaveClass(/is-free/);
-  await expect(free).toContainText("LIBRE · Tiempo libre");
+  await expect(free).toContainText("Libre: Tiempo libre");
   await expect(free).toContainText("Sin actividad");
   // It counts like any activity: 65 + 5 minutes.
   await expect(page.locator(".editor-metadata > summary")).toContainText(

@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (01/01/2027):** 222 abiertos: 9 en «Ahora», 7 por decidir, 131 de código, 53 para probar en celular o con cuenta real, 20 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
+**Resumen (01/01/2027):** 223 abiertos: 9 en «Ahora», 7 por decidir, 132 de código, 53 para probar en celular o con cuenta real, 20 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). El 30/12/2026 se cotejaron con el código publicado los 160 de código: cuatro ya estaban hechos y siete se sacaron por decisión del propietario; todos están en el historial, y el resto se ordenó en tandas. Cómo se fue depurando la lista: [PENDIENTES-HISTORIAL](PENDIENTES-HISTORIAL.md#movido-el-29122026-desde-pendientesmd-orden-de-la-lista).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda (los de código, en la tanda que toque la misma pantalla y con el número siguiente); una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -268,6 +268,7 @@ Lo que encontró el recorrido completo antes de los testers y quedó sin arregla
 - [ ] **C174 · Falta** · Baja · Detalles de Personas y Equipo: la × pide dos toques después de «Guardar rol»; «Operación completada.» no dice qué pasó; «Activa · Cuenta suspendida»; «Rita quiere entrar» repite la fila al abrirla. (prueba final, 31/12/2026)
 - [ ] **C175 · Falta** · Baja · Detalles de En vivo: el aviso «Otra persona ya tomó el control.» sale dos veces; «Sin responsables asignados.» en una actividad cuyas partes sí tienen; «Libre» y «Tiempo libre» para lo mismo; un 403 escondido en `live_lyrics_updates`. (prueba final, 31/12/2026)
 - [ ] **C176 · Falta** · Baja · Una nota sin equipo cierra el cuadro y muestra el error detrás; una plantilla acepta un nombre repetido sin avisar; 0 px entre las tarjetas del editor en computadora; Cobertura abre en el mes que termina el último día del mes; un texto con poco contraste en Inicio de escritorio. (prueba final, 31/12/2026)
+- [ ] **C179 · Falta** · Baja · Editor, lista de actividades: la zona táctil de la duración tapa los 8 px de arriba del nombre (de 22 px de la primera línea, entre 41 y 92 px desde el comienzo del nombre). Tocar ahí abre los minutos y no la actividad; en celular y computadora. (pruebas de navegador, 01/01/2027)
 
 ### Pedidos grandes: primero el diseño
 
