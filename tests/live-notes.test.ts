@@ -87,6 +87,7 @@ const html = (
         undefined,
         teamNames,
       ),
+      source: null,
       finished: false,
       closedAt: null,
       timezone: tz,
