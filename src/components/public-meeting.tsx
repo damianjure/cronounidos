@@ -62,6 +62,8 @@ export function PublicMeeting({
     );
   const start = Date.parse(card.starts_at);
   const seconds = ((publicEnd(rows) ?? start) - start) / 1000;
+  // A line written by whoever publishes has no activity behind it.
+  const activities = rows.filter((row) => row.sort_order >= 0).length;
   return (
     <>
       <section className="panel public-card">
@@ -109,8 +111,15 @@ export function PublicMeeting({
           <div className="public-program-head">
             <h2 id="public-program-title">El programa</h2>
             <span className="muted">
-              {rows.length === 1 ? "1 actividad" : `${rows.length} actividades`}{" "}
-              · {durationLabel(seconds)}
+              {[
+                activities > 0 &&
+                  (activities === 1
+                    ? "1 actividad"
+                    : `${activities} actividades`),
+                seconds > 0 && durationLabel(seconds),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </div>
           <ol className="panel">
@@ -126,7 +135,8 @@ export function PublicMeeting({
                     {row.activity}
                   </span>
                   <span className="muted">
-                    {durationLabel(row.duration_seconds)}
+                    {row.duration_seconds > 0 &&
+                      durationLabel(row.duration_seconds)}
                   </span>
                 </li>
               );

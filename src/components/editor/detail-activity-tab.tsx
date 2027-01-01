@@ -85,20 +85,6 @@ export function DetailActivityTab({
             </div>
           )}
         </div>
-        {activeFree && (
-          <label>
-            <input
-              type="checkbox"
-              checked={active.visibility === "public"}
-              onChange={(e) =>
-                edit({
-                  visibility: e.target.checked ? "public" : "internal",
-                })
-              }
-            />{" "}
-            Mostrar en el enlace público como «Libre»
-          </label>
-        )}
         {!activeLean && (
           <>
             <label className="field">
@@ -113,20 +99,6 @@ export function DetailActivityTab({
                     {t.name}
                   </option>
                 ))}
-              </select>
-            </label>
-            <label className="field">
-              Visibilidad
-              <select
-                value={active.visibility}
-                onChange={(e) =>
-                  edit({
-                    visibility: e.target.value as "public" | "internal",
-                  })
-                }
-              >
-                <option value="public">Enlace público</option>
-                <option value="internal">Solo programa interno</option>
               </select>
             </label>
             {noteOpen ? (

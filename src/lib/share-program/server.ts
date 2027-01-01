@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { agendaSongs, programSongRows } from "@/lib/agenda/songs";
+import { publicLineSchema } from "@/lib/editor/public-agenda";
 import type { PublishedProgram, ShareProgramState } from "./model";
 import { permissionRpc } from "@/lib/permission-rpc";
 const one = <T extends z.ZodType>(schema: T) =>
@@ -21,6 +22,7 @@ const revisionRow = z.object({
   local_date: z.string().nullable(),
   published_at: z.string(),
   meeting_type_id: z.string().nullable(),
+  public_lines: z.array(publicLineSchema).default([]),
 });
 const blockRows = z.array(
   z.object({
@@ -29,6 +31,7 @@ const blockRows = z.array(
     duration_seconds: z.number(),
     kind: z.string().optional(),
     visibility: z.enum(["public", "internal"]),
+    public_name: z.string().nullish(),
     block_guests: z
       .array(
         z.object({
@@ -106,7 +109,7 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
     a.client
       .from("meeting_revisions")
       .select(
-        "id,revision,title,scheduled_start,timezone,local_date,published_at,meeting_type_id",
+        "id,revision,title,scheduled_start,timezone,local_date,published_at,meeting_type_id,public_lines",
       )
       .eq("org_id", a.orgId)
       .eq("meeting_id", id)
@@ -116,7 +119,7 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
     a.client
       .from("meeting_blocks")
       .select(
-        `client_key,name,duration_seconds,kind,visibility,block_guests(name,role,sort_order),
+        `client_key,name,duration_seconds,kind,visibility,public_name,block_guests(name,role,sort_order),
       published_block_people(sort_order,person_name,role_name),
       block_subactivities(title,offset_seconds,duration_seconds,people(first_name,last_name)),
       block_songs(sort_order,songs(title))`,
@@ -158,6 +161,7 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
     scheduledStart: r.scheduled_start,
     revision: r.revision,
     publishedAt: r.published_at,
+    publicLines: r.public_lines,
     blocks: blockRows
       .parse(blocks.data ?? [])
       .filter((b) => b.kind !== "header")
@@ -166,6 +170,7 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
         name: b.name,
         durationSeconds: b.duration_seconds,
         visibility: b.visibility,
+        publicName: b.public_name,
         free: b.kind === "free",
         people: [...b.published_block_people]
           .sort((x, y) => x.sort_order - y.sort_order)

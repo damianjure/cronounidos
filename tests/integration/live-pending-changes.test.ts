@@ -434,3 +434,32 @@ it("aplicar en vivo el borrador en revisión la cierra y avisa, aunque haya otro
   await applyLive(m);
   expect(await underReview(m)).toEqual({ notices: 1, reviews: 0, stale: null });
 });
+
+it("an activity added during the live stays out of the public agenda until somebody chooses it", async () => {
+  const { id: m } = await running();
+  await beat(ana, m);
+  const s = snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [m]));
+  await rpc(admin, "save_editor_snapshot", [
+    m,
+    s.version,
+    s.metadata,
+    [
+      { ...s.blocks[0], publicName: "Recibimiento" },
+      ...s.blocks.slice(1),
+      { ...emptyBlock("Aviso interno"), durationSeconds: 60 },
+    ],
+  ]);
+  const sent = (await rpc(admin, "send_live_changes", [m])) as Pending;
+  await rpc(ana, "apply_live_changes", [m, sent.revisionId, false]);
+  const seen = await db.query<{ activity: string }>(
+    `select activity from public.public_agenda('${m}')`,
+  );
+  expect(seen.rows.map((r) => r.activity)).toEqual(["Recibimiento", "Segunda"]);
+  const program = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [m]),
+  );
+  expect(program.blocks.at(-1)).toMatchObject({
+    name: "Aviso interno",
+    visibility: "internal",
+  });
+});

@@ -197,6 +197,7 @@ export function MeetingEditor({
   const { publishing, requestPublish } = usePublishFlow({
     snapshot,
     demo,
+    hasAgenda: publicAgenda !== null,
     coveredByWorship,
     confirm,
     persist,

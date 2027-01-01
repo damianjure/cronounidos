@@ -6,7 +6,6 @@ import { countLabel } from "./presentation";
 export const publishPreviewSchema = z.object({
   recipients: z.number(),
   assignedWithoutAccount: z.number().optional(),
-  onPublicAgenda: z.boolean().optional(),
   // Double bookings without a registered exception (get_staffing_conflicts).
   overlaps: z.number().optional(),
   // Names of the meeting's teams that have no position at all (filled in by
@@ -108,8 +107,6 @@ export function describePublish(
     facts.push(
       `${without} y no ${noAccount === 1 ? "recibe" : "reciben"} aviso.`,
     );
-  if (p.onPublicAgenda)
-    facts.push("Quien tenga el enlace público va a ver el programa.");
   return {
     review,
     facts,

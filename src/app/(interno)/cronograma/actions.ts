@@ -18,6 +18,11 @@ import {
   keepExample,
 } from "@/lib/editor/example-template";
 import { safeUrl } from "@/lib/editor/model";
+import {
+  agendaTemplateSchema,
+  type AgendaTemplate,
+} from "@/lib/editor/public-agenda";
+import { readAgendaTemplate } from "@/lib/editor/agenda-template";
 import { isDbError } from "@/lib/db-errors";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { NOTHING_SAVED, UNCONFIRMED_CREATION } from "@/lib/new-meeting";
@@ -265,13 +270,26 @@ export async function loadPublishCheck(meetingId: string) {
   const editor = id.success
     ? await meetingEditorAccess(id.data)
     : { ok: false as const, message: "Reunión inválida." };
-  if (!editor.ok) return { preview: editor, published: editor };
+  if (!editor.ok)
+    return { preview: editor, published: editor, template: editor };
   const client = editor.access.client;
-  const [preview, published] = await Promise.all([
+  const [preview, published, template] = await Promise.all([
     readPublishPreview(client, meetingId),
     readPublishedBlocks(client, meetingId),
+    readAgendaTemplate(client, editor.access.orgId),
   ]);
-  return { preview, published };
+  return { preview, published, template };
+}
+/** «Usar esto en las próximas reuniones»: the database says who may. */
+export async function savePublicAgendaTemplate(input: AgendaTemplate) {
+  const parsed = agendaTemplateSchema.safeParse(input);
+  const editor = await editorAccess();
+  if (!parsed.success || !editor.ok) return { ok: false };
+  const { error } = await editor.access.client.rpc(
+    "save_public_agenda_template",
+    { p_org: editor.access.orgId, p_definition: parsed.data },
+  );
+  return { ok: !error };
 }
 type ReviewResult =
   { ok: true; review: MeetingReview } | { ok: false; message: string };

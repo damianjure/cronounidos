@@ -29,6 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
+- **31/12 · Agenda pública: se elige al publicar** (migración `20270218142300`, antes de la app): sale «Visibilidad» de cada actividad; al publicar se elige qué se ve, cómo se lee y si queda como plantilla; Administración suma «Agenda pública». Falta un celular real.
 - **31/12 · Prueba final y sus cuatro arreglos** (sin migraciones ni permisos): la persona invitada pasa directo de la contraseña a sus datos; el Inicio del Responsable muestra primero lo más cercano; «no puede» sin puesto aparece en «Responder»; y la pestaña abierta de Bandeja queda centrada. Los demás hallazgos, en la tanda 13 de PENDIENTES.
 - **31/12 · Sumar a alguien sin cuenta a una actividad, siempre a la vista** (sin migraciones ni permisos nuevos): en «Personas» de la actividad, solo por esa vez o guardándolo en el directorio. Falta un celular real.
 - **31/12 · Tarjeta de faltantes del editor, sin textos cortados en el celular** (sin migraciones ni permisos; C164): «No impiden publicar» va debajo del título. Falta un celular real.
@@ -45,7 +46,6 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 - **31/12 · La presentación se ve entera y distingue iPhone y Android** (sin migraciones ni permisos): ninguna pantalla se corta arriba y, en el celular, termina con los pasos para instalar la app. Falta un celular real.
 - **31/12 · Inicio y Recursos en computadora** (sin migraciones ni permisos): la semana, lo que falta y la próxima reunión a la vista en Inicio; en Recursos, la lista, la canción y el Setlist juntos. En el celular no cambia. Falta con cuentas reales.
 - **31/12 · «Ayuda» corta, presentación en `/conoce` e invitación nueva por WhatsApp** (sin migraciones ni permisos): tres filas para todos los roles; la presentación se abre sin cuenta y se comparte. La plantilla del correo ya está cargada en Supabase. Falta verlo en un celular real y un correo real.
-- **30/12 · Reuniones en computadora** (sin migraciones ni permisos): la lista a la izquierda y la reunión elegida a la derecha, con el programa dibujado y una marca «Vos» donde participa cada uno. «Lista · Calendario · Cobertura», iguales en las tres pantallas. Falta con cuentas reales.
 
 ## Falta comprobar
 

@@ -71,21 +71,16 @@ describe("ventana de publicación", () => {
       describePublish({ ...base, assignedWithoutAccount: 1 }).facts[1],
     ).toBe("1 asignado no tiene cuenta y no recibe aviso.");
   });
-  it("dice que la reunión se ve en el enlace público solo si es cierto", () => {
-    expect(describePublish({ ...base, onPublicAgenda: true }).facts).toContain(
-      "Quien tenga el enlace público va a ver el programa.",
+  it("no habla del enlace público: eso se elige en «Agenda pública», en la misma pregunta", () => {
+    expect(describePublish(base).facts.join(" ")).not.toContain(
+      "enlace público",
     );
-    for (const p of [base, { ...base, onPublicAgenda: false }])
-      expect(describePublish(p).facts.join(" ")).not.toContain(
-        "enlace público",
-      );
   });
   it("cada línea entra en 100 caracteres", () => {
     const { review, facts } = describePublish(
       {
         recipients: 0,
         assignedWithoutAccount: 25,
-        onPublicAgenda: true,
         overlaps: 12,
         positions: { unassigned: 30, pending: 20, criticalUnassigned: 15 },
       },

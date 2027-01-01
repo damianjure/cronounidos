@@ -6,6 +6,7 @@ import {
 } from "@/lib/agenda/public-summary";
 import { durationText } from "@/lib/editor/presentation";
 import { minutesLabel } from "@/lib/live/model";
+import type { PublicLine } from "@/lib/editor/public-agenda";
 // «Compartir programa» (A42–A49, A56–A58). The published snapshot below is the
 // only input: it has no notes, area indications, contacts, feedback or draft
 // data, so neither document can print them by mistake.
@@ -15,6 +16,8 @@ type PublishedBlock = {
   name: string;
   durationSeconds: number;
   visibility: "public" | "internal";
+  /** How it reads outside; absent: its name. */
+  publicName?: string | null;
   free: boolean;
   people: PublishedPerson[];
   guests: PublishedPerson[];
@@ -37,6 +40,8 @@ export type PublishedProgram = {
   revision: number;
   publishedAt: string;
   blocks: PublishedBlock[];
+  /** Lines of the public agenda with no activity behind. */
+  publicLines?: PublicLine[];
 };
 // Why there is nothing to share, in the words the page shows.
 export type ShareProgramState =
@@ -144,18 +149,39 @@ function timed(program: PublishedProgram): Timed[] {
     return { ...block, startsAt, endsAt: cursor };
   });
 }
+/** What the public agenda shows, in order: same rows as `public_agenda`. */
+function publicRows(program: PublishedProgram) {
+  const start = Date.parse(program.scheduledStart);
+  const lines = (program.publicLines ?? []).map((line) => {
+    const startsAt = start + line.offsetMinutes * 60_000;
+    return {
+      startsAt,
+      endsAt: startsAt,
+      durationSeconds: 0,
+      free: false,
+      name: line.text,
+    };
+  });
+  // Stable sort: at the same time, a line goes before the activity.
+  return [
+    ...lines,
+    ...timed(program)
+      .filter((block) => block.visibility === "public")
+      .map((block) => ({ ...block, name: block.publicName || block.name })),
+  ].sort((a, b) => a.startsAt - b.startsAt);
+}
 /**
- * When the shared message says the meeting is: the day and the start of its
- * first public activity. With only internal ones, just the day: the internal
+ * When the shared message says the meeting is: the day and the time of the
+ * first thing the agenda shows. With nothing in it, just the day: the internal
  * call time does not leave the app.
  */
 export function publicWhen(program: PublishedProgram) {
-  const first = timed(program).find((b) => b.visibility === "public");
+  const first = publicRows(program)[0];
   return first
     ? meetingWhen(new Date(first.startsAt).toISOString(), program.timezone)
     : upperFirst(meetingDayLabel(program.scheduledStart, program.timezone));
 }
-const blockName = (block: PublishedBlock) =>
+const blockName = (block: Pick<PublishedBlock, "free" | "name">) =>
   block.free ? "Libre" : block.name;
 function fileName(kind: ProgramDocument["kind"], date: string) {
   return `programa-${kind === "team" ? "equipo" : "publico"}-${date || "reunion"}.pdf`;
@@ -168,16 +194,16 @@ function totalSeconds(program: PublishedProgram) {
 // same safe list the public link shows. Never names, internal blocks,
 // subactivities, songs or the meeting's internal title.
 export function publicDocument(program: PublishedProgram): ProgramDocument {
-  const rows = timed(program)
-    .filter((block) => block.visibility === "public")
-    .map((block) => ({
-      time: block.free
-        ? `${timeLabel(block.startsAt, program.timezone)}–${timeLabel(block.endsAt, program.timezone)}`
-        : timeLabel(block.startsAt, program.timezone),
-      name: blockName(block),
-      duration: minutesLabel(block.durationSeconds),
-      details: [],
-    }));
+  const rows = publicRows(program).map((row) => ({
+    time: row.free
+      ? `${timeLabel(row.startsAt, program.timezone)}–${timeLabel(row.endsAt, program.timezone)}`
+      : timeLabel(row.startsAt, program.timezone),
+    name: blockName(row),
+    duration: row.durationSeconds
+      ? minutesLabel(row.durationSeconds)
+      : undefined,
+    details: [],
+  }));
   return {
     kind: "public",
     logo: false,

@@ -358,21 +358,18 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(page.getByLabel("Nombre (opcional)")).toHaveValue(
     "Tiempo libre",
   );
-  const show = page.getByLabel("Mostrar en el enlace público como «Libre»");
-  await expect(show).toBeChecked();
   for (const hidden of [
     "Equipo principal",
     "Nota para Coordinación",
     "Indicación para en vivo",
+    // The public agenda is chosen when publishing.
+    "Mostrar en el enlace público como «Libre»",
   ])
     await expect(page.getByLabel(hidden, { exact: true })).toHaveCount(0);
   await expect(page.getByText(/^Responsables \(/)).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "Secciones de la actividad" }),
   ).toBeHidden();
-  // Hidden from the public agenda, still timed.
-  await show.uncheck();
-  await expect(free).toContainText("Sin actividad · Interna");
   // A blank name falls back to «Tiempo libre».
   await page.getByLabel("Nombre (opcional)").fill("");
   await page.getByLabel("Nombre (opcional)").blur();

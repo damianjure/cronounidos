@@ -1,3 +1,4 @@
+import { MAX_PUBLIC_LINES, publicLineSchema } from "./public-agenda";
 import { DRAFT_REQUIRED_MESSAGE } from "./review";
 import { exactDuration } from "./duration-step";
 import { isDbError } from "@/lib/db-errors";
@@ -106,6 +107,8 @@ export const blockSchema = z.object({
   name: z.string().trim().min(1, "Poné un nombre.").max(200),
   durationSeconds: z.number().int().min(0).max(86400),
   visibility: z.enum(["public", "internal"]),
+  // How it reads in the public agenda; absent: its own name.
+  publicName: z.string().trim().max(200).optional(),
   // "free" is time without an activity ("Tiempo libre"); "header" is a named
   // section title with no time. Older snapshots have no kind: they are
   // activities.
@@ -156,6 +159,8 @@ export const metadataSchema = z.object({
     }, "Escribí la zona horaria así: America/Argentina/Buenos_Aires"),
   meetingTypeId: uuid.nullable(),
   seriesId: uuid.nullable(),
+  // Lines of the public agenda with no activity behind; absent: none.
+  publicLines: z.array(publicLineSchema).max(MAX_PUBLIC_LINES).optional(),
 });
 // Which field of the sub-activity to change so that it ends inside its block.
 const overflowFix = (

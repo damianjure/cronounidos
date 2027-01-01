@@ -13,6 +13,7 @@ const EXACT = [
   "/cronograma/nueva",
   // Tanda 2, bloque 1 (02/12/2026).
   "/administracion/iglesia",
+  "/administracion/agenda",
   "/administracion/reportes",
   "/administracion/historial",
   "/administracion/diagnostico",

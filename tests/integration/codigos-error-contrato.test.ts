@@ -518,6 +518,14 @@ const reshapedLater = [
   "song_lyrics_review",
   "song_text_changed",
   "lyrics_review_changes",
+  // agenda_publica_al_publicar (31/12/2026): nombres y renglones propios, la
+  // plantilla de la iglesia y lo agregado en vivo, que queda oculto. Las cuidan
+  // agenda-template.test.ts y live-pending-changes.test.ts.
+  "editor_snapshot",
+  "clean_public_lines",
+  "public_agenda_template",
+  "save_public_agenda_template",
+  "apply_live_changes",
   "lyrics_review_status",
   "mark_lyrics_reviewed_everywhere",
   "live_lyrics_updates",

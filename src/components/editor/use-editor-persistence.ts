@@ -173,9 +173,10 @@ export function useEditorPersistence({
       if (publish) {
         setReview(null);
         setPublishedPublic(
-          result.snapshot.blocks.some(
-            (b) => b.visibility === "public" && !isHeaderBlock(b),
-          ),
+          !!result.snapshot.metadata.publicLines?.length ||
+            result.snapshot.blocks.some(
+              (b) => b.visibility === "public" && !isHeaderBlock(b),
+            ),
         );
       } else setReview(reviewAfterSave);
       // Success is transient; errors stay inline next to the work. The silent

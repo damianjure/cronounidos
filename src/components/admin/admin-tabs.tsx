@@ -10,6 +10,7 @@ const sections = [
     href: "/administracion/diagnostico",
   },
   { key: "iglesia", label: "Iglesia", href: "/administracion/iglesia" },
+  { key: "agenda", label: "Agenda pública", href: "/administracion/agenda" },
 ] as const;
 
 export type AdminSection = (typeof sections)[number]["key"];
