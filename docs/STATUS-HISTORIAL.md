@@ -1,5 +1,6 @@
 ## 02/01/2027
 
+- **Deslizar el mes, más fluido (sin migraciones ni permisos; pedido del propietario después de probarlo en su celular):** el mes seguía al dedo solo 80 px, volvía de golpe, se prendía la flecha y la grilla quedaba vacía hasta la respuesta. Ahora los meses vecinos se dibujan al lado, siguen al dedo de punta a punta y el recorrido termina solo; alcanza con un toque rápido y se pueden encadenar. Los días no esperan a la red; las marcas de un mes ya visto tampoco.
 - **Calendario y Cobertura, cambiar de mes y volver al día (sin migraciones ni permisos; pedido del propietario):**
   - **Cobertura:** las flechas no mostraban nada hasta que llegaba la respuesta (2 s en la prueba). Ahora se marcan y aparece la carga.
   - **Día elegido:** se perdía al abrir una reunión y volver. Ahora queda en la dirección y vuelve con «Atrás» y con «‹ Calendario».

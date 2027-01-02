@@ -242,7 +242,16 @@ h1 {
 }
 
 .calendar-scroll { overflow-x: auto; }
-/* Sideways on the grid changes the month (calendar-month.tsx); the rest scrolls. */
+/* The months beside the one shown, only while it slides (use-month-swipe.ts). */
+.calendar-pager { position: relative; }
+.calendar-pager > [data-way="0"] { display: flow-root; }
+.calendar-pane { position: absolute; top: 0; display: flow-root; width: 100%; }
+.calendar-pane[data-way="-1"] { left: calc(-100% - var(--space-5)); }
+.calendar-pane[data-way="1"] { left: calc(100% + var(--space-5)); }
+.calendar-scroll:has(> .calendar-pager > .calendar-pane) { overflow: visible; }
+/* Towards a shorter month the last week is covered, never over the key. */
+.calendar-pager:has(> .calendar-pane) { overflow-x: visible; overflow-y: clip; }
+/* Sideways on the grid changes the month; the rest scrolls. */
 @media (pointer: coarse) {
   .calendar-panel { overflow-x: clip; }
   .calendar-scroll { touch-action: pan-y pinch-zoom; }

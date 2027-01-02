@@ -1,5 +1,4 @@
 import { RereadAfterSave } from "@/components/reread-after-save";
-import { monthTitle } from "@/lib/availability/calendar";
 import Link from "next/link";
 import { isDbError } from "@/lib/db-errors";
 import { ChevronLeft } from "lucide-react";
@@ -7,8 +6,7 @@ import { MeetingViews, TeamMeetingLink } from "@/components/meeting-views";
 import { z } from "zod";
 import {
   CalendarLegend,
-  CalendarMonth,
-  MonthNav,
+  CalendarBoard,
 } from "@/components/calendar/calendar-month";
 import { argentinaDate } from "@/lib/schedule-list";
 import { notFound } from "next/navigation";
@@ -249,46 +247,34 @@ export default async function Calendar({
         aria-label="Calendario mensual"
         data-nav-region=""
       >
-        <div className="section-title">
-          <h2>
-            {monthTitle(
-              Number(range.from.slice(0, 4)),
-              Number(range.from.slice(5, 7)),
-            )}
-          </h2>
-          <MonthNav
-            previous={range.previous}
-            next={range.next}
-            filter={filter}
-            isCurrent={month === argentinaDate().slice(0, 7)}
-          />
-        </div>
-        {canSeeCoverage === true && (
-          <CalendarLegend ownTeam={coverageScope === "team"} />
-        )}
-        {canCreate === true && (
-          <nav aria-label="Filtrar reuniones" className="filter-pills">
-            {filters.map(([value, label]) => (
-              <Link
-                key={value}
-                href={`/calendario?month=${month}${value === "all" ? "" : `&filtro=${value}`}`}
-                aria-current={filter === value ? "page" : undefined}
-              >
-                {label}
-                <NavPending loading={`Cargando ${label}`} />
-              </Link>
-            ))}
-          </nav>
-        )}
-        <CalendarMonth
-          key={`${month}-${filter}`}
+        <CalendarBoard
+          key={filter}
           meetings={shownMeetings}
           range={range}
+          filter={filter}
           canCreate={Boolean(canCreate)}
           showCoverage={canSeeCoverage === true}
           ownTeam={coverageScope === "team"}
           today={argentinaDate()}
-        />
+        >
+          {canSeeCoverage === true && (
+            <CalendarLegend ownTeam={coverageScope === "team"} />
+          )}
+          {canCreate === true && (
+            <nav aria-label="Filtrar reuniones" className="filter-pills">
+              {filters.map(([value, label]) => (
+                <Link
+                  key={value}
+                  href={`/calendario?month=${month}${value === "all" ? "" : `&filtro=${value}`}`}
+                  aria-current={filter === value ? "page" : undefined}
+                >
+                  {label}
+                  <NavPending loading={`Cargando ${label}`} />
+                </Link>
+              ))}
+            </nav>
+          )}
+        </CalendarBoard>
         {!turns && (
           <p className="muted" role="status">
             No pudimos marcar cuáles te tocan. Reintentá.
