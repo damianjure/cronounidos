@@ -125,7 +125,7 @@ describe("Tono y Voces en un solo formulario", () => {
     const html = render(true, []);
     expect(html).toContain('name="key"');
     expect(html).not.toContain('name="voice"');
-    expect(html).toContain("Todavía no hay personas en Música");
+    expect(html).toContain("Todavía no hay personas en A&amp;A");
   });
 
   it("quien no puede editar no ve el formulario", () => {

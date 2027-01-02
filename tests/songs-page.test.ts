@@ -392,14 +392,14 @@ it("shows the library to a Música collaborator who may write but lacks org-wide
   const html = await render();
   expect(html).toContain("Canción de Música");
   expect(html).not.toContain(
-    "Para Coordinación, Admin, Responsables, Música y Multimedia",
+    "Para Coordinación, Admin, Responsables, A&amp;A y Multimedia",
   );
 });
 
 it("names Coordinación when the library is unavailable", async () => {
   mount({ read: false, write: false });
   expect(await render()).toContain(
-    "Para Coordinación, Admin, Responsables, Música y Multimedia.",
+    "Para Coordinación, Admin, Responsables, A&amp;A y Multimedia.",
   );
 });
 
@@ -451,7 +451,7 @@ it("«Sin letra» for someone who only reads: warning, no form", async () => {
   mount({ songs: [song(1, "Océanos")], write: false });
   const html = await render({ song: song(1, "x").id });
   expect(html).toContain("· sin letra");
-  expect(html).toContain("Música tiene que cargarla.");
+  expect(html).toContain("A&amp;A tiene que cargarla.");
   expect(html).not.toContain("Cargar letra");
   expect(html).not.toContain('name="lyrics"');
 });
@@ -545,7 +545,7 @@ it("los acordes son de Música: quien no escribe no los ve ni tiene el formulari
   const cifrada = song(1, "Cuán grande es Él");
   mount({ songs: [cifrada], write: false });
   const html = await render({ song: cifrada.id, ficha: "acordes" });
-  expect(html).toContain("Los acordes son de Música.");
+  expect(html).toContain("Los acordes son de A&amp;A.");
   expect(html).not.toContain('name="chords"');
   expect(html).not.toContain("Tono:");
 });
@@ -611,14 +611,14 @@ it("shows the library to a team Responsable without general read access", async 
   const html = await render();
   expect(html).toContain("Cuán grande es Él");
   expect(html).not.toContain(
-    "Para Coordinación, Admin, Responsables, Música y Multimedia",
+    "Para Coordinación, Admin, Responsables, A&amp;A y Multimedia",
   );
 });
 
 it("keeps the notice for someone who leads no team", async () => {
   mount({ read: false, write: false });
   expect(await render()).toContain(
-    "Para Coordinación, Admin, Responsables, Música y Multimedia",
+    "Para Coordinación, Admin, Responsables, A&amp;A y Multimedia",
   );
 });
 

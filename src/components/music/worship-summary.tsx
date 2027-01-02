@@ -117,11 +117,11 @@ export function WorshipSummary({
               placeholder="Por ejemplo: la letra de la tercera la paso el sábado."
             />
           </label>
-          <p className="muted">Solo para Música. No frena «Compartir».</p>
+          <p className="muted">Solo para A&A. No frena «Compartir».</p>
           <SubmitButton variant="outline">Guardar la aclaración</SubmitButton>
         </KeepForm>
       ) : note ? (
-        <p className="muted">Aclaración de Música: {note}</p>
+        <p className="muted">Aclaración de A&A: {note}</p>
       ) : null}
       {children}
       <p className="worship-exit">

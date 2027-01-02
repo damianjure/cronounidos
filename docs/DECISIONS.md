@@ -2045,3 +2045,13 @@ Decisión del propietario, sobre boceto: lo que se ve afuera se elige una sola v
 - Una actividad que no está en la plantilla queda oculta hasta que alguien la elija.
 - Guarda la plantilla quien puede publicar o administrar.
 - Reemplaza la frase de la confirmación de publicar (E12 T6) y el campo «Visibilidad» de la actividad. El dato `visibility` sigue siendo el que manda.
+
+## Equipos «A&A» y «Stream», y quién hace Talkback — 02/01/2027
+
+Decisión del propietario, sobre boceto.
+
+- **Nombres:** el equipo «Música» se llama «A&A» y «Transmisión» se llama «Stream» (deja sin efecto el cambio de noviembre de 2026). Las claves internas `music` y `stream` no cambian, ni los permisos, los colores o los íconos. «Música» sigue donde habla de la música en general: la pestaña de la reunión y las etiquetas de las canciones.
+- **Talkback no es un puesto.** Lo hace una persona que ya toca o canta ese día y conserva su puesto. Una por reunión.
+- **Se elige** al final de A&A, debajo de «Quién lidera hoy», entre quienes tienen un puesto y no dijeron «No puedo». Elige quien ya puede asignar en A&A.
+- **Lo ven** quienes arman los equipos de esa reunión y, una vez publicada, quienes sirven ese día. Sonido lo lee arriba de sus puestos.
+- **Es opcional:** «Falta elegir» no frena nada. Si esa persona deja el puesto o dice «No puedo», vuelve a «Falta elegir».

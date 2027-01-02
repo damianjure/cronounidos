@@ -34,7 +34,7 @@ describe("avisos de repertorio, material y pedidos", () => {
         changed: ["Uno"],
       }),
     );
-    expect(t.title).toBe("Música actualizó el setlist compartido");
+    expect(t.title).toBe("A&A actualizó el setlist compartido");
     expect(t.detail).toContain("Agregadas: Tres");
     expect(t.detail).toContain("Quitadas: Dos");
     expect(t.detail).toContain("Cambiadas: Uno");
@@ -66,14 +66,14 @@ describe("avisos de repertorio, material y pedidos", () => {
         changed: [],
       }),
     );
-    expect(t.title).toBe("Música compartió el setlist");
+    expect(t.title).toBe("A&A compartió el setlist");
     expect(t.detail).toContain("Uno, Dos");
   });
   it("«alabanza habilitada» dice cuántas canciones hay y cuántas no tienen letra", () => {
     const many = noticeText(
       parse("alabanza_habilitada", { songsCount: 9, lyricsMissing: 2 }),
     );
-    expect(many.title).toBe("Música habilitó la alabanza");
+    expect(many.title).toBe("A&A habilitó la alabanza");
     expect(many.detail).toContain("9 canciones");
     expect(many.detail).toContain("2 sin letra");
     expect(many.detail).toContain("1 de noviembre de 2026");

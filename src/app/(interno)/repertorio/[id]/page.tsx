@@ -198,7 +198,7 @@ export default async function RepertoirePage({
                 ? "En preparación"
                 : data.shared
                   ? `Compartido · versión ${data.shared.version}`
-                  : "Música todavía no lo compartió"
+                  : "A&A todavía no lo compartió"
         }
       />
       {message}
@@ -207,7 +207,7 @@ export default async function RepertoirePage({
           framed
           icon={<Music size={26} />}
           title="Todavía no hay canciones"
-          hint="Cuando Música las cargue, las ves acá."
+          hint="Cuando A&A las cargue, las ves acá."
         />
       ) : (
         <ol className="stack" style={plainList}>
@@ -532,7 +532,7 @@ async function MusicScreen({
                                     value={s.songId}
                                   />
                                   <p className="muted">
-                                    Solo Música la ve y vale para todas las
+                                    Solo A&A la ve y vale para todas las
                                     reuniones donde esté esta canción.
                                   </p>
                                   <label className="field">
@@ -732,7 +732,7 @@ async function MusicScreen({
                 Al compartir avisamos a Multimedia y al resto de la reunión.
                 Podés compartir aunque falten datos. Si quitás todas las
                 canciones, volvé a compartir para actualizar la lista. Los
-                cifrados y las notas internas quedan en Música.
+                cifrados y las notas internas quedan en A&A.
               </p>
             </details>
           )}

@@ -10,7 +10,7 @@ import {
   Video,
 } from "lucide-react";
 import { useTeamTone } from "@/components/activity-capsule";
-import { searchText } from "@/lib/editor/presentation";
+import { toneKey } from "@/lib/activity-tone";
 
 /** The icon a team is known by; any other team gets the generic one. */
 const ICONS = {
@@ -34,7 +34,7 @@ export function TeamDot({
   mine?: boolean;
 }) {
   const tone = useTeamTone()(team);
-  const Icon = ICONS[searchText(team ?? "") as keyof typeof ICONS] ?? Users;
+  const Icon = ICONS[toneKey(team ?? "") as keyof typeof ICONS] ?? Users;
   return (
     <span
       className="team-dot"

@@ -89,7 +89,7 @@ const meeting =
     "select m.id from public.meetings m join public.organizations o on o.id=m.org_id where o.slug='pasada-android' order by m.date limit 1",
   );
 const team = psql(
-  "select t.id from public.teams t join public.organizations o on o.id=t.org_id where o.slug='pasada-android' and t.name ilike 'Música' limit 1",
+  "select t.id from public.teams t join public.organizations o on o.id=t.org_id where o.slug='pasada-android' and t.area_key = 'music' limit 1",
 );
 
 // Una cuenta por clase de rol (claves del fixture).

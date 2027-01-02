@@ -30,7 +30,7 @@ function statusOf(view: RepertoireView) {
   if (inPreparation(view)) return "En preparación";
   return view.shared
     ? `Compartido · versión ${view.shared.version}`
-    : "Música todavía no lo compartió";
+    : "A&A todavía no lo compartió";
 }
 
 function setlistOf(read: Read): DeskMaterials["setlist"] {

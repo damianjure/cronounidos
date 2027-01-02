@@ -6,6 +6,16 @@
 // the fallback when that list is not at hand: same id, same tone.
 const TEAM_TONES = 8;
 
+// Two base teams changed the name they show (owner, 02/01/2027). Their icon, short
+// name and tone are read from the previous one, so no team changed its color.
+const KNOWN_AS: Record<string, string> = {
+  "a&a": "Música",
+  stream: "Transmisión",
+};
+/** The name a team's icon, short name and tone go by. */
+export const knownAs = (name: string) =>
+  KNOWN_AS[name.trim().toLocaleLowerCase("es")] ?? name;
+
 export function teamTone(teamId: string): number {
   let hash = 0;
   for (const ch of teamId) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
@@ -18,8 +28,9 @@ export function teamTones(
 ): Map<string, number> {
   const sorted = [...teams].sort(
     (a, b) =>
-      a.name.localeCompare(b.name, "es", { sensitivity: "base" }) ||
-      a.id.localeCompare(b.id),
+      knownAs(a.name).localeCompare(knownAs(b.name), "es", {
+        sensitivity: "base",
+      }) || a.id.localeCompare(b.id),
   );
   return new Map(sorted.map((t, i) => [t.id, i % TEAM_TONES]));
 }

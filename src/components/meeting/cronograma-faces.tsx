@@ -44,7 +44,7 @@ function TeamChip({
             }}
           />
         </span>
-        <span>{short.icon === "music" ? "Música" : short.text}</span>
+        <span>{short.text}</span>
         <b>
           {team.confirmed}/{team.total}
         </b>
