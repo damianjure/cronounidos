@@ -82,7 +82,10 @@ export function FeedCard({
     });
   };
   return (
-    <section className="panel" aria-labelledby={`calendar-${kind}-title`}>
+    <section
+      className="panel feed-card"
+      aria-labelledby={`calendar-${kind}-title`}
+    >
       <div className="section-title">
         <h2 id={`calendar-${kind}-title`}>{title}</h2>
       </div>
@@ -92,7 +95,7 @@ export function FeedCard({
           <p className="muted break-all" role="status">
             {url}
           </p>
-          <p className="my-2 flex flex-wrap gap-2">
+          <p className="feed-actions">
             <Button asChild variant="outline">
               <a href={googleCalendarUrl(url)} target="_blank" rel="noreferrer">
                 Añadir a Google Calendar
@@ -130,7 +133,7 @@ export function FeedCard({
         </p>
       )}
       {canManage && (
-        <p>
+        <p className="feed-actions">
           <Button
             type="button"
             variant={kind === "personal" ? undefined : "outline"}
@@ -138,7 +141,7 @@ export function FeedCard({
             onClick={() => void request("regenerate")}
           >
             {status ? "Regenerar enlace" : "Generar enlace"}
-          </Button>{" "}
+          </Button>
           {status && (
             <Button
               type="button"

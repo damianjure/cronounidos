@@ -92,7 +92,6 @@ export function LiveChangesPanel({
         </p>
       )}
       <Button
-        className="mt-2"
         variant="outline"
         disabled={busy}
         aria-busy={busy || undefined}
