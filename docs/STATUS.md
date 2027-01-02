@@ -29,7 +29,7 @@ Qué está publicado, qué está encendido y qué falta comprobar. El detalle de
 
 ## Últimos cambios
 
-- **02/01 · «Quién hace Talkback» y los equipos A&A y Stream** (rama `feat/talkback`, **sin publicar**; migración `20270218142900`, va antes de la app): se elige entre quienes ya tienen un puesto en A&A, y lo ven Sonido y quienes sirven ese día. Falta un celular real.
+- **02/01 · «Quién hace Talkback» y los equipos A&A y Stream** (PR 735, fusionado el 02/01; migración `20270218142900`, va antes de la app): se elige entre quienes ya tienen un puesto en A&A, y lo ven Sonido y quienes sirven ese día. Falta un celular real.
 - **02/01 · Ventanas a la medida de su contenido y «Completar equipo»** (PR 732, publicado el 02/01; sin migraciones ni permisos): las que tienen pestañas o buscador quedan altas. En Disponibilidad, el campo de fecha mide igual que su botón. Falta un celular real.
 - **02/01 · Deslizar el mes, más fluido** (sin migraciones ni permisos; falta publicar): en el Calendario del celular el mes vecino acompaña al dedo y no se prende la flecha. Falta un celular real.
 - **02/01 · Calendario y Cobertura** (sin migraciones ni permisos; PR 733, publicado): las flechas de Cobertura responden al toque; el día elegido se conserva al volver de una reunión; «Hoy» solo desde otro mes, en las dos pantallas; en el celular el mes también cambia deslizando y los días con reunión van pintados, con un globito que dice cuántos faltan. Falta un celular real.
