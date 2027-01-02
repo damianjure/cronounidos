@@ -1,3 +1,13 @@
+## 02/01/2027
+
+- **Cada toque responde (sin migraciones ni permisos; cinco momentos elegidos por el propietario con maqueta):** se reprodujeron en la app local a 360 px, con la conexión frenada.
+  - **Tomar el control y «No puedo seguir»:** la pregunta se cerraba antes de la respuesta y parecía cancelada. Ahora queda abierta con «Tomando el control…» o «Avisando…».
+  - **Pestañas de Bandeja y de Personas, mes y filtros del Calendario:** nada cambiaba hasta que llegaba la respuesta (unos 2 s en la prueba). Ahora se marca lo tocado y aparece la carga (`NavPending`).
+  - **«Invitar a varios»:** el equipo elegido volvía al anterior. Ahora queda, dice «Cargando {equipo}…» y no se puede invitar hasta tener su lista.
+  - **«Enviar cambios al vivo»:** si se cortaba la conexión no avisaba. Ahora dice «Enviando…» y el aviso queda a la vista.
+  - **Enlace del calendario:** «Añadir a Outlook u otro» pasa a «Copiar enlace», con un aviso si se copió y otro si no se pudo.
+  - **Pruebas:** catorce casos nuevos que primero fallaron, y el recorrido de los cinco en la app local, en celular y computadora, claro y oscuro. Falta un celular real.
+
 ## 01/01/2027
 
 - **Repaso de todas las pantallas y arreglos de aspecto (sin migraciones ni permisos; pedido por el propietario antes de invitar testers):** recorrido automático de la app local con datos ficticios, 16 combinaciones de rol y tamaño y 1.024 visitas: ninguna respuesta con error, ningún error de consola y nada desbordado a lo ancho. Se miraron las capturas de Admin, Coordinación, Responsable e Integrante en celular y de Admin en computadora. Arreglos: (1) la tarjeta de la próxima reunión tiene 12 de aire, esquinas de 20 y el botón a todo el ancho en celular (aprobado sobre antes y después); (2) en Personas de la reunión, la barra de avance usaba el sombreado de En vivo y pintaba una franja gris sobre toda la ventana, tan ancha como la parte confirmada: vuelve a ser una barra dentro de su tarjeta, y `tests/live-progress-scope.test.ts` lo cuida (falla con el código anterior); (3) en Calendario, la palabra «días» de las fechas propias no se leía; (4) en Cierre, «Cerró {nombre}» pasa debajo de las pestañas, porque en computadora cortaba el título; (5) las cinco pestañas de la reunión entran a 1280 px; (6) «N pedidos» de Inicio y «Cambiar» de Equipo toman las medidas de las demás tarjetas. Comparado antes y después en la app compilada. Sin comprobar: celular real y cuentas reales.

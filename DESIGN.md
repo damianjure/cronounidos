@@ -213,6 +213,7 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 - La letra de una pestaña mide 16 px siempre. Si no entran todas, la tira se desliza y la última asoma cortada; no se achica la letra para que entren.
 - Una pestaña con algo pendiente adentro lleva un punto de aviso junto al nombre.
 - Todos miden 44 px de alto al tocar. La elegida se comunica con `aria-current` o `aria-selected`, no solo con color.
+- **Responde al toque (02/01/2027):** la pestaña, el filtro o el mes que se toca queda marcado enseguida. Si la respuesta tarda más de 150 ms, debajo aparece la carga en lugar de lo anterior. Lo hace `NavPending` (`src/components/ui/nav-pending.tsx`) dentro del enlace; `LinkTabs` ya lo trae.
 
 ### 4. Botones
 
@@ -221,6 +222,8 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 - Un solo botón relleno por pantalla. En una lista, solo el primer ítem pendiente lo lleva.
 - El radio de píldora queda para filtros y pastillas, no para botones.
 - **Responder una invitación:** «Confirmar», «No puedo» con borde y «Aún no lo sé» como texto. «Confirmar» va relleno solo en la primera invitación pendiente de la pantalla; en las demás, con borde.
+- **Un botón que espera lo dice (02/01/2027):** se apaga, muestra el giro y cambia el texto («Enviando…», «Tomando el control…»). Si salió de una pregunta, la pregunta queda abierta hasta que llega la respuesta. Si la conexión se corta, el aviso queda a la vista; nunca vuelve al principio en silencio.
+- **El botón dice lo que hace:** si copia un enlace se llama «Copiar enlace», no «Añadir a…».
 - **Excepciones a los 44 px**, las únicas dos: la franja «+» entre actividades del editor (32 px de alto, todo el ancho de la fila) y la franja «+» de la celda del calendario en escritorio (34 px, todo el ancho de la celda). No se agrega otra sin aprobación del propietario.
 
 ### 5. Títulos de sección

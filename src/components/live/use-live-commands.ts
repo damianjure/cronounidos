@@ -154,7 +154,6 @@ export function useLiveCommands({
   }
   async function changeControl(action: "take" | "release" | "accept") {
     if (pending || !online) return;
-    setConfirmTake(false);
     setControlError(null);
     const result = await act(() =>
       controlLive(
@@ -163,6 +162,8 @@ export function useLiveCommands({
         action === "take" ? (control?.takenAt ?? null) : undefined,
       ),
     );
+    // Only now: closing the question before the answer looked like a cancel.
+    setConfirmTake(false);
     if (result && !result.ok) setControlError(result.message);
   }
   async function interrupt(

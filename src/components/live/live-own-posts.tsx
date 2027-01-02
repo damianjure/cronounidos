@@ -98,6 +98,7 @@ export function LiveOwnPosts({ meetingId }: { meetingId: string }) {
             <Button
               variant="outline"
               disabled={pending}
+              aria-busy={pending || undefined}
               onClick={() =>
                 void send(
                   () => undoStepDownLive(meetingId, post.requestId!),
@@ -105,7 +106,7 @@ export function LiveOwnPosts({ meetingId }: { meetingId: string }) {
                 )
               }
             >
-              Ya puedo seguir
+              {pending ? "Guardando…" : "Ya puedo seguir"}
             </Button>
           </div>
         ) : (
@@ -134,25 +135,30 @@ export function LiveOwnPosts({ meetingId }: { meetingId: string }) {
         title="¿Avisamos que no podés seguir?"
         description={texts?.ask}
         closeButton={false}
-        onClose={() => setAsking(null)}
+        onClose={() => !pending && setAsking(null)}
       >
         <div className="confirm-actions">
-          <Button variant="outline" onClick={() => setAsking(null)}>
+          <Button
+            variant="outline"
+            disabled={pending}
+            onClick={() => setAsking(null)}
+          >
             Volver
           </Button>
           <Button
             disabled={pending}
-            onClick={() => {
+            aria-busy={pending || undefined}
+            onClick={async () => {
               const post = asking;
-              setAsking(null);
               if (post)
-                void send(
+                await send(
                   () => stepDownLive(meetingId, post.id),
                   (now) => now.some((p) => p.id === post.id && !!p.requestId),
                 );
+              setAsking(null);
             }}
           >
-            {texts?.send}
+            {pending ? "Avisando…" : texts?.send}
           </Button>
         </div>
       </LiveDialog>

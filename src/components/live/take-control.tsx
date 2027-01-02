@@ -55,12 +55,18 @@ export function TakeControl({
       </p>
       {reason}
       {refusal}
-      <Button disabled={pending || !online} onClick={onConfirm}>
-        Sí, tomar el control
+      <Button
+        disabled={pending || !online}
+        aria-busy={pending || undefined}
+        onClick={onConfirm}
+      >
+        {pending ? "Tomando el control…" : "Sí, tomar el control"}
       </Button>{" "}
-      <Button variant="outline" onClick={onCancel}>
-        Cancelar
-      </Button>
+      {!pending && (
+        <Button variant="outline" onClick={onCancel}>
+          Cancelar
+        </Button>
+      )}
     </>
   ) : (
     <>

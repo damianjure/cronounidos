@@ -27,6 +27,7 @@ import {
   participantCoverageRows,
   withParticipants,
 } from "@/lib/staffing/coverage";
+import { NavPending } from "@/components/ui/nav-pending";
 import { CalendarSubscription } from "@/components/calendar/calendar-subscription";
 import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
 import { permissionRpc } from "@/lib/permission-rpc";
@@ -243,7 +244,11 @@ export default async function Calendar({
           coverage={canSeeCoverage === true}
         />
       </div>
-      <section className="panel calendar-panel" aria-label="Calendario mensual">
+      <section
+        className="panel calendar-panel"
+        aria-label="Calendario mensual"
+        data-nav-region=""
+      >
         <div className="section-title">
           <h2>
             {monthTitle(
@@ -269,6 +274,7 @@ export default async function Calendar({
                 aria-current={filter === value ? "page" : undefined}
               >
                 {label}
+                <NavPending loading={`Cargando ${label}`} />
               </Link>
             ))}
           </nav>

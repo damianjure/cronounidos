@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { LoadingRegion } from "@/components/loading-region";
+import { SkeletonTapList } from "@/components/page-skeleton";
 import { LinkShare } from "@/components/invitaciones/link-share";
 import { Button } from "@/components/ui/button";
 import { createPersonLink } from "@/app/(interno)/mi-area/invitaciones-actions";
@@ -15,6 +17,7 @@ import {
 } from "@/lib/invite-many";
 import { personInvitationText, shareInvitation } from "@/lib/share";
 
+type Team = { id: string; name: string };
 type Sent = { status: "sent" | "existing" | "failed"; message?: string };
 type LinkState = {
   url?: string;
@@ -39,9 +42,9 @@ export function InviteManyForm({
   loaded,
   back,
 }: {
-  team: { id: string; name: string };
+  team: Team;
   /** To choose another one; empty when the team was already decided. */
-  teams: { id: string; name: string }[];
+  teams: Team[];
   people: Invitee[];
   /** People just loaded, when it opens after «Cargar personas». */
   loaded: number;
@@ -55,6 +58,10 @@ export function InviteManyForm({
     null,
   );
   const [making, start] = useTransition();
+  const router = useRouter();
+  // The chosen team, while its people load: the page still has the old ones.
+  const [loading, load] = useTransition();
+  const [chosen, setChosen] = useState(team);
   const status = useRef<HTMLDivElement>(null);
   const { byEmail, byLink, needEmail } = sortInvitees(list);
   const total = byEmail.length + byLink.length;
@@ -115,10 +122,33 @@ export function InviteManyForm({
       else if (result === "unavailable") patchLink(person.id, { show: true });
     });
 
+  const teamField = (
+    <TeamField
+      team={loading ? chosen : team}
+      teams={teams}
+      disabled={Boolean(progress)}
+      onChoose={(next) => {
+        setChosen(next);
+        load(() => router.replace(`/personas/invitar?equipo=${next.id}`));
+      }}
+    />
+  );
+  if (loading)
+    return (
+      <div className="bulk-review invite-many">
+        {teamField}
+        <p className="muted">Cargando {chosen.name}…</p>
+        <LoadingRegion label={`Cargando ${chosen.name}`}>
+          <SkeletonTapList rows={2} />
+        </LoadingRegion>
+        <Button disabled>Invitar</Button>
+      </div>
+    );
+
   if (!initial.length && !list.length)
     return (
       <>
-        <TeamField team={team} teams={teams} disabled={Boolean(progress)} />
+        {teamField}
         <EmptyState
           framed
           title="Nadie para invitar"
@@ -252,7 +282,7 @@ export function InviteManyForm({
           </strong>
         </div>
       )}
-      <TeamField team={team} teams={teams} disabled={Boolean(progress)} />
+      {teamField}
       <p className="muted">Entran como Integrantes de {team.name}.</p>
       {byEmail.length > 0 && (
         <Group id="invite-mail" title="Por correo" count={byEmail.length}>
@@ -298,12 +328,13 @@ function TeamField({
   team,
   teams,
   disabled,
+  onChoose,
 }: {
-  team: { id: string };
-  teams: { id: string; name: string }[];
+  team: Team;
+  teams: Team[];
   disabled: boolean;
+  onChoose: (team: Team) => void;
 }) {
-  const router = useRouter();
   if (teams.length < 2) return null;
   return (
     <label className="field">
@@ -311,9 +342,10 @@ function TeamField({
       <select
         value={team.id}
         disabled={disabled}
-        onChange={(e) =>
-          router.replace(`/personas/invitar?equipo=${e.target.value}`)
-        }
+        onChange={(e) => {
+          const next = teams.find((t) => t.id === e.target.value);
+          if (next) onChoose(next);
+        }}
       >
         {teams.map((t) => (
           <option key={t.id} value={t.id}>
