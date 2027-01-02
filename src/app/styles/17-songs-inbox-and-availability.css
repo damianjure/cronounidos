@@ -450,6 +450,8 @@ details[open]:not(.overflow-menu, .block-menu, .schedule-more-filters, .coverage
 .day-answers-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; }
 .day-answers-more details[open] { padding-bottom: var(--space-3); }
 .day-answers-other { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-2); }
+/* A field beside its button is as tall as the button. */
+.main :is(.day-answers-other, .day-picker-extra) input { min-height: var(--size-touch); padding-block: var(--space-1); }
 .day-answers-trip .field-grid { gap: var(--space-3); padding: 0; margin: 0; }
 .day-answers-trip .field-grid > * { margin: 0; }
 .day-answers-section ~ .panel { max-width: 720px; margin-top: var(--space-group); }
