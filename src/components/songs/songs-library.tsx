@@ -270,7 +270,7 @@ export async function SongsLibrary({
         {flash}
         {addPanel}
         <p className="notice">
-          Para Coordinación, Admin, Responsables, Música y Multimedia. Tus
+          Para Coordinación, Admin, Responsables, A&A y Multimedia. Tus
           canciones están en cada reunión.
         </p>
       </>
@@ -553,7 +553,7 @@ export async function SongsLibrary({
           ) : canLoad ? (
             lyricsForm("")
           ) : (
-            <p className="muted">Música tiene que cargarla.</p>
+            <p className="muted">A&A tiene que cargarla.</p>
           ),
           acordes: (
             <>
@@ -579,7 +579,7 @@ export async function SongsLibrary({
               ) : canWrite ? (
                 chordsForm("")
               ) : (
-                <p className="muted">Los acordes son de Música.</p>
+                <p className="muted">Los acordes son de A&A.</p>
               )}
             </>
           ),

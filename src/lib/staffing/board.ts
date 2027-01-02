@@ -26,6 +26,16 @@ type ParticipationLead = {
   canSet: boolean;
   candidates: { id: string; name: string }[];
 };
+type TalkbackPerson = { id: string; name: string; roles: string[] };
+/** Who does Talkback that day: somebody who already holds an A&A post. */
+export type Talkback = {
+  teamId: string;
+  /** Sonido reads it too: they hand over the microphone. */
+  soundTeamId: string | null;
+  canSet: boolean;
+  chosen: TalkbackPerson | null;
+  candidates: TalkbackPerson[];
+};
 type DeclinedPost = Parameters<typeof saidNoTo>[0] & {
   person_id: string;
   meeting_required_positions: { team_id: string };
@@ -83,6 +93,7 @@ export async function loadPositionsBoard(
     replacementsResult,
     declinedResult,
     leadServiceResult,
+    talkbackResult,
   ] = await Promise.all([
     access.client.rpc("get_staffing_conflicts", { p_meeting: id }),
     access.client.rpc("get_block_staffing", { p_meeting: id }),
@@ -112,6 +123,8 @@ export async function loadPositionsBoard(
     // «¿Vos también vas a servir?». An addition: if it fails nobody is asked
     // and nobody is hidden.
     access.client.rpc("meeting_lead_service", { p_meeting: id }),
+    // An addition as well: without it the question is simply not drawn.
+    access.client.rpc("meeting_talkback", { p_meeting: id }),
   ]);
   if (conflictResult.error)
     throw new Error("No se pudieron verificar los choques de horario.");
@@ -381,6 +394,7 @@ export async function loadPositionsBoard(
     overlaps,
     blockPeople,
     leadByTeam,
+    talkback: (talkbackResult.data as Talkback | null) ?? null,
     unlinkedAvailability,
     replacements,
     staffNames,

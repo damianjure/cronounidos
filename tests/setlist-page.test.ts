@@ -133,7 +133,7 @@ describe("Setlist sin canciones", () => {
   it.each(["sound", "sound_stream"])("%s: explica por qué", async (scope) => {
     const html = await render({ scope, items: [] });
     expect(html).toContain(EMPTY);
-    expect(html).toContain("Cuando Música las cargue, las ves acá.");
+    expect(html).toContain("Cuando A&amp;A las cargue, las ves acá.");
     expect(html).not.toContain("<ol");
   });
   it("con canciones, Sonido ve la lista y no el aviso", async () => {
@@ -198,7 +198,7 @@ describe("Setlist de Coordinación (30/12/2026)", () => {
       shared: null,
       preparation: { items: [] },
     });
-    expect(html).toContain("Música todavía no lo compartió");
+    expect(html).toContain("A&amp;A todavía no lo compartió");
     expect(html).not.toContain("En preparación");
   });
 });

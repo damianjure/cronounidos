@@ -79,11 +79,11 @@ afterAll(async () => await w.db.close());
 
 describe("listing the Responsables changes no permission", () => {
   it("lists the ones of today, Programa included, and marks only the new rows", async () => {
-    expect(await listed(U.musicResp)).toEqual([{ name: "Música", lead: true }]);
+    expect(await listed(U.musicResp)).toEqual([{ name: "A&A", lead: true }]);
     expect(await listed(U.programResp)).toEqual([
       { name: "Programa", lead: true },
     ]);
-    expect(await listed(U.other)).toEqual([{ name: "Música", lead: false }]);
+    expect(await listed(U.other)).toEqual([{ name: "A&A", lead: false }]);
   });
 
   it("another Responsable still reads no phone, and keeps the one they had", async () => {
@@ -102,7 +102,7 @@ describe("listing the Responsables changes no permission", () => {
       U.other,
       `update public.team_memberships set by_lead_role=false where person_id='${person(U.musicResp)}'`,
     );
-    expect(await listed(U.musicResp)).toEqual([{ name: "Música", lead: true }]);
+    expect(await listed(U.musicResp)).toEqual([{ name: "A&A", lead: true }]);
   });
 
   it("taking the role away takes the row and the team's access with it", async () => {

@@ -143,7 +143,7 @@ describe("the invited person's mail", () => {
     expect(rows[0].payload).toEqual({
       person: "Martín",
       inviter: "Laura Méndez",
-      teams: ["Música"],
+      teams: ["A&A"],
       expires,
       days: 27,
     });
@@ -251,7 +251,7 @@ describe("the inviter's mail", () => {
     });
     expect(rows[0].payload).toEqual({
       person: "Martín",
-      teams: ["Música"],
+      teams: ["A&A"],
       days: 30,
     });
     expect(JSON.stringify(rows[0].payload)).not.toMatch(/@/);

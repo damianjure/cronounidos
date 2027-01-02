@@ -465,7 +465,7 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       );
       expect(assigned).toHaveLength(1);
       expect(assigned[0].payload_json).toMatchObject({
-        team: "Música",
+        team: "A&A",
         role: "Cámara 1",
         note: "Llegá a las 9:30",
       });

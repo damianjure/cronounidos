@@ -93,13 +93,13 @@ it("who can open the Setlist keeps the link", async () => {
   expect(next).toContain(`href="/repertorio/${NEXT}"`);
   expect(next).toContain("tap-row-arrow");
   expect(next).toContain("Canciones (5)");
-  expect(next).not.toContain("a cargo de Música");
+  expect(next).not.toContain("a cargo de A&amp;A");
 });
 
 it("who cannot sees how many there are and whose they are, with no way in", async () => {
   const { next, later } = await draw({ data: [], error: null });
-  expect(next).toContain("Canciones: 5, a cargo de Música");
-  expect(later).toContain("Canciones: 0, a cargo de Música");
+  expect(next).toContain("Canciones: 5, a cargo de A&amp;A");
+  expect(later).toContain("Canciones: 0, a cargo de A&amp;A");
   for (const card of [next, later]) {
     expect(card).not.toContain("/repertorio/");
     expect(card).not.toContain("tap-row-arrow");

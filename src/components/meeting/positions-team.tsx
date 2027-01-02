@@ -19,6 +19,7 @@ import {
 import { PlacePill, adjustKey, assignKey } from "./person-sheet";
 import { BackField, type Back } from "./personas-back";
 import { SheetButton } from "./sheet-host";
+import { TalkbackQuestion, talkbackName } from "./talkback";
 
 /** What needs somebody first, then who has to answer, then what is settled. */
 const RANK = { vacant: 0, unavailable: 1, pending: 2, unsure: 2, confirmed: 3 };
@@ -55,7 +56,7 @@ export function PositionsTeam({
   /** Set for whoever coordinates this team from outside (see loadCoordination). */
   coordination?: TeamCoordination;
 }) {
-  const { view, leadByTeam, nobodyAsked, day } = board;
+  const { view, leadByTeam, nobodyAsked, day, talkback } = board;
   const team = view.teams.find((t) => t.id === teamId);
   if (!team) return null;
   const lead = leadByTeam.get(team.id);
@@ -141,6 +142,9 @@ export function PositionsTeam({
         {!team.positions.length && (
           <p className="muted">Sin puestos definidos.</p>
         )}
+        {talkback?.chosen && talkback.soundTeamId === team.id && (
+          <p className="muted">Talkback: {talkbackName(talkback.chosen)}</p>
+        )}
         <ul className="place-rows">
           {posts.map((p) => (
             // Mi equipo » Puestos links here with #puesto-<id>.
@@ -151,6 +155,11 @@ export function PositionsTeam({
                 asking={asking}
                 canAssign={!view.closed && team.canAssign !== false}
                 canAdjust={!view.closed && team.configure}
+                talkback={
+                  talkback?.teamId === team.id &&
+                  !!p.assignment &&
+                  p.assignment.personId === talkback.chosen?.id
+                }
               />
             </li>
           ))}
@@ -192,6 +201,9 @@ export function PositionsTeam({
               </details>
             )}
           </div>
+        )}
+        {talkback?.teamId === team.id && team.positions.length > 0 && (
+          <TalkbackQuestion meetingId={id} talkback={talkback} back={back} />
         )}
         {team.configure && !view.closed && coordination?.responsible && (
           <div
@@ -348,12 +360,15 @@ function PostRow({
   asking,
   canAssign,
   canAdjust,
+  talkback = false,
 }: {
   post: Post;
   label: string;
   asking?: Map<string, string>;
   canAssign: boolean;
   canAdjust: boolean;
+  /** Their holder also does Talkback that day. */
+  talkback?: boolean;
 }) {
   const { assignment } = post;
   const refused = assignment?.status === "unavailable";
@@ -367,6 +382,7 @@ function PostRow({
             : refused
               ? steppedAwayText(assignment.personName, assignment.leftTeam)
               : assignment.personName,
+          talkback && "Talkback",
           PRIORITY[post.priority],
         ]
           .filter(Boolean)

@@ -192,8 +192,8 @@ export async function MaterialsLibrary() {
         <div>
           <h2>Materiales</h2>
           <p className="muted">
-            Música prepara y comparte el setlist; Multimedia recibe la canción y
-            la letra por actividad.
+            A&A prepara y comparte el setlist; Multimedia recibe la canción y la
+            letra por actividad.
           </p>
         </div>
       </div>

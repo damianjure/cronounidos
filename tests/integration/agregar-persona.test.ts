@@ -192,6 +192,11 @@ beforeAll(async () => {
     ),
   ).join("\n");
   await w.applyFrom(MIGRATION);
+  // A notice from before has no request id: it is known by its title, which
+  // carries the name the team had then (it became «A&A» on 02/01/2027).
+  await w.db.exec(
+    `update public.teams set name='Música' where id='${t.music}'`,
+  );
 }, 120_000);
 afterAll(async () => await w?.db.close());
 

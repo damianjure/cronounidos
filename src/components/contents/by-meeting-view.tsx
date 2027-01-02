@@ -141,9 +141,7 @@ function Meeting({
             <p className="muted">Sin enlace</p>
           )}
           {meeting.opensSetlist === false ? (
-            <p className="muted">
-              Canciones: {meeting.songs}, a cargo de Música
-            </p>
+            <p className="muted">Canciones: {meeting.songs}, a cargo de A&A</p>
           ) : (
             <div className="card-links">
               <TapList>

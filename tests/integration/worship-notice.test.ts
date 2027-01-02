@@ -222,7 +222,7 @@ describe("el aviso no filtra y cuenta de verdad", () => {
     await share(U.musicResp);
     const [parsed] = assignmentNoticeList.parse(await fullNotices(ALABANZA));
     const text = noticeText(parsed);
-    expect(text.title).toBe("Música habilitó la alabanza");
+    expect(text.title).toBe("A&A habilitó la alabanza");
     expect(text.detail).toContain("3 canciones");
     expect(text.detail).toContain("2 sin letra");
     expect(text.detail).toContain("Domingo con Letras");

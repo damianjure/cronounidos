@@ -33,7 +33,8 @@
 .main .team-fold > .fold-body p { margin: 0; }
 .main .team-fold > .fold-body :is(details, .team-lead > p) { margin: 0; }
 .main .team-fold > .fold-body > :is(details, .team-lead) { border-top: 1px solid var(--line); }
-.main .team-fold > .fold-body > .team-lead > :is(p, details > summary) { display: flex; align-items: center; min-height: 60px; }
+.main .team-fold > .fold-body > .team-lead > p, .main .team-fold > .fold-body > .team-lead > details > summary { display: flex; align-items: center; min-height: 60px; padding-block: var(--space-2); }
+.main .team-fold > .fold-body > .team-lead > details > :is(.team-lead-list, p) { margin: 0 0 var(--space-3); }
 .main .team-fold > .fold-body > details > summary { min-height: 44px; font-weight: var(--weight-strong); cursor: pointer; }
 .team-empty { margin: 0; padding-block: var(--space-3); }
 .fold-row + .team-empty, .team-empty + .fold-row { border-top: 1px solid var(--line); }
