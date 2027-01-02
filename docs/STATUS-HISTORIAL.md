@@ -1,7 +1,6 @@
 ## 02/01/2027
 
 - **«Quién hace Talkback» y los equipos A&A y Stream (migración `20270218142900`, sin aplicar en la base real; pedido y aprobado por el propietario con boceto):** tabla `meeting_talkbacks` y funciones `meeting_talkback` y `set_meeting_talkback`; los equipos base cambian solo el nombre visible. El ícono, el color y el nombre corto se leen del nombre anterior (`knownAs`), así ningún equipo cambió de color. De paso, «Quién lidera hoy» recupera el aire que su regla de estilo no llegaba a darle. Recorrido en la app local a 360 px, en oscuro, con Responsable de A&A, Responsable de Sonido, Coordinación, Administración, un Integrante que sirve y otro que no: cada uno ve y puede lo que corresponde, sin errores ni desbordes. Falta un celular real.
-||||||| 0bcd657d6
 - **Calendario y Cobertura, cambiar de mes y volver al día (sin migraciones ni permisos; pedido del propietario):**
   - **Cobertura:** las flechas no mostraban nada hasta que llegaba la respuesta (2 s en la prueba). Ahora se marcan y aparece la carga.
   - **Día elegido:** se perdía al abrir una reunión y volver. Ahora queda en la dirección y vuelve con «Atrás» y con «‹ Calendario».
