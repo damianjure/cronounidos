@@ -11,6 +11,7 @@ import {
   matrixRows,
   type MatrixRow,
 } from "@/lib/staffing/coverage";
+import { staffing } from "@/lib/staffing/model";
 import { avatarUrls } from "@/lib/profile-photo";
 import { permissionRpc } from "@/lib/permission-rpc";
 
@@ -59,12 +60,15 @@ type Face = {
 };
 /** One team of a meeting: its people (who still waits first) and its posts. */
 export type TeamRing = {
+  id?: string;
   name: string;
   people: Face[];
   confirmed: number;
   total: number;
   /** Required posts with nobody assigned. */
   vacant: number;
+  /** The viewer may assign people to this team's posts. */
+  canAssign?: boolean;
 };
 
 type PersonRow = Pick<ConfirmationRow, "personId" | "personName" | "status"> & {
@@ -99,7 +103,10 @@ function facesOf(rows: PersonRow[]): Face[] {
  */
 export function faceSummary(
   rows: PersonRow[],
-  posts: Pick<MatrixRow, "teamName" | "priority" | "status">[],
+  posts: (Pick<MatrixRow, "teamName" | "priority" | "status"> &
+    Partial<Pick<MatrixRow, "teamId">>)[],
+  /** Teams where the viewer may assign. */
+  assignable: ReadonlySet<string> = new Set(),
 ): {
   confirmed: number;
   total: number;
@@ -114,8 +121,11 @@ export function faceSummary(
   const teams = [...new Set(required.map((post) => post.teamName))].map(
     (name): TeamRing => {
       const own = required.filter((post) => post.teamName === name);
+      const id = own[0].teamId;
       return {
+        id,
         name,
+        canAssign: id !== undefined && assignable.has(id),
         people: facesOf(rows.filter((row) => row.teamName === name)),
         confirmed: count(own, "confirmed"),
         total: own.length,
@@ -329,22 +339,33 @@ export async function loadFaces(
           client.rpc("get_meeting_confirmations", { p_meeting: m.id }),
         ),
       ),
+      // Who may assign depends on the team, not on the meeting: one read says it
+      // for the whole list. Without it, nobody is offered to complete a team.
+      Promise.resolve(
+        client.rpc("get_meeting_staffing", { p_meeting: meetings[0].id }),
+      ).catch(() => null),
     ]);
     if (reads[0].some((read) => read.error)) return faces;
+    const view = staffing.safeParse(reads[2]?.error ? null : reads[2]?.data);
+    const assignable = new Set(
+      view.success
+        ? view.data.teams.filter((t) => t.canAssign).map((t) => t.id)
+        : [],
+    );
     const posts = reads[0].flatMap((read) => matrixRows.parse(read.data));
     meetings.forEach(({ id }, index) => {
       const own = posts.filter((post) => post.meetingId === id);
       // The people's read is refused when nobody is assigned: the posts alone
       // already say it, so the card is not left without its count.
       if (own.every((post) => post.status === null)) {
-        faces.set(id, faceSummary([], own));
+        faces.set(id, faceSummary([], own, assignable));
         return;
       }
       const response = reads[1][index];
       if (response.error) return;
       const snapshot = confirmationSnapshot.safeParse(response.data);
       if (!snapshot.success) return;
-      faces.set(id, faceSummary(snapshot.data.assignments, own));
+      faces.set(id, faceSummary(snapshot.data.assignments, own, assignable));
     });
   } catch {
     return faces; /* the cards stay without coverage */

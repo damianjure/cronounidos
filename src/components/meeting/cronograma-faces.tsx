@@ -63,7 +63,8 @@ function TeamChip({
  * The team coverage of a meeting row (owner, 11/12/2026): «24 de 52
  * puestos confirmados», the same count as Personas, with a bar (only once somebody confirmed), the teams that still wait as chips and the finished
  * ones in one line. Touching a team opens a sheet with who confirmed and who
- * still waits (read only; «Reemplazar» only goes to the meeting's Personas).
+ * still waits (read only; «Reemplazar» and «Completar equipo» go to the
+ * meeting's Personas).
  */
 export function CronogramaTeams({
   summary,
@@ -176,41 +177,51 @@ export function CronogramaTeams({
       >
         {active && (
           <>
-            <ul
-              className="team-people"
-              aria-label={`Personas de ${active.name}`}
-            >
-              {active.people.map((person) => {
-                const chip = answerChip(person.status);
-                return (
-                  <li key={person.personId} className="team-ring-person">
-                    <Avatar
-                      url={person.photoUrl}
-                      initials={initials("", "", person.name)}
-                      size="sm"
-                    />
-                    <span className="team-ring-name">{person.name}</span>
-                    <span className="st" data-tone={chip.tone}>
-                      {chip.label}
-                    </span>
-                    {person.status === "unavailable" && person.canReplace && (
-                      <Link
-                        className="team-replace"
-                        href={`/cronograma/${meetingId}/personas`}
-                      >
-                        Reemplazar
-                      </Link>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            {active.people.length > 0 && (
+              <ul
+                className="team-people"
+                aria-label={`Personas de ${active.name}`}
+              >
+                {active.people.map((person) => {
+                  const chip = answerChip(person.status);
+                  return (
+                    <li key={person.personId} className="team-ring-person">
+                      <Avatar
+                        url={person.photoUrl}
+                        initials={initials("", "", person.name)}
+                        size="sm"
+                      />
+                      <span className="team-ring-name">{person.name}</span>
+                      <span className="st" data-tone={chip.tone}>
+                        {chip.label}
+                      </span>
+                      {person.status === "unavailable" && person.canReplace && (
+                        <Link
+                          className="team-replace"
+                          href={`/cronograma/${meetingId}/personas`}
+                        >
+                          Reemplazar
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {active.vacant > 0 && (
-              <p className="muted">
+              <p className="team-vacant">
                 {active.vacant === 1
                   ? "1 puesto sin asignar"
                   : `${active.vacant} puestos sin asignar`}
               </p>
+            )}
+            {active.vacant > 0 && active.canAssign && (
+              <Link
+                className="button button-primary"
+                href={`/cronograma/${meetingId}/personas#equipo-${active.id}`}
+              >
+                Completar equipo
+              </Link>
             )}
           </>
         )}
