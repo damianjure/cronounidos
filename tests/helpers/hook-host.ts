@@ -88,6 +88,11 @@ export const hostHooks = {
     if (!same(memo.deps, deps)) Object.assign(memo, { fn, deps });
     return memo.fn;
   },
+  useMemo(create: () => unknown, deps: unknown[]) {
+    const memo = slot(() => ({ value: create(), deps }));
+    if (!same(memo.deps, deps)) Object.assign(memo, { value: create(), deps });
+    return memo.value;
+  },
   // Ends at once, unless what it runs is a promise: then, when it settles.
   useTransition() {
     const [pending, set] = hostHooks.useState(false) as [

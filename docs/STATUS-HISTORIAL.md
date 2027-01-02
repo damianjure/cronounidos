@@ -1,6 +1,15 @@
 ## 02/01/2027
 
 - **«Quién hace Talkback» y los equipos A&A y Stream (migración `20270218142900`, sin aplicar en la base real; pedido y aprobado por el propietario con boceto):** tabla `meeting_talkbacks` y funciones `meeting_talkback` y `set_meeting_talkback`; los equipos base cambian solo el nombre visible. El ícono, el color y el nombre corto se leen del nombre anterior (`knownAs`), así ningún equipo cambió de color. De paso, «Quién lidera hoy» recupera el aire que su regla de estilo no llegaba a darle. Recorrido en la app local a 360 px, en oscuro, con Responsable de A&A, Responsable de Sonido, Coordinación, Administración, un Integrante que sirve y otro que no: cada uno ve y puede lo que corresponde, sin errores ni desbordes. Falta un celular real.
+||||||| 0bcd657d6
+- **Calendario y Cobertura, cambiar de mes y volver al día (sin migraciones ni permisos; pedido del propietario):**
+  - **Cobertura:** las flechas no mostraban nada hasta que llegaba la respuesta (2 s en la prueba). Ahora se marcan y aparece la carga.
+  - **Día elegido:** se perdía al abrir una reunión y volver. Ahora queda en la dirección y vuelve con «Atrás» y con «‹ Calendario».
+  - **«Hoy»:** solo aparece desde otro mes, también en Cobertura, y va antes de las flechas para que no se muevan.
+  - **Marcas del mes en el celular:** los puntos de 8 px y el «!» pasan a «El día pintado» (opción elegida por el propietario entre tres).
+  - **Deslizar el mes:** en pantallas táctiles, con las flechas como alternativa. El desplazamiento vertical no cambia el mes.
+  - **Comprobado** en la app local a 360 px con gestos táctiles simulados y en computadora. Falta un celular real.
+
 - **Ventanas a la medida de su contenido (sin migraciones ni permisos; pedido y aprobado por el propietario con el antes y después):** desde Tinta (28/12/2026), todas las hojas medían 733 px de 780 a 360 px de ancho, tuvieran lo que tuvieran: `height: auto` estira un diálogo modal hasta su tope. Ahora usan `fit-content`, y solo quedan al 94 % las que tienen pestañas o un buscador y la ficha de una canción, para que no salten. En la hoja del equipo de una reunión, los puestos sin asignar van en texto normal con «Completar equipo», solo para quien puede asignar en ese equipo (`canAssign` de `get_meeting_staffing`, una lectura por lista). En Disponibilidad, el campo de fecha y su botón miden 44 px los dos (antes 51 y 44).
 - **Cada toque responde (sin migraciones ni permisos; cinco momentos elegidos por el propietario con maqueta):** se reprodujeron en la app local a 360 px, con la conexión frenada.
   - **Tomar el control y «No puedo seguir»:** la pregunta se cerraba antes de la respuesta y parecía cancelada. Ahora queda abierta con «Tomando el control…» o «Avisando…».

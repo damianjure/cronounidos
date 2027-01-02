@@ -931,10 +931,8 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     ).toBeVisible();
   } else {
     await expect(
-      page.locator(
-        'section.calendar-day[aria-label="2029-11-13"] .calendar-day-dots',
-      ),
-    ).toBeVisible();
+      page.locator('section.calendar-day[aria-label="2029-11-13"]'),
+    ).toHaveAttribute("data-busy", "true");
     expect(
       await page
         .locator(".calendar-grid")
@@ -954,7 +952,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       .getByRole("link", { name: new RegExp(metadata.title) }),
   ).toHaveAttribute(
     "href",
-    `/cronograma/${meeting.meetingId}/ver?volver=calendario`,
+    `/cronograma/${meeting.meetingId}/ver?volver=calendario-dia`,
   );
   await page.screenshot({
     path: `/tmp/crono-calendar-${info.project.name}.png`,

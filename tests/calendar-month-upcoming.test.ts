@@ -82,15 +82,15 @@ describe("marks of the month", () => {
     expect(cell(month, "2027-01-03")).not.toContain("data-mine");
     expect(cell(month, "2027-01-03")).not.toContain("Te toca");
   });
-  it("draws a dot per meeting that is not yours", () => {
-    const dots = (day: string) =>
-      cell(month, day).match(/class="calendar-dot"/g)?.length ?? 0;
-    expect(dots("2027-01-06")).toBe(0);
-    expect(dots("2027-01-10")).toBe(1);
-    expect(dots("2027-01-03")).toBe(1);
+  it("paints every day with a meeting, yours or not", () => {
+    for (const day of ["2027-01-03", "2027-01-06", "2027-01-10"])
+      expect(cell(month, day)).toContain('data-busy="true"');
+    expect(cell(month, "2027-01-04")).not.toContain("data-busy");
   });
   it("flags missing people from today on, only to who sees the coverage", () => {
-    expect(cell(month, "2027-01-10")).toContain("calendar-day-missing");
+    expect(cell(month, "2027-01-10")).toMatch(
+      /class="calendar-day-missing"[^>]*>8</,
+    );
     expect(cell(month, "2027-01-02")).not.toContain("calendar-day-missing");
     const plain = render(
       [meeting(3, "2027-01-10", { total: 13, confirmed: 5 })],
@@ -102,11 +102,11 @@ describe("marks of the month", () => {
   it("the key explains only what the month shows", () => {
     const key = (html: string) =>
       words(html.match(/<ul class="calendar-key"[^]*?<\/ul>/)?.[0] ?? "");
-    expect(key(month)).toBe("Te toca Otra ! Falta gente Hoy");
-    expect(key(render([meeting(1, "2027-01-20")]))).toBe("Reunión Hoy");
+    expect(key(month)).toBe("Te toca Hay reunión 2 Faltan 2 Hoy");
+    expect(key(render([meeting(1, "2027-01-20")]))).toBe("Hay reunión Hoy");
     expect(
       key(render([meeting(1, "2027-01-20")], { today: "2026-12-26" })),
-    ).toBe("Reunión");
+    ).toBe("Hay reunión");
   });
 });
 

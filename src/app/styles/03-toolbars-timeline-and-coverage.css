@@ -242,6 +242,11 @@ h1 {
 }
 
 .calendar-scroll { overflow-x: auto; }
+/* Sideways on the grid changes the month (calendar-month.tsx); the rest scrolls. */
+@media (pointer: coarse) {
+  .calendar-panel { overflow-x: clip; }
+  .calendar-scroll { touch-action: pan-y pinch-zoom; }
+}
 .calendar-grid { display: grid; min-width: 328px; grid-template-columns: repeat(7,minmax(0,1fr)); gap: var(--space-1); margin-top: var(--space-4); }
 .calendar-weekday { text-align: center; font-size: var(--text-weekday); font-weight: var(--weight-strong); }
 .calendar-day { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-2); min-height: 80px; }
@@ -276,7 +281,7 @@ h1 {
   .calendar-panel nav .button { white-space:normal; padding:var(--space-2) var(--space-1); min-width: 44px; text-align:center; }
   .calendar-grid { margin-top: var(--space-2); }
   /* Number on top, marks at the bottom: the button is the whole cell and grows with the text. */
-  .calendar-day h3 .calendar-day-select { display: flex; justify-content: center; align-items: flex-start; min-height: calc(var(--calendar-day) + var(--calendar-marks)); padding: var(--space-compact) 0 0; }
+  .calendar-day h3 .calendar-day-select { display: flex; justify-content: center; align-items: flex-end; min-height: calc(var(--calendar-day) + var(--calendar-marks)); padding: 0 0 var(--space-1); }
   .calendar-month-mobile .calendar-selected-day { margin-top: var(--space-3); padding-top: var(--space-3); }
   /* Leaves the title and the whole first meeting card above the bottom navigation. */
   .calendar-selected-day h3 { scroll-margin-bottom: calc(var(--bottom-nav-h) + var(--space-calendar-scroll-end) + env(safe-area-inset-bottom)); }

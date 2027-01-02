@@ -21,6 +21,7 @@ vi.mock("next/link", async () => {
 });
 import { BandejaHeader } from "@/components/bandeja/bandeja-header";
 import { MonthNav } from "@/components/calendar/calendar-month";
+import { CoverageMonthNav } from "@/components/coverage-tabs";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
 
 const marked = (html: string) =>
@@ -61,6 +62,19 @@ const screens: [string, string, () => string][] = [
     () =>
       renderToStaticMarkup(
         h(MonthNav, { previous: "2026-12", next: "2027-02" }),
+      ),
+  ],
+  [
+    "Cobertura's month",
+    "/cobertura?month=2027-02",
+    () =>
+      renderToStaticMarkup(
+        h(CoverageMonthNav, {
+          base: "/cobertura",
+          label: "Enero de 2027",
+          previous: "2026-12",
+          next: "2027-02",
+        }),
       ),
   ],
 ];

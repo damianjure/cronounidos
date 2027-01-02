@@ -44,37 +44,45 @@ const html = (meetings: CalendarMeeting[]) =>
 const cell = (out: string, day: string) =>
   out.split("<section").find((s) => s.includes(`aria-label="${day}"`)) ?? "";
 
-// DECISIONS 26/12/2026: one hollow dot per meeting that is not yours; neither
-// the type nor the coverage color goes on it.
-it("a day with a meeting shows one hollow dot, with no type or coverage color", () => {
+// Owner, 02/01/2027: the day itself is painted and a badge says how many people
+// are missing. Neither the type nor the coverage color goes on them.
+it("a day with meetings is painted, once, however many it has", () => {
+  const out = html([
+    meeting(1, "2026-10-18", 10, 10, "#336699"),
+    meeting(2, "2026-10-18", 10, 10, "#336699"),
+  ]);
+  expect(cell(out, "2026-10-18")).toContain('data-busy="true"');
+  expect(cell(out, "2026-10-18")).not.toContain("calendar-day-missing");
+  expect(cell(out, "2026-10-19")).not.toContain("data-busy");
+});
+
+it("the badge adds up who is missing in all the day's meetings", () => {
   const out = cell(
-    html([meeting(1, "2026-10-18", 9, 10, "#336699")]),
+    html([
+      meeting(1, "2026-10-18", 9, 10, "#336699"),
+      meeting(2, "2026-10-18", 4, 6, "#336699"),
+    ]),
     "2026-10-18",
   );
-  // The phone's dots (the approved canvas); desktop chips keep their own card.
-  const dots = out.match(
-    /<span class="calendar-day-dots"[^]*?<\/span>(<span class="calendar-day-missing">!<\/span>)?<\/span>/,
-  )![0];
-  expect(dots.match(/class="calendar-dot"/g)).toHaveLength(1);
-  expect(dots).not.toContain("background:");
-  expect(dots).not.toContain("data-coverage");
-  // Decorative: the meeting's name and coverage are read from the selected-day card.
-  expect(out).toMatch(
-    /class="calendar-day-dots"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="calendar-day-dots"/,
+  // Decorative: the day's button already says it in words.
+  expect(out).toContain(
+    '<span class="calendar-day-missing" aria-hidden="true">3</span>',
   );
 });
 
-it("a day with several meetings shows up to three dots, without a +N count", () => {
-  const many = [1, 2, 3, 4, 5].map((n) =>
-    meeting(n, "2026-10-18", n, 10, "#336699"),
+it("the marks are for the phone grid only, and big enough to read", () => {
+  const phone = /max-width:\s*700px/;
+  expect(cssValue(".calendar-day-missing", "display")).toBe("none");
+  expect(cssValue(".calendar-day-missing", "display", phone)).toBe(
+    "inline-grid",
   );
-  const out = cell(html(many), "2026-10-18");
-  expect(out.match(/class="calendar-dot"/g)).toHaveLength(3);
-  expect(out).not.toContain("+2");
-});
-
-it("an empty day has no dots", () => {
-  expect(cell(html([]), "2026-10-18")).not.toContain("calendar-dot");
+  expect(cssValue(".calendar-grid", "--calendar-day", phone)).toBe(
+    "min(2.125rem, 40px)",
+  );
+  // A chosen day keeps its edge only: a fill would hide the painted number.
+  expect(
+    cssValue('.calendar-day-select[aria-pressed="true"]', "background", phone),
+  ).toBe("transparent");
 });
 
 it("the color legend and the type key show from tablet up only", () => {
@@ -87,12 +95,12 @@ it("the color legend and the type key show from tablet up only", () => {
   expect(cssValue(".calendar-day-count", "display", phone)).toBe("none");
 });
 
-it("phone cells are 44px or more: the number on top and the marks at the bottom", () => {
+it("phone cells are 44px or more, with the number under the badge", () => {
   const phone = /max-width:\s*700px/;
   expect(cssValue(".calendar-day", "min-height", phone)).toBe("44px");
   expect(
     cssValue(".calendar-day h3 .calendar-day-select", "align-items", phone),
-  ).toBe("flex-start");
+  ).toBe("flex-end");
 });
 
 it("the in-cell create link no longer stretches phone cells", () => {
