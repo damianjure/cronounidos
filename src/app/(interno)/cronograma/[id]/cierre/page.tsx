@@ -166,12 +166,11 @@ export default async function Cierre({
         nav={nav}
         facts={await facts}
         actions={<MeetingMore id={id} nav={nav} />}
-      >
-        {fullSummary?.closedBy && (
-          <p className="muted">Cerró {fullSummary.closedBy}</p>
-        )}
-      </MeetingHeading>
+      />
       <MeetingNav id={id} moment="cierre" volver={volver} bare />
+      {fullSummary?.closedBy && (
+        <p className="muted closed-by">Cerró {fullSummary.closedBy}</p>
+      )}
       {recap && (
         <MeetingRecap
           heading={recapHeading(nav.date, nav.title)}

@@ -52,7 +52,7 @@ export function PersonasSummary({
         )}
       </div>
       {total > 0 && (
-        <div className="live-progress" aria-hidden="true">
+        <div className="home-progress team-progress" aria-hidden="true">
           <span style={{ width: `${(confirmed / total) * 100}%` }} />
         </div>
       )}

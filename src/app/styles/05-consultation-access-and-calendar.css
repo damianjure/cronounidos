@@ -346,7 +346,8 @@ h3 {
 /* Under the month the rows live inside its card: no second box. */
 .calendar-selected-day .tap-list { margin: 0; padding: 0; border: 0; background: none; }
 .calendar-tile { display: inline-flex; flex: none; }
-.calendar-tile[data-mine] > .date-tile { background: var(--accent); color: var(--panel); }
+.calendar-tile[data-mine] > .date-tile { border-radius: var(--radius); background: var(--accent); color: var(--panel); }
+.calendar-tile[data-mine] > .date-tile > span { color: inherit; }
 .calendar-line { display: block; }
 .calendar-turn { color: var(--accent); font-weight: var(--weight-strong); }
 .calendar-missing { color: var(--status-yellow); font-weight: var(--weight-strong); }

@@ -26,8 +26,8 @@
   background: var(--emphasis-bg);
   color: var(--emphasis-fg);
   border-color: var(--emphasis-edge);
-  border-radius: 16px;
-  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
 }
 .home-next-focus .home-next-kicker { color: var(--emphasis-muted); }
 .home-next-focus a:not(.button),
