@@ -607,6 +607,20 @@ describe("piezas puras", () => {
     expect(people.find((p) => p.name === "Ana")?.canReplace).toBe(true);
     expect(people.find((p) => p.name === "Beto")?.canReplace).toBe(false);
   });
+
+  it("«Completar equipo» solo llega a los equipos donde puede asignar", () => {
+    const posts = [P1, P2].map((teamId, i) => ({
+      teamId,
+      teamName: ["Música", "Sonido"][i],
+      priority: "required" as const,
+      status: null,
+    }));
+    const can = (assignable?: Set<string>) =>
+      faceSummary([], posts, assignable)!.teams.map((team) => team.canAssign);
+    expect(can(new Set([P2]))).toEqual([false, true]);
+    // Un permiso que no se pudo leer no ofrece nada.
+    expect(can()).toEqual([false, false]);
+  });
 });
 
 describe("borradores del Responsable de equipo (30/12/2026)", () => {

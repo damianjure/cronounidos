@@ -107,6 +107,9 @@
 .team-chip-more { color: var(--accent); }
 .team-done { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--status-green); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .team-people { display: grid; margin: 0; padding: 0; list-style: none; }
+.team-vacant { margin: 0; font-size: var(--text-md); }
+.team-people + .team-vacant { margin-top: var(--space-3); }
+.team-vacant + .button { width: 100%; }
 .member-list .team-people > li, .team-people > li { padding: 0; border: 0; }
 .team-replace { color: var(--accent); font-size: var(--text-sm); min-height: 44px; display: inline-flex; align-items: center; }
 

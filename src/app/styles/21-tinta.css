@@ -5,8 +5,11 @@
    that shows on any page. It takes a color only when it means something. */
 :is(.detail-sheet:not(.detail-sheet-side), .block-picker, .confirm-dialog, .team-request-dialog, .menu-content, .overflow-menu-panel, .schedule-filter-sheet) { color: var(--text); color-scheme: dark; border: 2px solid var(--layer-edge, var(--overlay-edge)); }
 .detail-sheet:not(.detail-sheet-side), .schedule-filter-sheet { border-bottom: 0; }
-/* Only what the content needs, with the page still in sight above it. */
-.detail-sheet:not(.detail-sheet-side) { height: auto; }
+/* Only what the content needs, with the page still in sight above it. `auto`
+   would stretch a modal dialog to its max-height whatever it holds. */
+.detail-sheet:not(.detail-sheet-side) { height: fit-content; }
+/* What changes while it is open (tabs, a search) stays tall: it must not jump. */
+.detail-sheet:not(.detail-sheet-side):has(.detail-section-nav, .song-open, input[type="search"]) { height: 94dvh; }
 .menu-content, .overflow-menu-panel { border-radius: var(--radius-card); }
 /* A menu taller than the screen (a phone lying down) scrolls inside. */
 .menu-content { max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; }

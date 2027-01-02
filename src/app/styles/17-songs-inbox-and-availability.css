@@ -134,8 +134,6 @@
   .main .catalog-add > summary:active { scale: none; }
 }
 .main .catalog-view { margin-top: var(--space-4); }
-/* Mi cuenta (15/12/2026): each sheet is as tall as what it holds. */
-.detail-sheet.account-sheet { height: fit-content; }
 .account-sheet form > button[type="submit"] { position: sticky; bottom: 0; width: 100%; margin-top: var(--space-4); }
 .account-sheet form > button[type="submit"].button-outline { position: static; background: none; }
 .account-sheet .field { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
