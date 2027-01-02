@@ -260,6 +260,7 @@ export default async function Calendar({
             previous={range.previous}
             next={range.next}
             filter={filter}
+            isCurrent={month === argentinaDate().slice(0, 7)}
           />
         </div>
         {canSeeCoverage === true && (

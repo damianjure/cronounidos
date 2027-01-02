@@ -305,7 +305,7 @@
 
 /* Cobertura: pestañas y navegación del mes (una sola pantalla). */
 .coverage-month-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-3); }
-.coverage-month-nav .coverage-month { margin: 0; flex: 1; text-align: center; }
+.coverage-month-nav .coverage-month { margin: 0; flex: 1; }
 .coverage-how { margin-block: var(--space-4); }
 .coverage-how summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 

@@ -1,6 +1,7 @@
 const ORIGINS = [
   "inicio",
   "calendario",
+  "calendario-dia",
   "puestos",
   "notificaciones",
   "canciones",
@@ -32,6 +33,12 @@ export function backTo(
   if (volver === "inicio") return { href: "/inicio", label: "Inicio" };
   if (volver === "calendario")
     return { href: `/calendario${month}`, label: "Calendario" };
+  // Opened from a chosen day: back to that same day.
+  if (volver === "calendario-dia")
+    return {
+      href: date ? `/calendario${month}&dia=${date}` : "/calendario",
+      label: "Calendario",
+    };
   if (volver === "puestos")
     return {
       href:
