@@ -799,7 +799,7 @@ describe("the one-use link for Integrantes", () => {
     const l = await make(U.musicResp, t.music);
     expect(await peek(110, l.token)).toMatchObject({
       state: "pending",
-      team: "Música",
+      team: "A&A",
     });
     expect(await peek(110, l.token)).toMatchObject({ state: "pending" });
     expect(await linkState(l.id)).toBe("pending");

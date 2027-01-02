@@ -161,7 +161,7 @@ describe("02 meeting_reminder", () => {
       title: "Domingo 1",
       date: await meetingDate(),
       time: "10:00",
-      place: ["Música · Guitarra"],
+      place: ["A&A · Guitarra"],
       with: ["Marta", "Pedro"],
       missing: ["Afinar la guitarra", "Cargar las letras"],
       hour: 17,
@@ -189,7 +189,7 @@ describe("02 meeting_reminder", () => {
     const rows = await queued(U.musicCollab, "meeting_reminder");
     expect(rows).toHaveLength(1);
     expect(rows[0].payload.missing).toBeUndefined();
-    expect(rows[0].payload.place).toEqual(["Música · Guitarra"]);
+    expect(rows[0].payload.place).toEqual(["A&A · Guitarra"]);
   });
 
   it("waits for the hour each person chose", async () => {
@@ -238,7 +238,7 @@ describe("02 meeting_reminder", () => {
       expect(await queued(U.soundCollab)).toEqual([]);
       const sofia = (await queued(U.musicCollab))[0].payload;
       expect(sofia.with).not.toContain("Luis");
-      expect(sofia.place).toEqual(["Música · Guitarra"]);
+      expect(sofia.place).toEqual(["A&A · Guitarra"]);
       expect(JSON.stringify(sofia)).not.toMatch(/Sonido|Prueba de sonido/);
     } finally {
       await db().exec(`
@@ -317,7 +317,7 @@ describe("11 assignment_no_answer", () => {
       meetingId: meeting,
       title: "Domingo 1",
       time: "10:00",
-      place: "Música · Guitarra",
+      place: "A&A · Guitarra",
       planner: "Laura",
       days: 3,
     });

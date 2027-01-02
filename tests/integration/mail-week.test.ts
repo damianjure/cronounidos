@@ -129,7 +129,7 @@ describe("04 week", () => {
           title: "Domingo 1",
           date: await text("current_date+14"),
           time: "10:00",
-          place: ["Música · Guitarra"],
+          place: ["A&A · Guitarra"],
           state: "pending",
         },
       ],

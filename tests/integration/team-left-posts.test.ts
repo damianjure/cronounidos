@@ -225,7 +225,7 @@ describe("after it, the same case", () => {
       "posts",
     );
     expect(noticeText(notice)).toEqual({
-      title: "Ana Demo dejó el equipo Música",
+      title: "Ana Demo dejó el equipo A&A",
       detail: "Quedaron 3 puestos sin cubrir",
     });
     expect(notice.payload_json.posts?.map((p) => p.role)).toEqual([
@@ -245,13 +245,13 @@ describe("after it, the same case", () => {
       jobs[0].payload,
       origin,
     );
-    expect(subject).toBe("Ana Demo dejó Música: 3 puestos sin cubrir");
+    expect(subject).toBe("Ana Demo dejó A&A: 3 puestos sin cubrir");
     for (const [i, a] of asg.entries())
       expect(text).toContain(
         `${origin}/cronograma/${meetings[i]}/personas?asignar=${a}`,
       );
     expect(text).toContain("Bajo: ");
-    expect(text).not.toContain("Música · ");
+    expect(text).not.toContain("A&A · ");
   });
 });
 
