@@ -1,5 +1,20 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Pedir una reunión por voz: Claude primero, Telegram después — 02/01/2027
+
+Decisión del propietario, sobre bocetos. No está construido. Cambia la del 29/11/2026 («no se carga por texto ni Telegram»).
+
+- **Hasta el borrador.** El asistente consulta y crea borradores. No publica, no confirma por nadie y no envía avisos: eso se hace en Crono US.
+- **Los permisos de cada persona, ninguno más.** Crean el borrador Admin, el Coordinador de reunión y el Integrante de Coordinación. Los dos primeros lo publican en la app; el Integrante lo envía a revisión. Un Responsable pide solo reuniones de su equipo. Lo que alguien no ve en la app, como un predicador oculto, tampoco lo ve por acá.
+- **Primero Claude, después Telegram.** La parte que convierte el pedido en borrador se construye una sola vez y sirve para los dos.
+- **Cómo conversa:** repite lo que entendió, muestra el resumen y crea solo cuando la persona toca «Crear borrador». Con «Cambiar algo» se corrige antes. Si falta un dato, lo pregunta y no lo inventa; si dos personas se llaman igual, muestra las opciones con su equipo.
+- **En Telegram** también se puede reenviar un mensaje con el programa escrito. La cuenta se vincula una sola vez y se desconecta desde «Mi cuenta», igual que la de Claude.
+- **Se apoya en lo que ya existe:** `create_meeting_whole` y `copy_meeting_once`, con un identificador por pedido para no crear dos veces, y el aviso de que ya hay una reunión ese día.
+
+Propuesto, sin confirmar: empezar después de los testers y probar primero solo con la cuenta del propietario.
+
+Costos vistos el 02/01/2027: en Claude cada persona usa su cuenta; el plan gratuito admite un solo conector propio. El bot de Telegram es gratis, pero la IA y la transcripción las paga la iglesia: entre menos de 1 y unos 10 centavos de dólar por reunión, estimado y sin medir. WhatsApp queda afuera por ahora: Meta cobra las respuestas después de las primeras 1.000 por mes.
+
 ## Seguir el vivo sin volver a pedir la página — 01/01/2027
 
 - La pantalla que sigue el vivo lee `get_live_state` directo desde el navegador, con los permisos de quien mira, igual que la consola.
@@ -1399,7 +1414,7 @@ Respondidas por el propietario. **Ya resueltas por documentos o código** (se ci
 - **Modales y gestos:** las hojas no se cierran deslizando por ahora; de los tres `window.confirm` se reemplaza solo el del enlace (los dos de Atrás en hojas son guardas síncronas y quedan con el confirm del navegador; excepción a la regla de un solo diálogo); sin 404 real en el editor; se conserva la agarradera (el 20/11 sigue vigente).
 - **Participación y equipo:** «Veces este año» cuenta participación real; el recap de equipo queda con conteos y falta definir el texto de fallo; solo el Responsable marca «Equipo listo» y guarda formaciones; «Armando · n de m» cuenta solo puestos requeridos.
 - **Alabanza:** el título del borrador sigue la regla actual; **la hora del borrador pasa a 11:00**; el aviso de «alabanza habilitada» va a Responsables de Multimedia y «Letras»; **el líder de Música y el responsable de la actividad se mantienen separados**; el desempate de pestañas es Música primero; **un bloque con solo enlaces cuenta como material**.
-- **Resto:** una reunión cerrada no permite eliminar ni restaurar tareas; «Base» es el tipo de reunión; los pasos de «Crear reunión» quedan como línea de texto; se confirma el formato del cifrado (`#` para secciones, acorde sin corchetes es letra); el censo de modales, toasts y `?error=` se hace en el recorrido del celular; el aviso de tarea usa solo fecha; Inicio no muestra avisos; Spotify y YouTube solo con enlaces; se agrega en Inicio el acceso directo «Crear reunión» para Coordinador y Admin; no se carga por texto ni Telegram; la barra inferior pasa a solo íconos desde 150 % de letra; sin teléfono ni correo en las filas del directorio para quien no es Admin; la agenda pública suma «Agendar» y «Cómo llegar».
+- **Resto:** una reunión cerrada no permite eliminar ni restaurar tareas; «Base» es el tipo de reunión; los pasos de «Crear reunión» quedan como línea de texto; se confirma el formato del cifrado (`#` para secciones, acorde sin corchetes es letra); el censo de modales, toasts y `?error=` se hace en el recorrido del celular; el aviso de tarea usa solo fecha; Inicio no muestra avisos; Spotify y YouTube solo con enlaces; se agrega en Inicio el acceso directo «Crear reunión» para Coordinador y Admin; no se carga por texto ni Telegram (cambiado el 02/01/2027: ver «Pedir una reunión por voz»); la barra inferior pasa a solo íconos desde 150 % de letra; sin teléfono ni correo en las filas del directorio para quien no es Admin; la agenda pública suma «Agendar» y «Cómo llegar».
 - **Migraciones escritas y APLICADAS a producción (29/11/2026, con el OK del propietario; verificadas con lecturas: funciones presentes, `security definer`, `search_path` vacío, `execute` solo para `authenticated` en las dos públicas y sin grants en `person_label`, y el borrador de Alabanza a las 11:00):** `20261218090000_my_participation_count.sql` (participación real), `20261218100000_person_label_display_name.sql` (nombre real de quien actuó) y `20261218110000_worship_draft_hour.sql` (borrador de Alabanza a las 11:00). Quedan solo en el repositorio, con tests locales; falta aplicarlas con OK del propietario.
 
 ## Quién lee y quién carga la biblioteca de canciones — 03/12/2026
