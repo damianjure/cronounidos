@@ -100,7 +100,7 @@ describe("who gets it", () => {
   it("the Responsable of the team, and nobody else of the team", async () => {
     expect(await ask()).toBe("lead");
     expect(await text(U.musicResp, "request_received")).toEqual([
-      "Hay 1 puesto nuevo de Guitarra en Música. Falta elegir quién.",
+      "Hay 1 puesto nuevo de Guitarra en A&A. Falta elegir quién.",
     ]);
     expect(await one(U.musicResp)).toMatchObject({
       state: "pending",
@@ -221,7 +221,7 @@ describe("open while the post is empty", () => {
       answer: "Puesto cubierto.",
     });
     expect(await text(U.programResp, "request_answered")).toEqual([
-      "Puesto cubierto: Guitarra en Música.",
+      "Puesto cubierto: Guitarra en A&A.",
     ]);
     await respond(p, "confirmed");
     expect(await text(U.programResp, "request_answered")).toHaveLength(1);

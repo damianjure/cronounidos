@@ -118,7 +118,7 @@ export function SongVoices({
         {keyGroup}
         {partGroup}
         <p className="muted">
-          Todavía no hay personas en Música. Las carga Admin.
+          Todavía no hay personas en A&A. Las carga Admin.
         </p>
         <SubmitButton variant="outline">Guardar</SubmitButton>
       </SideForm>
@@ -156,7 +156,7 @@ export function SongVoices({
                   )
                   .map((person) => (
                     <option key={person.personId} value={person.personId}>
-                      {person.name ?? "Integrante de Música"}
+                      {person.name ?? "Integrante de A&A"}
                     </option>
                   ))}
               </select>

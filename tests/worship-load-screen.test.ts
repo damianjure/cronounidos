@@ -210,7 +210,7 @@ describe("el equipo del día y quién lidera", () => {
       }),
     );
     expect(html).toContain("Propuesto, sin guardar · 1");
-    expect(html).toContain("Salen de los puestos de Música.");
+    expect(html).toContain("Salen de los puestos de A&amp;A.");
     expect(html).toContain(`name="person" value="${uid(2)}"`);
     expect(html).not.toContain(`name="person" value="${uid(1)}"`);
     expect(html).toContain('name="leader" value=""');
@@ -326,7 +326,7 @@ describe("las voces de cada canción", () => {
         currentKey: null,
       }),
     );
-    expect(html).toContain("Todavía no hay personas en Música");
+    expect(html).toContain("Todavía no hay personas en A&amp;A");
     // The song's own form is still there.
     expect(html).toContain(uid(20));
     expect(html).not.toContain('name="voice"');

@@ -37,10 +37,10 @@ export function WorshipDayTeam({
   const person = (id: string): WorshipPerson | undefined =>
     day.candidates.find((candidate) => candidate.personId === id) ??
     day.team.find((member) => member.personId === id);
-  const nameOf = (id: string) => person(id)?.name ?? "Integrante de Música";
+  const nameOf = (id: string) => person(id)?.name ?? "Integrante de A&A";
   const options: PickOption[] = day.candidates.map((candidate) => ({
     id: candidate.personId,
-    name: candidate.name ?? "Integrante de Música",
+    name: candidate.name ?? "Integrante de A&A",
   }));
   const setTeam = (next: string[]) => {
     setSelected(next);
@@ -99,14 +99,12 @@ export function WorshipDayTeam({
       </summary>
       {day.candidates.length === 0 ? (
         <p className="muted">
-          No hay integrantes en el equipo de Música: cuando los haya, aparecen
-          acá para elegirlos.
+          No hay integrantes en el equipo de A&A: cuando los haya, aparecen acá
+          para elegirlos.
         </p>
       ) : (
         <KeepForm action={saveWorshipTeam} className="stack day-team-form">
-          {isProposal && (
-            <p className="muted">Salen de los puestos de Música.</p>
-          )}
+          {isProposal && <p className="muted">Salen de los puestos de A&A.</p>}
           <input type="hidden" name="meetingId" value={meetingId} />
           <input type="hidden" name="leader" value={leader} />
           <PillPicker

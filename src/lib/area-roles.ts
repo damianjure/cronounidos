@@ -127,7 +127,7 @@ const ROLE_TEXT: Record<
     summary: "Recibe sus asignaciones, las confirma y marca su disponibilidad",
     extras: [
       "Las demás facultades, solo si su Responsable se las activa",
-      "En Música y Multimedia carga contenido sin facultad (queda registrado)",
+      "En A&A y Multimedia carga contenido sin facultad (queda registrado)",
       "Consulta el directorio de nombres (solo lectura)",
       "Del borrador ve solo el de las reuniones de su equipo; de las demás, lo publicado",
     ],

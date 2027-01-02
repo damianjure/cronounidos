@@ -396,6 +396,25 @@ export async function setParticipationLead(form: FormData) {
   await finish(form, p.meetingId, error);
 }
 
+/** «Quién hace Talkback»; an empty person leaves it unset. */
+export async function setMeetingTalkback(form: FormData) {
+  const value = z
+    .object({
+      meetingId: z.uuid(),
+      personId: z.union([z.uuid(), z.literal("")]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!value.success) return await invalid(form, "datos");
+  const p = value.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("set_meeting_talkback", {
+    p_meeting: p.meetingId,
+    p_person: p.personId || null,
+  });
+  await finish(form, p.meetingId, error);
+}
+
 /** E18 T8: reemplazo durante la reunión (pedir, proponer, registrar, cancelar propuesta, volver). */
 export async function liveReplacement(form: FormData) {
   const value = z

@@ -313,7 +313,7 @@ describe("a question whose meeting is no longer that day", () => {
 describe("«Respondieron N de M»", () => {
   const told = (over: Record<string, unknown>) => ({
     days: 1,
-    team: "Música",
+    team: "A&A",
     teamId: music,
     ...over,
   });

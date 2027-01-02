@@ -50,7 +50,7 @@ describe("the chosen meeting of «Materiales»", () => {
   it("tells a Setlist that was not shared from one with no songs", async () => {
     const none = await load({ get_repertoire: shared(null) });
     expect(none?.setlist).toEqual({
-      status: "Música todavía no lo compartió",
+      status: "A&A todavía no lo compartió",
       songs: null,
     });
     const empty = await load({

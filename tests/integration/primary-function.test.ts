@@ -116,7 +116,7 @@ describe("primary function", () => {
     expect(n?.payload_json).toMatchObject({
       person: "Sofía Demo",
       role: "Guitarra",
-      team: "Música",
+      team: "A&A",
     });
   });
 

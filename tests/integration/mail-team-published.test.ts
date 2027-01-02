@@ -208,7 +208,7 @@ describe("one notice per team and Responsable", () => {
       title: "Domingo del equipo",
       date,
       time: "10:00",
-      team: "Música",
+      team: "A&A",
       teamId: x.teams.music,
       people: ["Marta", "Pedro", "Sofía"],
       peopleTotal: 3,
@@ -546,7 +546,7 @@ describe("the mail", () => {
     expect(mine.payload).toMatchObject({
       meetingId: m,
       teamId: x.teams.music,
-      team: "Música",
+      team: "A&A",
       open: ["Bajo", "Guitarra"],
     });
   });

@@ -539,7 +539,7 @@ describe("S3 · two days before", () => {
       title: "Domingo del equipo",
       date,
       time: "10:00",
-      team: "Música",
+      team: "A&A",
       teamId: music(),
       people: ["Ana", "Sofía"],
       peopleTotal: 2,
@@ -751,7 +751,7 @@ describe("S3 · two days before", () => {
       (n) => n.user_id === id(U.musicResp),
     );
     expect(got.map((n) => n.payload_json.team).sort()).toEqual([
-      "Música",
+      "A&A",
       "Sonido",
     ]);
     expect(await mails("team_pending")).toHaveLength(3);
@@ -810,7 +810,7 @@ describe("S3 · two days before", () => {
       title: "Domingo del equipo",
       date,
       time: "10:00",
-      team: "Música",
+      team: "A&A",
       teamId: music(),
       people: ["Ana", "Sofía"],
       peopleTotal: 2,
@@ -899,7 +899,7 @@ describe("S5 · a cancelled meeting", () => {
       title: "Domingo del equipo",
       date,
       time: "10:00",
-      teams: ["Música"],
+      teams: ["A&A"],
       teamIds: [music()],
     });
     const mail = await mails("team_cancelled");
@@ -913,7 +913,7 @@ describe("S5 · a cancelled meeting", () => {
         title: "Domingo del equipo",
         date,
         time: "10:00",
-        teams: ["Música"],
+        teams: ["A&A"],
       },
     });
     expect(mail[0].payload).not.toHaveProperty("teamIds");
@@ -950,7 +950,7 @@ describe("S5 · a cancelled meeting", () => {
       (n) => n.user_id === id(U.musicResp),
     );
     expect(mine).toHaveLength(1);
-    expect(mine[0].payload_json.teams).toEqual(["Música", "Sonido"]);
+    expect(mine[0].payload_json.teams).toEqual(["A&A", "Sonido"]);
     expect(
       (await mails("team_cancelled")).filter(
         (r) => r.user_id === id(U.musicResp),

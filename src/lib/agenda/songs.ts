@@ -2,7 +2,7 @@ import { z } from "zod";
 import { songLinks } from "@/lib/media-links";
 import type { AgendaSection } from "./model";
 
-export const SONGS_NOT_SHARED = "Música todavía no compartió las canciones.";
+export const SONGS_NOT_SHARED = "A&A todavía no compartió las canciones.";
 
 // get_program_songs: per activity, the titles Música shared; without a shared
 // list, only that there are songs prepared. `programSongs` false: Música saved

@@ -93,15 +93,15 @@ describe("Sonido Stream base team", () => {
     expect(r.rows[0].n).toBe(6);
   });
 
-  // V2 E17 T1: «Stream» se ve como «Transmisión»; la clave interna no cambia.
-  describe("Transmisión (nombre visible del equipo stream)", () => {
-    it("el equipo de clave stream se llama «Transmisión» y «Sonido Stream» sigue", async () => {
+  // Desde el 02/01/2027 se ve otra vez como «Stream»; la clave interna no cambia.
+  describe("Stream (nombre visible del equipo stream)", () => {
+    it("el equipo de clave stream se llama «Stream» y «Sonido Stream» sigue", async () => {
       const r = await sql(
         `select area_key, name from public.teams where org_id='${org}' and area_key in ('stream','sound_stream') order by area_key`,
       );
       expect(r.rows).toEqual([
         { area_key: "sound_stream", name: "Sonido Stream" },
-        { area_key: "stream", name: "Transmisión" },
+        { area_key: "stream", name: "Stream" },
       ]);
     });
 
@@ -133,7 +133,7 @@ describe("Sonido Stream base team", () => {
       ]);
     });
 
-    it("ensure_base_teams crea «Transmisión» en una organización nueva", async () => {
+    it("ensure_base_teams crea «Stream» en una organización nueva", async () => {
       const o = "97000000-0000-4000-8000-000000000160";
       await w.db.exec(
         `insert into public.organizations(id,name,slug) values('${o}','Nueva','nueva-transmision');
@@ -142,7 +142,7 @@ describe("Sonido Stream base team", () => {
       const r = await sql(
         `select name from public.teams where org_id='${o}' and area_key='stream'`,
       );
-      expect(r.rows).toEqual([{ name: "Transmisión" }]);
+      expect(r.rows).toEqual([{ name: "Stream" }]);
     });
 
     it("crear otro equipo «Transmisión» sigue bloqueado", async () => {

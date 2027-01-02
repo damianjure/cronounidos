@@ -150,7 +150,7 @@ describe("who else sees the card, and failed reads", () => {
   it("names to the rest of Coordinación the teams they cannot load", async () => {
     const result = await card(U.programCollab);
     expect(result!.steps[0]!.detail).toMatch(
-      /^.*Música.* y .*: las carga Admin o su responsable$/,
+      /^.*A&A.* y .*: las carga Admin o su responsable$/,
     );
     expect(result!.action.href).not.toBe("/personas/roles");
   });

@@ -93,7 +93,7 @@ it("a team the person already belongs to is named, as a member", async () => {
   );
   await approve(GUEST, "member");
   expect((await queued(GUEST))[0].payload).toMatchObject({
-    teams: ["Música", "Sonido"],
+    teams: ["A&A", "Sonido"],
     role: "member",
   });
 });

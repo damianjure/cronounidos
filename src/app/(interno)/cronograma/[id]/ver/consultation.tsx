@@ -1,5 +1,7 @@
 import { MeetingNotes } from "@/components/meeting/meeting-notes";
 import { logEvent } from "@/lib/log";
+import { talkbackName } from "@/components/meeting/talkback";
+import type { Talkback } from "@/lib/staffing/board";
 import { MyMessage } from "@/components/meeting/my-message";
 import { myMessages } from "@/lib/my-message";
 import { groupSongsView, mySongBlocks } from "@/lib/music/editor-setlist";
@@ -89,6 +91,7 @@ export async function Consultation({
     navRead,
     groupsRead,
     parallel,
+    talkbackRead,
   ] = await Promise.all([
     loadAgenda(id).catch((error: unknown) => {
       if (error instanceof MeetingHiddenError) return null;
@@ -115,6 +118,11 @@ export async function Consultation({
       ? access.client.rpc("get_group_songs", { p_meeting: id })
       : null,
     access.state === "approved" ? loadParallel(access, id) : null,
+    // Who does Talkback that day: the database tells it only to who serves or
+    // staffs the meeting. An addition: if it fails, the line is not drawn.
+    access.client
+      ? access.client.rpc("meeting_talkback", { p_meeting: id })
+      : null,
   ]);
   if (!agenda) return <LedDraft id={id} volver={volver} />;
   // Both are about the person: an account without one has nothing here.
@@ -149,6 +157,9 @@ export async function Consultation({
   // Said in the log, not to everybody who opens a meeting and never preaches.
   if (messagesResult?.error || !ownMessages.success)
     logEvent("warn", "my_meeting_messages_failed", { operation: "read" });
+  const talkback = agenda.viewer
+    ? (talkbackRead?.data as Talkback | null)?.chosen
+    : null;
   const mySongs = agenda.viewer
     ? mySongBlocks(groupSongsView.safeParse(groupsRead?.data).data ?? null)
     : [];
@@ -266,6 +277,7 @@ export async function Consultation({
           ))}
         </TapList>
       )}
+      {talkback && <p className="muted">Talkback: {talkbackName(talkback)}</p>}
       <section className="agenda-page" aria-label="Actividades" data-desk>
         <ScopedAgenda
           desk

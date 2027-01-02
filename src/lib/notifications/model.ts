@@ -664,8 +664,8 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "repertoire_shared": {
       return {
         title: p.reshared
-          ? "Música actualizó el setlist compartido"
-          : "Música compartió el setlist",
+          ? "A&A actualizó el setlist compartido"
+          : "A&A compartió el setlist",
         detail: [
           list("Agregadas", p.added),
           list("Quitadas", p.removed),
@@ -696,7 +696,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       const songs = p.songsCount ?? 0;
       const missing = p.lyricsMissing ?? 0;
       return {
-        title: "Música habilitó la alabanza",
+        title: "A&A habilitó la alabanza",
         detail: [
           meeting,
           `${songs} ${songs === 1 ? "canción" : "canciones"}`,
