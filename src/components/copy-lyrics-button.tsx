@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { copyLyrics } from "@/lib/music/copy-lyrics";
+import { copyText } from "@/lib/copy-text";
 
 // Acción con icono para copiar la letra completa. El toast aparece solo si el
 // navegador confirmó la copia; si no, un aviso fijo dice que no se pudo.
@@ -23,7 +23,7 @@ export function CopyLyricsButton({
         variant="outline"
         aria-label={`Copiar la letra de ${title}`}
         onClick={async () => {
-          const ok = await copyLyrics(
+          const ok = await copyText(
             typeof navigator === "undefined" ? undefined : navigator.clipboard,
             lyrics,
           );

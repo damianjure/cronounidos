@@ -77,3 +77,13 @@ it("tells the substitute what they are and when they may take over", () => {
   );
   expect(render({ canTake: false })).not.toContain("suplente");
 });
+
+it("while it is being taken, the question stays and its button says so", () => {
+  const html = render({ confirming: true, pending: true });
+  expect(html).toContain("¿Tomar el control?");
+  const busy = button(html, "Tomando el control…");
+  expect(busy).toContain('aria-busy="true"');
+  expect(busy).toContain("disabled");
+  expect(html).not.toContain("Cancelar");
+  expect(html).not.toContain("Sí, tomar el control");
+});

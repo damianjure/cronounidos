@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { DeskHeading } from "@/components/bandeja/desk-heading";
+import { LinkTabs } from "@/components/ui/link-tabs";
 
 const BANDEJA_TABS = ["responder", "leer", "enviado"] as const;
 export type BandejaTab = (typeof BANDEJA_TABS)[number];
@@ -38,30 +38,34 @@ export function BandejaHeader({
 }) {
   return (
     <DeskHeading action={action}>
-      <nav className="view-tabs respuestas-tabs" aria-label="Bandeja">
-        {BANDEJA_TABS.map((tab) => {
+      <LinkTabs
+        label="Bandeja"
+        className="view-tabs respuestas-tabs"
+        current={current}
+        tabs={BANDEJA_TABS.map((tab) => {
           const count = tab === "enviado" ? null : counts[tab];
-          return (
-            <Link
-              key={tab}
-              href={`/bandeja?tab=${tab}`}
-              aria-current={tab === current ? "page" : undefined}
-            >
-              {LABEL[tab]}
-              {count ? (
-                <span className="respuestas-count">
-                  <span className="sr-only">
-                    {tab === "responder"
-                      ? " esperan respuesta: "
-                      : " sin leer: "}
+          return {
+            key: tab,
+            href: `/bandeja?tab=${tab}`,
+            loading: `Cargando ${LABEL[tab]}`,
+            label: (
+              <>
+                {LABEL[tab]}
+                {count ? (
+                  <span className="respuestas-count">
+                    <span className="sr-only">
+                      {tab === "responder"
+                        ? " esperan respuesta: "
+                        : " sin leer: "}
+                    </span>
+                    {count}
                   </span>
-                  {count}
-                </span>
-              ) : null}
-            </Link>
-          );
+                ) : null}
+              </>
+            ),
+          };
         })}
-      </nav>
+      />
     </DeskHeading>
   );
 }

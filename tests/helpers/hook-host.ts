@@ -88,6 +88,20 @@ export const hostHooks = {
     if (!same(memo.deps, deps)) Object.assign(memo, { fn, deps });
     return memo.fn;
   },
+  // Ends at once, unless what it runs is a promise: then, when it settles.
+  useTransition() {
+    const [pending, set] = hostHooks.useState(false) as [
+      boolean,
+      (next: boolean) => void,
+    ];
+    const start = (run: () => unknown) => {
+      const result = run();
+      if (!(result instanceof Promise)) return;
+      set(true);
+      void result.finally(() => set(false));
+    };
+    return [pending, start];
+  },
   useEffect(run: () => unknown, deps?: unknown[]) {
     const owner = current();
     let first = false;

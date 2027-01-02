@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { dateTimeLabel } from "@/lib/date-label";
@@ -10,6 +10,8 @@ import {
 } from "@/lib/live/model";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 
+const UNCONFIRMED =
+  "No pudimos confirmar el envío: se cortó la conexión. Reintentá.";
 const KIND: Record<"sent" | "withdrawn" | "applied", string> = {
   sent: "Enviados al vivo",
   withdrawn: "Retirados (ya no hay diferencias)",
@@ -35,17 +37,22 @@ export function LiveChangesPanel({
 }) {
   const router = useRouter();
   const [working, setWorking] = useState(false);
+  // Busy until the panel shows them as sent, not only until the answer.
+  const [refreshing, refresh] = useTransition();
+  const busy = working || refreshing;
   const [message, setMessage] = useState("");
   if (!canSend) return null;
   const view = pendingChangesView(initial, liveStatus);
   async function send() {
-    if (working) return;
+    if (busy) return;
     setWorking(true);
     setMessage("");
     try {
       const result = await sendLiveChanges(meetingId);
       if (!result.ok) setMessage(result.message);
-      else router.refresh();
+      else refresh(() => router.refresh());
+    } catch {
+      setMessage(UNCONFIRMED);
     } finally {
       setWorking(false);
     }
@@ -79,14 +86,20 @@ export function LiveChangesPanel({
       <p className="muted">
         Se envía lo último que guardaste. Guardá antes de enviar.
       </p>
-      <Button variant="outline" disabled={working} onClick={() => void send()}>
-        Enviar cambios al vivo
-      </Button>
       {message && (
-        <p role="alert" className="notice">
+        <p role="alert" className="notice error">
           {message}
         </p>
       )}
+      <Button
+        className="mt-2"
+        variant="outline"
+        disabled={busy}
+        aria-busy={busy || undefined}
+        onClick={() => void send()}
+      >
+        {busy ? "Enviando…" : "Enviar cambios al vivo"}
+      </Button>
       {history.length > 0 && (
         <details>
           <summary>Historial de cambios al vivo</summary>

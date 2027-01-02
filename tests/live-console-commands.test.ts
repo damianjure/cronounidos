@@ -215,12 +215,14 @@ it("taking the control asks first and keeps the refusal next to the button", asy
   expect(take().props.confirming).toBe(true);
   await screen.call(take(), "onCancel");
   expect(take().props.confirming).toBe(false);
-  world.actions.controlLive.mockResolvedValue({
-    ok: false,
-    message: "Todavía no.",
-  });
   await screen.call(take(), "onAsk");
+  const reply = deferred<unknown>();
+  world.actions.controlLive.mockReturnValue(reply.promise);
   await screen.call(take(), "onConfirm");
+  // Closing the question before the answer would look like a cancel.
+  expect(take().props).toMatchObject({ confirming: true, pending: true });
+  reply.resolve({ ok: false, message: "Todavía no." });
+  await screen.settle();
   expect(world.actions.controlLive).toHaveBeenCalledWith(
     MEETING,
     "take",

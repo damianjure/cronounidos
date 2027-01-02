@@ -31,6 +31,7 @@ export function PersonasTabs({
         return {
           key: tab.key,
           href: `/personas?view=${tab.key}`,
+          loading: `Cargando ${tab.label}`,
           label: (
             <>
               <Icon size={18} aria-hidden="true" />
