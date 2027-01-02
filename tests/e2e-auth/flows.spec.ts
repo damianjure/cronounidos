@@ -931,10 +931,8 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     ).toBeVisible();
   } else {
     await expect(
-      page.locator(
-        'section.calendar-day[aria-label="2029-11-13"] .calendar-day-dots',
-      ),
-    ).toBeVisible();
+      page.locator('section.calendar-day[aria-label="2029-11-13"]'),
+    ).toHaveAttribute("data-busy", "true");
     expect(
       await page
         .locator(".calendar-grid")

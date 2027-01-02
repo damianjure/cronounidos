@@ -4,6 +4,7 @@
   - **Cobertura:** las flechas no mostraban nada hasta que llegaba la respuesta (2 s en la prueba). Ahora se marcan y aparece la carga.
   - **Día elegido:** se perdía al abrir una reunión y volver. Ahora queda en la dirección y vuelve con «Atrás» y con «‹ Calendario».
   - **«Hoy»:** solo aparece desde otro mes, también en Cobertura, y va antes de las flechas para que no se muevan.
+  - **Marcas del mes en el celular:** los puntos de 8 px y el «!» pasan a «El día pintado» (opción elegida por el propietario entre tres).
   - **Deslizar el mes:** en pantallas táctiles, con las flechas como alternativa. El desplazamiento vertical no cambia el mes.
   - **Comprobado** en la app local a 360 px con gestos táctiles simulados y en computadora. Falta un celular real.
 

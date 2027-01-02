@@ -137,29 +137,6 @@ export function CalendarTypeKey({ meetings }: { meetings: CalendarMeeting[] }) {
     </ul>
   );
 }
-/**
- * Phone marks under the day's number: a hollow dot per meeting that is not
- * yours (yours paint the number) and «!» while people are missing. They repeat
- * what the day button already says in words.
- */
-function DayMarks({
-  meetings,
-  missing,
-}: {
-  meetings: CalendarMeeting[];
-  missing: boolean;
-}) {
-  const others = meetings.filter((meeting) => !meeting.mine).slice(0, 3);
-  if (!others.length && !missing) return null;
-  return (
-    <span className="calendar-day-dots" aria-hidden="true">
-      {others.map((meeting) => (
-        <span className="calendar-dot" key={meeting.id} />
-      ))}
-      {missing && <span className="calendar-day-missing">!</span>}
-    </span>
-  );
-}
 /** What the marks mean, only for the ones this month shows. */
 function CalendarKey({
   meetings,
@@ -183,16 +160,14 @@ function CalendarKey({
       )}
       {others && (
         <li className="calendar-key-phone">
-          <span className="calendar-dot" />
-          {mine ? "Otra" : "Reunión"}
+          <span className="calendar-key-day" data-busy="true" />
+          Hay reunión
         </li>
       )}
       {missing && (
         <li className="calendar-key-phone">
-          <span className="calendar-day-missing" aria-hidden="true">
-            !
-          </span>
-          Falta gente
+          <span className="calendar-day-missing">2</span>
+          Faltan 2
         </li>
       )}
       {today && (
@@ -542,7 +517,9 @@ export function CalendarMonth({
   }).format(new Date(`${range.from}T12:00:00Z`));
   const row = { today, showCoverage, ownTeam };
   const missingOn = (rows: CalendarMeeting[]) =>
-    showCoverage && rows.some((meeting) => missingPeople(meeting, today) > 0);
+    showCoverage
+      ? rows.reduce((sum, row) => sum + missingPeople(row, today), 0)
+      : 0;
   return (
     <div
       className={`calendar-month-layout${mobile ? " calendar-month-mobile" : ""}`}
@@ -559,6 +536,7 @@ export function CalendarMonth({
           ))}
           {range.days.map((day) => {
             const rows = grouped.get(day) ?? [];
+            const missing = missingOn(rows);
             return (
               <section
                 className="calendar-day"
@@ -566,6 +544,7 @@ export function CalendarMonth({
                 aria-label={day}
                 data-selected={day === selected}
                 data-past={day < today || undefined}
+                data-busy={rows.length > 0 || undefined}
                 data-mine={rows.some((meeting) => meeting.mine) || undefined}
               >
                 <h3>
@@ -584,7 +563,12 @@ export function CalendarMonth({
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
                 </h3>
-                <DayMarks meetings={rows} missing={missingOn(rows)} />
+                {/* Phone only; the day's button already says it in words. */}
+                {missing > 0 && (
+                  <span className="calendar-day-missing" aria-hidden="true">
+                    {missing}
+                  </span>
+                )}
                 {rows.length > 0 && (
                   <span
                     className="calendar-day-count"
@@ -665,7 +649,7 @@ export function CalendarMonth({
         </div>
         <CalendarKey
           meetings={meetings}
-          missing={missingOn(meetings)}
+          missing={missingOn(meetings) > 0}
           today={range.days.includes(today)}
         />
         <CalendarTypeKey meetings={meetings} />
