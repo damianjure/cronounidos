@@ -35,6 +35,14 @@
   .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading + .reunion-moments { position: sticky; top: 0; z-index: 32; display: flex; align-items: center; width: fit-content; max-width: calc(100% - var(--meet-title) - 44px - 2 * var(--space-4) - 240px); height: 64px; margin: calc(-1 * (var(--space-7) + var(--space-4) + var(--space-2))) 0 var(--space-2) calc(var(--space-wide) + var(--space-1) + var(--meet-title) + 2 * var(--space-4)); }
 }
 
+/* Who closed the meeting: under the tabs, because the desktop bar holds two lines. */
+.main > .closed-by { margin: 0 0 var(--space-2); font-size: var(--text-sm); }
+
+/* The five tabs need 23 px more than a 1280 px screen leaves them. */
+@media screen and (min-width: 1280px) and (max-width: 1319px) {
+  .shell:not([data-preview="mobile"]) .main:not(:has(.reunion-moments [aria-current][href*="/en-vivo"])) .meeting-heading + .reunion-moments > .section-tabs > a { padding-inline: var(--space-2); }
+}
+
 @media screen and (min-width: 1024px) {
   /* The phone's list leaves before the computer's one arrives. */
   .shell:not([data-preview="mobile"]) .agenda-page[data-desk] > :is(.agenda-chips, .agenda-ready, .agenda-workspace) { display: none; }
