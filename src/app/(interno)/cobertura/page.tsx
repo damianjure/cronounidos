@@ -115,6 +115,7 @@ export default async function Coverage({
           label={monthLabel}
           previous={range.previous}
           next={range.next}
+          isCurrent={month === today.slice(0, 7)}
         />
         {stats.meetings > 0 && !hasPosts && (
           <p className="ink-card-line">

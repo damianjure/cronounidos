@@ -1,13 +1,22 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { NavPending } from "@/components/ui/nav-pending";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
 import { useMobileLayout } from "@/components/use-mobile-layout";
+import { swipeReveal } from "@/lib/editor/swipe";
 import { SUMMARY_ROWS } from "@/lib/list-cuts";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
 import {
   missingPeople,
   monthRange,
@@ -46,13 +55,17 @@ const dayTitle = (day: string) =>
     .format(new Date(`${day}T12:00:00Z`))
     .replace(/^./, (letter) => letter.toUpperCase());
 // Chevrons and «Hoy»: short labels; the accessible names stay spelled out.
+// «Hoy» goes first, so the arrows stay still when it comes and goes.
 export function MonthNav({
   previous,
   next,
   filter = "all",
+  isCurrent = false,
 }: {
   previous: string;
   next: string;
+  /** Already on the current month: «Hoy» would lead nowhere. */
+  isCurrent?: boolean;
   /** Kept when the month changes. */
   filter?: CalendarFilter;
 }) {
@@ -65,26 +78,30 @@ export function MonthNav({
   };
   return (
     <nav className="editor-toolbar" aria-label="Cambiar mes">
+      {!isCurrent && (
+        <Link
+          className="button button-outline"
+          href={href()}
+          aria-label="Hoy, mes actual"
+        >
+          Hoy
+          <NavPending loading="Cargando el mes actual" />
+        </Link>
+      )}
       <Link
         className="button button-outline"
         href={href(previous)}
         aria-label="Mes anterior"
+        data-month="previous"
       >
         <ChevronLeft size={20} aria-hidden="true" />
         <NavPending loading="Cargando el mes anterior" />
       </Link>
       <Link
         className="button button-outline"
-        href={href()}
-        aria-label="Hoy, mes actual"
-      >
-        Hoy
-        <NavPending loading="Cargando el mes actual" />
-      </Link>
-      <Link
-        className="button button-outline"
         href={href(next)}
         aria-label="Mes siguiente"
+        data-month="next"
       >
         <ChevronRight size={20} aria-hidden="true" />
         <NavPending loading="Cargando el mes siguiente" />
@@ -301,8 +318,56 @@ export function MeetingLink({
     </Link>
   );
 }
-const meetingHref = (meeting: CalendarMeeting) =>
-  `/cronograma/${meeting.id}/ver?volver=calendario`;
+const meetingHref = (meeting: CalendarMeeting, from = "calendario") =>
+  `/cronograma/${meeting.id}/ver?volver=${from}`;
+/** From a chosen day: the way back opens that day again (`backTo`). */
+const FROM_DAY = "calendario-dia";
+
+/** How far the month follows the finger, at most. */
+const DRAG_PX = 80;
+/**
+ * Swiping the grid sideways taps the arrow, so both ways load, mark and keep
+ * the filter alike. Up and down stays with the page (`touch-action`), which
+ * ends the gesture with a cancel.
+ */
+function useMonthSwipe() {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onPointerDown(event: PointerEvent<HTMLElement>) {
+      start.current =
+        event.isPrimary && event.pointerType !== "mouse"
+          ? { x: event.clientX, y: event.clientY }
+          : null;
+    },
+    onPointerMove(event: PointerEvent<HTMLElement>) {
+      if (!start.current) return;
+      const dx = event.clientX - start.current.x;
+      const dy = event.clientY - start.current.y;
+      event.currentTarget.style.transform =
+        Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)
+          ? `translateX(${Math.max(-DRAG_PX, Math.min(DRAG_PX, dx))}px)`
+          : "";
+    },
+    onPointerUp(event: PointerEvent<HTMLElement>) {
+      const from = start.current;
+      if (!from) return;
+      start.current = null;
+      event.currentTarget.style.transform = "";
+      const way = swipeReveal(event.clientX - from.x, event.clientY - from.y);
+      if (way === "none") return;
+      event.currentTarget
+        .closest("[data-nav-region]")
+        ?.querySelector<HTMLElement>(
+          `[data-month="${way === "reveal" ? "next" : "previous"}"]`,
+        )
+        ?.click();
+    },
+    onPointerCancel(event: PointerEvent<HTMLElement>) {
+      start.current = null;
+      event.currentTarget.style.transform = "";
+    },
+  };
+}
 
 /** How many confirmations are missing, in words; never a percentage. */
 function coverageText(
@@ -381,7 +446,7 @@ function DayRow({ meeting, today, showCoverage, ownTeam }: RowProps) {
     .join(" · ");
   return (
     <TapRow
-      href={meetingHref(meeting)}
+      href={meetingHref(meeting, FROM_DAY)}
       title={[meeting.startLocalTime, meeting.title]
         .filter(Boolean)
         .join(" · ")}
@@ -428,7 +493,19 @@ export function CalendarMonth({
   ownTeam?: boolean;
 }) {
   const mobile = useMobileLayout();
-  const [selected, setSelected] = useState<string | null>(initialDay ?? null);
+  const swipe = useMonthSwipe();
+  const asked = useSearchParams()?.get("dia");
+  const [selected, setSelected] = useState<string | null>(
+    initialDay ?? (asked && range.days.includes(asked) ? asked : null),
+  );
+  // Kept in the address without asking the server: coming back shows it again.
+  const choose = (day: string | null) => {
+    setSelected(day);
+    const url = new URL(window.location.href);
+    if (day) url.searchParams.set("dia", day);
+    else url.searchParams.delete("dia");
+    window.history.replaceState(null, "", url);
+  };
   const heading = useRef<HTMLHeadingElement>(null);
   const agenda = useRef<HTMLElement>(null);
   const shown = useRef(selected);
@@ -470,7 +547,7 @@ export function CalendarMonth({
     <div
       className={`calendar-month-layout${mobile ? " calendar-month-mobile" : ""}`}
     >
-      <div className="calendar-scroll">
+      <div className="calendar-scroll" {...swipe}>
         <div className="calendar-grid">
           {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
             <div className="calendar-weekday" key={day}>
@@ -502,7 +579,7 @@ export function CalendarMonth({
                     }`}
                     aria-pressed={day === selected}
                     aria-current={day === today ? "date" : undefined}
-                    onClick={() => setSelected(day)}
+                    onClick={() => choose(day)}
                   >
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
@@ -616,7 +693,7 @@ export function CalendarMonth({
             {canCreate && (
               <Link
                 className="button button-outline"
-                href={`/cronograma/nueva?date=${selected}&volver=calendario`}
+                href={`/cronograma/nueva?date=${selected}&volver=${FROM_DAY}`}
               >
                 + Crear reunión para el {dayLabel(selected)}
               </Link>
@@ -625,7 +702,7 @@ export function CalendarMonth({
               className="button button-text"
               type="button"
               onClick={() => {
-                setSelected(null);
+                choose(null);
                 // This button goes away: focus stays on what replaces it.
                 agenda.current?.focus({ preventScroll: true });
               }}

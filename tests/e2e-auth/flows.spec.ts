@@ -954,7 +954,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       .getByRole("link", { name: new RegExp(metadata.title) }),
   ).toHaveAttribute(
     "href",
-    `/cronograma/${meeting.meetingId}/ver?volver=calendario`,
+    `/cronograma/${meeting.meetingId}/ver?volver=calendario-dia`,
   );
   await page.screenshot({
     path: `/tmp/crono-calendar-${info.project.name}.png`,

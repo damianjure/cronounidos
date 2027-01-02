@@ -16,7 +16,7 @@ const day = (canCreate: boolean) =>
     }),
   ).replaceAll("<!-- -->", "");
 
-it("month navigation shows chevrons around Hoy and keeps its accessible names", () => {
+it("month navigation shows Hoy before the chevrons and keeps its accessible names", () => {
   const html = renderToStaticMarkup(
     h(MonthNav, { previous: "2026-09", next: "2026-11" }),
   );
@@ -32,6 +32,20 @@ it("month navigation shows chevrons around Hoy and keeps its accessible names", 
   expect(html).toContain('href="/calendario?month=2026-09"');
   expect(html).toContain('href="/calendario?month=2026-11"');
   expect(html).toContain('href="/calendario"');
+});
+
+// It only leads somewhere from another month. First in the row, so the arrows
+// stay still under the finger when it shows up.
+it("«Hoy» is only there from another month, before both arrows", () => {
+  const nav = (isCurrent: boolean) =>
+    renderToStaticMarkup(
+      h(MonthNav, { previous: "2026-09", next: "2026-11", isCurrent }),
+    );
+  expect(nav(true)).not.toContain("Hoy");
+  expect(nav(true)).toContain('aria-label="Mes siguiente"');
+  const away = nav(false);
+  expect(away.indexOf("Hoy")).toBeGreaterThan(0);
+  expect(away.indexOf("Hoy")).toBeLessThan(away.indexOf("Mes anterior"));
 });
 
 it("a day without meetings says so and offers to create one for that date", () => {

@@ -6,6 +6,7 @@ import { CoverageMonthNav } from "@/components/coverage-tabs";
 import { CoverageMatrix } from "@/components/coverage-matrix";
 import { monthCoverageStats, type MatrixRow } from "@/lib/staffing/coverage";
 vi.mock("next/link", () => ({
+  useLinkStatus: () => ({ pending: false }),
   default: ({ children, ...props }: React.ComponentProps<"a">) =>
     React.createElement("a", props, children),
 }));
@@ -21,6 +22,22 @@ it("el mes se escribe una vez, entre las flechas", () => {
   );
   expect(html.match(/noviembre de 2026/g)).toHaveLength(1);
   expect(html).toContain("/cobertura?month=2026-10");
+});
+it("«Hoy» vuelve al mes actual y solo aparece desde otro mes", () => {
+  const nav = (isCurrent: boolean) =>
+    renderToStaticMarkup(
+      React.createElement(CoverageMonthNav, {
+        base: "/cobertura",
+        label: "noviembre de 2026",
+        previous: "2026-10",
+        next: "2026-12",
+        isCurrent,
+      }),
+    );
+  expect(nav(true)).not.toContain("Hoy");
+  expect(nav(false)).toMatch(
+    /<a[^>]*href="\/cobertura"[^>]*aria-label="Hoy, mes actual"[^>]*>Hoy/,
+  );
 });
 it("la leyenda y la aclaración quedan plegadas en «Cómo funciona»", () => {
   const html = renderToStaticMarkup(

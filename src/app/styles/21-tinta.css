@@ -219,9 +219,18 @@
 .summary-bar { display: block; height: 8px; margin-top: var(--space-3); overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 25%, transparent); }
 .summary-bar > span { display: block; height: 100%; border-radius: inherit; background: currentColor; }
 .main .coverage-card .coverage-month-nav { margin: 0; }
-.main .coverage-card .coverage-month { order: -1; text-align: left; }
 .main .coverage-card .coverage-month-nav { gap: var(--space-2); }
 .main .coverage-card .coverage-month-nav .button { width: 44px; padding: 0; }
+/* The tapped arrow, and no figures of the month before while the new one loads. */
+.main .coverage-card .button:has(> [data-nav-pending]) { background: transparent; color: var(--text); }
+.main:has(> [data-nav-skeleton]) > .coverage-card > :not(.coverage-month-nav) { display: none; }
+.main > .coverage-card ~ [data-nav-skeleton] { margin-top: var(--space-2); }
+@media (max-width: 700px) {
+  .main .coverage-card .coverage-month-nav,
+  .main .calendar-panel > .section-title,
+  .main .calendar-panel > .section-title > nav { gap: var(--space-1); }
+  .main .coverage-card .coverage-month { font-size: var(--text-md); white-space: nowrap; }
+}
 :is(.report-range, .filter-pills, h2) + .ink-card { margin-top: var(--space-3); }
 .main .ink-card + :is(.panel, .feedback-card, ul) { margin-top: var(--space-2); }
 .main.estandar .service-summary.panel { padding: 0; overflow: hidden; }
