@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
@@ -8,6 +9,7 @@ import {
   type CalendarLinkResult,
 } from "@/app/(interno)/calendario/actions";
 import { googleCalendarUrl } from "@/lib/calendar/feed";
+import { copyText } from "@/lib/copy-text";
 
 export type FeedStatus = { version: number; createdAt: string } | null;
 const since = (iso: string) =>
@@ -25,7 +27,7 @@ export function replacesLink(status: FeedStatus, url: string | undefined) {
 // esta visita: la base guarda solo el hash. El enlace nunca se corta a la
 // vista. Regenerar y quitar piden confirmación (la falla de Tecnoiglesia que el
 // propietario pidió no copiar).
-function FeedCard({
+export function FeedCard({
   kind,
   title,
   description,
@@ -41,7 +43,6 @@ function FeedCard({
   const [dialog, confirm] = useConfirm();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<CalendarLinkResult | null>(null);
-  const [copied, setCopied] = useState(false);
   const data = () => {
     const form = new FormData();
     form.set("kind", kind);
@@ -72,7 +73,6 @@ function FeedCard({
                 },
           );
     if (!ok) return;
-    setCopied(false);
     startTransition(async () => {
       setResult(
         await (what === "regenerate"
@@ -82,7 +82,10 @@ function FeedCard({
     });
   };
   return (
-    <section className="panel" aria-labelledby={`calendar-${kind}-title`}>
+    <section
+      className="panel feed-card"
+      aria-labelledby={`calendar-${kind}-title`}
+    >
       <div className="section-title">
         <h2 id={`calendar-${kind}-title`}>{title}</h2>
       </div>
@@ -92,29 +95,34 @@ function FeedCard({
           <p className="muted break-all" role="status">
             {url}
           </p>
-          <p>
+          <p className="feed-actions">
             <Button asChild variant="outline">
               <a href={googleCalendarUrl(url)} target="_blank" rel="noreferrer">
                 Añadir a Google Calendar
               </a>
-            </Button>{" "}
+            </Button>
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                navigator.clipboard
-                  ?.writeText(url)
-                  .then(() => setCopied(true))
-                  .catch(() => setCopied(false))
-              }
+              onClick={async () => {
+                const id = "calendar-link";
+                if (await copyText(navigator.clipboard, url))
+                  toast.success(
+                    "Enlace copiado. Pegalo en tu app de calendario.",
+                    { id },
+                  );
+                else
+                  toast.error(
+                    "No se pudo copiar. Mantené apretado el enlace para copiarlo.",
+                    { id },
+                  );
+              }}
             >
-              Añadir a Outlook u otro
+              Copiar enlace
             </Button>
           </p>
           <p className="muted" role="status">
-            {copied
-              ? "Enlace copiado: pegalo en tu app de calendario."
-              : "Copialo ahora: no se vuelve a mostrar."}
+            Para Outlook u otra app. Copialo ahora: no se vuelve a mostrar.
           </p>
         </div>
       ) : (
@@ -125,7 +133,7 @@ function FeedCard({
         </p>
       )}
       {canManage && (
-        <p>
+        <p className="feed-actions">
           <Button
             type="button"
             variant={kind === "personal" ? undefined : "outline"}
@@ -133,7 +141,7 @@ function FeedCard({
             onClick={() => void request("regenerate")}
           >
             {status ? "Regenerar enlace" : "Generar enlace"}
-          </Button>{" "}
+          </Button>
           {status && (
             <Button
               type="button"

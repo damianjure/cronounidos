@@ -74,6 +74,8 @@ async function screen() {
     ...host,
     text: () => textOf(open(host.output)),
     dialog: () => all((n) => n.type === "LiveDialog")[0]?.props,
+    button: (name: string) =>
+      all((n) => n.type === "Button" && textOf(n) === name)[0],
     async press(name: string) {
       const button = all((n) => n.type === "Button" && textOf(n) === name)[0];
       if (!button) throw new Error(`No button «${name}»`);
@@ -230,4 +232,40 @@ it("names who is told in each case", () => {
     send: "Dejar sin cubrir",
     sent: "Tu puesto quedó sin cubrir.",
   });
+});
+
+it("says it is telling them until the answer comes, with the question open", async () => {
+  answer(row());
+  const s = await screen();
+  let reply!: (value: unknown) => void;
+  m.ask.mockReturnValue(new Promise((yes) => (reply = yes)));
+  await s.press("No puedo seguir");
+  await s.press("Avisar a Carla");
+  expect(s.dialog()!.open).toBe(true);
+  expect(s.button("Avisando…")!.props).toMatchObject({
+    "aria-busy": true,
+    disabled: true,
+  });
+  // Neither the button nor Esc may close it half way.
+  expect(s.button("Volver")!.props.disabled).toBe(true);
+  (s.dialog()!.onClose as () => void)();
+  expect(s.dialog()!.open).toBe(true);
+  answer(row({ request_id: uid(9) }));
+  reply({ ok: true });
+  await s.settle();
+  expect(s.dialog()!.open).toBe(false);
+  expect(s.text()).toContain("Le avisamos a Carla.");
+});
+
+it("«Ya puedo seguir» says it is saving while it waits", async () => {
+  answer(row({ request_id: uid(9) }));
+  const s = await screen();
+  let reply!: (value: unknown) => void;
+  m.undo.mockReturnValue(new Promise((yes) => (reply = yes)));
+  await s.press("Ya puedo seguir");
+  expect(s.button("Guardando…")!.props["aria-busy"]).toBe(true);
+  answer(row());
+  reply({ ok: true });
+  await s.settle();
+  expect(s.text()).toContain("No puedo seguir");
 });

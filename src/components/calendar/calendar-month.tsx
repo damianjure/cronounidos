@@ -1,6 +1,7 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { NavPending } from "@/components/ui/nav-pending";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -70,6 +71,7 @@ export function MonthNav({
         aria-label="Mes anterior"
       >
         <ChevronLeft size={20} aria-hidden="true" />
+        <NavPending loading="Cargando el mes anterior" />
       </Link>
       <Link
         className="button button-outline"
@@ -77,6 +79,7 @@ export function MonthNav({
         aria-label="Hoy, mes actual"
       >
         Hoy
+        <NavPending loading="Cargando el mes actual" />
       </Link>
       <Link
         className="button button-outline"
@@ -84,6 +87,7 @@ export function MonthNav({
         aria-label="Mes siguiente"
       >
         <ChevronRight size={20} aria-hidden="true" />
+        <NavPending loading="Cargando el mes siguiente" />
       </Link>
     </nav>
   );

@@ -1,6 +1,13 @@
 ## 02/01/2027
 
 - **Ventanas a la medida de su contenido (sin migraciones ni permisos; pedido y aprobado por el propietario con el antes y después):** desde Tinta (28/12/2026), todas las hojas medían 733 px de 780 a 360 px de ancho, tuvieran lo que tuvieran: `height: auto` estira un diálogo modal hasta su tope. Ahora usan `fit-content`, y solo quedan al 94 % las que tienen pestañas o un buscador y la ficha de una canción, para que no salten. En la hoja del equipo de una reunión, los puestos sin asignar van en texto normal con «Completar equipo», solo para quien puede asignar en ese equipo (`canAssign` de `get_meeting_staffing`, una lectura por lista). En Disponibilidad, el campo de fecha y su botón miden 44 px los dos (antes 51 y 44).
+- **Cada toque responde (sin migraciones ni permisos; cinco momentos elegidos por el propietario con maqueta):** se reprodujeron en la app local a 360 px, con la conexión frenada.
+  - **Tomar el control y «No puedo seguir»:** la pregunta se cerraba antes de la respuesta y parecía cancelada. Ahora queda abierta con «Tomando el control…» o «Avisando…».
+  - **Pestañas de Bandeja y de Personas, mes y filtros del Calendario:** nada cambiaba hasta que llegaba la respuesta (unos 2 s en la prueba). Ahora se marca lo tocado y aparece la carga (`NavPending`).
+  - **«Invitar a varios»:** el equipo elegido volvía al anterior. Ahora queda, dice «Cargando {equipo}…» y no se puede invitar hasta tener su lista.
+  - **«Enviar cambios al vivo»:** si se cortaba la conexión no avisaba. Ahora dice «Enviando…» y el aviso queda a la vista.
+  - **Enlace del calendario:** «Añadir a Outlook u otro» pasa a «Copiar enlace», con un aviso si se copió y otro si no se pudo.
+  - **Pruebas:** catorce casos nuevos que primero fallaron, y el recorrido de los cinco en la app local, en celular y computadora, claro y oscuro. Falta un celular real.
 
 ## 01/01/2027
 

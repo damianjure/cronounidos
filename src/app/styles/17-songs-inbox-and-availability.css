@@ -422,6 +422,9 @@ details[open]:not(.overflow-menu, .block-menu, .schedule-more-filters, .coverage
 .day-answers-section > h2 { margin: 0 0 var(--space-1); font-size: var(--text-section); font-weight: var(--weight-heavy); }
 .day-answers { display: grid; gap: var(--space-group); }
 .day-answers > form { display: grid; gap: var(--space-3); margin: 0; }
+/* 8 px between the text, the buttons and the notices of these two cards. */
+.feed-card > * + *, .feed-card > div > * + *, .live-changes > :is(.notice, .button) { margin-block: var(--space-2) 0; }
+.feed-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .day-answers .panel, .day-answers .notice { margin: 0; }
 .day-answers-how { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; color: var(--muted); font-size: var(--text-sm); }
 .day-answers-how span { display: inline-flex; align-items: center; gap: var(--space-1-half); }

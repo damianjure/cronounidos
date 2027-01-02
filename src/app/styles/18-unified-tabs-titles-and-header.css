@@ -78,6 +78,21 @@
 .filter-pills > :is(a, button) { padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 .filter-pills > :is(a, button) > :is(span, strong) { font-weight: var(--weight-strong); }
 :is(.section-tabs, .view-tabs, .filter-pills) > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) { border-color: transparent; background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
+/* Tapped and still loading (nav-pending.tsx): it is the open one from the tap,
+   and the one before lets go. */
+:is(.section-tabs, .view-tabs) > a:has([data-nav-pending]) { border-color: transparent; background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
+:is(.section-tabs, .view-tabs):has([data-nav-pending]) > a:not(:has([data-nav-pending])) { background: transparent; color: var(--muted); }
+.filter-pills > a:has([data-nav-pending]) { border-color: var(--accent); background: var(--wash); box-shadow: inset 0 0 0 1px var(--accent); font-weight: var(--weight-strong); }
+.filter-pills:has([data-nav-pending]) > a:not(:has([data-nav-pending])) { border-color: var(--control); box-shadow: none; background: var(--panel); color: var(--text); font-weight: var(--weight-regular); }
+.button:has(> [data-nav-pending]) { background: var(--selection-bg); color: var(--selection-fg); }
+.respuestas-tabs a:has([data-nav-pending]) .respuestas-count { background: var(--selection-fg); color: var(--selection-bg); }
+.respuestas-tabs:has([data-nav-pending]) a:not(:has([data-nav-pending])) .respuestas-count { background: var(--primary-bg); color: var(--primary-text); }
+/* Inside a card the placeholder rows need no card of their own. */
+.calendar-panel > [data-nav-skeleton] .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.invite-many .loading-region .tap-list { padding: 0 var(--space-3); }
+/* The content of the one before leaves only once its placeholder is there. */
+.main:has(> [data-nav-skeleton]) > :has([data-nav-pending]) ~ :not([data-nav-skeleton]),
+.calendar-panel:has(> [data-nav-skeleton]) > :not(.section-title, .calendar-legend, .filter-pills, [data-nav-skeleton]) { display: none; }
 .filter-pills-wrap { flex-wrap: wrap; }
 @media (min-width: 720px) {
   .section-tabs-compact { width: fit-content; }
