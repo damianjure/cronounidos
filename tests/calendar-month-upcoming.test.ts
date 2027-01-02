@@ -17,6 +17,10 @@ import {
   pastTurn,
   type CalendarMeeting,
 } from "@/lib/calendar/model";
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({}),
+}));
 import Calendar from "../src/app/(interno)/calendario/page";
 
 const TODAY = "2027-01-05";

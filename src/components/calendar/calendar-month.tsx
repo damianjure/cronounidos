@@ -1,21 +1,25 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { NavPending } from "@/components/ui/nav-pending";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
 import { useMobileLayout } from "@/components/use-mobile-layout";
-import { swipeReveal } from "@/lib/editor/swipe";
+import { LoadingRegion } from "@/components/loading-region";
+import { SkeletonTapList } from "@/components/page-skeleton";
+import { monthTitle } from "@/lib/availability/calendar";
+import { useMonthSwipe } from "./use-month-swipe";
 import { SUMMARY_ROWS } from "@/lib/list-cuts";
 import {
   Fragment,
   useEffect,
-  useMemo,
   useRef,
   useState,
-  type PointerEvent,
+  useTransition,
+  type ComponentProps,
+  type ReactNode,
 } from "react";
 import {
   missingPeople,
@@ -54,6 +58,13 @@ const dayTitle = (day: string) =>
   })
     .format(new Date(`${day}T12:00:00Z`))
     .replace(/^./, (letter) => letter.toUpperCase());
+const monthHref = (filter: CalendarFilter, month?: string) => {
+  const query = new URLSearchParams({
+    ...(month && { month }),
+    ...(filter !== "all" && { filtro: filter }),
+  }).toString();
+  return `/calendario${query && `?${query}`}`;
+};
 // Chevrons and «Hoy»: short labels; the accessible names stay spelled out.
 // «Hoy» goes first, so the arrows stay still when it comes and goes.
 export function MonthNav({
@@ -69,13 +80,7 @@ export function MonthNav({
   /** Kept when the month changes. */
   filter?: CalendarFilter;
 }) {
-  const href = (month?: string) => {
-    const query = new URLSearchParams({
-      ...(month && { month }),
-      ...(filter !== "all" && { filtro: filter }),
-    }).toString();
-    return `/calendario${query && `?${query}`}`;
-  };
+  const href = (month?: string) => monthHref(filter, month);
   return (
     <nav className="editor-toolbar" aria-label="Cambiar mes">
       {!isCurrent && (
@@ -92,7 +97,6 @@ export function MonthNav({
         className="button button-outline"
         href={href(previous)}
         aria-label="Mes anterior"
-        data-month="previous"
       >
         <ChevronLeft size={20} aria-hidden="true" />
         <NavPending loading="Cargando el mes anterior" />
@@ -101,7 +105,6 @@ export function MonthNav({
         className="button button-outline"
         href={href(next)}
         aria-label="Mes siguiente"
-        data-month="next"
       >
         <ChevronRight size={20} aria-hidden="true" />
         <NavPending loading="Cargando el mes siguiente" />
@@ -293,56 +296,12 @@ export function MeetingLink({
     </Link>
   );
 }
+/** Stable, so an unknown month does not redraw for nothing. */
+const NONE: CalendarMeeting[] = [];
 const meetingHref = (meeting: CalendarMeeting, from = "calendario") =>
   `/cronograma/${meeting.id}/ver?volver=${from}`;
 /** From a chosen day: the way back opens that day again (`backTo`). */
 const FROM_DAY = "calendario-dia";
-
-/** How far the month follows the finger, at most. */
-const DRAG_PX = 80;
-/**
- * Swiping the grid sideways taps the arrow, so both ways load, mark and keep
- * the filter alike. Up and down stays with the page (`touch-action`), which
- * ends the gesture with a cancel.
- */
-function useMonthSwipe() {
-  const start = useRef<{ x: number; y: number } | null>(null);
-  return {
-    onPointerDown(event: PointerEvent<HTMLElement>) {
-      start.current =
-        event.isPrimary && event.pointerType !== "mouse"
-          ? { x: event.clientX, y: event.clientY }
-          : null;
-    },
-    onPointerMove(event: PointerEvent<HTMLElement>) {
-      if (!start.current) return;
-      const dx = event.clientX - start.current.x;
-      const dy = event.clientY - start.current.y;
-      event.currentTarget.style.transform =
-        Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)
-          ? `translateX(${Math.max(-DRAG_PX, Math.min(DRAG_PX, dx))}px)`
-          : "";
-    },
-    onPointerUp(event: PointerEvent<HTMLElement>) {
-      const from = start.current;
-      if (!from) return;
-      start.current = null;
-      event.currentTarget.style.transform = "";
-      const way = swipeReveal(event.clientX - from.x, event.clientY - from.y);
-      if (way === "none") return;
-      event.currentTarget
-        .closest("[data-nav-region]")
-        ?.querySelector<HTMLElement>(
-          `[data-month="${way === "reveal" ? "next" : "previous"}"]`,
-        )
-        ?.click();
-    },
-    onPointerCancel(event: PointerEvent<HTMLElement>) {
-      start.current = null;
-      event.currentTarget.style.transform = "";
-    },
-  };
-}
 
 /** How many confirmations are missing, in words; never a percentage. */
 function coverageText(
@@ -448,6 +407,174 @@ function DayRow({ meeting, today, showCoverage, ownTeam }: RowProps) {
   );
 }
 
+const byDay = (meetings: CalendarMeeting[]) => {
+  const days = new Map<string, CalendarMeeting[]>();
+  for (const meeting of meetings) {
+    const list = days.get(meeting.date) ?? [];
+    list.push(meeting);
+    days.set(meeting.date, list);
+  }
+  return days;
+};
+/** Who is missing in those meetings; 0 for whoever does not see the coverage. */
+const missingIn = (
+  rows: CalendarMeeting[],
+  today: string,
+  showCoverage: boolean,
+) =>
+  showCoverage
+    ? rows.reduce((sum, row) => sum + missingPeople(row, today), 0)
+    : 0;
+
+type Month = ReturnType<typeof monthRange>;
+
+/** The weeks of a month with their marks. */
+function MonthGrid({
+  meetings,
+  range,
+  canCreate,
+  today,
+  selected = null,
+  showCoverage,
+  ownTeam,
+  onChoose,
+}: {
+  meetings: CalendarMeeting[];
+  range: Month;
+  canCreate: boolean;
+  today: string;
+  selected?: string | null;
+  showCoverage: boolean;
+  ownTeam: boolean;
+  onChoose?: (day: string) => void;
+}) {
+  const grouped = byDay(meetings);
+  return (
+    <div className="calendar-grid">
+      {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
+        <div className="calendar-weekday" key={day}>
+          {day}
+        </div>
+      ))}
+      {Array.from({ length: range.padding }, (_, index) => (
+        <div key={`pad-${index}`} aria-hidden="true" />
+      ))}
+      {range.days.map((day) => {
+        const rows = grouped.get(day) ?? [];
+        const missing = missingIn(rows, today, showCoverage);
+        return (
+          <section
+            className="calendar-day"
+            key={day}
+            aria-label={day}
+            data-selected={day === selected}
+            data-past={day < today || undefined}
+            data-busy={rows.length > 0 || undefined}
+            data-mine={rows.some((meeting) => meeting.mine) || undefined}
+          >
+            <h3>
+              <button
+                className="calendar-day-select"
+                type="button"
+                aria-label={`Ver reuniones del ${dayLabel(day)}${
+                  rows.length
+                    ? `: ${rows.length === 1 ? "1 reunión" : `${rows.length} reuniones`}. ${rows.map((meeting) => meetingLabel(meeting, showCoverage, ownTeam)).join("; ")}`
+                    : ""
+                }`}
+                aria-pressed={day === selected}
+                aria-current={day === today ? "date" : undefined}
+                onClick={() => onChoose?.(day)}
+              >
+                <time dateTime={day}>{Number(day.slice(-2))}</time>
+              </button>
+            </h3>
+            {/* Phone only; the day's button already says it in words. */}
+            {missing > 0 && (
+              <span className="calendar-day-missing" aria-hidden="true">
+                {missing}
+              </span>
+            )}
+            {rows.length > 0 && (
+              <span
+                className="calendar-day-count"
+                aria-label={`${rows.length} reuniones`}
+              >
+                {rows.length}
+              </span>
+            )}
+            {rows.length > 0 && (
+              <div className="calendar-chips" aria-hidden="true">
+                {rows.slice(0, 2).map((meeting) => (
+                  <MeetingChip
+                    key={meeting.id}
+                    meeting={meeting}
+                    showCoverage={showCoverage}
+                  />
+                ))}
+                {rows.length > 2 && (
+                  <span className="calendar-chips-more">
+                    +{rows.length - 2} más
+                  </span>
+                )}
+              </div>
+            )}
+            {rows.length === 2 ? (
+              <div className="calendar-day-pair">
+                {rows.map((meeting) => (
+                  <MeetingLink
+                    key={meeting.id}
+                    meeting={meeting}
+                    showCoverage={showCoverage}
+                    ownTeam={ownTeam}
+                  />
+                ))}
+              </div>
+            ) : rows.length > 2 ? (
+              <details open={day === selected}>
+                <summary aria-label={`${rows.length} reuniones el ${day}`}>
+                  {rows.length} reuniones
+                </summary>
+                {rows.map((meeting) => (
+                  <MeetingLink
+                    key={meeting.id}
+                    meeting={meeting}
+                    showCoverage={showCoverage}
+                    ownTeam={ownTeam}
+                  />
+                ))}
+              </details>
+            ) : (
+              rows.map((meeting) => (
+                <MeetingLink
+                  key={meeting.id}
+                  meeting={meeting}
+                  showCoverage={showCoverage}
+                  ownTeam={ownTeam}
+                />
+              ))
+            )}
+            {!rows.length &&
+              (canCreate ? (
+                <Link
+                  // One per empty day: prefetching each one asked the
+                  // server for «Nueva reunión» ~30 times per visit.
+                  prefetch={false}
+                  className="calendar-add"
+                  aria-label={`Crear reunión el ${day}`}
+                  href={`/cronograma/nueva?date=${day}&volver=calendario`}
+                >
+                  +
+                </Link>
+              ) : (
+                <span className="visually-hidden">Sin reuniones</span>
+              ))}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 export function CalendarMonth({
   meetings,
   range,
@@ -456,23 +583,33 @@ export function CalendarMonth({
   initialDay,
   showCoverage = true,
   ownTeam = false,
+  loading = false,
+  pager,
 }: {
   /** In order (see `byDateAndTime`). */
   meetings: CalendarMeeting[];
-  range: ReturnType<typeof monthRange>;
+  range: Month;
   canCreate: boolean;
   today: string;
   /** Without a day, what comes next is shown under the month. */
   initialDay?: string;
   showCoverage?: boolean;
   ownTeam?: boolean;
+  /** Already on this month, its meetings still on the way. */
+  loading?: boolean;
+  pager?: ReturnType<typeof useMonthSwipe> & {
+    /** Meetings of the months already seen. */
+    known: Record<string, CalendarMeeting[]>;
+  };
 }) {
   const mobile = useMobileLayout();
-  const swipe = useMonthSwipe();
   const asked = useSearchParams()?.get("dia");
-  const [selected, setSelected] = useState<string | null>(
-    initialDay ?? (asked && range.days.includes(asked) ? asked : null),
+  const [picked, setSelected] = useState<string | null>(
+    initialDay ?? asked ?? null,
   );
+  // A day of another month is let go as soon as the month changes.
+  const selected = picked && range.days.includes(picked) ? picked : null;
+  if (picked !== selected) setSelected(selected);
   // Kept in the address without asking the server: coming back shows it again.
   const choose = (day: string | null) => {
     setSelected(day);
@@ -483,29 +620,21 @@ export function CalendarMonth({
   };
   const heading = useRef<HTMLHeadingElement>(null);
   const agenda = useRef<HTMLElement>(null);
-  const shown = useRef(selected);
+  const shown = useRef({ day: selected, month: range.from });
   // On a phone the agenda sits under the grid: bring its title into view after
   // a tap, only when it was off screen ("nearest" never moves what is visible).
   useEffect(() => {
-    if (shown.current === selected) return;
-    shown.current = selected;
+    const { day, month } = shown.current;
+    shown.current = { day: selected, month: range.from };
+    if (day === selected || month !== range.from) return;
     if (!window.matchMedia("(max-width: 700px)").matches) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     heading.current?.scrollIntoView({
       block: "nearest",
       behavior: calm ? "auto" : "smooth",
     });
-  }, [selected]);
-  const grouped = useMemo(() => {
-    const days = new Map<string, CalendarMeeting[]>();
-    for (const meeting of meetings) {
-      const list = days.get(meeting.date) ?? [];
-      list.push(meeting);
-      days.set(meeting.date, list);
-    }
-    return days;
-  }, [meetings]);
-  const dayMeetings = selected ? (grouped.get(selected) ?? []) : [];
+  }, [selected, range.from]);
+  const dayMeetings = meetings.filter(({ date }) => date === selected);
   // A month already over lists everything it had.
   const isPast = range.to <= today;
   const upcoming = isPast
@@ -516,140 +645,44 @@ export function CalendarMonth({
     timeZone: "UTC",
   }).format(new Date(`${range.from}T12:00:00Z`));
   const row = { today, showCoverage, ownTeam };
-  const missingOn = (rows: CalendarMeeting[]) =>
-    showCoverage
-      ? rows.reduce((sum, row) => sum + missingPeople(row, today), 0)
-      : 0;
+  // Beside the month only while it slides: the neighbour that comes in.
+  const side = (way: -1 | 1) => {
+    const month = way < 0 ? range.previous : range.next;
+    return (
+      pager?.sliding && (
+        <div className="calendar-pane" data-way={way} inert>
+          <MonthGrid
+            {...row}
+            meetings={pager.known[month] ?? NONE}
+            range={monthRange(month)}
+            canCreate={canCreate}
+          />
+        </div>
+      )
+    );
+  };
   return (
     <div
       className={`calendar-month-layout${mobile ? " calendar-month-mobile" : ""}`}
     >
-      <div className="calendar-scroll" {...swipe}>
-        <div className="calendar-grid">
-          {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
-            <div className="calendar-weekday" key={day}>
-              {day}
-            </div>
-          ))}
-          {Array.from({ length: range.padding }, (_, index) => (
-            <div key={`pad-${index}`} aria-hidden="true" />
-          ))}
-          {range.days.map((day) => {
-            const rows = grouped.get(day) ?? [];
-            const missing = missingOn(rows);
-            return (
-              <section
-                className="calendar-day"
-                key={day}
-                aria-label={day}
-                data-selected={day === selected}
-                data-past={day < today || undefined}
-                data-busy={rows.length > 0 || undefined}
-                data-mine={rows.some((meeting) => meeting.mine) || undefined}
-              >
-                <h3>
-                  <button
-                    className="calendar-day-select"
-                    type="button"
-                    aria-label={`Ver reuniones del ${dayLabel(day)}${
-                      rows.length
-                        ? `: ${rows.length === 1 ? "1 reunión" : `${rows.length} reuniones`}. ${rows.map((meeting) => meetingLabel(meeting, showCoverage, ownTeam)).join("; ")}`
-                        : ""
-                    }`}
-                    aria-pressed={day === selected}
-                    aria-current={day === today ? "date" : undefined}
-                    onClick={() => choose(day)}
-                  >
-                    <time dateTime={day}>{Number(day.slice(-2))}</time>
-                  </button>
-                </h3>
-                {/* Phone only; the day's button already says it in words. */}
-                {missing > 0 && (
-                  <span className="calendar-day-missing" aria-hidden="true">
-                    {missing}
-                  </span>
-                )}
-                {rows.length > 0 && (
-                  <span
-                    className="calendar-day-count"
-                    aria-label={`${rows.length} reuniones`}
-                  >
-                    {rows.length}
-                  </span>
-                )}
-                {rows.length > 0 && (
-                  <div className="calendar-chips" aria-hidden="true">
-                    {rows.slice(0, 2).map((meeting) => (
-                      <MeetingChip
-                        key={meeting.id}
-                        meeting={meeting}
-                        showCoverage={showCoverage}
-                      />
-                    ))}
-                    {rows.length > 2 && (
-                      <span className="calendar-chips-more">
-                        +{rows.length - 2} más
-                      </span>
-                    )}
-                  </div>
-                )}
-                {rows.length === 2 ? (
-                  <div className="calendar-day-pair">
-                    {rows.map((meeting) => (
-                      <MeetingLink
-                        key={meeting.id}
-                        meeting={meeting}
-                        showCoverage={showCoverage}
-                        ownTeam={ownTeam}
-                      />
-                    ))}
-                  </div>
-                ) : rows.length > 2 ? (
-                  <details open={day === selected}>
-                    <summary aria-label={`${rows.length} reuniones el ${day}`}>
-                      {rows.length} reuniones
-                    </summary>
-                    {rows.map((meeting) => (
-                      <MeetingLink
-                        key={meeting.id}
-                        meeting={meeting}
-                        showCoverage={showCoverage}
-                        ownTeam={ownTeam}
-                      />
-                    ))}
-                  </details>
-                ) : (
-                  rows.map((meeting) => (
-                    <MeetingLink
-                      key={meeting.id}
-                      meeting={meeting}
-                      showCoverage={showCoverage}
-                      ownTeam={ownTeam}
-                    />
-                  ))
-                )}
-                {!rows.length &&
-                  (canCreate ? (
-                    <Link
-                      // One per empty day: prefetching each one asked the
-                      // server for «Nueva reunión» ~30 times per visit.
-                      prefetch={false}
-                      className="calendar-add"
-                      aria-label={`Crear reunión el ${day}`}
-                      href={`/cronograma/nueva?date=${day}&volver=calendario`}
-                    >
-                      +
-                    </Link>
-                  ) : (
-                    <span className="visually-hidden">Sin reuniones</span>
-                  ))}
-              </section>
-            );
-          })}
+      <div className="calendar-scroll" {...pager?.handlers}>
+        <div className="calendar-pager" ref={pager?.track}>
+          {side(-1)}
+          <div data-way="0">
+            <MonthGrid
+              {...row}
+              meetings={meetings}
+              range={range}
+              canCreate={canCreate}
+              selected={selected}
+              onChoose={choose}
+            />
+          </div>
+          {side(1)}
         </div>
         <CalendarKey
           meetings={meetings}
-          missing={missingOn(meetings) > 0}
+          missing={missingIn(meetings, today, showCoverage) > 0}
           today={range.days.includes(today)}
         />
         <CalendarTypeKey meetings={meetings} />
@@ -664,7 +697,7 @@ export function CalendarMonth({
           <>
             <div aria-live="polite" aria-atomic="true">
               <h3 ref={heading}>{dayTitle(selected)}</h3>
-              {dayMeetings.length ? (
+              {loading ? null : dayMeetings.length ? (
                 <TapList>
                   {dayMeetings.map((meeting) => (
                     <DayRow key={meeting.id} meeting={meeting} {...row} />
@@ -699,7 +732,11 @@ export function CalendarMonth({
             <h3>
               {isPast ? "Reuniones de" : "Lo que sigue en"} {monthName}
             </h3>
-            {upcoming.length ? (
+            {loading ? (
+              <LoadingRegion label={`Cargando ${monthName}`}>
+                <SkeletonTapList rows={4} />
+              </LoadingRegion>
+            ) : upcoming.length ? (
               <TapList>
                 {upcoming.slice(0, SUMMARY_ROWS).map((meeting) => (
                   <UpcomingRow key={meeting.id} meeting={meeting} {...row} />
@@ -725,5 +762,63 @@ export function CalendarMonth({
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * The month with its title and arrows. On a phone it also changes by swiping:
+ * the neighbour's days come in with the finger and its meetings a moment later,
+ * with the title and the arrows already on the new month.
+ */
+export function CalendarBoard({
+  meetings,
+  range,
+  filter,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof CalendarMonth>, "loading" | "pager"> & {
+  filter: CalendarFilter;
+  /** Between the title and the month. */
+  children?: ReactNode;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const month = range.from.slice(0, 7);
+  const [view, setView] = useState(month);
+  const [seen, setSeen] = useState({ [month]: meetings });
+  if (seen[month] !== meetings) setSeen({ ...seen, [month]: meetings });
+  const known = { ...seen, [month]: meetings };
+  const shown = view === month ? range : monthRange(view);
+  const swipe = useMonthSwipe({
+    onLeave: (way) =>
+      startTransition(() =>
+        router.push(monthHref(filter, way < 0 ? shown.previous : shown.next), {
+          scroll: false,
+        }),
+      ),
+    onLand: (way) => setView(way < 0 ? shown.previous : shown.next),
+  });
+  // Arrows, «Hoy» and Back decide on the server; a swipe is ahead of it.
+  if (view !== month && !pending && !swipe.sliding) setView(month);
+  return (
+    <>
+      <div className="section-title">
+        <h2>{monthTitle(Number(view.slice(0, 4)), Number(view.slice(5)))}</h2>
+        <MonthNav
+          previous={shown.previous}
+          next={shown.next}
+          filter={filter}
+          isCurrent={view === props.today.slice(0, 7)}
+        />
+      </div>
+      {children}
+      <CalendarMonth
+        {...props}
+        meetings={known[view] ?? NONE}
+        range={shown}
+        loading={!known[view]}
+        pager={{ ...swipe, known }}
+      />
+    </>
   );
 }

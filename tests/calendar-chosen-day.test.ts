@@ -1,5 +1,5 @@
 // The chosen day lives in the address: coming back from a meeting shows it
-// again. On a phone the month also changes by swiping the grid.
+// again. Changing the month by swiping: calendar-swipe.test.ts.
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import { findAll, mount, open, textOf } from "./helpers/hook-host";
@@ -10,6 +10,7 @@ vi.mock("react", async (original) => ({
   ...(await import("./helpers/hook-host")).hostHooks,
 }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({}),
   useSearchParams: () => new URLSearchParams(m.query),
 }));
 vi.mock("next/link", async () => ({
@@ -65,7 +66,6 @@ function month() {
     press: (label: RegExp) => (button(label).props.onClick as () => void)(),
     links: () =>
       find((n) => typeof n.props.href === "string").map((n) => n.props.href),
-    grid: () => find((n) => n.props.className === "calendar-scroll")[0].props,
   };
 }
 
@@ -101,59 +101,4 @@ it("what opens from a chosen day knows to come back to it", () => {
   );
   m.query = "";
   expect(month().links().join()).not.toContain("calendario-dia");
-});
-
-it.each([
-  ["to the left: the next month", -90, 5, "touch", ["next"]],
-  ["to the right: the one before", 90, 5, "touch", ["previous"]],
-  ["a short one: nothing", -30, 2, "touch", []],
-  ["mostly down: it is the page's scroll", -90, 80, "touch", []],
-  ["with a mouse: nothing", -90, 5, "mouse", []],
-])("swiping the grid %s", (_, dx, dy, pointerType, expected) => {
-  const clicked: string[] = [];
-  const style = {} as Record<string, string>;
-  const currentTarget = {
-    style,
-    closest: () => ({
-      querySelector: (selector: string) => ({
-        click: () => clicked.push(selector.match(/"(\w+)"/)![1]),
-      }),
-    }),
-  };
-  const grid = month().grid() as Record<string, (event: object) => void>;
-  const at = (clientX: number, clientY: number) => ({
-    isPrimary: true,
-    pointerType,
-    clientX,
-    clientY,
-    currentTarget,
-  });
-  grid.onPointerDown(at(200, 300));
-  grid.onPointerMove(at(200 + dx, 300 + dy));
-  grid.onPointerUp(at(200 + dx, 300 + dy));
-  expect(clicked).toEqual(expected);
-  expect(style.transform ?? "").toBe("");
-});
-
-it("a gesture the phone takes over changes nothing", () => {
-  const clicked = vi.fn();
-  const currentTarget = {
-    style: {} as Record<string, string>,
-    closest: () => ({ querySelector: () => ({ click: clicked }) }),
-  };
-  const grid = month().grid() as Record<string, (event: object) => void>;
-  const at = (clientX: number) => ({
-    isPrimary: true,
-    pointerType: "touch",
-    clientX,
-    clientY: 300,
-    currentTarget,
-  });
-  grid.onPointerDown(at(200));
-  grid.onPointerMove(at(110));
-  expect(currentTarget.style.transform).toBe("translateX(-80px)");
-  grid.onPointerCancel(at(110));
-  grid.onPointerUp(at(110));
-  expect(currentTarget.style.transform).toBe("");
-  expect(clicked).not.toHaveBeenCalled();
 });

@@ -6,6 +6,10 @@ vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/rehearsal-meeting", () => ({
   loadMyResponsibleTeams: m.teams,
 }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({}),
+}));
 import Calendar from "../src/app/(interno)/calendario/page";
 
 it("mantiene el selector y el mes cuando el calendario está prohibido", async () => {
