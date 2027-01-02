@@ -12,7 +12,7 @@ it("a sheet measures what it holds; only what changes while open stays tall", ()
   expect(heights).toEqual([
     [".detail-sheet:not(.detail-sheet-side)", "fit-content"],
     [
-      '.detail-sheet:not(.detail-sheet-side):has(.detail-section-nav, .song-open, input[type="search"])',
+      '.detail-sheet:not(.detail-sheet-side):has(.detail-section-nav, .song-open, .sheet-loading, input[type="search"], [role="combobox"])',
       "94dvh",
     ],
   ]);

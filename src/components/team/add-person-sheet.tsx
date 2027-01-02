@@ -571,7 +571,7 @@ export function AddPersonSheet({
                   </div>
                 )}
                 {team && !people && !failed && (
-                  <p className="muted" role="status">
+                  <p className="muted sheet-loading" role="status">
                     Cargando personas…
                   </p>
                 )}
